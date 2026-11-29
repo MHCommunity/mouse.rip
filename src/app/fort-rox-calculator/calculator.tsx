@@ -155,8 +155,10 @@ const itemHref = (type: string) => `/items/${type.replaceAll('_', '-')}`;
 const mouseHref = (type: string) => `/mice/${type.replaceAll('_', '-')}`;
 
 const thClasses = 'px-3 py-3 text-right text-sm font-semibold text-zinc-950 dark:text-white';
+const leftThClasses = 'px-3 py-3 text-left text-sm font-semibold text-zinc-950 dark:text-white';
 const firstThClasses = 'py-3 pr-3 pl-4 text-left text-sm font-semibold text-zinc-950 sm:pl-6 dark:text-white';
 const tdClasses = 'whitespace-nowrap px-3 py-3 text-right text-sm tabular-nums text-zinc-600 dark:text-zinc-400';
+const leftTdClasses = 'whitespace-nowrap px-3 py-3 text-left text-sm tabular-nums text-zinc-600 dark:text-zinc-400';
 const firstTdClasses = 'py-3 pr-3 pl-4 text-sm text-zinc-950 sm:pl-6 dark:text-white';
 /** A row's first cell, marked up as its header. */
 const rowHeaderClasses = `${firstTdClasses} text-left font-normal`;
@@ -736,7 +738,7 @@ function NightTable({
               <th scope="col" className={firstThClasses}>
                 Phase
               </th>
-              <th scope="col" className={clsx(thClasses, 'text-left')}>
+              <th scope="col" className={leftThClasses}>
                 Trap
               </th>
               <th scope="col" className={thClasses}>
@@ -779,7 +781,7 @@ function NightTable({
                       <td className={tdClasses}>{whole(run.bloodstone)}</td>
                     </>
                   ) : (
-                    <td colSpan={4} className={clsx(tdClasses, 'text-left')}>
+                    <td colSpan={4} className={leftTdClasses}>
                       {run ? 'Never ends' : 'Not reached'}
                     </td>
                   )}
@@ -875,7 +877,7 @@ function PlanSection({ result }: { result: Plan }) {
                     <th scope="col" className={firstThClasses}>
                       Night
                     </th>
-                    <th scope="col" className={clsx(thClasses, 'text-left')}>
+                    <th scope="col" className={leftThClasses}>
                       Ends
                     </th>
                     <th scope="col" className={thClasses}>
@@ -890,7 +892,7 @@ function PlanSection({ result }: { result: Plan }) {
                     <th scope="col" className={thClasses}>
                       Repair
                     </th>
-                    <th scope="col" className={clsx(thClasses, 'text-left')}>
+                    <th scope="col" className={leftThClasses}>
                       Then buy
                     </th>
                   </tr>

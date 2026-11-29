@@ -54,7 +54,8 @@ const tableBoxClasses =
   'mt-4 overflow-x-auto rounded-2xl shadow-xs ring-1 ring-zinc-200 bg-white focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:ring-zinc-800 dark:bg-zinc-900';
 const firstThClasses = 'py-3 pr-3 pl-4 text-left text-sm font-semibold text-zinc-950 sm:pl-6 dark:text-white';
 const thClasses = 'px-3 py-3 text-right text-sm font-semibold text-zinc-950 dark:text-white';
-const firstTdClasses = 'py-3 pr-3 pl-4 text-sm font-medium whitespace-nowrap text-zinc-950 sm:pl-6 dark:text-white';
+const firstTdClasses =
+  'py-3 pr-3 pl-4 text-left text-sm font-medium whitespace-nowrap text-zinc-950 sm:pl-6 dark:text-white';
 const tdClasses = 'whitespace-nowrap px-3 py-3 text-right text-sm tabular-nums text-zinc-600 dark:text-zinc-400';
 const strongClasses = 'font-semibold text-zinc-950 dark:text-white';
 
@@ -376,7 +377,7 @@ export function FloatingIslandsCalculator({ islands }: { islands: Island[] }) {
               )}
               <li>
                 {milestones.treasure === null ? (
-                  <strong className={strongClasses}>Treasure not reached on an average run</strong>
+                  <strong className={strongClasses}>Treasure not reached</strong>
                 ) : (
                   <>
                     Treasure reached after <strong className={strongClasses}>{huntCount(milestones.treasure)}</strong>

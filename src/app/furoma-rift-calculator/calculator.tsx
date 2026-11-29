@@ -125,6 +125,7 @@ function parseEntries(saved: unknown): Saved | undefined {
 const itemHref = (type: string) => `/items/${type.replaceAll('_', '-')}`;
 
 const thClasses = 'px-3 py-3 text-right text-sm font-semibold text-zinc-950 dark:text-white';
+const leftThClasses = 'px-3 py-3 text-left text-sm font-semibold text-zinc-950 dark:text-white';
 const firstThClasses = 'py-3 pr-3 pl-4 text-left text-sm font-semibold text-zinc-950 sm:pl-6 dark:text-white';
 const tdClasses = 'whitespace-nowrap px-3 py-3 text-right text-sm tabular-nums text-zinc-600 dark:text-zinc-400';
 const firstTdClasses = 'whitespace-nowrap py-3 pr-3 pl-4 text-sm text-zinc-950 sm:pl-6 dark:text-white';
@@ -608,7 +609,7 @@ function LevelTable({ cycle, cheeseName }: { cycle: WholeCycle; cheeseName: (typ
             <th scope="col" className={firstThClasses}>
               Battery
             </th>
-            <th scope="col" className={clsx(thClasses, 'text-left')}>
+            <th scope="col" className={leftThClasses}>
               Cheese
             </th>
             <th scope="col" className={thClasses}>
