@@ -1,4 +1,4 @@
-Additional data and information for Valour Rift, to be read alongside the [Shellnut Guide](/guides/ranks-beyond-mhbasics) and the main [Valour Rift Guide](/guides/valour-rift-guide).
+Additional data and information for [Valour Rift](/locations/valour-rift), to be read alongside the [Shellnut Guide](/guides/ranks-beyond-mhbasics) and the main [Valour Rift Guide](/guides/valour-rift-guide).
 
 ## Valour Rift upgrade order
 
@@ -11,7 +11,7 @@ Ignore the target TEs, but the general order is still correct: [upgrade order ch
 
 > These simulators are **exclusive to Google Sheets and DO NOT WORK IN EXCEL.** (You'll know it's wrong if you see Shade 5 on the first run.)
 
-## How to use Re's VRift Simulator
+## How to use Re's Valour Rift Simulator
 
 *(Thanks to stormight.)*
 
@@ -19,7 +19,7 @@ Ignore the target TEs, but the general order is still correct: [upgrade order ch
 - **Sync** — hunts left in your run.
 - **Speed** — your Speed upgrade level.
 - **Siphon** — hunts gained from catching a Shade/TE (depends on your Siphon level); double this value if Super Siphon is on.
-- **CF** — True if using Champion's Fire every hunt, False if not.
+- **CF** — True if using [Champion's Fire](/items/rift-gauntlet-fuel-stat-item) every hunt, False if not.
 - **CF EC** — Champion's Fire toggled on for Shade/TE.
 - **UU** — Ultimate Umbra augmentation, on or off.
 - **Str. Step** — String Stepping augmentation, on or off.
@@ -50,7 +50,7 @@ Ignore the target TEs, but the general order is still correct: [upgrade order ch
 3. Take your base hunts, add the extra hunts from Siphon, subtract the hunts taken to catch your desired TE (found in the sim).
 4. Plug these step/sync numbers back into the sim with your new upgrade levels.
 
-**Example** — say you get a 3rd extra core from TE1 (via LNY or SEH) and want to calculate upgrading Speed 6 → 7 after TE1:
+**Example** — say you get a 3rd extra core from TE1 (via Lunar New Year or Spring Egg Hunt) and want to calculate upgrading Speed 6 → 7 after TE1:
 
 - Set the Bail Floor to 9 (the floor after catching TE1).
 - Look up the minimum steps to TE1 and account for steps after catching it: `140 + 6 + 1 = 147` (minimum steps, your Speed level, and 1 for CF on).
@@ -59,7 +59,7 @@ Ignore the target TEs, but the general order is still correct: [upgrade order ch
 
 [Image of simulator pre- and post-upgrade](https://imgur.com/a/fQ9O3k5)
 
-## Questions on VRift
+## Questions on Valour Rift
 
 *(Written by Lhwhatever.)*
 
@@ -91,7 +91,7 @@ Ignore the target TEs, but the general order is still correct: [upgrade order ch
 
 **How do I plan out my UU runs / use my cores?**
 
-- You need 123 cores total to get everything (incl. PB and CDT).
+- You need 123 cores total to get everything (incl. [Prestige Base](/items/valour-rift-prestige-base) and [Celestial Dissonance Trap](/items/celestial-dissonance-weapon)).
 - Upgrading sync mid-run still gives the 10 hunts, so you can get the last 3 cores (Sync 7) during your push — meaning you only need **120 cores** before pushing.
 - Assuming no event boost, 3 run combinations get you 120+ cores:
   - **2 UU runs:** TE5 (30 cores) + TE9 (90) = 120
@@ -102,11 +102,11 @@ Ignore the target TEs, but the general order is still correct: [upgrade order ch
 
 **Get upgrades in this order:**
 
-Speed 7 → PB [1] → Speed 8 → Speed 9 + Siphon 5 (see above) → Speed 10 → CDT [3] → Sync 7
+Speed 7 → Prestige Base [1] → Speed 8 → Speed 9 + Siphon 5 (see above) → Speed 10 → Celestial Dissonance Trap [3] → Sync 7
 
 *Notes:*
 
-1. If doing 4 UU runs, delay PB until after Speed 8.
+1. If doing 4 UU runs, delay Prestige Base until after Speed 8.
 2. If event-boosted, calculate the number of TEs required for your situation, but the upgrade order stays roughly the same.
-3. You might want to rush a UU run during LNY because the tripled cores save a lot of time. If you don't have enough secrets for an upgrade but getting (C)CDT would help you get an additional TE, get CDT.
+3. You might want to rush a UU run during Lunar New Year because the tripled cores save a lot of time. If you don't have enough secrets for an upgrade but getting Celestial Dissonance Trap (or its Chrome upgrade) would help you get an additional TE, get Celestial Dissonance Trap.
 4. For some upgrades you only get enough cores after the last TE in a run. In that case, farm the secrets for that upgrade after the run (with all your new mid-run bonuses).

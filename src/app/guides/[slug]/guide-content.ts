@@ -29,7 +29,9 @@ export function guideSections(
   body: string,
   headingId: (text: string) => string | undefined,
 ): { id: string; title: string }[] {
-  if (body.length < MIN_LENGTH || /^\*\*Contents\*\*$/m.test(body)) return [];
+  // Measured without link targets, so linking a guide's item names doesn't make it "long".
+  const length = body.replace(/\]\([^)]*\)/g, ']').length;
+  if (length < MIN_LENGTH || /^\*\*Contents\*\*$/m.test(body)) return [];
   const sections: { id: string; title: string }[] = [];
   let fenced = false;
   for (const line of body.split('\n')) {
