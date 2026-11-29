@@ -72,7 +72,7 @@ async function addItem() {
       },
       {
         onCancel: () => {
-          cancel('Cancelled adding item.');
+          cancel('Item not added.');
           process.exit(0);
         },
       },
@@ -98,7 +98,7 @@ async function addItem() {
           });
 
           if (isCancel(selectedRegionLocations)) {
-            cancel('Operation cancelled.');
+            cancel('Item not added.');
             process.exit(0);
           }
 
@@ -125,7 +125,7 @@ async function addItem() {
       });
 
       if (isCancel(tagsInput)) {
-        cancel('Operation cancelled.');
+        cancel('Item not added.');
         process.exit(0);
       }
 
