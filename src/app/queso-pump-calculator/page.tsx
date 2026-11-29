@@ -233,7 +233,7 @@ export default function QuesoPumpCalculator() {
           // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
           tabIndex={0}
           role="region"
-          aria-label="Upgrade steps"
+          aria-label="Hunts by cheese"
           className="mt-6 overflow-x-auto rounded-2xl shadow-xs ring-1 ring-zinc-200 bg-white focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:ring-zinc-800 dark:bg-zinc-900"
         >
           <table className="min-w-full divide-y divide-zinc-200 dark:divide-zinc-800">

@@ -292,7 +292,7 @@ function MinLucks({
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
             No mice match
             {debouncedFilter.trim() && <> &ldquo;{debouncedFilter.trim()}&rdquo;</>}
-            {power && <> with a {powerTypeLabel(power)} minluck</>}.{' '}
+            {power && <> with {powerTypeLabel(power)} minluck</>}.{' '}
             <button
               type="button"
               className="font-medium text-pink-700 underline underline-offset-2 hover:text-pink-900 dark:text-pink-300"

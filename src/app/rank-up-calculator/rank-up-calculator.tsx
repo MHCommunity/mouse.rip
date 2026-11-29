@@ -306,9 +306,7 @@ export function RankUpCalculator({
       </Announce>
       <section aria-label="Result" className={`p-5 ${HEADLINE_PANEL}`}>
         {!target ? (
-          <p className="text-sm text-zinc-700 dark:text-zinc-300">
-            {current.name} is the top title, so there&rsquo;s nowhere left to climb.
-          </p>
+          <p className="text-sm text-zinc-700 dark:text-zinc-300">{current.name} is the top title.</p>
         ) : needed === 0 ? (
           <p className="text-sm text-zinc-700 dark:text-zinc-300">
             With {formatNumber(Math.floor(wisdom))} wisdom you&rsquo;ve already reached{' '}

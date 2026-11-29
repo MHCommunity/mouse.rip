@@ -99,7 +99,7 @@ export default function Tools() {
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Tools' }]} />
       <PageHeader
         title="MouseHunt tools"
-        description="Calculators and lookups for planning your next hunt: ones that work anywhere, then ones for a single area, then the community’s favorites on other sites."
+        description="Calculators and lookups for planning your next hunt."
         count={items.length}
         countLabel="tools"
         icon={WrenchIcon}

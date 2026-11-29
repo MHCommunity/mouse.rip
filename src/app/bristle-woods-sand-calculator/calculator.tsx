@@ -434,7 +434,7 @@ function Headline({ result, sand }: { result: Plan; sand: number }) {
         <p>
           <strong className={strongClasses}>{STALL[result.step]}</strong>
         </p>
-        <p className={mutedClasses}>Try a stronger trap or more luck. The table below shows each step’s catch rate.</p>
+        <p className={mutedClasses}>Try a stronger trap or more luck.</p>
       </>
     );
   }
@@ -591,7 +591,7 @@ function StepTable({ steps, charging }: { steps: Record<StepKey, StepOdds>; char
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
         role="region"
-        aria-label="Each step a hunt"
+        aria-label="Your trap in each step"
         className={clsx('mt-4', tableWrapClasses)}
       >
         <table className="min-w-full divide-y divide-zinc-200 dark:divide-zinc-800">

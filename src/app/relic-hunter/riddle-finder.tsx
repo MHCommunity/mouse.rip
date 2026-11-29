@@ -55,7 +55,7 @@ export function RiddleFinder({ locations }: { locations: RiddleLocation[] }) {
         />
       </label>
       <p className="sr-only" aria-live="polite">
-        {terms.length ? `${shown.length} location${shown.length === 1 ? '' : 's'} match` : ''}
+        {terms.length ? `${shown.length} ${shown.length === 1 ? 'location matches' : 'locations match'}` : ''}
       </p>
 
       {shown.length === 0 ? (

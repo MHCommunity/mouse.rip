@@ -33,7 +33,7 @@ import { mouseJsonLd, mouseSeo } from '@/lib/entity-seo';
 import { ogCard, pageMetadata } from '@/seo';
 import { mouseImageUrl } from '@/lib/image-urls';
 import { bestAttractionRow, formatAttractionRate } from '@/lib/attraction';
-import { formatNumber } from '@/utils';
+import { formatCount } from '@/utils';
 
 import { MouseData } from './mouse-data';
 import { SectionHeading } from '@/components/section-heading';
@@ -200,12 +200,10 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
               <dd className="mt-0.5">
                 <Link
                   href={`/mice/rankings?by=${key}&mouse=${slug}`}
-                  title={ranks ? `#${ranks[key].toLocaleString()} of ${ranks.total.toLocaleString()} mice` : undefined}
                   className="text-base font-semibold tabular-nums text-zinc-900 underline decoration-zinc-300 underline-offset-2 hover:text-pink-700 hover:decoration-pink-400 sm:text-lg dark:text-white dark:decoration-zinc-600 dark:hover:text-pink-300"
                 >
                   {value}
                 </Link>
-                {/* The rank was only in a hover title, which phones never show. */}
                 {ranks && (
                   <span className="block text-xs tabular-nums text-zinc-600 dark:text-zinc-400">
                     #{ranks[key].toLocaleString('en-US')} of {ranks.total.toLocaleString('en-US')}
@@ -245,7 +243,7 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
                     </div>
                     <p className="mt-1 text-xs tabular-nums text-zinc-600 dark:text-zinc-400">
                       {bestSpot.total_hunts
-                        ? `Attraction rate from ${formatNumber(bestSpot.total_hunts)} hunts on MHCT.`
+                        ? `Attraction rate from ${formatCount(bestSpot.total_hunts, 'hunt')} on MHCT.`
                         : 'Attraction rate from MH-Tools.'}
                     </p>
                     {bestSetupHref && catchRateHref && (

@@ -211,9 +211,6 @@ export function MapPlanner({
           {plan.guaranteed.length > 0 && (
             <section aria-labelledby="guaranteed-heading">
               <SectionHeading id="guaranteed-heading">Guaranteed attractions</SectionHeading>
-              <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-                Each of these is attracted every hunt with the right setup.
-              </p>
               <ul className="mt-3 divide-y divide-zinc-100 rounded-2xl shadow-xs ring-1 ring-zinc-200 bg-white dark:divide-zinc-800 dark:ring-zinc-800 dark:bg-zinc-900">
                 {plan.guaranteed.map((entry) => (
                   <li key={entry.mouse.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 text-sm">

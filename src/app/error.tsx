@@ -22,8 +22,7 @@ export default function PageError({ error, retry }: { error: unknown; retry: () 
     <div className="max-w-2xl">
       <Heading>This page hit a snag</Heading>
       <p className="mt-3 text-base/7 text-zinc-700 dark:text-zinc-300">
-        Something went wrong while showing it. Reloading usually fixes that, especially if the site was updated while
-        you had it open.
+        Reloading usually fixes it, especially if the site was updated while you had it open.
       </p>
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <button
