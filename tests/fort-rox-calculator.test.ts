@@ -272,12 +272,13 @@ describe('the upgrade plan', () => {
   const fort: Fort = { wall: 1, ballista: 0, cannon: 0, moat: 0 };
   const steady = flat({ damage: 1, howlite: 0.5, bloodstone: 0.2 });
 
-  test('uses the game’s costs, Bloodstone included for the bigger walls', () => {
-    expect(UPGRADE_COST.wall[3]).toMatchObject({ howlite: 40, bloodstone: 20 });
-    expect(UPGRADE_COST.wall[4]).toMatchObject({ howlite: 150, bloodstone: 75 });
-    // The sheet's Run!B25:F36 for the rest.
-    expect(UPGRADE_COST.cannon[3]).toMatchObject({ howlite: 50, bloodstone: 60 });
-    expect(UPGRADE_COST.moat[2]).toMatchObject({ howlite: 35, bloodstone: 2 });
+  test('uses the game’s costs since the 2022 rebalance, Bloodstone included for the bigger walls', () => {
+    expect(UPGRADE_COST.wall[2]).toMatchObject({ howlite: 8, bloodstone: 0 });
+    expect(UPGRADE_COST.wall[3]).toMatchObject({ howlite: 35, bloodstone: 15 });
+    expect(UPGRADE_COST.wall[4]).toMatchObject({ howlite: 120, bloodstone: 60, gold: 128_000 });
+    expect(UPGRADE_COST.ballista[3]).toMatchObject({ howlite: 70, bloodstone: 20 });
+    expect(UPGRADE_COST.cannon[3]).toMatchObject({ howlite: 40, bloodstone: 50 });
+    expect(UPGRADE_COST.moat[2]).toMatchObject({ howlite: 30, bloodstone: 2 });
   });
 
   test('turns an order into levels and skips what is already at the top', () => {
@@ -348,12 +349,12 @@ describe('the upgrade plan', () => {
       stepsFor: () => flat({ damage: 1, howlite: 0.01 }),
     });
     const groups = groupNights(result.nights);
-    // Half a Howlite a night: the Basic Ballista on night 2, the Small Moat on night 22.
+    // Half a Howlite a night: the Basic Ballista on night 2, the Small Moat on night 12.
     expect(groups.map((group) => [group.row.index, group.last])).toEqual([
       [1, 1],
       [2, 2],
-      [3, 21],
-      [22, 22],
+      [3, 11],
+      [12, 12],
     ]);
     expect(groups.reduce((sum, group) => sum + group.count, 0)).toBe(result.nights.length);
     expect(groups.length).toBeLessThan(result.nights.length);
@@ -377,6 +378,21 @@ describe('the upgrade plan', () => {
       stepsFor: () => steady,
     });
     expect(result.nights[0].repair).toBe(30);
+  });
+
+  test('a wall bought before the first night needs its extra health repaired, typed or blank', () => {
+    const input = {
+      fort,
+      inventory: { howlite: UPGRADE_COST.wall[2].howlite, bloodstone: 0 },
+      order: ['wall', 'ballista'] as const,
+      stepsFor: () => steady,
+    };
+    const blank = plan(input);
+    const typed = plan({ ...input, health: WALL_HEALTH[1] });
+    expect(blank.boughtNow.map((upgrade) => upgrade.part)).toEqual(['wall']);
+    expect(blank.nights[0].fort.wall).toBe(2);
+    expect(blank.nights[0].repair).toBe(WALL_HEALTH[2] - WALL_HEALTH[1]);
+    expect(typed.nights[0].repair).toBe(blank.nights[0].repair);
   });
 
   test('upgrades already built do the fort good on the next night', () => {

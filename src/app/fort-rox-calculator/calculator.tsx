@@ -417,7 +417,8 @@ function Calculator({
                 </label>
                 <NumberField
                   label="Wall health now"
-                  value={entries.health ?? WALL_HEALTH[entries.fort.wall]}
+                  hint="blank for full"
+                  value={entries.health}
                   min={0}
                   max={WALL_HEALTH[entries.fort.wall]}
                   onChange={set('health')}

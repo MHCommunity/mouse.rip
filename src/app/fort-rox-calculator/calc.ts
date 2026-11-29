@@ -11,15 +11,15 @@
 // Where this departs from the sheet:
 //
 // - Night progress counts hunts, not catches. The sheet advances the night by the catch rate each hunt, but the
-//   game and the site's Fort Rox guide count every hunt ("wait out 130 attacks"), and a missed Nightmancer sends
-//   the night back 3 from wherever that hunt left it.
+//   game counts every hunt (Larry's tips: "The night lasts 130 hunts"), and a missed Nightmancer sends the night
+//   back 3 from wherever that hunt left it.
 // - The Moat reduces every hit. The sheet takes it off misses that attract nothing and missed Nightfires, but its
 //   "FTC" row for other misses (-3.5 + Moat) goes unused, and the formula it uses instead ignores the Moat. The
 //   in-game Moat text says it "reduces damage your wall receives".
 // - The Battering Ram, which hits for 15 whether caught or not, is counted. The sheet only plans Crescent, where
 //   the Ram never shows up; Gouda draws it.
-// - The Blood Bastion and Moonbeam Fortress walls cost 20 and 75 Bloodstone as well as Howlite, as the game's
-//   upgrade panel shows. The sheet's cost table leaves the Bloodstone out.
+// - Upgrade costs are the game's current ones. The sheet has the costs from before the November 2022 rebalance,
+//   and its table leaves out the Bloodstone the Blood Bastion and Moonbeam Fortress walls take.
 // - One charm for the whole night, but a cheese for each phase. The sheet takes a charm for each phase too.
 // - The trap for each phase is whichever of the two goes further on the wall: the least damage for each step of
 //   progress. The sheet's script picks one but doesn't say how.
@@ -130,27 +130,30 @@ export interface Cost {
   gold: number;
 }
 
-/** What each level costs, keyed by the level bought, from the game's upgrade panel. */
+/**
+ * What each level costs, keyed by the level bought: the game's costs since its November 2022 Fort Rox rebalance, as
+ * MHWiki lists them. The sheet predates that update and has the older, higher ones.
+ */
 export const UPGRADE_COST: Record<Part, Record<number, Cost & { name: string }>> = {
   wall: {
-    2: { name: 'Howlite Wall', howlite: 15, bloodstone: 0, gold: 45_000 },
-    3: { name: 'Blood Bastion', howlite: 40, bloodstone: 20, gold: 98_000 },
-    4: { name: 'Moonbeam Fortress', howlite: 150, bloodstone: 75, gold: 123_000 },
+    2: { name: 'Howlite Wall', howlite: 8, bloodstone: 0, gold: 45_000 },
+    3: { name: 'Blood Bastion', howlite: 35, bloodstone: 15, gold: 98_000 },
+    4: { name: 'Moonbeam Fortress', howlite: 120, bloodstone: 60, gold: 128_000 },
   },
   ballista: {
     1: { name: 'Basic Ballista', howlite: 1, bloodstone: 0, gold: 30_000 },
-    2: { name: 'Silver Ballista', howlite: 25, bloodstone: 0, gold: 45_000 },
-    3: { name: 'Sunsilver Ballista', howlite: 100, bloodstone: 20, gold: 98_000 },
+    2: { name: 'Silver Ballista', howlite: 20, bloodstone: 0, gold: 45_000 },
+    3: { name: 'Sunsilver Ballista', howlite: 70, bloodstone: 20, gold: 98_000 },
   },
   cannon: {
-    1: { name: 'Small Cannon', howlite: 20, bloodstone: 5, gold: 30_000 },
-    2: { name: 'Power Cannon', howlite: 30, bloodstone: 15, gold: 45_000 },
-    3: { name: 'Energy Cannon', howlite: 50, bloodstone: 60, gold: 98_000 },
+    1: { name: 'Small Cannon', howlite: 15, bloodstone: 5, gold: 30_000 },
+    2: { name: 'Power Cannon', howlite: 25, bloodstone: 12, gold: 45_000 },
+    3: { name: 'Energy Cannon', howlite: 40, bloodstone: 50, gold: 98_000 },
   },
   moat: {
-    1: { name: 'Small Moat', howlite: 10, bloodstone: 0, gold: 30_000 },
-    2: { name: 'Big Moat', howlite: 35, bloodstone: 2, gold: 45_000 },
-    3: { name: 'Silver Moat', howlite: 100, bloodstone: 50, gold: 98_000 },
+    1: { name: 'Small Moat', howlite: 5, bloodstone: 0, gold: 30_000 },
+    2: { name: 'Big Moat', howlite: 30, bloodstone: 2, gold: 45_000 },
+    3: { name: 'Silver Moat', howlite: 70, bloodstone: 35, gold: 98_000 },
   },
 };
 
@@ -503,8 +506,11 @@ export function plan(input: PlanInput): Plan {
     return bought;
   };
 
+  // Health belongs to the wall standing now. A wall bought before the first night starts with its extra health
+  // missing, so the first night's repair counts it.
+  const startFull = WALL_HEALTH[fort.wall];
+  let health = Math.min(startFull, Math.max(0, input.health ?? startFull));
   result.boughtNow = buy();
-  let health = Math.min(WALL_HEALTH[fort.wall], Math.max(0, input.health ?? WALL_HEALTH[fort.wall]));
   const maxNights = input.maxNights ?? DEFAULT_MAX_NIGHTS;
 
   while (next < upgrades.length) {
