@@ -1,6 +1,6 @@
-*Zafiast's "Ranks beyond MHBasics in a Shellnut".* Refer to this if you're lost about what to do at your rank. If you spot anything missing from earlier ranks, clear those first if appropriate. For earlier ranks, see the [MouseHunt Essentials Guide](https://guide.mouse.rip/). For specifics, see the Reddit guides or ask in the Discord.
+What to work on at each rank from Baron on. If you skipped anything from earlier ranks, clear that first; the [MouseHunt Essentials Guide](https://guide.mouse.rip/) covers those. For anything else, ask in the Discord.
 
-Companion guide: [Traps & Bases Analysis](/guides/trap-progression-guide). Check if your Limited Edition trap lets you skip any standard traps. There's also a printable [Shellnut Checklist](/guides/shellnut-checklist).
+Pairs with the [Trap Progression Guide](/guides/trap-progression-guide) (your Limited Edition traps may let you skip some) and the printable [Shellnut Checklist](/guides/shellnut-checklist).
 
 ## Baron
 

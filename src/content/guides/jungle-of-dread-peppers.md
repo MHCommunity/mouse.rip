@@ -1,4 +1,4 @@
-A quick reference for the pepper / Havarti cheese system in the **[Jungle of Dread](/locations/jungle-of-dread)** (Tribal Isles). You grow peppers from three seed colors, **Red (R)**, **Yellow (Y)**, and **Blue (B)**, and the combination of seeds you plant determines which pepper you grow, which Havarti cheese it makes, and therefore which mouse you'll attract.
+Which seeds to plant in the **[Jungle of Dread](/locations/jungle-of-dread)** for each pepper, the Havarti cheese it makes, and the mouse it attracts.
 
 ## Seed combinations → cheese → mouse
 

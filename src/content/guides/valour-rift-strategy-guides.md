@@ -1,6 +1,4 @@
-A collection of advanced [Valour Rift](/locations/valour-rift) strategy guides covering climbing performance, retreating, [Ultimate Charm](/items/ultimate-trinket) farming, and the Ultimate Charm Prestige push. Originally written by **Dajka** on the MouseHunt Discord.
-
-These build on top of the [Valour Rift Guide](/guides/valour-rift-guide) and [Valour Rift Additional Info](/guides/valour-rift-additional-info). Start there if you're new to the area.
+Advanced [Valour Rift](/locations/valour-rift) strategy, first shared on the MouseHunt Discord: climbing performance, retreating, and [Ultimate Charm](/items/ultimate-trinket) farming. New to the area? Start with the [Valour Rift Guide](/guides/valour-rift-guide) and [Valour Rift Additional Info](/guides/valour-rift-additional-info).
 
 ## Comparing climbing performance
 

@@ -1,6 +1,6 @@
-*Cat's Recommended Trap Upgrade Path, based on Zafiast's Traps and Bases 2.0 guide. Last updated October 1, 2026.* A companion to the [Shellnut Guide](/guides/ranks-beyond-mhbasics). Ranks listed are *unlock* ranks.
+Cat's trap upgrade path, based on Zafiast's Traps and Bases 2.0 guide and meant to go with the [Shellnut Guide](/guides/ranks-beyond-mhbasics). Ranks listed are *unlock* ranks.
 
-If you are a returning player (welcome back!), check whether any of your old Limited Edition traps can stand in for the traps listed here. You can compare their catch rates with the [catch rate estimator](/catch-rate-estimator).
+Returning players: your old Limited Edition traps may stand in for some of these. Compare them with the [catch rate estimator](/catch-rate-estimator).
 
 **BiS** = Best in Slot, the most powerful option available for that power type.
 

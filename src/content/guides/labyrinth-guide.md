@@ -1,4 +1,4 @@
-A guide to the [Labyrinth](/locations/labyrinth) and [Zokor](/locations/zokor) (together, **Labykor**), a large part of the non-Rift progress at Duke. Adapted from Aard's original guide.
+A guide to the [Labyrinth](/locations/labyrinth) and [Zokor](/locations/zokor) (together, **Labykor**), a big part of non-Rift progress at Duke.
 
 > If the price of [Glowing Gruyere Cheese](/items/glowing-gruyere-cheese) in the Marketplace ever rises to the same as [SuperBrie+](/items/super-brie-cheese) or higher, go back to the old guides on farming Nightshade to craft Glowing Gruyere Cheese before attempting the steps here.
 
@@ -81,7 +81,7 @@ Purchase the **[Event Horizon Trap](/items/event-horizon-weapon)** — so you wo
 
 ## Tertiary goals (far future)
 
-- **[Temporal Turbine](/items/temporal-turbine)** — feeling rich? Get it for a boost to your Shadow-type traps after getting 2 Temporal Shadow Plates from the Marketplace. The Chrome upgrade is recently outclassed by the new Shadow Trap in Folklore Forest, but an upgrade is still an upgrade. Temporal Shadow Plates drop from the [Retired Minotaur](/mice/retired-minotaur) (very rare).
+- **[Temporal Turbine](/items/temporal-turbine)** — feeling rich? Get it for a boost to your Shadow-type traps after getting 2 Temporal Shadow Plates from the Marketplace. The Chrome upgrade is outclassed by Folklore Forest's Shadow trap, but an upgrade is still an upgrade. Temporal Shadow Plates drop from the [Retired Minotaur](/mice/retired-minotaur) (very rare).
 - **[Minotaur Base](/items/minotaur-base)** — Really Really Shiny Precious Gold (from the Minotaur) is cheap on the Marketplace, but the base itself isn't. The district materials and cost don't justify it — you'll get the Archduke bases ([Adorned Empyrean Refractor Base](/items/empyrean-jewel-base) / [Prestige Base](/items/valour-rift-prestige-base)) in due time, which outclass it greatly. Spend that gold elsewhere.
 
 ## Tips

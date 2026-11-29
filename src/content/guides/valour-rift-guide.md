@@ -1,4 +1,4 @@
-*Zafiast's [Valour Rift](/locations/valour-rift) Guide (for non-event play).* This is a general progression guide for the Valour Rift area. For the full rank-by-rank progression, see the [Shellnut Guide](/guides/ranks-beyond-mhbasics).
+A progression guide for [Valour Rift](/locations/valour-rift) outside events. For the full rank-by-rank path, see the [Shellnut Guide](/guides/ranks-beyond-mhbasics).
 
 ## What is Valour Rift?
 
