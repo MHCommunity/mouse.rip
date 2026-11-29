@@ -159,6 +159,20 @@ describe('milestones', () => {
     expect(hopeless.milestones.treasure).toBeNull();
   });
 
+  test('a warden that can’t be caught still leaves the loot from before it', () => {
+    const never = simulate({ ...weak, wardenCatchRate: 0 });
+    const encounter = never.milestones.encounter ?? -1;
+    expect(encounter).toBeGreaterThan(0);
+    expect(never.rows).toHaveLength(HUNTS);
+    expect(never.wardenAttempts).toBe(Infinity);
+    expect(never.milestones.defeat).toBeNull();
+    expect(never.milestones.treasure).toBeNull();
+    expect(never.rows.slice(encounter).every((row) => row.phase === 'warden')).toBe(true);
+    const before = never.rows.slice(0, encounter).reduce((sum, row) => sum + row.glass, 0);
+    expect(before).toBeGreaterThan(0);
+    expect(never.noRetreat.total.glass).toBeCloseTo(before);
+  });
+
   test('the warden can’t be met when the island runs out first', () => {
     const slow = simulate({ ...weak, catchRate: 0.5, tiles: ['-', '-', '-', '-'] });
     // Half a step and half a red step a hunt fill 40 on the 40th hunt; with no Shrine nothing is faster.

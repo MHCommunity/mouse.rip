@@ -186,13 +186,14 @@ export function FloatingIslandsCalculator({ islands }: { islands: Island[] }) {
   const boss = highAltitude ? island?.highBoss : island?.lowBoss;
   const bossName = highAltitude ? 'Paragon' : 'Warden';
   const bossLower = highAltitude ? 'Paragon' : 'warden';
-  const computedWarden = boss && ready ? bossCatchRate(boss, trapPower, trapLuck) : 0;
+  const computedWarden = boss && ready ? bossCatchRate(boss, trapPower, trapLuck) : undefined;
+  // 0% is a real answer (a boss the trap can't catch), so only a blank or unreadable field falls back.
   const enteredWarden = parseFloat(wardenRate);
-  const wardenCatchRate =
-    Number.isFinite(enteredWarden) && enteredWarden > 0 ? Math.min(enteredWarden, 100) / 100 : computedWarden;
+  const entered = Number.isFinite(enteredWarden);
+  const wardenCatchRate = entered ? Math.min(enteredWarden, 100) / 100 : computedWarden;
 
   const result =
-    ready && wardenCatchRate > 0
+    ready && wardenCatchRate !== undefined
       ? simulate({
           tiles,
           highAltitude,
@@ -319,7 +320,7 @@ export function FloatingIslandsCalculator({ islands }: { islands: Island[] }) {
               type="text"
               inputMode="decimal"
               autoComplete="off"
-              placeholder={computedWarden > 0 ? (computedWarden * 100).toFixed(1) : 'e.g. 50'}
+              placeholder={computedWarden !== undefined ? (computedWarden * 100).toFixed(1) : 'e.g. 50'}
               value={wardenRate}
               onChange={(e: ChangeEvent<HTMLInputElement>) => set('wardenRate')(e.target.value.replace(/[^0-9.]/g, ''))}
             />
@@ -358,7 +359,8 @@ export function FloatingIslandsCalculator({ islands }: { islands: Island[] }) {
                       {bossName} caught after <strong className={strongClasses}>{huntCount(milestones.defeat)}</strong>
                     </>
                   )}{' '}
-                  (about {huntCount(result.wardenAttempts)} at {percent(wardenCatchRate)})
+                  ({Number.isFinite(result.wardenAttempts) && <>about {huntCount(result.wardenAttempts)} </>}
+                  at {percent(wardenCatchRate ?? 0)})
                 </li>
               )}
               <li>
@@ -390,8 +392,8 @@ export function FloatingIslandsCalculator({ islands }: { islands: Island[] }) {
             </p>
             <p className="mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400">
               Catch rate {percent(rates.catchRate)}, resource mice caught {percent(rates.resourceCatchRate)} of hunts,{' '}
-              {boss ? <BossNames boss={boss} /> : bossLower} {percent(wardenCatchRate)}
-              {Number.isFinite(enteredWarden) && enteredWarden > 0 && ' (entered)'}.
+              {boss ? <BossNames boss={boss} /> : bossLower} {percent(wardenCatchRate ?? 0)}
+              {entered && ' (entered)'}.
             </p>
           </>
         ) : null}
