@@ -6,11 +6,11 @@
 
 ## How the area works
 
-Fort Rox has a day and a night. During the day, the mice are miners who drop [Meteorite Pieces](/items/meteorite-piece-craft-item), and you hunt them with a Law trap. When you're ready, click **Defend Fort** to start the night. Night mice attack your wall, and every hunt that doesn't catch its mouse damages it. If you last 130 hunts you reach Dawn, where the [Monster of the Meteor](/mice/monster-of-the-meteor) waits. If the wall falls first, you wake up back in the day with a broken wall.
+Fort Rox has a day and a night. During the day, the mice are miners who drop [Meteorite Pieces](/items/meteorite-piece-craft-item), and you hunt them with a Law trap. When you're ready, click **Defend Fort** to start the night. Night mice attack your wall, and every hunt that doesn't catch its mouse damages it. If you last 130 hunts you reach Dawn, where the [Monster of the Meteor](/mice/monster-of-the-meteor) waits. If the wall falls first, you're sent back to the day with a broken wall.
 
 You can retreat from the night whenever you like, but retreating gives up the night's progress: you go back to the day, and the wall keeps whatever health it had. Travelling elsewhere and coming back costs you nothing.
 
-The area runs on five currencies:
+The area uses five currencies:
 
 - **Meteorite Pieces** repair the wall (one piece per point of health) and craft the night cheeses. Day mice drop them, and so does almost everything else here. If you run short, the [King's Arms](/locations/kings-arms) shop sells them for one [King's Credit](/items/prize-credit-stat-item) each.
 - **[Howlite](/items/howlite-stat-item)** and **[Bloodstone](/items/blood-stone-stat-item)** pay for fort upgrades and the area's traps. Night mice drop them, Howlite mostly in the early phases and Bloodstone mostly from Midnight on, and so does the Monster of the Meteor at Dawn.
@@ -120,7 +120,7 @@ Dawn has no hunt limit. You stay until the wall falls, and it falls faster the m
 | 14 | Frenzied | 1500% | 45 | 75 |
 | 15 | Cheesed Off | 1600% | 48 | 80 |
 
-Past 15 catches the name stays at Cheesed Off, but the damage keeps climbing. The Moat comes off after the multiplier, and a hunt that attracts nothing is always 5. This is where the Shielding Charm is most useful: it keeps every miss in the lower column, and at Dawn that's a big difference. A full wall, a Silver Moat, and a high catch rate are what make long Dawns possible.
+Past 15 catches the name stays at Cheesed Off, but the damage keeps climbing. The Moat's reduction is subtracted after the multiplier, and a hunt that attracts nothing is always 5. This is where the Shielding Charm is most useful: it keeps every miss in the lower column, and at Dawn that's a big difference. A full wall, a Silver Moat, and a high catch rate are what make long Dawns possible.
 
 Both mice drop Dawn Dust: the Guardian 1 to 3 (about 2 on average) and the Monster 3 to 8 (about 5.5). The Monster also drops Howlite, Bloodstone, [Ancient Relics](/items/ancient-relic-collectible), and sometimes a [Silver Bolt](/items/silver-bolt-stat-item) or an [Animatronic Bird](/items/droid-bird-stat-item).
 
@@ -148,7 +148,7 @@ The luck that guarantees a catch, with the Ballista and Cannon at level 1:
 
 ### Law
 
-Day mice are weak, so nearly any Law trap will do. The [S.L.A.C. II](/items/slac-ii-sling-weapon) from Claw Shot City is enough. The [Meteor Prison Core Trap](/items/meteor-prison-core-weapon), built here from the Heart of the Meteor's loot, is worth getting even though it's no longer the strongest Law trap: you need it to build the [Ember Prison Core Trap](/items/ember-prison-core-weapon) in Queso Canyon. Stronger options if you have them: the [C.L.A.W. Machine Trap](/items/claw-machine-weapon), [S.T.I.N.G.E.R. Trap](/items/floating-law-upgraded-weapon), and [Rainbow Diamond Ball and Chain Trap](/items/rainbow-diamond-ball-and-chain-weapon).
+Day mice are weak, so nearly any Law trap works. The [S.L.A.C. II](/items/slac-ii-sling-weapon) from Claw Shot City is enough. The [Meteor Prison Core Trap](/items/meteor-prison-core-weapon), built here from the Heart of the Meteor's loot, is worth getting even though it's no longer the strongest Law trap: you need it to build the [Ember Prison Core Trap](/items/ember-prison-core-weapon) in Queso Canyon. Stronger options if you have them: the [C.L.A.W. Machine Trap](/items/claw-machine-weapon), [S.T.I.N.G.E.R. Trap](/items/floating-law-upgraded-weapon), and [Rainbow Diamond Ball and Chain Trap](/items/rainbow-diamond-ball-and-chain-weapon).
 
 ### Shadow
 

@@ -6,7 +6,7 @@ A level-by-level reference for the **[King's Gauntlet](/locations/kings-gauntlet
 - **Conversions** are the recipes the level potion turns into, with the cheese cost per craft in brackets.
 - **SUPER|brie+** and **2nd** columns are the approximate catches to clear the level using [SuperBrie+](/items/super-brie-cheese) or the second-best cheese, plus the relative efficiency multiplier.
 
-## Level 1 — Puppet (anything, high luck)
+## Level 1: Puppet (anything, high luck)
 
 Potion II · PPH ≈ 0.22
 
@@ -22,7 +22,7 @@ Potion II · PPH ≈ 0.22
 **Conversions:** 6 [SUPER|brie+](/items/super-brie-cheese) (0 ea), 4 Swiss (25 ea), 2 Marble (10 ea)
 **Clear estimate:** ~1,000 catches · SUPER|brie+ ×1.32 · 2nd ×0.88
 
-## Level 2 — Thief (physical, high luck)
+## Level 2: Thief (physical, high luck)
 
 Potion III · PPH ≈ 0.15
 
@@ -38,7 +38,7 @@ Potion III · PPH ≈ 0.15
 **Conversions:** 7 [SUPER|brie+](/items/super-brie-cheese) (0 ea), 5 Swiss (50 ea), 4 Marble (25 ea)
 **Clear estimate:** SUPER|brie+ 1,320 ×1.05 · 2nd 880 ×0.75
 
-## Level 3 — Melee (tactical, high luck)
+## Level 3: Melee (tactical, high luck)
 
 Potion IV · PPH ≈ 0.11
 
@@ -54,7 +54,7 @@ Potion IV · PPH ≈ 0.11
 **Conversions:** 6 [SUPER|brie+](/items/super-brie-cheese) (100 ea), 4 Brie (150 ea), 3 Swiss (150 ea)
 **Clear estimate:** SUPER|brie+ 1,386 ×0.66 · 2nd 660 ×0.44
 
-## Level 4 — Bard (tactical, high power)
+## Level 4: Bard (tactical, high power)
 
 Potion V · PPH ≈ 0.11
 
@@ -69,7 +69,7 @@ Potion V · PPH ≈ 0.11
 **Conversions:** 5 [SUPER|brie+](/items/super-brie-cheese) (250 ea), 4 Brie (800 ea), 2 Swiss (800 ea)
 **Clear estimate:** SUPER|brie+ 915 ×0.55 · 2nd 290 ×0.44
 
-## Level 5 — Magic (shadow, Clockapult of Time)
+## Level 5: Magic (shadow, Clockapult of Time)
 
 Potion VI · PPH ≈ 0.11
 
@@ -84,7 +84,7 @@ Potion VI · PPH ≈ 0.11
 **Conversions:** 4 [SUPER|brie+](/items/super-brie-cheese) (500 ea), 3 Brie (1,000 ea)
 **Clear estimate:** SUPER|brie+ 503 ×0.44 · 2nd 128 ×0.33
 
-## Level 6 — Noble (arcane, ACRONYM)
+## Level 6: Noble (arcane, ACRONYM)
 
 Potion VII · PPH ≈ 0.11
 
@@ -97,7 +97,7 @@ Potion VII · PPH ≈ 0.11
 **Conversions:** 3 [SUPER|brie+](/items/super-brie-cheese) (900 ea), 2 Brie (1,500 ea)
 **Clear estimate:** SUPER|brie+ 221 ×0.33 · 2nd 42 ×0.22
 
-## Level 7 — Dust (hydro, Ancient Spear Gun / King's Credits)
+## Level 7: Dust (hydro, Ancient Spear Gun / King's Credits)
 
 Potion VIII · PPH ≈ 0.11
 
@@ -109,10 +109,10 @@ Potion VIII · PPH ≈ 0.11
 **Conversions:** 1 [SUPER|brie+](/items/super-brie-cheese) (2,000 ea), 1 Gouda (15,000 ea)
 **Clear estimate:** SUPER|brie+ 73 ×0.11 · 2nd 9 ×0.11
 
-## Level 8 — Eclipse (forgotten, Ancient Box Trap)
+## Level 8: Eclipse (forgotten, Ancient Box Trap)
 
 | Mouse | Points | Gold | Frequency |
 | --- | --- | --- | --- |
 | Eclipse | 379,000 | 300,000 | Ubiquitous |
 
-There is no level potion to convert — clearing the Eclipse completes the Gauntlet. **Clear estimate:** [SUPER|brie+](/items/super-brie-cheese) ~8 · 2nd ~1.
+There is no level potion to convert, because clearing the Eclipse completes the Gauntlet. **Clear estimate:** [SUPER|brie+](/items/super-brie-cheese) ~8 · 2nd ~1.

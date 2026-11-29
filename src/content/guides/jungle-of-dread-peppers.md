@@ -14,7 +14,7 @@ Which seeds to plant in the **[Jungle of Dread](/locations/jungle-of-dread)** fo
 
 ## Notes
 
-- Each single-color or two-color mix targets one specific mouse, so plant for the mouse you still need rather than farming blind.
-- Minluck values are the lowest luck that guarantees a catch with Shadow, the only power type that works on all six. Hit the minluck and you'll never miss.
+- Each single-color or two-color mix targets one specific mouse, so plant the seeds for the mouse you still need.
+- Minluck values are the lowest luck that guarantees a catch with Shadow, the only power type that works on all six.
 - The **three-seed** combination (Red + Yellow + Blue) grows the special pepper used for the area's hardest targets; their minlucks (139 / 26 / 82) are much higher, so bring your best setup.
 - Use the [catch rate estimator](/catch-rate-estimator) or the [minluck table](/minlucks) to check the luck you need for your own trap and power type.
