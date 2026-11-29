@@ -54,6 +54,11 @@ const TOOL_PATHS = [
   '/valour-rift-floors',
   '/essence-calculator',
   '/queso-pump-calculator',
+  '/moussu-picchu-calculator',
+  '/floating-islands-calculator',
+  '/bristle-woods-sand-calculator',
+  '/fort-rox-calculator',
+  '/furoma-rift-calculator',
 ];
 
 /**

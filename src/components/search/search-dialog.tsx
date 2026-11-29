@@ -48,6 +48,11 @@ const QUICK_LINKS = [
   '/valour-rift-floors',
   '/essence-calculator',
   '/queso-pump-calculator',
+  '/moussu-picchu-calculator',
+  '/floating-islands-calculator',
+  '/bristle-woods-sand-calculator',
+  '/fort-rox-calculator',
+  '/furoma-rift-calculator',
 ];
 
 /** Records without game art get the same icon the sidebar uses for their section. */

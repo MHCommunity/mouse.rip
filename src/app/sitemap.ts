@@ -3,8 +3,14 @@ import type { MetadataRoute } from 'next';
 import { getResourcesByCategory, getLocations, getOnSiteGuides } from '@/lib/site-data';
 import { getAllGameItems, getAllMice, getAllMiceGroups, getDataUpdatedAt, itemSlug, mouseSlug } from '@/lib/game-data';
 import { orderClassifications } from '@/lib/item-classifications';
+import { itemImageUrl, locationImageUrl, mouseGroupImageUrl, mouseImageUrl } from '@/lib/image-urls';
 
 const BASE_URL = 'https://mouse.rip';
+
+/** Image sitemap entries need absolute URLs; item art kept in this repo is linked by path. */
+function absolute(url: string): string {
+  return url.startsWith('/') ? `${BASE_URL}${url}` : url;
+}
 
 export default function sitemap(): MetadataRoute.Sitemap {
   // When the game data was last actually refreshed — not the build time, which
@@ -26,6 +32,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/valour-rift-floors',
     '/essence-calculator',
     '/queso-pump-calculator',
+    '/moussu-picchu-calculator',
+    '/floating-islands-calculator',
+    '/bristle-woods-sand-calculator',
+    '/fort-rox-calculator',
+    '/furoma-rift-calculator',
     '/catch-rate-estimator',
     '/best-setup',
     '/map-planner',
@@ -41,6 +52,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const guideRoutes = getOnSiteGuides().map((guide) => ({
     url: `${BASE_URL}${guide.url}`,
+    // Only a full date: the sitemap format needs one, and a month ("2017-10") is when an old guide was written
+    // elsewhere, not when this page last changed.
+    ...(guide.updated && /^\d{4}-\d{2}-\d{2}$/.test(guide.updated) ? { lastModified: guide.updated } : {}),
     changeFrequency: 'monthly' as const,
     priority: 0.7,
   }));
@@ -48,6 +62,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const locationRoutes = getLocations().flatMap((region) =>
     region.locations.map((location) => ({
       url: `${BASE_URL}/locations/${location.id}`,
+      images: [locationImageUrl(location.id)],
       changeFrequency: 'monthly' as const,
       priority: 0.6,
     })),
@@ -67,6 +82,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const mouseRoutes = getAllMice().map((mouse) => ({
     url: `${BASE_URL}/mice/${mouseSlug(mouse.type)}`,
+    // So the mouse's picture can turn up in image search, linked back here.
+    ...(mouse.images ? { images: [mouseImageUrl(mouseSlug(mouse.type), 'large')] } : {}),
     lastModified,
     changeFrequency: 'weekly' as const,
     priority: 0.6,
@@ -74,6 +91,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const groupRoutes = getAllMiceGroups().map((group) => ({
     url: `${BASE_URL}/groups/${group.id}`,
+    ...(group.banner ? { images: [mouseGroupImageUrl(group.id)] } : {}),
     lastModified,
     changeFrequency: 'weekly' as const,
     priority: 0.5,
@@ -83,6 +101,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const itemRoutes = items.map((item) => ({
     url: `${BASE_URL}/items/${itemSlug(item.type)}`,
+    ...(item.images ? { images: [absolute(itemImageUrl(item.type, 'large'))] } : {}),
     lastModified,
     changeFrequency: 'weekly' as const,
     priority: 0.5,

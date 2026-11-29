@@ -31,6 +31,31 @@ const features: { href: string; name: string; description: string }[] = [
     name: 'Queso pump calculator',
     description: 'the fastest cheese for farming Nachore.',
   },
+  {
+    href: '/moussu-picchu-calculator',
+    name: 'Moussu Picchu calculator',
+    description: 'the hunts and cheese a Dragon Scale run takes.',
+  },
+  {
+    href: '/floating-islands-calculator',
+    name: 'Floating Islands calculator',
+    description: 'hunts to the warden and the loot your board brings in.',
+  },
+  {
+    href: '/bristle-woods-sand-calculator',
+    name: 'Bristle Woods Rift sand calculator',
+    description: 'the Time Sand an Acolyte Chamber run takes.',
+  },
+  {
+    href: '/fort-rox-calculator',
+    name: 'Fort Rox calculator',
+    description: 'how far a night gets and the nights your next upgrades take.',
+  },
+  {
+    href: '/furoma-rift-calculator',
+    name: 'Furoma Rift calculator',
+    description: 'the hunts, Battery Fragments, and Enerchi a Pagoda cycle comes to.',
+  },
   { href: '/valour-rift-floors', name: 'Valour Rift floors', description: 'which floor types come next.' },
   {
     href: '/catch-rate-estimator',
