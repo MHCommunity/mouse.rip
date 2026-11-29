@@ -290,6 +290,9 @@
       "location",
       "ui"
     ],
+    "locations": [
+      "valour-rift"
+    ],
     "source": "GreasyFork",
     "mhImproved": true
   },
@@ -302,6 +305,9 @@
     "tags": [
       "location",
       "calculator"
+    ],
+    "locations": [
+      "valour-rift"
     ],
     "source": "GreasyFork",
     "mhImproved": true

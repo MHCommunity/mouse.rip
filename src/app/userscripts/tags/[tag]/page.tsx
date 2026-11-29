@@ -11,7 +11,7 @@ import { pageMetadata } from '@/seo';
 import { getResourcesByCategory } from '@/lib/site-data';
 import { Resource } from '@/types';
 import { UserscriptTagBar } from '@/components/userscript-tag-bar';
-import { userscriptTagName } from '@/lib/userscript-tags';
+import { userscriptTagDescription, userscriptTagName } from '@/lib/userscript-tags';
 
 function getUserscriptsByTag(tag: string): Resource[] {
   return getResourcesByCategory('userscript').filter((item) => item.tags?.includes(tag));
@@ -32,7 +32,8 @@ export async function generateMetadata({ params }: { params: Promise<{ tag: stri
 
   return pageMetadata({
     title: `MouseHunt ${userscriptTagName(decoded)} userscripts`,
-    description: `MouseHunt userscripts for ${userscriptTagName(decoded).toLowerCase()}.`,
+    description:
+      userscriptTagDescription(decoded) ?? `MouseHunt userscripts for ${userscriptTagName(decoded).toLowerCase()}.`,
     path: `/userscripts/tags/${tag}`,
   });
 }
@@ -58,6 +59,7 @@ export default async function UserscriptTagPage({ params }: { params: Promise<{ 
 
       <PageHeader
         title={`${userscriptTagName(decoded)} userscripts`}
+        description={userscriptTagDescription(decoded)}
         count={items.length}
         countLabel={items.length === 1 ? 'userscript' : 'userscripts'}
         icon={SwatchIcon}

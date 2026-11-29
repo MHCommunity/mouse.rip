@@ -18,6 +18,30 @@ const TAG_NAMES: Record<string, string> = {
   fun: 'Just for fun',
 };
 
+/** One line on what a tag's scripts do, shown at the top of its page. */
+const TAG_DESCRIPTIONS: Record<string, string> = {
+  ui: 'Scripts that change how the game’s pages look or behave: extra buttons, cleaner layouts, and shortcuts.',
+  location: 'Scripts built for one area, like HUD add-ons and calculators. Each location page lists its own.',
+  stats: 'Scripts that track and show numbers about your hunting: catches, wisdom, and progress.',
+  event: 'Helpers for seasonal events, useful only while the event is running.',
+  calculator: 'Scripts that work something out for you, like a floor estimate or the best next move.',
+  seh: 'Helpers for the Spring Egg Hunt.',
+  gwh: 'Helpers for the Great Winter Hunt.',
+  maps: 'Scripts for treasure maps: highlighting mice, sorting by location, and sharing.',
+  hunting: 'Scripts that help with the hunt itself, like catch rates at your current setup.',
+  items: 'Scripts about items: prices, details, and where they come from.',
+  marketplace: 'Scripts for buying and selling on the Marketplace.',
+  wisdom: 'Scripts for tracking wisdom and how far you are from your next rank.',
+  travel: 'Scripts that make getting around or preparing for an area easier.',
+  halloween: 'Helpers for the Halloween event.',
+  journal: 'Scripts that change your hunter journal.',
+  fun: 'Scripts that change how things look, just for fun.',
+};
+
+export function userscriptTagDescription(tag: string): string | undefined {
+  return TAG_DESCRIPTIONS[tag];
+}
+
 export function userscriptTagName(tag: string): string {
   return TAG_NAMES[tag] ?? tag.charAt(0).toUpperCase() + tag.slice(1);
 }
