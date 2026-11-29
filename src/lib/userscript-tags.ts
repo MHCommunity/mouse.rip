@@ -21,9 +21,10 @@ const TAG_NAMES: Record<string, string> = {
 /** One line on what a tag's scripts do, shown at the top of its page. */
 const TAG_DESCRIPTIONS: Record<string, string> = {
   ui: 'Scripts that change how the game’s pages look or behave: extra buttons, cleaner layouts, and shortcuts.',
-  location: 'Scripts built for one area, like HUD add-ons and calculators. Each location page lists its own.',
+  location:
+    'Scripts built for one area, like calculators and add-ons for its display. Each location page lists its own.',
   stats: 'Scripts that track and show numbers about your hunting: catches, wisdom, and progress.',
-  event: 'Helpers for seasonal events, useful only while the event is running.',
+  event: 'Helpers for seasonal events.',
   calculator: 'Scripts that work something out for you, like a floor estimate or the best next move.',
   seh: 'Helpers for the Spring Egg Hunt.',
   gwh: 'Helpers for the Great Winter Hunt.',
