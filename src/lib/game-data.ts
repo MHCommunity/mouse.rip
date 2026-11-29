@@ -16,6 +16,7 @@ import type {
   Mouse,
   MouseMapRow,
 } from '@/types';
+import { currentMapRows } from '@/lib/mouse-maps';
 
 // These datasets are large (multiple MB). We read them from disk at build time
 // (pages are statically generated) instead of `import`-ing them, so they never
@@ -221,9 +222,9 @@ export function getMouseAttraction(mouseId: number): AttractionRow[] {
 
 const getMouseMapRows = lazy(() => readJson<Record<string, MouseMapRow[]>>('mouse-maps.json'));
 
-/** The treasure maps a mouse can turn up on (from MHCT). */
+/** The treasure maps a mouse can turn up on now (from MHCT), leaving out retired ones. */
 export function getMouseMaps(mouseId: number): MouseMapRow[] {
-  return getMouseMapRows()[String(mouseId)] ?? [];
+  return currentMapRows(getMouseMapRows()[String(mouseId)] ?? []);
 }
 
 const getEstimatorItems = lazy(() => {
