@@ -14,6 +14,8 @@ export const ResourceSchema = z.object({
   tags: z.array(z.string()).optional(),
   /** Guides only: who wrote it, as the guide itself credits them. */
   authors: z.array(z.string()).optional(),
+  /** Guides only: who wrote the guide this one was rewritten from. Shown as "Originally by" in place of a byline. */
+  originalAuthors: z.array(z.string()).optional(),
   /** Guides only: when the guide was last updated (YYYY-MM or YYYY-MM-DD): the date it states, else a best guess. */
   updated: z.string().optional(),
   /** Userscripts only: MouseHunt Improved has the same feature built in. */

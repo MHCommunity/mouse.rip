@@ -98,7 +98,7 @@
   {
     "id": "minimum-luck-values",
     "name": "Minimum Luck Values List",
-    "description": "Minluck values for all mice.",
+    "description": "The luck that guarantees a catch, for every mouse.",
     "url": "https://docs.google.com/spreadsheets/d/13hKjNDFTFR3rTkmQzyi3d4ZDOlQJUvTfWPDQemmFW_Y/edit#gid=824520716",
     "source": "Google Sheets",
     "category": "spreadsheet"
@@ -138,7 +138,7 @@
   {
     "id": "mousehunt-item-db",
     "name": "MouseHunt Item DB",
-    "description": "Item IDs, types, stats, and more.",
+    "description": "Item IDs, types, and stats.",
     "url": "https://docs.google.com/spreadsheets/d/1xWFQgV3T2NOvfN_I8kvFxWHbH9i240rp2UFi2SEi6Zc/edit#gid=1624144283",
     "source": "Google Sheets",
     "category": "spreadsheet"
@@ -175,7 +175,7 @@
   {
     "id": "map-solver",
     "name": "MH-Tools Map Solver",
-    "description": "MH-Tools' map solver: paste your treasure map's mice to find the locations that attract the most of them.",
+    "description": "Paste your treasure map's mice to find the locations that attract the most of them.",
     "url": "https://tsitu.github.io/MH-Tools/map.html",
     "source": "tsitu.github.io",
     "category": "tool",
@@ -488,7 +488,7 @@
   {
     "id": "labyrinth-guide",
     "name": "Labyrinth & Zokor Guide",
-    "description": "Conquering the 100-clue maze: clue management, hallway strategy, and trap/base progression.",
+    "description": "Clue management, hallway strategy, and trap and base progression for the 100-clue maze.",
     "url": "/guides/labyrinth-guide",
     "authors": [
       "Aard"
@@ -584,8 +584,7 @@
     "name": "Fort Rox Guide",
     "description": "Getting in, fort upgrades, the five night phases, Dawn, and the Heart of the Meteor, with trap picks by power type.",
     "url": "/guides/fort-rox",
-    "sourceUrl": "https://docs.google.com/document/d/1QcjnW_B3V3emuZz4mbQsJ88hbsllaMum9qgjvke",
-    "authors": [
+    "originalAuthors": [
       "Silvermane"
     ],
     "updated": "2026-11-28",
@@ -604,7 +603,7 @@
     "description": "The chambers and their mini-games, Rift gear worth buying, and charging, draining, and catching the Absolute Acolyte.",
     "url": "/guides/bristle-woods-rift",
     "sourceUrl": "https://web.archive.org/web/20251015114148/http://www.cherecwich.com/bristle-woods-rift.html",
-    "authors": [
+    "originalAuthors": [
       "Silvermane"
     ],
     "updated": "2026-11-28",
@@ -623,7 +622,7 @@
     "description": "Farming potions and vines, raising the wind and rain to a storm, and farming Dragon Scales from Ful'Mina.",
     "url": "/guides/moussu-picchu",
     "sourceUrl": "https://web.archive.org/web/20251110075054/http://www.cherecwich.com/moussu-picchu.html",
-    "authors": [
+    "originalAuthors": [
       "Silvermane"
     ],
     "updated": "2026-11-28",

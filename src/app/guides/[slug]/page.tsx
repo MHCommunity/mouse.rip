@@ -40,7 +40,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 /** Where a guide first appeared, by name rather than as a long raw link. */
 function sourceName(url: string): string {
   try {
-    const host = new URL(url).hostname.replace(/^www\./, '');
+    // A Wayback Machine link is named for the site it archives.
+    const archived = /^https?:\/\/web\.archive\.org\/web\/\d+[a-z_]*\/(.+)$/.exec(url)?.[1];
+    const host = new URL(archived ?? url).hostname.replace(/^www\./, '');
     const names: Record<string, string> = {
       'docs.google.com': 'Google Docs',
       'reddit.com': 'Reddit',
@@ -135,9 +137,10 @@ export default async function Guide({ params }: { params: Promise<{ slug: string
         <Markdown>{body}</Markdown>
       </article>
 
-      {(guide.authors?.length || guide.sourceUrl || guide.updated) && (
+      {(guide.authors?.length || guide.originalAuthors?.length || guide.sourceUrl || guide.updated) && (
         <footer className="mt-12 border-t border-zinc-200 pt-4 text-sm text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
           {guide.authors?.length ? <>By {listFormat.format(guide.authors)}. </> : null}
+          {guide.originalAuthors?.length ? <>Originally by {listFormat.format(guide.originalAuthors)}. </> : null}
           {guide.sourceUrl && (
             <>
               First published on <PageLink href={guide.sourceUrl}>{sourceName(guide.sourceUrl)}</PageLink>.{' '}
