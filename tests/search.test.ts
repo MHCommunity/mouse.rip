@@ -200,6 +200,11 @@ describe('more shorthand', () => {
   ])('%p finds %p', (query, expected) => {
     expect(titles(query, 6).join(' | ')).toContain(expected);
   });
+
+  test('"mopi guide" finds the guide first, not only the calculator', () => {
+    expect(titles('mopi guide', 1)).toEqual(['Moussu Picchu Guide']);
+    expect(titles('mopi', 6)).toContain('Moussu Picchu Guide');
+  });
 });
 
 describe('weights', () => {

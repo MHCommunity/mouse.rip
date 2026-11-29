@@ -541,6 +541,7 @@ const SYNONYMS: Record<string, string[]> = {
   superbrie: ['super brie'],
   sos: ['school of sorcery'],
   mp: ['moussu picchu'],
+  mopi: ['moussu picchu'],
   mhct: ['mousehunt community tools'],
 };
 
