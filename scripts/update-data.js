@@ -86,8 +86,8 @@ export const validateMinimumCoverage = (label, currentCount, previousCount, rati
   }
   if (currentCount < minimum) {
     throw new Error(
-      `${label}: received ${currentCount} records; expected at least ${minimum} ` +
-        `based on the previous ${previousCount} — refusing to replace the snapshot`,
+      `${label}: received ${currentCount} records, expected at least ${minimum} ` +
+        `based on the previous ${previousCount}; refusing to replace the snapshot`,
     );
   }
 };
@@ -307,7 +307,7 @@ export const fetchPerEntity = async (
       .map(({ id, error }) => `${id} (${error instanceof Error ? error.message : 'unknown error'})`)
       .join(', ');
     throw new Error(
-      `${label}: ${failures.length}/${ids.length} requests failed after retries: ${sample} — ` +
+      `${label}: ${failures.length}/${ids.length} requests failed after retries: ${sample}; ` +
         'refusing to write a partial dataset',
     );
   }

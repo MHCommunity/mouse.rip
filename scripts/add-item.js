@@ -4,7 +4,7 @@ import { cancel, group, intro, isCancel, outro, multiselect, confirm, select, te
 import locations from '../src/data/locations.json' assert { type: 'json' };
 
 async function addItem() {
-  intro('Add New Item');
+  intro('Add new item');
 
   try {
     const item = await group(
@@ -12,7 +12,6 @@ async function addItem() {
         title: () =>
           text({
             message: 'What is the title of the item?',
-            placeholder: 'Enter item title...',
             required: true,
             validate: (value) => {
               if (!value || value.trim() === '') {
@@ -28,7 +27,6 @@ async function addItem() {
         description: () =>
           text({
             message: 'Enter a description (optional):',
-            placeholder: 'Brief description of the item...',
           }),
         source: ({ results }) => {
           let initialValue = '';
@@ -194,7 +192,7 @@ ${JSON.stringify(newItem, null, 2)}`;
     items.push(newItem);
     fs.writeFileSync(itemsPath, JSON.stringify(items, null, 2));
 
-    outro(`✅ Item "${item.title}" added successfully! (ID: ${newItem.id})`);
+    outro(`Added "${item.title}" (ID: ${newItem.id}).`);
   } catch (error) {
     cancel(`Error adding item: ${error.message}`);
     process.exit(1);
