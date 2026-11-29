@@ -84,10 +84,22 @@ const FUEL_OPTIONS = [
 
 const optionalNumber = (value: unknown) => value === undefined || (typeof value === 'number' && Number.isFinite(value));
 
+/** A cleared number as saved: null, since JSON leaves undefined out and a field that's left out takes its default. */
+type Cleared<T> = { [K in keyof T]: Exclude<T[K], undefined> | (undefined extends T[K] ? null : never) };
+type Saved = Omit<Cleared<Entries>, 'bag'> & { bag: Cleared<Entries['bag']> };
+
+const swap = (value: object, empty: null | undefined) =>
+  Object.fromEntries(Object.entries(value).map(([key, field]) => [key, field ?? empty]));
+const toSaved = (entries: Entries) => ({ ...swap(entries, null), bag: swap(entries.bag, null) }) as Saved;
+const fromSaved = (saved: Saved) =>
+  ({ ...swap(saved, undefined), bag: saved.bag && swap(saved.bag, undefined) }) as Entries;
+
+const EMPTY_SAVED = toSaved(EMPTY);
+
 /** Entries saved on an earlier visit, if they still make sense. */
-function parseEntries(saved: unknown): Entries | undefined {
+function parseEntries(saved: unknown): Saved | undefined {
   if (!saved || typeof saved !== 'object') return undefined;
-  const partial = saved as Partial<Entries>;
+  const partial: Partial<Entries> = fromSaved(saved as Saved);
   const entries: Entries = { ...EMPTY, ...partial, bag: { ...EMPTY.bag, ...partial.bag } };
   const valid =
     [entries.arcane, entries.shadow, entries.draconic, entries.base, entries.charm].every(
@@ -100,7 +112,7 @@ function parseEntries(saved: unknown): Entries | undefined {
       optionalNumber,
     ) &&
     FUEL_OPTIONS.some((option) => option.value === entries.fuelAt);
-  return valid ? entries : undefined;
+  return valid ? toSaved(entries) : undefined;
 }
 
 const BAG_FIELDS: { key: keyof Bag; label: string; type: string }[] = [
@@ -181,7 +193,10 @@ function phasesFor(catalog: Catalog, entries: Equipment): Phases | undefined {
 
 export function MoussuPicchuCalculator({ data }: { data: RawCatchRateData }) {
   const catalog = useMemo(() => buildCatalog(data), [data]);
-  const [entries, setEntries] = useStoredState('mouse.rip:moussu-picchu-calculator', EMPTY, parseEntries);
+  const [saved, setSaved] = useStoredState('mouse.rip:moussu-picchu-calculator', EMPTY_SAVED, parseEntries);
+  const entries = useMemo(() => fromSaved(saved), [saved]);
+  const setEntries = (update: (current: Entries) => Entries) =>
+    setSaved((current) => toSaved(update(fromSaved(current))));
   const set =
     <K extends keyof Entries>(key: K) =>
     (value: Entries[K]) =>
