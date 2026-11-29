@@ -4,7 +4,7 @@ import { Link } from '@/components/site-link';
 
 import { LocationCell } from '@/components/mhct-cells';
 import type { ConvertibleRow, FoundInConvertible, ItemDropper, MapRelation } from '@/types';
-import { formatCompactNumber, formatNumber } from '@/utils';
+import { formatCompactNumber, formatCount, formatNumber } from '@/utils';
 import { itemImageUrl } from '@/lib/image-urls';
 import { ConvertibleContents } from './convertible-contents';
 import { SectionHeading } from '@/components/section-heading';
@@ -75,11 +75,11 @@ function DropsTable({ rows }: { rows: ItemDropper[] }) {
               <td className="py-2 pr-3 pl-1 text-right align-top font-medium tabular-nums text-zinc-900 sm:px-4 dark:text-white">
                 {row.drop_likelihood}%{/* On phones Qty and Sample are hidden, so the sample rides under the rate. */}
                 <span className="block text-xs font-normal text-zinc-600 sm:hidden dark:text-zinc-400">
-                  {formatCompactNumber(row.catches)} catches
+                  {formatCompactNumber(row.catches)} {row.catches === 1 ? 'catch' : 'catches'}
                 </span>
               </td>
               <td className="hidden px-3 py-2 text-right align-top tabular-nums text-zinc-600 sm:table-cell sm:px-4 dark:text-zinc-400">
-                {formatNumber(row.catches)} catches
+                {formatCount(row.catches, 'catch', 'catches')}
               </td>
             </tr>
           ))}

@@ -121,7 +121,7 @@ function AttractionTable({
                 {formatAttractionRate(row.rate)}
                 {/* On phones the Sample column is hidden, so the sample rides under the rate. */}
                 <span className="block text-xs font-normal whitespace-nowrap text-zinc-600 sm:hidden dark:text-zinc-400">
-                  {row.total_hunts ? `${formatCompactNumber(row.total_hunts)} hunts` : 'MH-Tools'}
+                  {row.total_hunts ? `${formatCompactNumber(row.total_hunts)} ${row.total_hunts === 1 ? 'hunt' : 'hunts'}` : 'MH-Tools'}
                 </span>
               </td>
               <td className="hidden px-3 py-2 text-right align-top tabular-nums text-zinc-600 sm:table-cell sm:px-4 dark:text-zinc-400">
