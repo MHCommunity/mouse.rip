@@ -141,7 +141,7 @@ describe('fetched data is safe to build pages from', () => {
 
   // The trap effects come from a spreadsheet anyone in the community may be able to edit.
   test('trap effects carry no links', () => {
-    const text = fs.readFileSync(path.join(ROOT, 'src/data/trap-effects.json'), 'utf8');
+    const text = fs.readFileSync(path.join(ROOT, 'src/data/generated/trap-effects.json'), 'utf8');
     expect(text.match(/https?:\/\/\S+|www\.\S+|\b[a-z0-9-]+\.(?:com|net|org|io|rip|gg|ly|co)\b/gi) ?? []).toEqual([]);
   });
 });

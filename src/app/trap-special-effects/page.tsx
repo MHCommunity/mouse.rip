@@ -4,10 +4,9 @@ import { SparklesIcon } from '@heroicons/react/20/solid';
 import { PageHeader } from '@/components/page-header';
 import { PageLink } from '@/components/page-link';
 
-import { getAllGameItems, itemSlug } from '@/lib/game-data';
+import { itemSlug } from '@/lib/game-data';
 import { itemImageUrl } from '@/lib/image-urls';
 import { getLocations, getTrapEffects } from '@/lib/site-data';
-import { matchEffectItems } from '@/lib/trap-effect-items';
 import { ogCard, pageMetadata } from '@/seo';
 import type { TrapEffect } from '@/types';
 import { EffectsBrowser, type EffectItem, type EffectLocation, type SharedEffect } from './effects-browser';
@@ -43,24 +42,15 @@ export default function TrapSpecialEffectsPage() {
     }
   }
 
-  // The sheet names traps, bases and charms loosely; link the ones that clearly match an item.
-  const equipment = getAllGameItems().filter((item) =>
-    ['weapon', 'base', 'trinket', 'bait'].includes(item.classification),
-  );
-  const itemsFor = new Map<string, EffectItem[]>();
-  const withItems = (effect: TrapEffect) => {
-    if (!itemsFor.has(effect.name)) {
-      itemsFor.set(
-        effect.name,
-        matchEffectItems(effect.name, equipment).map((item) => ({
-          name: item.name,
-          href: `/items/${itemSlug(item.type)}`,
-          image: itemImageUrl(item.type),
-        })),
-      );
-    }
-    return { ...effect, items: itemsFor.get(effect.name) };
-  };
+  // api.mouse.rip matches the sheet's loose names to items.
+  const withItems = (effect: TrapEffect) => ({
+    ...effect,
+    items: effect.items.map((item): EffectItem => ({
+      name: item.name,
+      href: `/items/${itemSlug(item.type)}`,
+      image: itemImageUrl(item.type),
+    })),
+  });
 
   const locations: EffectLocation[] = getTrapEffects()
     .filter((entry) => entry.effects.length > 0)

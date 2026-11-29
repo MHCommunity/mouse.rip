@@ -16,7 +16,7 @@ export interface EffectItem {
   image: string;
 }
 
-type TrapEffect = SheetEffect & { items?: EffectItem[] };
+type TrapEffect = Omit<SheetEffect, 'items'> & { items?: EffectItem[] };
 
 export interface EffectLocation {
   /** The location's id where it has a page, otherwise a slug of its name. Used in ?location=. */

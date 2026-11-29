@@ -3,7 +3,7 @@ import titles from '@/data/generated/titles.json';
 import relicHunterHints from '@/data/generated/relic-hunter-hints.json';
 import resources from '@/data/resources.json';
 import locations from '@/data/locations.json';
-import trapEffects from '@/data/trap-effects.json';
+import trapEffects from '@/data/generated/trap-effects.json';
 import userscripts from '@/data/userscripts.json';
 
 import { Environment, LocationRegion, Resource, RelicHunterHints, Title, TrapEffectLocation } from '@/types';

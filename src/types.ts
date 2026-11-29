@@ -62,14 +62,24 @@ export interface Title {
   name_male?: string;
 }
 
+export interface TrapEffectItem {
+  id: number;
+  type: string;
+  name: string;
+}
+
 export interface TrapEffect {
   name: string;
   effect: string;
+  /** The items the sheet's name covers, matched by api.mouse.rip. */
+  items: TrapEffectItem[];
 }
 
 export interface TrapEffectLocation {
   region: string;
   location: string;
+  /** The environment's type, or null for the "Everywhere" and event rows. */
+  location_type: string | null;
   effects: TrapEffect[];
 }
 

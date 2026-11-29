@@ -118,6 +118,8 @@ const updateDataFiles = async () => {
     { file: 'mice-regions', shape: 'array', validateCoverage: true },
     { file: 'titles', shape: 'array', validateCoverage: true },
     { file: 'relic-hunter-hints', shape: 'record', validateCoverage: true },
+    // The community trap effects sheet, which the API reads and links to items.
+    { file: 'trap-effects', shape: 'array', validateCoverage: true },
     { file: 'game-items', shape: 'array', validateCoverage: true },
   ];
 
