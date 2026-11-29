@@ -20,6 +20,9 @@
 //   the Ram never shows up; Gouda draws it.
 // - Upgrade costs are the game's current ones. The sheet has the costs from before the November 2022 rebalance,
 //   and its table leaves out the Bloodstone the Blood Bastion and Moonbeam Fortress walls take.
+// - Howlite and Bloodstone come from what each mouse drops and how many of each the setup catches, on current
+//   MHCT drop rates. The sheet has one figure a catch for each cheese and phase, recorded before the rebalance
+//   changed the drop tables.
 // - One charm for the whole night, but a cheese for each phase. The sheet takes a charm for each phase too.
 // - The trap for each phase is whichever of the two goes further on the wall: the least damage for each step of
 //   progress. The sheet's script picks one but doesn't say how.
@@ -80,29 +83,23 @@ interface Loot {
   bloodstone: number;
 }
 
-/** Howlite and Bloodstone per catch, from MHCT via the sheet's Loot tab. A pairing with no record drops nothing. */
-export const LOOT_PER_CATCH: Record<Cheese, Record<Stage, Loot>> = {
-  gouda_cheese: {
-    Twilight: { howlite: 0.123, bloodstone: 0 },
-    Midnight: { howlite: 0.201, bloodstone: 0.113 },
-    Pitch: { howlite: 0.158, bloodstone: 0.211 },
-    'Utter Darkness': { howlite: 0.055, bloodstone: 0.0642 },
-    'First Light': { howlite: 0.0488, bloodstone: 0 },
-  },
-  crescent_cheese: {
-    Twilight: { howlite: 0.479, bloodstone: 0.000356 },
-    Midnight: { howlite: 0.549, bloodstone: 0.153 },
-    Pitch: { howlite: 0.504, bloodstone: 0.289 },
-    'Utter Darkness': { howlite: 0.413, bloodstone: 0.426 },
-    'First Light': { howlite: 0.41, bloodstone: 0.509 },
-  },
-  moon_cheese: {
-    Twilight: { howlite: 0.526, bloodstone: 0 },
-    Midnight: { howlite: 0.662, bloodstone: 0.154 },
-    Pitch: { howlite: 0.613, bloodstone: 0.308 },
-    'Utter Darkness': { howlite: 0.449, bloodstone: 0.465 },
-    'First Light': { howlite: 0.465, bloodstone: 0.573 },
-  },
+/**
+ * Howlite and Bloodstone per catch for each night mouse that drops them: drop chance times average quantity, from
+ * MHCT's Fort Rox records by way of api.mouse.rip (November 2026). A mouse that isn't listed drops neither.
+ */
+export const LOOT_PER_MOUSE: Record<string, Loot> = {
+  were_alpha: { howlite: 1, bloodstone: 0 },
+  good_supply_night: { howlite: 2, bloodstone: 0 },
+  wereminer: { howlite: 0.5, bloodstone: 0 },
+  mischievous_wereminer: { howlite: 0.327, bloodstone: 0 },
+  werehauler: { howlite: 0.236, bloodstone: 0 },
+  wealthy_werewarrior: { howlite: 0, bloodstone: 0.579 },
+  arcane_summoner: { howlite: 2.49, bloodstone: 1 },
+  moonstone_slinger: { howlite: 0.531, bloodstone: 0.286 },
+  moonstone_golem: { howlite: 0.408, bloodstone: 0.502 },
+  moonstone_mystic: { howlite: 0.341, bloodstone: 1.51 },
+  cursed_taskmaster: { howlite: 0, bloodstone: 0.82 },
+  night_watcher: { howlite: 0, bloodstone: 0.261 },
 };
 
 export const PARTS = ['wall', 'ballista', 'cannon', 'moat'] as const;
@@ -132,7 +129,7 @@ export interface Cost {
 
 /**
  * What each level costs, keyed by the level bought: the game's costs since its November 2022 Fort Rox rebalance, as
- * MHWiki lists them. The sheet predates that update and has the older, higher ones.
+ * its upgrade panel and MHWiki both list them. The sheet predates that update and has the older, higher ones.
  */
 export const UPGRADE_COST: Record<Part, Record<number, Cost & { name: string }>> = {
   wall: {
@@ -167,16 +164,34 @@ export interface Odds {
   ram: number;
   /** Every other mouse attracted and not caught. */
   miss: number;
+  /** Howlite and Bloodstone a hunt, from the mice this setup catches. */
+  howlite: number;
+  bloodstone: number;
 }
 
 export function oddsFromEstimate(result: Estimate): Odds {
-  const odds: Odds = { catch: 0, noAttraction: 0, nightmancerMiss: 0, nightfireMiss: 0, ram: 0, miss: 0 };
+  const odds: Odds = {
+    catch: 0,
+    noAttraction: 0,
+    nightmancerMiss: 0,
+    nightfireMiss: 0,
+    ram: 0,
+    miss: 0,
+    howlite: 0,
+    bloodstone: 0,
+  };
   let attracted = 0;
   for (const mouse of result.mice) {
     const attraction = mouse.attraction / 100;
-    const missed = attraction - mouse.catches / 100;
+    const caught = mouse.catches / 100;
+    const missed = attraction - caught;
+    const loot = LOOT_PER_MOUSE[mouse.type];
     attracted += attraction;
-    odds.catch += mouse.catches / 100;
+    odds.catch += caught;
+    if (loot) {
+      odds.howlite += caught * loot.howlite;
+      odds.bloodstone += caught * loot.bloodstone;
+    }
     if (mouse.type === BATTERING_RAM) odds.ram += attraction;
     else if (mouse.type === NIGHTMANCER) odds.nightmancerMiss += missed;
     else if (mouse.type === NIGHTFIRE) odds.nightfireMiss += missed;
@@ -219,14 +234,13 @@ export function progressPerHunt(odds: Odds): number {
   return 1 - odds.nightmancerMiss * NIGHTMANCER_PUSHBACK;
 }
 
-export function toStep(odds: Odds, stage: Stage, cheese: Cheese, moat: number, shielding: boolean): Step {
-  const loot = LOOT_PER_CATCH[cheese][stage];
+export function toStep(odds: Odds, moat: number, shielding: boolean): Step {
   return {
     catchRate: odds.catch,
     damage: damagePerHunt(odds, moat, shielding),
     progress: progressPerHunt(odds),
-    howlite: odds.catch * loot.howlite,
-    bloodstone: odds.catch * loot.bloodstone,
+    howlite: odds.howlite,
+    bloodstone: odds.bloodstone,
   };
 }
 

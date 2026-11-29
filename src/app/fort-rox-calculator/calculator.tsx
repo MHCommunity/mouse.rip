@@ -216,12 +216,7 @@ function oddsTableFor(catalog: Catalog, entries: Equipment): OddsTable | undefin
 type Choices = Record<Stage, { trap: Trap; step: Step }>;
 
 /** The better trap for each phase with the fort at these levels, or undefined if a phase has nothing to go on. */
-function choicesFor(
-  table: OddsTable,
-  fort: Fort,
-  cheese: Record<Stage, Cheese>,
-  shielding: boolean,
-): Choices | undefined {
+function choicesFor(table: OddsTable, fort: Fort, shielding: boolean): Choices | undefined {
   const byStage = table.get(`${fort.ballista}-${fort.cannon}`);
   if (!byStage) return undefined;
   const choices = {} as Choices;
@@ -229,7 +224,7 @@ function choicesFor(
     const choice = betterStep(
       TRAPS.map((trap) => {
         const odds = byStage[stage][trap];
-        return { trap, step: odds && toStep(odds, stage, cheese[stage], fort.moat, shielding) };
+        return { trap, step: odds && toStep(odds, fort.moat, shielding) };
       }),
     );
     if (!choice) return undefined;
@@ -316,12 +311,12 @@ function Calculator({
   const shielding = charm === SHIELDING_CHARM;
   const tonight = useMemo(() => {
     if (!oddsTable) return undefined;
-    const choices = choicesFor(oddsTable, fort, cheese, shielding);
+    const choices = choicesFor(oddsTable, fort, shielding);
     if (!choices) return undefined;
     const full = WALL_HEALTH[fort.wall];
     const start = Math.min(full, Math.max(0, health ?? full));
     return { choices, start, night: runNight(stepsOf(choices), start) };
-  }, [oddsTable, fort, cheese, shielding, health]);
+  }, [oddsTable, fort, shielding, health]);
 
   const result = useMemo(() => {
     if (!oddsTable || !tonight) return undefined;
@@ -331,11 +326,11 @@ function Calculator({
       inventory: { howlite: howlite ?? 0, bloodstone: bloodstone ?? 0 },
       order,
       stepsFor: (levels) => {
-        const choices = choicesFor(oddsTable, levels, cheese, shielding);
+        const choices = choicesFor(oddsTable, levels, shielding);
         return choices && stepsOf(choices);
       },
     });
-  }, [oddsTable, tonight, fort, health, howlite, bloodstone, order, cheese, shielding]);
+  }, [oddsTable, tonight, fort, health, howlite, bloodstone, order, shielding]);
 
   const trapName = (trap: Trap) => catalog.weapons.get(entries[trap])?.name ?? '';
 
