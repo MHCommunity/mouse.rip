@@ -267,14 +267,20 @@ function LocationEffects({
   );
 }
 
+/** More pictures than this don't fit beside the name in the 14rem column, so they go on their own line. */
+const INLINE_ITEMS = 3;
+
 /** The trap, base or charm with its picture; the name links to its page when it's one item. */
 function EffectName({ effect }: { effect: TrapEffect }) {
   const items = effect.items ?? [];
   const single = items.length === 1 ? items[0] : undefined;
+  const stacked = items.length > INLINE_ITEMS;
   return (
-    <span className="flex items-start gap-2 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+    <span
+      className={`flex ${stacked ? 'flex-col gap-1' : 'items-start gap-2'} text-sm font-semibold text-zinc-900 dark:text-zinc-100`}
+    >
       {items.length > 0 && (
-        <span className="flex shrink-0 gap-1">
+        <span className={`flex gap-1 ${stacked ? 'flex-wrap' : 'shrink-0'}`}>
           {items.map((item) => (
             <Link key={item.href} href={item.href} title={item.name} className="shrink-0">
               <GameImage src={item.image} width={24} height={24} className="size-6 object-contain" />
