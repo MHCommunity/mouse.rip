@@ -321,10 +321,36 @@ function row(step: StepKey, hunts: number, paladinMisses: number): Row {
   return { step, hunts: whole(hunts), sand: whole(hunts * (1 + Math.max(0, paladinMisses))) };
 }
 
-/** The whole catching hunts `sand` pays for, Portal Paladins' thefts included, and the chance one of them catches him. */
-function catchWith(odds: StepOdds, sand: number): { hunts: number; catchChance: number } {
-  const hunts = Math.floor(Math.max(0, sand) / (1 + Math.max(0, odds.paladinMisses)));
-  return { hunts, catchChance: 1 - (1 - (odds.acolyteChance ?? 0)) ** hunts };
+/**
+ * About how many catching hunts `sand` pays for, Portal Paladins' thefts included, and the chance one of them catches
+ * him. The chance comes from hunt by hunt outcomes, not the average cost: 1 Time Sand always buys a hunt, even when a
+ * Portal Paladin could steal a second one.
+ */
+export function catchWith(odds: StepOdds, sand: number): { hunts: number; catchChance: number } {
+  const left = Math.floor(Math.max(0, sand));
+  const average = Math.floor(left / (1 + Math.max(0, odds.paladinMisses)));
+  return { hunts: left > 0 ? Math.max(1, average) : 0, catchChance: catchChanceWith(odds, left) };
+}
+
+/**
+ * The chance `sand` catches him, where each hunt catches him (ending it), or a Portal Paladin gets away and the hunt
+ * costs 2 sand, or it costs 1. A run over sand left, so it costs one step per sand.
+ */
+function catchChanceWith(odds: StepOdds, sand: number): number {
+  const catchOdds = Math.min(1, Math.max(0, odds.acolyteChance ?? 0));
+  const theft = Math.min(1 - catchOdds, Math.max(0, odds.paladinMisses));
+  const plain = 1 - catchOdds - theft;
+  // Chance with one and two fewer sand; a theft on the last sand just leaves none, the same as no sand.
+  let prev = 0;
+  let prev2 = 0;
+  for (let s = 1; s <= sand; s++) {
+    const next = catchOdds + theft * prev2 + plain * prev;
+    prev2 = prev;
+    prev = next;
+    // More sand only nudges a chance this close to certain, so thousands of sand needn't all be walked.
+    if (1 - next < 1e-12) return next;
+  }
+  return prev;
 }
 
 /** Where `sand` runs out in `run`, which it doesn't cover. */

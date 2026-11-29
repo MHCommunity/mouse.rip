@@ -127,6 +127,8 @@ const strongClasses = 'font-semibold text-zinc-950 dark:text-white';
 const mutedClasses = 'mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400';
 
 const percent = (value: number) => `${(value * 100).toFixed(1)}%`;
+/** A chance that rounds to 100.0% isn't certain, so it says so. */
+const chance = (value: number) => (value > 0.999 && value < 1 ? 'over 99.9%' : percent(value));
 const ordinal = (n: number) => {
   const tens = n % 100;
   const suffix = tens >= 11 && tens <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] ?? 'th');
@@ -466,9 +468,13 @@ function Headline({ result, sand }: { result: Plan; sand: number }) {
                 {' '}
                 That’s {formatNumber(result.atCatch.hunts)} {result.atCatch.hunts === 1 ? 'hunt' : 'hunts'} at the
                 Absolute Acolyte, about a{' '}
-                <strong className={strongClasses}>{percent(result.atCatch.catchChance)}</strong> chance to catch him.
+                <strong className={strongClasses}>{chance(result.atCatch.catchChance)}</strong> chance to catch him.
               </>
             )}
+          </>
+        ) : sand === 0 ? (
+          <>
+            You need about <strong className={strongClasses}>{formatNumber(result.short)}</strong> Time Sand.
           </>
         ) : result.reached === result.catches ? (
           <>

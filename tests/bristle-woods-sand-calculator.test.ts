@@ -14,6 +14,7 @@ import {
   acolyteSandAfterCharge,
   boxFor,
   catchHunts,
+  catchWith,
   chargeHunts,
   drainHunts,
   gearOdds,
@@ -200,6 +201,22 @@ describe('plan', () => {
     // Not at the catch yet, or the goal is further runs away: the chance isn't this sand's alone to give.
     expect(ok(plan(input({ sand: 1000 }))).atCatch).toBeUndefined();
     expect(ok(plan(input({ ...atCatch, sand: 1000, goal: 3 }))).atCatch).toBeUndefined();
+  });
+
+  test('1 Time Sand at the catch still buys a hunt when a Portal Paladin could steal another', () => {
+    const steps = { ...SHEET_STEPS, catch: { ...SHEET_STEPS.catch, paladinMisses: 0.2 } };
+    const a = steps.catch.acolyteChance ?? 0;
+    const result = ok(plan(input({ steps, progress: { obelisk: 100, acolyteSand: 0 }, sand: 1 })));
+    expect(result.shortfall?.step).toBe('catch');
+    if (result.shortfall?.step === 'catch') {
+      expect(result.shortfall.huntsLeft).toBe(1);
+      expect(result.shortfall.catchChance).toBeCloseTo(a, 9);
+    }
+    // 2 sand: a catch, or a theft that leaves none, or a plain miss and one more hunt.
+    expect(catchWith(steps.catch, 2).catchChance).toBeCloseTo(a + (1 - a - 0.2) * a, 9);
+    expect(catchWith(steps.catch, 0)).toEqual({ hunts: 0, catchChance: 0 });
+    // Without Portal Paladins every sand is one hunt.
+    expect(catchWith(SHEET_STEPS.catch, 5).catchChance).toBeCloseTo(1 - (1 - a) ** 5, 9);
   });
 
   test('sand that runs out while charging reports the charge and no catch', () => {
