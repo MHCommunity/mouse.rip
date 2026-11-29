@@ -18,7 +18,7 @@ Moussu Picchu needs the Grand Duke or Grand Duchess title and the [Moussu Picchu
 - [Climbing Boots of Fealty](/items/moussu-picchu-fealty-stat-item), from the [Paladin Weapon Master](/mice/manaforge-weapon-master)
 - [Climbing Vine of Scholars](/items/moussu-picchu-scholar-stat-item), from the [Soul Binder](/mice/soul-binder)
 
-They go in your special inventory, and the cartographer shows a green check mark for each one you have. Take all three and 50,000 gold to the [Labyrinth](/locations/labyrinth) or Zokor cartographer for the route. After that you can travel to and from Moussu Picchu whenever you like.
+Take all three and 50,000 gold to the [Labyrinth](/locations/labyrinth) or Zokor cartographer for the route. After that you can travel to and from Moussu Picchu whenever you like.
 
 ## How the weather works
 
@@ -27,7 +27,7 @@ The HUD has two sides, wind and rain, each running from 0% to 100%. The cheese y
 - **Windy Cheese** feeds wind and attracts Arcane mice.
 - **Rainy Cheese** feeds rain and attracts Shadow mice.
 - **Dragonvine Cheese** feeds both and attracts the Draconic Storm Dragons.
-- **Gouda, SUPER|brie+, and Glowing Gruyere** feed neither and attract the farming mice.
+- **Gouda, SUPER|brie+, and Glowing Gruyere** feed neither and attract the farming mice. Each farming catch lowers both sides by 3%.
 
 Each side has four levels, and the mice change at each one:
 
@@ -40,10 +40,11 @@ Each side has four levels, and the mice change at each one:
 
 How intensity moves, per hunt:
 
-- A catch with Windy or Rainy Cheese raises that side by 3%. A catch with Dragonvine raises both sides by 3%.
-- Missing a mouse lowers the side by 2%. Missing that level's boss (the [Wind Warrior](/mice/wind-warrior), the [Rainmancer](/mice/rainmancer), or Ful'Mina) lowers it by 10%.
-- A hunt that attracts nothing lowers it by 3%.
-- The side you aren't feeding drops 3% every hunt.
+- A catch with Windy Cheese raises wind by 3% and lowers rain by 3%. Rainy Cheese does the reverse. A catch with Dragonvine raises both sides by 3%.
+- A miss lowers both sides by 2%. The bosses cost more: missing the [Wind Warrior](/mice/wind-warrior) takes 10% off wind, missing the [Rainmancer](/mice/rainmancer) takes 10% off rain, and missing Ful'Mina takes 15% off both.
+- A hunt that attracts nothing lowers both sides by 3%.
+
+So the side you aren't feeding falls 2% or 3% every hunt.
 
 At 3% a catch, Low takes 12 catches, Medium 15 more, and High another 7, so a clean climb from 0% to 100% is 34 catches. Every miss sets you back, and the mice get harder to catch as you go up, so plan on more.
 
@@ -51,7 +52,7 @@ At 3% a catch, Low takes 12 catches, Medium 15 more, and High another 7, so a cl
 
 **Storm Dragons follow the lower side.** With Dragonvine armed, the Storm Dragon level is whichever of wind and rain is lower. If wind is at 100% and rain is Low, you only see the Low dragons.
 
-> The HUD helps: the top corners highlight the trap type you need for the current cheese (no highlight means Arcane or Shadow both work), and the arrows in the center light up blue for rising, red for falling, and gray for no change.
+> The HUD helps: each meter shows its percentage and level, with an arrow for whether a catch on the cheese you have armed will raise or lower it.
 
 ## The mice
 
@@ -105,7 +106,7 @@ Ful'Mina's minluck is 142 and the Dragoon's is 111, so no trap guarantees either
 
 ## Cheese
 
-**Glowing Gruyere.** Hunt Gouda (600 gold in the General Store) to start. The Spore Salesman and Nightshade Flower Girl give you Cavern Fungus and Nightshade for crafting Glowing Gruyere, and you'll pick up some potions too. SUPER|brie+ adds the Nightshade Maiden, who drops the most of both. Glowing Gruyere is also tradable on the Marketplace, and buying it is often simpler.
+**Glowing Gruyere.** Hunt Gouda (600 gold in the Cheese Shoppe) to start. The Spore Salesman and Nightshade Flower Girl give you Cavern Fungus and Nightshade for crafting Glowing Gruyere, and you'll pick up some potions too. SUPER|brie+ adds the Nightshade Maiden, who drops the most of both. Glowing Gruyere is also tradable on the Marketplace, and buying it is often simpler.
 
 **Potions.** Hunt Glowing Gruyere for Windy and Rainy Potions. It attracts mostly potion droppers, including the Homeopathic Apothecary, who drops both potions and Fire Bowl Fuel. Each potion converts:
 
@@ -115,9 +116,9 @@ Ful'Mina's minluck is 142 and the Dragoon's is 111, so no trap guarantees either
 
 Which to use depends on what you have. If you crafted your Glowing Gruyere from SUPER|brie+ loot, convert with SUPER|brie+ rather than spending the Glowing Gruyere. If you have plenty of Glowing Gruyere, it's fine to use. Farming potions on Glowing Gruyere and converting them with Gouda is slower but cheap.
 
-**Dragonvine Cheese.** The recipe unlocks once you've caught both the Wind Warrior and the Rainmancer. It's made from Arcanevine, Shadowvine, [Curds and Whey](/items/curds-and-whey-craft-item), and [Ionized Salt](/items/ionized-salt-craft-item) (both sold in the General Store). Six of each vine makes 3 Dragonvine, or 5 if you add [Magic Essence](/items/magic-essence-craft-item). Hover over the cheese in the center of the HUD to see the recipe.
+**Dragonvine Cheese.** The recipe unlocks once you've caught both the Wind Warrior and the Rainmancer. A batch takes 6 Arcanevine, 6 Shadowvine, 25 [Curds and Whey](/items/curds-and-whey-craft-item), and 10 [Ionized Salt](/items/ionized-salt-craft-item) (both sold in the General Store, 4,800 gold for the lot). That makes 3 Dragonvine, or 5 if you add 2 [Magic Essence](/items/magic-essence-craft-item).
 
-Once you start climbing on Windy or Rainy Cheese, potions stop dropping. Collect all the potions you need before you start.
+The wind and rain mice don't drop potions, and going back to Glowing Gruyere mid-climb lowers both sides with every catch. Collect all the potions you need before you start.
 
 ## Traps
 
@@ -129,14 +130,14 @@ Once you start climbing on Windy or Rainy Cheese, potions stop dropping. Collect
 
 | Trap | Power | Power bonus | Luck | How to get it |
 | --- | --- | --- | --- | --- |
-| [Dragonvine Ballista Trap](/items/dragonvine-ballista-weapon) | 5,750 | 15% | 14 | General Store: 1,700,000 gold, 300 Dragon Scales, and 90 [Minerals](/items/mineral-crafting-item) |
-| [Storm Wrought Ballista Trap](/items/storm-wrought-ballista-weapon) | 6,000 | 15% | 15 | General Store: a Dragonvine Ballista Trap and 3 [Ful'Mina's Teeth](/items/fulmina-tooth-crafting-item) |
+| [Dragonvine Ballista Trap](/items/dragonvine-ballista-weapon) | 5,750 | 15% | 14 | Trapsmith: 1,700,000 gold, 300 Dragon Scales, and 90 [Minerals](/items/mineral-crafting-item) |
+| [Storm Wrought Ballista Trap](/items/storm-wrought-ballista-weapon) | 6,000 | 15% | 15 | Trapsmith: a Dragonvine Ballista Trap and 3 [Ful'Mina's Teeth](/items/fulmina-tooth-crafting-item) |
 | [Chrome Storm Wrought Ballista Trap](/items/chrome-storm-wrought-ballista-weapon) | 6,200 | 18% | 20 | Storm Wrought Ballista Trap Parts and a [Chrome Storm Wrought Ballista Upgrade Kit](/items/chrome-storm-ballista-upgrade-crafting-item) |
 | [Dragon Slayer Cannon](/items/geyser-draconic-weapon) | 10,000 | 35% | 25 | [Queso Geyser](/locations/queso-geyser), built from Chrome Storm Wrought Ballista Parts and more |
 | [Chrome Dragon Slayer Cannon](/items/chrome-dragon-slayer-cannon-weapon) | 12,500 | 35% | 30 | An upgrade of the Dragon Slayer Cannon |
 | [Dragon Devastator Multi-cannon](/items/dragon-devastator-multicannon-weapon) | 20,000 | 40% | 38 | [Draconic Depths](/locations/draconic-depths), at Viceroy |
 
-The Dragonvine Ballista is the entry point: the Storm Dragons only take Draconic, and it's the first Draconic trap most hunters can get here. Each trap after it is built from the one before. In the game's own words, the Storm Wrought Ballista "can rip an additional Dragon Scale from the clutches of its victims", and the Chrome Storm Wrought Ballista and both Dragon Slayer Cannons have the same extra-scale effect. That makes the Storm Wrought Ballista the first real goal. Ful'Mina's Teeth cost 600 Dragon Scales each in the General Store (1,800 for three), Ful'Mina occasionally drops one, and they're tradable on the Marketplace. The Chrome upgrade kit sells in Ronza's Traveling Shoppe and on the Marketplace. The [trap special effects](/trap-special-effects) page lists what each trap and base does here.
+The Storm Dragons only take Draconic, so you need a Draconic trap before you can earn a single scale. The [Blazing Ember Spear Trap](/items/queso-canyon-draconic-weapon) from Queso Canyon (5,500 power) or the [Ice Maiden](/items/ice-maiden-weapon) (5,200) is enough to collect the 300 Dragon Scales for the Dragonvine Ballista, the first trap in the line. Each trap after it is built from the one before, and each of those adds an extra Dragon Scale whenever one drops. That makes the Storm Wrought Ballista the first real goal. Ful'Mina's Teeth cost 600 Dragon Scales each in the General Store (1,800 for three), Ful'Mina occasionally drops one, and they're tradable on the Marketplace. The Chrome upgrade kit sells in Ronza's Traveling Shoppe and on the Marketplace. The [trap special effects](/trap-special-effects) page lists what each trap and base does here.
 
 ## Bases
 
@@ -146,13 +147,13 @@ Any strong base works, but several bases change how the weather moves:
 - **[Storm Condenser Base](/items/picchu-freeze-base)** (limited edition): stops intensity from rising. Use it to park at a level, for example to keep hunting the Dragoon at Storm High.
 - **[Chrome Stormcaster Base](/items/chrome-stormcaster-base)**: switches between Forecasting Mode and Condensing Mode, so it does both jobs. It's built at the [Cerulean Skyport](/locations/cerulean_skyport).
 - **[Ultimate Chrome Base](/items/ultimate-chrome-base)**: has the same two Moussu Picchu modes, plus effects in many other areas.
-- **[Denture Base](/items/denture-base)**: runs on [Ful'mina's Charged Toothlets](/items/fulmina-charged-tooth-stat-item) (smash one Ful'Mina's Tooth for 15). With at least one toothlet in your inventory it has 1,500 power, 25% power bonus, and 20 luck, and a toothlet occasionally decays on a hunt. It sells in Ronza's Traveling Shoppe.
+- **[Denture Base](/items/denture-base)**: runs on [Ful'mina's Charged Toothlets](/items/fulmina-charged-tooth-stat-item) (smash one Ful'Mina's Tooth for 15). With at least one toothlet in your inventory it has 1,500 power, 25% power bonus, 25% attraction bonus, and 20 luck, and about half your catches use a toothlet up. It sells in Ronza's Traveling Shoppe.
 
 ## Charms
 
-The [Dragonbane Charm](/items/dragonbane-trinket) gives a 300% power bonus against the Storm Dragons and is only used up when one shows up. The General Store sells it for 5,000 gold, 5 Dragon Scales, and 3 Minerals. The [Super Dragonbane Charm](/items/super-dragonbane-trinket) (600%), [Extreme Dragonbane Charm](/items/extrme-dragonbane-trinket) (900%), and [Ultimate Dragonbane Charm](/items/ultimate-dragonbane-trinket) (1,200%) are stronger versions. Arm one whenever you're hunting Ful'Mina.
+The [Dragonbane Charm](/items/dragonbane-trinket) gives a 300% power bonus against the Storm Dragons and is only used up when one shows up. The Charm Shoppe sells it for 5,000 gold, 5 Dragon Scales, and 3 Minerals. The [Super Dragonbane Charm](/items/super-dragonbane-trinket) (600%), [Extreme Dragonbane Charm](/items/extrme-dragonbane-trinket) (900%), and [Ultimate Dragonbane Charm](/items/ultimate-dragonbane-trinket) (1,200%) are stronger versions. Arm one whenever you're hunting Ful'Mina.
 
-The General Store also sells the [Nightshade Farming Charm](/items/nightshade-boost-trinket) for the Glowing Gruyere stage, plus luck and power charms.
+The Charm Shoppe also sells the [Nightshade Farming Charm](/items/nightshade-boost-trinket) for the Glowing Gruyere stage, plus luck and power charms.
 
 ## Planning a run
 
@@ -162,7 +163,7 @@ This is the route the [Moussu Picchu calculator](/moussu-picchu-calculator) plan
 
 1. Hunt Glowing Gruyere for all the potions you'll need, and convert them.
 2. Climb the side your traps handle better, collecting its vine.
-3. Climb the other side to 100%, collecting the other vine. The first side falls 3% a hunt while you do.
+3. Climb the other side to 100%, collecting the other vine. The first side falls 2% or 3% a hunt while you do.
 4. Switch back to the first side's cheese until wind and rain meet.
 5. Craft Dragonvine and hunt it until both sides reach 100%, lighting the Fire Bowl on the way up so misses don't knock you back.
 6. Hunt Ful'Mina at Storm max until you have the scales you want.
@@ -178,7 +179,7 @@ Some Storm Dragons only show up in a Low storm. If you want a Silver (or better)
 
 **Dragon Scales** buy the Ballista line, Ful'Mina's Teeth, Fire Bowl Fuel, Dragonbane Charms, and the [Frosted Dragonvine Ballista Trap Skin](/items/frosted-dragonvine-ballista-skin) (100,000 gold and 400 scales).
 
-**The way to Floating Islands.** The General Store sells the [Dirigible and Flight License](/items/floating-islands-map-piece), which opens [Floating Islands](/locations/floating-islands) at Archduke or Archduchess. It costs 2,500,000 gold, a [Skyfarer's Oculus](/items/oculus-stat-item), and four Warden Stones: [Wind](/items/wind-warden-stone-stat-item), [Rain](/items/rain-warden-stone-stat-item), [Fog](/items/fog-warden-stone-stat-item), and [Frost](/items/frost-warden-stone-stat-item). Ful'Mina drops the [Damaged Oculus](/items/damaged-oculus-crafting-item), and the recipe to repair it into a Skyfarer's Oculus unlocks after you've caught her three times. With a working Oculus, the Storm Dragons drop the Warden Stones.
+**The way to Floating Islands.** The cartographer sells the [Dirigible and Flight License](/items/floating-islands-map-piece), which opens [Floating Islands](/locations/floating-islands) at Archduke or Archduchess. It costs 2,500,000 gold, a [Skyfarer's Oculus](/items/oculus-stat-item), and four Warden Stones: [Wind](/items/wind-warden-stone-stat-item), [Rain](/items/rain-warden-stone-stat-item), [Fog](/items/fog-warden-stone-stat-item), and [Frost](/items/frost-warden-stone-stat-item). Ful'Mina drops the [Damaged Oculus](/items/damaged-oculus-crafting-item), and the recipe to repair it into a Skyfarer's Oculus unlocks after you've caught her three times. The repair takes other crafting items too, some from the Storm Dragons. Once you carry a working Oculus, any Storm Dragon can drop the Warden Stones.
 
 **Journal theme.** The [Moussu Picchu Journal Theme](/items/moussu-picchu-journal-theme-collectible) takes three scraps:
 
