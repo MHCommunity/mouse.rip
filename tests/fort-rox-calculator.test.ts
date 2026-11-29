@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 
 import raw from '@/data/generated/catch-rate.json';
+import itemDrops from '@/data/generated/item-drops.json';
 import { buildCatalog, type RawCatchRateData } from '@/lib/catch-rate/data';
 import { estimate, type Estimate } from '@/lib/catch-rate/engine';
 import { EMPTY_SETUP } from '@/lib/catch-rate/options';
 import {
-  LOOT_PER_MOUSE,
   NIGHT_LENGTH,
   STAGES,
   UPGRADE_COST,
@@ -24,11 +24,15 @@ import {
   stageTotals,
   toStep,
   type Fort,
+  type LootPerMouse,
   type Odds,
   type Stage,
   type Step,
 } from '@/app/fort-rox-calculator/calc';
-import { fortRoxData } from '@/app/fort-rox-calculator/data';
+import { fortRoxData, fortRoxLoot } from '@/app/fort-rox-calculator/data';
+import type { ItemDropper } from '@/types';
+
+const loot = fortRoxLoot((itemId) => (itemDrops as unknown as Record<string, ItemDropper[]>)[String(itemId)] ?? []);
 
 // The sheet's cached example (Calculator and Results tabs): Wall 2, Ballista 3, Cannon 2, Moat 2, Crescent Cheese
 // all night. Results!H3:I7 hold each phase's wall change and progress a hunt, as its script pasted them in.
@@ -186,9 +190,16 @@ describe('a hunt', () => {
       catchRate: catches / attraction,
       catches,
     });
-    const odds = oddsFromEstimate({
-      mice: [mouse('were_alpha', 50, 40), mouse('moonstone_mystic', 30, 25), mouse('nightmancer', 20, 10)],
-    } as Estimate);
+    const table: LootPerMouse = {
+      were_alpha: { howlite: 1, bloodstone: 0 },
+      moonstone_mystic: { howlite: 0.341, bloodstone: 1.51 },
+    };
+    const odds = oddsFromEstimate(
+      {
+        mice: [mouse('were_alpha', 50, 40), mouse('moonstone_mystic', 30, 25), mouse('nightmancer', 20, 10)],
+      } as Estimate,
+      table,
+    );
     expect(odds.catch).toBeCloseTo(0.75, 10);
     expect(odds.howlite).toBeCloseTo(0.4 * 1 + 0.25 * 0.341, 10);
     expect(odds.bloodstone).toBeCloseTo(0.25 * 1.51, 10);
@@ -254,22 +265,22 @@ describe('the catch rate engine at Fort Rox', () => {
   });
 
   test('the Sunsilver Ballista and Energy Cannon never miss the Nightmancer or the Nightfire', () => {
-    const twilight = oddsFor(catalog, setup('Twilight', 'anniversary_reaper_perch_weapon', 3, 0));
-    const firstLight = oddsFor(catalog, setup('First Light', 'anniversary_acronym_weapon', 0, 3));
+    const twilight = oddsFor(catalog, setup('Twilight', 'anniversary_reaper_perch_weapon', 3, 0), loot);
+    const firstLight = oddsFor(catalog, setup('First Light', 'anniversary_acronym_weapon', 0, 3), loot);
     expect(twilight?.nightmancerMiss).toBeCloseTo(0, 9);
     expect(firstLight?.nightfireMiss).toBeCloseTo(0, 9);
-    expect(oddsFor(catalog, setup('First Light', 'anniversary_acronym_weapon', 0, 0))!.nightfireMiss).toBeGreaterThan(
-      0,
-    );
+    expect(
+      oddsFor(catalog, setup('First Light', 'anniversary_acronym_weapon', 0, 0), loot)!.nightfireMiss,
+    ).toBeGreaterThan(0);
   });
 
   test('a Cannon catches more cosmic critters', () => {
-    const without = oddsFor(catalog, setup('First Light', 'anniversary_acronym_weapon', 0, 0))!;
-    const withCannon = oddsFor(catalog, setup('First Light', 'anniversary_acronym_weapon', 0, 2))!;
+    const without = oddsFor(catalog, setup('First Light', 'anniversary_acronym_weapon', 0, 0), loot)!;
+    const withCannon = oddsFor(catalog, setup('First Light', 'anniversary_acronym_weapon', 0, 2), loot)!;
     expect(withCannon.catch).toBeGreaterThan(without.catch);
   });
 
-  test('every mouse with a drop rate is a Fort Rox night mouse', () => {
+  test("MHCT's drop rates cover the night mice that drop Howlite and Bloodstone", () => {
     const night = new Set<string>();
     for (const stage of STAGES) {
       for (const cheese of ['gouda_cheese', 'crescent_cheese', 'moon_cheese']) {
@@ -277,12 +288,26 @@ describe('the catch rate engine at Fort Rox', () => {
         for (const mouse of result?.mice ?? []) night.add(mouse.type);
       }
     }
-    for (const type of Object.keys(LOOT_PER_MOUSE)) expect(night.has(type)).toBe(true);
+    // The droppers the planner first shipped with, copied from MHCT in November 2026.
+    const howlite = [
+      'were_alpha',
+      'good_supply_night',
+      'wereminer',
+      'werehauler',
+      'arcane_summoner',
+      'moonstone_golem',
+    ];
+    const bloodstone = ['wealthy_werewarrior', 'moonstone_mystic', 'cursed_taskmaster', 'night_watcher'];
+    for (const type of [...howlite, ...bloodstone]) expect(night.has(type)).toBe(true);
+    for (const type of howlite) expect(loot[type]?.howlite).toBeGreaterThan(0.1);
+    for (const type of bloodstone) expect(loot[type]?.bloodstone).toBeGreaterThan(0.1);
+    expect(loot.were_alpha.howlite).toBeCloseTo(1, 1);
+    expect(loot.moonstone_mystic.bloodstone).toBeCloseTo(1.5, 1);
   });
 
   test('the early night brings Howlite and the late night brings Bloodstone, and Moon Cheese brings more', () => {
-    const twilight = oddsFor(catalog, setup('Twilight', 'anniversary_reaper_perch_weapon', 1, 1))!;
-    const firstLight = oddsFor(catalog, setup('First Light', 'anniversary_acronym_weapon', 1, 1))!;
+    const twilight = oddsFor(catalog, setup('Twilight', 'anniversary_reaper_perch_weapon', 1, 1), loot)!;
+    const firstLight = oddsFor(catalog, setup('First Light', 'anniversary_acronym_weapon', 1, 1), loot)!;
     expect(twilight.howlite).toBeGreaterThan(0.2);
     expect(twilight.bloodstone).toBe(0);
     expect(firstLight.bloodstone).toBeGreaterThan(twilight.bloodstone);
@@ -290,8 +315,8 @@ describe('the catch rate engine at Fort Rox', () => {
     for (const stage of STAGES) {
       const trap =
         stage === 'Twilight' || stage === 'Midnight' ? 'anniversary_reaper_perch_weapon' : 'anniversary_acronym_weapon';
-      const crescent = oddsFor(catalog, setup(stage, trap, 1, 1))!;
-      const moon = oddsFor(catalog, { ...setup(stage, trap, 1, 1), cheese: 'moon_cheese' })!;
+      const crescent = oddsFor(catalog, setup(stage, trap, 1, 1), loot)!;
+      const moon = oddsFor(catalog, { ...setup(stage, trap, 1, 1), cheese: 'moon_cheese' }, loot)!;
       expect(moon.howlite / moon.catch).toBeGreaterThan(crescent.howlite / crescent.catch);
     }
   });
@@ -299,7 +324,7 @@ describe('the catch rate engine at Fort Rox', () => {
   test('every night phase has Gouda, Crescent, and Moon Cheese data', () => {
     for (const stage of STAGES) {
       for (const cheese of ['gouda_cheese', 'crescent_cheese', 'moon_cheese']) {
-        expect(oddsFor(catalog, { ...setup(stage, 'anniversary_acronym_weapon', 1, 1), cheese })).toBeDefined();
+        expect(oddsFor(catalog, { ...setup(stage, 'anniversary_acronym_weapon', 1, 1), cheese }, loot)).toBeDefined();
       }
     }
   });

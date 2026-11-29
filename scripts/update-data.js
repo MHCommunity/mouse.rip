@@ -24,6 +24,32 @@ const DROP_LOCATION_ALIASES = {
 
 const MIN_LOCATION_LOOT_CATCHES = 500;
 
+// The API's mouse loot comes in this many parts (/mouse-loot/parts/1 to 16).
+const LOOT_PARTS = 16;
+
+// The calculators that work out loot per catch for a setup, and the items each
+// one uses, by the API's location ID. Only these items are kept in setup-loot.
+const SETUP_LOOT_ITEMS = {
+  // Furoma Rift calculator: Enerchi in the Training Grounds.
+  rift_furoma: ['combat_energy_stat_item'],
+  // Moussu Picchu calculator: vines, Dragon Scales, and the Windy and Rainy Potions.
+  moussu_picchu: [
+    'arcanevine_crafting_item',
+    'shadowvine_crafting_item',
+    'dragon_scale_crafting_item',
+    'wind_cheese_potion',
+    'rain_cheese_potion',
+  ],
+  // Bristle Woods Rift sand calculator: the Rift loot that charges the Obelisk.
+  rift_bristle_woods: [
+    'rift_clockwork_cog_stat_item',
+    'rift_quantum_quartz_stat_item',
+    'rift_sprocket_stat_item',
+    'rift_hourglass_sand_stat_item',
+    'runic_string_cheese_potion',
+  ],
+};
+
 // Without a timeout, one hung request would stall the weekly job until GitHub kills it.
 const REQUEST_TIMEOUT_MS = 60_000;
 
@@ -247,18 +273,23 @@ const fetchJson = async (endpoint) => {
 };
 
 /**
- * Fetch one endpoint per entity, a few at a time, for data the API only serves
- * per entity.
+ * Fetch one endpoint per entity (or per part of a split file), a few at a time.
  *
- * A 404 is a legitimate empty result. Any other failure after retries aborts the
- * update, because omitting even one failed entity would replace a complete
- * snapshot with partial data.
+ * A 404 is a legitimate empty result unless `allowMissing` is off. Any other
+ * failure after retries aborts the update, because omitting even one failed
+ * entity would replace a complete snapshot with partial data.
  */
 export const fetchPerEntity = async (
   label,
   ids,
   endpoint,
-  { concurrency = 12, fetchImpl = fetch, sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)) } = {},
+  {
+    concurrency = 12,
+    fetchImpl = fetch,
+    sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+    parse = requireArray,
+    allowMissing = true,
+  } = {},
 ) => {
   const results = {};
   const failures = [];
@@ -276,13 +307,13 @@ export const fetchPerEntity = async (
             signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
           });
           // A 404 is a real answer: this entity has no rows.
-          if (404 === response.status) {
+          if (404 === response.status && allowMissing) {
             rows = [];
             break;
           }
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
           const json = await response.json();
-          rows = decodeNameEntities(requireArray(json, `${label} entity ${id}`));
+          rows = decodeNameEntities(parse(json, `${label} entity ${id}`));
         } catch (error) {
           lastError = error;
           if (attempt === 2) break;
@@ -292,7 +323,7 @@ export const fetchPerEntity = async (
 
       if (rows === null) {
         failures.push({ id, error: lastError });
-      } else if (rows.length > 0) {
+      } else if (Object.keys(rows).length > 0) {
         results[id] = rows;
       }
 
@@ -315,6 +346,41 @@ export const fetchPerEntity = async (
   }
   console.log(`  ${label}: ${Object.keys(results).length} with data of ${ids.length}`);
   return results;
+};
+
+/**
+ * Each SETUP_LOOT_ITEMS location's setups (stage, cheese and charm, with a null
+ * charm for every charm together), with only the listed items' loot, by type.
+ * A setup that never dropped an item has no entry for it.
+ */
+export const buildSetupLoot = async (items, fetchLocation = (location) => fetchJson(`location-loot/${location}`)) => {
+  const typesById = new Map(items.map((item) => [item.id, item.type]));
+  const result = {};
+  for (const [location, types] of Object.entries(SETUP_LOOT_ITEMS)) {
+    const json = requireRecord(await fetchLocation(location), `location-loot/${location}`);
+    const setups = requireArray(json.setups, `location-loot/${location} setups`);
+    const wanted = new Set(types);
+    result[location] = {
+      data_through: json.data_through,
+      setups: setups.map((setup) => ({
+        stage: setup.stage,
+        mhct_stage: setup.mhct_stage,
+        cheese: setup.cheese,
+        charm: setup.charm,
+        catches: setup.catches,
+        loot: Object.fromEntries(
+          setup.loot
+            .filter((row) => wanted.has(typesById.get(row.item_id)))
+            .map((row) => [
+              typesById.get(row.item_id),
+              { per_catch: row.drops_per_catch, chance: Math.round(row.drop_likelihood * 100) / 10000 },
+            ]),
+        ),
+      })),
+    };
+    if (result[location].setups.length === 0) throw new Error(`location-loot/${location} has no setups`);
+  }
+  return result;
 };
 
 export const selectPreferredItemsByName = (items) => {
@@ -593,16 +659,22 @@ const updateRelationalData = async (items, mice) => {
   // nobody ever sees.
   const best = (rows, key, limit) => [...rows].sort((a, b) => Number(b[key]) - Number(a[key])).slice(0, limit);
 
-  // Which mice drop each item, where. The API only serves this per mouse (or
-  // per item), but the files behind it are static, so asking for each mouse is
-  // quick and doesn't touch MHCT.
-  console.log('Updating item-drops and location-loot (one request per mouse)...');
-  const loot = await fetchPerEntity(
-    'mouse-loot',
-    mice.map((mouse) => mouse.id),
-    (id) => `mouse-loot/${id}`,
-  );
+  // Which mice drop each item, where. The API serves every mouse's loot in 16
+  // parts, each keyed by mouse ID. Mice the site doesn't list are left out.
+  console.log('Updating item-drops and location-loot...');
   const miceById = new Map(mice.map((mouse) => [mouse.id, mouse]));
+  const lootParts = await fetchPerEntity(
+    'mouse-loot parts',
+    Array.from({ length: LOOT_PARTS }, (_, i) => i + 1),
+    (part) => `mouse-loot/parts/${part}`,
+    { parse: requireRecord, allowMissing: false },
+  );
+  const loot = Object.fromEntries(
+    Object.values(lootParts)
+      .flatMap((part) => Object.entries(part))
+      .filter(([mouseId]) => miceById.has(Number(mouseId)))
+      .map(([mouseId, rows]) => [mouseId, requireArray(rows, `mouse-loot ${mouseId}`)]),
+  );
   validateItemReferences(
     'mouse-loot',
     Object.values(loot).flatMap((rows) => rows.map((row) => row.item_id)),
@@ -619,12 +691,14 @@ const updateRelationalData = async (items, mice) => {
       const sorted = itemRows.toSorted((a, b) => b.catches - a.catches);
       const catches = sorted.reduce((sum, row) => sum + row.catches, 0);
       const dropped = sorted.reduce((sum, row) => sum + (row.drop_likelihood / 100) * row.catches, 0);
+      const total = sorted.reduce((sum, row) => sum + row.drops_per_catch * row.catches, 0);
       (drops[itemId] ??= []).push({
         mouse_name: mouse.name,
         mouse_slug: slugify(mouse.type),
         locations: sorted.map((row) => row.location),
         catches,
         drop_likelihood: Math.round((10000 * dropped) / catches) / 100,
+        drops_per_catch: Math.round((10000 * total) / catches) / 10000,
         min: Math.min(...sorted.map((row) => row.min)),
         max: Math.max(...sorted.map((row) => row.max)),
       });
@@ -677,6 +751,7 @@ const updateRelationalData = async (items, mice) => {
         slug: slugify(item.type),
         name: item.name,
         rate: row.drop_likelihood,
+        drops_per_catch: row.drops_per_catch,
         mouse_name: mouse.name,
         mouse_slug: slugify(mouse.type),
         catches: row.catches,
@@ -697,6 +772,16 @@ const updateRelationalData = async (items, mice) => {
       ),
     ),
   );
+
+  // Loot per catch at a few locations for each stage, cheese and charm, for the
+  // calculators that need it. Until the API serves it, and whenever it fails,
+  // the calculators keep last week's snapshot rather than stopping the update.
+  console.log('Updating setup-loot...');
+  try {
+    stage('setup-loot', await buildSetupLoot(items));
+  } catch (error) {
+    console.warn(`::warning::setup-loot not updated, keeping the previous snapshot: ${error.message}`);
+  }
 
   // Attraction is published per population (location, stage, cheese, charm),
   // so turn it around into the populations that attract each mouse.

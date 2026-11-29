@@ -8,8 +8,8 @@
 //   2. Drain the Absolute Acolyte. Each catch takes back one of his sand. He can't be caught while he has any.
 //   3. Catch the Absolute Acolyte. The sheet puts his attraction at 50% with a Rift Antiskele Charm and 40% without.
 //
-// A Portal Paladin that gets away steals one more Time Sand (sheet v1.0.3). Loot per catch is the sheet's MHCT table
-// for Runic String Cheese in the chamber, the same for every mouse. Catch rates come from the site's estimator,
+// A Portal Paladin that gets away steals one more Time Sand (sheet v1.0.3). Loot per catch is MHCT's for Runic String
+// Cheese in the chamber, the same for every mouse, as the sheet's Loot tab has it, but refreshed each week. Catch rates come from the site's estimator,
 // which replaces the sheet's CRE, Setup, Pop, MPE, Cheese, and Validation tabs.
 //
 // Where this departs from the sheet:
@@ -40,14 +40,11 @@ export const VACUUM_CHARMS = new Set(['rift_vacuum_trinket', 'super_rift_vacuum_
 /** Rift loot the Obelisk needs. */
 export const OBELISK_CHARGE = 100;
 
-/** Rift loot per catch while charging: the sheet's Loot tab (MHCT, 71,874 catches with Runic String Cheese). */
-export const LOOT = [
-  { type: 'rift_clockwork_cog_stat_item', name: 'Clockwork Cog', perCatch: 0.00313, dropChance: 0.0006 },
-  { type: 'rift_quantum_quartz_stat_item', name: 'Quantum Quartz', perCatch: 0.257, dropChance: 0.1146 },
-  { type: 'rift_sprocket_stat_item', name: 'Tiny Sprocket', perCatch: 1.44, dropChance: 0.731 },
-  { type: 'rift_hourglass_sand_stat_item', name: 'Time Sand', perCatch: 0.23, dropChance: 0.1717 },
-  { type: 'runic_string_cheese_potion', name: 'Runic String Cheese Potion', perCatch: 0.547, dropChance: 0.3146 },
-] as const;
+/**
+ * Each item of Rift loot that charges the Obelisk (LOOT_ITEMS), per catch while charging, and the share of catches that drop it, from MHCT (see chargingLoot).
+ * The sheet's Loot tab had the same table from 71,874 catches.
+ */
+export type ChargingLoot = readonly { type: string; perCatch: number; dropChance: number }[];
 
 /** Extra loot per catch from a Rift Vacuum or Rift Super Vacuum Charm. Quantum Quartz doubles it. */
 export const VACUUM_LOOT = 0.87;
@@ -115,16 +112,16 @@ export function acolyteAttraction(charm: string): number {
 }
 
 /** Rift loot per catch while charging. */
-export function lootPerCatch(quartz: boolean, vacuum: boolean): number {
+export function lootPerCatch(table: ChargingLoot, quartz: boolean, vacuum: boolean): number {
   let loot = 0;
-  for (const item of LOOT) loot += item.perCatch + (quartz ? item.dropChance : 0);
+  for (const item of table) loot += item.perCatch + (quartz ? item.dropChance : 0);
   if (vacuum) loot += VACUUM_LOOT * (quartz ? 2 : 1);
   return loot;
 }
 
 /** Rift loot per hunt while charging. */
-export function lootPerHunt(catches: number, quartz: boolean, vacuum: boolean): number {
-  return catches * lootPerCatch(quartz, vacuum);
+export function lootPerHunt(table: ChargingLoot, catches: number, quartz: boolean, vacuum: boolean): number {
+  return catches * lootPerCatch(table, quartz, vacuum);
 }
 
 /** Hunts to charge the Obelisk from `charge` (0–100) with `perHunt` loot a hunt. */
@@ -212,10 +209,12 @@ export function gearOdds(catalog: Catalog, gear: Gear): Record<StepKey, StepOdds
 /** Adds the charging loot, which turns on Quantum Quartz and the charging charm but not the catch rates. */
 export function withLoot(
   odds: Record<StepKey, StepOdds>,
+  table: ChargingLoot,
   quartz: boolean,
   chargeCharm: string,
 ): Record<StepKey, StepOdds> {
-  return { ...odds, charge: { ...odds.charge, lootPerCatch: lootPerCatch(quartz, VACUUM_CHARMS.has(chargeCharm)) } };
+  const perCatch = lootPerCatch(table, quartz, VACUUM_CHARMS.has(chargeCharm));
+  return { ...odds, charge: { ...odds.charge, lootPerCatch: perCatch } };
 }
 
 export interface Progress {

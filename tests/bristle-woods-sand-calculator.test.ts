@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
 import raw from '@/data/generated/catch-rate.json';
+import setupLoot from '@/data/generated/setup-loot.json';
 import { buildCatalog, type RawCatchRateData } from '@/lib/catch-rate/data';
 import { estimate } from '@/lib/catch-rate/engine';
 import { EMPTY_SETUP } from '@/lib/catch-rate/options';
@@ -24,40 +25,65 @@ import {
   runFrom,
   whole,
   withLoot,
+  type ChargingLoot,
   type Gear,
   type PlanInput,
   type StepKey,
   type StepOdds,
 } from '@/app/bristle-woods-sand-calculator/calc';
-import { CHAMBERS, CHEESE, LOCATION, sandCalculatorData } from '@/app/bristle-woods-sand-calculator/data';
+import { CHAMBERS, CHEESE, LOCATION, chargingLoot, sandCalculatorData } from '@/app/bristle-woods-sand-calculator/data';
+import type { SetupLoot } from '@/types';
 
 // The expected numbers are the cached values in Toast's Sand Calculator, where its logic holds up.
 
+// The sheet's Loot tab (Loot!B5:C9): MHCT's Rift loot per catch while charging, from 71,874 catches.
+const SHEET_LOOT: ChargingLoot = [
+  { type: 'rift_clockwork_cog_stat_item', perCatch: 0.00313, dropChance: 0.0006 },
+  { type: 'rift_quantum_quartz_stat_item', perCatch: 0.257, dropChance: 0.1146 },
+  { type: 'rift_sprocket_stat_item', perCatch: 1.44, dropChance: 0.731 },
+  { type: 'rift_hourglass_sand_stat_item', perCatch: 0.23, dropChance: 0.1717 },
+  { type: 'runic_string_cheese_potion', perCatch: 0.547, dropChance: 0.3146 },
+];
+
 describe('the sheet’s loot table', () => {
   test('loot per catch without Quantum Quartz is the sum of the Loot tab’s Qty / Catch (Loot!C5:C9)', () => {
-    expect(lootPerCatch(false, false)).toBeCloseTo(0.00313 + 0.257 + 1.44 + 0.23 + 0.547, 9);
+    expect(lootPerCatch(SHEET_LOOT, false, false)).toBeCloseTo(0.00313 + 0.257 + 1.44 + 0.23 + 0.547, 9);
   });
 
   test('loot per catch with Quantum Quartz matches Loot!C10', () => {
-    expect(lootPerCatch(true, false)).toBeCloseTo(3.80963, 9);
+    expect(lootPerCatch(SHEET_LOOT, true, false)).toBeCloseTo(3.80963, 9);
   });
 
   test('loot per hunt without Quantum Quartz matches Loot!D5:D9 at the sheet’s 0.866 catches a hunt', () => {
     const cached = 0.002711570373 + 0.2226433181 + 1.247495635 + 0.199252775 + 0.4738750779;
-    expect(lootPerHunt(0.866316413, false, false)).toBeCloseTo(cached, 8);
+    expect(lootPerHunt(SHEET_LOOT, 0.866316413, false, false)).toBeCloseTo(cached, 8);
   });
 
   test('a vacuum charm adds 0.87 a catch (Loot!C14), doubled by Quantum Quartz', () => {
-    expect(lootPerHunt(0.866316413, false, true) - lootPerHunt(0.866316413, false, false)).toBeCloseTo(
-      VACUUM_LOOT * 0.866316413,
+    expect(
+      lootPerHunt(SHEET_LOOT, 0.866316413, false, true) - lootPerHunt(SHEET_LOOT, 0.866316413, false, false),
+    ).toBeCloseTo(VACUUM_LOOT * 0.866316413, 9);
+    expect(lootPerCatch(SHEET_LOOT, true, true) - lootPerCatch(SHEET_LOOT, true, false)).toBeCloseTo(
+      2 * VACUUM_LOOT,
       9,
     );
-    expect(lootPerCatch(true, true) - lootPerCatch(true, false)).toBeCloseTo(2 * VACUUM_LOOT, 9);
+  });
+
+  test('MHCT’s current loot while charging is close to the sheet’s', () => {
+    const current = chargingLoot((setupLoot as Record<string, { setups: SetupLoot[] }>)[LOCATION].setups);
+    const total = (table: ChargingLoot) => table.reduce((sum, item) => sum + item.perCatch, 0);
+    expect(total(current)).toBeGreaterThan(total(SHEET_LOOT) * 0.85);
+    expect(total(current)).toBeLessThan(total(SHEET_LOOT) * 1.15);
+    for (const item of SHEET_LOOT.slice(1)) {
+      const now = current.find((row) => row.type === item.type)!;
+      expect(now.perCatch).toBeGreaterThan(item.perCatch * 0.75);
+      expect(now.perCatch).toBeLessThan(item.perCatch * 1.25);
+    }
   });
 
   test('Quantum Quartz’s extra drops are scaled by catches a hunt, unlike Loot!D10', () => {
     const catches = 0.5;
-    expect(lootPerHunt(catches, true, false)).toBeCloseTo(catches * 3.80963, 9);
+    expect(lootPerHunt(SHEET_LOOT, catches, true, false)).toBeCloseTo(catches * 3.80963, 9);
   });
 });
 
@@ -107,7 +133,7 @@ describe('box tiers', () => {
 // Odds close to the sheet's own setup: 0.866 catches a hunt, no Portal Paladins, and the Absolute Acolyte at 50%
 // attraction and 54.4% catch rate.
 const SHEET_STEPS: Record<StepKey, StepOdds> = {
-  charge: { catches: 0.866316413, paladinMisses: 0, lootPerCatch: lootPerCatch(true, true) },
+  charge: { catches: 0.866316413, paladinMisses: 0, lootPerCatch: lootPerCatch(SHEET_LOOT, true, true) },
   drain: { catches: 0.8663, paladinMisses: 0 },
   catch: { catches: 0.8, paladinMisses: 0, acolyteChance: 0.5 * 0.5444 },
 };
@@ -144,7 +170,7 @@ describe('plan', () => {
       expect(Number.isInteger(row.hunts)).toBe(true);
       expect(Number.isInteger(row.sand)).toBe(true);
     }
-    const perHunt = 0.866316413 * lootPerCatch(true, true);
+    const perHunt = 0.866316413 * lootPerCatch(SHEET_LOOT, true, true);
     expect(result.thisRun.rows[0].hunts).toBe(Math.ceil(100 / perHunt));
     expect(result.thisRun.rows[2].hunts).toBe(4);
     expect(whole(3.0000000001)).toBe(3);
@@ -226,7 +252,7 @@ describe('plan', () => {
     expect(result.shortfall?.step).toBe('charge');
     if (result.shortfall?.step === 'charge') {
       expect(result.shortfall.obelisk).toBeLessThan(100);
-      expect(result.shortfall.obelisk).toBe(Math.floor(10 * 0.866316413 * lootPerCatch(true, true)));
+      expect(result.shortfall.obelisk).toBe(Math.floor(10 * 0.866316413 * lootPerCatch(SHEET_LOOT, true, true)));
     }
   });
 
@@ -348,15 +374,15 @@ describe('with the site’s catch rates', () => {
 
   test('Quantum Quartz changes the loot, not the catch rates', () => {
     const odds = gearOdds(catalog, gear)!;
-    const on = withLoot(odds, true, gear.charms.charge);
-    const off = withLoot(odds, false, gear.charms.charge);
+    const on = withLoot(odds, SHEET_LOOT, true, gear.charms.charge);
+    const off = withLoot(odds, SHEET_LOOT, false, gear.charms.charge);
     expect(on.charge.catches).toBe(off.charge.catches);
-    expect(on.charge.lootPerCatch).toBeCloseTo(lootPerCatch(true, true), 9);
-    expect(off.charge.lootPerCatch).toBeCloseTo(lootPerCatch(false, true), 9);
+    expect(on.charge.lootPerCatch).toBeCloseTo(lootPerCatch(SHEET_LOOT, true, true), 9);
+    expect(off.charge.lootPerCatch).toBeCloseTo(lootPerCatch(SHEET_LOOT, false, true), 9);
   });
 
   test('a run lands near the guide’s 18 to 22 hunts to charge', () => {
-    const steps = withLoot(gearOdds(catalog, gear)!, true, gear.charms.charge);
+    const steps = withLoot(gearOdds(catalog, gear)!, SHEET_LOOT, true, gear.charms.charge);
     const result = ok(plan({ steps, progress: START, sand: 40, catches: 0, goal: 1 }));
     expect(result.thisRun.rows[0].hunts).toBeGreaterThanOrEqual(15);
     expect(result.thisRun.rows[0].hunts).toBeLessThanOrEqual(25);

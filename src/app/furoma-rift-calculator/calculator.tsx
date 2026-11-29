@@ -27,7 +27,6 @@ import {
   LOOT_ITEMS,
   MAX_BATTERY,
   SUGGESTED_CHEESE,
-  TRAINING_GROUNDS_ENERCHI,
   battery,
   cycleBalance,
   farmEnerchi,
@@ -42,6 +41,7 @@ import {
   type LevelInput,
   type Odds,
   type PagodaLoot,
+  type TrainingGroundsEnerchi,
   type Repair,
   type WholeCycle,
 } from './calc';
@@ -198,7 +198,15 @@ interface Result {
   repair: Repair | undefined;
 }
 
-export function FuromaRiftCalculator({ data, loot }: { data: RawCatchRateData; loot: PagodaLoot }) {
+export function FuromaRiftCalculator({
+  data,
+  loot,
+  enerchi,
+}: {
+  data: RawCatchRateData;
+  loot: PagodaLoot;
+  enerchi: TrainingGroundsEnerchi;
+}) {
   const catalog = useMemo(() => buildCatalog(data), [data]);
   const [saved, setSaved] = useStoredState('mouse.rip:furoma-rift-calculator', EMPTY_SAVED, parseEntries);
   const entries = useMemo(() => fromSaved(saved), [saved]);
@@ -221,13 +229,22 @@ export function FuromaRiftCalculator({ data, loot }: { data: RawCatchRateData; l
     });
 
   return (
-    <Calculator catalog={catalog} loot={loot} entries={entries} set={set} setCheese={setCheese} setLevels={setLevels} />
+    <Calculator
+      catalog={catalog}
+      loot={loot}
+      trainingEnerchi={enerchi}
+      entries={entries}
+      set={set}
+      setCheese={setCheese}
+      setLevels={setLevels}
+    />
   );
 }
 
 function Calculator({
   catalog,
   loot,
+  trainingEnerchi,
   entries,
   set,
   setCheese,
@@ -235,6 +252,7 @@ function Calculator({
 }: {
   catalog: Catalog;
   loot: PagodaLoot;
+  trainingEnerchi: TrainingGroundsEnerchi;
   entries: Entries;
   set: <K extends keyof Entries>(key: K) => (value: Entries[K]) => void;
   setCheese: (level: number) => (value: string) => void;
@@ -248,11 +266,9 @@ function Calculator({
       bases: picker(catalog.bases.values()),
       charms: picker(catalog.charms.values()),
       pagodaCheese: cheesesFor(catalog, LOCATION, PAGODA),
-      outsideCheese: cheesesFor(catalog, LOCATION, TRAINING_GROUNDS).filter(
-        (cheese) => cheese.type in TRAINING_GROUNDS_ENERCHI,
-      ),
+      outsideCheese: cheesesFor(catalog, LOCATION, TRAINING_GROUNDS).filter((cheese) => cheese.type in trainingEnerchi),
     };
-  }, [catalog]);
+  }, [catalog, trainingEnerchi]);
 
   // Ten estimates, so they only rerun when the gear or a level's cheese changes, not the cycle or the goal.
   const { weapon, base, charm, goldenShield, riftstalker, bonusPower, bonusLuck, cheese, outsideCheese } = entries;
@@ -283,7 +299,9 @@ function Calculator({
     if (cycle.missing.length > 0) return undefined;
     const whole = wholeCycle(cycle);
     const balance = cycleBalance(cycle, entry, exit, smash);
-    const outsidePerHunt = outside ? trainingGroundsEnerchiPerHunt(outside.catch, outsideCheese, base, charm) : 0;
+    const outsidePerHunt = outside
+      ? trainingGroundsEnerchiPerHunt(trainingEnerchi, outside.catch, outsideCheese, base, charm)
+      : 0;
     const firstShort = Math.max(0, balance.charge - Math.max(0, enerchi ?? 0));
     return {
       cycle: whole,
@@ -296,7 +314,22 @@ function Calculator({
           ? repairPlan(highest, target, Math.max(0, fragments ?? 0), whole.exact.fragments)
           : undefined,
     };
-  }, [levels, outside, entry, exit, base, charm, loot, smash, outsideCheese, enerchi, highest, target, fragments]);
+  }, [
+    levels,
+    outside,
+    entry,
+    exit,
+    base,
+    charm,
+    loot,
+    smash,
+    outsideCheese,
+    trainingEnerchi,
+    enerchi,
+    highest,
+    target,
+    fragments,
+  ]);
 
   const cheeseName = (type: string) => catalog.cheeseName.get(type) ?? type;
   const hunted = levelsHunted(entry, exit);

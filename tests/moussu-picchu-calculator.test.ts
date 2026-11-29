@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
 import raw from '@/data/generated/catch-rate.json';
+import setupLoot from '@/data/generated/setup-loot.json';
 import { buildCatalog, type RawCatchRateData } from '@/lib/catch-rate/data';
 import { EMPTY_SETUP } from '@/lib/catch-rate/options';
 import {
@@ -12,7 +13,6 @@ import {
   EMPTY_BAG,
   LEVELS,
   VINES_PER_CRAFT,
-  VINES_PER_CATCH,
   climbStorm,
   equalise,
   farmScales,
@@ -30,12 +30,25 @@ import {
   toStep,
   vinesFor,
   type Level,
+  type LootRates,
   type Step,
 } from '@/app/moussu-picchu-calculator/calc';
-import { moussuPicchuData } from '@/app/moussu-picchu-calculator/data';
+import { LOCATION, moussuPicchuData, moussuPicchuLoot } from '@/app/moussu-picchu-calculator/data';
+import type { SetupLoot } from '@/types';
 
 // The expected numbers are the cached values in chro's sheet ("Method 1" tab), fed the catch rates and intensity
 // changes its script pasted in.
+
+// The sheet's loot per catch (MHCT, looked up by hand). Scales and potions are averaged over its wind and rain columns.
+const SHEET_LOOT: LootRates = {
+  vines: {
+    arcane: { low: 0.229, medium: 1.33, high: 2.49, max: 3.48 },
+    shadow: { low: 0.229, medium: 1.31, high: 2.5, max: 3.48 },
+  },
+  scales: { low: 0.25, medium: 0.4655, high: 1.665, max: 4.255 },
+  potions: { windy: 0.4335, rainy: 0.4485 },
+};
+const VINES_PER_CATCH = SHEET_LOOT.vines;
 
 const steps = (low: Step, medium: Step, high: Step, max: Step): Record<Level, Step> => ({ low, medium, high, max });
 
@@ -200,10 +213,42 @@ describe('equalising', () => {
   });
 });
 
+describe('loot from MHCT', () => {
+  const loot = moussuPicchuLoot((setupLoot as Record<string, { setups: SetupLoot[] }>)[LOCATION].setups);
+  const near = (value: number, sheet: number) => {
+    expect(value).toBeGreaterThan(sheet * 0.75);
+    expect(value).toBeLessThan(sheet * 1.25);
+  };
+
+  test('vines, scales and potions per catch are close to the sheet’s', () => {
+    for (const level of LEVELS) {
+      near(loot.vines.arcane[level], SHEET_LOOT.vines.arcane[level]);
+      near(loot.vines.shadow[level], SHEET_LOOT.vines.shadow[level]);
+      near(loot.scales[level], SHEET_LOOT.scales[level]);
+    }
+    near(loot.potions.windy, SHEET_LOOT.potions.windy);
+    near(loot.potions.rainy, SHEET_LOOT.potions.rainy);
+  });
+
+  test('a vine pools every stage with its element at that level, whatever the other element is doing', () => {
+    const setup = (mhct_stage: string, catches: number, vines: number): SetupLoot => ({
+      stage: mhct_stage,
+      mhct_stage,
+      cheese: 'wind_cheese',
+      charm: null,
+      catches,
+      loot: { arcanevine_crafting_item: { per_catch: vines, chance: 1 } },
+    });
+    const pooled = moussuPicchuLoot([setup('Rain none + Wind high', 300, 2), setup('Rain max + Wind high', 100, 3)]);
+    expect(pooled.vines.arcane.high).toBeCloseTo(2.25, 9);
+    expect(pooled.vines.arcane.max).toBe(0);
+  });
+});
+
 describe('Dragonvine', () => {
   test('climbs to Storm max with the scales and fuel the sheet shows', () => {
     // Method 1!C37, C38 and C39, from the sheet's 53.93% with the Fire Bowl lit at 80%.
-    const result = climbStorm(0.5393208222, STORM, 0.8);
+    const result = climbStorm(0.5393208222, STORM, 0.8, SHEET_LOOT.scales);
     expect(result.hunts).toBeCloseTo(11.57058628, 6);
     expect(result.scales).toBeCloseTo(7.572783847, 6);
     expect(result.fuel).toBeCloseTo(5.427997612, 6);
@@ -211,7 +256,7 @@ describe('Dragonvine', () => {
 
   test('farms the rest of 300 scales at Storm max', () => {
     // Method 1!C46 and C51: 300 − 7.57 farmed − 3 in the bag.
-    const result = farmScales(300 - 7.572783847 - 3, STORM, true);
+    const result = farmScales(300 - 7.572783847 - 3, STORM, true, SHEET_LOOT.scales);
     expect(result.hunts).toBeCloseTo(128.7351368, 6);
     expect(result.fuel).toBeCloseTo(128.7351368, 6);
   });
@@ -223,7 +268,7 @@ describe('Dragonvine', () => {
       { catchRate: 1, gain: 0.02, litGain: 0.04 },
       { catchRate: 1, gain: 0, litGain: 0 },
     );
-    const result = climbStorm(0.5, storm, 0.6);
+    const result = climbStorm(0.5, storm, 0.6, SHEET_LOOT.scales);
     // 0.1 / 0.02 unlit, then 0.2 / 0.04 and 0.2 / 0.04 lit.
     expect(result.hunts).toBeCloseTo(5 + 5 + 5, 8);
     expect(result.fuel).toBeCloseTo(10, 8);
@@ -231,7 +276,7 @@ describe('Dragonvine', () => {
 
   test('reports a climb it can never finish', () => {
     const stuck = { ...STORM, high: { catchRate: 0.2, gain: -0.01 } };
-    expect(climbStorm(0.5, stuck, null).hunts).toBe(Infinity);
+    expect(climbStorm(0.5, stuck, null, SHEET_LOOT.scales).hunts).toBe(Infinity);
   });
 });
 
@@ -260,8 +305,8 @@ describe('crafting', () => {
 
   test('Glowing Gruyere hunts for potions', () => {
     // Method 1!C138: 21.47 Windy Potions to farm, and more than enough Rainy.
-    expect(potionHunts(21.472555, -22.41349884, 0.8969593143433674)).toBeCloseTo(55.2232393, 6);
-    expect(potionHunts(0, 0, 0)).toBe(0);
+    expect(potionHunts(21.472555, -22.41349884, 0.8969593143433674, SHEET_LOOT.potions)).toBeCloseTo(55.2232393, 6);
+    expect(potionHunts(0, 0, 0, SHEET_LOOT.potions)).toBe(0);
   });
 });
 
@@ -286,6 +331,7 @@ describe('plan', () => {
       arcanevine: 71,
       scales: 3,
     },
+    loot: SHEET_LOOT,
   };
 
   test('adds up the route', () => {
@@ -328,7 +374,7 @@ describe('plan', () => {
     expect(result.equaliseHunts).toBeCloseTo(5 + 0.05 / 0.09, 6);
     expect(result.equalisedAt).toBeCloseTo(0.8 + 0.06 * (0.05 / 0.09), 6);
     // The Dragonvine climb starts from there too.
-    expect(result.stormClimbHunts).toBeCloseTo(climbStorm(result.equalisedAt, STORM, 0.8).hunts, 8);
+    expect(result.stormClimbHunts).toBeCloseTo(climbStorm(result.equalisedAt, STORM, 0.8, SHEET_LOOT.scales).hunts, 8);
   });
 
   test('picks the side that climbs faster', () => {
@@ -380,6 +426,7 @@ describe('a goal already met', () => {
     magicEssence: true,
     superBrie: true,
     bag: EMPTY_BAG,
+    loot: SHEET_LOOT,
   };
 
   test.each([
@@ -423,6 +470,7 @@ describe('stalls', () => {
     magicEssence: true,
     superBrie: true,
     bag: EMPTY_BAG,
+    loot: SHEET_LOOT,
   };
   const losing = (element: Record<Level, Step>) => ({ ...element, high: { catchRate: 0.3, gain: -0.02 } });
 
@@ -509,6 +557,7 @@ describe('odds from the catch rate data', () => {
       magicEssence: true,
       superBrie: true,
       bag: EMPTY_BAG,
+      loot: SHEET_LOOT,
     });
     // Rain can't get past high, so wind goes to 100% and rain does the equalising.
     expect(result.stalls).toEqual([]);

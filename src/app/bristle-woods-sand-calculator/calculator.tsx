@@ -23,6 +23,7 @@ import {
   gearOdds,
   plan,
   withLoot,
+  type ChargingLoot,
   type Plan,
   type Shortfall,
   type StepKey,
@@ -150,7 +151,7 @@ const CHARM_KEY: Record<StepKey, 'chargeCharm' | 'drainCharm' | 'catchCharm'> = 
   catch: 'catchCharm',
 };
 
-export function SandCalculator({ data }: { data: RawCatchRateData }) {
+export function SandCalculator({ data, loot }: { data: RawCatchRateData; loot: ChargingLoot }) {
   const catalog = useMemo(() => buildCatalog(data), [data]);
   const [saved, setSaved] = useStoredState('mouse.rip:bristle-woods-sand-calculator', EMPTY_SAVED, parseEntries);
   const entries = useMemo(() => fromSaved(saved), [saved]);
@@ -159,15 +160,17 @@ export function SandCalculator({ data }: { data: RawCatchRateData }) {
     (value: Entries[K]) =>
       setSaved((current) => toSaved({ ...fromSaved(current), [key]: value }));
 
-  return <Calculator catalog={catalog} entries={entries} set={set} />;
+  return <Calculator catalog={catalog} loot={loot} entries={entries} set={set} />;
 }
 
 function Calculator({
   catalog,
+  loot,
   entries,
   set,
 }: {
   catalog: Catalog;
+  loot: ChargingLoot;
   entries: Entries;
   set: <K extends keyof Entries>(key: K) => (value: Entries[K]) => void;
 }) {
@@ -224,8 +227,8 @@ function Calculator({
     ],
   );
   const steps = useMemo(
-    () => (odds ? withLoot(odds, entries.quartz, chargeCharm) : undefined),
-    [odds, entries.quartz, chargeCharm],
+    () => (odds ? withLoot(odds, loot, entries.quartz, chargeCharm) : undefined),
+    [odds, loot, entries.quartz, chargeCharm],
   );
 
   const { obelisk, acolyteSand, sand, catches, goal } = entries;

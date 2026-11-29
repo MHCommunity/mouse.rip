@@ -317,6 +317,8 @@ export interface ItemDropper {
   catches: number;
   /** Percent of catches that dropped at least one, across its locations. */
   drop_likelihood: number;
+  /** Average quantity a catch, across its locations. */
+  drops_per_catch: number;
   min: number;
   max: number;
 }
@@ -328,11 +330,33 @@ export interface LocationLootRow {
   name: string;
   /** That mouse's drop_likelihood: percent of its catches that dropped one. */
   rate: number;
+  /** That mouse's average quantity a catch there. */
+  drops_per_catch: number;
   mouse_name: string;
   mouse_slug: string;
   catches: number;
   min: number;
   max: number;
+}
+
+/** One item's loot with a setup: the average quantity a catch, and the share of catches (0 to 1) that drop any. */
+export interface SetupLootItem {
+  per_catch: number;
+  chance: number;
+}
+
+/**
+ * Every mouse's loot at a location with one stage, cheese and charm, from MHCT. `stage` is named as in the catch
+ * rate data and `mhct_stage` is MHCT's own tags (finer in places). A null `charm` is every charm together; `-` is no
+ * charm. Only the items a calculator uses are kept, by item type.
+ */
+export interface SetupLoot {
+  stage: string;
+  mhct_stage: string;
+  cheese: string;
+  charm: string | null;
+  catches: number;
+  loot: Record<string, SetupLootItem>;
 }
 
 /** Where a mouse is attracted, and how often. `rate` is in hundredths of a percent. */

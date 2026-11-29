@@ -5,16 +5,17 @@ import { MoonIcon } from '@heroicons/react/20/solid';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { PageHeader } from '@/components/page-header';
 import { PageLink } from '@/components/page-link';
-import { getCatchRateData } from '@/lib/game-data';
+import { getCatchRateData, getItemDrops } from '@/lib/game-data';
 
 import { FortRoxCalculator } from './calculator';
-import { fortRoxData } from './data';
+import { fortRoxData, fortRoxLoot } from './data';
 
 const SHEET_URL = 'https://docs.google.com/spreadsheets/d/10ifEkCan2L0g3H4qKAbYo1x1a9P47TKryFhGN_ewwCM/edit';
 
 export default function FortRoxCalculatorPage() {
   // Read at build time; only Fort Rox's populations and the gear to pick reach the browser.
   const data = fortRoxData(getCatchRateData());
+  const loot = fortRoxLoot(getItemDrops);
 
   return (
     <div className="max-w-4xl">
@@ -35,7 +36,7 @@ export default function FortRoxCalculatorPage() {
           </>
         }
       />
-      <FortRoxCalculator data={data} />
+      <FortRoxCalculator data={data} loot={loot} />
     </div>
   );
 }

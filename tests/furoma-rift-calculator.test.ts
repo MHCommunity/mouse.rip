@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 
 import raw from '@/data/generated/catch-rate.json';
 import itemDrops from '@/data/generated/item-drops.json';
+import setupLoot from '@/data/generated/setup-loot.json';
 import { buildCatalog, type RawCatchRateData } from '@/lib/catch-rate/data';
 import { estimate } from '@/lib/catch-rate/engine';
 import { EMPTY_SETUP, cheesesFor } from '@/lib/catch-rate/options';
@@ -38,8 +39,9 @@ import {
   TRAINING_GROUNDS,
   furomaRiftData,
   pagodaLoot,
-  type ItemDropper,
+  trainingGroundsEnerchi,
 } from '@/app/furoma-rift-calculator/data';
+import type { ItemDropper, SetupLoot } from '@/types';
 
 const data = furomaRiftData(raw as unknown as RawCatchRateData);
 const catalog = buildCatalog(data);
@@ -171,13 +173,36 @@ describe('loot', () => {
     expect(yieldPerHunt(assassin, loot, ATTUNED_INDUCTION_BASE, ENERCHI_CHARM).enerchi).toBeCloseTo(catches * 5, 9);
   });
 
+  // Toast's Loot tab: MHCT's Enerchi per catch in the Training Grounds, and the share of catches that drop some.
+  const TOAST_TRAINING_GROUNDS = {
+    brie_string_cheese: { perCatch: 3.43, dropChance: 0.7927 },
+    magical_string_cheese: { perCatch: 3.48, dropChance: 0.7668 },
+    maki_string_cheese: { perCatch: 3.95, dropChance: 0.7632 },
+    swiss_string_cheese: { perCatch: 2.59, dropChance: 0.6028 },
+    marble_string_cheese: { perCatch: 2.48, dropChance: 0.5957 },
+  };
+
   test('Training Grounds Enerchi from Toast’s MHCT averages', () => {
-    expect(trainingGroundsEnerchiPerHunt(0.5, 'brie_string_cheese', ATTUNED_INDUCTION_BASE, '')).toBeCloseTo(
+    const toast = TOAST_TRAINING_GROUNDS;
+    expect(trainingGroundsEnerchiPerHunt(toast, 0.5, 'brie_string_cheese', ATTUNED_INDUCTION_BASE, '')).toBeCloseTo(
       0.5 * (3.43 + 3 * 0.7927),
       9,
     );
-    expect(trainingGroundsEnerchiPerHunt(0.5, 'brie_string_cheese', '', ENERCHI_CHARM)).toBeCloseTo(0.5 * 5.43, 9);
-    expect(trainingGroundsEnerchiPerHunt(0.5, 'unknown_cheese', '', '')).toBe(0);
+    expect(trainingGroundsEnerchiPerHunt(toast, 0.5, 'brie_string_cheese', '', ENERCHI_CHARM)).toBeCloseTo(
+      0.5 * 5.43,
+      9,
+    );
+    expect(trainingGroundsEnerchiPerHunt(toast, 0.5, 'unknown_cheese', '', '')).toBe(0);
+  });
+
+  test('MHCT’s current Training Grounds Enerchi is close to Toast’s for each cheese', () => {
+    const enerchi = trainingGroundsEnerchi((setupLoot as Record<string, { setups: SetupLoot[] }>)[LOCATION].setups);
+    for (const [cheese, toast] of Object.entries(TOAST_TRAINING_GROUNDS)) {
+      expect(enerchi[cheese]?.perCatch).toBeGreaterThan(toast.perCatch * 0.75);
+      expect(enerchi[cheese]?.perCatch).toBeLessThan(toast.perCatch * 1.25);
+      expect(enerchi[cheese]?.dropChance).toBeGreaterThan(toast.dropChance - 0.1);
+      expect(enerchi[cheese]?.dropChance).toBeLessThan(toast.dropChance + 0.1);
+    }
   });
 });
 

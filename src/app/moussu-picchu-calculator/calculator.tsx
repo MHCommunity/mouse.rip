@@ -33,6 +33,7 @@ import {
   toStep,
   type Bag,
   type Level,
+  type LootRates,
   type Plan,
   type Stall,
   type Step,
@@ -195,7 +196,7 @@ function phasesFor(catalog: Catalog, entries: Equipment): Phases | undefined {
   return { wind, rain, storm, gruyere };
 }
 
-export function MoussuPicchuCalculator({ data }: { data: RawCatchRateData }) {
+export function MoussuPicchuCalculator({ data, loot }: { data: RawCatchRateData; loot: LootRates }) {
   const catalog = useMemo(() => buildCatalog(data), [data]);
   const [saved, setSaved] = useStoredState('mouse.rip:moussu-picchu-calculator', EMPTY_SAVED, parseEntries);
   const entries = useMemo(() => fromSaved(saved), [saved]);
@@ -208,16 +209,18 @@ export function MoussuPicchuCalculator({ data }: { data: RawCatchRateData }) {
   const setBag = (key: keyof Bag) => (value: number | undefined) =>
     setEntries((current) => ({ ...current, bag: { ...current.bag, [key]: value } }));
 
-  return <Calculator catalog={catalog} entries={entries} set={set} setBag={setBag} />;
+  return <Calculator catalog={catalog} loot={loot} entries={entries} set={set} setBag={setBag} />;
 }
 
 function Calculator({
   catalog,
+  loot,
   entries,
   set,
   setBag,
 }: {
   catalog: Catalog;
+  loot: LootRates;
   entries: Entries;
   set: <K extends keyof Entries>(key: K) => (value: Entries[K]) => void;
   setBag: (key: keyof Bag) => (value: number | undefined) => void;
@@ -271,8 +274,9 @@ function Calculator({
       magicEssence,
       superBrie,
       bag,
+      loot,
     });
-  }, [phases, entriesBag, targetScales, fuelAt, magicEssence, superBrie]);
+  }, [phases, entriesBag, targetScales, fuelAt, magicEssence, superBrie, loot]);
 
   const trapName = (side: Side) => catalog.weapons.get(entries[side])?.name ?? '';
   const condenser = entries.base === CONDENSER_BASE;

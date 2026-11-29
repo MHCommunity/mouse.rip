@@ -5,16 +5,17 @@ import { CloudIcon } from '@heroicons/react/20/solid';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { PageHeader } from '@/components/page-header';
 import { PageLink } from '@/components/page-link';
-import { getCatchRateData } from '@/lib/game-data';
+import { getCatchRateData, getSetupLoot } from '@/lib/game-data';
 
 import { MoussuPicchuCalculator } from './calculator';
-import { moussuPicchuData } from './data';
+import { LOCATION, moussuPicchuData, moussuPicchuLoot } from './data';
 
 const itemHref = (type: string) => `/items/${type.replaceAll('_', '-')}`;
 
 export default function MoussuPicchuCalculatorPage() {
   // Read at build time; only Moussu Picchu's populations and the gear to pick reach the browser.
   const data = moussuPicchuData(getCatchRateData());
+  const loot = moussuPicchuLoot(getSetupLoot(LOCATION));
 
   return (
     <div className="max-w-4xl">
@@ -35,7 +36,7 @@ export default function MoussuPicchuCalculatorPage() {
           </>
         }
       />
-      <MoussuPicchuCalculator data={data} />
+      <MoussuPicchuCalculator data={data} loot={loot} />
     </div>
   );
 }
