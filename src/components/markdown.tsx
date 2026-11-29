@@ -188,6 +188,9 @@ const components: Components = {
 // anything that could run script: <script>, <iframe> and the like, on* attributes, and javascript: links.
 const SANITIZE_SCHEMA = {
   ...defaultSchema,
+  // remark-gfm already prefixes footnote ids with user-content-; a second prefix here would leave their links
+  // pointing at ids that don't exist. Guides are files in this repo, so ids in their HTML can't clobber page globals.
+  clobber: [],
   attributes: {
     ...defaultSchema.attributes,
     div: [...(defaultSchema.attributes?.div ?? []), 'className', 'style', 'ariaHidden'],
