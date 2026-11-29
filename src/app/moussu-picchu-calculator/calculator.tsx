@@ -440,7 +440,7 @@ function Calculator({
           <ShoppingTable result={result} bag={entries.bag} />
         </>
       )}
-      {phases && <PhaseTable phases={phases} />}
+      {phases && <PhaseTable phases={phases} condenser={condenser} />}
     </>
   );
 }
@@ -683,7 +683,7 @@ function ShoppingTable({ result, bag }: { result: Plan; bag: Entries['bag'] }) {
   );
 }
 
-function PhaseTable({ phases }: { phases: Phases }) {
+function PhaseTable({ phases, condenser }: { phases: Phases; condenser: boolean }) {
   const groups = [
     { element: 'Wind', cheese: 'Windy Cheese', steps: phases.wind, boss: BOSS.wind, bossName: 'Wind Warrior' },
     { element: 'Rain', cheese: 'Rainy Cheese', steps: phases.rain, boss: BOSS.rain, bossName: 'Rainmancer' },
@@ -701,8 +701,15 @@ function PhaseTable({ phases }: { phases: Phases }) {
         Your traps in each phase
       </h2>
       <p className="mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400">
-        Each catch raises its element by 3%, or 6% with the Forecaster Base (or a Chrome Stormcaster or Ultimate Chrome
-        Base in Forecasting Mode). A miss takes 2%, or{' '}
+        {condenser ? (
+          <>With the Storm Condenser Base, a catch doesn&apos;t raise its element. </>
+        ) : (
+          <>
+            Each catch raises its element by 3%, or 6% with the Forecaster Base (or a Chrome Stormcaster or Ultimate
+            Chrome Base in Forecasting Mode).{' '}
+          </>
+        )}
+        A miss takes 2%, or{' '}
         {groups.map((group, index) => (
           <React.Fragment key={group.boss}>
             {index > 0 && (index === groups.length - 1 ? ', and ' : ', ')}
