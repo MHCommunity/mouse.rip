@@ -1,228 +1,203 @@
-*Written for the area's 2017 launch. Drop rates are the author's own from then, and newer gear such as the [Chrome Storm Wrought Ballista Trap](/items/chrome-storm-wrought-ballista-weapon) isn't covered.*
+*How to reach [Moussu Picchu](/locations/moussu-picchu), work the wind and rain up to a storm, and farm Dragon Scales from Ful'Mina the Mountain Queen.*
 
-**Contents**
+## The short version
 
-- [TL;DR](#tl-dr)
-- [How to get in](#how-to-get-in)
-- [New mice](#new-mice)
-- [New traps, bases and charms](#new-traps-bases-and-charms)
-- [New potions, loot and collectibles](#new-potions-loot-and-collectibles)
-- [Basic mechanics](#basic-mechanics)
-- [Advanced tactics](#advanced-tactics)
-- [Treasure maps](#treasure-maps)
-- [Trivia](#trivia)
-- [Ful'Mina's loot](#ful-mina-s-loot)
+1. Hunt Gouda to farm [Nightshade](/items/cave-nightshade-crafting-item) and [Cavern Fungus](/items/cavern-fungus-crafting-item) for [Glowing Gruyere Cheese](/items/glowing-gruyere-cheese), or buy Glowing Gruyere on the Marketplace.
+2. Hunt Glowing Gruyere with your best Arcane or Shadow trap to collect [Windy Potions](/items/wind-cheese-potion) and [Rainy Potions](/items/rain-cheese-potion).
+3. Turn them into [Windy Cheese](/items/wind-cheese) (hunt with Arcane) and [Rainy Cheese](/items/rain-cheese) (hunt with Shadow), and climb each side to collect [Arcanevine](/items/arcanevine-crafting-item) and [Shadowvine](/items/shadowvine-crafting-item).
+4. Craft [Dragonvine Cheese](/items/dragonvine-cheese) and hunt it with Draconic to raise both sides at once.
+5. At 100% wind and 100% rain, [Ful'Mina the Mountain Queen](/mice/ful-mina-mountain-queen) is the only mouse. Farm her for [Dragon Scales](/items/dragon-scale-crafting-item).
 
-## TL;DR
+The [Moussu Picchu calculator](/moussu-picchu-calculator) plans a whole run from your traps: how many hunts, potions, vines, and Dragonvine Cheese it takes to reach the top and collect the scales you want.
 
-1. Hunt with Gouda to farm for Glowing Gruyere (Shadow/Arcane).
-2. Hunt with Glowing Gruyere (Shadow/Arcane).
-3. Collect Rainy and Windy Potions.
-4. Craft [Rainy Cheese](/items/rain-cheese) (Shadow) and [Windy Cheese](/items/wind-cheese) (Arcane).
-5. Hunt with those to collect loot.
-6. Craft [Dragonvine Cheese](/items/dragonvine-cheese).
-7. Hunt with Dragonvine (Draconic) to catch Ful'Mina!
+## Getting in
 
-## How to get in
+Moussu Picchu needs the Grand Duke or Grand Duchess title and the [Moussu Picchu Climbing Route](/items/moussu-picchu-map-piece). To get the route, collect three pieces of climbing gear from the [Zokor](/locations/zokor) district bosses:
 
-Getting into [Moussu Picchu](/locations/moussu-picchu) can be quite the task in itself! You need to go through the [Labyrinth](/locations/labyrinth) and defeat all three bosses once again (Scholar, Tech and Fealty) and get their new loot drops: the [Climbing Vine of Scholars](/items/moussu-picchu-scholar-stat-item), [Climbing Grapnel of Tech](/items/moussu-picchu-tech-stat-item) and [Climbing Boots of Fealty](/items/moussu-picchu-fealty-stat-item). They're 100% guaranteed on your next catch. You can find them tucked away in your special inventory, or just go to the cartographer and look for the green check marks.
+- [Climbing Grapnel of Tech](/items/moussu-picchu-tech-stat-item), from the [Manaforge Smith](/mice/manaforge-smith)
+- [Climbing Boots of Fealty](/items/moussu-picchu-fealty-stat-item), from the [Paladin Weapon Master](/mice/manaforge-weapon-master)
+- [Climbing Vine of Scholars](/items/moussu-picchu-scholar-stat-item), from the [Soul Binder](/mice/soul-binder)
 
-Take these three loots and 50,000 gold to either the [Labyrinth](/locations/labyrinth) or [Zokor](/locations/zokor) cartographer, and trade them for the Moussu Picchu Climbing Route, a map to the secret hideaway. Once you have the route, you can travel to and from Moussu Picchu as you want.
+They go in your special inventory, and the cartographer shows a green check mark for each one you have. Take all three and 50,000 gold to the [Labyrinth](/locations/labyrinth) or Zokor cartographer for the route. After that you can travel to and from Moussu Picchu whenever you like.
 
-## New mice
+## How the weather works
 
-There are 24 new mice. The tables below show which cheese to arm, and which wind and rain levels you need to attract each one. Please note the loot drops are NOT guaranteed. These attraction rates are my own personal ones, so be aware. Here's my [first run for Ful'Mina](https://docs.google.com/spreadsheets/d/1ak8fbt2NTR4AaiMnTlVBF-t2lvAjR-AIHSDjErgkz38/edit?usp=sharing), with lots of details!
+The HUD has two sides, wind and rain, each running from 0% to 100%. The cheese you arm decides which side you're feeding and which mice show up:
 
-**Fungal Feeders**: hunt with your best Arcane or Shadow trap to gather Glowing Gruyere supplies.
+- **Windy Cheese** feeds wind and attracts Arcane mice.
+- **Rainy Cheese** feeds rain and attracts Shadow mice.
+- **Dragonvine Cheese** feeds both and attracts the Draconic Storm Dragons.
+- **Gouda, SUPER|brie+, and Glowing Gruyere** feed neither and attract the farming mice.
 
-| Mouse | Cheese | Attraction (Gouda) | Attraction (Glowing Gruyere) |
-| --- | --- | --- | --- |
-| [Nightshade Flower Girl](/mice/nightshade-flower-girl) | Gouda, SUPER\|brie+ | 10% | 0% |
-| [Nightshade Maiden](/mice/nightshade-maiden) | SUPER\|brie+ only | 0% | 0% |
-| [Spore Salesman](/mice/spore-salesman) | Gouda, SUPER\|brie+ | 15% | 0% |
+Each side has four levels, and the mice change at each one:
 
-**Potion Brewers**: hunt with your best Arcane or Shadow trap to gather potions.
+| Level | Intensity |
+| --- | --- |
+| Low | 0% to 34% |
+| Medium | 35% to 79% |
+| High | 80% to 99% |
+| Max | 100% |
 
-| Mouse | Cheese | Attraction (Gouda) | Attraction (Glowing Gruyere) |
-| --- | --- | --- | --- |
-| [Breeze Borrower](/mice/wind-gatherer) | Gouda, SUPER\|brie+, Glowing Gruyere | 15% | 30% |
-| [Windy Farmer](/mice/wind-harvester) | Gouda, SUPER\|brie+, Glowing Gruyere | 15% | 30% |
-| [Cloud Collector](/mice/cloud-collector) | Gouda, SUPER\|brie+ | 30% | 15% |
-| [Rainwater Purifier](/mice/rain-purifier) | Gouda, SUPER\|brie+, Glowing Gruyere | 15% | 15% |
-| [Homeopathic Apothecary](/mice/homeopathic-apothecary) | Glowing Gruyere only | 0% | 10% |
+How intensity moves, per hunt:
 
-**Wind Wanderers**: hunt with Arcane traps to get Arcanevine loot.
+- A catch with Windy or Rainy Cheese raises that side by 3%. A catch with Dragonvine raises both sides by 3%.
+- Missing a mouse lowers the side by 2%. Missing that level's boss (the [Wind Warrior](/mice/wind-warrior), the [Rainmancer](/mice/rainmancer), or Ful'Mina) lowers it by 10%.
+- A hunt that attracts nothing lowers it by 3%.
+- The side you aren't feeding drops 3% every hunt.
 
-| Mouse | Cheese | Attraction | Wind level |
-| --- | --- | --- | --- |
-| [Wind Watcher](/mice/wind-watcher) | Windy | 50% | Low |
-| [Charming Chimer](/mice/charming-chimer) | Windy | 50% | Low |
-| [Fluttering Flutist](/mice/fluttering-flutist) | Windy | 75% | Medium |
-| [Cycloness](/mice/cycloness) | Windy | 25% | Medium/High |
-| [Wind Warrior](/mice/wind-warrior) | Windy | Rare (100% at 100% wind) | High |
+At 3% a catch, Low takes 12 catches, Medium 15 more, and High another 7, so a clean climb from 0% to 100% is 34 catches. Every miss sets you back, and the mice get harder to catch as you go up, so plan on more.
 
-**Rain Roamers**: hunt with Shadow traps to get Shadowvine loot.
+**The Fire Bowl.** The bowl in the middle of the HUD stops intensity from falling while it's lit. It burns one [Fire Bowl Fuel](/items/tiki-fuel-stat-item) per hunt. Fuel drops from the [Homeopathic Apothecary](/mice/homeopathic-apothecary) (every catch), the [Windy Farmer](/mice/wind-harvester), the [Cloud Collector](/mice/cloud-collector), the Wind Warrior, and the Rainmancer, and the General Store sells it for 800 gold and 4 Dragon Scales each. It's also tradable on the Marketplace. Use it to hold one side at 100% while you raise the other, or to protect your climb on Dragonvine.
 
-| Mouse | Cheese | Attraction | Rain level |
-| --- | --- | --- | --- |
-| [Rain Collector](/mice/rain-collector) | Rainy | 15% | Low |
-| [Rain Wallower](/mice/rain-wallower) | Rainy | 85% | Low |
-| [Rain Summoner](/mice/storm-summoner) | Rainy | 75% | Medium |
-| [Monsoon Maker](/mice/monsoon-maker) | Rainy | 25% | Medium/High |
-| [Rainmancer](/mice/rainmancer) | Rainy | Rare (100% at 100% rain) | High |
+**Storm Dragons follow the lower side.** With Dragonvine armed, the Storm Dragon level is whichever of wind and rain is lower. If wind is at 100% and rain is Low, you only see the Low dragons.
 
-**Storm Dragons**: hunt with Draconic traps to raise both the wind and rain levels.
+> The HUD helps: the top corners highlight the trap type you need for the current cheese (no highlight means Arcane or Shadow both work), and the arrows in the center light up blue for rising, red for falling, and gray for no change.
 
-| Mouse | Cheese | Wind level | Rain level |
-| --- | --- | --- | --- |
-| [Thunder Strike](/mice/thunderstriker) | Dragonvine | Low | Low |
-| [Violet Stormchild](/mice/violet-thunderling) | Dragonvine | Low | Low |
-| [Thunderlord](/mice/thunderlord) | Dragonvine | Medium | Medium |
-| [Thundering Watcher](/mice/thundering-watcher) | Dragonvine | Medium/High | Medium/High |
-| [Dragoon](/mice/drag-goon) | Dragonvine | High | High |
-| [Ful'Mina the Mountain Queen](/mice/ful-mina-mountain-queen) | Dragonvine | High (100% at 100% on both) | High |
+## The mice
 
-At 100% charge on a side, only one mouse shows up, depending on the cheese: the Rainmancer, the [Wind Warrior](/mice/wind-warrior), or Ful'Mina.
+Every mouse below links to its page, with current attraction and loot.
 
-**Special mice:**
+**Farming mice** show up on Gouda, [SUPER|brie+](/items/super-brie-cheese), and Glowing Gruyere. Arcane, Shadow, and Draconic all work on them.
 
-- The **[Nightshade Flower Girl](/mice/nightshade-flower-girl)** isn't attracted to Glowing Gruyere, only to Gouda or [SUPER|brie+](/items/super-brie-cheese). She drops [Cavern Fungus](/items/cavern-fungus-crafting-item) and Nightshade, so you can farm both cheese and Rainy/Windy Potions. The **[Nightshade Maiden](/mice/nightshade-maiden)** is a SUPER|brie+-only mouse.
-- **Storm Dragons** make the wind and rain levels rise (or fall!) together. They show up according to the *lower* of the two sides. For example, if wind is at max and rain is Low, you'll only get the [Thunder Strike](/mice/thunderstriker) and [Violet Stormchild](/mice/violet-thunderling).
-- **Ful'Mina** has been spotted dropping plenty of rare loot, such as [Essence of Destruction](/items/essence-of-destruction-crafting-item) and [Labyrinth](/locations/labyrinth) boss loot, though these are still pretty rare. See [her loot](#ful-mina-s-loot) below.
+| Mouse | Cheese | Main drop |
+| --- | --- | --- |
+| [Spore Salesman](/mice/spore-salesman) | Gouda, SUPER\|brie+ | Cavern Fungus |
+| [Nightshade Flower Girl](/mice/nightshade-flower-girl) | Gouda, SUPER\|brie+ | Nightshade |
+| [Nightshade Maiden](/mice/nightshade-maiden) | SUPER\|brie+ only | Nightshade and Cavern Fungus |
+| Windy Farmer | Gouda, SUPER\|brie+, Glowing Gruyere | Windy Potion |
+| [Breeze Borrower](/mice/wind-gatherer) | Gouda, SUPER\|brie+, Glowing Gruyere | Windy Potion (about half the time) |
+| Cloud Collector | Gouda, SUPER\|brie+, Glowing Gruyere | Rainy Potion |
+| [Rainwater Purifier](/mice/rain-purifier) | Gouda, SUPER\|brie+, Glowing Gruyere | Rainy Potion (about half the time) |
+| Homeopathic Apothecary | Glowing Gruyere only | Both potions and Fire Bowl Fuel |
 
-## New traps, bases and charms
+**Wind mice** come on Windy Cheese. Arcane is very effective; Shadow works but needs much more luck.
 
-The **[Dragonvine Ballista Trap](/items/dragonvine-ballista-weapon)** is fairly cheap for gold, at only about 2 million, but needs 300 Dragon Scales and 90 Minerals. It seems worth it: its power is 5,750, compared to the next best Draconic trap at 5,200 (the [Dragon Lance](/items/dragon-lance-weapon)). There's also a skin for it in the Trapsmith for 400 scales.
+| Level | Mice |
+| --- | --- |
+| Low | [Wind Watcher](/mice/wind-watcher), [Charming Chimer](/mice/charming-chimer) |
+| Medium | [Fluttering Flutist](/mice/fluttering-flutist), [Cycloness](/mice/cycloness) |
+| High | Cycloness, Wind Warrior (about two in five) |
+| Max | Wind Warrior only |
 
-Once you've collected enough scales (1,800!), you can buy three [Ful'Mina's Tooth](/items/fulmina-tooth-crafting-item) from the General Store. (You might get lucky and get one as a drop, or buy them on the Marketplace.) By smashing the Ballista and adding the three teeth, you can create the **[Storm Wrought Ballista Trap](/items/storm-wrought-ballista-weapon)**, with 6,000 power and extra scale drops on each catch in [Moussu Picchu](/locations/moussu-picchu).
+**Rain mice** come on Rainy Cheese. Shadow is very effective; Arcane works but needs more luck.
 
-There are no new bases. The only change to charms is that you can now buy a [Dragonbane Charm](/items/dragonbane-trinket) for 50 scales (and 30 minerals) instead of having to craft it. Of interest, Ful'Mina's most common loot drops include the ingredients to craft Super Nightshade Farming Charms, and you can buy regular Nightshade Farming Charms in the Charm Shoppe.
+| Level | Mice |
+| --- | --- |
+| Low | [Rain Wallower](/mice/rain-wallower), [Rain Collector](/mice/rain-collector) |
+| Medium | [Rain Summoner](/mice/storm-summoner), [Monsoon Maker](/mice/monsoon-maker) |
+| High | Monsoon Maker, Rainmancer (about two in five) |
+| Max | Rainmancer only |
 
-## New potions, loot and collectibles
+Vine drops get better as you climb. The Low mice only sometimes drop a vine, the Medium mice usually drop one or two, and the Wind Warrior and Rainmancer drop three to four.
 
-- **[Windy Potion](/items/wind-cheese-potion)**: hunt with Gouda, [SUPER|brie+](/items/super-brie-cheese) or Glowing Gruyere to get Windy Potions, which you can convert into [Windy Cheese](/items/wind-cheese). You can convert with two Gouda, three Glowing Gruyere or three SUPER|brie+.
-- **[Rainy Potion](/items/rain-cheese-potion)**: hunt with Gouda, Glowing Gruyere or SUPER|brie+ to get Rainy Potions, and convert them into [Rainy Cheese](/items/rain-cheese). Again, the options are two Gouda, three Glowing Gruyere or three SUPER|brie+.
-- **[Dragonvine Cheese](/items/dragonvine-cheese)**: hunt with Rainy or Windy Cheese to get the ingredients for the new dragon cheese, then hunt with it to get [Dragon Scale](/items/dragon-scale-crafting-item) loot (used to buy the new trap). It's crafted from Arcanevine, Shadowvine, [Curds and Whey](/items/curds-and-whey-craft-item), and [Ionized Salt](/items/ionized-salt-craft-item). The recipe is built into the game: just hover over the cheese in the center of the HUD. It takes 6 of each vine to craft 3 cheese, but you can boost that to 5 cheese by adding 2 [Magic Essence](/items/magic-essence-craft-item).
+**Storm Dragons** come on Dragonvine Cheese, and only Draconic works on them.
 
-Which to convert with, Glowing Gruyere, SUPER|brie+, or plain Gouda, depends on how you made your Glowing Gruyere. If you crafted your Glowing Gruyere with SUPER|brie+, you're wasting loot and should brew potions with SUPER|brie+. If you crafted your Glowing Gruyere without SUPER|brie+, you're OK to convert potions with Glowing Gruyere. At the end of the day it comes down to how many supplies you're sitting on and what you can afford to spare. Glowing Gruyere is now also available through donation and on the Marketplace.
+| Storm level | Mice |
+| --- | --- |
+| Low | [Thunder Strike](/mice/thunderstriker), [Violet Stormchild](/mice/violet-thunderling) |
+| Medium | [Thunderlord](/mice/thunderlord), [Thundering Watcher](/mice/thundering-watcher) |
+| High | Thundering Watcher, Ful'Mina (about a third), [Dragoon](/mice/drag-goon) (about one in twenty) |
+| Max | Ful'Mina only |
 
-You can also farm potions with Glowing Gruyere and convert them with Gouda. It takes longer, but the potions are plentiful.
+Every Storm Dragon can drop Dragon Scales. The Low dragons drop one now and then, the Dragoon always drops some, and Ful'Mina drops four or five per catch. Ful'Mina also has a long list of rarer loot; see [her page](/mice/ful-mina-mountain-queen).
 
-**[Moussu Picchu](/locations/moussu-picchu) theme:**
+Ful'Mina's minluck is 142 and the Dragoon's is 111, so no trap guarantees either one. The Wind Warrior (74 with Arcane) and the Rainmancer (70 with Shadow) are within reach. Check your own setup on the [minlucks](/minlucks) page and the [catch rate estimator](/catch-rate-estimator).
 
-- Scrap I: General Store, for 900 scales. (Ouch!)
-- Scrap II: from either the [Wind Warrior](/mice/wind-warrior) or the Rainmancer (max level on either side).
-- Scrap III: a Ful'Mina drop.
+## Cheese
 
-## Basic mechanics
+**Glowing Gruyere.** Hunt Gouda (600 gold in the General Store) to start. The Spore Salesman and Nightshade Flower Girl give you Cavern Fungus and Nightshade for crafting Glowing Gruyere, and you'll pick up some potions too. SUPER|brie+ adds the Nightshade Maiden, who drops the most of both. Glowing Gruyere is also tradable on the Marketplace, and buying it is often simpler.
 
-The area is fairly passive, though you'll still need to keep an eye on your bait and loot setups.
+**Potions.** Hunt Glowing Gruyere for Windy and Rainy Potions. It attracts mostly potion droppers, including the Homeopathic Apothecary, who drops both potions and Fire Bowl Fuel. Each potion converts:
 
-**Farming Glowing Gruyere:** to start, arm any basic cheese, or [SUPER|brie+](/items/super-brie-cheese). I'd recommend Gouda to start. Hunt with this for a while and you'll catch lots of mice that drop Nightshade and [Cavern Fungus](/items/cavern-fungus-crafting-item), and possibly the occasional potion as well. Set it and forget it. Come back in a day and see how much loot you've got. The [Nightshade Maiden](/mice/nightshade-maiden) is SUPER|brie+ only, and of course drops the best loot.
+- 2 Gouda into 2 Windy or Rainy Cheese
+- 3 SUPER|brie+ into 3
+- 3 Glowing Gruyere into 3
 
-**Farming potions:** next, use those drops to craft Glowing Gruyere. Hunt with it to get Windy and Rainy Potions. You can use your best Arcane or Shadow trap. Again, set it and forget it for a while, and gather as many potions as you want.
+Which to use depends on what you have. If you crafted your Glowing Gruyere from SUPER|brie+ loot, convert with SUPER|brie+ rather than spending the Glowing Gruyere. If you have plenty of Glowing Gruyere, it's fine to use. Farming potions on Glowing Gruyere and converting them with Gouda is slower but cheap.
 
-**Raising a storm:** when you're ready, pick a side, either wind or rain (it doesn't matter which is first), and convert a bunch of potions into cheese. Set your best trap for that side (wind = Arcane, rain = Shadow) and start working that side up. The storm starts at Low and works up to Medium and High, and the mouse population changes at each level.
+**Dragonvine Cheese.** The recipe unlocks once you've caught both the Wind Warrior and the Rainmancer. It's made from Arcanevine, Shadowvine, [Curds and Whey](/items/curds-and-whey-craft-item), and [Ionized Salt](/items/ionized-salt-craft-item) (both sold in the General Store). Six of each vine makes 3 Dragonvine, or 5 if you add [Magic Essence](/items/magic-essence-craft-item). Hover over the cheese in the center of the HUD to see the recipe.
 
-Each time you hunt on one side, a catch raises that side by 3%. Anything else lowers it by 3% (a failure to catch, a failure to attract, or hunting the other side). The stronger a side is, the more powerful the mice that come out and the better the loot drops. Weather intensity is split into Low (0%–34%), Medium (35%–79%) and High (80%–100%), and the population changes at each level. You'll also lose a percent or so for every gray and red box, so watch out for those misses!
+Once you start climbing on Windy or Rainy Cheese, potions stop dropping. Collect all the potions you need before you start.
 
-**Percentage primer**, using rain as an example:
+## Traps
 
-- With [Rainy Cheese](/items/rain-cheese) armed, each catch raises the rain side by 3%.
-- Anything other than a catch drops one side or the other by between 3% and 15%, depending on the mouse attracted:
-  - The Rainmancer boss drops the rain side by 10%.
-  - Ful'Mina drops both sides by 15%.
-  - All of these drops can be avoided with a lit Fire Bowl.
-- With anything other than Rainy Cheese armed, each hunt drops rain by 3%.
-- Low takes 12 hunts (0% to 35%).
-- Medium takes 15 hunts (36% to 79%).
-- High is 80% and up.
+**Arcane, for wind.** Arriving from Zokor, most hunters use the [Event Horizon Trap](/items/event-horizon-weapon) (6,000 power). Stronger options come later from [Floating Islands](/locations/floating-islands): the [Circlet of Seeking Trap](/items/floating-arcane-weapon) (7,200), [Circlet of Pursuing Trap](/items/floating-arcane-upgraded-weapon) (9,000), and [Chrome Circlet of Pursuing Trap](/items/chrome-floating-arcane-upgraded-weapon) (12,000).
 
-At some point you'll have enough loot that you'll want to go after Ful'Mina. That means two things: first, you'll need to craft [Dragonvine Cheese](/items/dragonvine-cheese); second, you'll have to whip the storm up to its highest potential. There are two ways to make this happen.
+**Shadow, for rain.** The [Temporal Turbine](/items/temporal-turbine) (5,000) and [Chrome Temporal Turbine](/items/chrome-temporal-turbine-weapon) (6,000) are the usual choices at this point. Later, the [Dark Magic Mirrors Trap](/items/dark-magic-mirror-weapon) (8,000) and [Infinite Dark Magic Mirrors Trap](/items/infinite-dark-magic-mirror-weapon) (10,000) are the strongest Shadow traps.
 
-- **Option 1:** craft a lot of [Windy Cheese](/items/wind-cheese) and raise the wind to 100%. Light the Fire Bowl with [Fire Bowl Fuel](/items/tiki-fuel-stat-item) from loot drops, bought in the General Store for 4 Dragon Scales each, or by donation. With the Fire Bowl lit, the storm can't fade. Now arm your Rainy Cheese and raise that side up.
-- **Option 2:** craft a lot of Dragonvine Cheese and hunt with that. A catch of any of the Storm Dragons raises BOTH the wind and rain levels.
+**Draconic, for the Storm Dragons.** Moussu Picchu has its own line of Draconic traps, and most of them pull extra Dragon Scales here:
 
-Once your storm is over 80%, Ful'Mina might appear and come attacking! She's pretty random until you hit 100% on both sides, at which point she's a 100% attraction. This is where you arm a [Dragonbane Charm](/items/dragonbane-trinket) for your best shot at catching her.
+| Trap | Power | Power bonus | Luck | How to get it |
+| --- | --- | --- | --- | --- |
+| [Dragonvine Ballista Trap](/items/dragonvine-ballista-weapon) | 5,750 | 15% | 14 | General Store: 1,700,000 gold, 300 Dragon Scales, and 90 [Minerals](/items/mineral-crafting-item) |
+| [Storm Wrought Ballista Trap](/items/storm-wrought-ballista-weapon) | 6,000 | 15% | 15 | General Store: a Dragonvine Ballista Trap and 3 [Ful'Mina's Teeth](/items/fulmina-tooth-crafting-item) |
+| [Chrome Storm Wrought Ballista Trap](/items/chrome-storm-wrought-ballista-weapon) | 6,200 | 18% | 20 | Storm Wrought Ballista Trap Parts and a [Chrome Storm Wrought Ballista Upgrade Kit](/items/chrome-storm-ballista-upgrade-crafting-item) |
+| [Dragon Slayer Cannon](/items/geyser-draconic-weapon) | 10,000 | 35% | 25 | [Queso Geyser](/locations/queso-geyser), built from Chrome Storm Wrought Ballista Parts and more |
+| [Chrome Dragon Slayer Cannon](/items/chrome-dragon-slayer-cannon-weapon) | 12,500 | 35% | 30 | An upgrade of the Dragon Slayer Cannon |
+| [Dragon Devastator Multi-cannon](/items/dragon-devastator-multicannon-weapon) | 20,000 | 40% | 38 | [Draconic Depths](/locations/draconic-depths), at Viceroy |
 
-> **Hint:** The HUD wants to help. To quickly work out which trap you need, check the top corners: the trap type will be highlighted. No highlight means your choice of Arcane or Shadow. The arrows in the center of the HUD also light up blue (increasing), red (decreasing) or gray (no change).
+The Dragonvine Ballista is the entry point: the Storm Dragons only take Draconic, and it's the first Draconic trap most hunters can get here. Each trap after it is built from the one before. In the game's own words, the Storm Wrought Ballista "can rip an additional Dragon Scale from the clutches of its victims", and the Chrome Storm Wrought Ballista and both Dragon Slayer Cannons have the same extra-scale effect. That makes the Storm Wrought Ballista the first real goal. Ful'Mina's Teeth cost 600 Dragon Scales each in the General Store (1,800 for three), Ful'Mina occasionally drops one, and they're tradable on the Marketplace. The Chrome upgrade kit sells in Ronza's Traveling Shoppe and on the Marketplace. The [trap special effects](/trap-special-effects) page lists what each trap and base does here.
 
-## Advanced tactics
+## Bases
 
-- Dragonbane Charms can now be bought in the store (for scales), and work here against a few select dragon mice.
-- For the logically minded, this area is a mash-up of the pawn section of [Zugzwang's Tower](/locations/zugzwangs-tower): instead of Technic and Mystic we have wind and rain, and the more you hunt one side, the more powerful the mice get.
-- The middle of the HUD is a fire bowl. When you light it with fuel (from loot drops, bought with Dragon Scales, or by donation), it stops wind and rain from decreasing. This is one way to make sure you can get both levels as high as you want.
-- Don't go after Ful'Mina without a plan, or you'll waste supplies. It's like going after the [Chess Master](/mice/chess-master) with only 2 [Checkmate Cheese](/items/checkmate-cheese). Don't even start the run to the top unless you've got the Dragonvine to cover it.
-- Once you've started climbing, there are no potions to be found. Plan carefully!
-- Some dragons are only available with a Low storm. Plan carefully if you want to Silver those.
-- As noted in the mouse tables, at 100% only one mouse is available, but the danger and the loot are both high! It does mean you could streak the [Wind Warrior](/mice/wind-warrior), the Rainmancer, or even Ful'Mina 100 times in a row, if you've got the fuel.
+Any strong base works, but several bases change how the weather moves:
 
-As the area evolves, many tactics are being talked about. Some are high maintenance and some are more time-friendly.
+- **[Forecaster Base](/items/forecaster-base)** (limited edition): doubles the intensity each catch adds, 6% instead of 3%, which roughly halves the catches needed to climb.
+- **[Storm Condenser Base](/items/picchu-freeze-base)** (limited edition): stops intensity from rising. Use it to park at a level, for example to keep hunting the Dragoon at Storm High.
+- **[Chrome Stormcaster Base](/items/chrome-stormcaster-base)**: switches between Forecasting Mode and Condensing Mode, so it does both jobs. It's built at the [Cerulean Skyport](/locations/cerulean_skyport).
+- **[Ultimate Chrome Base](/items/ultimate-chrome-base)**: has the same two Moussu Picchu modes, plus effects in many other areas.
+- **[Denture Base](/items/denture-base)**: runs on [Ful'mina's Charged Toothlets](/items/fulmina-charged-tooth-stat-item) (smash one Ful'Mina's Tooth for 15). With at least one toothlet in your inventory it has 1,500 power, 25% power bonus, and 20 luck, and a toothlet occasionally decays on a hunt. It sells in Ronza's Traveling Shoppe.
 
-**Tactic 1 (high maintenance):** raise one side to 90%, and use fuel to get the other side to 90%. Now hunt twice with [Rainy Cheese](/items/rain-cheese). This bumps rain to 96% and lowers wind to 84%. Switch trap and cheese to wind and hunt twice. This drops rain back to 90% and bumps wind up to 90%. Repeat for as long as you have potions. Collect lots of vine loot, light the lamp, and go catch some dragons!
+## Charms
 
-**Tactic 2 (time-friendly farming):** alternatively, go up one side and simply stay there for a while. At 100% there's only one mouse, who drops up to four vines per catch. Each miss pushes you down, but you'll be back up again in only a few hunts. Fuel isn't really needed.
+The [Dragonbane Charm](/items/dragonbane-trinket) gives a 300% power bonus against the Storm Dragons and is only used up when one shows up. The General Store sells it for 5,000 gold, 5 Dragon Scales, and 3 Minerals. The [Super Dragonbane Charm](/items/super-dragonbane-trinket) (600%), [Extreme Dragonbane Charm](/items/extrme-dragonbane-trinket) (900%), and [Ultimate Dragonbane Charm](/items/ultimate-dragonbane-trinket) (1,200%) are stronger versions. Arm one whenever you're hunting Ful'Mina.
 
-**Tactic 3 (time-friendly dragon hunting):** run one side up to 100%, then run the other side up to 100%. Arm Dragonvine and start catching the low-level dragons, which after about 34 hunts will put you at 100%/100%.
+The General Store also sells the [Nightshade Farming Charm](/items/nightshade-boost-trinket) for the Glowing Gruyere stage, plus luck and power charms.
 
-A word of caution: at higher levels, you get pushed back further for each miss.
+## Planning a run
+
+Don't start the climb to Ful'Mina without the Dragonvine to finish it. It's like going after the [Chess Master](/mice/chess-master) with only two [Checkmate Cheese](/items/checkmate-cheese): run out partway and the storm fades while you farm more.
+
+This is the route the [Moussu Picchu calculator](/moussu-picchu-calculator) plans, from chro's community spreadsheet:
+
+1. Hunt Glowing Gruyere for all the potions you'll need, and convert them.
+2. Climb the side your traps handle better, collecting its vine.
+3. Climb the other side to 100%, collecting the other vine. The first side falls 3% a hunt while you do.
+4. Switch back to the first side's cheese until wind and rain meet.
+5. Craft Dragonvine and hunt it until both sides reach 100%, lighting the Fire Bowl on the way up so misses don't knock you back.
+6. Hunt Ful'Mina at Storm max until you have the scales you want.
+
+Silvermane's alternatives:
+
+- **Park at max for vines.** At 100% on one side, only the Wind Warrior or Rainmancer shows up, and each drops three to four vines. A miss knocks you down, but you're back up in a few hunts. This is low-maintenance and needs no fuel.
+- **Balance near the top.** Get both sides to about 90% (using fuel to hold one while you raise the other), then alternate: two hunts of Rainy Cheese with your Shadow trap, then two of Windy Cheese with your Arcane trap. You collect high-level vines on both sides without either falling far, but it means a trap change every two hunts.
+
+Some Storm Dragons only show up in a Low storm. If you want a Silver (or better) crown on the Thunder Strike or Violet Stormchild, catch them before you climb, or hold the level with a Storm Condenser or Chrome Stormcaster Base.
+
+## After Ful'Mina
+
+**Dragon Scales** buy the Ballista line, Ful'Mina's Teeth, Fire Bowl Fuel, Dragonbane Charms, and the [Frosted Dragonvine Ballista Trap Skin](/items/frosted-dragonvine-ballista-skin) (100,000 gold and 400 scales).
+
+**The way to Floating Islands.** The General Store sells the [Dirigible and Flight License](/items/floating-islands-map-piece), which opens [Floating Islands](/locations/floating-islands) at Archduke or Archduchess. It costs 2,500,000 gold, a [Skyfarer's Oculus](/items/oculus-stat-item), and four Warden Stones: [Wind](/items/wind-warden-stone-stat-item), [Rain](/items/rain-warden-stone-stat-item), [Fog](/items/fog-warden-stone-stat-item), and [Frost](/items/frost-warden-stone-stat-item). Ful'Mina drops the [Damaged Oculus](/items/damaged-oculus-crafting-item), and the recipe to repair it into a Skyfarer's Oculus unlocks after you've caught her three times. With a working Oculus, the Storm Dragons drop the Warden Stones.
+
+**Journal theme.** The [Moussu Picchu Journal Theme](/items/moussu-picchu-journal-theme-collectible) takes three scraps:
+
+- [Theme Scrap I](/items/moussu-picchu-theme-scrap-1-crafting-item): General Store, 990,000 gold and 900 Dragon Scales
+- [Theme Scrap II](/items/moussu-picchu-theme-scrap-2-crafting-item): a rare drop from the Wind Warrior or Rainmancer
+- [Theme Scrap III](/items/moussu-picchu-theme-scrap-3-crafting-item): a Ful'Mina drop
 
 ## Treasure maps
 
-[Moussu Picchu](/locations/moussu-picchu) has its own treasure maps. There's one scroll case (common or dusted), the [Moussu Picchu Scroll Case](/items/moussu-picchu-scroll-case-convertible), bought from the Moussu Picchu Cartographer for 5 Ancient Relics. The maps contain 15 mice spread across the whole area, from the lowest farming mice to Ful'Mina herself.
+The [Moussu Picchu Scroll Case](/items/moussu-picchu-scroll-case-convertible) costs 5 Ancient Relics from the Moussu Picchu cartographer. Its map has 15 mice from across the area, from the potion droppers up to Ful'Mina.
+
+The [Lightning Scroll Case](/items/lightning-slayer-scroll-case-convertible) costs 3 Ful'Mina's Teeth, 100 Ancient Relics, and 300 Dragon Scales. It's a large map of boss mice from all over the game, and Ful'Mina is always on it.
 
 ## Trivia
 
-If it isn't insanely obvious, the name [Moussu Picchu](/locations/moussu-picchu) is a play on [Machu Picchu](https://en.wikipedia.org/wiki/Machu_Picchu), a remote mountaintop city in Peru that was abandoned hundreds of years ago. Little is known about this near perfectly preserved town, nestled at the top of a gruelling hike. As more is discovered about Moussu Picchu, I'll add tidbits here that relate to real-world comparisons.
+The name is a play on [Machu Picchu](https://en.wikipedia.org/wiki/Machu_Picchu), the remote mountaintop city in Peru, abandoned centuries ago and reached by a long, steep hike.
 
-This area is the gatekeeper to a new Archduke/Archduchess area coming sometime in the next year.
-
-## Ful'Mina's loot
-
-What [Ful'Mina the Mountain Queen](/mice/ful-mina-mountain-queen) drops, from about 40,000 catches in MHCT's hunt records (November 2026). There's nothing you can do to change it except hope for something good.
-
-| Chance | Avg. amount | Item |
-| --- | --- | --- |
-| 100% | 4.3 | [Dragon Scale](/items/dragon-scale-crafting-item) |
-| 29% | 15 | [Dragonhide Sliver](/items/dragonhide-sliver-stat-item) |
-| 11% | 28 | [Mineral](/items/mineral-crafting-item) |
-| 9.4% | 1 | [SUPER\|brie+](/items/super-brie-cheese) |
-| 8.9% | 1 | [Chrome Charm](/items/chrome-trinket) |
-| 8.8% | 19 | [Scrap Metal](/items/scrap-metal-craft-item) |
-| 8.6% | 1 | [Party Charm](/items/party-trinket) |
-| 7.6% | 1 | [Ancient Relic](/items/ancient-relic-collectible) |
-| 7.5% | 5.1 | [Cavern Fungus](/items/cavern-fungus-crafting-item) |
-| 5.8% | 8.9 | [Unstable Charm](/items/unstable-trinket) |
-| 5.4% | 15 | [Pollutinum](/items/recycled-essence-crafting-item) |
-| 5.2% | 3.0 | [Ionized Salt](/items/ionized-salt-craft-item) |
-| 5.0% | 5.5 | [Living Shard](/items/living-shard-crafting-item) |
-| 4.9% | 26 | [Meteorite Piece](/items/meteorite-piece-craft-item) |
-| 4.1% | 2.4 | [Inferno Havarti Cheese](/items/inferno-havarti-cheese) |
-| 4.0% | 1 | [Arcanevine](/items/arcanevine-crafting-item) |
-| 3.6% | 1 | [Shadowvine](/items/shadowvine-crafting-item) |
-| 2.8% | 1 | [Ful'Mina's Gift](/items/fulminas-gift-convertible) |
-| 2.7% | 30,000 | [Cursed Gold](/items/cursed-gold-stat-item) |
-| 2.6% | 1 | [Ultimate Spore Charm](/items/ultimate-spore-trinket) |
-| 2.6% | 10 | [Empowered Brie](/items/toxic-brie-cheese) |
-| 2.5% | 1 | [Windy Potion](/items/wind-cheese-potion) |
-| 2.5% | 4.2 | [Vengeful Vanilla Stilton Cheese](/items/vengeful-vanilla-stilton-cheese) |
-| 2.5% | 1 | [Gauntlet Potion Tier 5](/items/gauntlet-potion-5) |
-| 2.5% | 1 | [Rainy Potion](/items/rain-cheese-potion) |
-| 2.4% | 2.5 | [Glowing Gruyere Cheese](/items/glowing-gruyere-cheese) |
-| 1.6% | 2.0 | [Simple Orb](/items/simple-orb-crafting-item) |
-| 1.4% | 1 | [Wealth Charm](/items/gold-bonus-trinket) |
-| 1.3% | 1 | [Nightshade](/items/cave-nightshade-crafting-item) |
-| 1.2% | 1 | [Gauntlet Potion Tier 6](/items/gauntlet-potion-6) |
-| 1.2% | 5 | [Lantern Oil](/items/labyrinth-lantern-fuel) |
-| 1.2% | 7.4 | [Rumble Cheese](/items/rumble-cheese) |
-| 1.2% | 1 | [Ful'Mina's Tooth](/items/fulmina-tooth-crafting-item) |
-| 1.1% | 7.4 | [Moon Cheese](/items/moon-cheese) |
-| 1.1% | 3.9 | [Ultimate Lucky Power Charm](/items/ultimate-luck-power-trinket) |
-| 1.0% | 1 | [Ultimate Luck Charm](/items/ultimate-luck-trinket) |
-| 1.0% | 1 | [Ultimate Power Charm](/items/ultimate-power-trinket) |
-
-Rarer still (under 1%): [Flawless Orb](/items/flawless-orb-crafting-item), [Ultimate Attraction Charm](/items/ultimate-attraction-trinket), [Gauntlet Potion Tier 7](/items/gauntlet-potion-7), [Super Wealth Charm](/items/super-gold-bonus-trinket), [Shard of Glass](/items/glass-shard-crafting-item), [Essence Prism](/items/essence-prism-crafting-item), [Gold Leaf](/items/gold-leaf-crafting-item), [Scavenger Hunt Hint](/items/scavenger-hunt-hint-stat-item), [Empowered SUPER|brie+](/items/toxic-super-brie-cheese), [Crystal Crucible](/items/crystal-crucible-crafting-item), [Divine Orb](/items/perfect-orb), [Tower Mana](/items/fort-rox-tower-mana-stat-item), [Dragon Ember](/items/dragon-ember), [Extreme Wealth Charm](/items/extreme-gold-bonus-trinket), [Powercore Hammer](/items/powercore-hammer-crafting-item), [Galleon Gouda](/items/galleon-gouda-cheese), [Rare Map Dust](/items/rare-map-dust-stat-item), [Gauntlet Potion Tier 8](/items/gauntlet-potion-8), [Infused Plate](/items/infused-plate-crafting-item), [Sacred Script](/items/sacred-scroll-crafting-item), [Magic Essence](/items/magic-essence-craft-item), [Ultimate Charm](/items/ultimate-trinket), [Baitkeep Charm](/items/baitkeep-trinket), [Ultimate Wealth Charm](/items/ultimate-gold-bonus-trinket), [Super Ancient Charm](/items/super-ancient-trinket), [Damaged Oculus](/items/damaged-oculus-crafting-item), [Super Snowball Charm](/items/super-snowball-trinket).
+The area works like the pawn floors of [Zugzwang's Tower](/locations/zugzwangs-tower): instead of Technic and Mystic you have wind and rain, and the more you hunt one side, the stronger its mice get.
 
 ---
 
-*This guide was written by Steven Cherecwich ("Silvermane"). The original is archived from [cherecwich.com](https://web.archive.org/web/20251110075054/http://www.cherecwich.com/moussu-picchu.html).*
+*Based on Steven Cherecwich's ("Silvermane") 2017 guide. The original is archived at [cherecwich.com](https://web.archive.org/web/20251110075054/http://www.cherecwich.com/moussu-picchu.html).*
