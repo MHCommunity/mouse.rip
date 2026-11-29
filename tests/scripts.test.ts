@@ -201,17 +201,4 @@ describe('image signatures', () => {
     expect(files.length).toBeGreaterThan(0);
     expect(files.filter((f) => !fileImageType(path.join(dir, f)))).toEqual([]);
   });
-
-  // The downloaded mirror isn't in the repository, so this only runs where `update:images` has been run.
-  const mirror = path.join(import.meta.dir, '../static-mouse-rip/images');
-  test.skipIf(!fs.existsSync(mirror))(
-    'every image in the local mirror is a real image',
-    () => {
-      const files = fs
-        .readdirSync(mirror, { recursive: true, encoding: 'utf8' })
-        .filter((f) => /\.(png|jpe?g|gif|webp)$/.test(f));
-      expect(files.filter((f) => !fileImageType(path.join(mirror, f))).slice(0, 20)).toEqual([]);
-    },
-    60_000,
-  );
 });

@@ -1,20 +1,25 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 
-import { fileImageType, imageType } from './image-signature.js';
+import { imageType } from './image-signature.js';
 
-// Downloads the images the site serves into static-mouse-rip/images, from the
-// data `update:data` already saved. Images that are already there are skipped, unless they aren't
-// really images, in which case they're downloaded again.
+// Puts the images the site serves into the i.mouse.rip R2 bucket, from the data `update:data` already saved.
+// Only images the bucket doesn't have yet are downloaded, and they're uploaded together at the end.
+//
+// Needs rclone with a remote for the bucket. IMAGES_REMOTE names it (default "imouserip:i-mouse-rip").
+// Pass --dry-run to list what's missing without downloading or uploading anything.
 
 const root = path.join(import.meta.dir, '..');
-const output = path.join(root, 'static-mouse-rip', 'images');
+const REMOTE = process.env.IMAGES_REMOTE ?? 'imouserip:i-mouse-rip';
+const DRY_RUN = process.argv.includes('--dry-run');
 
 async function readJson(file) {
   return JSON.parse(await fs.promises.readFile(path.join(root, file), 'utf8'));
 }
 
 const FETCH_TIMEOUT_MS = 30_000;
+const DOWNLOADS_AT_ONCE = 8;
 
 /** Where the game's art lives. The URLs come out of fetched data, so anything else in them isn't followed. */
 const IMAGE_HOSTS = new Set(['www.mousehuntgame.com', 'i.mouse.rip']);
@@ -28,14 +33,27 @@ function isImageUrl(url) {
   }
 }
 
-/** Save the first of `urls` that downloads. Returns whether the image is there. */
-async function fetchImage(urls, destination) {
-  if (!destination) return false;
-  if (fs.existsSync(destination)) {
-    if (fileImageType(destination)) return true;
-    console.warn(`Downloading ${path.relative(root, destination)} again: it isn't a valid image.`);
+function rclone(...args) {
+  // The bucket's key can't create buckets, so rclone mustn't try to.
+  const result = Bun.spawnSync(['rclone', ...args, '--s3-no-check-bucket'], { stdout: 'pipe', stderr: 'inherit' });
+  if (!result.success) {
+    throw new Error(`rclone ${args[0]} failed. Is rclone installed, with a remote for ${REMOTE}?`);
   }
+  return result.stdout.toString();
+}
 
+/** Every image path already in the bucket, like "images/mice/large/glazy.png". */
+function bucketImages() {
+  return new Set(
+    rclone('lsf', '--recursive', '--files-only', `${REMOTE}/images`)
+      .split('\n')
+      .filter(Boolean)
+      .map((file) => `images/${file}`),
+  );
+}
+
+/** The first of `urls` that downloads as an image, or null. */
+async function download(urls) {
   for (const url of [urls].flat().filter(Boolean)) {
     if (!isImageUrl(url)) {
       console.error(`Skipping ${url}: not an https URL on a host the game's art comes from.`);
@@ -57,13 +75,9 @@ async function fetchImage(urls, destination) {
       console.error(`Skipping ${url}: the response isn't an image.`);
       continue;
     }
-
-    await fs.promises.mkdir(path.dirname(destination), { recursive: true });
-    await fs.promises.writeFile(destination, data);
-    return true;
+    return data;
   }
-
-  return false;
+  return null;
 }
 
 function slug(value) {
@@ -71,8 +85,8 @@ function slug(value) {
 }
 
 /**
- * Where to save an image named after an API id, or null when the id would
- * not make a safe file name (so a bad id can't write outside `output`).
+ * The bucket path for an image named after an API id, or null when the id would
+ * not make a safe file name.
  */
 function imagePath(id, ...segments) {
   const name = slug(id);
@@ -82,62 +96,59 @@ function imagePath(id, ...segments) {
     return null;
   }
   const extension = segments.pop();
-  return path.join(output, ...segments, `${name}.${extension}`);
+  return path.posix.join('images', ...segments, `${name}.${extension}`);
 }
 
-async function updateMiceImages(mice) {
+/** Every image the site uses: where it goes in the bucket, and the URLs to try for it, best first. */
+function wantedImages({ mice, items, groups, titles, environments, regions }) {
+  const wanted = new Map();
+  const want = (urls, key) => {
+    const list = [urls].flat().filter(Boolean);
+    if (key && list.length > 0 && !wanted.has(key)) wanted.set(key, list);
+  };
+
   for (const mouse of mice) {
     for (const size of ['large', 'square', 'thumbnail']) {
-      await fetchImage(mouse.images?.[size], imagePath(mouse.type, 'mice', size, 'png'));
+      want(mouse.images?.[size], imagePath(mouse.type, 'mice', size, 'png'));
     }
   }
-}
 
-async function updateItemImages(items) {
   for (const item of items) {
     const images = item.images ?? {};
-    await fetchImage(
+    want(
       [images.upscaled, images.best, images.large, images.thumbnail],
       imagePath(item.type, 'items', 'large', 'png'),
     );
-    await fetchImage([images.thumbnail, images.best, images.large], imagePath(item.type, 'items', 'thumbnail', 'png'));
-    await fetchImage(images.trap, imagePath(item.type, 'items', 'trap', 'png'));
+    want([images.thumbnail, images.best, images.large], imagePath(item.type, 'items', 'thumbnail', 'png'));
+    want(images.trap, imagePath(item.type, 'items', 'trap', 'png'));
   }
-}
 
-async function updateMetaImages(groups, titles, environments, regions) {
   for (const group of groups) {
-    await fetchImage(group.banner, imagePath(group.id, 'mice', 'groups', 'jpg'));
+    want(group.banner, imagePath(group.id, 'mice', 'groups', 'jpg'));
   }
 
   for (const title of titles) {
-    await fetchImage(title.icon, imagePath(title.id, 'titles', 'png'));
+    want(title.icon, imagePath(title.id, 'titles', 'png'));
   }
 
   for (const environment of environments) {
-    await fetchImage(environment.image, imagePath(environment.id, 'locations', 'png'));
-    await fetchImage(environment.headerImage, imagePath(environment.id, 'locations', 'headers', 'jpg'));
+    want(environment.image, imagePath(environment.id, 'locations', 'png'));
+    want(environment.headerImage, imagePath(environment.id, 'locations', 'headers', 'jpg'));
   }
 
   // Public location slugs sometimes differ from MouseHunt's environment IDs.
-  // Copy those aliases so pages and live API responses can both use predictable URLs.
+  // Those get a copy under the public slug too, so pages and live API responses can both use predictable URLs.
   const environmentByName = new Map(environments.map((environment) => [environment.name, environment]));
   for (const region of regions) {
     for (const location of region.locations) {
       const environment = environmentByName.get(location.name);
-      if (!environment) continue;
-      if (slug(environment.id) === slug(location.id)) continue;
-
-      for (const subdirectory of [[], ['headers']]) {
-        const extension = subdirectory.length ? 'jpg' : 'png';
-        const source = imagePath(environment.id, 'locations', ...subdirectory, extension);
-        const destination = imagePath(location.id, 'locations', ...subdirectory, extension);
-        if (source && destination && fs.existsSync(source) && !fs.existsSync(destination)) {
-          await fs.promises.copyFile(source, destination);
-        }
-      }
+      if (!environment || slug(environment.id) === slug(location.id)) continue;
+      want(environment.image, imagePath(location.id, 'locations', 'png'));
+      want(environment.headerImage, imagePath(location.id, 'locations', 'headers', 'jpg'));
     }
   }
+
+  return wanted;
 }
 
 const [mice, items, groups, titles, environments, regions] = await Promise.all([
@@ -149,8 +160,42 @@ const [mice, items, groups, titles, environments, regions] = await Promise.all([
   readJson('src/data/locations.json'),
 ]);
 
-await Promise.all([
-  updateMiceImages(mice),
-  updateItemImages(items),
-  updateMetaImages(groups, titles, environments, regions),
-]);
+const wanted = wantedImages({ mice, items, groups, titles, environments, regions });
+const existing = bucketImages();
+const missing = [...wanted].filter(([key]) => !existing.has(key));
+
+console.log(`${wanted.size} images used, ${existing.size} in the bucket, ${missing.length} missing.`);
+
+if (DRY_RUN) {
+  for (const [key] of missing) console.log(`  ${key}`);
+} else if (missing.length > 0) {
+  // Downloads are saved in the bucket's layout, then uploaded in one go.
+  const staging = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'mouse-rip-images-'));
+  let saved = 0;
+  const queue = [...missing];
+  await Promise.all(
+    Array.from({ length: DOWNLOADS_AT_ONCE }, async () => {
+      for (let next = queue.shift(); next; next = queue.shift()) {
+        const [key, urls] = next;
+        const data = await download(urls);
+        if (!data) continue;
+        const file = path.join(staging, key);
+        await fs.promises.mkdir(path.dirname(file), { recursive: true });
+        await fs.promises.writeFile(file, data);
+        saved++;
+      }
+    }),
+  );
+
+  if (saved > 0) {
+    console.log(`Uploading ${saved} images...`);
+    try {
+      rclone('copy', staging, REMOTE);
+    } catch (error) {
+      console.error(`${error.message} The downloads are still in ${staging}.`);
+      process.exit(1);
+    }
+  }
+  await fs.promises.rm(staging, { recursive: true, force: true });
+  console.log(`Uploaded ${saved} of ${missing.length} missing images.`);
+}
