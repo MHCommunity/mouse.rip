@@ -165,6 +165,8 @@ const updateDataFiles = async () => {
     { file: 'mice-regions', shape: 'array', validateCoverage: true },
     { file: 'titles', shape: 'array', validateCoverage: true },
     { file: 'relic-hunter-hints', shape: 'record', validateCoverage: true },
+    // What hunters call items for short, from MH Improved's Enhanced Search by way of the API.
+    { file: 'item-abbreviations', shape: 'record', validateCoverage: true },
     // The community trap effects sheet, which the API reads and links to items. The sheet can be down or
     // misread, so a failure keeps last week's snapshot instead of stopping the rest of the update.
     { file: 'trap-effects', shape: 'array', validateCoverage: true, validate: requireTrapEffects, optional: true },

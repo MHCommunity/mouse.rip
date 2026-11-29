@@ -1,9 +1,9 @@
-import abbreviations from '@/data/item-abbreviations.json';
+import abbreviations from '@/data/generated/item-abbreviations.json';
 
 /**
  * What hunters call items for short ("SSDB", "CT2", "chillbot"). Ported from MH Improved's Enhanced Search
- * (src/modules/enhanced-search/search-terms.js), whose item-abbreviations.json is copied to
- * src/data/item-abbreviations.json: copy it over again when it changes there.
+ * (src/modules/enhanced-search/search-terms.js). Its item-abbreviations.json is synced into the API, and
+ * update-data fetches it from /item-abbreviations each week.
  *
  * An item listed in the file has its listed terms; any other item gets the initials of its name, which is how
  * most abbreviations are made ("Signature Series Denture Base" is SSDB).
