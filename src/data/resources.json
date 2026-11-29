@@ -582,13 +582,13 @@
   {
     "id": "fort-rox-guide",
     "name": "Fort Rox Guide",
-    "description": "Silvermane's walkthrough: starting out, fort upgrades, and surviving the five night phases.",
+    "description": "Getting in, fort upgrades, the five night phases, Dawn, and the Heart of the Meteor, with trap picks by power type.",
     "url": "/guides/fort-rox",
     "sourceUrl": "https://docs.google.com/document/d/1QcjnW_B3V3emuZz4mbQsJ88hbsllaMum9qgjvke",
     "authors": [
       "Silvermane"
     ],
-    "updated": "2017-03",
+    "updated": "2026-11-28",
     "category": "guide",
     "tags": [
       "location",
@@ -601,13 +601,13 @@
   {
     "id": "bristle-woods-rift-guide",
     "name": "Bristle Woods Rift Guide",
-    "description": "Silvermane's walkthrough: the chambers, the three mini-games and their curses, and charging and draining the Absolute Acolyte.",
+    "description": "The chambers and their mini-games, Rift gear worth buying, and charging, draining, and catching the Absolute Acolyte.",
     "url": "/guides/bristle-woods-rift",
     "sourceUrl": "https://web.archive.org/web/20251015114148/http://www.cherecwich.com/bristle-woods-rift.html",
     "authors": [
       "Silvermane"
     ],
-    "updated": "2017-10",
+    "updated": "2026-11-28",
     "category": "guide",
     "tags": [
       "location",
@@ -620,13 +620,13 @@
   {
     "id": "moussu-picchu-guide",
     "name": "Moussu Picchu Guide",
-    "description": "Silvermane's walkthrough: farming potions, raising the wind and rain storm, and catching Ful'Mina.",
+    "description": "Farming potions and vines, raising the wind and rain to a storm, and farming Dragon Scales from Ful'Mina.",
     "url": "/guides/moussu-picchu",
     "sourceUrl": "https://web.archive.org/web/20251110075054/http://www.cherecwich.com/moussu-picchu.html",
     "authors": [
       "Silvermane"
     ],
-    "updated": "2017-11",
+    "updated": "2026-11-28",
     "category": "guide",
     "tags": [
       "location",
