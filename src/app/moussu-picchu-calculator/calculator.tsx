@@ -394,6 +394,12 @@ function Calculator({
         className={result ? `mt-6 p-5 text-base/7 text-zinc-700 dark:text-zinc-300 ${HEADLINE_PANEL}` : undefined}
       >
         {result ? <Headline result={result} target={entries.targetScales ?? 0} /> : null}
+        {result && !result.complete && STORM_WROUGHT.has(entries.draconic) && (
+          <p className="mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400">
+            The extra Dragon Scale the {catalog.weapons.get(entries.draconic)?.name ?? 'Storm Wrought Ballista Trap'}{' '}
+            rips from its catches isn&apos;t counted, so you may need fewer hunts.
+          </p>
+        )}
       </div>
 
       {!result && (
@@ -412,6 +418,10 @@ function Calculator({
     </>
   );
 }
+
+// The game says these "can rip an additional Dragon Scale" without saying how often or from which mice, and the
+// scale rates here are averages over each phase's mice, so the bonus isn't modelled rather than guessed at.
+const STORM_WROUGHT = new Set(['storm_wrought_ballista_weapon', 'chrome_storm_wrought_ballista_weapon']);
 
 const ELEMENT_NAME: Record<Stall['element'], string> = { wind: 'Wind', rain: 'Rain', storm: 'Storm' };
 
