@@ -11,6 +11,7 @@ import {
   WALL_HEALTH,
   betterStep,
   damagePerHunt,
+  groupNights,
   nightTotals,
   oddsFor,
   plan,
@@ -93,6 +94,18 @@ describe('a night', () => {
     expect(night.endedIn).toBeUndefined();
     expect(night.hunts).toBeCloseTo(NIGHT_LENGTH);
     expect(night.wallLeft).toBeCloseTo(70);
+  });
+
+  test('ends when the wall falls on the last hunt of a phase, even if the next phases do no damage', () => {
+    const steps = flat({ damage: 0, howlite: 1 });
+    steps.Twilight = { ...steps.Twilight, damage: 1 };
+    const night = runNight(steps, 35);
+    expect(night.reachedDawn).toBe(false);
+    expect(night.endedIn).toBe('Twilight');
+    expect(night.wallLeft).toBe(0);
+    expect(night.hunts).toBeCloseTo(35);
+    expect(night.howlite).toBeCloseTo(35);
+    expect(night.stages.map((run) => run.stage)).toEqual(['Twilight']);
   });
 
   test('says where it stalls when missed Nightmancers push it back faster than it moves', () => {
@@ -191,6 +204,30 @@ describe('a hunt', () => {
     ).toBe('b');
     expect(betterStep([{ trap: 'a', step: undefined }])).toBeUndefined();
   });
+
+  test('between two traps that lose the same wall, takes the one that brings home more, then catches more', () => {
+    const held: Step = { catchRate: 0.6, damage: 0, progress: 1, howlite: 0.2, bloodstone: 0.1 };
+    const richer: Step = { ...held, catchRate: 0.7, howlite: 0.25 };
+    const catchesMore: Step = { ...held, catchRate: 0.7 };
+    expect(
+      betterStep([
+        { trap: 'a', step: held },
+        { trap: 'b', step: richer },
+      ])?.trap,
+    ).toBe('b');
+    expect(
+      betterStep([
+        { trap: 'a', step: held },
+        { trap: 'b', step: catchesMore },
+      ])?.trap,
+    ).toBe('b');
+    expect(
+      betterStep([
+        { trap: 'a', step: catchesMore },
+        { trap: 'b', step: held },
+      ])?.trap,
+    ).toBe('a');
+  });
 });
 
 describe('the catch rate engine at Fort Rox', () => {
@@ -267,7 +304,7 @@ describe('the upgrade plan', () => {
     expect(nothing.cost).toEqual({ howlite: 0, bloodstone: 0, gold: 0 });
   });
 
-  test('buys in order after each night, and the totals are the rows', () => {
+  test('buys in order after each night, and the totals are the nights added up', () => {
     const result = plan({
       fort,
       inventory: { howlite: 0, bloodstone: 0 },
@@ -280,12 +317,55 @@ describe('the upgrade plan', () => {
     expect(bought).toEqual(['ballista', 'moat', 'cannon']);
     expect(result.fort).toMatchObject({ ballista: 1, moat: 1, cannon: 1 });
     const totals = nightTotals(result.nights);
-    expect(totals.hunts).toBe(result.nights.reduce((sum, row) => sum + shown(row.night.hunts), 0));
-    expect(totals.howlite).toBe(result.nights.reduce((sum, row) => sum + shown(row.night.howlite), 0));
+    expect(totals.hunts).toBe(shown(result.nights.reduce((sum, row) => sum + row.night.hunts, 0)));
+    expect(totals.howlite).toBe(shown(result.nights.reduce((sum, row) => sum + row.night.howlite, 0)));
     expect(totals.repair).toBe(result.nights.reduce((sum, row) => sum + row.repair, 0));
     // A 50 health wall that falls each night: the first night starts full, every one after needs 50 pieces.
     expect(result.nights[0].repair).toBe(0);
     expect(result.nights.slice(1).every((row) => row.repair === 50)).toBe(true);
+  });
+
+  test('the totals never show less loot than the plan spent', () => {
+    // 0.4 Bloodstone a night rounds to 0 on every row, but 13 nights of it pay for the Small Cannon.
+    const result = plan({
+      fort,
+      inventory: { howlite: 100, bloodstone: 0 },
+      order: ['cannon'],
+      stepsFor: () => flat({ damage: 0.1, howlite: 0, bloodstone: 0.4 / NIGHT_LENGTH }),
+    });
+    expect(result.stall).toBeUndefined();
+    expect(result.nights).toHaveLength(13);
+    expect(result.nights.every((row) => shown(row.night.bloodstone) === 0)).toBe(true);
+    expect(nightTotals(result.nights).bloodstone).toBe(5);
+  });
+
+  test('folds runs of identical nights that buy nothing into one row', () => {
+    const result = plan({
+      fort,
+      health: 20,
+      inventory: { howlite: 0, bloodstone: 0 },
+      order: ['ballista', 'moat'],
+      stepsFor: () => flat({ damage: 1, howlite: 0.01 }),
+    });
+    const groups = groupNights(result.nights);
+    // Half a Howlite a night: the Basic Ballista on night 2, the Small Moat on night 22.
+    expect(groups.map((group) => [group.row.index, group.last])).toEqual([
+      [1, 1],
+      [2, 2],
+      [3, 21],
+      [22, 22],
+    ]);
+    expect(groups.reduce((sum, group) => sum + group.count, 0)).toBe(result.nights.length);
+    expect(groups.length).toBeLessThan(result.nights.length);
+    for (const group of groups) {
+      expect(group.last - group.row.index + 1).toBe(group.count);
+      if (group.count > 1) expect(group.row.bought).toEqual([]);
+    }
+    // Every night that buys something keeps its own row.
+    const buying = result.nights.filter((row) => row.bought.length > 0).map((row) => row.index);
+    expect(groups.filter((group) => group.row.bought.length > 0).map((group) => group.row.index)).toEqual(buying);
+    // The first night starts part repaired, so it doesn't join the nights after it.
+    expect(groups[0].count).toBe(1);
   });
 
   test('repairs are whole Meteorite Pieces, rounded up', () => {

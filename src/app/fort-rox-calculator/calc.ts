@@ -233,6 +233,19 @@ export function wallPerProgress(step: Step): number {
   return step.damage / step.progress;
 }
 
+/** Negative when `a` is the better step. */
+function compareSteps(a: Step, b: Step): number {
+  const wall = wallPerProgress(a) - wallPerProgress(b);
+  // Infinity - Infinity is NaN: two phases that can't move forward are even on the wall.
+  if (wall !== 0 && !Number.isNaN(wall)) return wall;
+  if (a.damage !== b.damage) return a.damage - b.damage;
+  // Two traps that both hold the wall (often a Moat that soaks every hit) still differ in what they bring home and
+  // how often they catch, so the one that pays for upgrades sooner wins.
+  const loot = b.howlite + b.bloodstone - (a.howlite + a.bloodstone);
+  if (loot !== 0) return loot;
+  return b.catchRate - a.catchRate;
+}
+
 /** The better of two traps for a phase, or the only one there is. */
 export function betterStep<T extends string>(
   options: { trap: T; step: Step | undefined }[],
@@ -241,13 +254,7 @@ export function betterStep<T extends string>(
   for (const option of options) {
     if (!option.step) continue;
     const candidate = { trap: option.trap, step: option.step };
-    if (!best) {
-      best = candidate;
-      continue;
-    }
-    const a = wallPerProgress(candidate.step);
-    const b = wallPerProgress(best.step);
-    if (a < b || (a === b && candidate.step.damage < best.step.damage)) best = candidate;
+    if (!best || compareSteps(candidate.step, best.step) < 0) best = candidate;
   }
   return best;
 }
@@ -345,6 +352,13 @@ export function runNight(steps: Record<Stage, Step>, health: number): Night {
     }
     spend(stage, step, toClear, true);
     night.progress += STAGE_LENGTH[stage];
+    // A wall that falls on the last hunt of a phase is still down: a later phase that does no damage mustn't carry
+    // the night on to more loot or Dawn.
+    if (night.wallLeft <= EPSILON) {
+      night.wallLeft = 0;
+      night.endedIn = stage;
+      return night;
+    }
   }
   night.reachedDawn = true;
   return night;
@@ -524,7 +538,7 @@ export function plan(input: PlanInput): Plan {
   return result;
 }
 
-/** Whole numbers as the tables show them. Totals add up the rounded rows, so they match what's on screen. */
+/** Whole numbers as the tables show them. */
 export const shown = (value: number) => Math.round(value + EPSILON);
 
 export interface NightTotals {
@@ -534,18 +548,61 @@ export interface NightTotals {
   repair: number;
 }
 
+/**
+ * Rounds the sums, not the rows. A plan runs to hundreds of nights, and adding up each night's rounded 0.4 Bloodstone
+ * would show far less than the plan spent.
+ */
 export function nightTotals(rows: NightRow[]): NightTotals {
-  return rows.reduce(
-    (sum, row) => ({
-      hunts: sum.hunts + shown(row.night.hunts),
-      howlite: sum.howlite + shown(row.night.howlite),
-      bloodstone: sum.bloodstone + shown(row.night.bloodstone),
-      repair: sum.repair + row.repair,
+  const sum = rows.reduce(
+    (total, row) => ({
+      hunts: total.hunts + row.night.hunts,
+      howlite: total.howlite + row.night.howlite,
+      bloodstone: total.bloodstone + row.night.bloodstone,
+      repair: total.repair + row.repair,
     }),
     { hunts: 0, howlite: 0, bloodstone: 0, repair: 0 },
   );
+  return {
+    hunts: shown(sum.hunts),
+    howlite: shown(sum.howlite),
+    bloodstone: shown(sum.bloodstone),
+    repair: sum.repair,
+  };
 }
 
+/** A run of nights that come out the same and buy nothing, or a single night. */
+export interface NightGroup {
+  /** The first night in the run; every night in it has the same figures. */
+  row: NightRow;
+  /** The last night's index. */
+  last: number;
+  count: number;
+}
+
+const sameNight = (a: NightRow, b: NightRow) =>
+  a.night.reachedDawn === b.night.reachedDawn &&
+  a.night.endedIn === b.night.endedIn &&
+  a.repair === b.repair &&
+  shown(a.night.hunts) === shown(b.night.hunts) &&
+  shown(a.night.howlite) === shown(b.night.howlite) &&
+  shown(a.night.bloodstone) === shown(b.night.bloodstone);
+
+/** Folds runs of identical nights with no purchase into one, so a plan of hundreds of nights reads as a few rows. */
+export function groupNights(rows: NightRow[]): NightGroup[] {
+  const groups: NightGroup[] = [];
+  for (const row of rows) {
+    const previous = groups.at(-1);
+    if (previous && previous.row.bought.length === 0 && row.bought.length === 0 && sameNight(previous.row, row)) {
+      previous.last = row.index;
+      previous.count++;
+    } else {
+      groups.push({ row, last: row.index, count: 1 });
+    }
+  }
+  return groups;
+}
+
+/** Adds up the rounded rows, so a single night's total matches the phases on screen. */
 export function stageTotals(stages: StageRun[]): {
   hunts: number;
   damage: number;

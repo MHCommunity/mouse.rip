@@ -1,7 +1,7 @@
 'use client';
 
 import clsx from 'clsx';
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import { ItemPicker, type PickerOption } from '@/components/item-picker';
 import { PageLink } from '@/components/page-link';
@@ -34,6 +34,7 @@ import {
   STAGES,
   WALL_HEALTH,
   betterStep,
+  groupNights,
   nightTotals,
   oddsFor,
   plan,
@@ -454,6 +455,13 @@ function Calculator({
   );
 }
 
+// Row keys for the upgrade list. They live beside the saved order rather than in it, so entries saved before
+// they existed still load.
+let nextRowId = 0;
+const freshIds = (count: number) => Array.from({ length: count }, () => nextRowId++);
+
+type MoveDirection = 'up' | 'down';
+
 function UpgradeList({
   entries,
   set,
@@ -468,12 +476,49 @@ function UpgradeList({
   entries.order.forEach((_, index) => {
     resolved.push(beyondMax.includes(index) ? undefined : upgrades[next++]);
   });
+
+  // The list can hold the same part more than once, so each row gets an id that follows it when it moves.
+  const [ids, setIds] = useState(() => freshIds(entries.order.length));
+  let rowIds = ids;
+  // The order changed from outside this list, as when saved entries load after the first render.
+  if (ids.length !== entries.order.length) {
+    rowIds = freshIds(entries.order.length);
+    setIds(rowIds);
+  }
+
   const setOrder = set('order');
-  const move = (index: number, by: number) => {
-    const order = [...entries.order];
-    const [part] = order.splice(index, 1);
-    order.splice(index + by, 0, part);
+  const update = (order: Part[], nextIds: number[]) => {
+    setIds(nextIds);
     setOrder(order);
+  };
+
+  // A moved row's buttons are new to the keyboard user's place, so focus follows the row rather than staying put.
+  const moveButtons = useRef(new Map<string, HTMLButtonElement>());
+  const pendingFocus = useRef<{ id: number; direction: MoveDirection } | undefined>(undefined);
+  useEffect(() => {
+    const pending = pendingFocus.current;
+    if (!pending) return;
+    pendingFocus.current = undefined;
+    const other: MoveDirection = pending.direction === 'up' ? 'down' : 'up';
+    const pressed = moveButtons.current.get(`${pending.id}-${pending.direction}`);
+    const target = pressed && !pressed.disabled ? pressed : moveButtons.current.get(`${pending.id}-${other}`);
+    target?.focus();
+  });
+  const moveButtonRef = (id: number, direction: MoveDirection) => (element: HTMLButtonElement | null) => {
+    if (element) moveButtons.current.set(`${id}-${direction}`, element);
+    else moveButtons.current.delete(`${id}-${direction}`);
+  };
+
+  const move = (index: number, direction: MoveDirection) => {
+    const to = direction === 'up' ? index - 1 : index + 1;
+    const order = [...entries.order];
+    const nextIds = [...rowIds];
+    const [part] = order.splice(index, 1);
+    const [id] = nextIds.splice(index, 1);
+    order.splice(to, 0, part);
+    nextIds.splice(to, 0, id);
+    pendingFocus.current = { id, direction };
+    update(order, nextIds);
   };
 
   return (
@@ -484,10 +529,9 @@ function UpgradeList({
         <ol className="mt-3 space-y-2">
           {entries.order.map((part, index) => {
             const upgrade = resolved[index];
+            const id = rowIds[index];
             return (
-              // The list can hold the same part more than once, so its place is the only stable key.
-              // eslint-disable-next-line react/no-array-index-key
-              <li key={index} className="flex items-center gap-2 text-sm text-zinc-800 dark:text-zinc-200">
+              <li key={id} className="flex items-center gap-2 text-sm text-zinc-800 dark:text-zinc-200">
                 <span className="w-6 text-right text-zinc-500 tabular-nums dark:text-zinc-400">{index + 1}.</span>
                 <span className="min-w-0 flex-1">
                   {upgrade ? (
@@ -504,18 +548,34 @@ function UpgradeList({
                   )}
                 </span>
                 <button
+                  ref={moveButtonRef(id, 'up')}
                   type="button"
                   className={smallButtonClasses}
                   disabled={index === 0}
-                  onClick={() => move(index, -1)}
+                  onClick={() => move(index, 'up')}
                   aria-label={`Move ${PART_NAME[part]} up`}
                 >
                   ↑
                 </button>
                 <button
+                  ref={moveButtonRef(id, 'down')}
                   type="button"
                   className={smallButtonClasses}
-                  onClick={() => setOrder(entries.order.filter((_, i) => i !== index))}
+                  disabled={index === entries.order.length - 1}
+                  onClick={() => move(index, 'down')}
+                  aria-label={`Move ${PART_NAME[part]} down`}
+                >
+                  ↓
+                </button>
+                <button
+                  type="button"
+                  className={smallButtonClasses}
+                  onClick={() =>
+                    update(
+                      entries.order.filter((_, i) => i !== index),
+                      rowIds.filter((_, i) => i !== index),
+                    )
+                  }
                   aria-label={`Remove ${PART_NAME[part]}`}
                 >
                   ×
@@ -533,13 +593,13 @@ function UpgradeList({
             key={part}
             type="button"
             className={smallButtonClasses}
-            onClick={() => setOrder([...entries.order, part])}
+            onClick={() => update([...entries.order, part], [...rowIds, ...freshIds(1)])}
           >
             Add {PART_NAME[part]}
           </button>
         ))}
         {entries.order.length > 0 && (
-          <button type="button" className={smallButtonClasses} onClick={() => setOrder([])}>
+          <button type="button" className={smallButtonClasses} onClick={() => update([], [])}>
             Clear
           </button>
         )}
@@ -720,9 +780,13 @@ const upgradeCount = (count: number) => `${formatNumber(count)} ${count === 1 ? 
 const upgradeNames = (upgrades: Upgrade[]) => upgrades.map((upgrade) => upgrade.name).join(', ');
 
 function PlanSection({ result }: { result: Plan }) {
+  const [everyNight, setEveryNight] = useState(false);
   if (result.upgrades.length === 0) return null;
   const totals = nightTotals(result.nights);
   const stall = result.stall;
+  const groups = everyNight
+    ? result.nights.map((row) => ({ row, last: row.index, count: 1 }))
+    : groupNights(result.nights);
   return (
     <section className="mt-8" aria-labelledby="frox-plan">
       <h2 id="frox-plan" className="text-base font-semibold text-zinc-950 dark:text-white">
@@ -786,9 +850,18 @@ function PlanSection({ result }: { result: Plan }) {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
-                  {result.nights.map((row) => (
+                  {groups.map(({ row, last, count }) => (
                     <tr key={row.index}>
-                      <td className={clsx(firstTdClasses, 'tabular-nums')}>{row.index}</td>
+                      <td className={clsx(firstTdClasses, 'tabular-nums whitespace-nowrap')}>
+                        {count > 1 ? (
+                          <>
+                            Nights {row.index}–{last}
+                            <span className={clsx('block', hintClasses)}>{nights(count)}, figures for each</span>
+                          </>
+                        ) : (
+                          row.index
+                        )}
+                      </td>
                       <td className="px-3 py-3 text-sm whitespace-nowrap text-zinc-600 dark:text-zinc-400">
                         {row.night.reachedDawn ? 'Dawn' : `${row.night.endedIn ?? ''}, wall down`}
                       </td>
@@ -817,6 +890,13 @@ function PlanSection({ result }: { result: Plan }) {
               </table>
             </div>
           )}
+          {groups.length < result.nights.length || everyNight ? (
+            <div className="mt-3">
+              <Toggle checked={everyNight} onChange={setEveryNight}>
+                Show every night
+              </Toggle>
+            </div>
+          ) : null}
           {result.nights.length > 0 && (
             <p className={clsx('mt-3', mutedClasses)}>
               Each night starts with the wall repaired to full, one{' '}
