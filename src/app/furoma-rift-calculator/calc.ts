@@ -398,6 +398,16 @@ export function enerchiBalance(
   return { charge, refund, fromMice, branchesSmashed, fromBranches, net: refund + fromMice + fromBranches - charge };
 }
 
+/**
+ * The balance for `cycle` from its unrounded Enerchi and branches. Rows rounded one by one can add up to the charge when
+ * the cycle really falls short of it, which would hide a shortfall or smash one branch too few.
+ */
+export function cycleBalance(cycle: Cycle, entry: number, exit: number, smash: boolean): Balance {
+  const enerchi = cycle.rows.reduce((sum, row) => sum + row.enerchi, 0);
+  const branches = cycle.rows.reduce((sum, row) => sum + (row.loot[BRANCH] ?? 0), 0);
+  return enerchiBalance(entry, exit, enerchi, branches, smash);
+}
+
 /** Enerchi a hunt in the Training Grounds brings in, or 0 when the cheese has no Enerchi data. */
 export function trainingGroundsEnerchiPerHunt(catchRate: number, cheese: string, base: string, charm: string): number {
   const drops = TRAINING_GROUNDS_ENERCHI[cheese];

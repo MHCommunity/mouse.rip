@@ -23,14 +23,13 @@ import {
 } from '../catch-rate-estimator/fields';
 import {
   ATTUNED_INDUCTION_BASE,
-  BRANCH,
   ENERCHI_PER_BRANCH,
   LOOT_ITEMS,
   MAX_BATTERY,
   SUGGESTED_CHEESE,
   TRAINING_GROUNDS_ENERCHI,
   battery,
-  enerchiBalance,
+  cycleBalance,
   farmEnerchi,
   huntCycle,
   levelsHunted,
@@ -138,6 +137,9 @@ const headingClasses = 'text-base font-semibold text-zinc-950 dark:text-white';
 const noteClasses = 'mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400';
 
 const percent = (value: number) => `${(value * 100).toFixed(1)}%`;
+/** A balance in whole Enerchi: a shortfall rounds up and a surplus down, so a cycle that's short never shows 0 short. */
+const wholeNet = (net: number) => (net >= 0 ? Math.floor(net) : -Math.max(1, Math.ceil(-net - 1e-9)));
+
 const signed = (value: number) => `${value > 0 ? '+' : value < 0 ? '−' : ''}${formatNumber(Math.abs(value))}`;
 
 /** The entries that change catch rates. */
@@ -277,8 +279,7 @@ function Calculator({
     const cycle = huntCycle({ entry, exit, levels, base, charm, loot });
     if (cycle.missing.length > 0) return undefined;
     const whole = wholeCycle(cycle);
-    const branches = cycle.rows.reduce((sum, row) => sum + (row.loot[BRANCH] ?? 0), 0);
-    const balance = enerchiBalance(entry, exit, whole.totals.enerchi, branches, smash);
+    const balance = cycleBalance(cycle, entry, exit, smash);
     const outsidePerHunt = outside ? trainingGroundsEnerchiPerHunt(outside.catch, outsideCheese, base, charm) : 0;
     const firstShort = Math.max(0, balance.charge - Math.max(0, enerchi ?? 0));
     return {
@@ -540,15 +541,15 @@ function Headline({
       </p>
       <p className="mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400">
         {balance.net >= 0 ? (
-          <>The cycle brings back {formatNumber(balance.net)} Enerchi more than the next charge costs.</>
+          <>The cycle brings back {formatNumber(wholeNet(balance.net))} Enerchi more than the next charge costs.</>
         ) : perCycle.stalled ? (
           <>
-            The cycle comes back {formatNumber(-balance.net)} Enerchi short, and your trap brings in no Enerchi in the
-            Training Grounds with {outsideCheese}, so there&apos;s no making it up there.
+            The cycle comes back {formatNumber(-wholeNet(balance.net))} Enerchi short, and your trap brings in no
+            Enerchi in the Training Grounds with {outsideCheese}, so there&apos;s no making it up there.
           </>
         ) : (
           <>
-            The cycle comes back {formatNumber(-balance.net)} Enerchi short of the next charge: about{' '}
+            The cycle comes back {formatNumber(-wholeNet(balance.net))} Enerchi short of the next charge: about{' '}
             {formatNumber(perCycle.hunts)} hunts in the Training Grounds with {outsideCheese}.
           </>
         )}{' '}
@@ -649,7 +650,7 @@ function EnerchiTable({ balance, entry, exit }: { balance: Balance; entry: numbe
   const rows = [
     { key: 'charge', label: `Charging to battery ${entry}`, value: -balance.charge },
     ...(exit > 1 ? [{ key: 'refund', label: `Half of what's left after battery ${exit}`, value: balance.refund }] : []),
-    { key: 'mice', label: 'Dropped by mice in the Pagoda', value: balance.fromMice },
+    { key: 'mice', label: 'Dropped by mice in the Pagoda', value: Math.round(balance.fromMice) },
     ...(balance.branchesSmashed > 0
       ? [
           {
@@ -678,7 +679,7 @@ function EnerchiTable({ balance, entry, exit }: { balance: Balance; entry: numbe
               <th scope="row" className={clsx(firstTdClasses, 'text-left font-semibold')}>
                 {balance.net >= 0 ? 'Left over' : 'Short'}
               </th>
-              <td className={totalTdClasses}>{signed(balance.net)}</td>
+              <td className={totalTdClasses}>{signed(wholeNet(balance.net))}</td>
             </tr>
           </tbody>
         </table>

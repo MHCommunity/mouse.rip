@@ -16,6 +16,7 @@ import {
   battery,
   cumulativeEnerchi,
   drainPerHunt,
+  cycleBalance,
   enerchiBalance,
   farmEnerchi,
   huntCycle,
@@ -286,6 +287,27 @@ describe('Enerchi balance', () => {
     expect(balance.branchesSmashed).toBe(18);
     expect(balance.net).toBeCloseTo(1869.563303 + 1800 - 3600, 6);
     expect(balance.net).toBeCloseTo(balance.refund + balance.fromMice + balance.fromBranches - balance.charge, 9);
+  });
+
+  test('the balance uses the cycle’s unrounded Enerchi, not the rows rounded one by one', () => {
+    const row = (level: number, enerchi: number, branches: number) => ({
+      level,
+      cheese: 'rift_rumble_cheese',
+      catchRate: 0.8,
+      drain: 1,
+      hunts: 10,
+      pieces: 10,
+      fragments: 0,
+      enerchi,
+      loot: { [BRANCH]: branches },
+    });
+    // Each row rounds up to 33 for 99 in all; the cycle really makes 97.65.
+    const cycle: Cycle = { rows: [row(3, 32.55, 0.6), row(2, 32.55, 0.6), row(1, 32.55, 0.6)], missing: [] };
+    expect(wholeCycle(cycle).totals.enerchi).toBe(99);
+    const balance = cycleBalance(cycle, 3, 1, true);
+    expect(balance.fromMice).toBeCloseTo(97.65, 9);
+    expect(balance).toEqual(enerchiBalance(3, 1, wholeCycle(cycle).exact.enerchi, 1.8, true));
+    expect(balance.net).toBeCloseTo(balance.refund + 97.65 + balance.fromBranches - balance.charge, 9);
   });
 
   test('only the branches the cycle drops can be smashed, and none when smashing is off', () => {
