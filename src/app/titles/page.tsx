@@ -116,7 +116,7 @@ export default function TitlesPage() {
         title="Titles and ranks"
         description={
           <>
-            Your rank climbs as you stack{' '}
+            You rank up as you earn{' '}
             <a
               href={WISDOM_ITEM_URL}
               target="_blank"
@@ -132,7 +132,7 @@ export default function TitlesPage() {
             >
               rank-up calculator
             </Link>{' '}
-            works out how much more you need.
+            shows how much more you need.
           </>
         }
         count={titles.length}

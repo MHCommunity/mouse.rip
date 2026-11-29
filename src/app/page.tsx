@@ -236,8 +236,8 @@ export default function Home() {
           MouseHunt guides, tools, and resources
         </h1>
         <p className="mt-2 max-w-2xl text-base/7 text-pretty text-zinc-600 sm:text-lg/8 dark:text-zinc-300">
-          Calculators, guides, spreadsheets, and extensions from the MouseHunt community, along with mice and item
-          information and more.
+          Calculators, guides, spreadsheets, and extensions from the MouseHunt community, plus details on every mouse
+          and item.
         </p>
 
         <div className="mt-5">

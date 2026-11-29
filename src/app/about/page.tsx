@@ -39,7 +39,7 @@ const features: { href: string; name: string; description: string }[] = [
   {
     href: '/floating-islands-calculator',
     name: 'Floating Islands calculator',
-    description: 'hunts to the warden and the loot your board brings in.',
+    description: 'hunts to the warden and the loot from your board.',
   },
   {
     href: '/bristle-woods-sand-calculator',
@@ -122,7 +122,7 @@ export default async function About() {
 
       <p className="mt-3 text-base/7 text-zinc-700 dark:text-zinc-300">
         Come say hi on the <PageLink href="https://discord.gg/mousehunt">MouseHunt Community Discord</PageLink> to ask
-        questions, suggest something, or share a tool you&apos;ve made. The code lives on{' '}
+        questions, suggest something, or share a tool you&apos;ve made. The code is on{' '}
         <PageLink href="https://github.com/MHCommunity">GitHub</PageLink>, and pull requests are welcome.
       </p>
 

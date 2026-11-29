@@ -20,7 +20,7 @@ export default function PageError({ error, retry }: { error: unknown; retry: () 
 
   return (
     <div className="max-w-2xl">
-      <Heading>This page hit a snag</Heading>
+      <Heading>Something went wrong on this page</Heading>
       <p className="mt-3 text-base/7 text-zinc-700 dark:text-zinc-300">
         Reloading usually fixes it, especially if the site was updated while you had it open.
       </p>

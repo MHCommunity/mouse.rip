@@ -13,7 +13,7 @@ import { SectionHeading } from '@/components/section-heading';
 export const metadata = pageMetadata({
   title: 'Relic Hunter Location & Hints',
   description:
-    'See where the Relic Hunter is hiding right now, plus the riddles she drops for every location she visits across MouseHunt.',
+    'See where the Relic Hunter is hiding right now, plus the riddle she leaves for each location she visits.',
   path: '/relic-hunter',
   image: ogCard({ title: 'Relic Hunter', eyebrow: 'MouseHunt tool', icon: 'map-pin', accent: 'rose' }),
 });
@@ -42,7 +42,7 @@ export default function RelicHunterPage() {
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Tools', href: '/tools' }, { name: 'Relic Hunter' }]} />
       <PageHeader
         title="Relic Hunter"
-        description="Each day the Relic Hunter slips away to a new corner of the kingdom and leaves behind a riddle about where she's gone."
+        description="Each day the Relic Hunter moves to a new location and leaves a riddle about where she has gone."
         icon={MapPinIcon}
         iconClassName="bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300"
       />

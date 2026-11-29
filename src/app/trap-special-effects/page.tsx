@@ -14,7 +14,7 @@ import { EffectsBrowser, type EffectItem, type EffectLocation, type SharedEffect
 export const metadata = pageMetadata({
   title: 'Trap and Base Special Effects',
   description:
-    'Which traps, bases, and charms have special effects in each MouseHunt location, such as bonus loot, instacatches, and attraction tweaks.',
+    'Which traps, bases, and charms have special effects in each MouseHunt location, such as bonus loot, instacatches, and attraction rate changes.',
   path: '/trap-special-effects',
   image: ogCard({
     title: 'Trap and base special effects',
@@ -87,7 +87,7 @@ export default function TrapSpecialEffectsPage() {
         description={
           <>
             Traps, bases, and charms with special effects that only apply in certain locations, such as bonus loot,
-            instacatches, and attraction tweaks. Adapted from the community{' '}
+            instacatches, and attraction rate changes. Adapted from the community{' '}
             <PageLink href="https://docs.google.com/spreadsheets/d/e/2PACX-1vRg_s_It1mDCefWgwc-7Gexr5Hc7lKBztFue9kYZidI76iodSUan3BoGsagLCI1M26U_zG7uVMe9kgK/pubhtml?gid=0&single=true">
               Location Trap Effects
             </PageLink>{' '}

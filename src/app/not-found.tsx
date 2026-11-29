@@ -62,10 +62,8 @@ const sections: { href: string; title: string; description: string; image: strin
 export default function NotFound() {
   return (
     <div className="max-w-3xl py-12">
-      <Heading>This page scurried off</Heading>
-      <p className="mt-4 text-base/7 text-pretty text-zinc-600 dark:text-zinc-300">
-        We couldn&apos;t find that page. Try searching for it instead.
-      </p>
+      <Heading>Page not found</Heading>
+      <p className="mt-4 text-base/7 text-pretty text-zinc-600 dark:text-zinc-300">Try searching for it.</p>
 
       <div className="mt-6 max-w-2xl">
         <SearchBar />

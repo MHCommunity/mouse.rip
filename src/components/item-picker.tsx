@@ -175,7 +175,7 @@ export function ItemPicker({
           )}
           {hidden > 0 && (
             <div className="px-2.5 py-2 text-xs text-zinc-500 dark:text-zinc-400">
-              {hidden} more. Type to narrow it down.
+              {hidden} more. Type part of a name to find them.
             </div>
           )}
         </Headless.ComboboxOptions>
