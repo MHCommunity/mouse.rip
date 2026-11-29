@@ -5,7 +5,9 @@ import { buildCatalog, type RawCatchRateData } from '@/lib/catch-rate/data';
 import { EMPTY_SETUP } from '@/lib/catch-rate/options';
 import {
   BOSS,
+  CATCH_GAIN,
   CHEESE_PER_POTION,
+  FORECASTER_CATCH_GAIN,
   DRAGONVINE_PER_CRAFT_WITH_ESSENCE,
   EMPTY_BAG,
   LEVELS,
@@ -15,8 +17,10 @@ import {
   equalise,
   farmScales,
   farmVines,
+  catchGainFor,
   highShareAtTop,
   huntsAtTop,
+  idleLossPerHunt,
   intensityPerHunt,
   levelAt,
   oddsFor,
@@ -63,29 +67,53 @@ describe('intensity per hunt', () => {
   test('matches the sheet for phases without a boss', () => {
     const odds = (catchRate: number) => ({ catch: catchRate, bossMiss: 0, miss: 1 - catchRate, noAttraction: 0 });
     // Method 1!E17, E18 and E93: +6.00%, +4.46%, +4.40% with the Forecaster Base.
-    expect(intensityPerHunt(odds(0.9996), true)).toBeCloseTo(0.06, 4);
-    expect(intensityPerHunt(odds(0.8077), true)).toBeCloseTo(0.0446, 4);
-    expect(intensityPerHunt(odds(0.8005), true)).toBeCloseTo(0.044, 4);
+    expect(intensityPerHunt(odds(0.9996), FORECASTER_CATCH_GAIN)).toBeCloseTo(0.06, 4);
+    expect(intensityPerHunt(odds(0.8077), FORECASTER_CATCH_GAIN)).toBeCloseTo(0.0446, 4);
+    expect(intensityPerHunt(odds(0.8005), FORECASTER_CATCH_GAIN)).toBeCloseTo(0.044, 4);
   });
 
   test('halves the catch gain without the Forecaster Base', () => {
     const odds = { catch: 1, bossMiss: 0, miss: 0, noAttraction: 0 };
-    expect(intensityPerHunt(odds, true)).toBeCloseTo(0.06, 10);
-    expect(intensityPerHunt(odds, false)).toBeCloseTo(0.03, 10);
+    expect(intensityPerHunt(odds, FORECASTER_CATCH_GAIN)).toBeCloseTo(0.06, 10);
+    expect(intensityPerHunt(odds, CATCH_GAIN)).toBeCloseTo(0.03, 10);
   });
 
   test('takes 10% for a boss miss and 3% for nothing attracted, and nothing while the Fire Bowl is lit', () => {
     const odds = { catch: 0.5, bossMiss: 0.3, miss: 0.1, noAttraction: 0.1 };
-    expect(intensityPerHunt(odds, true)).toBeCloseTo(0.03 - 0.03 - 0.002 - 0.003, 10);
-    expect(intensityPerHunt(odds, true, true)).toBeCloseTo(0.03, 10);
+    expect(intensityPerHunt(odds, FORECASTER_CATCH_GAIN)).toBeCloseTo(0.03 - 0.03 - 0.002 - 0.003, 10);
+    expect(intensityPerHunt(odds, FORECASTER_CATCH_GAIN, true)).toBeCloseTo(0.03, 10);
   });
 
   test('takes 15% for a Ful’Mina miss, and 10% for the Wind Warrior or Rainmancer', () => {
     const odds = { catch: 0.5, bossMiss: 0.3, miss: 0.1, noAttraction: 0.1 };
-    expect(intensityPerHunt(odds, true, false, BOSS.storm)).toBeCloseTo(0.03 - 0.045 - 0.002 - 0.003, 10);
-    expect(intensityPerHunt(odds, true, false, BOSS.wind)).toBeCloseTo(0.03 - 0.03 - 0.002 - 0.003, 10);
-    expect(toStep(odds, true, BOSS.storm).gain).toBeCloseTo(-0.02, 10);
-    expect(toStep(odds, true, BOSS.storm).litGain).toBeCloseTo(0.03, 10);
+    expect(intensityPerHunt(odds, FORECASTER_CATCH_GAIN, false, BOSS.storm)).toBeCloseTo(
+      0.03 - 0.045 - 0.002 - 0.003,
+      10,
+    );
+    expect(intensityPerHunt(odds, FORECASTER_CATCH_GAIN, false, BOSS.wind)).toBeCloseTo(
+      0.03 - 0.03 - 0.002 - 0.003,
+      10,
+    );
+    expect(toStep(odds, FORECASTER_CATCH_GAIN, BOSS.storm).gain).toBeCloseTo(-0.02, 10);
+    expect(toStep(odds, FORECASTER_CATCH_GAIN, BOSS.storm).litGain).toBeCloseTo(0.03, 10);
+  });
+
+  test('bases', () => {
+    expect(catchGainFor('')).toBe(0.03);
+    expect(catchGainFor('forecaster_base')).toBe(0.06);
+    // Planned in Forecasting Mode.
+    expect(catchGainFor('chrome_stormcaster_base')).toBe(0.06);
+    expect(catchGainFor('ultimate_chrome_base')).toBe(0.06);
+    // The Storm Condenser Base stops intensity from rising, so a catch adds nothing and every phase stalls.
+    expect(catchGainFor('picchu_freeze_base')).toBe(0);
+    const odds = { catch: 0.9, bossMiss: 0, miss: 0.1, noAttraction: 0 };
+    expect(toStep(odds, catchGainFor('picchu_freeze_base')).gain).toBeLessThan(0);
+  });
+
+  test('the element you aren’t feeding loses 3% a catch, 2% a miss, and 3% when nothing is attracted', () => {
+    const odds = { catch: 0.5, bossMiss: 0.2, miss: 0.1, noAttraction: 0.2 };
+    expect(idleLossPerHunt(odds)).toBeCloseTo(0.015 + 0.006 + 0.006, 10);
+    expect(toStep(odds, CATCH_GAIN).idleLoss).toBeCloseTo(0.027, 10);
   });
 
   test('levels', () => {
@@ -152,6 +180,14 @@ describe('equalising', () => {
     const result = equalise(slow);
     expect(result.hunts).toBeCloseTo(1 / 0.036, 8);
     expect(result.intensity).toBeCloseTo(0.006 / 0.036, 8);
+  });
+
+  test('uses each phase’s own idle loss when it has one', () => {
+    const sure = { catchRate: 1, gain: 0.06, idleLoss: 0.02 };
+    const result = equalise(steps(sure, sure, sure, sure), 0.5);
+    // 5 hunts to 80% while the other side falls to 90%, then 0.1 / 0.08 more.
+    expect(result.hunts).toBeCloseTo(5 + 0.1 / 0.08, 8);
+    expect(result.intensity).toBeCloseTo(0.8 + 0.06 * (0.1 / 0.08), 8);
   });
 
   test('starts from where the vine runs left the rising side', () => {
@@ -446,7 +482,7 @@ describe('odds from the catch rate data', () => {
       expect(odds.catch + odds.bossMiss + odds.miss + odds.noAttraction).toBeCloseTo(1, 8);
       if (level === 'low' || level === 'medium') expect(odds.bossMiss).toBe(0);
       if (level === 'max') expect(odds.miss).toBeCloseTo(0, 8);
-      expect(toStep(odds, true).litGain).toBeCloseTo(odds.catch * 0.06, 10);
+      expect(toStep(odds, FORECASTER_CATCH_GAIN).litGain).toBeCloseTo(odds.catch * 0.06, 10);
     }
   });
 
@@ -456,7 +492,7 @@ describe('odds from the catch rate data', () => {
         LEVELS.map((level) => {
           const odds = oddsFor(catalog, { ...setup, weapon, cheese, stage: `${element} ${level}` }, boss);
           if (!odds) throw new Error(`no odds for ${element} ${level}`);
-          return [level, toStep(odds, true)];
+          return [level, toStep(odds, FORECASTER_CATCH_GAIN)];
         }),
       ) as Record<Level, Step>;
     const wind = side('grand_arcanum_weapon', 'Wind', 'wind_cheese', BOSS.wind);

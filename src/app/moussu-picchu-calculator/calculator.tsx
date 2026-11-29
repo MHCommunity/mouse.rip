@@ -23,7 +23,10 @@ import {
 } from '../catch-rate-estimator/fields';
 import {
   BOSS,
+  CONDENSER_BASE,
+  DUAL_MODE_BASES,
   EMPTY_BAG,
+  catchGainFor,
   LEVELS,
   oddsFor,
   plan,
@@ -132,7 +135,7 @@ const itemHref = (type: string) => `/items/${type.replaceAll('_', '-')}`;
 const thClasses = 'px-3 py-3 text-right text-sm font-semibold text-zinc-950 dark:text-white';
 const firstThClasses = 'py-3 pr-3 pl-4 text-left text-sm font-semibold text-zinc-950 sm:pl-6 dark:text-white';
 const tdClasses = 'whitespace-nowrap px-3 py-3 text-right text-sm tabular-nums text-zinc-600 dark:text-zinc-400';
-const firstTdClasses = 'py-3 pr-3 pl-4 text-sm text-zinc-950 sm:pl-6 dark:text-white';
+const firstTdClasses = 'py-3 pr-3 pl-4 text-left text-sm font-normal text-zinc-950 sm:pl-6 dark:text-white';
 const tableWrapClasses =
   'overflow-x-auto rounded-2xl bg-white shadow-xs ring-1 ring-zinc-200 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:bg-zinc-900 dark:ring-zinc-800';
 const strongClasses = 'font-semibold text-zinc-950 dark:text-white';
@@ -156,7 +159,7 @@ type Equipment = Pick<
 
 /** Each phase's catch rate and intensity change with the hunter's traps, or undefined until every trap is picked. */
 function phasesFor(catalog: Catalog, entries: Equipment): Phases | undefined {
-  const forecaster = entries.base === 'forecaster_base';
+  const catchGain = catchGainFor(entries.base);
   const base: Setup = {
     ...EMPTY_SETUP,
     location: LOCATION,
@@ -172,7 +175,7 @@ function phasesFor(catalog: Catalog, entries: Equipment): Phases | undefined {
     for (const level of LEVELS) {
       const odds = oddsFor(catalog, { ...base, weapon, cheese, stage: `${element} ${level}` }, boss);
       if (!odds) return undefined;
-      result[level] = toStep(odds, forecaster, boss);
+      result[level] = toStep(odds, catchGain, boss);
     }
     return result as Record<Level, Step>;
   };
@@ -271,6 +274,7 @@ function Calculator({
   }, [phases, entriesBag, targetScales, fuelAt, magicEssence, superBrie]);
 
   const trapName = (side: Side) => catalog.weapons.get(entries[side])?.name ?? '';
+  const condenser = entries.base === CONDENSER_BASE;
 
   return (
     <>
@@ -325,11 +329,20 @@ function Calculator({
               />
               <NumberField label="Extra luck" value={entries.bonusLuck} min={0} max={200} onChange={set('bonusLuck')} />
             </div>
-            {entries.base && entries.base !== 'forecaster_base' && (
+            {DUAL_MODE_BASES.has(entries.base) ? (
               <p className={hintClasses}>
-                The <PageLink href={itemHref('forecaster_base')}>Forecaster Base</PageLink> doubles the intensity each
-                catch adds.
+                The plan uses Forecasting Mode, which doubles the intensity each catch adds. Condensing Mode stops
+                intensity from rising, so it can&apos;t climb.
               </p>
+            ) : (
+              entries.base &&
+              entries.base !== 'forecaster_base' &&
+              entries.base !== CONDENSER_BASE && (
+                <p className={hintClasses}>
+                  The <PageLink href={itemHref('forecaster_base')}>Forecaster Base</PageLink> doubles the intensity each
+                  catch adds.
+                </p>
+              )
             )}
           </fieldset>
 
@@ -393,11 +406,24 @@ function Calculator({
         aria-atomic="true"
         className={result ? `mt-6 p-5 text-base/7 text-zinc-700 dark:text-zinc-300 ${HEADLINE_PANEL}` : undefined}
       >
-        {result ? <Headline result={result} target={entries.targetScales ?? 0} /> : null}
-        {result && !result.complete && STORM_WROUGHT.has(entries.draconic) && (
+        {result && condenser && !result.complete ? (
+          <>
+            <p>
+              <strong className={strongClasses}>The Storm Condenser Base stops intensity from rising</strong>, so wind
+              and rain never climb and there&apos;s no route to plan.
+            </p>
+            <p className="mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400">
+              Use it to stay at a level you&apos;ve already reached. To plan a run, pick another base, such as the{' '}
+              <PageLink href={itemHref('forecaster_base')}>Forecaster Base</PageLink>.
+            </p>
+          </>
+        ) : result ? (
+          <Headline result={result} target={entries.targetScales ?? 0} />
+        ) : null}
+        {result && !result.complete && !condenser && EXTRA_SCALE_TRAPS.has(entries.draconic) && (
           <p className="mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400">
-            The extra Dragon Scale the {catalog.weapons.get(entries.draconic)?.name ?? 'Storm Wrought Ballista Trap'}{' '}
-            rips from its catches isn&apos;t counted, so you may need fewer hunts.
+            The extra Dragon Scale the {catalog.weapons.get(entries.draconic)?.name ?? 'trap'} adds when one drops
+            isn&apos;t counted, so you may need fewer hunts.
           </p>
         )}
       </div>
@@ -408,7 +434,7 @@ function Calculator({
         </p>
       )}
 
-      {result && phases && !result.complete && Number.isFinite(result.totalHunts) && (
+      {result && phases && !result.complete && !condenser && Number.isFinite(result.totalHunts) && (
         <>
           <RouteTable result={result} phases={phases} trapName={trapName} />
           <ShoppingTable result={result} bag={entries.bag} />
@@ -421,7 +447,13 @@ function Calculator({
 
 // The game says these "can rip an additional Dragon Scale" without saying how often or from which mice, and the
 // scale rates here are averages over each phase's mice, so the bonus isn't modelled rather than guessed at.
-const STORM_WROUGHT = new Set(['storm_wrought_ballista_weapon', 'chrome_storm_wrought_ballista_weapon']);
+const EXTRA_SCALE_TRAPS = new Set([
+  'storm_wrought_ballista_weapon',
+  'chrome_storm_wrought_ballista_weapon',
+  'geyser_draconic_weapon',
+  'chrome_dragon_slayer_cannon_weapon',
+  'dragon_devastator_multicannon_weapon',
+]);
 
 const ELEMENT_NAME: Record<Stall['element'], string> = { wind: 'Wind', rain: 'Rain', storm: 'Storm' };
 
@@ -576,10 +608,10 @@ function RouteTable({ result, phases, trapName }: { result: Plan; phases: Phases
         <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
           {rows.map((row, index) => (
             <tr key={row.key}>
-              <td className={firstTdClasses}>
+              <th scope="row" className={firstTdClasses}>
                 <span className="mr-2 text-zinc-500 tabular-nums dark:text-zinc-400">{index + 1}.</span>
                 {row.what}
-              </td>
+              </th>
               <td className="px-3 py-3 text-sm text-zinc-600 dark:text-zinc-400">
                 <PageLink href={itemHref(row.cheese)}>{row.cheeseName}</PageLink>
                 {row.trap && <>, {row.trap}</>}
@@ -625,9 +657,9 @@ function ShoppingTable({ result, bag }: { result: Plan; bag: Entries['bag'] }) {
         <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
           {rows.map((row) => (
             <tr key={row.key}>
-              <td className={clsx(firstTdClasses, 'whitespace-nowrap')}>
+              <th scope="row" className={clsx(firstTdClasses, 'whitespace-nowrap')}>
                 <PageLink href={itemHref(row.type)}>{row.label}</PageLink>
-              </td>
+              </th>
               <td className={tdClasses}>{hunts(row.need.needed)}</td>
               <td className={tdClasses}>{formatNumber(bag[row.key] ?? 0)}</td>
               <td className={clsx(tdClasses, 'text-zinc-950 dark:text-white')}>
@@ -637,9 +669,9 @@ function ShoppingTable({ result, bag }: { result: Plan; bag: Entries['bag'] }) {
           ))}
           {result.fuel > 0 && (
             <tr>
-              <td className={clsx(firstTdClasses, 'whitespace-nowrap')}>
+              <th scope="row" className={clsx(firstTdClasses, 'whitespace-nowrap')}>
                 <PageLink href={itemHref('tiki_fuel_stat_item')}>Fire Bowl Fuel</PageLink>
-              </td>
+              </th>
               <td className={tdClasses}>{hunts(result.fuel)}</td>
               <td className={tdClasses}>—</td>
               <td className={tdClasses}>—</td>
@@ -669,7 +701,8 @@ function PhaseTable({ phases }: { phases: Phases }) {
         Your traps in each phase
       </h2>
       <p className="mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400">
-        Each catch raises its element by 3% (6% with the Forecaster Base). A miss takes 2%, or{' '}
+        Each catch raises its element by 3%, or 6% with the Forecaster Base (or a Chrome Stormcaster or Ultimate Chrome
+        Base in Forecasting Mode). A miss takes 2%, or{' '}
         {groups.map((group, index) => (
           <React.Fragment key={group.boss}>
             {index > 0 && (index === groups.length - 1 ? ', and ' : ', ')}
@@ -677,8 +710,8 @@ function PhaseTable({ phases }: { phases: Phases }) {
             <PageLink href={`/mice/${group.boss.replaceAll('_', '-')}`}>{group.bossName}</PageLink>
           </React.Fragment>
         ))}
-        ; a hunt that attracts nothing takes 3%, and the element you aren’t feeding drops 3% a hunt. A lit Fire Bowl
-        stops Dragonvine hunts from losing intensity.
+        ; a hunt that attracts nothing takes 3%. The element you aren’t feeding drops 3% for each catch, 2% for each
+        miss, and 3% when nothing is attracted. A lit Fire Bowl stops Dragonvine hunts from losing intensity.
       </p>
       <div
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
@@ -707,9 +740,9 @@ function PhaseTable({ phases }: { phases: Phases }) {
                 const step = group.steps[level];
                 return (
                   <tr key={`${group.element}-${level}`}>
-                    <td className={clsx(firstTdClasses, 'whitespace-nowrap')}>
+                    <th scope="row" className={clsx(firstTdClasses, 'whitespace-nowrap')}>
                       {group.element} {level} <span className="text-zinc-500 dark:text-zinc-400">({group.cheese})</span>
-                    </td>
+                    </th>
                     <td className={tdClasses}>{percent(step.catchRate)}</td>
                     <td className={clsx(tdClasses, step.gain < 0 && 'text-rose-700 dark:text-rose-400')}>
                       {signedPercent(step.gain)}

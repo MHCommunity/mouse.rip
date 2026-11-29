@@ -13,8 +13,10 @@
 // The sheet's intensity rules (its "Reference" table): each catch with an element's cheese raises it by 3% (6%
 // with the Forecaster Base), a miss lowers it by 2% (10% for that phase's boss), a hunt that attracts nothing lowers
 // it by 3%, and the element you aren't feeding drops 3% every hunt. Dragonvine raises both at once. A lit Fire Bowl
-// stops intensity falling. One figure isn't the sheet's: missing Ful'Mina costs 15%, as MHWiki and Silvermane's guide
-// both have it, where the sheet uses 10% for every boss.
+// stops intensity falling. Two figures aren't the sheet's. Missing Ful'Mina costs 15%, as MHWiki and Silvermane's guide
+// both have it, where the sheet uses 10% for every boss. And with real catch rates, the element you aren't feeding
+// loses what the guide says each hunt does to it: 3% for a catch, 2% for a miss, and 3% when nothing is attracted.
+// The sheet's flat 3% is still the fallback for a phase given without odds.
 //
 // A few of the sheet's formulas don't do what its notes say, and this follows the notes: catches while climbing
 // count the catch rate, equalising stops gaining once a phase is full, the Dragonvine used climbing to Storm max is
@@ -44,8 +46,24 @@ export const BOSS_MISS_LOSS = 0.1;
 /** Ful'Mina's miss costs more than the Wind Warrior's or the Rainmancer's. */
 export const FUL_MINA_MISS_LOSS = 0.15;
 export const NO_ATTRACTION_LOSS = 0.03;
-/** What the element you aren't using loses each hunt. */
+/** What the element you aren't using loses each hunt, in the sheet's flat rule. */
 export const IDLE_LOSS = 0.03;
+/** What the element you aren't using loses on a catch with the other side's cheese. */
+export const IDLE_CATCH_LOSS = 0.03;
+
+/** The Storm Condenser Base stops intensity from rising. */
+export const CONDENSER_BASE = 'picchu_freeze_base';
+/**
+ * Bases that switch between Forecasting Mode (as the Forecaster Base) and Condensing Mode (as the Storm Condenser
+ * Base). The route only climbs, which Condensing Mode can't do, so it plans them in Forecasting Mode.
+ */
+export const DUAL_MODE_BASES: ReadonlySet<string> = new Set(['chrome_stormcaster_base', 'ultimate_chrome_base']);
+
+/** How far a catch raises the element being fed, with this base. */
+export function catchGainFor(base: string): number {
+  if (base === CONDENSER_BASE) return 0;
+  return base === 'forecaster_base' || DUAL_MODE_BASES.has(base) ? FORECASTER_CATCH_GAIN : CATCH_GAIN;
+}
 
 /** Each phase's boss, whose misses cost the most intensity. */
 export const BOSS = { wind: 'wind_warrior', rain: 'rainmancer', storm: 'ful_mina_mountain_queen' } as const;
@@ -89,7 +107,11 @@ export interface Step {
   gain: number;
   /** Intensity change per hunt while the Fire Bowl is lit. Only Dragonvine phases need it. */
   litGain?: number;
+  /** What the element you aren't feeding loses per hunt. Left out, it's the sheet's flat 3%. */
+  idleLoss?: number;
 }
+
+const idleLossOf = (step: Step) => step.idleLoss ?? IDLE_LOSS;
 
 /** Odds for one hunt, from the catch rate estimator's result. */
 export function oddsFromEstimate(result: Estimate, boss?: string): Odds {
@@ -112,20 +134,31 @@ export function oddsFor(catalog: Catalog, setup: Setup, boss?: string): Odds | u
   return result ? oddsFromEstimate(result, boss) : undefined;
 }
 
-/** How far one hunt moves the intensity of the element being fed. */
-export function intensityPerHunt(odds: Odds, forecaster: boolean, fireBowlLit = false, boss?: string): number {
-  const gain = odds.catch * (forecaster ? FORECASTER_CATCH_GAIN : CATCH_GAIN);
+/** How far one hunt moves the intensity of the element being fed. `catchGain` is what a catch adds (`catchGainFor`). */
+export function intensityPerHunt(odds: Odds, catchGain: number, fireBowlLit = false, boss?: string): number {
+  const gain = odds.catch * catchGain;
   if (fireBowlLit) return gain;
   const bossMissLoss = boss === BOSS.storm ? FUL_MINA_MISS_LOSS : BOSS_MISS_LOSS;
   return gain - odds.miss * MISS_LOSS - odds.bossMiss * bossMissLoss - odds.noAttraction * NO_ATTRACTION_LOSS;
 }
 
+/**
+ * How far one hunt lowers the element you aren't feeding. Wind and rain bosses only cost their own side extra, so a
+ * boss miss counts as a plain miss here.
+ */
+export function idleLossPerHunt(odds: Odds): number {
+  return (
+    odds.catch * IDLE_CATCH_LOSS + (odds.miss + odds.bossMiss) * MISS_LOSS + odds.noAttraction * NO_ATTRACTION_LOSS
+  );
+}
+
 /** `boss` is the phase's boss, as given to `oddsFor`: it sets what a boss miss costs. */
-export function toStep(odds: Odds, forecaster: boolean, boss?: string): Step {
+export function toStep(odds: Odds, catchGain: number, boss?: string): Step {
   return {
     catchRate: odds.catch,
-    gain: intensityPerHunt(odds, forecaster, false, boss),
-    litGain: intensityPerHunt(odds, forecaster, true, boss),
+    gain: intensityPerHunt(odds, catchGain, false, boss),
+    litGain: intensityPerHunt(odds, catchGain, true, boss),
+    idleLoss: idleLossPerHunt(odds),
   };
 }
 
@@ -167,6 +200,8 @@ export interface Farming {
   intensity: number;
   /** The phase that loses intensity and stops the climb, if one does. */
   stalledAt?: Exclude<Level, 'max'>;
+  /** How far the other element falls over these hunts. */
+  idleLost: number;
 }
 
 /**
@@ -182,29 +217,41 @@ export function farmVines(
   let intensity = 0;
   let left = Math.max(0, amount);
   let hunts = 0;
+  let idleLost = 0;
   for (const level of CLIMB) {
-    if (left <= 0 && !toMax) return { hunts, climbHunts: hunts, reachedMax: false, intensity };
+    if (left <= 0 && !toMax) return { hunts, climbHunts: hunts, reachedMax: false, intensity, idleLost };
     const step = steps[level];
     const perHunt = step.catchRate * perCatch[level];
     if (step.gain <= 0) {
       // Stuck below the top: the rest comes from this phase, and max is never reached. Intensity hovers where the
       // phase starts, held up by the climb of the phase below.
       const more = left > 0 ? (perHunt > 0 ? left / perHunt : Infinity) : 0;
-      return { hunts: hunts + more, climbHunts: Infinity, reachedMax: false, intensity, stalledAt: level };
+      return {
+        hunts: hunts + more,
+        climbHunts: Infinity,
+        reachedMax: false,
+        intensity,
+        stalledAt: level,
+        idleLost: idleLost + more * idleLossOf(step),
+      };
     }
     const toTop = (LEVEL_TOP[level] - intensity) / step.gain;
     const toFinish = perHunt > 0 ? left / perHunt : Infinity;
     const taken = toMax ? toTop : Math.min(toTop, toFinish);
     hunts += taken;
+    idleLost += taken * idleLossOf(step);
     left -= taken * perHunt;
     intensity = taken < toTop ? intensity + taken * step.gain : LEVEL_TOP[level];
   }
   const climbHunts = hunts;
+  const atTop = huntsAtTop(left, steps.high, steps.max, perCatch);
+  const share = highShareAtTop(steps.high, steps.max);
   return {
-    hunts: hunts + huntsAtTop(left, steps.high, steps.max, perCatch),
+    hunts: hunts + atTop,
     climbHunts,
     reachedMax: true,
     intensity: 1,
+    idleLost: idleLost + atTop * (share * idleLossOf(steps.high) + (1 - share) * idleLossOf(steps.max)),
   };
 }
 
@@ -227,7 +274,8 @@ export function equalise(steps: Record<Level, Step>, start = 0): Equalising {
     if (rising >= LEVEL_TOP[level]) continue;
     // Intensity can't drop below 0%, so a side that can't climb just waits for the other to come down.
     const gain = Math.max(0, steps[level].gain);
-    const toMeet = (falling - rising) / (gain + IDLE_LOSS);
+    const idle = idleLossOf(steps[level]);
+    const toMeet = gain + idle > 0 ? (falling - rising) / (gain + idle) : Infinity;
     const toTop = gain > 0 ? (LEVEL_TOP[level] - rising) / gain : Infinity;
     if (toMeet <= toTop) {
       hunts += toMeet;
@@ -235,7 +283,7 @@ export function equalise(steps: Record<Level, Step>, start = 0): Equalising {
     }
     hunts += toTop;
     rising = LEVEL_TOP[level];
-    falling -= IDLE_LOSS * toTop;
+    falling -= idle * toTop;
   }
   return { hunts, intensity: rising };
 }
@@ -514,7 +562,7 @@ function routeFrom(input: PlanInput, stronger: 'arcane' | 'shadow', start: numbe
   const toMax =
     stronger === 'arcane' ? { run: shadowRun, element: 'rain' as const } : { run: arcaneRun, element: 'wind' as const };
   // The stronger side fades while the other side climbs to 100%.
-  const leftover = Math.max(0, strongRun.intensity - IDLE_LOSS * toMax.run.hunts);
+  const leftover = Math.max(0, strongRun.intensity - toMax.run.idleLost);
   if (!toMax.run.reachedMax) stalls.push({ element: toMax.element, level: toMax.run.stalledAt ?? 'low' });
   if (climb.stalledAt) stalls.push({ element: 'storm', level: climb.stalledAt });
 
