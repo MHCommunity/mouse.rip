@@ -1,4 +1,4 @@
-*How to reach [Moussu Picchu](/locations/moussu-picchu), work the wind and rain up to a storm, and farm Dragon Scales from Ful'Mina the Mountain Queen.*
+*How to reach [Moussu Picchu](/locations/moussu-picchu), raise the wind and rain to a storm, and farm Dragon Scales from Ful'Mina the Mountain Queen.*
 
 ## The short version
 
@@ -22,12 +22,12 @@ Take all three and 50,000 gold to the [Labyrinth](/locations/labyrinth) or Zokor
 
 ## How the weather works
 
-The HUD has two sides, wind and rain, each running from 0% to 100%. The cheese you arm decides which side you're feeding and which mice show up:
+The HUD has two sides, wind and rain, each running from 0% to 100%. The cheese you arm decides which side rises and which mice show up:
 
-- **Windy Cheese** feeds wind and attracts Arcane mice.
-- **Rainy Cheese** feeds rain and attracts Shadow mice.
-- **Dragonvine Cheese** feeds both and attracts the Draconic Storm Dragons.
-- **Gouda, SUPER|brie+, and Glowing Gruyere** feed neither and attract the farming mice. Each farming catch lowers both sides by 3%.
+- **Windy Cheese** raises wind and attracts Arcane mice.
+- **Rainy Cheese** raises rain and attracts Shadow mice.
+- **Dragonvine Cheese** raises both and attracts the Draconic Storm Dragons.
+- **Gouda, SUPER|brie+, and Glowing Gruyere** raise neither and attract the farming mice. Each farming catch lowers both sides by 3%.
 
 Each side has four levels, and the mice change at each one:
 
@@ -44,11 +44,11 @@ How intensity moves, per hunt:
 - A miss lowers both sides by 2%. The bosses cost more: missing the [Wind Warrior](/mice/wind-warrior) takes 10% off wind, missing the [Rainmancer](/mice/rainmancer) takes 10% off rain, and missing Ful'Mina takes 15% off both.
 - A hunt that attracts nothing lowers both sides by 3%.
 
-So the side you aren't feeding falls 2% or 3% every hunt.
+So the side you aren't raising falls 2% or 3% every hunt.
 
-At 3% a catch, Low takes 12 catches, Medium 15 more, and High another 7, so a clean climb from 0% to 100% is 34 catches. Every miss sets you back, and the mice get harder to catch as you go up, so plan on more.
+At 3% a catch, Low takes 12 catches, Medium 15 more, and High another 7, so a climb from 0% to 100% with no misses is 34 catches. Every miss lowers the side again, and the mice get harder to catch as you go up, so plan on more.
 
-**The Fire Bowl.** The bowl in the middle of the HUD stops intensity from falling while it's lit. It burns one [Fire Bowl Fuel](/items/tiki-fuel-stat-item) per hunt. Fuel drops from the [Homeopathic Apothecary](/mice/homeopathic-apothecary) (every catch), the [Windy Farmer](/mice/wind-harvester), the [Cloud Collector](/mice/cloud-collector), the Wind Warrior, and the Rainmancer, and the General Store sells it for 800 gold and 4 Dragon Scales each. It's also tradable on the Marketplace. Use it to hold one side at 100% while you raise the other, or to protect your climb on Dragonvine.
+**The Fire Bowl.** The bowl in the middle of the HUD stops intensity from falling while it's lit. It uses one [Fire Bowl Fuel](/items/tiki-fuel-stat-item) per hunt. Fuel drops from the [Homeopathic Apothecary](/mice/homeopathic-apothecary) (every catch), the [Windy Farmer](/mice/wind-harvester), the [Cloud Collector](/mice/cloud-collector), the Wind Warrior, and the Rainmancer, and the General Store sells it for 800 gold and 4 Dragon Scales each. It's also tradable on the Marketplace. Use it to hold one side at 100% while you raise the other, or to protect your climb on Dragonvine.
 
 **Storm Dragons follow the lower side.** With Dragonvine armed, the Storm Dragon level is whichever of wind and rain is lower. If wind is at 100% and rain is Low, you only see the Low dragons.
 
@@ -102,7 +102,7 @@ Vine drops get better as you climb. The Low mice only sometimes drop a vine, the
 
 Every Storm Dragon can drop Dragon Scales. The Low dragons drop one now and then, the Dragoon always drops some, and Ful'Mina drops four or five per catch. Ful'Mina also has a long list of rarer loot; see [her page](/mice/ful-mina-mountain-queen).
 
-Ful'Mina's minluck is 142 and the Dragoon's is 111, so no trap guarantees either one. The Wind Warrior (74 with Arcane) and the Rainmancer (70 with Shadow) are within reach. Check your own setup on the [minlucks](/minlucks) page and the [catch rate estimator](/catch-rate-estimator).
+Ful'Mina's minluck is 142 and the Dragoon's is 111, so no trap guarantees either one. The Wind Warrior (74 with Arcane) and the Rainmancer (70 with Shadow) can be guaranteed with a strong setup. Check your own setup on the [minlucks](/minlucks) page and the [catch rate estimator](/catch-rate-estimator).
 
 ## Cheese
 
@@ -126,7 +126,7 @@ The wind and rain mice don't drop potions, and going back to Glowing Gruyere mid
 
 **Shadow, for rain.** The [Temporal Turbine](/items/temporal-turbine) (5,000) and [Chrome Temporal Turbine](/items/chrome-temporal-turbine-weapon) (6,000) are the usual choices at this point. Later, the [Dark Magic Mirrors Trap](/items/dark-magic-mirror-weapon) (8,000) and [Infinite Dark Magic Mirrors Trap](/items/infinite-dark-magic-mirror-weapon) (10,000) are the strongest Shadow traps.
 
-**Draconic, for the Storm Dragons.** Moussu Picchu has its own line of Draconic traps, and most of them pull extra Dragon Scales here:
+**Draconic, for the Storm Dragons.** Moussu Picchu has its own line of Draconic traps, and most of them add extra Dragon Scales here:
 
 | Trap | Power | Power bonus | Luck | How to get it |
 | --- | --- | --- | --- | --- |
@@ -137,17 +137,17 @@ The wind and rain mice don't drop potions, and going back to Glowing Gruyere mid
 | [Chrome Dragon Slayer Cannon](/items/chrome-dragon-slayer-cannon-weapon) | 12,500 | 35% | 30 | An upgrade of the Dragon Slayer Cannon |
 | [Dragon Devastator Multi-cannon](/items/dragon-devastator-multicannon-weapon) | 20,000 | 40% | 38 | [Draconic Depths](/locations/draconic-depths), at Viceroy |
 
-The Storm Dragons only take Draconic, so you need a Draconic trap before you can earn a single scale. The [Blazing Ember Spear Trap](/items/queso-canyon-draconic-weapon) from Queso Canyon (5,500 power) or the [Ice Maiden](/items/ice-maiden-weapon) (5,200) is enough to collect the 300 Dragon Scales for the Dragonvine Ballista, the first trap in the line. Each trap after it is built from the one before, and each of those adds an extra Dragon Scale whenever one drops. That makes the Storm Wrought Ballista the first real goal. Ful'Mina's Teeth cost 600 Dragon Scales each in the General Store (1,800 for three), Ful'Mina occasionally drops one, and they're tradable on the Marketplace. The Chrome upgrade kit sells in Ronza's Traveling Shoppe and on the Marketplace. The [trap special effects](/trap-special-effects) page lists what each trap and base does here.
+The Storm Dragons only take Draconic, so you need a Draconic trap before you can earn a single scale. The [Blazing Ember Spear Trap](/items/queso-canyon-draconic-weapon) from Queso Canyon (5,500 power) or the [Ice Maiden](/items/ice-maiden-weapon) (5,200) is enough to collect the 300 Dragon Scales for the Dragonvine Ballista, the first trap in the line. Each trap after it is built from the one before, and each of those adds an extra Dragon Scale whenever one drops. That makes the Storm Wrought Ballista the first trap to aim for. Ful'Mina's Teeth cost 600 Dragon Scales each in the General Store (1,800 for three), Ful'Mina occasionally drops one, and they're tradable on the Marketplace. The Chrome upgrade kit sells in Ronza's Traveling Shoppe and on the Marketplace. The [trap special effects](/trap-special-effects) page lists what each trap and base does here.
 
 ## Bases
 
 Any strong base works, but several bases change how the weather moves:
 
 - **[Forecaster Base](/items/forecaster-base)** (limited edition): doubles the intensity each catch adds, 6% instead of 3%, which roughly halves the catches needed to climb.
-- **[Storm Condenser Base](/items/picchu-freeze-base)** (limited edition): stops intensity from rising. Use it to park at a level, for example to keep hunting the Dragoon at Storm High.
-- **[Chrome Stormcaster Base](/items/chrome-stormcaster-base)**: switches between Forecasting Mode and Condensing Mode, so it does both jobs. It's built at the [Cerulean Skyport](/locations/cerulean_skyport).
+- **[Storm Condenser Base](/items/picchu-freeze-base)** (limited edition): stops intensity from rising. Use it to stay at a level, for example to keep hunting the Dragoon at Storm High.
+- **[Chrome Stormcaster Base](/items/chrome-stormcaster-base)**: switches between Forecasting Mode and Condensing Mode, so it does both. It's built at the [Cerulean Skyport](/locations/cerulean_skyport).
 - **[Ultimate Chrome Base](/items/ultimate-chrome-base)**: has the same two Moussu Picchu modes, plus effects in many other areas.
-- **[Denture Base](/items/denture-base)**: runs on [Ful'mina's Charged Toothlets](/items/fulmina-charged-tooth-stat-item) (smash one Ful'Mina's Tooth for 15). With at least one toothlet in your inventory it has 1,500 power, 25% power bonus, 25% attraction bonus, and 20 luck, and about half your catches use a toothlet up. It sells in Ronza's Traveling Shoppe.
+- **[Denture Base](/items/denture-base)**: powered by [Ful'mina's Charged Toothlets](/items/fulmina-charged-tooth-stat-item) (smash one Ful'Mina's Tooth for 15). With at least one toothlet in your inventory it has 1,500 power, 25% power bonus, 25% attraction bonus, and 20 luck, and about half your catches use a toothlet up. It sells in Ronza's Traveling Shoppe.
 
 ## Charms
 
@@ -157,7 +157,7 @@ The Charm Shoppe also sells the [Nightshade Farming Charm](/items/nightshade-boo
 
 ## Planning a run
 
-Don't start the climb to Ful'Mina without the Dragonvine to finish it. It's like going after the [Chess Master](/mice/chess-master) with only two [Checkmate Cheese](/items/checkmate-cheese): run out partway and the storm fades while you farm more.
+Don't start the climb to Ful'Mina without enough Dragonvine to finish it. If you run out partway, wind and rain both fall while you farm more.
 
 This is the route the [Moussu Picchu calculator](/moussu-picchu-calculator) plans, from chro's community spreadsheet:
 
@@ -165,13 +165,13 @@ This is the route the [Moussu Picchu calculator](/moussu-picchu-calculator) plan
 2. Climb the side your traps handle better, collecting its vine.
 3. Climb the other side to 100%, collecting the other vine. The first side falls 2% or 3% a hunt while you do.
 4. Switch back to the first side's cheese until wind and rain meet.
-5. Craft Dragonvine and hunt it until both sides reach 100%, lighting the Fire Bowl on the way up so misses don't knock you back.
+5. Craft Dragonvine and hunt it until both sides reach 100%, lighting the Fire Bowl as you climb so misses don't lower either side.
 6. Hunt Ful'Mina at Storm max until you have the scales you want.
 
 Silvermane's alternatives:
 
-- **Park at max for vines.** At 100% on one side, only the Wind Warrior or Rainmancer shows up, and each drops three to four vines. A miss knocks you down, but you're back up in a few hunts. This is low-maintenance and needs no fuel.
-- **Balance near the top.** Get both sides to about 90% (using fuel to hold one while you raise the other), then alternate: two hunts of Rainy Cheese with your Shadow trap, then two of Windy Cheese with your Arcane trap. You collect high-level vines on both sides without either falling far, but it means a trap change every two hunts.
+- **Stay at 100% on one side for vines.** At 100%, only the Wind Warrior or Rainmancer shows up, and each drops three to four vines. A miss lowers the side by 10%, and four catches bring it back to 100%. This needs no trap changes and no fuel.
+- **Keep both sides near 90%.** Get both sides to about 90% (using fuel to hold one while you raise the other), then alternate: two hunts of Rainy Cheese with your Shadow trap, then two of Windy Cheese with your Arcane trap. You collect high-level vines on both sides without either falling far, but it means a trap change every two hunts.
 
 Some Storm Dragons only show up in a Low storm. If you want a Silver (or better) crown on the Thunder Strike or Violet Stormchild, catch them before you climb, or hold the level with a Storm Condenser or Chrome Stormcaster Base.
 
@@ -196,8 +196,6 @@ The [Lightning Scroll Case](/items/lightning-slayer-scroll-case-convertible) cos
 ## Trivia
 
 The name is a play on [Machu Picchu](https://en.wikipedia.org/wiki/Machu_Picchu), the remote mountaintop city in Peru, abandoned centuries ago and reached by a long, steep hike.
-
-The area works like the pawn floors of [Zugzwang's Tower](/locations/zugzwangs-tower): instead of Technic and Mystic you have wind and rain, and the more you hunt one side, the stronger its mice get.
 
 ---
 
