@@ -41,10 +41,10 @@ function lazy<T>(load: () => T): () => T {
  * file with the checkout time), and a lastmod that always reads "just now"
  * teaches crawlers to ignore it.
  */
-export function getDataUpdatedAt(): Date {
+export const getDataUpdatedAt = lazy(() => {
   const { updatedAt } = readJson<{ updatedAt: string }>('data-updated.json');
   return new Date(updatedAt);
-}
+});
 
 export function mouseSlug(type: string): string {
   return type.replaceAll('_', '-');
