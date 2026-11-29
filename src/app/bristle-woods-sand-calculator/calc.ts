@@ -279,6 +279,11 @@ export type Plan =
       reached: number;
       /** Where the sand runs out in the run it can't finish, if it can't reach the goal. */
       shortfall?: Shortfall;
+      /**
+       * Only the catch left and sand to cover it: the hunts the sand pays for and the chance they catch him. Sand that
+       * covers the average can still run out, since he escapes some of the time.
+       */
+      atCatch?: { hunts: number; catchChance: number };
     };
 
 /** The rest of a run from `progress`, or the step that never finishes. */
@@ -316,6 +321,12 @@ function row(step: StepKey, hunts: number, paladinMisses: number): Row {
   return { step, hunts: whole(hunts), sand: whole(hunts * (1 + Math.max(0, paladinMisses))) };
 }
 
+/** The whole catching hunts `sand` pays for, Portal Paladins' thefts included, and the chance one of them catches him. */
+function catchWith(odds: StepOdds, sand: number): { hunts: number; catchChance: number } {
+  const hunts = Math.floor(Math.max(0, sand) / (1 + Math.max(0, odds.paladinMisses)));
+  return { hunts, catchChance: 1 - (1 - (odds.acolyteChance ?? 0)) ** hunts };
+}
+
 /** Where `sand` runs out in `run`, which it doesn't cover. */
 export function shortfallIn(run: Run, sand: number, steps: Record<StepKey, StepOdds>, progress: Progress): Shortfall {
   let left = Math.max(0, sand);
@@ -334,9 +345,8 @@ export function shortfallIn(run: Run, sand: number, steps: Record<StepKey, StepO
     if (r.step === 'drain') {
       return { step: 'drain', acolyteSand: Math.max(1, whole(run.acolyteSand - hunts * odds.catches)) };
     }
-    const huntsLeft = Math.floor(hunts);
-    const chance = odds.acolyteChance ?? 0;
-    return { step: 'catch', huntsLeft, catchChance: 1 - (1 - chance) ** huntsLeft };
+    const { hunts: huntsLeft, catchChance } = catchWith(odds, left);
+    return { step: 'catch', huntsLeft, catchChance };
   }
   // Only reached if the sand covers the run after all.
   return { step: 'catch', huntsLeft: Math.floor(left), catchChance: 1 };
@@ -361,7 +371,10 @@ export function plan(input: PlanInput): Plan {
   const sand = Math.max(0, Math.floor(input.sand));
   const base = { status: 'ok' as const, catches, goal, thisRun, fullRun: later, moreRuns, totalHunts, totalSand };
 
-  if (sand >= totalSand) return { ...base, short: 0, reached: goal };
+  if (sand >= totalSand) {
+    const onlyCatch = moreRuns === 0 && thisRun.rows.every((r) => r.step === 'catch' || r.hunts === 0);
+    return { ...base, short: 0, reached: goal, atCatch: onlyCatch ? catchWith(input.steps.catch, sand) : undefined };
+  }
   const short = totalSand - sand;
   if (sand < thisRun.sand) {
     return { ...base, short, reached: catches, shortfall: shortfallIn(thisRun, sand, input.steps, input.progress) };

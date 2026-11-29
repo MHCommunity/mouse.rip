@@ -78,10 +78,23 @@ const GOALS = [
 
 const optionalNumber = (value: unknown) => value === undefined || (typeof value === 'number' && Number.isFinite(value));
 
+/**
+ * Entries as saved. JSON leaves undefined out, and a field that's left out takes its default on the next visit, so a
+ * cleared number is saved as null.
+ */
+type Saved = { [K in keyof Entries]: Exclude<Entries[K], undefined> | (undefined extends Entries[K] ? null : never) };
+
+const swap = (value: object, empty: null | undefined) =>
+  Object.fromEntries(Object.entries(value).map(([key, field]) => [key, field ?? empty]));
+const toSaved = (entries: Entries) => swap(entries, null) as Saved;
+const fromSaved = (saved: Saved) => swap(saved, undefined) as Entries;
+
+const EMPTY_SAVED = toSaved(EMPTY);
+
 /** Entries saved on an earlier visit, if they still make sense. */
-function parseEntries(saved: unknown): Entries | undefined {
+function parseEntries(saved: unknown): Saved | undefined {
   if (!saved || typeof saved !== 'object') return undefined;
-  const entries: Entries = { ...EMPTY, ...(saved as Partial<Entries>) };
+  const entries: Entries = { ...EMPTY, ...fromSaved(saved as Saved) };
   const valid =
     [entries.weapon, entries.base, entries.chargeCharm, entries.drainCharm, entries.catchCharm].every(
       (value) => typeof value === 'string',
@@ -98,7 +111,7 @@ function parseEntries(saved: unknown): Entries | undefined {
     ].every(optionalNumber) &&
     CHAMBERS.some((chamber) => chamber.stage === entries.chamber) &&
     GOALS.some((goal) => goal.value === entries.goal);
-  return valid ? entries : undefined;
+  return valid ? toSaved(entries) : undefined;
 }
 
 const itemHref = (type: string) => `/items/${type.replaceAll('_', '-')}`;
@@ -134,11 +147,12 @@ const CHARM_KEY: Record<StepKey, 'chargeCharm' | 'drainCharm' | 'catchCharm'> = 
 
 export function SandCalculator({ data }: { data: RawCatchRateData }) {
   const catalog = useMemo(() => buildCatalog(data), [data]);
-  const [entries, setEntries] = useStoredState('mouse.rip:bristle-woods-sand-calculator', EMPTY, parseEntries);
+  const [saved, setSaved] = useStoredState('mouse.rip:bristle-woods-sand-calculator', EMPTY_SAVED, parseEntries);
+  const entries = useMemo(() => fromSaved(saved), [saved]);
   const set =
     <K extends keyof Entries>(key: K) =>
     (value: Entries[K]) =>
-      setEntries((current) => ({ ...current, [key]: value }));
+      setSaved((current) => toSaved({ ...fromSaved(current), [key]: value }));
 
   return <Calculator catalog={catalog} entries={entries} set={set} />;
 }
@@ -445,8 +459,16 @@ function Headline({ result, sand }: { result: Plan; sand: number }) {
       <p className="mt-1">
         {result.short === 0 ? (
           <>
-            Your {formatNumber(sand)} Time Sand covers it
+            Your {formatNumber(sand)} Time Sand covers the expected cost
             {sand > result.totalSand && <>, with {formatNumber(sand - result.totalSand)} to spare</>}.
+            {result.atCatch && (
+              <>
+                {' '}
+                That’s {formatNumber(result.atCatch.hunts)} {result.atCatch.hunts === 1 ? 'hunt' : 'hunts'} at the
+                Absolute Acolyte, about a{' '}
+                <strong className={strongClasses}>{percent(result.atCatch.catchChance)}</strong> chance to catch him.
+              </>
+            )}
           </>
         ) : result.reached === result.catches ? (
           <>

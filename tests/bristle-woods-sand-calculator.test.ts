@@ -189,6 +189,19 @@ describe('plan', () => {
     expect(result.shortfall).toBeUndefined();
   });
 
+  test('sand that covers the average catch still gives a chance, not a sure catch', () => {
+    const atCatch = { progress: { obelisk: 100, acolyteSand: 0 } };
+    const result = ok(plan(input({ ...atCatch, sand: 10 })));
+    expect(result.short).toBe(0);
+    const hunts = Math.floor(10 / (1 + SHEET_STEPS.catch.paladinMisses));
+    expect(result.atCatch?.hunts).toBe(hunts);
+    expect(result.atCatch?.catchChance).toBeCloseTo(1 - (1 - 0.5 * 0.5444) ** hunts, 9);
+    expect(result.atCatch?.catchChance).toBeLessThan(1);
+    // Not at the catch yet, or the goal is further runs away: the chance isn't this sand's alone to give.
+    expect(ok(plan(input({ sand: 1000 }))).atCatch).toBeUndefined();
+    expect(ok(plan(input({ ...atCatch, sand: 1000, goal: 3 }))).atCatch).toBeUndefined();
+  });
+
   test('sand that runs out while charging reports the charge and no catch', () => {
     const result = ok(plan(input({ sand: 10 })));
     expect(result.reached).toBe(0);
