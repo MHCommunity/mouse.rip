@@ -40,26 +40,9 @@ import { CheeseIcon, MouseIcon } from '@/components/game-icons';
 import { DiscordIcon, GitHubIcon } from '@/components/social-icon';
 import { Avatar } from '@/components/avatar';
 import { locationImageUrl } from '@/lib/image-urls';
+import { TOOL_PATHS } from '@/lib/tool-paths';
 
 const locations = locationsData as LocationRegion[];
-
-/** The site's own tools. They live at the top level, but in the sidebar they belong to Tools. */
-const TOOL_PATHS = [
-  '/catch-rate-estimator',
-  '/best-setup',
-  '/map-planner',
-  '/rank-up-calculator',
-  '/minlucks',
-  '/relic-hunter',
-  '/valour-rift-floors',
-  '/essence-calculator',
-  '/queso-pump-calculator',
-  '/moussu-picchu-calculator',
-  '/floating-islands-calculator',
-  '/bristle-woods-sand-calculator',
-  '/fort-rox-calculator',
-  '/furoma-rift-calculator',
-];
 
 /**
  * One region of locations, collapsed unless the current page is inside it, so the

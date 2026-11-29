@@ -3,6 +3,7 @@ import type { MetadataRoute } from 'next';
 import { getResourcesByCategory, getLocations, getOnSiteGuides } from '@/lib/site-data';
 import { getAllGameItems, getAllMice, getAllMiceGroups, getDataUpdatedAt, itemSlug, mouseSlug } from '@/lib/game-data';
 import { orderClassifications } from '@/lib/item-classifications';
+import { TOOL_PATHS } from '@/lib/tool-paths';
 import { itemImageUrl, locationImageUrl, mouseGroupImageUrl, mouseImageUrl } from '@/lib/image-urls';
 
 const BASE_URL = 'https://mouse.rip';
@@ -28,22 +29,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/mice/rankings',
     '/items',
     '/about',
-    '/minlucks',
-    '/valour-rift-floors',
-    '/essence-calculator',
-    '/queso-pump-calculator',
-    '/moussu-picchu-calculator',
-    '/floating-islands-calculator',
-    '/bristle-woods-sand-calculator',
-    '/fort-rox-calculator',
-    '/furoma-rift-calculator',
-    '/catch-rate-estimator',
-    '/best-setup',
-    '/map-planner',
-    '/rank-up-calculator',
     '/titles',
     '/trap-special-effects',
-    '/relic-hunter',
+    ...TOOL_PATHS,
   ].map((path) => ({
     url: `${BASE_URL}${path}`,
     changeFrequency: 'weekly' as const,
