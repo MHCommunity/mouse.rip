@@ -133,6 +133,7 @@ const BAG_FIELDS: { key: keyof Bag; label: string; type: string }[] = [
 const itemHref = (type: string) => `/items/${type.replaceAll('_', '-')}`;
 
 const thClasses = 'px-3 py-3 text-right text-sm font-semibold text-zinc-950 dark:text-white';
+const leftThClasses = 'px-3 py-3 text-left text-sm font-semibold text-zinc-950 dark:text-white';
 const firstThClasses = 'py-3 pr-3 pl-4 text-left text-sm font-semibold text-zinc-950 sm:pl-6 dark:text-white';
 const tdClasses = 'whitespace-nowrap px-3 py-3 text-right text-sm tabular-nums text-zinc-600 dark:text-zinc-400';
 const firstTdClasses = 'py-3 pr-3 pl-4 text-left text-sm font-normal text-zinc-950 sm:pl-6 dark:text-white';
@@ -331,8 +332,7 @@ function Calculator({
             </div>
             {DUAL_MODE_BASES.has(entries.base) ? (
               <p className={hintClasses}>
-                The plan uses Forecasting Mode, which doubles the intensity each catch adds. Condensing Mode stops
-                intensity from rising, so it can&apos;t climb.
+                The plan uses Forecasting Mode, which doubles the intensity each catch adds.
               </p>
             ) : (
               entries.base &&
@@ -413,7 +413,7 @@ function Calculator({
               and rain never climb and there&apos;s no route to plan.
             </p>
             <p className="mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400">
-              Use it to stay at a level you&apos;ve already reached. To plan a run, pick another base, such as the{' '}
+              To plan a run, pick another base, such as the{' '}
               <PageLink href={itemHref('forecaster_base')}>Forecaster Base</PageLink>.
             </p>
           </>
@@ -597,7 +597,7 @@ function RouteTable({ result, phases, trapName }: { result: Plan; phases: Phases
             <th scope="col" className={firstThClasses}>
               Step
             </th>
-            <th scope="col" className={clsx(thClasses, 'text-left')}>
+            <th scope="col" className={leftThClasses}>
               Cheese and trap
             </th>
             <th scope="col" className={thClasses}>
@@ -710,7 +710,7 @@ function PhaseTable({ phases }: { phases: Phases }) {
             <PageLink href={`/mice/${group.boss.replaceAll('_', '-')}`}>{group.bossName}</PageLink>
           </React.Fragment>
         ))}
-        ; a hunt that attracts nothing takes 3%. The element you aren’t feeding drops 3% for each catch, 2% for each
+        ; a hunt that attracts nothing takes 3%. The element you aren’t raising drops 3% for each catch, 2% for each
         miss, and 3% when nothing is attracted. A lit Fire Bowl stops Dragonvine hunts from losing intensity.
       </p>
       <div
