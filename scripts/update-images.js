@@ -99,8 +99,11 @@ function imagePath(id, ...segments) {
   return path.posix.join('images', ...segments, `${name}.${extension}`);
 }
 
-/** Every image the site uses: where it goes in the bucket, and the URLs to try for it, best first. */
-function wantedImages({ mice, items, groups, titles, environments, regions }) {
+/**
+ * Every image the site uses: where it goes in the bucket, and the URLs to try for it, best first.
+ * Title icons aren't here: the site keeps its own in public/images/titles.
+ */
+function wantedImages({ mice, items, groups, environments, regions }) {
   const wanted = new Map();
   const want = (urls, key) => {
     const list = [urls].flat().filter(Boolean);
@@ -120,15 +123,12 @@ function wantedImages({ mice, items, groups, titles, environments, regions }) {
       imagePath(item.type, 'items', 'large', 'png'),
     );
     want([images.thumbnail, images.best, images.large], imagePath(item.type, 'items', 'thumbnail', 'png'));
+    // How weapons, bases and skins are drawn in a trap setup. Nothing shows them yet; kept so they're there when it does.
     want(images.trap, imagePath(item.type, 'items', 'trap', 'png'));
   }
 
   for (const group of groups) {
     want(group.banner, imagePath(group.id, 'mice', 'groups', 'jpg'));
-  }
-
-  for (const title of titles) {
-    want(title.icon, imagePath(title.id, 'titles', 'png'));
   }
 
   for (const environment of environments) {
@@ -151,16 +151,15 @@ function wantedImages({ mice, items, groups, titles, environments, regions }) {
   return wanted;
 }
 
-const [mice, items, groups, titles, environments, regions] = await Promise.all([
+const [mice, items, groups, environments, regions] = await Promise.all([
   readJson('src/data/generated/mice.json'),
   readJson('src/data/generated/game-items.json'),
   readJson('src/data/generated/mice-groups.json'),
-  readJson('src/data/generated/titles.json'),
   readJson('src/data/generated/environments.json'),
   readJson('src/data/locations.json'),
 ]);
 
-const wanted = wantedImages({ mice, items, groups, titles, environments, regions });
+const wanted = wantedImages({ mice, items, groups, environments, regions });
 const existing = bucketImages();
 const missing = [...wanted].filter(([key]) => !existing.has(key));
 
