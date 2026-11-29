@@ -3,6 +3,7 @@ import React from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
+import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 
 /** The plain text of a heading's children. */
 function textOf(node: React.ReactNode): string {
@@ -183,18 +184,24 @@ const components: Components = {
   ),
 };
 
-const DISALLOWED_ELEMENTS = ['script', 'style', 'iframe', 'object', 'embed', 'link', 'meta', 'base', 'form'];
+// Guides use raw HTML for layout (a styled div, a sized image). Sanitizing after rehype-raw keeps that and drops
+// anything that could run script: <script>, <iframe> and the like, on* attributes, and javascript: links.
+const SANITIZE_SCHEMA = {
+  ...defaultSchema,
+  attributes: {
+    ...defaultSchema.attributes,
+    div: [...(defaultSchema.attributes?.div ?? []), 'className', 'style', 'ariaHidden'],
+    img: [...(defaultSchema.attributes?.img ?? []), 'className'],
+  },
+};
 
 export function Markdown({ children, className }: { children: string; className?: string }) {
   return (
     <div className={clsx(className, '[&>:is(p,ul,ol,h1,h2,h3,h4)]:max-w-prose [&_p]:text-pretty')}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
-        rehypePlugins={[rehypeRaw]}
+        rehypePlugins={[rehypeRaw, [rehypeSanitize, SANITIZE_SCHEMA]]}
         components={components}
-        // Guides use raw HTML for layout (a styled div, a sized image). Nothing in one needs to run script, load
-        // a frame or redirect the page, so a guide pasted in from elsewhere can't bring those along.
-        disallowedElements={DISALLOWED_ELEMENTS}
       >
         {children}
       </ReactMarkdown>
