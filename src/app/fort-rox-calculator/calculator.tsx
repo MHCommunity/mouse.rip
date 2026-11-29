@@ -45,6 +45,7 @@ import {
   toStep,
   type Cheese,
   type Fort,
+  type LootPerMouse,
   type Night,
   type Odds,
   type Part,
@@ -182,7 +183,7 @@ type Equipment = Pick<
 /** Odds for each trap in each phase, by Ballista and Cannon level. Keyed `${ballista}-${cannon}`. */
 type OddsTable = Map<string, Record<Stage, Partial<Record<Trap, Odds>>>>;
 
-function oddsTableFor(catalog: Catalog, entries: Equipment): OddsTable | undefined {
+function oddsTableFor(catalog: Catalog, entries: Equipment, loot: LootPerMouse): OddsTable | undefined {
   if (!entries.base || (!entries.shadow && !entries.arcane)) return undefined;
   const base: Setup = {
     ...EMPTY_SETUP,
@@ -202,13 +203,17 @@ function oddsTableFor(catalog: Catalog, entries: Equipment): OddsTable | undefin
         byStage[stage] = {};
         for (const trap of TRAPS) {
           if (!entries[trap]) continue;
-          byStage[stage][trap] = oddsFor(catalog, {
-            ...base,
-            weapon: entries[trap],
-            stage,
-            cheese: entries.cheese[stage],
-            extras: { ballista, cannon },
-          });
+          byStage[stage][trap] = oddsFor(
+            catalog,
+            {
+              ...base,
+              weapon: entries[trap],
+              stage,
+              cheese: entries.cheese[stage],
+              extras: { ballista, cannon },
+            },
+            loot,
+          );
         }
       }
       table.set(`${ballista}-${cannon}`, byStage);
@@ -240,7 +245,7 @@ function choicesFor(table: OddsTable, fort: Fort, shielding: boolean): Choices |
 const stepsOf = (choices: Choices) =>
   Object.fromEntries(STAGES.map((stage) => [stage, choices[stage].step])) as Record<Stage, Step>;
 
-export function FortRoxCalculator({ data }: { data: RawCatchRateData }) {
+export function FortRoxCalculator({ data, loot }: { data: RawCatchRateData; loot: LootPerMouse }) {
   const catalog = useMemo(() => buildCatalog(data), [data]);
   const [saved, setSaved] = useStoredState('mouse.rip:fort-rox-calculator', EMPTY_SAVED, parseEntries);
   const entries = useMemo(() => fromSaved(saved), [saved]);
@@ -260,17 +265,21 @@ export function FortRoxCalculator({ data }: { data: RawCatchRateData }) {
   const setCheese = (stage: Stage) => (value: Cheese) =>
     setEntries((current) => ({ ...current, cheese: { ...current.cheese, [stage]: value } }));
 
-  return <Calculator catalog={catalog} entries={entries} set={set} setFort={setFort} setCheese={setCheese} />;
+  return (
+    <Calculator catalog={catalog} loot={loot} entries={entries} set={set} setFort={setFort} setCheese={setCheese} />
+  );
 }
 
 function Calculator({
   catalog,
+  loot,
   entries,
   set,
   setFort,
   setCheese,
 }: {
   catalog: Catalog;
+  loot: LootPerMouse;
   entries: Entries;
   set: <K extends keyof Entries>(key: K) => (value: Entries[K]) => void;
   setFort: (part: Part) => (value: number) => void;
@@ -307,8 +316,12 @@ function Calculator({
   const { shadow, arcane, base, charm, goldenShield, riftstalker, bonusPower, bonusLuck, cheese } = entries;
   const oddsTable = useMemo(
     () =>
-      oddsTableFor(catalog, { shadow, arcane, base, charm, goldenShield, riftstalker, bonusPower, bonusLuck, cheese }),
-    [catalog, shadow, arcane, base, charm, goldenShield, riftstalker, bonusPower, bonusLuck, cheese],
+      oddsTableFor(
+        catalog,
+        { shadow, arcane, base, charm, goldenShield, riftstalker, bonusPower, bonusLuck, cheese },
+        loot,
+      ),
+    [catalog, shadow, arcane, base, charm, goldenShield, riftstalker, bonusPower, bonusLuck, cheese, loot],
   );
 
   const { fort, health, howlite, bloodstone, order } = entries;

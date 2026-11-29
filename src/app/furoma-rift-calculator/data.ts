@@ -1,7 +1,17 @@
 import type { RawCatchRateData } from '@/lib/catch-rate/data';
 import { sliceCatchRateData } from '@/lib/catch-rate/slice';
+import { poolSetupLoot } from '@/lib/setup-loot';
+import type { ItemDropper, SetupLoot } from '@/types';
 
-import { FRAGMENT, LOOT_ITEMS, type LootItem, type PagodaLoot } from './calc';
+import {
+  ENERCHI_CHARM,
+  FRAGMENT,
+  LOOT_ITEMS,
+  SUPER_ENERCHI_CHARM,
+  type LootItem,
+  type PagodaLoot,
+  type TrainingGroundsEnerchi,
+} from './calc';
 
 export const LOCATION = 'rift_furoma';
 
@@ -9,16 +19,6 @@ export const TOAST_SHEET = 'https://docs.google.com/spreadsheets/d/1FN-fIGz2uBnA
 export const ULVER_SHEET = 'https://docs.google.com/spreadsheets/d/1WJ1gvQM9AQnefBlPgXM8L_U3Ehq_nu136vvtm556_os/edit';
 export const PAGODA = 'Pagoda';
 export const TRAINING_GROUNDS = 'Training Grounds';
-
-/** A row of item-drops.json: one mouse that drops the item. */
-export interface ItemDropper {
-  mouse_slug: string;
-  locations: string[];
-  /** Percent of catches. */
-  drop_likelihood: number;
-  min: number;
-  max: number;
-}
 
 /**
  * The slice of the catch rate data the planner needs: the Furoma Rift's populations and their mice, the Rift
@@ -35,11 +35,31 @@ export function pagodaLoot(dropsFor: (itemId: number) => ItemDropper[]): PagodaL
     for (const row of dropsFor(item.id)) {
       if (!row.locations.includes('Furoma Rift')) continue;
       const mouse = row.mouse_slug.replaceAll('-', '_');
-      const chance = row.drop_likelihood / 100;
       loot[mouse] ??= { perCatch: {}, fragmentChance: 0 };
-      loot[mouse].perCatch[item.type as LootItem] = chance * ((row.min + row.max) / 2);
-      if (item.type === FRAGMENT) loot[mouse].fragmentChance = chance;
+      loot[mouse].perCatch[item.type as LootItem] = row.drops_per_catch;
+      if (item.type === FRAGMENT) loot[mouse].fragmentChance = row.drop_likelihood / 100;
     }
   }
   return loot;
+}
+
+const ENERCHI = 'combat_energy_stat_item';
+
+/**
+ * Enerchi per catch in the Training Grounds with each cheese, from MHCT's loot with every charm but the Enerchi
+ * Charms, whose Enerchi the calculator adds on its own (see enerchiBonus).
+ */
+export function trainingGroundsEnerchi(setups: readonly SetupLoot[]): TrainingGroundsEnerchi {
+  const enerchi: TrainingGroundsEnerchi = {};
+  const cheeses = new Set(setups.filter((setup) => setup.stage === TRAINING_GROUNDS).map((setup) => setup.cheese));
+  for (const cheese of cheeses) {
+    const pooled = poolSetupLoot(
+      setups,
+      (setup) => setup.stage === TRAINING_GROUNDS && setup.cheese === cheese,
+      new Set([ENERCHI_CHARM, SUPER_ENERCHI_CHARM]),
+    );
+    const drops = pooled.loot[ENERCHI];
+    if (drops) enerchi[cheese] = { perCatch: drops.per_catch, dropChance: drops.chance };
+  }
+  return enerchi;
 }

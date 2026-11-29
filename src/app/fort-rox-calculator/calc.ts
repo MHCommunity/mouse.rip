@@ -78,29 +78,16 @@ export const CHEESE_NAME: Record<Cheese, string> = {
   moon_cheese: 'Moon Cheese',
 };
 
-interface Loot {
+export interface Loot {
   howlite: number;
   bloodstone: number;
 }
 
 /**
- * Howlite and Bloodstone per catch for each night mouse that drops them: drop chance times average quantity, from
- * MHCT's Fort Rox records by way of api.mouse.rip (November 2026). A mouse that isn't listed drops neither.
+ * Howlite and Bloodstone per catch for each night mouse that drops them, by mouse type, from MHCT's records (see
+ * fortRoxLoot). A mouse that isn't listed drops neither.
  */
-export const LOOT_PER_MOUSE: Record<string, Loot> = {
-  were_alpha: { howlite: 1, bloodstone: 0 },
-  good_supply_night: { howlite: 2, bloodstone: 0 },
-  wereminer: { howlite: 0.5, bloodstone: 0 },
-  mischievous_wereminer: { howlite: 0.327, bloodstone: 0 },
-  werehauler: { howlite: 0.236, bloodstone: 0 },
-  wealthy_werewarrior: { howlite: 0, bloodstone: 0.579 },
-  arcane_summoner: { howlite: 2.49, bloodstone: 1 },
-  moonstone_slinger: { howlite: 0.531, bloodstone: 0.286 },
-  moonstone_golem: { howlite: 0.408, bloodstone: 0.502 },
-  moonstone_mystic: { howlite: 0.341, bloodstone: 1.51 },
-  cursed_taskmaster: { howlite: 0, bloodstone: 0.82 },
-  night_watcher: { howlite: 0, bloodstone: 0.261 },
-};
+export type LootPerMouse = Record<string, Loot>;
 
 export const PARTS = ['wall', 'ballista', 'cannon', 'moat'] as const;
 export type Part = (typeof PARTS)[number];
@@ -169,7 +156,7 @@ export interface Odds {
   bloodstone: number;
 }
 
-export function oddsFromEstimate(result: Estimate): Odds {
+export function oddsFromEstimate(result: Estimate, lootPerMouse: LootPerMouse): Odds {
   const odds: Odds = {
     catch: 0,
     noAttraction: 0,
@@ -185,7 +172,7 @@ export function oddsFromEstimate(result: Estimate): Odds {
     const attraction = mouse.attraction / 100;
     const caught = mouse.catches / 100;
     const missed = attraction - caught;
-    const loot = LOOT_PER_MOUSE[mouse.type];
+    const loot = lootPerMouse[mouse.type];
     attracted += attraction;
     odds.catch += caught;
     if (loot) {
@@ -202,9 +189,9 @@ export function oddsFromEstimate(result: Estimate): Odds {
 }
 
 /** Odds for one setup in one phase, or undefined when there's no trap or no attraction data. */
-export function oddsFor(catalog: Catalog, setup: Setup): Odds | undefined {
+export function oddsFor(catalog: Catalog, setup: Setup, lootPerMouse: LootPerMouse): Odds | undefined {
   const result = estimate(setup, catalog);
-  return result ? oddsFromEstimate(result) : undefined;
+  return result ? oddsFromEstimate(result, lootPerMouse) : undefined;
 }
 
 /** A phase as the planner sees it: what one hunt does on average. */

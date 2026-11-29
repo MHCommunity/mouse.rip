@@ -68,17 +68,15 @@ export function catchGainFor(base: string): number {
 /** Each phase's boss, whose misses cost the most intensity. */
 export const BOSS = { wind: 'wind_warrior', rain: 'rainmancer', storm: 'ful_mina_mountain_queen' } as const;
 
-/** Vines per catch with Windy (Arcanevine) or Rainy (Shadowvine) Cheese, by that element's phase. MHCT, via the sheet. */
-export const VINES_PER_CATCH: Record<'arcane' | 'shadow', Record<Level, number>> = {
-  arcane: { low: 0.229, medium: 1.33, high: 2.49, max: 3.48 },
-  shadow: { low: 0.229, medium: 1.31, high: 2.5, max: 3.48 },
-};
-
-/** Dragon Scales per catch with Dragonvine Cheese, averaged over the wind and rain versions of each phase. */
-export const SCALES_PER_CATCH: Record<Level, number> = { low: 0.25, medium: 0.4655, high: 1.665, max: 4.255 };
-
-/** Potions per catch with Glowing Gruyere, averaged over wind and rain. */
-export const POTIONS_PER_CATCH = { windy: 0.4335, rainy: 0.4485 } as const;
+/** Loot per catch from MHCT (see moussuPicchuLoot), which the sheet looked up by hand. */
+export interface LootRates {
+  /** Vines per catch with Windy (Arcanevine) or Rainy (Shadowvine) Cheese, by that element's phase. */
+  vines: Record<'arcane' | 'shadow', Record<Level, number>>;
+  /** Dragon Scales per catch with Dragonvine Cheese, by storm phase. */
+  scales: Record<Level, number>;
+  /** Windy and Rainy Potions per catch with Glowing Gruyere. */
+  potions: { windy: number; rainy: number };
+}
 
 /** Six of each vine make three Dragonvine Cheese, or five with Magic Essence. */
 export const VINES_PER_CRAFT = 6;
@@ -306,7 +304,7 @@ export function climbStorm(
   start: number,
   steps: Record<Level, Step>,
   fuelAt: number | null,
-  perCatch: Record<Level, number> = SCALES_PER_CATCH,
+  perCatch: Record<Level, number>,
 ): StormClimb {
   let intensity = start;
   let hunts = 0;
@@ -337,7 +335,7 @@ export function farmScales(
   amount: number,
   steps: Record<Level, Step>,
   fuelLit: boolean,
-  perCatch: Record<Level, number> = SCALES_PER_CATCH,
+  perCatch: Record<Level, number>,
 ): { hunts: number; fuel: number } {
   if (amount <= 0) return { hunts: 0, fuel: 0 };
   const lit = (step: Step): Step => (fuelLit ? { ...step, gain: step.litGain ?? step.gain } : step);
@@ -362,13 +360,10 @@ export function potionsFor(cheese: number, superBrie: boolean): number {
 }
 
 /** Glowing Gruyere hunts to farm both potions at once. */
-export function potionHunts(windy: number, rainy: number, catchRate: number): number {
+export function potionHunts(windy: number, rainy: number, catchRate: number, perCatch: LootRates['potions']): number {
   if (windy <= 0 && rainy <= 0) return 0;
   if (catchRate <= 0) return Infinity;
-  return Math.max(
-    Math.max(0, windy) / catchRate / POTIONS_PER_CATCH.windy,
-    Math.max(0, rainy) / catchRate / POTIONS_PER_CATCH.rainy,
-  );
+  return Math.max(Math.max(0, windy) / catchRate / perCatch.windy, Math.max(0, rainy) / catchRate / perCatch.rainy);
 }
 
 export interface Bag {
@@ -408,6 +403,7 @@ export interface PlanInput {
   magicEssence: boolean;
   superBrie: boolean;
   bag: Bag;
+  loot: LootRates;
 }
 
 export interface Need {
@@ -535,11 +531,11 @@ function routeFrom(input: PlanInput, stronger: 'arcane' | 'shadow', start: numbe
   const strongSteps = stronger === 'arcane' ? input.wind : input.rain;
 
   const meet = equalise(strongSteps, start);
-  const climb = climbStorm(meet.intensity, input.storm, input.fuelAt);
+  const climb = climbStorm(meet.intensity, input.storm, input.fuelAt, input.loot.scales);
   const scalesNeeded = Math.max(0, input.targetScales);
   const scalesLeft = Math.max(0, scalesNeeded - climb.scales - bag.scales);
   const fuelLitAtMax = input.fuelAt !== null && input.fuelAt <= 1;
-  const atMax = farmScales(scalesLeft, input.storm, fuelLitAtMax);
+  const atMax = farmScales(scalesLeft, input.storm, fuelLitAtMax, input.loot.scales);
 
   const dragonvine = need(climb.hunts + atMax.hunts, bag.dragonvine);
   const vines = vinesFor(dragonvine.short, input.magicEssence);
@@ -547,14 +543,14 @@ function routeFrom(input: PlanInput, stronger: 'arcane' | 'shadow', start: numbe
   const shadowvine = need(vines, bag.shadowvine);
 
   // The stronger side's vines come first; the other side's run ends at 100%, ready to equalise.
-  const arcaneRun = farmVines(arcanevine.short, input.wind, VINES_PER_CATCH.arcane, stronger === 'shadow');
-  const shadowRun = farmVines(shadowvine.short, input.rain, VINES_PER_CATCH.shadow, stronger === 'arcane');
+  const arcaneRun = farmVines(arcanevine.short, input.wind, input.loot.vines.arcane, stronger === 'shadow');
+  const shadowRun = farmVines(shadowvine.short, input.rain, input.loot.vines.shadow, stronger === 'arcane');
 
   const windyCheese = need(arcaneRun.hunts + (stronger === 'arcane' ? meet.hunts : 0), bag.windyCheese);
   const rainyCheese = need(shadowRun.hunts + (stronger === 'shadow' ? meet.hunts : 0), bag.rainyCheese);
   const windyPotion = need(potionsFor(windyCheese.short, input.superBrie), bag.windyPotion);
   const rainyPotion = need(potionsFor(rainyCheese.short, input.superBrie), bag.rainyPotion);
-  const potions = potionHunts(windyPotion.short, rainyPotion.short, input.gruyereCatchRate);
+  const potions = potionHunts(windyPotion.short, rainyPotion.short, input.gruyereCatchRate, input.loot.potions);
   const gruyere = need(potions, bag.gruyere);
 
   const stalls: Stall[] = [];

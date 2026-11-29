@@ -5,15 +5,16 @@ import { Battery50Icon } from '@heroicons/react/20/solid';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { PageHeader } from '@/components/page-header';
 import { PageLink } from '@/components/page-link';
-import { getCatchRateData, getItemDrops } from '@/lib/game-data';
+import { getCatchRateData, getItemDrops, getSetupLoot } from '@/lib/game-data';
 
 import { FuromaRiftCalculator } from './calculator';
-import { TOAST_SHEET, ULVER_SHEET, furomaRiftData, pagodaLoot } from './data';
+import { LOCATION, TOAST_SHEET, ULVER_SHEET, furomaRiftData, pagodaLoot, trainingGroundsEnerchi } from './data';
 
 export default function FuromaRiftCalculatorPage() {
   // Read at build time; only the Furoma Rift's populations, the Rift weapons, and the Pagoda's drops reach the browser.
   const data = furomaRiftData(getCatchRateData());
   const loot = pagodaLoot(getItemDrops);
+  const enerchi = trainingGroundsEnerchi(getSetupLoot(LOCATION));
 
   return (
     <div className="max-w-4xl">
@@ -35,7 +36,7 @@ export default function FuromaRiftCalculatorPage() {
           </>
         }
       />
-      <FuromaRiftCalculator data={data} loot={loot} />
+      <FuromaRiftCalculator data={data} loot={loot} enerchi={enerchi} />
     </div>
   );
 }

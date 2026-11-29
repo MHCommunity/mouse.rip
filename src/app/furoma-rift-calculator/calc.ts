@@ -6,7 +6,7 @@
 // - Toast's "Furoma Rift Battery Calculator" (v1.25, 2021): the battery table (capacity, Enerchi
 //   drained per hunt, the power and luck each level adds, repair costs), its Enerchi-per-hunt formula, the half of
 //   the battery lost on retreat, the Attuned Enerchi Induction Base's extra fragment, the cheese to use at each level,
-//   and the Training Grounds Enerchi averages from MHCT.
+//   and averaging the Training Grounds' Enerchi for each cheese from MHCT.
 // - Ulver's "F-Rift Cycle Calculator" (v3.01, 2020): the cycle as a whole, from charging the battery to farming the
 //   Enerchi it's short, the Enerchi each Pagoda mouse drops, the Enerchi Charm and Induction Base bonuses, smashing
 //   Rift Blossom Branches for 100 Enerchi each, and the Shielding Charm stopping pillages.
@@ -35,7 +35,9 @@
 //   listed as loot and left out of the Enerchi.
 // - Ulver sizes a cycle by the pieces of cheese you bring; Toast by the battery levels you hunt. This plans by level
 //   and works out the cheese, rounded up to whole pieces for each level.
-// - For the Training Grounds, Ulver guesses each mouse's Enerchi; this uses Toast's MHCT averages for each cheese.
+// - For the Training Grounds, Ulver guesses each mouse's Enerchi. Toast has MHCT averages for each cheese; this works
+//   the same averages out from MHCT's current data each week, leaving out the Enerchi Charms, whose bonus is added
+//   on top.
 
 import type { Estimate } from '@/lib/catch-rate/engine';
 
@@ -112,14 +114,11 @@ export const PAGODA_ENERCHI: Record<string, number> = {
   rift_dojo_sensei: 4,
 };
 
-/** Enerchi per catch in the Training Grounds, and the share of catches that drop some. MHCT, via Toast's Loot tab. */
-export const TRAINING_GROUNDS_ENERCHI: Record<string, { perCatch: number; dropChance: number }> = {
-  brie_string_cheese: { perCatch: 3.43, dropChance: 0.7927 },
-  magical_string_cheese: { perCatch: 3.48, dropChance: 0.7668 },
-  maki_string_cheese: { perCatch: 3.95, dropChance: 0.7632 },
-  swiss_string_cheese: { perCatch: 2.59, dropChance: 0.6028 },
-  marble_string_cheese: { perCatch: 2.48, dropChance: 0.5957 },
-};
+/**
+ * Enerchi per catch in the Training Grounds with each cheese, and the share of catches that drop some, without the
+ * Enerchi Charms (see trainingGroundsEnerchi). A cheese without data isn't listed.
+ */
+export type TrainingGroundsEnerchi = Record<string, { perCatch: number; dropChance: number }>;
 
 export const INDUCTION_BASE = 'furoma_rift_energy_base';
 export const ATTUNED_INDUCTION_BASE = 'furoma_rift_energy_upgraded_base';
@@ -409,8 +408,14 @@ export function cycleBalance(cycle: Cycle, entry: number, exit: number, smash: b
 }
 
 /** Enerchi a hunt in the Training Grounds brings in, or 0 when the cheese has no Enerchi data. */
-export function trainingGroundsEnerchiPerHunt(catchRate: number, cheese: string, base: string, charm: string): number {
-  const drops = TRAINING_GROUNDS_ENERCHI[cheese];
+export function trainingGroundsEnerchiPerHunt(
+  enerchi: TrainingGroundsEnerchi,
+  catchRate: number,
+  cheese: string,
+  base: string,
+  charm: string,
+): number {
+  const drops = enerchi[cheese];
   if (!drops) return 0;
   const bonus = enerchiBonus(base, charm);
   return catchRate * (drops.perCatch + bonus.perDrop * (bonus.everyCatch ? 1 : drops.dropChance));

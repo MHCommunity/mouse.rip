@@ -15,6 +15,7 @@ import type {
   MiceRegion,
   Mouse,
   MouseMapRow,
+  SetupLoot,
 } from '@/types';
 import type { RawCatchRateData } from '@/lib/catch-rate/data';
 import { currentMapRows } from '@/lib/mouse-maps';
@@ -190,6 +191,15 @@ const getDrops = lazy(() => readJson<Record<string, ItemDropper[]>>('item-drops.
 /** The mice that drop a given item (from MHCT), one row each, best first. */
 export function getItemDrops(itemId: number): ItemDropper[] {
   return getDrops()[String(itemId)] ?? [];
+}
+
+const getSetupLootFile = lazy(() =>
+  readJson<Record<string, { data_through: string; setups: SetupLoot[] }>>('setup-loot.json'),
+);
+
+/** Loot per catch for each stage, cheese and charm at a location (by its ID), for the calculators that need it. */
+export function getSetupLoot(location: string): SetupLoot[] {
+  return getSetupLootFile()[location]?.setups ?? [];
 }
 
 const getLoot = lazy(() => readJson<Record<string, LocationLootRow[]>>('location-loot.json'));
