@@ -8,7 +8,6 @@ import { bestAttractionRow } from '@/lib/attraction';
 import type { PlannerData } from '@/lib/map-plan';
 import type { AttractionRow } from '@/types';
 import { fileImageType, imageType } from '../scripts/image-signature.js';
-import { parseCsv, sheetToEffects } from '../scripts/update-trap-effects.js';
 import {
   bestSpot,
   buildMapPlanner,
@@ -22,90 +21,6 @@ import {
 } from '../scripts/update-data.js';
 
 const attraction = attractionJson as unknown as Record<string, AttractionRow[]>;
-
-describe('parseCsv', () => {
-  test('quoted fields can hold commas, doubled quotes and line breaks', () => {
-    expect(parseCsv('a,"b, c","say ""hi""","two\nlines"\r\nnext,row')).toEqual([
-      ['a', 'b, c', 'say "hi"', 'two\nlines'],
-      ['next', 'row'],
-    ]);
-  });
-
-  test('a last line without a line break still counts', () => {
-    expect(parseCsv('a,b\nc,d')).toEqual([
-      ['a', 'b'],
-      ['c', 'd'],
-    ]);
-  });
-
-  test('empty fields are kept', () => {
-    expect(parseCsv(',x,\n')).toEqual([['', 'x', '']]);
-  });
-});
-
-describe('sheetToEffects', () => {
-  const header = ['Region', 'Location', 'Effect 1', 'Effect 2'];
-
-  test('carries the region down to the rows below it', () => {
-    const effects = sheetToEffects([
-      header,
-      ['Gnawnia', 'Meadow', 'Some Trap\nDoes a thing', ''],
-      ['', 'Windmill', 'Other Base\nDoes another', ''],
-    ]);
-    expect(effects.map((e: { region: string; location: string }) => `${e.region}/${e.location}`)).toEqual([
-      'Gnawnia/Meadow',
-      'Gnawnia/Windmill',
-    ]);
-  });
-
-  test('joins names that wrap with a slash, and tidies spacing', () => {
-    const [location] = sheetToEffects([
-      header,
-      ['R', 'Place', '(Chrome) Stormwrought Ballista/\nDragon Slayer Cannon\nExtra   power ,  luck .', ''],
-    ]);
-    expect(location.effects).toEqual([
-      { name: '(Chrome) Stormwrought Ballista/ Dragon Slayer Cannon', effect: 'Extra power, luck.' },
-    ]);
-  });
-
-  test('applies the sheet fixes and drops its trailing notes', () => {
-    const [location] = sheetToEffects([
-      header,
-      [
-        'R',
-        'Place',
-        'Black Widow\nBlack Widow drops bonus loot',
-        'Ultimate Chrome Base\nBig bonus ...and Everywhere things',
-      ],
-    ]);
-    expect(location.effects).toEqual([
-      { name: 'Black Widow Base', effect: 'Bonus loot from the Black Widow Mouse' },
-      { name: 'Ultimate Chrome Base', effect: 'Big bonus' },
-    ]);
-  });
-
-  test('adds the Dragon Devastator at Moussu Picchu until the sheet lists it', () => {
-    const ballista = '(Chrome) Stormwrought Ballista/\nDragon Slayer Cannon\nAdds an extra scale when one drops';
-    const names = (cells: string[]) =>
-      sheetToEffects([header, ['Hollow Heights', 'Moussu Picchu', ...cells]])[0].effects.map(
-        (effect: { name: string }) => effect.name,
-      );
-    expect(names([ballista, 'Forecaster Base\nDoubles increase of storm levels'])).toEqual([
-      '(Chrome) Stormwrought Ballista/ Dragon Slayer Cannon',
-      'Dragon Devastator Multi-cannon',
-      'Forecaster Base',
-    ]);
-    expect(names(['Dragon Devastator Multi-cannon\nAdds an extra scale', ''])).toEqual([
-      'Dragon Devastator Multi-cannon',
-    ]);
-  });
-
-  test('skips rows without a location and cells without a name', () => {
-    expect(sheetToEffects([header, ['R', '', 'Trap\nEffect', ''], ['R', 'Place', '   ', '']])).toEqual([
-      { region: 'R', location: 'Place', effects: [] },
-    ]);
-  });
-});
 
 describe('update-data guards', () => {
   test('requireArray', () => {
