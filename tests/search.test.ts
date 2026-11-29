@@ -128,6 +128,17 @@ describe('searchRecords', () => {
     expect(titles('cre', 2)).toContain('Catch rate estimator');
   });
 
+  test.each([
+    ['ssdb', 'Signature Series Denture Base'],
+    ['cswbt', 'Chrome Storm Wrought Ballista Trap'],
+    ['ct2', 'Chrome Slumbering Boulder Trap'],
+    ['csos', 'Chrome School of Sharks Trap'],
+  ])('the abbreviation %p finds %p first, labelled with it', (query, expected) => {
+    const [first] = searchRecords(records, query, 1);
+    expect(first?.title).toBe(expected);
+    expect(first?.badge).toBeDefined();
+  });
+
   test('a short word only matches at the start of a word', () => {
     // "sb" is SUPER|brie+, not every name with "sb" inside it.
     expect(searchRecords(records, 'sb').some((record) => /crossbow/i.test(record.title))).toBe(false);

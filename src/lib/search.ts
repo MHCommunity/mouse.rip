@@ -1,6 +1,7 @@
 import { getResources, getLocations, getTitles, getEnvironments } from '@/lib/site-data';
 import { classificationName } from '@/lib/item-classifications';
 import miceGroups from '@/data/generated/mice-groups.json';
+import { itemAbbreviations } from '@/lib/item-abbreviations';
 import { loadItemIndex, loadMouseIndex, type IndexedItem, type IndexedMouse } from '@/lib/client-index';
 import { POWER_TYPES, bestPowerTypes, powerTypeSetLabel } from '@/lib/power-types';
 import { itemImageUrl, locationImageUrl, mouseGroupImageUrl, mouseImageUrl, titleImageUrl } from '@/lib/image-urls';
@@ -135,6 +136,36 @@ const PAGE_RECORDS: SearchRecord[] = [
     'Queso pump calculator',
     'Queso geyser pump planning',
     'queso pump calculator geyser river',
+  ],
+  [
+    '/moussu-picchu-calculator',
+    'Moussu Picchu calculator',
+    'Dragon Scale and Dragonvine planning',
+    'moussu picchu mopi calculator dragonvine dragon scale wind rain storm',
+  ],
+  [
+    '/floating-islands-calculator',
+    'Floating Islands calculator',
+    'Floating Islands island run and reroll planning',
+    'floating islands calculator sky glass sky ore warden island board reroll oculus',
+  ],
+  [
+    '/bristle-woods-sand-calculator',
+    'Bristle Woods Rift sand calculator',
+    'Time Sand planning for the Acolyte Chamber',
+    'bristle woods rift bwr sand time sand calculator acolyte chamber absolute acolyte aa obelisk',
+  ],
+  [
+    '/fort-rox-calculator',
+    'Fort Rox calculator',
+    'Fort Rox night and upgrade planning',
+    'fort rox frox calculator howlite bloodstone wall ballista cannon moat night dawn',
+  ],
+  [
+    '/furoma-rift-calculator',
+    'Furoma Rift calculator',
+    'Pagoda cycle, battery, and Enerchi planning',
+    'furoma rift calculator pagoda battery enerchi battery fragments cycle droid repair',
   ],
   // The home page's "Right now" strip is the one place every rotating location's timer is together.
   [
@@ -303,17 +334,63 @@ const CLASSIFICATION_TERMS: Record<string, string> = {
   skin: 'trap skin',
 };
 
-function toGameItemRecord(item: IndexedItem): SearchRecord {
+/**
+ * Typing an item's abbreviation is nearly as good as typing its whole name: just under it, and under a page's
+ * own shorthand ("tse" is the special effects page before it's the Toxic Spill Egg). When a trap and its upgrade
+ * kit share one, the shorter name, the trap, comes first.
+ */
+const ABBREVIATION_WEIGHT = 950;
+/**
+ * Traps and bases come first among items sharing an abbreviation: "dsc" is the Dragon Slayer Cannon before its
+ * trap parts or the Digby Scroll Case, enough to beat a listed term's extra keyword match and no more.
+ */
+const TRAP_ABBREVIATION_BONUS = 20;
+/** Initials that spell a word in an item name ("best") still find the item, just not ahead of anything else. */
+const WORD_INITIALS_WEIGHT = 0;
+
+/** Kinds of item whose initials hunters actually say ("SSDB", "EPCT"), so they're worth showing as a badge. */
+const INITIALS_SHOWN = new Set(['weapon', 'base']);
+
+const compact = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+/**
+ * @param words Every word in the item names. Initials that spell one ("best" for the Blazing Ember Spear Trap)
+ *   still find the item, but don't put it above things named with the word.
+ */
+function toGameItemRecord(item: IndexedItem, words: Set<string> = new Set()): SearchRecord {
+  const { terms, listed } = itemAbbreviations(item.type, item.name);
+  const name = compact(item.name);
+  const weights = Object.fromEntries(
+    terms
+      // "fulmina" is a fine way to find Ful'Mina's Gift, but it's spelling the name, not abbreviating it, and
+      // shouldn't put the gift above Ful'Mina herself.
+      .filter((term) => /^[a-z0-9]+$/.test(term) && !name.includes(term))
+      .map((term) => [
+        term,
+        !listed && words.has(term)
+          ? WORD_INITIALS_WEIGHT
+          : ABBREVIATION_WEIGHT + (INITIALS_SHOWN.has(item.classification) ? TRAP_ABBREVIATION_BONUS : 0),
+      ]),
+  );
+  // Only a real abbreviation is worth a badge: not one that spells the name out, nor initials of a kind of item
+  // nobody abbreviates.
+  const badge =
+    listed || INITIALS_SHOWN.has(item.classification) ? terms.find((term) => !name.includes(compact(term))) : undefined;
   return {
     id: `gameitem-${item.id}`,
     group: 'Items',
     kind: 'item',
     title: item.name,
     subtitle: classificationName(item.classification),
+    // The abbreviation beside the full name is the definition, for anyone who searched the short form.
+    badge: badge?.toUpperCase(),
     href: `/items/${item.type.replaceAll('_', '-')}`,
     image: itemImageUrl(item.type),
     keywords:
-      `${item.name} ${item.classification} ${CLASSIFICATION_TERMS[item.classification] ?? ''} ${(item.tags ?? []).join(' ')} item`.toLowerCase(),
+      // Listed terms are matched like words in the name. Initials only count typed whole, through the weights:
+      // as text, "relc" would be inside some item's initials and stop "relc hunter" being read as a typo.
+      `${item.name} ${listed ? terms.join(' ') : ''} ${item.classification} ${CLASSIFICATION_TERMS[item.classification] ?? ''} ${(item.tags ?? []).join(' ')} item`.toLowerCase(),
+    weighting: Object.keys(weights).length > 0 ? { terms: weights } : undefined,
   };
 }
 
@@ -323,7 +400,10 @@ function toGameItemRecord(item: IndexedItem): SearchRecord {
  * browsers use, so whichever comes first pays for both.
  */
 export function loadGameItemRecords(): Promise<SearchRecord[]> {
-  return loadItemIndex().then((items) => items.map(toGameItemRecord));
+  return loadItemIndex().then((items) => {
+    const words = new Set(items.flatMap((item) => item.name.toLowerCase().split(/[^a-z0-9]+/)));
+    return items.map((item) => toGameItemRecord(item, words));
+  });
 }
 
 export function loadMouseRecords(): Promise<SearchRecord[]> {
@@ -563,6 +643,8 @@ export const WEIGHTS: Record<string, Weighting> = {
   // "timers" is the exact name of the Timers+ userscript, which would otherwise come first; the site's own
   // timers should.
   'page-/#timers-heading': { terms: { timer: 1200 } },
+  // "tse" only reaches the page through a loose synonym, and items whose initials are TSE would come first.
+  'page-/trap-special-effects': { terms: { tse: 1200 } },
 };
 
 /** Just under the timers page, and just over a userscript named for the word. */
