@@ -23,7 +23,7 @@ import { descriptionToParagraphs, powerTypeLabel, POWER_TYPE_CHIP } from '@/lib/
 import type { GameItem, GameItemStats, MapRelation } from '@/types';
 import { JsonLd } from '@/components/json-ld';
 import { itemJsonLd, itemSeo } from '@/lib/entity-seo';
-import { itemCdnImageUrl, itemImageUrl } from '@/lib/image-urls';
+import { itemImageUrl } from '@/lib/image-urls';
 import { ogCard, pageMetadata } from '@/seo';
 import { formatNumber, titleCase } from '@/utils';
 import { classificationLabel, classificationName } from '@/lib/item-classifications';
@@ -47,7 +47,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     contents: item.classification === 'convertible' ? getConvertibleContents(item.id) : [],
     drops: getItemDrops(item.id),
   });
-  const cardImage = item?.images ? itemCdnImageUrl(item.type, 'large') : undefined;
+  const cardImage = item?.images ? itemImageUrl(item.type, 'large') : undefined;
   const stats = item.has_stats && typeof item.has_stats === 'object' ? item.has_stats : null;
   const cardSubtitle = stats
     ? [

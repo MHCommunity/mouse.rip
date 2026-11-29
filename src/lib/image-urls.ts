@@ -5,28 +5,10 @@ function assetSlug(value: string): string {
 }
 
 /**
- * Item art kept in this repo (public/images/items/large) instead of on the CDN, because the game's file is far
- * heavier than a 160px picture needs: plain pictures at 1000px or more, over 500 KB there. The copies here are
- * 320px. To add another: put a resized copy in that folder and its slug here.
- *
- * Animated art (the Mythical Rainbow Diamond, the Idea Germ and others) comes from the CDN as it is, 1.4 to 4.4 MB,
- * so it stays animated.
+ * Large item pictures are made small enough for the page when they're uploaded (scripts/compress-image.js), so every
+ * item's art comes from the CDN. The social card route relies on that: it only fetches art from the CDN.
  */
-export const LOCAL_ITEM_ART = new Set([
-  'airship-balloon-vrift-stat-item',
-  'chrome-dragon-slayer-cannon-kit-crafting-item',
-  'sb-supply-pack',
-  'winter-hunt-2025-journal-theme-collectible',
-]);
-
 export function itemImageUrl(typeOrSlug: string, size: 'large' | 'thumbnail' | 'trap' = 'thumbnail'): string {
-  const slug = assetSlug(typeOrSlug);
-  if (size === 'large' && LOCAL_ITEM_ART.has(slug)) return `/images/items/large/${slug}.png`;
-  return itemCdnImageUrl(typeOrSlug, size);
-}
-
-/** The CDN's copy whatever is kept locally, for the social card: that route only fetches art from the CDN. */
-export function itemCdnImageUrl(typeOrSlug: string, size: 'large' | 'thumbnail' | 'trap' = 'thumbnail'): string {
   return `${IMAGE_ORIGIN}/images/items/${size}/${assetSlug(typeOrSlug)}.png`;
 }
 

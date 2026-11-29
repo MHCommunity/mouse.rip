@@ -11,7 +11,7 @@ import miceGroups from '@/data/generated/mice-groups.json';
 import itemIndex from '@/data/generated/game-items-search.json';
 import titles from '@/data/generated/titles.json';
 import { getAllMice, getGameItemBySlug, getMiceGroupBySlug, getMouseBySlug } from '@/lib/game-data';
-import { LOCAL_ITEM_ART, itemCdnImageUrl, itemImageUrl, titleImageUrl } from '@/lib/image-urls';
+import { itemImageUrl, titleImageUrl } from '@/lib/image-urls';
 import { getStaticSearchRecords } from '@/lib/search';
 import { getGuide, getLocation, getLocations, getResources, getResourcesByCategory } from '@/lib/site-data';
 import { isInternalPath } from '@/utils';
@@ -154,16 +154,9 @@ describe('art kept in this repo', () => {
     expect(missing).toEqual([]);
   });
 
-  test('every item listed as local has its picture, and the page uses it', () => {
-    expect(LOCAL_ITEM_ART.size).toBeGreaterThan(0);
-    for (const slug of LOCAL_ITEM_ART) {
-      const url = itemImageUrl(slug, 'large');
-      expect(url).toBe(`/images/items/large/${slug}.png`);
-      expect(exists(url)).toBe(true);
-      // The social card still gets the CDN's copy, and so does every other size.
-      expect(itemCdnImageUrl(slug, 'large')).toStartWith('https://i.mouse.rip/');
-      expect(itemImageUrl(slug)).toStartWith('https://i.mouse.rip/');
-    }
+  test('item pictures come from the CDN, which the social card can fetch', () => {
+    expect(itemImageUrl('sb_supply_pack', 'large')).toBe('https://i.mouse.rip/images/items/large/sb-supply-pack.png');
+    expect(itemImageUrl('sb_supply_pack')).toBe('https://i.mouse.rip/images/items/thumbnail/sb-supply-pack.png');
   });
 });
 

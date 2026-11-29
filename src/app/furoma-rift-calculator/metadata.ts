@@ -1,4 +1,4 @@
-import { itemCdnImageUrl } from '@/lib/image-urls';
+import { itemImageUrl } from '@/lib/image-urls';
 import { ogCard, pageMetadata } from '@/seo';
 
 export const tool = {
@@ -13,7 +13,7 @@ export const metadata = pageMetadata({
   image: ogCard({
     title: 'Furoma Rift calculator',
     eyebrow: 'MouseHunt tool',
-    image: itemCdnImageUrl('rift_battery_piece_crafting_item', 'large'),
+    image: itemImageUrl('rift_battery_piece_crafting_item', 'large'),
     accent: 'emerald',
   }),
 });
