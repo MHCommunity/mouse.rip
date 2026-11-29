@@ -75,7 +75,8 @@ export default function Tools() {
   const elsewhere = items.filter((item) => !isInternalPath(item.url) && !isRegional(item));
   const regionGroups = [...regional.values()].sort((a, b) => a.region.name.localeCompare(b.region.name));
 
-  const card = (item: Resource) => {
+  // Cards under a region's h3 take h4, so heading navigation nests them under their region.
+  const card = (item: Resource, headingLevel: 3 | 4 = 3) => {
     const entry = art.get(String(item.id));
     const external = isInternalPath(item.url) ? undefined : (item.source ?? hostnameOf(item.url));
     return (
@@ -87,6 +88,7 @@ export default function Tools() {
           image={entry?.image}
           tint={entry?.tint}
           external={external}
+          headingLevel={headingLevel}
         />
       </li>
     );
@@ -106,7 +108,7 @@ export default function Tools() {
 
       <section aria-labelledby="tools-here">
         <SectionHeading id="tools-here">On mouse.rip</SectionHeading>
-        <ul className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{onSite.map(card)}</ul>
+        <ul className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{onSite.map((item) => card(item))}</ul>
       </section>
 
       {regionGroups.length > 0 && (
@@ -125,7 +127,9 @@ export default function Tools() {
                   {region.name}
                 </Link>
               </h3>
-              <ul className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{tools.sort(byArt).map(card)}</ul>
+              <ul className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                {tools.sort(byArt).map((item) => card(item, 4))}
+              </ul>
             </div>
           ))}
         </section>
@@ -140,7 +144,7 @@ export default function Tools() {
           <p className="mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400">
             Built and run by other hunters. These open in a new tab.
           </p>
-          <ul className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{elsewhere.map(card)}</ul>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{elsewhere.map((item) => card(item))}</ul>
         </section>
       )}
     </div>

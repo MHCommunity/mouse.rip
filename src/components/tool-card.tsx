@@ -33,7 +33,7 @@ export function ToolCard({
   tint?: Tint;
   /** Where an off-site link goes, shown in place of the picture's weight. */
   external?: string;
-  headingLevel?: 2 | 3;
+  headingLevel?: 2 | 3 | 4;
 }) {
   const Title = `h${headingLevel}` as const;
   const className =
