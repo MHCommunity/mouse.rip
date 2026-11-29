@@ -6,13 +6,14 @@ import { ArrowUpRightIcon, ChevronDownIcon, ScaleIcon } from '@heroicons/react/2
 import clsx from 'clsx';
 
 import { ItemList } from '@/components/item-list';
-import { SearchBar, SearchExamples } from '@/components/search/search-button';
+import { RandomSearchExamples, SearchBar } from '@/components/search/search-button';
 import { TINTS, type Tint } from '@/components/tool-card';
 import { TimersStrip } from '@/components/timers';
 
 import { getLocations, getResourcesByCategory, getPopularResources } from '@/lib/site-data';
 import { getAllGameItems, getAllMice } from '@/lib/game-data';
 import { itemImageUrl, locationImageUrl, mouseImageUrl } from '@/lib/image-urls';
+import { FIRST_SEARCH_EXAMPLE, searchExamplePool } from '@/lib/search-examples';
 import { pageMetadata } from '@/seo';
 import { formatNumber } from '@/utils';
 
@@ -22,9 +23,6 @@ export const metadata = pageMetadata({
     'A community-built collection of MouseHunt guides, extensions, tools, and userscripts, plus every mouse and every item.',
   path: '/',
 });
-
-/** Real mice whose answer cards show off what search does. */
-const searchExamples = ['Glazy', 'Abominable Snow', 'Zombie', 'Relic Hunter'];
 
 /** The essentials guide new hunters should start with. */
 const BEGINNER_GUIDE = 'https://guide.mouse.rip/';
@@ -228,8 +226,6 @@ export default function Home() {
   const popular = getPopularResources();
   const groups = directory();
   const regions = getLocations();
-  const mouseCount = getAllMice().length;
-  const itemCount = getAllGameItems().length;
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -238,15 +234,16 @@ export default function Home() {
           MouseHunt guides, tools, and resources
         </h1>
         <p className="mt-2 max-w-2xl text-base/7 text-pretty text-zinc-600 sm:text-lg/8 dark:text-zinc-300">
-          Minlucks, cheese, and drops for {formatNumber(mouseCount)} mice and {formatNumber(itemCount)} items, plus the
-          community&rsquo;s best guides and tools.
+          Calculators, guides, spreadsheets, and extensions from the MouseHunt community, along with mice and item
+          information and more.
         </p>
 
         <div className="mt-5">
           {/* As wide as the cards below, so every box on the page shares one right edge. */}
           <SearchBar />
-          <SearchExamples
-            examples={searchExamples}
+          <RandomSearchExamples
+            first={FIRST_SEARCH_EXAMPLE}
+            pool={searchExamplePool()}
             label="Try a mouse for its minluck and best cheese:"
             className="mt-3"
           />
