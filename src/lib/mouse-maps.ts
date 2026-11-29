@@ -4,6 +4,45 @@ import type { MouseMapRow } from '@/types';
 const RETIRED_MARKER = /\((?:old|retired|-[\d.]+)\)/i;
 const YEAR = /\b(20\d\d)\b/;
 
+/**
+ * Event maps the game has replaced, whose names carry no year or marker to tell. Each has a current map for the
+ * same event (Birthday Event Map, Halloween Trick and Treat, Lantern Lighter, Valentine's Matchmaker) with far
+ * more records.
+ */
+const RETIRED_MAPS = new Set([
+  'Seventh Birthday Cupcake Event Map',
+  'Seventh Birthday Cupcake List Map',
+  '9th Birthday Cupcake List Map',
+  '10th Birthday Event Map',
+  '10th Birthday Map',
+  'Gilded 10th Birthday Event Map',
+  'Gilded 10th Birthday Map',
+  '11th Birthday Event Map',
+  'Gilded 11th Birthday Event Map',
+  'Birthday Dance Hall Event Map',
+  'Birthday Dance Hall List Map',
+  'Time Traveler Event Map',
+  "Time Traveler's Map",
+  'Gilded Time Traveler Event Map',
+  "Gilded Time Traveler's Map",
+  'Haunted Halloween Event Map',
+  'Haunted Halloween Map',
+  'Spooky Halloween Event Map',
+  'Spooky Halloween Map',
+  'Eerie Halloween Event Map',
+  'Eerie Halloween Map',
+  'Terrifying Halloween Event Map',
+  'Terrifying Halloween Map',
+  'Undead Event Map',
+  'Undead Map',
+  'Athletic Lunar Event Map',
+  'Athletic Lunar List Map',
+  'Lunar New Year Event Map',
+  'Lunar New Year Map',
+  "Valentine's Event Map",
+  "Valentine's Map",
+]);
+
 /** The year in a map's name ("Nice 2022 List"), if it has one. */
 function mapYear(name: string): number | null {
   const match = YEAR.exec(name);
@@ -16,11 +55,11 @@ function mapSeries(name: string): string {
 }
 
 /**
- * A map MHCT marks as gone, or one named for a year before last. Last year's maps count as current, since a
+ * A map MHCT marks as gone, one the game has replaced, or one named for a year before last. Last year's maps count as current, since a
  * yearly event's map is still the one to expect until the next one comes out.
  */
 export function isRetiredMap(name: string, year = new Date().getFullYear()): boolean {
-  if (RETIRED_MARKER.test(name)) return true;
+  if (RETIRED_MARKER.test(name) || RETIRED_MAPS.has(name)) return true;
   const mapped = mapYear(name);
   return mapped !== null && mapped < year - 1;
 }

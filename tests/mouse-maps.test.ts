@@ -16,6 +16,13 @@ describe('retired maps', () => {
     expect(isRetiredMap('Nice 2022 List', 2026)).toBe(true);
   });
 
+  test('replaced event maps with no year in the name are retired', () => {
+    expect(isRetiredMap('10th Birthday Map', 2026)).toBe(true);
+    expect(isRetiredMap('Haunted Halloween Map', 2026)).toBe(true);
+    expect(isRetiredMap('Birthday Event Map', 2026)).toBe(false);
+    expect(isRetiredMap('Halloween Trick Map', 2026)).toBe(false);
+  });
+
   test('current maps, last year included, are not', () => {
     expect(isRetiredMap('Nice 2025 List', 2026)).toBe(false);
     expect(isRetiredMap('Toxic Spill Map (Hero)', 2026)).toBe(false);
