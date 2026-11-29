@@ -376,7 +376,7 @@ export function FloatingIslandsCalculator({ islands }: { islands: Island[] }) {
               )}
               <li>
                 {milestones.treasure === null ? (
-                  <strong className={strongClasses}>Treasure not reached</strong>
+                  <strong className={strongClasses}>Treasure not reached on an average run</strong>
                 ) : (
                   <>
                     Treasure reached after <strong className={strongClasses}>{huntCount(milestones.treasure)}</strong>
@@ -392,7 +392,7 @@ export function FloatingIslandsCalculator({ islands }: { islands: Island[] }) {
                 </>
               ) : (
                 <>
-                  The treasure is out of reach in {HUNTS} hunts. Hunting all{' '}
+                  An average run doesn&apos;t reach the treasure in {HUNTS} hunts. Hunting all{' '}
                   <strong className={strongClasses}>{HUNTS} hunts</strong>
                 </>
               )}{' '}
