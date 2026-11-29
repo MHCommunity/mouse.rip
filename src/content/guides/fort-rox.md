@@ -1,143 +1,99 @@
-*Written in 2017. Prices and trap picks are dated, but the area still plays the same way.*
+*How to get into Fort Rox, build up the fort, survive the five phases of the night, reach Dawn, and take on the Heart of the Meteor.*
 
-**Contents**
+## Getting there
 
-- [Getting in](#getting-in)
-- [The fort mechanics](#the-fort-mechanics)
-- [Upgrading the fort](#upgrading-the-fort)
-- [Night time](#night-time)
-- [Hunting at night](#hunting-at-night)
-- [Dawn](#dawn)
-- [New mice](#new-mice)
-- [Loot distribution](#loot-distribution)
-- [New traps](#new-traps)
-- [Treasure chests &amp; the Heart of the Meteor](#treasure-chests-the-heart-of-the-meteor)
-- [TL;DR for the hopelessly lost](#tl-dr-for-the-hopelessly-lost)
+[Fort Rox](/locations/fort-rox) opens at Baron/Baroness. Buy the [Fort Rox Battle Summons](/items/fort-rox-map-piece) from the [Claw Shot City](/locations/claw-shot-city) shop for 25 [Fool's Gold](/items/fools-gold-stat-item), then travel straight there.
 
-## Getting in
+## How the area works
 
-Start by going to the [Claw Shot City](/locations/claw-shot-city) Cartographer and buy the map piece for 25 [Fool's Gold](/items/fools-gold-stat-item). It's an immediate turnaround, so you can travel on the map straight to [Fort Rox](/locations/fort-rox). Yay! That was easy!
+Fort Rox has a day and a night. During the day, the mice are miners who drop [Meteorite Pieces](/items/meteorite-piece-craft-item), and you hunt them with a Law trap. When you're ready, click **Defend Fort** to start the night. Night mice attack your wall, and every hunt that doesn't catch its mouse knocks it down. If you last 130 hunts you reach Dawn, where the [Monster of the Meteor](/mice/monster-of-the-meteor) waits. If the wall falls first, you wake up back in the day with a broken wall.
 
-## The fort mechanics
+You can retreat from the night whenever you like. Leaving the area doesn't reset anything: you come back to the same phase and hunt count you left.
 
-You must defend your fort from the vicious attacks of the Night mice. The way to do this is to upgrade your fort, and of course arm different weapons. This area gives us a new HUD with separate sub-HUDs for the upgrades. Those who know the Great Winter Hunt will be familiar with the general mechanics.
+The area runs on five currencies:
 
-In this area, you can use multiple different cheeses to attract different mice. The HUD will recommend Gouda, [SUPER|brie+](/items/super-brie-cheese), a new [Crescent Cheese](/items/crescent-cheese), and [Moon Cheese](/items/moon-cheese). The importance of these two new cheeses will be discussed in the Night phase — don't bother with them during the day.
+- **Meteorite Pieces** repair the wall (one piece per point of health) and craft the night cheeses. Day mice drop them, and so does almost everything else here. In a pinch, the [King's Arms](/locations/kings-arms) shop sells them for one [King's Credit](/items/prize-credit-stat-item) each.
+- **[Howlite](/items/howlite-stat-item)** and **[Bloodstone](/items/blood-stone-stat-item)** pay for fort upgrades and the area's traps. They only drop at night: Howlite mostly in the early phases, Bloodstone mostly from Midnight on.
+- **[Tower Mana](/items/fort-rox-tower-mana-stat-item)** powers the Mage Tower.
+- **[Dawn Dust](/items/dawn-dust-stat-item)** drops only at Dawn and buys the parts for two of the area's traps, the Heart of the Meteor's cheese and portal, and the rod that opens [Queso Canyon](/locations/queso-river).
 
-The top left shows a **Defend Fort** button — this is when you're ready to switch to the Night HUD. You get the option to cancel or retreat from Night as you wish.
+You need a wall to defend the fort, and the first one takes 50 Meteorite Pieces. Spend your first hunts here collecting them.
 
-The HUD also tracks your mana (the blue crystal), and its **Activate** button is for when you've built the Mage Tower. This has some uses to help speed through the area, but isn't required by any means.
+## Cheese
 
-Next to it are your meteorite pieces, **Howlite** and **Bloodstone**. Howlite and Bloodstone are only found during the Night phase and pay for upgrading your defenses (see below for what each upgrade does).
+**By day,** use [Gouda Cheese](/items/gouda-cheese) or [SUPER|brie+](/items/super-brie-cheese). Gouda is fine for Meteorite Pieces. SUPER|brie+ triples how often you see the [Mining Materials Manager Mouse](/mice/good-supply-day) (about 16.5% of attractions, against about 5% on Gouda), and she drops around 20 Meteorite Pieces and 2 or 3 Tower Mana every catch. The rare [Meteorite Mover Mouse](/mice/battering-ram-day) shows up more on Gouda than on SUPER|brie+.
 
-> **Power play tip** — Deciding where your [Meteorite Pieces](/items/meteorite-piece-craft-item) go is a trade-off. If you can use Moon Cheese by buying from the Marketplace, crafting, or buying a Mouseoleum Champion Kit, then that's great. Meteorite pieces can be obtained from loot drops, or if you're desperate, in the King's Cart for one [King's Credit](/items/prize-credit-stat-item) per piece. I suggest splitting your supply in half — use half for cheese crafting and half for rebuilding the wall after each run.
+**At night,** use [Crescent Cheese](/items/crescent-cheese) or [Moon Cheese](/items/moon-cheese). Both keep the [Battering Ram Mouse](/mice/battering-ram-night) away. The Ram hits your wall for 15 whether you catch him or not, and on Gouda he's over a quarter of what you attract in the early phases and about two thirds in the late ones. Don't defend the fort on plain cheese.
+
+Both night cheeses are crafted in the Fort Rox shop for 36 gold each:
+
+- **Crescent Cheese:** 3 Meteorite Pieces. The cheap choice, and what most hunters run.
+- **Moon Cheese:** 1 Meteorite Piece and 2 [Magic Essence](/items/magic-essence-craft-item), or buy it on the Marketplace. Moon Cheese brings in more Howlite and Bloodstone per catch in every phase, so it pays off faster once you can afford it.
+
+Meteorite Pieces have to cover both your cheese and your wall repairs. Silvermane's rule of thumb still works: put about half toward cheese and half toward repairs.
 
 ## Upgrading the fort
 
-The fort has five separate areas you can upgrade: the **Wall, Ballista, Cannon, Moat, and Mage Tower**. Each one has different attributes that affect your gameplay. The attributes are permanent, so don't be afraid to upgrade whenever possible. To enter the night phase you **must** build at least a wall, which costs 50 meteorite pieces — gained from loot drops off the Law mice during daytime.
+You can only buy upgrades during the day, but you can open the upgrade panel any time to see what you're short. Upgrades are permanent. When you raise the wall's level, the new maximum health starts empty: the wall keeps its current health, and you fill the rest with Meteorite Pieces.
 
-The HUD will light up the **Upgrade** button during daytime whenever you have enough supplies, so you don't need to be too meticulous about checking the requirements. You can click Upgrade anytime, day or night, to see where you stand on supplies — but note that you can only upgrade during the day!
+| Part | Level 1 | Level 2 | Level 3 | Level 4 |
+| --- | --- | --- | --- | --- |
+| Wall | 50 health: 50 Meteorite Pieces | Howlite Wall, 100 health: 15 Howlite, 45,000 gold | Blood Bastion, 200 health: 40 Howlite, 20 Bloodstone, 98,000 gold | Moonbeam Fortress, 350 health: 150 Howlite, 75 Bloodstone, 123,000 gold |
+| Ballista | Basic Ballista: 1 Howlite, 30,000 gold | Silver Ballista: 25 Howlite, 45,000 gold | Sunsilver Ballista: 100 Howlite, 20 Bloodstone, 98,000 gold | |
+| Cannon | Small Cannon: 20 Howlite, 5 Bloodstone, 30,000 gold | Power Cannon: 30 Howlite, 15 Bloodstone, 45,000 gold | Energy Cannon: 50 Howlite, 60 Bloodstone, 98,000 gold | |
+| Moat | Small Moat: 10 Howlite, 30,000 gold | Big Moat: 35 Howlite, 2 Bloodstone, 45,000 gold | Silver Moat: 100 Howlite, 50 Bloodstone, 98,000 gold | |
 
-> **Important tip — upgrading the wall** — When you start with the basic wall, you'll notice it takes 50 meteorite pieces to build a 50-health wall. When you upgrade, though, no meteorite pieces are used! Your wall still has 50 health, but you've raised the max to 100. This means you'll need 50 more meteorite pieces to fully heal the wall before you can go into the Night once more. You can enter the night anytime, though, even at 1 health if you really want to.
+What each part does:
 
-**Ballista.** All ballista effects are immediately active. There's no need to do anything other than sit back and reap the benefits of making the Twilight–Midnight areas just a little bit easier.
+- **Ballista** works on the weremice, the Shadow-weak mice of the early night. Level 1 halves their power, level 2 adds about a 50% chance to catch one outright, and level 3 always catches the [Nightmancer Mouse](/mice/nightmancer).
+- **Cannon** does the same for the Arcane-weak mice of the late night. Level 1 halves their power, level 2 adds the 50% outright catch, and level 3 always catches the [Nightfire Mouse](/mice/nightfire-wallbreak).
+- **Moat** takes 1, 2, or 3 points off every hit your wall takes.
+- **Wall** sets how much damage you can soak before the night ends.
 
-- **Ballista 1** increases your catch rate by approx ×1.5 for [Reaper's Perch](/items/reaper-perch-weapon) or similar.
-- **Ballista 2** gives around a 40–50% chance of automatically catching any Werewolf encountered.
-- **Ballista 3** automatically catches the Nightmancer mouse, which is encountered approx 5% at Twilight and 10% at Midnight.
+The Basic Ballista costs a single Howlite, and without it the weremice are twice as strong, so buy it the first time you come back from a night. After that, weapons before walls: the Ballista and Cannon mean fewer misses, fewer misses mean less damage, and more catches bring home the Howlite and Bloodstone for everything else. The [Fort Rox calculator](/fort-rox-calculator) starts from Ballista, Moat, Ballista, Cannon, Cannon, then the wall, and you can reorder the list to see how many nights each plan takes.
 
-**Cannon.** Like the Ballista, there's nothing special to do here other than enjoy the benefits of making the Utter Darkness and First Light areas a bit easier to get through. Nightfire is encountered approx 10% at Utter Darkness and 20–24% at First Light.
+### The Mage Tower
 
-**Moat.** Who doesn't like taking less damage?
+The fifth building, the Mage Tower, burns Tower Mana while it's turned on (the **Activate** button on the HUD). Silvermane describes it like this: building it gives you 5 mana, and while it's active it doubles loot drops and repairs the wall by 1 at the start of each hunt when the wall isn't full. Its higher enchantments only work while it's active, and the Sunsphere Enchantment gives you one extra hunt of progress each hunt (two in total), not a skipped hunt.
 
-**Mage Tower.** Upon building the Mage Tower you will gain 5 mana. The choice is yours whether to activate it or not. This is similar to the [lantern oil](/items/labyrinth-lantern-fuel) mechanic, in that you get double loot drops — and it's also required to upgrade the tower.
+Mana is scarce unless you buy it, so turn the tower on when it earns its keep: when the wall needs healing, or in the phases where you want double Howlite (Twilight) or Bloodstone (First Light). You can get more mana from the Mining Materials Manager on SUPER|brie+, the [Night Shift Materials Manager Mouse](/mice/good-supply-night) and [Arcane Summoner Mouse](/mice/arcane-summoner) at night, Fort Rox treasure chests, the Marketplace (Tower Mana is tradable), or the Fort Rox shop at 1 Howlite and 2 Bloodstone each.
 
-Mana can be obtained many ways: you can donate, find it as loot drops, or buy it from the general store with Howlite and Bloodstones. Many of the tower's effects only apply while it's active. Please note the "Sunsphere Enchantment" is a little misleading in its wording — you don't skip two hunts, but rather get one extra hunt (advancing you two total: your regular hunt plus one extra).
+## The night
 
-> **Power play tip** — Unless you've donated, be cautious about when to activate the tower, as mana drops are scarce. After upgrading, activation abilities stack, so you may decide to activate only when your wall needs healing (it heals in the dark!), or when you need extra loot such as Howlite at Twilight or Bloodstones in First Light.
+The night is 130 hunts in five phases. Your trap's power type matters: the early night is weremice (weak to Shadow), the late night is cosmic mice (weak to Arcane), and the middle is a mix. Either type can catch either kind, just less well.
 
-> **Donators** — First off, thanks for keeping the game free for the rest of us. That said, donating for mana and getting double loot drops will rapidly speed your way through the upgrades, making the whole area easier. Activate it as soon as you're able.
+| Phase | Hunts | Trap | What's there |
+| --- | --- | --- | --- |
+| Twilight | 35 | Shadow | All weremice, plus a little Nightmancer |
+| Midnight | 25 | Shadow | About four fifths weremice and Nightmancer, the rest Arcane-weak |
+| Pitch | 10 | Either | Close to half and half; the Nightfire arrives |
+| Utter Darkness | 25 | Arcane | About three quarters Arcane-weak, Nightfire common |
+| First Light | 35 | Arcane | Only Arcane-weak mice; about a quarter of attractions are Nightfire |
 
-> **Decision time — upgrade order** — Everyone's play style is a little different, but you should start with Wall 1, Mage Tower 1, and then most people do Ballista 1 (and exit night) before Moat 1. From here, the best path is to start with your weapons — you'll need to catch mice to upgrade the rest! So work on your Ballista, then Cannon, before focusing on the higher Walls, Moat, and Tower.
+Shares above are on Crescent Cheese. Each mouse's page shows its attraction rates by phase and cheese, for example the [Hypnotized Gunslinger Mouse](/mice/moonstone-slinger) or [Alpha Weremouse](/mice/were-alpha).
 
-And now some discussion on **wall health**. The wall starts at a mere 50 health, but by the time you're fully upgraded and have mana to burn, you'll have a wall with 350 health plus enchantments that both prevent damage and heal the wall.
+What hurts your wall:
 
-At the beginning of each hunt, your workers try to repair the damage before the attack comes. If you've got the tower activated and your wall isn't at full health, you'll gain one point. Next, as the mice come to attack, they get weakened by crossing the moat and do less damage. A fully upgraded fort that's taken 100 points of damage would look like this:
+- A miss does 3 damage, or 5 if the mouse steals from you. A [Shielding Charm](/items/shielding-trinket) stops the stealing, so every ordinary miss is 3.
+- A hunt that attracts nothing does 5.
+- A missed Nightfire does 10.
+- The Battering Ram does 15 every time it shows up, caught or not. Crescent and Moon Cheese keep it away.
+- The Moat takes 1 to 3 off each of these.
 
-- Before clicking the horn, it's at 250. Click the horn…
-- Tower fixes some damage. Now you're at 251.
-- Mice get weakened crossing the moat, and instead of 5 damage only do 3. Now you're at 248.
+The Nightmancer doesn't hit the wall hard, but missing it pushes the night back 3 hunts, and that can drop you back into an earlier phase. Watch your trap when it happens: a push from Pitch back into Midnight means you want Shadow again. It's around from Twilight through Utter Darkness, and the level 3 Ballista ends the problem.
 
-## Night time
+Pitch is the one real judgment call. With a Shadow trap you risk missing the Nightfire (10 damage); with Arcane you risk missing the Nightmancer (pushback). Silvermane switched to Arcane as soon as Pitch started, and that's still the usual choice, but the [Fort Rox calculator](/fort-rox-calculator) works out which of your two traps does less damage per hunt of progress in each phase.
 
-Night is a dangerous time! You need to hide behind the walls you've built and wait out 130 attacks (hunts), which progress at the top of the HUD. As long as you capture the mice, the wall will not be damaged. But if you miss…
-
-It seems every mouse you fail to catch does a minimum of 3 damage, giving you a gray box. If the mouse steals from you, a red box means 5 damage to your wall. The exception is the **[Battering Ram](/mice/battering-ram-night)**, which does 15 damage *every encounter* — that's right, even if you catch him you still take the damage. The only way to avoid the Battering Ram is to use special cheese like Crescent or [Moon Cheese](/items/moon-cheese) (similar to how the [Shadow Stalker](/mice/mist-stalker) in the [Labyrinth](/locations/labyrinth) avoids [Glowing Gruyere Cheese](/items/glowing-gruyere-cheese)).
-
-Of interesting note, a failure to attract means no mice show up, and yet your wall still takes 5 damage.
-
-Assuming you don't reach dawn, once your wall has been destroyed you'll pass out unconscious from the assault and wake up to a new day with a damaged wall:
-
-> The hordes of mice overran my fort walls, crumbling them to rubble. My fellow hunters found me unconscious near the battlements in the morning.
-
-You'll need to repair the wall — by either spending meteorite pieces or having an upgraded tower — then upgrade any defences and prepare for the next onslaught.
-
-> **Power play tip** — Don't feel like you have to spend the whole night waiting for your wall to be battered down. Go to night time, spend 5 or so hunts collecting Howlite, then leave. You won't have to spend too many (if any!) meteorite pieces to fix your wall, and you'll be able to immediately upgrade your Ballista, which reduces the power of the night mice — fewer failures to catch means less damage!
-
-To survive the night, you need to spend 130 hunts during the night to get the [Monster of the Meteor](/mice/monster-of-the-meteor) to show up. Night is broken into five stages, each with different mice of different power and wall damage — a mechanic we've seen before in the [Iceberg](/locations/iceberg).
-
-## Hunting at night
-
-**Daytime — Length: any. Trap: Law.**
-The daytime mice are busy little worker mice who go around picking up meteorite pieces for you to loot. Nothing much else to say about them — be sure to arm a Law trap!
-
-**Twilight — Length: 35 hunts (130–96). Trap: Shadow.**
-This area is mostly werewolves, which drop Howlite, mana, and meteorite pieces. If you fail to catch one, your wall is hit for 3–5 damage.
-
-A Nightmancer failure to catch extends the night by 3 hunts, making dawn harder to reach. You cannot go past 130 hunts for the whole night, but you can be pushed back from one stage to an earlier one.
-
-A [Battering Ram](/mice/battering-ram-night) failure to catch damages your wall by 15. Ouch! He doesn't like the light, so use Moon/Crescent if you want to avoid him.
-
-Note that leaving the area does **not** reset the timeline — much like the [Iceberg](/locations/iceberg), you'll come back right where you left off.
-
-> **Power play tip** — While [Moon Cheese](/items/moon-cheese) offers a "near perfect" attraction rate, [Crescent Cheese](/items/crescent-cheese) is much cheaper, with a reduction in attraction. Hunt records also show consistently better loot drops when using Moon Cheese (no surprise, since it takes [SUPER|brie+](/items/super-brie-cheese) to make).
-
-**Midnight — Length: 25 hunts (95–70). Trap: Shadow.**
-As you enter Midnight, the mice become a mixture of eight mice weak to Shadow (but normal to Arcane) and four mice weak to Arcane (and normal to Shadow), plus the Battering Ram. My suggestion is to stick with the best Shadow trap you have — the pushback from the Nightmancer is not worth the extra loot from the Gunslinger and [Night Watcher](/mice/night-watcher).
-
-**Pitch Black — Length: 10 hunts (69–60). Trap: Arcane.**
-Upon entering Pitch Black, you'll get a notice telling you to arm Arcane. All the same mice are present, plus three new ones, bringing the mix to eight Shadow and seven Arcane, plus the Battering Ram. The Nightfire mouse now arrives, doing tons of damage compared to the Battering Ram — so the choice is yours: damage or pushback? General community feedback is to switch to Arcane the moment you step into Pitch.
-
-> **Power play tip** — When you miss the Nightmancer (and you will), he can push you out of Pitch and back into Midnight. Watch your trap setup — you'll need to go back to Shadow for a hunt or three.
-
-> **Decision time** — For advanced players with all defences built up, you'll notice the Mage Tower moves you two hunts along the path with each hunt and gives bonus loot. Yet Pitch Black is the shortest section, with loot of all kinds available. To activate, or not? My recommendation is to turn off the tower for those ten hunts — but that's just me. :)
-
-**Utter Darkness — Length: 25 hunts (59–36). Trap: Arcane.**
-The mice here are the same as in Pitch Black, but with a population shift towards Nightfire and the more difficult mice in abundance.
-
-**First Light — Length: 35 hunts (35–Dawn). Trap: Arcane.**
-With first light, the werewolves finally flee for home, and now there are only Arcane mice around. They're tough, so be prepared for a hard-fought battle to reach the final dawn.
-
-Please make note of that rotten, evil Nightmancer, who pushes you back in time by 3 hunts with each failure to catch. The hunt counts above are accurate when you first enter Night; they will shift based on how many Nightmancers you miss. He can even push you back into a different timeframe, so be careful of your trap setup if you're pushed between Pitch and Twilight!
-
-One of the difficult decisions is when to stay on the Night side, and when to cut your losses and run — similar to the [Furoma Rift](/locations/furoma-rift) decisions. For this guide-maker, I retreated after getting one Howlite so I could build my Ballista, as that's a quick and easy way to help your progress. My second bail-out was after I had 15 mana and 36 Howlite, so I upgraded the tower, the moat, and my ballista before going back in to try to reach the Ruby drop levels of Midnight. The key is to get lots of Howlite and start upgrading as you're able.
+You don't have to ride every night out to the end. Early on, go in, collect what Howlite you can before the wall gets low, and come back to spend it. A short night costs only a few Meteorite Pieces to repair and gets you the Basic Ballista or Small Moat sooner, which makes the next night go further.
 
 ## Dawn
 
-You've finally made it here — great job! You'll find three mice: the **[Battering Ram](/mice/battering-ram-night)**, the **[Dawn Guardian](/mice/dawn-guardian)**, and the **[Monster of the Meteor](/mice/monster-of-the-meteor)**. The damage mechanics stay the same at first, but each time you *miss* the Monster, the damage of every mouse in the area goes up by an extra 100% (you'll get an in-game box explaining this).
+Make it through First Light and you reach Dawn. There are only two mice, the [Dawn Guardian Mouse](/mice/dawn-guardian) and the [Monster of the Meteor](/mice/monster-of-the-meteor), split about evenly. (On Gouda or SUPER|brie+, the Battering Ram is here too.) Both are weak to Arcane.
 
-E.g. the first time you miss the Monster, the damage of both him and the Dawn Guardian goes from 3 points to 6. The next time, 9. Then 12. And don't get me started on the Battering Ram!
+Dawn has no hunt limit. You stay until the wall falls, and it falls faster the more you catch. Each catch of the Monster makes him angrier and raises the damage of every miss at Dawn by another 100% of the base:
 
-These two mice drop **[Dawn Dust](/items/dawn-dust-stat-item)**, which is the only way to build the new traps. The Guardian drops one or two Dust, and the Monster drops three to five. You'll need 500 for each trap, so be prepared to be here a while to collect all 1,000. You might get lucky with a bird drop (roughly 5%) or a bolt drop (roughly 10%), which speeds up the process.
-
-Dawn Dust is also used to make Sunshine Cheese — it takes 25 Dawn Dust at the cheese shop to buy one, but it's the only way to get the [Heart of the Meteor](/mice/heart-of-the-meteor) mouse, so be prepared!
-
-> **Power play tip** — Shielding charms are your friend. They block a red box from happening, which means less damage. E.g. if a red box does 5 damage, you'll only take 3. While that doesn't seem like much during Midnight, at Dawn when you're at 800% damage it's the difference between taking 40 damage without the charm, or 24 with it.
-
-Each catch of the Monster of the Meteor increases how much damage the next failure to catch will do — regardless of whether it's the Guardian or the Monster, the damage will be the same:
-
-| Catch | Anger level | % Damage | Grey box | Red box |
-| ----- | ----------- | -------- | -------- | ------- |
+| Monster catches | Anger | Damage | Miss | Miss with theft |
+| --- | --- | --- | --- | --- |
 | 0 | Irritated | 100% | 3 | 5 |
 | 1 | Annoyed | 200% | 6 | 10 |
 | 2 | Vexed | 300% | 9 | 15 |
@@ -155,163 +111,88 @@ Each catch of the Monster of the Meteor increases how much damage the next failu
 | 14 | Frenzied | 1500% | 45 | 75 |
 | 15 | Cheesed Off | 1600% | 48 | 80 |
 
-From here on out, the mice are always Cheesed Off, but the damage continues to climb.
+Past 15 catches the name stays at Cheesed Off, but the damage keeps climbing. This is where the Shielding Charm earns its place: it holds every miss to the lower column, and at Dawn that's a big difference. A full wall, a Silver Moat, and a high catch rate are what make long Dawns possible.
 
-## New mice
+Both mice drop Dawn Dust: the Guardian 1 to 3 (about 2 on average) and the Monster 3 to 8 (about 5.5). The Monster also drops Howlite, Bloodstone, [Ancient Relics](/items/ancient-relic-collectible), and sometimes a [Silver Bolt](/items/silver-bolt-stat-item) or an [Animatronic Bird](/items/droid-bird-stat-item).
 
-There are 24 new mice in this area, divided into two primary zones — daytime and nighttime — but as night progresses, different waves of mice will attack.
+Dawn Dust buys, at the Fort Rox shop and Cartographer:
 
-**Daytime mice** (all weak to **Law**):
+- Silver Bolt: 50 Dawn Dust
+- Animatronic Bird: 500 Dawn Dust
+- [Sunrise Cheese](/items/fort-rox-lair-cheese): 25 Dawn Dust
+- [Fort Rox Portal Projector](/items/fort-rox-lair-key-stat-item): 100 Dawn Dust plus a Portal Core and Portal Console
+- [Queso Dowsing Rod](/items/queso-canyon-map-piece): 50 Dawn Dust, 200,000 gold, and the [Inert Queso Dowsing Rod](/items/inert-dowsing-rod-stat-item) from the Count/Countess adventure. This is how you reach Queso Canyon, so save 50 Dawn Dust for it if you're heading there.
 
-| Mouse | Trap |
-| ----- | ---- |
-| [Meteorite Mover Mouse](/mice/battering-ram-day) | Law |
-| [Mining Materials Manager Mouse](/mice/good-supply-day) | Law |
-| [Hardworking Hauler Mouse](/mice/hardworking-hauler) | Law |
-| [Mischievous Meteorite Miner Mouse](/mice/mischievous-moonstone-miner) | Law |
-| [Meteorite Miner Mouse](/mice/moonstone-miner) | Law |
-| [Meteorite Snacker Mouse](/mice/moonstone-snacker) | Law |
+Bolts and Birds are tradable. Check the Marketplace before you spend Dawn Dust on them: they often sell for less than the Dust is worth to you.
 
-**Nighttime mice** (✓ = appears in that phase):
+## Traps for Fort Rox
 
-| Mouse | Trap | Twilight | Midnight | Pitch | Utter | First Light | Dawn | Damage |
-| ----- | ---- | :------: | :------: | :---: | :---: | :---------: | :--: | ------ |
-| [Nightmancer Mouse](/mice/nightmancer) | Shadow | ✓ | ✓ | ✓ | ✓ | | | 3–5 |
-| [Reveling Lycanthrope Mouse](/mice/reveling-lycanthrope) | Shadow | ✓ | ✓ | ✓ | ✓ | | | 3–5 |
-| [Battering Ram Mouse](/mice/battering-ram-night) | Both | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 15 |
-| [Night Shift Materials Manager Mouse](/mice/good-supply-night) | Shadow | ✓ | ✓ | ✓ | ✓ | | | 3–5 |
-| [Mischievous Wereminer Mouse](/mice/mischievous-wereminer) | Shadow | ✓ | ✓ | ✓ | ✓ | | | 3–5 |
-| [Alpha Weremouse](/mice/were-alpha) | Shadow | ✓ | ✓ | ✓ | ✓ | | | 3–5 |
-| [Werehauler Mouse](/mice/werehauler) | Shadow | ✓ | ✓ | ✓ | ✓ | | | 3–5 |
-| [Wereminer Mouse](/mice/wereminer) | Shadow | ✓ | ✓ | ✓ | ✓ | | | 3–5 |
-| [Night Watcher Mouse](/mice/night-watcher) | Arcane | | ✓ | ✓ | ✓ | ✓ | | 3–5 |
-| [Wealthy Werewarrior Mouse](/mice/wealthy-werewarrior) | Shadow | | ✓ | ✓ | ✓ | | | 3–5 |
-| [Hypnotized Gunslinger Mouse](/mice/moonstone-slinger) | Arcane | | ✓ | ✓ | ✓ | ✓ | | 3–5 |
-| [Arcane Summoner Mouse](/mice/arcane-summoner) | Arcane | | ✓ | ✓ | ✓ | ✓ | | 3–5 |
-| [Meteorite Golem Mouse](/mice/moonstone-golem) | Arcane | | ✓ | ✓ | ✓ | ✓ | | 3–5 |
-| [Cursed Taskmaster Mouse](/mice/cursed-taskmaster) | Arcane | | | ✓ | ✓ | ✓ | | 3–5 |
-| [Meteorite Mystic Mouse](/mice/moonstone-mystic) | Arcane | | | ✓ | ✓ | ✓ | | 3–5 |
-| [Nightfire Mouse](/mice/nightfire-wallbreak) | Arcane | | | ✓ | ✓ | ✓ | | 10 |
-| [Dawn Guardian Mouse](/mice/dawn-guardian) | Arcane | | | | | ✓ | ✓ | 3–350 |
-| [Monster of the Meteor](/mice/monster-of-the-meteor) | Arcane | | | | | | ✓ | 3–350 |
+Every mouse here is weak to one of three power types: Law by day, Shadow early in the night, Arcane late in the night and at Dawn. Use the [catch rate estimator](/catch-rate-estimator) with Fort Rox and your Ballista and Cannon levels set to check a setup, and [minlucks](/minlucks) to see how much luck guarantees a catch.
 
-Some special notes on the new mice:
+The luck that guarantees a catch, with the Ballista and Cannon at level 1:
 
-- **[Meteorite Mover](/mice/battering-ram-day)** — Super rare, only found in daytime. Can be caught with Gouda and patience.
-- **[Battering Ram](/mice/battering-ram-night)** — Use Crescent/Moon Cheese to avoid this beast.
-- **Nightmancer** — Can't be avoided, and an FTC moves you back three hunts! Particularly evil in the Midnight section, being a Shadow mouse when you're likely on an Arcane trap. Upgrade Ballista to level 3 for an auto-catch.
-- **[Wealthy Werewarrior](/mice/wealthy-werewarrior)** — The only other Shadow mouse in the Arcane section. Evil devs…
-- **Dawn mice** — With each catch of the Monster, all Dawn mice do double the damage. From 3 points to 6, then 9, then 12, then 15, then… yeah. Good luck!
+- **Day mice (Law):** 19 to 54. The highest is the Meteorite Mover.
+- **Weremice (Shadow):** 38 to 50. The Nightmancer needs 104.
+- **Cosmic mice (Arcane):** 42 to 68. The Nightfire needs 132.
+- **Dawn (Arcane):** 136 for the Dawn Guardian, 150 for the Monster of the Meteor.
+- **[Heart of the Meteor](/mice/heart-of-the-meteor) (Arcane):** 620.
 
-## Loot distribution
+### Law
 
-- **Meteorite Pieces** — Available anywhere, anytime, day or night.
-- **Howlite** — Plentiful before Pitch Black, but still available afterwards.
-- **Bloodstone** — Plentiful after Pitch Black, but still available afterwards.
-- **Mana** — Pretty rare. You'll see an average of one every four hunts during Pitch Black, so only 2–3 per run-through. With resources, you'll get one every 3 hunts if you use SB+ during daytime, as the Materials Mining Manager drops them. You can also donate — roughly $12 USD equals about 1,000 hunts' worth of mana.
-- **[Animatronic Bird](/items/droid-bird-stat-item)** — Available as a Monster loot drop or bought in store for 500 [Dawn Dust](/items/dawn-dust-stat-item).
-- **[Silver Bolt](/items/silver-bolt-stat-item)** — Available as a Monster loot drop or bought in store for 50 Dawn Dust.
+Day mice are weak, so nearly any Law trap will do. The [S.L.A.C. II](/items/slac-ii-sling-weapon) from Claw Shot City is enough. The [Meteor Prison Core Trap](/items/meteor-prison-core-weapon), built here from the Heart of the Meteor's loot, is worth getting even though it's no longer the strongest Law trap: you need it to build the [Ember Prison Core Trap](/items/ember-prison-core-weapon) in Queso Canyon. Stronger options if you have them: the [C.L.A.W. Machine Trap](/items/claw-machine-weapon), [S.T.I.N.G.E.R. Trap](/items/floating-law-upgraded-weapon), and [Rainbow Diamond Ball and Chain Trap](/items/rainbow-diamond-ball-and-chain-weapon).
 
-Here are my experiences in each area (a small sample size — two full run-throughs from day to dawn):
+### Shadow
 
-**Share of mice attracted in the daytime:**
+- **Baron:** [Clockwork Portal Trap](/items/clockwork-portal-weapon) (3,900 power), then the [Interdimensional Crossbow](/items/wolfsbane-weapon) (4,500), which you build here. The limited-edition [Goldfrost Crossbow Trap](/items/goldfrost-crossbow-weapon) and [Cheese Seeking Lighthouse Trap](/items/cheese-seeking-lighthouse-weapon) are a little stronger if you own one.
+- **Duke:** [Temporal Turbine](/items/temporal-turbine) (5,000 power, 25 luck), then the [Chrome Temporal Turbine](/items/chrome-temporal-turbine-weapon) (6,000 power, 28 luck).
+- **Archduke and up:** [Dark Magic Mirrors Trap](/items/dark-magic-mirror-weapon) (8,000 power, 35 luck), and at Viceroy the [Infinite Dark Magic Mirrors Trap](/items/infinite-dark-magic-mirror-weapon) (10,000 power, 40 luck).
 
-| Mouse | Trap | Day |
-| ----- | ---- | --: |
-| [Meteorite Mover Mouse](/mice/battering-ram-day) | Law | 0.95% |
-| [Mining Materials Manager Mouse](/mice/good-supply-day) | Law | 9.52% |
-| [Hardworking Hauler Mouse](/mice/hardworking-hauler) | Law | 23.81% |
-| [Mischievous Meteorite Miner Mouse](/mice/mischievous-moonstone-miner) | Law | 20.00% |
-| [Meteorite Miner Mouse](/mice/moonstone-miner) | Law | 34.29% |
-| [Meteorite Snacker Mouse](/mice/moonstone-snacker) | Law | 11.43% |
+The limited-edition [Moonbeam Barrier Trap](/items/battering-ram-buster-weapon) always catches the Battering Ram, but on Crescent or Moon Cheese you won't see the Ram anyway.
 
-**Share of mice attracted in each phase of the night** (blank = not in that phase). [Moon Cheese](/items/moon-cheese) was being used to avoid the [Battering Ram](/mice/battering-ram-night), which is why it shows 0% throughout:
+### Arcane
 
-| Mouse | Trap | Twilight | Midnight | Pitch | Utter | First Light | Dawn |
-| ----- | ---- | -------: | -------: | ----: | ----: | ----------: | ---: |
-| [Nightmancer Mouse](/mice/nightmancer) | Shadow | 0.00% | 5.88% | 9.09% |  |  |  |
-| [Reveling Lycanthrope Mouse](/mice/reveling-lycanthrope) | Shadow | 15.15% | 7.84% | 0.00% |  |  |  |
-| [Battering Ram Mouse](/mice/battering-ram-night) | Both | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% |
-| [Night Shift Materials Manager Mouse](/mice/good-supply-night) | Shadow | 7.58% | 11.76% | 15.15% | 2.27% |  |  |
-| [Mischievous Wereminer Mouse](/mice/mischievous-wereminer) | Shadow | 16.67% | 13.73% | 6.06% | 0.00% |  |  |
-| [Alpha Weremouse](/mice/were-alpha) | Shadow | 21.21% | 15.69% | 0.00% | 4.55% |  |  |
-| [Werehauler Mouse](/mice/werehauler) | Shadow | 16.67% | 11.76% | 0.00% | 0.00% |  |  |
-| [Wereminer Mouse](/mice/wereminer) | Shadow | 22.73% | 5.88% | 12.12% | 6.82% |  |  |
-| [Night Watcher Mouse](/mice/night-watcher) | Arcane |  | 3.92% | 6.06% | 13.64% | 7.55% |  |
-| [Wealthy Werewarrior Mouse](/mice/wealthy-werewarrior) | Shadow |  | 13.73% | 15.15% | 2.27% | 0.00% |  |
-| [Hypnotized Gunslinger Mouse](/mice/moonstone-slinger) | Arcane |  | 1.96% | 12.12% | 15.91% | 18.87% |  |
-| [Arcane Summoner Mouse](/mice/arcane-summoner) | Arcane |  | 3.92% | 3.03% | 4.55% | 3.77% |  |
-| [Meteorite Golem Mouse](/mice/moonstone-golem) | Arcane |  | 3.92% | 6.06% | 22.73% | 20.75% |  |
-| [Cursed Taskmaster Mouse](/mice/cursed-taskmaster) | Arcane |  |  | 3.03% | 11.36% | 26.42% |  |
-| [Meteorite Mystic Mouse](/mice/moonstone-mystic) | Arcane |  |  | 6.06% | 9.09% | 5.66% |  |
-| [Nightfire Mouse](/mice/nightfire-wallbreak) | Arcane |  |  | 6.06% | 6.82% | 16.98% |  |
-| [Dawn Guardian Mouse](/mice/dawn-guardian) | Arcane |  |  |  |  |  | 45.00% |
-| [Monster of the Meteor](/mice/monster-of-the-meteor) | Arcane |  |  |  |  |  | 55.00% |
+- **Baron:** the [Arcane Capturing Rod Of Never Yielding Mystery](/items/acronym-weapon) (3,800 power) is sold in the Fort Rox shop. The [Boiling Cauldron Trap](/items/boiling-cauldron-weapon) from the Halloween event (4,500) and [Grand Arcanum Trap](/items/grand-arcanum-weapon) (4,800) are next, and the [Droid Archmagus Trap](/items/droid-archmagus-weapon) (5,000 power, 20 luck) is built here. If you own the limited-edition [Chrome Grand Arcanum Trap](/items/chrome-grand-arcanum-weapon) (5,000 power, 23 luck) or [Chrome Arcane Capturing Rod Of Never Yielding Mystery](/items/chrome-acronym-weapon) (5,000 power, 20 luck), either one matches the Droid Archmagus.
+- **Duke:** [Event Horizon Trap](/items/event-horizon-weapon) (6,000 power, 25 luck).
+- **Archduke and up:** [Circlet of Seeking Trap](/items/floating-arcane-weapon) (7,200 power), [Circlet of Pursuing Trap](/items/floating-arcane-upgraded-weapon) (9,000 power, 35 luck), and the [Chrome Circlet of Pursuing Trap](/items/chrome-floating-arcane-upgraded-weapon) (12,000 power, 40 luck), the strongest Arcane trap in the game.
 
-**Average per hunt:**
+If you're coming through at Baron, the Droid Archmagus and Interdimensional Crossbow are a real step up and cover Arcane and Shadow until the Archduke traps. If you already have Duke or Archduke traps, skip them and save your Howlite, Bloodstone, and Dawn Dust.
 
-| | Day | Twilight | Midnight | Pitch | Utter | First Light | Dawn |
-| --- | --: | -------: | -------: | ----: | ----: | ----------: | ---: |
-| Meteorite Pieces | 3.24 | 0.66 | 1.00 | 1.03 | 0.63 | 0.25 | 0.9 |
-| Howlite | 0.00 | 0.46 | 0.72 | 0.67 | 0.46 | 0.31 | 0.3 |
-| Bloodstone | 0.00 | 0.00 | 0.12 | 0.27 | 0.31 | 0.38 | 0.4 |
-| Mana (daytime requires SUPER\|brie+) | 0.30 | 0.03 | 0.20 | 0.30 | 0.30 | 0.00 | 0 |
-| [Dawn Dust](/items/dawn-dust-stat-item) |  |  |  |  |  |  | 2.2 |
-| Ancient Relic |  |  |  |  |  |  | 0.06 |
-| [Silver Bolt](/items/silver-bolt-stat-item) |  |  |  |  |  |  | 0.05 |
-| Gold | 1,393 | 2,322.86 | 2,860 | 3,552 | 4,400 | 5,031 | 13,200 |
-| Points | 16,972 | 24,685.71 | 26,840 | 27,394 | 32,062.5 | 30,906 | 46,000 |
-| Caught by the Ballista | n/a | 45.71% | 32.00% | 15.38% | 12.00% | 0.00% | n/a |
-| Caught by the Cannon | n/a | n/a | n/a | 19.23% | 36.00% | 37.14% | n/a |
+## Traps you can build here
 
-All of it was recorded with Crescent or [Moon Cheese](/items/moon-cheese) and the [Temporal Turbine](/items/temporal-turbine) or [Grand Arcanum Trap](/items/grand-arcanum-weapon), with no mana spent on changing drops.
+The Fort Rox Trapsmith sells three traps:
 
-Cheese does seem to make a difference! When this guide was written, bird drops and [Dawn Dust](/items/dawn-dust-stat-item) both tripled when using Moon Cheese.
+| Trap | Power type | Power | Luck | Cost |
+| --- | --- | --- | --- | --- |
+| [Droid Archmagus Trap](/items/droid-archmagus-weapon) | Arcane | 5,000 | 20 | 1 Animatronic Bird, 50 Howlite, 50 Bloodstone, 4,700,000 gold |
+| [Interdimensional Crossbow](/items/wolfsbane-weapon) | Shadow | 4,500 | 18 | 10 Silver Bolts, 100 Howlite, 25 Bloodstone, 5,360,000 gold |
+| [Meteor Prison Core Trap](/items/meteor-prison-core-weapon) | Law | 3,000 | 8 | 1 [Meteoric Core Fragments](/items/meteoric-core-fragments-stat-item), 60 Howlite, 10 Bloodstone, 1,200,000 gold |
 
-> **Power play tip** — Still stuck on the [Battering Ram](/mice/battering-ram-night) and just want him once to finish your collection? Finish your run-through to daylight, then use all but two of your meteorite pieces to craft [Crescent Cheese](/items/crescent-cheese). Heal your wall for two points, enter Twilight, and hope you catch him. If you miss, you'll be bumped back to Daytime — do a hunt for a few pieces of meteorite to heal your wall and try again. It's a lot of work, but this method means you're only losing 2–3 meteorite pieces each hunt instead of dozens.
+Buying the Bird and all ten Bolts from the shop costs 1,000 Dawn Dust in total. Once you're close, don't spend every Howlite and Bloodstone on upgrades and mana.
 
-## New traps
+## The Heart of the Meteor
 
-There are no new bases or skins, but there are three new traps that can be built through the Trapsmith in [Fort Rox](/locations/fort-rox). Both the **[Droid ArchMagus](/items/droid-archmagus-weapon)** and the **[Interdimensional Crossbow](/items/wolfsbane-weapon)** require special items ([Animatronic Bird](/items/droid-bird-stat-item) and Silver Bolts, respectively), bought for 500 [Dawn Dust](/items/dawn-dust-stat-item) each — or, if you've got the DHU, the [Monster of the Meteor](/mice/monster-of-the-meteor) is known to drop the bird/bolt as loot. You'll also need some Howlite, so don't spend it all converting to mana.
+The [Heart of the Meteor](/mice/heart-of-the-meteor) lives inside a portal you open from Dawn. To get in:
 
-**These Arcane/Shadow traps are far from the most powerful in the game.** The [Zokor](/locations/zokor) traps are more powerful (and more expensive), and if you were around for Ronza in 2016, the Chrome Arcane is buried in your inventory — and it's better too!
+1. Get a [Fort Rox Portal Core](/items/fort-rox-portal-core-stat-item) and a [Fort Rox Portal Console](/items/fort-rox-portal-console-stat-item). Both come from Fort Rox treasure chests (about 19% each from a rare chest and about 6% from a regular one), and both are tradable. The [Fort Rox Scroll Case](/items/fort-rox-scroll-case-convertible) costs 5 Ancient Relics in the Fort Rox shop.
+2. Buy the [Fort Rox Portal Projector](/items/fort-rox-lair-key-stat-item) with both parts and 100 Dawn Dust.
+3. Craft [Sunrise Cheese](/items/fort-rox-lair-cheese) at 25 Dawn Dust each. It's the only cheese that attracts her.
+4. Reach Dawn and open the portal from the HUD.
 
-There is also the **[Meteor Prison Core Trap](/items/meteor-prison-core-weapon)**, the best Law trap in the game. This requires a part from the [Heart of the Meteor](/mice/heart-of-the-meteor) mouse (see the next section).
+The projector is used up when the portal opens, and you can't come back in without another one, so bring all your Sunrise Cheese with you. Silvermane's advice was 10: she gets weaker with every miss, and he found she was close to a sure catch by the tenth hunt, so more than 10 is wasted. You can set her weakened state with the meteor width field in the [catch rate estimator](/catch-rate-estimator). When you leave the portal, you return to Dawn with the same wall health you had when you went in. Catching her sends you back to daytime and disarms your Sunrise Cheese.
 
-> **Game boost tip** — Once you have the traps, Dawn Dust has three uses, in my recommended order: save for future portal crafting (100 Dawn Dust each); craft Sunshine Cheese (25 Dawn Dust each); or buy Bolts/Birds in the store and sell them on the open market.
+She can drop Meteoric Core Fragments, the part for the Meteor Prison Core Trap. Hunters' records show it on a bit under half of her catches, so you may need more than one trip.
 
-> **MouseHunt fun fact** — This game can change quickly, and the people who watch it are the ones who get *rich*. When this guide was first written, the Animatronic Bird sold on the Marketplace for 7 million a few days after opening; by 11/11/16 it was down to 2 million; and by 3/22/17 they sold for less than 200,000. True early birds made some nice money! In November 2026 a bird sells for about 70,000 gold and a Silver Bolt for about 280,000, though so few trade that prices swing a lot from week to week. Check [MarketHunt](https://markethunt.win/index.php?item_id=2219) before you buy or sell.
+## Quick path
 
-## Treasure chests &amp; the Heart of the Meteor
+1. Buy the Fort Rox Battle Summons in Claw Shot City and travel to Fort Rox.
+2. Hunt the day with a Law trap until you have 50 Meteorite Pieces, and build the wall.
+3. Craft Crescent Cheese and defend the fort: a Shadow trap for Twilight and Midnight, Arcane from Pitch on.
+4. Come back early, buy the Basic Ballista, and keep buying upgrades: Ballista and Cannon first, then the Moat and wall.
+5. Once you can survive to Dawn, collect Dawn Dust and spend it on what you need: Queso Canyon access, the Droid Archmagus and Interdimensional Crossbow, or a portal to the Heart of the Meteor.
+6. Catch the Heart of the Meteor for the Meteoric Core Fragments and build the Meteor Prison Core Trap.
 
-For the Heart of the Meteor, you'll need to collect two components from the [Fort Rox](/locations/fort-rox) treasure chests — a **Portal Core** and a **Portal Console**. Take these plus 100 [Dawn Dust](/items/dawn-dust-stat-item) to the Fort Rox General Store and buy the **Portal Projector**, your key to entering the [Heart of the Meteor](/mice/heart-of-the-meteor).
-
-With massive DHU, you might do three chests and end up with three Cores. You can also scour the Marketplace for a Console. Hunt records put the chance of each part (Console or Core) at about 19% from a rare chest and about 6% from a regular one.
-
-When you reach Dawn, you can activate the portal via the HUD. Note that the portal is destroyed when it opens — it's one-time use! Much like the Tower, once you go in there's no coming back without crafting another, so be sure to have your Sunshine Cheese (25 Dawn Dust each, Cheese Shop) ready to go.
-
-> **Gameplay tip** — This area is like [Zugzwang's Tower](/locations/zugzwangs-tower): once you leave, you'll need to craft a new projector to come back in. The good news is the portal brings you right back where you left off. If you open the portal with 42 wall strength, you'll exit and land right back at Dawn with 42 wall strength!
-
-The **Heart of the Meteor** mouse is Arcane-weak but pretty strong. Have no fear, though — after nine misses she'll collapse in exhaustion, and your tenth hunt is a near-certain catch. Once you catch her, you'll be sent back to Daylight and your hard-earned Sunshine Cheese will automatically disarm. She'll also drop a **Meteoric Core Fragment**, which you can take to the Trapsmith for a new Law trap that's nearly double the power of the best one out there.
-
-> **Gameplay tip** — Stock up on Sunshine Cheese before you go in. There's no leaving for more, but anything over 10 is a waste.
-
-## TL;DR for the hopelessly lost
-
-1. Get the map piece from the [Claw Shot City](/locations/claw-shot-city) Cartographer.
-2. Enter [Fort Rox](/locations/fort-rox).
-3. Build the Wall and Mage Tower as soon as you can.
-4. Enter Night time. Use [Moon Cheese](/items/moon-cheese) to avoid the [Battering Ram](/mice/battering-ram-night).
-5. Collect as much Howlite as you can.
-6. Eventually get defeated and go back to daytime.
-7. Fix the wall using either the upgraded tower or spare pieces.
-8. Buy any defence upgrades you can with Howlite.
-9. Repeat steps 4–8 until you can survive until Dawn and face the Monster.
-10. Obtain 1,000 [Dawn Dust](/items/dawn-dust-stat-item) and buy the two new traps (500 each), or get lucky drops.
-11. Buy or earn portal pieces, and buy a portal from the General Store. Open it at Dawn.
-12. Have 10 Sunshine Cheese ready to attract the new [Heart of the Meteor](/mice/heart-of-the-meteor) mouse.
-13. Buy the new Law trap using the Heart mouse's loot.
+Plan nights and upgrades with the [Fort Rox calculator](/fort-rox-calculator).
 
 ---
 
-*This guide was written by Steven Cherecwich ("Silvermane"). It is imperfect and incomplete, so you are free to copy and modify as you see fit, but please credit the original.*
+*Based on Steven Cherecwich's ("Silvermane") 2017 guide.*
