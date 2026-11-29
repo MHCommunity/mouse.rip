@@ -23,7 +23,7 @@ If you're still not Count at this point: do Frox until you get the [Meteor Priso
 - *(Optional)* Snipe in [Queso River](/locations/queso-river) for [SUPER|brie+](/items/super-brie-cheese) ([Meteor Prison Core Trap](/items/meteor-prison-core-weapon) or [Judge Droid Trap](/items/judge-droid-weapon)).
 - Leech Queso Canyon Grand Tour maps ([Bland Queso](/items/bland-queso-cheese), Hot/Flamin'…).
 - Catch lots of Nachous (preferably with Tonic) for Nachore.
-- Buy the **[Overgrown Ember Stone Base](/items/queso-canyon-base)** (skip if your Limited Edition base does well enough — check the [catch rate estimator](/catch-rate-estimator)) & **[Blazing Ember Spear Trap](/items/queso-canyon-draconic-weapon)**.
+- Buy the **[Overgrown Ember Stone Base](/items/queso-canyon-base)** (skip if your Limited Edition base does well enough; check the [catch rate estimator](/catch-rate-estimator)) & **[Blazing Ember Spear Trap](/items/queso-canyon-draconic-weapon)**.
 - Upgrade your Pump to level 6, clear the Inferna adventure.
 - Buy the [Queso Geyser](/locations/queso-geyser) map piece.
 - Do small/medium/large eruptions, trigger an Epic eruption.
@@ -73,14 +73,14 @@ In any order: grind 50 Clockwork Cogs in Bristle Woods Rift for the **[Timesplit
 
 - Finish farming for the [Timesplit Dissonance Trap](/items/temporal-dissonance-weapon) if not complete.
 - Do the **[Valour Rift](/locations/valour-rift)** adventure and grind until at least **TE10 [Prestige Base](/items/valour-rift-prestige-base)** and the **[Chrome Celestial Dissonance Trap](/items/chrome-celestial-dissonance-weapon)** (see the [Valour Rift Guide](/guides/valour-rift-guide)).
-- Grab remaining BiS traps in this order (see the [Traps guide](/guides/trap-progression-guide)):
+- Get the remaining BiS traps in this order (see the [Traps guide](/guides/trap-progression-guide)):
   - [Ember Prison Core Trap](/items/ember-prison-core-weapon) (Queso Canyon, basically free)
   - [Chrome School of Sharks](/items/chrome-school-of-sharks-weapon) ([Sunken City](/locations/sunken-city))
   - A Physical trap: [Smoldering Stone Sentinel](/items/geyser-physical-weapon) ([Queso Geyser](/locations/queso-geyser)) or [Chrome MonstroBot](/items/chrome-monstrobot-weapon) ([Fiery Warpath](/locations/fiery-warpath))
-  - A Tactical trap: [Gouging Geyserite](/items/geyser-tactical-weapon) (Queso Geyser, *recommended*) or [Chrome Sphynx Wrath](/items/chrome-sphynx-weapon) (Fiery Warpath) — may be skipped for a direct [Sleeping Stone](/items/floating-tactical-weapon) from [Floating Islands](/locations/floating-islands)
+  - A Tactical trap: [Gouging Geyserite](/items/geyser-tactical-weapon) (Queso Geyser, *recommended*) or [Chrome Sphynx Wrath](/items/chrome-sphynx-weapon) (Fiery Warpath); may be skipped for a direct [Sleeping Stone](/items/floating-tactical-weapon) from [Floating Islands](/locations/floating-islands)
   - [Dragon Slayer Cannon](/items/geyser-draconic-weapon) (Queso Geyser)
   - [Chrome Temporal Turbine](/items/chrome-temporal-turbine-weapon) is **not** recommended
-- Try to grab at least 1 BiS for each type before [Floating Islands](/locations/floating-islands).
+- Try to get at least 1 BiS for each type before [Floating Islands](/locations/floating-islands).
   - **Minimum for Floating Islands:** Smoldering Stone Sentinel Trap or Chrome MonstroBot, [Sphynx Wrath](/items/sphynx-weapon), [Queso Fount Trap](/items/geyser-hydro-weapon), [Event Horizon Trap](/items/event-horizon-weapon), [Interdimensional Crossbow](/items/wolfsbane-weapon), [Scarlet Ember Root Trap](/items/queso-canyon-forgotten-weapon)(?), [Chrome Storm Wrought Ballista Trap](/items/chrome-storm-wrought-ballista-weapon), Ember Prison Core Trap
   - **Recommended for Floating Islands:** Smoldering Stone Sentinel Trap or Chrome MonstroBot, Chrome Sphynx Wrath or Gouging Geyserite Trap, Chrome School of Sharks Trap, Event Horizon Trap, Chrome Temporal Turbine(?), [Infinite Labyrinth Trap](/items/infinite-labyrinth-weapon), Dragon Slayer Cannon, Ember Prison Core Trap
 
@@ -98,7 +98,7 @@ In any order: grind 50 Clockwork Cogs in Bristle Woods Rift for the **[Timesplit
   - Once Oculus 8, farm [Corsair's Curd](/items/sky-pirate-cheese-curd-crafting-item) at High Altitude (×16) and seals at Low Altitude (2 pirate tiles) while getting Tier 1 Forgotten.
   - Use seals to do pirate maps while grinding the rest of the [Floating Islands](/locations/floating-islands) traps.
   - **Oculus 9:** cycle for 2 Keys 1 Pirate or [Cloud Curd](/items/cloud-curd-crafting-item) for both low-altitude islands and high-altitude islands; you can also keep doing 2 Pirates at low-altitude islands.
-- **Sky Palace:** get the boosters ASAP — SPs don't interfere with low-altitude islands or high-altitude islands. [Oculus 1–8] cycle exclusively for 4 Loot Caches (4K); [Oculus 9] cycle for 4 Seals / 3 Key 1 Seal and 4 Pirates mixed for Sky Palace Maps, otherwise stick with 4K.
+- **Sky Palace:** get the boosters ASAP. SPs don't interfere with low-altitude islands or high-altitude islands. [Oculus 1–8] cycle exclusively for 4 Loot Caches (4K); [Oculus 9] cycle for 4 Seals / 3 Key 1 Seal and 4 Pirates mixed for Sky Palace Maps, otherwise continue with 4K.
 - Head to Folklore Forest (with Chrome Thought Obliterator Trap), grind all upgrades (excl. Farm 4 & 7), then [Charming PrinceBot](/items/charming-princebot-weapon) and Dark Magic Mirror. Buy the rest of the Floating Islands traps (see Traps guide for order).
   - **Foreword Farm (with T2):** alternate Magical Parable Papyrus (coins) and Magical Twisted Parable Papyrus (Papyrus). The same plant must be in all 3 plots to attract Locust and Midge respectively; otherwise plant Magical Mulch.
 

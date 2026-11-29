@@ -1,6 +1,6 @@
 Cat's trap upgrade path, based on Zafiast's Traps and Bases 2.0 guide and meant to go with the [Shellnut Guide](/guides/ranks-beyond-mhbasics). Ranks listed are *unlock* ranks.
 
-Returning players: your old Limited Edition traps may stand in for some of these. Compare them with the [catch rate estimator](/catch-rate-estimator).
+Returning players: your old Limited Edition traps may replace some of these. Compare them with the [catch rate estimator](/catch-rate-estimator).
 
 **BiS** = Best in Slot, the most powerful option available for that power type.
 
@@ -16,7 +16,7 @@ Smoldering Stone Sentinel is preferred to Chrome Monstrobot because it usually c
 
 **Option 1:** [Venus Mouse Trap](/items/venus-mouse-trap-weapon) (Master) → [Mutated Venus Mouse Trap](/items/mutated-venus-mouse-trap-weapon) (Master) → *[optional [Ambush](/items/ambush-weapon) (Grandmaster)]* → [Thorned Venus Mouse Trap](/items/throned-venus-mouse-trap-weapon) (Legendary) → [Horrific Venus Mouse Trap](/items/horrific-venus-mouse-trap-weapon) (Legendary)
 
-The cheaper and weaker route (about 500k less than Option 2). It also needs 40 sludge along the way, from daily gifts or a pollution kit. You can buy Ambush to hold you over.
+The cheaper and weaker route (about 500k less than Option 2). It also needs 40 sludge along the way, from daily gifts or a pollution kit. You can buy Ambush as an interim trap.
 
 **Option 2:** Venus Mouse Trap (Master) → *[optional Mutated Venus Mouse Trap (Master)]* → [Zugzwang's Last Move](/items/zugzwangs-last-move-weapon) (Grandmaster) → Ambush (Grandmaster) → [Zugzwang's First Move](/items/zugzwangs-first-move-weapon) (Lord)
 
@@ -32,7 +32,7 @@ The Lumberdroid Sawmill Trap is a dead-end trap between Sleeping Stone and Slumb
 
 [Bottomless Grave](/items/bottomless-grave-weapon) (Master) → *[optional [Creepy Coffin Trap](/items/creepy-coffin-weapon) (Master) → [Clockapult of Time](/items/clockapult-of-time-weapon) (Legendary)]* → [Interdimensional Crossbow Trap](/items/wolfsbane-weapon) (Baron) → [Dark Magic Mirrors Trap](/items/dark-magic-mirror-weapon) (Archduke+) → [Infinite Dark Magic Mirrors Trap](/items/infinite-dark-magic-mirror-weapon) (Viceroy) **[BiS]**
 
-Bottomless Grave can take you all the way to [Fort Rox](/locations/fort-rox). Use [Dreaded charms](/items/dreaded-trinket) if needed in [Jungle of Dread](/locations/jungle-of-dread). Clockapult sees too little use to be worth the gold. For the first part of Fort Rox, use an Arcane trap like [ACRONYM](/items/acronym-weapon) or [Boiling Cauldron Trap](/items/boiling-cauldron-weapon) until you get the Crossbow.
+Bottomless Grave is enough until [Fort Rox](/locations/fort-rox). Use [Dreaded charms](/items/dreaded-trinket) if needed in [Jungle of Dread](/locations/jungle-of-dread). Clockapult isn't used enough to be worth the gold. For the first part of Fort Rox, use an Arcane trap like [ACRONYM](/items/acronym-weapon) or [Boiling Cauldron Trap](/items/boiling-cauldron-weapon) until you get the Crossbow.
 
 ### Hydro
 
@@ -40,13 +40,13 @@ Bottomless Grave can take you all the way to [Fort Rox](/locations/fort-rox). Us
 
 The Steam Laser upgrades can be skipped if you're skipping [Iceberg](/locations/iceberg).
 
-With Chrome School of Sharks no longer BiS, you can stretch Queso Fount to complete [Epilogue Falls](/locations/epilogue-falls) using auras, a strong base like the [Signature Series Denture Base](/items/upgraded-denture-base) or [Folklore Printing Press Base](/items/folklore-printing-press-base), and strong charms.
+With Chrome School of Sharks no longer BiS, you can complete [Epilogue Falls](/locations/epilogue-falls) with Queso Fount by using auras, a strong base like the [Signature Series Denture Base](/items/upgraded-denture-base) or [Folklore Printing Press Base](/items/folklore-printing-press-base), and strong charms.
 
 ### Arcane
 
 [Obelisk of Slumber](/items/obelisk-of-slumber-weapon) (Legendary) → *[optional [Obelisk of Incineration](/items/obelisk-of-incineration-weapon) (Legendary)]* → [ACRONYM](/items/acronym-weapon) (Legendary) → [Droid Archmagus Trap](/items/droid-archmagus-weapon) (Baron) / [Boiling Cauldron Trap](/items/boiling-cauldron-weapon) (Halloween event) → *[optional [Event Horizon Trap](/items/event-horizon-weapon) (Duke)]* → [Circlet of Seeking Trap](/items/floating-arcane-weapon) (Archduke) → [Circlet of Pursuing Trap](/items/floating-arcane-upgraded-weapon) (Archduke) → [Chrome Circlet of Pursuing Trap](/items/chrome-floating-arcane-upgraded-weapon) (Archduke+) **[BiS]**
 
-Event Horizon doesn't see much use, but it doesn't cost much either. It makes the Arcane side of [Moussu Picchu](/locations/moussu-picchu) easier if you aren't using auras or high-luck charms, and it helps in your first (or only) [Floating Islands](/locations/floating-islands) Arcane run.
+Event Horizon isn't used much, but it doesn't cost much either. It makes the Arcane side of [Moussu Picchu](/locations/moussu-picchu) easier if you aren't using auras or high-luck charms, and it helps in your first (or only) [Floating Islands](/locations/floating-islands) Arcane run.
 
 You can clear [School of Sorcery](/locations/school-of-sorcery) (the latest Arcane area) with Event Horizon Trap + [Signature Series Denture Base](/items/upgraded-denture-base) + high-luck charms if you want to delay the Floating Islands Arcane traps or are speedrunning, but this isn't generally recommended.
 
@@ -54,7 +54,7 @@ You can clear [School of Sorcery](/locations/school-of-sorcery) (the latest Arca
 
 [Ancient Box Trap](/items/ancient-box-trap-weapon) (Hero) → [Scarlet Ember Root Trap](/items/queso-canyon-forgotten-weapon) (Count) → [Endless Labyrinth Trap](/items/endless-labyrinth-weapon) (Duke) → *[optional [Infinite Labyrinth Trap](/items/infinite-labyrinth-weapon) (Duke) → [Tome of the Mind's Eye Trap](/items/tome-of-the-minds-eye-weapon) (Archduke)]* → [Thought Manipulator Trap](/items/floating-forgotten-weapon) (Archduke) → [Thought Obliterator Trap](/items/floating-forgotten-upgraded-weapon) (Archduke) → [Chrome Thought Obliterator Trap](/items/chrome-floating-forgotten-upgraded-weapon) (Archduke) **[BiS]**
 
-Infinite Labyrinth Trap doesn't see much use after the [Labyrinth](/locations/labyrinth) unless you plan to stay for [Event Horizon Trap](/items/event-horizon-weapon) or hunt more [Zokor](/locations/zokor) bosses, so skipping it is reasonable.
+Infinite Labyrinth Trap isn't used much after the [Labyrinth](/locations/labyrinth) unless you plan to stay for [Event Horizon Trap](/items/event-horizon-weapon) or hunt more [Zokor](/locations/zokor) bosses, so skipping it is reasonable.
 
 Get Thought Obliterator Trap or Chrome Thought Obliterator Trap before going to [Table of Contents](/locations/table-of-contents), as the area is fairly difficult.
 
@@ -72,7 +72,7 @@ Dragon Devastator Multi-cannon is incredibly strong, but it mostly improves [Dra
 
 [Crystal Tower](/items/crystal-tower-weapon) (Count) → *[optional [Multi-Crystal Laser](/items/multi-crystal-laser-weapon) (Duke) or [MYNORCA](/items/rift-mynorca-weapon) (Grand Duke) or [Ronza Derelict Trap](/items/derelict-airship-weapon) (Ronza event, Count)]* → [Timesplit Dissonance Trap](/items/temporal-dissonance-weapon) (Grand Duke+) → [Celestial Dissonance Trap](/items/celestial-dissonance-weapon) (Archduke+) → [Chrome Celestial Dissonance Trap](/items/chrome-celestial-dissonance-weapon) (Archduke+) **[BiS]**
 
-Going straight from Crystal Tower to Timesplit Dissonance Trap is doable with Chrome Slayer Aura and good charms (Rift 202x, Rift Super/Extreme Luck) in [Bristle Woods Rift](/locations/bristle-woods-rift), or by coming back later with stronger bases. Otherwise, an interim trap like Multi-Crystal Laser or the Ronza Derelict Trap is a comfortable in-between.
+Going straight from Crystal Tower to Timesplit Dissonance Trap is doable with Chrome Slayer Aura and good charms (Rift 202x, Rift Super/Extreme Luck) in [Bristle Woods Rift](/locations/bristle-woods-rift), or by coming back later with stronger bases. Otherwise, use an interim trap like Multi-Crystal Laser or the Ronza Derelict Trap.
 
 Rift trap stats don't matter much in [Furoma Rift](/locations/furoma-rift), since the battery mechanic grants your trap's stats.
 
@@ -92,13 +92,13 @@ The Fan Base is free: like the MouseHunt Facebook page or claim it on the MouseH
 
 The Labyrinth Base is only for the [Labyrinth](/locations/labyrinth). You can get it after your first run by doing a 0–49 Treasury run (use the `... treasury` command in Discord for more information), but you can skip it if you're raising your catch rate significantly with auras and strong charms.
 
-The Prestige Base route has fallen out of favor now that the Refractor base line is stronger.
+The Prestige Base route is less popular now that the Refractor base line is stronger.
 
 ### Skyport chrome bases
 
 [Chrome Base](/items/cerulean-chrome-base) → [Chrome Tribal Vegetation Kaboom Base](/items/chrome-tribal-vegetation-kaboom-base) / [Chrome Desert Heater Base](/items/chrome-desert-heater-base) / [Chrome Essential Living Garden Base](/items/chrome-essential-living-garden-base) / [Chrome Electromagnetic Meteorite Base](/items/chrome-electromagnet-meteorite-base) / [Chrome Queso Cannonstorm Base](/items/chrome-queso-cannonstorm-base) / [Chrome Thief Base](/items/chrome-thief-base) / [Chrome Stormcaster Base](/items/chrome-stormcaster-base) → [Ultimate Chrome Base](/items/ultimate-chrome-base)
 
-The [Cerulean Skyport](/locations/cerulean_skyport) introduced the Chrome Base and brought back some Limited Edition bases with upgraded stats. None of these bases are required for progression; they only enhance hunting in areas you enjoy.
+The [Cerulean Skyport](/locations/cerulean_skyport) introduced the Chrome Base and brought back some Limited Edition bases with upgraded stats. None of these bases are required for progression; they only improve hunting in areas you enjoy.
 
 The Chrome Base generates Chrome Skulls, which give 5 days of +5 Luck and guarantee upgrades of chrome charm variants. You need it to buy any of the other chrome bases. Once you have all seven, you can buy the Ultimate Chrome Base, which has all of their effects at once.
 

@@ -1,4 +1,4 @@
-A printable checklist of what to finish from Baron through Archduke and Viceroy. Pairs with the full [Shellnut Guide](/guides/ranks-beyond-mhbasics). Items marked *(optional)* can be skipped depending on your situation.
+A printable checklist of what to finish from Baron through Archduke and Viceroy. Pairs with the full [Shellnut Guide](/guides/ranks-beyond-mhbasics).
 
 ## Baron
 
@@ -18,7 +18,7 @@ A printable checklist of what to finish from Baron through Archduke and Viceroy.
 - [ ] Clear Inferna Adventure
 - [ ] Obtain Fully-Functional [Queso Geyser](/locations/queso-geyser) Replica Clay Model
 - [ ] Obtain [Queso Fount Trap](/items/geyser-hydro-weapon)
-- [ ] *(optional)* Clear Kalor Adventure (only if the wisdom is needed to rank up — catch just 1 Kalor)
+- [ ] *(optional)* Clear Kalor Adventure (only if the wisdom is needed to rank up; catch just 1 Kalor)
 - [ ] Obtain [Crystal Tower](/items/crystal-tower-weapon)
 - [ ] Obtain [Fungal Cavern](/locations/fungal-cavern) Map Piece (from [Muridae Market](/locations/muridae-market))
 
