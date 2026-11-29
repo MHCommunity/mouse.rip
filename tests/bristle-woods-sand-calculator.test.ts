@@ -80,9 +80,9 @@ describe('the sheet’s three steps (Results tab)', () => {
     expect(acolyteAttraction('')).toBe(0.4);
   });
 
-  test('the hunt that fills the Obelisk gives the Absolute Acolyte no sand', () => {
-    expect(acolyteSandAfterCharge(0, 17)).toBe(16);
-    expect(acolyteSandAfterCharge(5, 1)).toBe(5);
+  test('every charging hunt gives the Absolute Acolyte a sand, as on the sheet', () => {
+    expect(acolyteSandAfterCharge(0, 17)).toBe(17);
+    expect(acolyteSandAfterCharge(5, 1)).toBe(6);
     expect(acolyteSandAfterCharge(0, 0)).toBe(0);
   });
 

@@ -19,8 +19,6 @@
 //     (Loot!C14). Both vacuum charms count here.
 //   - The sheet's catch rate for the first two steps includes Absolute Acolyte catches, though he can't be caught
 //     until his sand is gone. Here he's a miss in those steps.
-//   - The sheet gives the Absolute Acolyte one sand for every charging hunt (Results!C11). The site's Bristle Woods
-//     Rift guide says the hunt that fills the Obelisk doesn't move any, so he gets one less.
 //   - The sheet's limitations note has the Rift Antiskele Charm's attraction backwards (40% with it); its formula
 //     and the note beside the charm both give 50% with it, which this follows.
 //   - Hunts and sand are whole numbers, rounded up for each step, and the totals are the sum of those steps.
@@ -148,9 +146,13 @@ export function catchHunts(attraction: number, catchRate: number): number {
   return chance > 0 ? 1 / chance : Infinity;
 }
 
-/** Sand the Absolute Acolyte has once the Obelisk is full: one a charging hunt, except the hunt that fills it. */
+/**
+ * Sand the Absolute Acolyte has once the Obelisk is full: one for every charging hunt, as the sheet has it
+ * (Results!C11). Silvermane's 2017 guide counted one fewer on a run (the hunt that fills the Obelisk giving none), but
+ * neither the game's text nor MHWiki settles that hunt, and a sand too many is the safer way to be wrong.
+ */
 export function acolyteSandAfterCharge(sandNow: number, wholeChargeHunts: number): number {
-  return Math.max(0, sandNow) + Math.max(0, wholeChargeHunts - 1);
+  return Math.max(0, sandNow) + Math.max(0, wholeChargeHunts);
 }
 
 export type StepKey = 'charge' | 'drain' | 'catch';
