@@ -20,17 +20,17 @@ const TAG_NAMES: Record<string, string> = {
 
 /** One line on what a tag's scripts do, shown at the top of its page. */
 const TAG_DESCRIPTIONS: Record<string, string> = {
-  ui: 'Scripts that change how the game’s pages look or behave: extra buttons, cleaner layouts, and shortcuts.',
+  ui: 'Scripts that change how the game’s pages look or behave, like extra buttons and shortcuts.',
   location:
     'Scripts built for one area, like calculators and add-ons for its display. Each location page lists its own.',
-  stats: 'Scripts that track and show numbers about your hunting: catches, wisdom, and progress.',
+  stats: 'Scripts that track and show numbers about your hunting, like catches and wisdom.',
   event: 'Helpers for seasonal events.',
   calculator: 'Scripts that work something out for you, like a floor estimate or the best next move.',
   seh: 'Helpers for the Spring Egg Hunt.',
   gwh: 'Helpers for the Great Winter Hunt.',
-  maps: 'Scripts for treasure maps: highlighting mice, sorting by location, and sharing.',
+  maps: 'Scripts for treasure maps, like color-coding the mice by group.',
   hunting: 'Scripts that help with the hunt itself, like catch rates at your current setup.',
-  items: 'Scripts about items: prices, details, and where they come from.',
+  items: 'Scripts about items, like Marketplace price charts.',
   marketplace: 'Scripts for buying and selling on the Marketplace.',
   wisdom: 'Scripts for tracking wisdom and how far you are from your next rank.',
   travel: 'Scripts that make getting around or preparing for an area easier.',

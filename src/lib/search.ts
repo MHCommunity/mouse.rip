@@ -134,7 +134,7 @@ const PAGE_RECORDS: SearchRecord[] = [
   [
     '/queso-pump-calculator',
     'Queso pump calculator',
-    'Queso geyser pump planning',
+    'Nachore farming for the Queso River pump',
     'queso pump calculator geyser river',
   ],
   [
@@ -146,7 +146,7 @@ const PAGE_RECORDS: SearchRecord[] = [
   [
     '/floating-islands-calculator',
     'Floating Islands calculator',
-    'Floating Islands island run and reroll planning',
+    'Island run and reroll planning',
     'floating islands calculator sky glass sky ore warden island board reroll oculus',
   ],
   [
@@ -158,7 +158,7 @@ const PAGE_RECORDS: SearchRecord[] = [
   [
     '/fort-rox-calculator',
     'Fort Rox calculator',
-    'Fort Rox night and upgrade planning',
+    'Night and upgrade planning',
     'fort rox frox calculator howlite bloodstone wall ballista cannon moat night dawn',
   ],
   [
@@ -174,7 +174,7 @@ const PAGE_RECORDS: SearchRecord[] = [
     'What’s on now at the rotating locations, and what’s next',
     'timers timer countdown right now tide season open closed forbidden grove balack cove seasonal garden toxic spill',
   ],
-  ['/about', 'About', 'About mouse.rip', 'about contact info'],
+  ['/about', 'About', 'What’s on the site and how to get involved', 'about contact info'],
 ].map(([href, title, subtitle, keywords]) => ({
   id: `page-${href}`,
   group: 'Pages' as const,
