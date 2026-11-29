@@ -2,10 +2,12 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
+import { compressImage, folderOf } from './compress-image.js';
 import { imageType } from './image-signature.js';
 
 // Puts the images the site serves into the i.mouse.rip R2 bucket, from the data `update:data` already saved.
-// Only images the bucket doesn't have yet are downloaded, and they're uploaded together at the end.
+// Only images the bucket doesn't have yet are downloaded, and they're uploaded together at the end. Large item and
+// mouse pictures are made smaller first (see compress-image.js).
 //
 // Needs rclone with a remote for the bucket. IMAGES_REMOTE names it (default "imouserip:i-mouse-rip").
 // Pass --dry-run to list what's missing without downloading or uploading anything.
@@ -173,7 +175,8 @@ if (DRY_RUN) {
     Array.from({ length: DOWNLOADS_AT_ONCE }, async () => {
       for (let next = queue.shift(); next; next = queue.shift()) {
         const [key, urls] = next;
-        const data = await download(urls);
+        const downloaded = await download(urls);
+        const data = downloaded && (await compressImage(downloaded, folderOf(key)));
         if (!data) continue;
         const file = path.join(staging, key);
         await fs.promises.mkdir(path.dirname(file), { recursive: true });
