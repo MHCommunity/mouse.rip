@@ -118,7 +118,7 @@ export function classificationLabel(key: string): string {
   return words.endsWith('s') ? words : `${words}s`;
 }
 
-/** Sort the classifications actually present, in our preferred order. */
+/** The classifications present, known ones in `CLASSIFICATION_ORDER` and any others after them, alphabetically. */
 export function orderClassifications(present: Iterable<string>): string[] {
   const set = new Set(present);
   return [

@@ -84,7 +84,6 @@ export function getMiceGroupBySlug(slug: string): MiceGroup | undefined {
   return getGroupsBySlug().get(slug);
 }
 
-/** Map a mouse's `group` name to its group slug, for linking. */
 export function groupSlugForName(name: string): string | undefined {
   return getGroupSlugsByName().get(name);
 }
