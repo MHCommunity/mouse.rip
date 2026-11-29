@@ -326,6 +326,27 @@ describe('repairs', () => {
   test('a cycle that earns no fragments never reaches the repair', () => {
     expect(repairPlan(5, 7, 100, 0)).toMatchObject({ fragmentsShort: 190, cycles: undefined });
   });
+
+  test('fragments too few to show on any level still add up to a repair', () => {
+    const weak = (level: number) => ({
+      level,
+      cheese: 'brie_string_cheese',
+      catchRate: 0.2,
+      drain: 1,
+      hunts: 10,
+      pieces: 10,
+      fragments: 0.3,
+      enerchi: 0,
+      loot: { [FRAGMENT]: 0.3 },
+    });
+    const whole = wholeCycle({ rows: [weak(3), weak(2), weak(1)], missing: [] });
+    expect(whole.totals.fragments).toBe(0);
+    expect(whole.exact.fragments).toBeCloseTo(0.9, 9);
+    // Battery 4 costs 18 fragments, 20 cycles at 0.9 a cycle; the three rows' 0.3s sum to just under 0.9.
+    const repair = repairPlan(3, 4, 0, whole.exact.fragments);
+    expect(repair.totals.fragments).toBe(18);
+    expect(repair.cycles).toBe(20);
+  });
 });
 
 test('levels hunted run from the entry down to the exit, kept inside the battery', () => {

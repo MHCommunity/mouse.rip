@@ -93,10 +93,23 @@ const optionalNumber = (value: unknown) => value === undefined || (typeof value 
 const isLevel = (value: unknown) =>
   Number.isInteger(value) && (value as number) >= 1 && (value as number) <= MAX_BATTERY;
 
+/**
+ * Entries as saved. JSON leaves undefined out, and a field that's left out takes its default on the next visit, so a
+ * cleared number is saved as null.
+ */
+type Saved = { [K in keyof Entries]: Exclude<Entries[K], undefined> | (undefined extends Entries[K] ? null : never) };
+
+const swap = (value: object, empty: null | undefined) =>
+  Object.fromEntries(Object.entries(value).map(([key, field]) => [key, field ?? empty]));
+const toSaved = (entries: Entries) => swap(entries, null) as Saved;
+const fromSaved = (saved: Saved) => swap(saved, undefined) as Entries;
+
+const EMPTY_SAVED = toSaved(EMPTY);
+
 /** Entries saved on an earlier visit, if they still make sense. */
-function parseEntries(saved: unknown): Entries | undefined {
+function parseEntries(saved: unknown): Saved | undefined {
   if (!saved || typeof saved !== 'object') return undefined;
-  const partial = saved as Partial<Entries>;
+  const partial: Partial<Entries> = fromSaved(saved as Saved);
   const entries: Entries = { ...EMPTY, ...partial, cheese: { ...EMPTY.cheese, ...partial.cheese } };
   const valid =
     [entries.weapon, entries.base, entries.charm, entries.outsideCheese, ...Object.values(entries.cheese)].every(
@@ -107,7 +120,7 @@ function parseEntries(saved: unknown): Entries | undefined {
     [entries.highest, entries.entry, entries.exit, entries.target].every(isLevel) &&
     entries.entry <= entries.highest &&
     entries.exit <= entries.entry;
-  return valid ? entries : undefined;
+  return valid ? toSaved(entries) : undefined;
 }
 
 const itemHref = (type: string) => `/items/${type.replaceAll('_', '-')}`;
@@ -182,7 +195,10 @@ interface Result {
 
 export function FuromaRiftCalculator({ data, loot }: { data: RawCatchRateData; loot: PagodaLoot }) {
   const catalog = useMemo(() => buildCatalog(data), [data]);
-  const [entries, setEntries] = useStoredState('mouse.rip:furoma-rift-calculator', EMPTY, parseEntries);
+  const [saved, setSaved] = useStoredState('mouse.rip:furoma-rift-calculator', EMPTY_SAVED, parseEntries);
+  const entries = useMemo(() => fromSaved(saved), [saved]);
+  const setEntries = (update: (current: Entries) => Entries) =>
+    setSaved((current) => toSaved(update(fromSaved(current))));
   const set =
     <K extends keyof Entries>(key: K) =>
     (value: Entries[K]) =>
@@ -273,7 +289,7 @@ function Calculator({
       outsidePerHunt,
       repair:
         highest < MAX_BATTERY
-          ? repairPlan(highest, target, Math.max(0, fragments ?? 0), whole.totals.fragments)
+          ? repairPlan(highest, target, Math.max(0, fragments ?? 0), whole.exact.fragments)
           : undefined,
     };
   }, [levels, outside, entry, exit, base, charm, loot, smash, outsideCheese, enerchi, highest, target, fragments]);

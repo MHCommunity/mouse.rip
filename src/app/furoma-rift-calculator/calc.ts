@@ -310,6 +310,11 @@ export interface WholeCycle {
   rows: WholeRow[];
   /** Sums of the rows, so the totals line matches what's shown. */
   totals: { hunts: number; pieces: number; fragments: number; enerchi: number };
+  /**
+   * The same sums before rounding, for forecasts over many cycles: a third of a fragment a level rounds to none on
+   * every row, yet a few cycles still repair a level.
+   */
+  exact: { hunts: number; pieces: number; fragments: number; enerchi: number };
   /** Cheese to bring, by type: each level's pieces rounded up, then added. */
   cheese: { cheese: string; pieces: number }[];
   /** Everything else the cycle drops, rounded down to what you can count on. */
@@ -327,7 +332,9 @@ export function wholeCycle(cycle: Cycle): WholeCycle {
     fragments: Math.round(row.fragments),
     enerchi: Math.round(row.enerchi),
   }));
-  const sum = (key: 'hunts' | 'pieces' | 'fragments' | 'enerchi') => rows.reduce((total, row) => total + row[key], 0);
+  type Key = 'hunts' | 'pieces' | 'fragments' | 'enerchi';
+  const sum = (key: Key) => rows.reduce((total, row) => total + row[key], 0);
+  const exact = (key: Key) => cycle.rows.reduce((total, row) => total + row[key], 0);
 
   const cheese = new Map<string, number>();
   for (const row of rows) cheese.set(row.cheese, (cheese.get(row.cheese) ?? 0) + row.pieces);
@@ -344,6 +351,12 @@ export function wholeCycle(cycle: Cycle): WholeCycle {
   return {
     rows,
     totals: { hunts: sum('hunts'), pieces: sum('pieces'), fragments: sum('fragments'), enerchi: sum('enerchi') },
+    exact: {
+      hunts: exact('hunts'),
+      pieces: exact('pieces'),
+      fragments: exact('fragments'),
+      enerchi: exact('enerchi'),
+    },
     cheese: [...cheese].map(([type, pieces]) => ({ cheese: type, pieces })),
     loot,
   };
@@ -435,7 +448,7 @@ export function repairPlan(highest: number, target: number, fragmentsHave: numbe
     rows,
     totals,
     fragmentsShort,
-    cycles: fragmentsPerCycle > 0 ? Math.ceil(fragmentsShort / fragmentsPerCycle) : undefined,
+    cycles: fragmentsPerCycle > 0 ? Math.ceil(fragmentsShort / fragmentsPerCycle - 1e-9) : undefined,
   };
 }
 
