@@ -84,6 +84,22 @@ describe('sheetToEffects', () => {
     ]);
   });
 
+  test('adds the Dragon Devastator at Moussu Picchu until the sheet lists it', () => {
+    const ballista = '(Chrome) Stormwrought Ballista/\nDragon Slayer Cannon\nAdds an extra scale when one drops';
+    const names = (cells: string[]) =>
+      sheetToEffects([header, ['Hollow Heights', 'Moussu Picchu', ...cells]])[0].effects.map(
+        (effect: { name: string }) => effect.name,
+      );
+    expect(names([ballista, 'Forecaster Base\nDoubles increase of storm levels'])).toEqual([
+      '(Chrome) Stormwrought Ballista/ Dragon Slayer Cannon',
+      'Dragon Devastator Multi-cannon',
+      'Forecaster Base',
+    ]);
+    expect(names(['Dragon Devastator Multi-cannon\nAdds an extra scale', ''])).toEqual([
+      'Dragon Devastator Multi-cannon',
+    ]);
+  });
+
   test('skips rows without a location and cells without a name', () => {
     expect(sheetToEffects([header, ['R', '', 'Trap\nEffect', ''], ['R', 'Place', '   ', '']])).toEqual([
       { region: 'R', location: 'Place', effects: [] },

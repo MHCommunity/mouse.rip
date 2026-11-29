@@ -17,6 +17,19 @@ const EFFECT_FIXES = {
   'Black Widow drops bonus loot': 'Bonus loot from the Black Widow Mouse',
   'Doubles tier 2 potions drops': 'Doubles tier 2 potion drops',
 };
+/**
+ * Effects the sheet doesn't have yet, by location. Each goes in after the entry named in `after` (or last), and is
+ * skipped once the sheet lists the same name itself.
+ */
+const ADDED_EFFECTS = {
+  'Moussu Picchu': [
+    {
+      name: 'Dragon Devastator Multi-cannon',
+      effect: 'Adds an extra scale when one drops',
+      after: '(Chrome) Stormwrought Ballista/ Dragon Slayer Cannon',
+    },
+  ],
+};
 // Ultimate Chrome Base rows end with a pointer back to the sheet's "Everywhere" rows, which the page already lists.
 const TRAILING_NOTES = [/\s*\.\.\.\s*and Everywhere things$/i, /\s*\.\.\.\s*and so much more!$/i];
 
@@ -94,6 +107,11 @@ export function sheetToEffects(rows) {
       .filter((cell) => cell.trim())
       .map(parseCell)
       .filter((effect) => effect.name);
+    for (const { after, ...added } of ADDED_EFFECTS[location] ?? []) {
+      if (effects.some((effect) => effect.name === added.name)) continue;
+      const index = effects.findIndex((effect) => effect.name === after);
+      effects.splice(index === -1 ? effects.length : index + 1, 0, added);
+    }
     locations.push({ region, location, effects });
   }
   return locations;
