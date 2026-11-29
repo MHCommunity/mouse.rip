@@ -557,7 +557,7 @@ function Headline({
         ) : perCycle.stalled ? (
           <>
             The cycle comes back {formatNumber(-wholeNet(balance.net))} Enerchi short, and your trap brings in no
-            Enerchi in the Training Grounds with {outsideCheese}, so there&apos;s no making it up there.
+            Enerchi in the Training Grounds with {outsideCheese}, so hunting there won&apos;t cover the shortfall.
           </>
         ) : (
           <>
@@ -750,7 +750,7 @@ function RepairTable({ repair, highest, target }: { repair: Repair; highest: num
         ) : repair.cycles === undefined ? (
           <>
             You&apos;re {formatNumber(repair.fragmentsShort)} Battery Fragments short, and this cycle brings in none, so
-            it never gets there.
+            repeating it won&apos;t cover them.
           </>
         ) : (
           <>

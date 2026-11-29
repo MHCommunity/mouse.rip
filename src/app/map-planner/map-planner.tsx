@@ -238,10 +238,9 @@ export function MapPlanner({
                     <span className="rounded border border-pink-300 bg-pink-50 px-1 text-pink-900 dark:border-pink-800 dark:bg-pink-950/40 dark:text-pink-100">
                       only here
                     </span>{' '}
-                    marks a mouse that can’t be planned anywhere else. A rate with an asterisk has fewer than{' '}
-                    {formatNumber(MIN_HUNTS)} hunts behind it. “Per hunt” is the chance a hunt attracts one of the mice
-                    listed, and the hunts figure is how many it takes on average to attract them all, not counting
-                    misses.
+                    marks a mouse that can’t be planned anywhere else. A rate with an asterisk comes from fewer than{' '}
+                    {formatNumber(MIN_HUNTS)} hunts. “Per hunt” is the chance a hunt attracts one of the mice listed,
+                    and the hunts figure is how many it takes on average to attract them all, not counting misses.
                   </p>
                 )}
               </div>

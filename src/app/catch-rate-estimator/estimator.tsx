@@ -236,7 +236,7 @@ function BonusCard({ catalog, setup, onChange }: { catalog: Catalog; setup: Setu
       <div className="mt-4 space-y-4">
         <p className="text-sm text-zinc-600 dark:text-zinc-400">
           Auras, events, and some location effects add power and luck that aren’t on the items. Add them here, or type
-          in the power and luck your camp shows and let the estimator work them out.
+          in the power and luck your camp shows and the estimator calculates them.
         </p>
         <div className="grid grid-cols-2 gap-3">
           <NumberField

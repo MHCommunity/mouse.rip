@@ -467,7 +467,7 @@ function Headline({ result, sand }: { result: Plan; sand: number }) {
         {result.short === 0 ? (
           <>
             Your {formatNumber(sand)} Time Sand covers the expected cost
-            {sand > result.totalSand && <>, with {formatNumber(sand - result.totalSand)} to spare</>}.
+            {sand > result.totalSand && <>, with {formatNumber(sand - result.totalSand)} left over</>}.
             {result.atCatch && (
               <>
                 {' '}

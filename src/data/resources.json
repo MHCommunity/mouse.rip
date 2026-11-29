@@ -310,7 +310,7 @@
   {
     "id": "floating-islands-calculator",
     "name": "Floating Islands calculator",
-    "description": "Hunts to the warden, and the Sky Glass, Sky Ore, and curds your island board brings in for each retreat.",
+    "description": "Hunts to the warden, and the Sky Glass, Sky Ore, and curds you collect for each retreat.",
     "url": "/floating-islands-calculator",
     "category": "tool",
     "tags": [
@@ -338,7 +338,7 @@
   {
     "id": "fort-rox-calculator",
     "name": "Fort Rox calculator",
-    "description": "How far a night gets before the wall falls, the Howlite and Bloodstone it brings home, and the nights an upgrade plan takes.",
+    "description": "How far a night gets before the wall falls, the Howlite and Bloodstone you collect, and the nights an upgrade plan takes.",
     "url": "/fort-rox-calculator",
     "category": "tool",
     "tags": [
@@ -419,7 +419,7 @@
   {
     "id": "trap-special-effects",
     "name": "Trap and base special effects",
-    "description": "Traps, bases, and charms with special effects in specific locations, such as bonus loot, instacatches, and attraction tweaks.",
+    "description": "Traps, bases, and charms with special effects in specific locations, such as bonus loot, instacatches, and attraction rate changes.",
     "url": "/trap-special-effects",
     "category": "tool",
     "tags": [

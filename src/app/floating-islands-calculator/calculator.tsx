@@ -337,7 +337,7 @@ export function FloatingIslandsCalculator({ islands }: { islands: Island[] }) {
               onChange={(e: ChangeEvent<HTMLInputElement>) => set('wardenRate')(decimalInput(e.target.value))}
             />
             <span className="text-xs font-normal text-zinc-500 dark:text-zinc-400">
-              Leave blank to work it out from your power and luck.
+              Leave blank to calculate it from your power and luck.
             </span>
           </label>
         </div>
@@ -397,7 +397,7 @@ export function FloatingIslandsCalculator({ islands }: { islands: Island[] }) {
                   <strong className={strongClasses}>{HUNTS} hunts</strong>
                 </>
               )}{' '}
-              brings in about <strong className={strongClasses}>{amount(headline.total.glass)} Sky Glass</strong> and{' '}
+              gives you about <strong className={strongClasses}>{amount(headline.total.glass)} Sky Glass</strong> and{' '}
               <strong className={strongClasses}>{amount(headline.total.ore)} Sky Ore</strong>
               {headline.total.cloudCurd > 0 && <>, {amount(headline.total.cloudCurd)} Cloud Curd</>}
               {headline.total.corsairsCurd > 0 && <>, {amount(headline.total.corsairsCurd)} Corsair&apos;s Curd</>}.
@@ -500,7 +500,7 @@ export function FloatingIslandsCalculator({ islands }: { islands: Island[] }) {
             </summary>
             <p className="mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400">
               Average steps and drops each hunt, from where the hunt starts. Red steps are the misses that bring the{' '}
-              {bossLower} closer; each failed attempt at the {bossLower} knocks you back a step.
+              {bossLower} closer; each failed attempt at the {bossLower} moves you back a step.
             </p>
             <div
               // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
