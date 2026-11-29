@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import React from 'react';
 
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import { CollectionJsonLd } from '@/components/json-ld';
 import { ExternalRefs } from '@/components/external-refs';
 import { Heading } from '@/components/heading';
 import { ItemList } from '@/components/item-list';
@@ -11,7 +12,7 @@ import { getResourcesForLocation, getLocation, getLocations, getTrapEffects } fr
 import { getItemsForEnvironment, getLocationLoot, itemSlug } from '@/lib/game-data';
 import { ogCard, pageMetadata } from '@/seo';
 import { cleanDescription } from '@/utils';
-import { itemImageUrl, locationHeaderImageUrl, locationImageUrl } from '@/lib/image-urls';
+import { itemImageUrl, locationHeaderImageUrl, locationImageUrl, mouseImageUrl } from '@/lib/image-urls';
 import { SectionHeading } from '@/components/section-heading';
 import { ClampedText } from '@/components/clamped-text';
 import { GameImage } from '@/components/game-image';
@@ -128,6 +129,19 @@ export default async function Location({ params }: { params: Promise<{ id: strin
 
   return (
     <WithTimers enabled={rotating}>
+      <CollectionJsonLd
+        name={`${name} mice`}
+        description={description}
+        path={`/locations/${resolvedParams.id}`}
+        image={locationImageUrl(location.id)}
+        entries={cheeseGroups.flatMap((group) =>
+          group.mice.map(({ mouse, slug }) => ({
+            name: mouse.name,
+            path: `/mice/${slug}`,
+            image: mouse.images ? mouseImageUrl(slug) : undefined,
+          })),
+        )}
+      />
       <Breadcrumbs
         items={[
           { name: 'Home', href: '/' },

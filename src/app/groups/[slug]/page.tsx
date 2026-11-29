@@ -2,13 +2,14 @@ import { notFound } from 'next/navigation';
 import React from 'react';
 
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import { CollectionJsonLd } from '@/components/json-ld';
 import { Heading } from '@/components/heading';
 import { MouseGrid } from '@/components/mouse-grid';
 
-import { getAllMiceGroups, getMiceForGroup, getMiceGroupBySlug } from '@/lib/game-data';
+import { getAllMiceGroups, getMiceForGroup, getMiceGroupBySlug, mouseSlug } from '@/lib/game-data';
 import { ogCard, pageMetadata } from '@/seo';
 import { cleanDescription, formatCount } from '@/utils';
-import { mouseGroupImageUrl } from '@/lib/image-urls';
+import { mouseGroupImageUrl, mouseImageUrl } from '@/lib/image-urls';
 import { SectionHeading } from '@/components/section-heading';
 
 export const dynamicParams = false;
@@ -54,6 +55,20 @@ export default async function GroupPage({ params }: { params: Promise<{ slug: st
 
   return (
     <div>
+      <CollectionJsonLd
+        name={group.name}
+        description={group.description ? cleanDescription(group.description) : undefined}
+        path={`/groups/${slug}`}
+        image={group.banner ? mouseGroupImageUrl(group.id) : undefined}
+        entries={mice.map((mouse) => {
+          const mouseUrlSlug = mouseSlug(mouse.type);
+          return {
+            name: mouse.name,
+            path: `/mice/${mouseUrlSlug}`,
+            image: mouse.images ? mouseImageUrl(mouseUrlSlug) : undefined,
+          };
+        })}
+      />
       {/* The group index lives on /mice ("Browse by group") — /groups only redirects there. */}
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Mice', href: '/mice' }, { name: group.name }]} />
 

@@ -4,6 +4,7 @@ import React from 'react';
 import { Link } from '@/components/site-link';
 
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import { CollectionJsonLd } from '@/components/json-ld';
 import { Heading } from '@/components/heading';
 import { getLocation, getLocations } from '@/lib/site-data';
 import { getMiceForRegionName } from '@/lib/game-data';
@@ -58,6 +59,15 @@ export default async function RegionPage({ params }: { params: Promise<{ id: str
 
   return (
     <>
+      <CollectionJsonLd
+        name={`${region.name} locations`}
+        path={`/regions/${id}`}
+        entries={locations.map((location) => ({
+          name: location.name,
+          path: `/locations/${location.id}`,
+          image: locationImageUrl(location.id),
+        }))}
+      />
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: region.name }]} />
 
       <Heading>{region.name}</Heading>

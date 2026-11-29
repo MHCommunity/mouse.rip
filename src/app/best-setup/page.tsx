@@ -5,20 +5,26 @@ import { Breadcrumbs } from '@/components/breadcrumbs';
 import { PageHeader } from '@/components/page-header';
 import { PageLink } from '@/components/page-link';
 
+import { ToolJsonLd } from '@/components/json-ld';
 import { ogCard, pageMetadata } from '@/seo';
 import { BestSetup, BestSetupFromUrl } from './best-setup';
 
-export const metadata = pageMetadata({
+const tool = {
   title: 'MouseHunt Best Setup',
   description:
     'Rank every MouseHunt weapon, base, and charm for a location and cheese by catches, points, or gold, or find the best setup for one mouse.',
   path: '/best-setup',
+};
+
+export const metadata = pageMetadata({
+  ...tool,
   image: ogCard({ title: 'Best setup', eyebrow: 'MouseHunt tool', icon: 'trophy', accent: 'amber' }),
 });
 
 export default function BestSetupPage() {
   return (
     <div>
+      <ToolJsonLd name={tool.title} description={tool.description} path={tool.path} />
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Tools', href: '/tools' }, { name: 'Best setup' }]} />
       <PageHeader
         title="Best setup"

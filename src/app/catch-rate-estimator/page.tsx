@@ -5,20 +5,26 @@ import { Breadcrumbs } from '@/components/breadcrumbs';
 import { PageHeader } from '@/components/page-header';
 import { PageLink } from '@/components/page-link';
 
+import { ToolJsonLd } from '@/components/json-ld';
 import { ogCard, pageMetadata } from '@/seo';
 import { CatchRateEstimator, CatchRateEstimatorFromUrl } from './estimator';
 
-export const metadata = pageMetadata({
+const tool = {
   title: 'MouseHunt Catch Rate Estimator',
   description:
     'Pick a MouseHunt location, cheese, and trap setup to see the attraction rate, catch rate, and minluck for every mouse there.',
   path: '/catch-rate-estimator',
+};
+
+export const metadata = pageMetadata({
+  ...tool,
   image: ogCard({ title: 'Catch rate estimator', eyebrow: 'MouseHunt tool', icon: 'scale', accent: 'pink' }),
 });
 
 export default function CatchRateEstimatorPage() {
   return (
     <div>
+      <ToolJsonLd name={tool.title} description={tool.description} path={tool.path} />
       <Breadcrumbs
         items={[{ name: 'Home', href: '/' }, { name: 'Tools', href: '/tools' }, { name: 'Catch rate estimator' }]}
       />

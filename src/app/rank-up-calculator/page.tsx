@@ -8,14 +8,19 @@ import { PageLink } from '@/components/page-link';
 import { titleImageUrl } from '@/lib/image-urls';
 import { getTitles } from '@/lib/site-data';
 import { WISDOM_BY_TITLE } from '@/lib/titles';
+import { ToolJsonLd } from '@/components/json-ld';
 import { ogCard, pageMetadata } from '@/seo';
 import { RankUpCalculator, RankUpCalculatorFromUrl, type RankTitle } from './rank-up-calculator';
 
-export const metadata = pageMetadata({
+const tool = {
   title: 'MouseHunt Rank-Up Calculator',
   description:
     'How much wisdom you need to reach your next MouseHunt title, or any title after it, and how many catches of a mouse that takes.',
   path: '/rank-up-calculator',
+};
+
+export const metadata = pageMetadata({
+  ...tool,
   image: ogCard({ title: 'Rank-up calculator', eyebrow: 'MouseHunt tool', icon: 'trending-up', accent: 'amber' }),
 });
 
@@ -32,6 +37,7 @@ export default function RankUpCalculatorPage() {
 
   return (
     <div className="max-w-3xl">
+      <ToolJsonLd name={tool.title} description={tool.description} path={tool.path} />
       <Breadcrumbs
         items={[{ name: 'Home', href: '/' }, { name: 'Tools', href: '/tools' }, { name: 'Rank-up calculator' }]}
       />
