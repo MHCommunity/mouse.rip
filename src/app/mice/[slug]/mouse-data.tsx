@@ -7,6 +7,7 @@ import { formatCompactNumber, formatNumber } from '@/utils';
 import { SectionHeading } from '@/components/section-heading';
 import { SourceLink } from '@/components/source-link';
 import { bestAttractionRow, formatAttractionRate } from '@/lib/attraction';
+import { isRetiredMap } from '@/lib/mouse-maps';
 
 // Rows shown before "Show all", so the long tail doesn't bury the sections below.
 const ATTRACTION_PREVIEW = 10;
@@ -183,6 +184,8 @@ export function MouseData({ attraction, maps }: { attraction: AttractionRow[]; m
   const cheeses = new Set(attractionRows.map((row) => row.cheese));
   const onlyCheese = cheeses.size === 1 && attractionRows.every((row) => !row.stage) ? attractionRows[0].cheese : null;
   const mapRows = maps.slice(0, MAPS_LIMIT);
+  // A mouse that's on no current map still lists the retired ones it was on.
+  const pastMapsOnly = maps.every((row) => isRetiredMap(row.map));
 
   return (
     <div className="mt-10 space-y-10">
@@ -232,8 +235,9 @@ export function MouseData({ attraction, maps }: { attraction: AttractionRow[]; m
 
       {maps.length > 0 && (
         <section>
-          <SectionHeading>Found on maps</SectionHeading>
+          <SectionHeading>{pastMapsOnly ? 'Found on past maps' : 'Found on maps'}</SectionHeading>
           <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+            {pastMapsOnly && 'This mouse isn’t on any current map. '}
             The share of each map type that included this mouse, from <SourceLink source="mhct" />.
           </p>
           <div className="mt-4">

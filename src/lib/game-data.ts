@@ -221,7 +221,7 @@ export function getMouseAttraction(mouseId: number): AttractionRow[] {
 
 const getMouseMapRows = lazy(() => readJson<Record<string, MouseMapRow[]>>('mouse-maps.json'));
 
-/** The treasure maps a mouse can turn up on now (from MHCT), leaving out retired ones. */
+/** The treasure maps a mouse can turn up on now (from MHCT), or the latest retired ones if it's on no current map. */
 export function getMouseMaps(mouseId: number): MouseMapRow[] {
   return currentMapRows(getMouseMapRows()[String(mouseId)] ?? []);
 }
