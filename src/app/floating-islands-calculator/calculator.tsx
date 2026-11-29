@@ -74,7 +74,7 @@ function BossNames({ boss }: { boss: Boss }) {
     <>
       {boss.mice.map((mouse, i) => (
         <React.Fragment key={mouse.type}>
-          {i > 0 && (i === boss.mice.length - 1 ? ' or ' : ', ')}
+          {i > 0 && (i < boss.mice.length - 1 ? ', ' : boss.mice.length > 2 ? ', or ' : ' or ')}
           <PageLink href={`/mice/${mouse.type.replaceAll('_', '-')}`}>{mouse.name}</PageLink>
         </React.Fragment>
       ))}
@@ -115,18 +115,29 @@ const EMPTY: Entries = {
 
 const isTile = (value: unknown): value is Tile => TILES.includes(value as Tile);
 
+const DECIMAL = /^\d*\.?\d*$/;
+
+/** Digits and one decimal point. A comma counts as the point, as many locales write "72,5". */
+const decimalInput = (value: string) => {
+  const [whole, ...rest] = value
+    .replaceAll(',', '.')
+    .replace(/[^0-9.]/g, '')
+    .split('.');
+  return rest.length > 0 ? `${whole}.${rest.join('')}` : whole;
+};
+
 /** Entries saved on an earlier visit, if they still make sense. */
 function parseEntries(saved: unknown): Entries | undefined {
   if (!saved || typeof saved !== 'object') return undefined;
   const entries = { ...EMPTY, ...saved } as Entries;
+  // The boss catch-rate field once let through a second decimal point. Lose that one field, not the whole setup.
+  if (typeof entries.wardenRate !== 'string' || !DECIMAL.test(entries.wardenRate)) entries.wardenRate = '';
   const valid =
     typeof entries.powerType === 'string' &&
     Array.isArray(entries.tiles) &&
     entries.tiles.length === 4 &&
     entries.tiles.every(isTile) &&
-    [entries.power, entries.luck, entries.wardenRate].every(
-      (value) => typeof value === 'string' && /^\d*\.?\d*$/.test(value),
-    ) &&
+    [entries.power, entries.luck].every((value) => typeof value === 'string' && DECIMAL.test(value)) &&
     [entries.highAltitude, entries.windBefore, entries.windAfter].every((value) => typeof value === 'boolean') &&
     [1, 2, 3, 4].includes(entries.shrines) &&
     (OCULUS_LEVELS as readonly number[]).includes(entries.oculus);
@@ -322,7 +333,7 @@ export function FloatingIslandsCalculator({ islands }: { islands: Island[] }) {
               autoComplete="off"
               placeholder={computedWarden !== undefined ? (computedWarden * 100).toFixed(1) : 'e.g. 50'}
               value={wardenRate}
-              onChange={(e: ChangeEvent<HTMLInputElement>) => set('wardenRate')(e.target.value.replace(/[^0-9.]/g, ''))}
+              onChange={(e: ChangeEvent<HTMLInputElement>) => set('wardenRate')(decimalInput(e.target.value))}
             />
             <span className="text-xs font-normal text-zinc-500 dark:text-zinc-400">
               Leave blank to work it out from your power and luck.
@@ -440,7 +451,8 @@ export function FloatingIslandsCalculator({ islands }: { islands: Island[] }) {
               {island?.label} {highAltitude ? 'high' : 'low'} altitude mice
             </SectionHeading>
             <p className="mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400">
-              On Cloud Cheesecake with no charm, with a {island?.label.toLowerCase()} trap.
+              On Cloud Cheesecake with no charm, with {/^[aeiou]/i.test(island?.label ?? '') ? 'an' : 'a'}{' '}
+              {island?.label} trap.
               {!highAltitude && ' Daydreamer and Kite Flyer don’t drop Sky Glass or Sky Ore.'}
             </p>
             <div

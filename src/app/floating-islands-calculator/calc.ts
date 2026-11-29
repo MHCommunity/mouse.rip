@@ -192,8 +192,11 @@ export function simulate(options: SimOptions): SimResult {
       }
     }
 
+    // Reaching the treasure allows for rounding, so a hunt can arrive a hair short of 40. Snap it there, and take the
+    // Bottled Wind setting from the phase, so the arriving hunt's loot uses the treasure's wind like the rest.
+    if (phase === 'treasure') steps = ISLAND_STEPS;
     const tile = Math.min(3, Math.floor(steps / TILE_STEPS)) + 1;
-    const wind = steps >= ISLAND_STEPS ? windAfter : windBefore;
+    const wind = phase === 'treasure' ? windAfter : windBefore;
     const base = 2 ** countUpTo('cache', tile) * (altitude + 1);
     const curds = countUpTo('curd', tile);
     const pirates = countUpTo('pirates', tile);

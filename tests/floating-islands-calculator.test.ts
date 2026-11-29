@@ -121,6 +121,24 @@ describe('simulate', () => {
     expect(stuck.rows[40].phase).toBe('warden');
     expect(stuck.noRetreat.total.glass).toBe(0);
   });
+
+  test('a hunt that reaches the treasure a rounding hair short of 40 gets the treasure’s wind', () => {
+    // At 90% with a 50% warden, the steps add up to 39.99999999999996 on the hunt that reaches the treasure.
+    const run = simulate({
+      tiles: ['-', '-', '-', '-'],
+      highAltitude: false,
+      catchRate: 0.9,
+      wardenCatchRate: 0.5,
+      resourceCatchRate: 0.9,
+      windBeforeTreasure: false,
+      windAfterTreasure: true,
+    });
+    const arrival = run.rows.find((row) => row.phase === 'treasure');
+    expect(arrival?.hunt).toBe(run.milestones.treasure ?? -1);
+    expect(arrival?.steps).toBe(40);
+    // (base 1 + 1 wind) × 90%.
+    expect(arrival?.glass).toBeCloseTo(1.8, 10);
+  });
 });
 
 describe('milestones', () => {
