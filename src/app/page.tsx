@@ -6,16 +6,18 @@ import { ArrowUpRightIcon, ChevronDownIcon, ScaleIcon } from '@heroicons/react/2
 import clsx from 'clsx';
 
 import { ItemList } from '@/components/item-list';
-import { RandomSearchExamples, SearchBar } from '@/components/search/search-button';
+import { SearchBar, SearchExamples } from '@/components/search/search-button';
 import { TINTS, type Tint } from '@/components/tool-card';
 import { TimersStrip } from '@/components/timers';
 
 import { getLocations, getResourcesByCategory, getPopularResources } from '@/lib/site-data';
 import { getAllGameItems, getAllMice } from '@/lib/game-data';
 import { itemImageUrl, locationImageUrl, mouseImageUrl } from '@/lib/image-urls';
-import { FIRST_SEARCH_EXAMPLE, searchExamplePool } from '@/lib/search-examples';
 import { pageMetadata } from '@/seo';
 import { formatNumber } from '@/utils';
+
+/** Searches that show off what search answers: a mouse, a tool by its abbreviation, and a page. */
+const searchExamples = ['Glazy', 'CRE', 'minluck'];
 
 export const metadata = pageMetadata({
   title: 'MouseHunt Guides, Tools, and a Full Mouse & Item Database',
@@ -241,12 +243,7 @@ export default function Home() {
         <div className="mt-5">
           {/* As wide as the cards below, so every box on the page shares one right edge. */}
           <SearchBar />
-          <RandomSearchExamples
-            first={FIRST_SEARCH_EXAMPLE}
-            pool={searchExamplePool()}
-            label="Try a mouse for its minluck and best cheese:"
-            className="mt-3"
-          />
+          <SearchExamples examples={searchExamples} label="Try:" className="mt-3" />
         </div>
 
         <p className="mt-4 text-sm text-pretty text-zinc-600 dark:text-zinc-400">

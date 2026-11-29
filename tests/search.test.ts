@@ -257,15 +257,11 @@ describe('weights', () => {
 });
 
 describe('home page examples', () => {
-  test('every mouse in the pool comes up first for the name it shows', async () => {
-    const { searchExamplePool, FIRST_SEARCH_EXAMPLE } = await import('@/lib/search-examples');
-    const pool = searchExamplePool();
-    expect(pool.length).toBeGreaterThan(100);
-    expect(pool).not.toContain(FIRST_SEARCH_EXAMPLE);
-    const missed = [FIRST_SEARCH_EXAMPLE, ...pool].filter((name) => {
-      const [first] = top(name);
-      return first?.kind !== 'mouse' || !first.title.startsWith(name.replace(/ Mouse$/, ''));
-    });
-    expect(missed).toEqual([]);
-  }, 120_000);
+  test.each([
+    ['Glazy', 'Glazy Mouse'],
+    ['CRE', 'Catch rate estimator'],
+    ['minluck', 'Minlucks'],
+  ])('%p comes up as %p first', (query, expected) => {
+    expect(titles(query, 1)).toEqual([expected]);
+  });
 });

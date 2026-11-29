@@ -127,47 +127,6 @@ export function SearchExamples({
   );
 }
 
-const NO_EXAMPLES: string[] = [];
-const noSubscription = () => () => {};
-let picked: { pool: string[]; names: string[] } | undefined;
-
-/** `count` names from `pool` at random, the same ones for as long as the page has that pool. */
-function pickFrom(pool: string[], count: number): string[] {
-  if (picked?.pool !== pool) {
-    const left = [...pool];
-    const names: string[] = [];
-    while (names.length < count && left.length > 0) {
-      names.push(left.splice(Math.floor(Math.random() * left.length), 1)[0]);
-    }
-    picked = { pool, names };
-  }
-  return picked.names;
-}
-
-/**
- * `first`, then `count` mice picked at random from `pool` on each visit. The page itself is built once, so the picks
- * happen in the browser; until then, `first` shows alone.
- */
-export function RandomSearchExamples({
-  first,
-  pool,
-  count = 2,
-  ...rest
-}: {
-  first: string;
-  pool: string[];
-  count?: number;
-  label?: string;
-  className?: string;
-}) {
-  const more = useSyncExternalStore(
-    noSubscription,
-    () => pickFrom(pool, count),
-    () => NO_EXAMPLES,
-  );
-  return <SearchExamples examples={[first, ...more]} {...rest} />;
-}
-
 /** Compact search trigger for the sidebar / navbar. */
 export function SearchButton({ className }: { className?: string }) {
   const { open, preload } = useSearch();
