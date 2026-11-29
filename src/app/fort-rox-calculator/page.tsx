@@ -5,8 +5,7 @@ import { MoonIcon } from '@heroicons/react/20/solid';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { PageHeader } from '@/components/page-header';
 import { PageLink } from '@/components/page-link';
-import catchRateData from '@/data/generated/catch-rate.json';
-import type { RawCatchRateData } from '@/lib/catch-rate/data';
+import { getCatchRateData } from '@/lib/game-data';
 
 import { FortRoxCalculator } from './calculator';
 import { fortRoxData } from './data';
@@ -15,7 +14,7 @@ const SHEET_URL = 'https://docs.google.com/spreadsheets/d/10ifEkCan2L0g3H4qKAbYo
 
 export default function FortRoxCalculatorPage() {
   // Read at build time; only Fort Rox's populations and the gear to pick reach the browser.
-  const data = fortRoxData(catchRateData as unknown as RawCatchRateData);
+  const data = fortRoxData(getCatchRateData());
 
   return (
     <div className="max-w-4xl">

@@ -43,7 +43,8 @@ import {
 
 const data = furomaRiftData(raw as unknown as RawCatchRateData);
 const catalog = buildCatalog(data);
-const loot = pagodaLoot(itemDrops as unknown as Record<string, ItemDropper[]>);
+const drops = itemDrops as unknown as Record<string, ItemDropper[]>;
+const loot = pagodaLoot((itemId) => drops[String(itemId)] ?? []);
 
 // Toast's Hunts tab at battery 10 with Null Onyx Gorgonzola: CRE!H1 (catch), H2 (fail to attract), H3 (fail to catch).
 const TOAST_CATCH = 0.7952036026;

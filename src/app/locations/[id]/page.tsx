@@ -9,7 +9,7 @@ import { ItemList } from '@/components/item-list';
 import { Link } from '@/components/site-link';
 
 import { getResourcesForLocation, getLocation, getLocations, getTrapEffects } from '@/lib/site-data';
-import { getItemsForEnvironment, getLocationLoot, itemSlug } from '@/lib/game-data';
+import { getCatchRateData, getItemsForEnvironment, getLocationLoot, itemSlug } from '@/lib/game-data';
 import { ogCard, pageMetadata } from '@/seo';
 import { cleanDescription } from '@/utils';
 import { itemImageUrl, locationHeaderImageUrl, locationImageUrl, mouseImageUrl } from '@/lib/image-urls';
@@ -23,7 +23,6 @@ import { LocationLoot } from './location-loot';
 import { LocationTimerPanel, TimersProvider } from '@/components/timers';
 import { TIMER_LOCATION_NAMES } from '@/lib/timer-locations';
 import { ToolCard } from '@/components/tool-card';
-import catchRateData from '@/data/generated/catch-rate.json';
 
 export const dynamicParams = false;
 
@@ -116,7 +115,7 @@ export default async function Location({ params }: { params: Promise<{ id: strin
     : [];
   const environmentKey = location.environmentId ?? location.id;
   // The catch rate tools know locations by the game's id; match this page to one by name.
-  const catchRateLocation = catchRateData.locations.find((entry) => entry.name === location.name)?.id;
+  const catchRateLocation = getCatchRateData().locations.find((entry) => entry.name === location.name)?.id;
   const locationItems = getItemsForEnvironment(environmentKey);
 
   // Guides and tools written for this location lead the page. Site-wide ones, and broad ones

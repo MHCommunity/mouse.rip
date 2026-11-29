@@ -8,6 +8,7 @@ import { Link } from '@/components/site-link';
 
 import {
   getAllMice,
+  getCatchRateData,
   getMiceForGroup,
   getMiceGroupBySlug,
   getMouseAttraction,
@@ -26,8 +27,7 @@ import {
   powerTypeSetLabel,
 } from '@/lib/power-types';
 import { JsonLd } from '@/components/json-ld';
-import catchRateData from '@/data/generated/catch-rate.json';
-import { buildCatalog, type Catalog, type RawCatchRateData } from '@/lib/catch-rate/data';
+import { buildCatalog, type Catalog } from '@/lib/catch-rate/data';
 import { bestSetupLinkFor } from '@/lib/catch-rate/options';
 import { mouseJsonLd, mouseSeo } from '@/lib/entity-seo';
 import { ogCard, pageMetadata } from '@/seo';
@@ -71,7 +71,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 // worker, and only on the server: this page is prerendered, so none of it reaches the browser.
 let catalog: Catalog | undefined;
 function catchRateCatalog(): Catalog {
-  catalog ??= buildCatalog(catchRateData as unknown as RawCatchRateData);
+  catalog ??= buildCatalog(getCatchRateData());
   return catalog;
 }
 

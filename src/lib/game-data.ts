@@ -16,6 +16,7 @@ import type {
   Mouse,
   MouseMapRow,
 } from '@/types';
+import type { RawCatchRateData } from '@/lib/catch-rate/data';
 import { currentMapRows } from '@/lib/mouse-maps';
 
 // These datasets are large (multiple MB). We read them from disk at build time
@@ -226,10 +227,15 @@ export function getMouseMaps(mouseId: number): MouseMapRow[] {
   return currentMapRows(getMouseMapRows()[String(mouseId)] ?? []);
 }
 
+const getCatchRate = lazy(() => readJson<RawCatchRateData>('catch-rate.json'));
+
+/** The catch rate estimator's populations and stats. Pages slice what they need from it at build time. */
+export function getCatchRateData(): RawCatchRateData {
+  return getCatchRate();
+}
+
 const getEstimatorItems = lazy(() => {
-  const { weapons, bases, charms } = readJson<{ weapons: string[][]; bases: string[][]; charms: string[][] }>(
-    'catch-rate.json',
-  );
+  const { weapons, bases, charms } = getCatchRate();
   return {
     weapon: new Set(weapons.map(([type]) => type)),
     base: new Set(bases.map(([type]) => type)),

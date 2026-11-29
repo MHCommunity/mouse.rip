@@ -5,8 +5,7 @@ import { ClockIcon } from '@heroicons/react/20/solid';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { PageHeader } from '@/components/page-header';
 import { PageLink } from '@/components/page-link';
-import catchRateData from '@/data/generated/catch-rate.json';
-import type { RawCatchRateData } from '@/lib/catch-rate/data';
+import { getCatchRateData } from '@/lib/game-data';
 
 import { SandCalculator } from './calculator';
 import { sandCalculatorData } from './data';
@@ -15,7 +14,7 @@ const SHEET_URL = 'https://docs.google.com/spreadsheets/d/1vs19Prjn2dS3SeRcWVSm0
 
 export default function BristleWoodsSandCalculatorPage() {
   // Read at build time; only the Acolyte Chamber's populations and the gear to pick reach the browser.
-  const data = sandCalculatorData(catchRateData as unknown as RawCatchRateData);
+  const data = sandCalculatorData(getCatchRateData());
 
   return (
     <div className="max-w-4xl">

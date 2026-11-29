@@ -29,10 +29,10 @@ export function furomaRiftData(raw: RawCatchRateData): RawCatchRateData {
 }
 
 /** What each Furoma Rift mouse drops a catch, from MHCT's item drop rates. */
-export function pagodaLoot(drops: Record<string, ItemDropper[]>): PagodaLoot {
+export function pagodaLoot(dropsFor: (itemId: number) => ItemDropper[]): PagodaLoot {
   const loot: PagodaLoot = {};
   for (const item of LOOT_ITEMS) {
-    for (const row of drops[String(item.id)] ?? []) {
+    for (const row of dropsFor(item.id)) {
       if (!row.locations.includes('Furoma Rift')) continue;
       const mouse = row.mouse_slug.replaceAll('-', '_');
       const chance = row.drop_likelihood / 100;

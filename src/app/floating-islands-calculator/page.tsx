@@ -5,8 +5,8 @@ import { Breadcrumbs } from '@/components/breadcrumbs';
 import { PageHeader } from '@/components/page-header';
 import { PageLink } from '@/components/page-link';
 
-import catchRateData from '@/data/generated/catch-rate.json';
-import { buildCatalog, type RawCatchRateData } from '@/lib/catch-rate/data';
+import { buildCatalog } from '@/lib/catch-rate/data';
+import { getCatchRateData } from '@/lib/game-data';
 
 import { FloatingIslandsCalculator, type Island } from './calculator';
 import { ISLAND_TYPES, islandBoss, islandLabel, islandMice } from './island-data';
@@ -15,7 +15,7 @@ const SHEET_URL = 'https://docs.google.com/spreadsheets/d/1ZBjxkAWYJNYIQKQrWxcm8
 
 export default function FloatingIslandsCalculatorPage() {
   // Read at build time; only the few dozen island mice reach the browser.
-  const catalog = buildCatalog(catchRateData as unknown as RawCatchRateData);
+  const catalog = buildCatalog(getCatchRateData());
   const islands: Island[] = ISLAND_TYPES.map((powerType) => ({
     powerType,
     label: islandLabel(powerType),

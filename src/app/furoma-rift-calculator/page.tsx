@@ -5,17 +5,15 @@ import { Battery50Icon } from '@heroicons/react/20/solid';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { PageHeader } from '@/components/page-header';
 import { PageLink } from '@/components/page-link';
-import catchRateData from '@/data/generated/catch-rate.json';
-import itemDrops from '@/data/generated/item-drops.json';
-import type { RawCatchRateData } from '@/lib/catch-rate/data';
+import { getCatchRateData, getItemDrops } from '@/lib/game-data';
 
 import { FuromaRiftCalculator } from './calculator';
-import { TOAST_SHEET, ULVER_SHEET, furomaRiftData, pagodaLoot, type ItemDropper } from './data';
+import { TOAST_SHEET, ULVER_SHEET, furomaRiftData, pagodaLoot } from './data';
 
 export default function FuromaRiftCalculatorPage() {
   // Read at build time; only the Furoma Rift's populations, the Rift weapons, and the Pagoda's drops reach the browser.
-  const data = furomaRiftData(catchRateData as unknown as RawCatchRateData);
-  const loot = pagodaLoot(itemDrops as unknown as Record<string, ItemDropper[]>);
+  const data = furomaRiftData(getCatchRateData());
+  const loot = pagodaLoot(getItemDrops);
 
   return (
     <div className="max-w-4xl">
