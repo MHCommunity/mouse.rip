@@ -118,10 +118,20 @@ const optionalNumber = (value: unknown) => value === undefined || (typeof value 
 const isLevel = (part: Part, value: unknown) =>
   typeof value === 'number' && Number.isInteger(value) && value >= MIN_LEVEL[part] && value <= MAX_LEVEL[part];
 
+/** A cleared number as saved: null, since JSON leaves undefined out and a field that's left out takes its default. */
+type Saved = { [K in keyof Entries]: Exclude<Entries[K], undefined> | (undefined extends Entries[K] ? null : never) };
+
+const swap = (value: object, empty: null | undefined) =>
+  Object.fromEntries(Object.entries(value).map(([key, field]) => [key, field ?? empty]));
+const toSaved = (entries: Entries) => swap(entries, null) as Saved;
+const fromSaved = (saved: Saved) => swap(saved, undefined) as Entries;
+
+const EMPTY_SAVED = toSaved(EMPTY);
+
 /** Entries saved on an earlier visit, if they still make sense. */
-function parseEntries(saved: unknown): Entries | undefined {
+function parseEntries(saved: unknown): Saved | undefined {
   if (!saved || typeof saved !== 'object') return undefined;
-  const partial = saved as Partial<Entries>;
+  const partial: Partial<Entries> = fromSaved(saved as Saved);
   const entries: Entries = {
     ...EMPTY,
     ...partial,
@@ -138,7 +148,7 @@ function parseEntries(saved: unknown): Entries | undefined {
     STAGES.every((stage) => (CHEESES as readonly string[]).includes(entries.cheese[stage])) &&
     PARTS.every((part) => isLevel(part, entries.fort[part])) &&
     entries.order.every((part) => (PARTS as readonly string[]).includes(part));
-  return valid ? entries : undefined;
+  return valid ? toSaved(entries) : undefined;
 }
 
 const itemHref = (type: string) => `/items/${type.replaceAll('_', '-')}`;
@@ -233,13 +243,21 @@ const stepsOf = (choices: Choices) =>
 
 export function FortRoxCalculator({ data }: { data: RawCatchRateData }) {
   const catalog = useMemo(() => buildCatalog(data), [data]);
-  const [entries, setEntries] = useStoredState('mouse.rip:fort-rox-calculator', EMPTY, parseEntries);
+  const [saved, setSaved] = useStoredState('mouse.rip:fort-rox-calculator', EMPTY_SAVED, parseEntries);
+  const entries = useMemo(() => fromSaved(saved), [saved]);
+  const setEntries = (update: (current: Entries) => Entries) =>
+    setSaved((current) => toSaved(update(fromSaved(current))));
   const set =
     <K extends keyof Entries>(key: K) =>
     (value: Entries[K]) =>
       setEntries((current) => ({ ...current, [key]: value }));
   const setFort = (part: Part) => (value: number) =>
-    setEntries((current) => ({ ...current, fort: { ...current.fort, [part]: value } }));
+    setEntries((current) => {
+      const fort = { ...current.fort, [part]: value };
+      // A lower wall can't hold the health typed for the old one, and the field should show what the night uses.
+      const health = current.health === undefined ? undefined : Math.min(current.health, WALL_HEALTH[fort.wall]);
+      return { ...current, fort, health };
+    });
   const setCheese = (stage: Stage) => (value: Cheese) =>
     setEntries((current) => ({ ...current, cheese: { ...current.cheese, [stage]: value } }));
 
@@ -493,20 +511,33 @@ function UpgradeList({
   };
 
   // A moved row's buttons are new to the keyboard user's place, so focus follows the row rather than staying put.
-  const moveButtons = useRef(new Map<string, HTMLButtonElement>());
-  const pendingFocus = useRef<{ id: number; direction: MoveDirection } | undefined>(undefined);
+  // A removed row takes its focused button with it, so focus goes to the row that takes its place, or to the first
+  // Add button once the list is empty.
+  const buttons = useRef(new Map<string, HTMLButtonElement>());
+  const pendingFocus = useRef<
+    | { kind: 'move'; id: number; direction: MoveDirection }
+    | { kind: 'remove'; id: number }
+    | { kind: 'add' }
+    | undefined
+  >(undefined);
   useEffect(() => {
     const pending = pendingFocus.current;
     if (!pending) return;
     pendingFocus.current = undefined;
-    const other: MoveDirection = pending.direction === 'up' ? 'down' : 'up';
-    const pressed = moveButtons.current.get(`${pending.id}-${pending.direction}`);
-    const target = pressed && !pressed.disabled ? pressed : moveButtons.current.get(`${pending.id}-${other}`);
-    target?.focus();
+    if (pending.kind === 'move') {
+      const other: MoveDirection = pending.direction === 'up' ? 'down' : 'up';
+      const pressed = buttons.current.get(`${pending.id}-${pending.direction}`);
+      const target = pressed && !pressed.disabled ? pressed : buttons.current.get(`${pending.id}-${other}`);
+      target?.focus();
+    } else if (pending.kind === 'remove') {
+      buttons.current.get(`${pending.id}-remove`)?.focus();
+    } else {
+      buttons.current.get(`add-${PARTS[0]}`)?.focus();
+    }
   });
-  const moveButtonRef = (id: number, direction: MoveDirection) => (element: HTMLButtonElement | null) => {
-    if (element) moveButtons.current.set(`${id}-${direction}`, element);
-    else moveButtons.current.delete(`${id}-${direction}`);
+  const buttonRef = (key: string) => (element: HTMLButtonElement | null) => {
+    if (element) buttons.current.set(key, element);
+    else buttons.current.delete(key);
   };
 
   const move = (index: number, direction: MoveDirection) => {
@@ -517,8 +548,24 @@ function UpgradeList({
     const [id] = nextIds.splice(index, 1);
     order.splice(to, 0, part);
     nextIds.splice(to, 0, id);
-    pendingFocus.current = { id, direction };
+    pendingFocus.current = { kind: 'move', id, direction };
     update(order, nextIds);
+  };
+
+  const remove = (index: number) => {
+    const nextIds = rowIds.filter((_, i) => i !== index);
+    // The row that slides into this place, or the one above when the last row goes.
+    const focusId = nextIds[index] ?? nextIds[index - 1];
+    pendingFocus.current = focusId === undefined ? { kind: 'add' } : { kind: 'remove', id: focusId };
+    update(
+      entries.order.filter((_, i) => i !== index),
+      nextIds,
+    );
+  };
+
+  const clear = () => {
+    pendingFocus.current = { kind: 'add' };
+    update([], []);
   };
 
   return (
@@ -548,35 +595,31 @@ function UpgradeList({
                   )}
                 </span>
                 <button
-                  ref={moveButtonRef(id, 'up')}
+                  ref={buttonRef(`${id}-up`)}
                   type="button"
                   className={smallButtonClasses}
                   disabled={index === 0}
                   onClick={() => move(index, 'up')}
-                  aria-label={`Move ${PART_NAME[part]} up`}
+                  aria-label={`Move ${upgrade?.name ?? PART_NAME[part]} up`}
                 >
                   ↑
                 </button>
                 <button
-                  ref={moveButtonRef(id, 'down')}
+                  ref={buttonRef(`${id}-down`)}
                   type="button"
                   className={smallButtonClasses}
                   disabled={index === entries.order.length - 1}
                   onClick={() => move(index, 'down')}
-                  aria-label={`Move ${PART_NAME[part]} down`}
+                  aria-label={`Move ${upgrade?.name ?? PART_NAME[part]} down`}
                 >
                   ↓
                 </button>
                 <button
+                  ref={buttonRef(`${id}-remove`)}
                   type="button"
                   className={smallButtonClasses}
-                  onClick={() =>
-                    update(
-                      entries.order.filter((_, i) => i !== index),
-                      rowIds.filter((_, i) => i !== index),
-                    )
-                  }
-                  aria-label={`Remove ${PART_NAME[part]}`}
+                  onClick={() => remove(index)}
+                  aria-label={`Remove ${upgrade?.name ?? PART_NAME[part]}`}
                 >
                   ×
                 </button>
@@ -591,6 +634,7 @@ function UpgradeList({
         {PARTS.map((part) => (
           <button
             key={part}
+            ref={buttonRef(`add-${part}`)}
             type="button"
             className={smallButtonClasses}
             onClick={() => update([...entries.order, part], [...rowIds, ...freshIds(1)])}
@@ -599,7 +643,7 @@ function UpgradeList({
           </button>
         ))}
         {entries.order.length > 0 && (
-          <button type="button" className={smallButtonClasses} onClick={() => update([], [])}>
+          <button type="button" className={smallButtonClasses} onClick={clear}>
             Clear
           </button>
         )}
