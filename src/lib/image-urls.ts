@@ -6,18 +6,13 @@ function assetSlug(value: string): string {
 
 /**
  * Item art kept in this repo (public/images/items/large) instead of on the CDN, because the game's file is far
- * heavier than a 160px picture needs: every one of these is over 500 KB there, up to 4.5 MB. The copies here are
+ * heavier than a 160px picture needs: plain pictures at 1000px or more, over 500 KB there. The copies here are
  * 320px. To add another: put a resized copy in that folder and its slug here.
+ *
+ * Animated art (the Mythical Rainbow Diamond, the Idea Germ and others) comes from the CDN as it is, 1.4 to 4.4 MB,
+ * so it stays animated.
  */
 export const LOCAL_ITEM_ART = new Set([
-  // Animated in the game (12 to 83 frames); stills here.
-  'cerulean-chrome-ingot-stat-item',
-  'dragons-eye-stat-item',
-  'idea-germ-stat-item',
-  'mythical-dragon-heart-stat-item',
-  'mythical-rainbow-diamond-convertible',
-  'origin-of-dragons-scroll-case-convertible',
-  // Plain pictures at 1000px or more.
   'airship-balloon-vrift-stat-item',
   'chrome-dragon-slayer-cannon-kit-crafting-item',
   'sb-supply-pack',

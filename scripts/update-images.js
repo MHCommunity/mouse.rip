@@ -118,10 +118,7 @@ function wantedImages({ mice, items, groups, environments, regions }) {
 
   for (const item of items) {
     const images = item.images ?? {};
-    want(
-      [images.upscaled, images.best, images.large, images.thumbnail],
-      imagePath(item.type, 'items', 'large', 'png'),
-    );
+    want([images.upscaled, images.best, images.large, images.thumbnail], imagePath(item.type, 'items', 'large', 'png'));
     want([images.thumbnail, images.best, images.large], imagePath(item.type, 'items', 'thumbnail', 'png'));
     // How weapons, bases and skins are drawn in a trap setup. Nothing shows them yet; kept so they're there when it does.
     want(images.trap, imagePath(item.type, 'items', 'trap', 'png'));
