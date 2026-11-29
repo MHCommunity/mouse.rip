@@ -32,6 +32,8 @@ const nextConfig: NextConfig = {
       { source: '/marketplace', destination: '/items?tradable=1', permanent: true },
       // The groups overview is on the combined /mice page; each group keeps its own /groups/<slug> page.
       { source: '/groups', destination: '/mice', permanent: true },
+      // The old site's mouse search, which still gets search traffic.
+      { source: '/find-mouse', destination: '/mice', permanent: true },
       // Retired userscripts that a listed one replaces.
       {
         source: '/userscripts/minluck-and-catch-rate-estimate',
@@ -62,21 +64,6 @@ const nextConfig: NextConfig = {
           ...(process.env.NODE_ENV === 'production'
             ? [{ key: 'Content-Security-Policy-Report-Only', value: CONTENT_SECURITY_POLICY }]
             : []),
-        ],
-      },
-      {
-        source: '/:path*',
-        has: [
-          {
-            type: 'host',
-            value: 'preview.mouse.rip',
-          },
-        ],
-        headers: [
-          {
-            key: 'X-Robots-Tag',
-            value: 'noindex, nofollow, noarchive',
-          },
         ],
       },
     ];
