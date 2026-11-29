@@ -345,7 +345,10 @@ const ABBREVIATION_WEIGHT = 950;
  * trap parts or the Digby Scroll Case, enough to beat a listed term's extra keyword match and no more.
  */
 const TRAP_ABBREVIATION_BONUS = 20;
-/** Initials that spell a word in an item name ("best") still find the item, just not ahead of anything else. */
+/**
+ * Initials that spell a word in an item name, or an abbreviation that's a word in a page title ("best" for the
+ * Blazing Ember Spear Trap, against Best setup), still find the item, just not ahead of anything else.
+ */
 const WORD_INITIALS_WEIGHT = 0;
 
 /** Kinds of item whose initials hunters actually say ("SSDB", "EPCT"), so they're worth showing as a badge. */
@@ -353,9 +356,12 @@ const INITIALS_SHOWN = new Set(['weapon', 'base']);
 
 const compact = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, '');
 
+/** Every word in the site's own page titles, so a listed abbreviation that's also one of them doesn't outrank the page. */
+const PAGE_TITLE_WORDS = new Set(PAGE_RECORDS.flatMap((record) => record.title.toLowerCase().split(/[^a-z0-9]+/)));
+
 /**
- * @param words Every word in the item names. Initials that spell one ("best" for the Blazing Ember Spear Trap)
- *   still find the item, but don't put it above things named with the word.
+ * @param words Every word in the item names. Initials that spell one still find the item, but don't put it above
+ *   things named with the word.
  */
 function toGameItemRecord(item: IndexedItem, words: Set<string> = new Set()): SearchRecord {
   const { terms, listed } = itemAbbreviations(item.type, item.name);
@@ -367,7 +373,7 @@ function toGameItemRecord(item: IndexedItem, words: Set<string> = new Set()): Se
       .filter((term) => /^[a-z0-9]+$/.test(term) && !name.includes(term))
       .map((term) => [
         term,
-        !listed && words.has(term)
+        (!listed && words.has(term)) || PAGE_TITLE_WORDS.has(term)
           ? WORD_INITIALS_WEIGHT
           : ABBREVIATION_WEIGHT + (INITIALS_SHOWN.has(item.classification) ? TRAP_ABBREVIATION_BONUS : 0),
       ]),

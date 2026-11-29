@@ -105,6 +105,8 @@ describe('searchRecords', () => {
     ['map planner', 'Treasure map planner'],
     ['catch rate estimator', 'Catch rate estimator'],
     ['best setup', 'Best setup'],
+    // The Blazing Ember Spear Trap's abbreviation is a word in this page's title.
+    ['best', 'Best setup'],
     ['rank up', 'Rank-up calculator'],
     ['rankings', 'Mice ranked'],
     ['spreadsheets', 'Spreadsheets'],
