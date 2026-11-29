@@ -351,6 +351,11 @@ const TRAP_ABBREVIATION_BONUS = 20;
  */
 const WORD_INITIALS_WEIGHT = 0;
 
+/** Words that name a kind of item ("charm", "base"), never one item. */
+const ITEM_KIND_WORDS = new Set(
+  [...Object.keys(CLASSIFICATION_TERMS), ...Object.values(CLASSIFICATION_TERMS)].flatMap((words) => words.split(' ')),
+);
+
 /** Kinds of item whose initials hunters actually say ("SSDB", "EPCT"), so they're worth showing as a badge. */
 const INITIALS_SHOWN = new Set(['weapon', 'base']);
 
@@ -364,7 +369,11 @@ const PAGE_TITLE_WORDS = new Set(PAGE_RECORDS.flatMap((record) => record.title.t
  *   things named with the word.
  */
 function toGameItemRecord(item: IndexedItem, words: Set<string> = new Set()): SearchRecord {
-  const { terms, listed } = itemAbbreviations(item.type, item.name);
+  const found = itemAbbreviations(item.type, item.name);
+  const listed = found.listed;
+  // MH Improved's list tags some traps and bases with "charm" as a cross-reference, not a name for them; matched
+  // like an abbreviation, it put Ice Blaster ahead of every actual charm.
+  const terms = found.terms.filter((term) => !ITEM_KIND_WORDS.has(term));
   const name = compact(item.name);
   const weights = Object.fromEntries(
     terms
@@ -405,11 +414,22 @@ function toGameItemRecord(item: IndexedItem, words: Set<string> = new Set()): Se
  * search — from the same shared chunks the /items and /mice
  * browsers use, so whichever comes first pays for both.
  */
+let gameItemRecords: Promise<SearchRecord[]> | undefined;
+
 export function loadGameItemRecords(): Promise<SearchRecord[]> {
-  return loadItemIndex().then((items) => {
-    const words = new Set(items.flatMap((item) => item.name.toLowerCase().split(/[^a-z0-9]+/)));
-    return items.map((item) => toGameItemRecord(item, words));
-  });
+  // Built once: the search dialog asks on every open, and expanding 4,000 items' abbreviations isn't free.
+  gameItemRecords ??= loadItemIndex().then(
+    (items) => {
+      const words = new Set(items.flatMap((item) => item.name.toLowerCase().split(/[^a-z0-9]+/)));
+      return items.map((item) => toGameItemRecord(item, words));
+    },
+    (error: unknown) => {
+      // A failed load is retried on the next open.
+      gameItemRecords = undefined;
+      throw error;
+    },
+  );
+  return gameItemRecords;
 }
 
 export function loadMouseRecords(): Promise<SearchRecord[]> {
