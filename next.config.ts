@@ -30,6 +30,8 @@ const nextConfig: NextConfig = {
       { source: '/cre', destination: '/catch-rate-estimator', permanent: true },
       // Prices are on each item's page now.
       { source: '/marketplace', destination: '/items?tradable=1', permanent: true },
+      // The groups overview is on the combined /mice page; each group keeps its own /groups/<slug> page.
+      { source: '/groups', destination: '/mice', permanent: true },
       // Retired userscripts that a listed one replaces.
       {
         source: '/userscripts/minluck-and-catch-rate-estimate',
