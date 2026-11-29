@@ -14,6 +14,7 @@ import {
   fetchPerEntity,
   isLocationLoot,
   requireArray,
+  requireTrapEffects,
   selectPreferredItemsByName,
   validateItemReferences,
   validateMinimumCoverage,
@@ -51,6 +52,37 @@ describe('update-data guards', () => {
     ]);
     expect(picked.get('Box').id).toBe(2);
     expect(picked.get('Key').id).toBe(4);
+  });
+});
+
+describe('requireTrapEffects', () => {
+  const effect = {
+    name: 'Any Drillbot',
+    effect: 'Drops scrap metal',
+    items: [{ id: 42, type: 'chrome_drillbot_weapon', name: 'Chrome DrillBot' }],
+  };
+  const location = (overrides: object) => [{ region: 'Gnawnia', location: 'Meadow', effects: [effect], ...overrides }];
+
+  test('accepts the checked-in snapshot', () => {
+    const snapshot = JSON.parse(
+      fs.readFileSync(path.join(__dirname, '../src/data/generated/trap-effects.json'), 'utf8'),
+    );
+    expect(requireTrapEffects(snapshot, 'trap-effects')).toBe(snapshot);
+  });
+
+  test('rejects an effect without an items array', () => {
+    expect(() => requireTrapEffects(location({ effects: [{ ...effect, items: undefined }] }), 'trap-effects')).toThrow(
+      'trap-effects: Meadow effect 0 has no valid items',
+    );
+  });
+
+  test('rejects a location without effects, and an item without a type', () => {
+    expect(() => requireTrapEffects(location({ effects: null }), 'trap-effects')).toThrow(
+      'Meadow has no valid effects',
+    );
+    expect(() =>
+      requireTrapEffects(location({ effects: [{ ...effect, items: [{ id: 1, name: 'x' }] }] }), 'trap-effects'),
+    ).toThrow('has no valid item');
   });
 });
 

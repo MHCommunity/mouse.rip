@@ -69,6 +69,27 @@ const requireRecord = (value, label) => {
   return value;
 };
 
+// The page maps every effect's items, so a record missing a field would break the build, not just one row.
+export const requireTrapEffects = (locations, label) => {
+  const fail = (where, field) => {
+    throw new TypeError(`${label}: ${where} has no valid ${field}`);
+  };
+  locations.forEach((location, l) => {
+    if ('string' !== typeof location?.location) fail(`location ${l}`, 'location');
+    if (!Array.isArray(location.effects)) fail(location.location, 'effects');
+    location.effects.forEach((effect, e) => {
+      const where = `${location.location} effect ${e}`;
+      if ('string' !== typeof effect?.name) fail(where, 'name');
+      if ('string' !== typeof effect.effect) fail(where, 'effect');
+      if (!Array.isArray(effect.items)) fail(where, 'items');
+      for (const item of effect.items) {
+        if ('string' !== typeof item?.type || 'string' !== typeof item.name) fail(where, 'item');
+      }
+    });
+  });
+  return locations;
+};
+
 // Labels allowed to shrink past the coverage floor on this run, for when the API
 // deliberately serves less (e.g. ALLOW_SHRINK=item-drops,location-loot).
 const ALLOW_SHRINK = new Set(
@@ -118,8 +139,9 @@ const updateDataFiles = async () => {
     { file: 'mice-regions', shape: 'array', validateCoverage: true },
     { file: 'titles', shape: 'array', validateCoverage: true },
     { file: 'relic-hunter-hints', shape: 'record', validateCoverage: true },
-    // The community trap effects sheet, which the API reads and links to items.
-    { file: 'trap-effects', shape: 'array', validateCoverage: true },
+    // The community trap effects sheet, which the API reads and links to items. The sheet can be down or
+    // misread, so a failure keeps last week's snapshot instead of stopping the rest of the update.
+    { file: 'trap-effects', shape: 'array', validateCoverage: true, validate: requireTrapEffects, optional: true },
     { file: 'game-items', shape: 'array', validateCoverage: true },
   ];
 
@@ -142,16 +164,25 @@ const updateDataFiles = async () => {
   for (const config of files) {
     const { file } = config;
     const endpoint = 'game-items' === file ? 'items' : file;
-    let json = await fetchJson(endpoint);
-    json = 'array' === config.shape ? requireArray(json, endpoint) : requireRecord(json, endpoint);
+    let json;
+    try {
+      json = await fetchJson(endpoint);
+      json = 'array' === config.shape ? requireArray(json, endpoint) : requireRecord(json, endpoint);
+      config.validate?.(json, endpoint);
 
-    if (config.validateCoverage) {
-      const previous = readGenerated(file, 'array' === config.shape ? [] : {});
-      validateMinimumCoverage(
-        file,
-        'array' === config.shape ? json.length : Object.keys(json).length,
-        'array' === config.shape && Array.isArray(previous) ? previous.length : Object.keys(previous).length,
-      );
+      if (config.validateCoverage) {
+        const previous = readGenerated(file, 'array' === config.shape ? [] : {});
+        validateMinimumCoverage(
+          file,
+          'array' === config.shape ? json.length : Object.keys(json).length,
+          'array' === config.shape && Array.isArray(previous) ? previous.length : Object.keys(previous).length,
+        );
+      }
+    } catch (error) {
+      if (!config.optional) throw error;
+      // A ::warning:: line shows as an annotation on the GitHub Actions run.
+      console.warn(`::warning::${file} not updated, keeping the previous snapshot: ${error.message}`);
+      continue;
     }
 
     console.log(`Updating ${file}...`);
