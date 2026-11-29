@@ -12,6 +12,10 @@ export const ResourceSchema = z.object({
   priority: z.number().optional(),
   highlight: z.boolean().optional(),
   tags: z.array(z.string()).optional(),
+  /** Guides only: who wrote it, as the guide itself credits them. */
+  authors: z.array(z.string()).optional(),
+  /** Guides only: when the guide was last updated (YYYY-MM or YYYY-MM-DD): the date it states, else a best guess. */
+  updated: z.string().optional(),
   /** Userscripts only: MouseHunt Improved has the same feature built in. */
   mhImproved: z.boolean().optional(),
   /** Extensions only: store pages to install from, as { browser: 'Chrome', url }. */

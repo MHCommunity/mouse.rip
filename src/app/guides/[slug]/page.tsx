@@ -54,6 +54,18 @@ function sourceName(url: string): string {
   }
 }
 
+const listFormat = new Intl.ListFormat('en-US', { type: 'conjunction' });
+
+/** "2026-11-26" or "2026-11" as "November 2026": the day doesn't matter to a reader. */
+function formatMonth(date: string): string {
+  const [year, month] = date.split('-').map(Number);
+  return new Date(Date.UTC(year, month - 1)).toLocaleDateString('en-US', {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
 export default async function Guide({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const guide = getGuide(slug);
@@ -80,7 +92,10 @@ export default async function Guide({ params }: { params: Promise<{ slug: string
             description: guide.description,
             url,
             mainEntityOfPage: url,
-            about: 'MouseHunt',
+            about: { '@type': 'VideoGame', name: 'MouseHunt' },
+            ...(guide.authors?.length ? { author: guide.authors.map((name) => ({ '@type': 'Person', name })) } : {}),
+            ...(guide.updated ? { dateModified: guide.updated } : {}),
+            publisher: { '@type': 'Organization', name: 'mouse.rip', url: 'https://mouse.rip' },
             isPartOf: { '@type': 'WebSite', name: 'mouse.rip', url: 'https://mouse.rip' },
           }),
         }}
@@ -120,9 +135,15 @@ export default async function Guide({ params }: { params: Promise<{ slug: string
         <Markdown>{body}</Markdown>
       </article>
 
-      {guide.sourceUrl && (
+      {(guide.authors?.length || guide.sourceUrl || guide.updated) && (
         <footer className="mt-12 border-t border-zinc-200 pt-4 text-sm text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
-          First published on <PageLink href={guide.sourceUrl}>{sourceName(guide.sourceUrl)}</PageLink>.
+          {guide.authors?.length ? <>By {listFormat.format(guide.authors)}. </> : null}
+          {guide.sourceUrl && (
+            <>
+              First published on <PageLink href={guide.sourceUrl}>{sourceName(guide.sourceUrl)}</PageLink>.{' '}
+            </>
+          )}
+          {guide.updated && <>Updated {formatMonth(guide.updated)}.</>}
         </footer>
       )}
     </div>

@@ -294,6 +294,76 @@
     ]
   },
   {
+    "id": "moussu-picchu-calculator",
+    "name": "Moussu Picchu calculator",
+    "description": "The hunts, potions, vines, and Dragonvine Cheese it takes to reach Storm max and farm Dragon Scales.",
+    "url": "/moussu-picchu-calculator",
+    "category": "tool",
+    "tags": [
+      "location",
+      "calculator"
+    ],
+    "locations": [
+      "moussu-picchu"
+    ]
+  },
+  {
+    "id": "floating-islands-calculator",
+    "name": "Floating Islands calculator",
+    "description": "Hunts to the warden, and the Sky Glass, Sky Ore, and curds your island board brings in for each retreat.",
+    "url": "/floating-islands-calculator",
+    "category": "tool",
+    "tags": [
+      "location",
+      "calculator"
+    ],
+    "locations": [
+      "floating-islands"
+    ]
+  },
+  {
+    "id": "bristle-woods-sand-calculator",
+    "name": "Bristle Woods Rift sand calculator",
+    "description": "The hunts and Time Sand it takes to charge the Obelisk, drain the Absolute Acolyte, and catch him.",
+    "url": "/bristle-woods-sand-calculator",
+    "category": "tool",
+    "tags": [
+      "location",
+      "calculator"
+    ],
+    "locations": [
+      "bristle-woods-rift"
+    ]
+  },
+  {
+    "id": "fort-rox-calculator",
+    "name": "Fort Rox calculator",
+    "description": "How far a night gets before the wall falls, the Howlite and Bloodstone it brings home, and the nights an upgrade plan takes.",
+    "url": "/fort-rox-calculator",
+    "category": "tool",
+    "tags": [
+      "location",
+      "calculator"
+    ],
+    "locations": [
+      "fort-rox"
+    ]
+  },
+  {
+    "id": "furoma-rift-calculator",
+    "name": "Furoma Rift calculator",
+    "description": "The hunts, cheese, Battery Fragments, and Enerchi a Pagoda cycle takes, and the Training Grounds hunts to cover what it's short.",
+    "url": "/furoma-rift-calculator",
+    "category": "tool",
+    "tags": [
+      "location",
+      "calculator"
+    ],
+    "locations": [
+      "furoma-rift"
+    ]
+  },
+  {
     "id": "catch-rates",
     "name": "Catch rate estimator",
     "description": "Pick a location and trap to see the attraction rate, catch rate, and minluck for every mouse there.",
@@ -370,9 +440,13 @@
   {
     "id": "trap-progression-guide",
     "name": "Trap Progression Guide",
-    "description": "Optimal trap and base progression from Novice to Viceroy.",
+    "description": "Cat's recommended trap and base upgrade path for every power type, from Novice to Viceroy.",
     "url": "/guides/trap-progression-guide",
-    "sourceUrl": "https://pastebin.com/BDTXTGMC",
+    "sourceUrl": "https://pastebin.com/SA7eRfgm",
+    "authors": [
+      "Cat"
+    ],
+    "updated": "2026-10-01",
     "category": "guide",
     "tags": [
       "progression",
@@ -385,6 +459,10 @@
     "description": "Which traps, bases, and areas to work on from Baron onward.",
     "url": "/guides/ranks-beyond-mhbasics",
     "sourceUrl": "https://pastebin.com/mfXiFLYA",
+    "authors": [
+      "Zafiast"
+    ],
+    "updated": "2026-07-07",
     "category": "guide",
     "tags": [
       "progression"
@@ -396,6 +474,10 @@
     "description": "What to get done between Baron and Archduke or Archduchess.",
     "url": "/guides/shellnut-checklist",
     "sourceUrl": "https://pastebin.com/bNr3v7Ws",
+    "authors": [
+      "Zafiast"
+    ],
+    "updated": "2026-11-26",
     "category": "guide",
     "tags": [
       "checklist",
@@ -408,6 +490,10 @@
     "name": "Labyrinth & Zokor Guide",
     "description": "Conquering the 100-clue maze: clue management, hallway strategy, and trap/base progression.",
     "url": "/guides/labyrinth-guide",
+    "authors": [
+      "Aard"
+    ],
+    "updated": "2026-11-26",
     "category": "guide",
     "tags": [
       "location",
@@ -424,6 +510,10 @@
     "description": "Ultimate Umbra runs, upgrade strategies, and trap recommendations.",
     "url": "/guides/valour-rift-guide",
     "sourceUrl": "https://pastebin.com/UCAqCgGg",
+    "authors": [
+      "Zafiast"
+    ],
+    "updated": "2026-07-07",
     "category": "guide",
     "locations": [
       "valour-rift"
@@ -435,6 +525,7 @@
     "description": "Upgrade orders, simulator tools, and optimization tips.",
     "url": "/guides/valour-rift-additional-info",
     "sourceUrl": "https://pastebin.com/3E59L69r",
+    "updated": "2026-11-26",
     "category": "guide",
     "locations": [
       "valour-rift"
@@ -445,6 +536,10 @@
     "name": "Valour Rift Strategy Guides",
     "description": "Advanced strategy: comparing climbing performance, retreating, Ultimate Charm farming, and the UC Prestige push.",
     "url": "/guides/valour-rift-strategy-guides",
+    "authors": [
+      "Dajka"
+    ],
+    "updated": "2026-11-26",
     "category": "guide",
     "tags": [
       "location",
@@ -459,6 +554,7 @@
     "name": "King's Gauntlet Guide",
     "description": "Level-by-level reference: mice, points, gold, drop rates, cheese conversions, and clear estimates for all 8 Gauntlet levels.",
     "url": "/guides/kings-gauntlet",
+    "updated": "2026-11-26",
     "category": "guide",
     "tags": [
       "location",
@@ -473,6 +569,7 @@
     "name": "Jungle of Dread Peppers",
     "description": "Which pepper seeds to plant for each Havarti cheese, the mouse it attracts, and its minluck.",
     "url": "/guides/jungle-of-dread-peppers",
+    "updated": "2026-11-26",
     "category": "guide",
     "tags": [
       "location",
@@ -488,6 +585,10 @@
     "description": "Silvermane's walkthrough: starting out, fort upgrades, and surviving the five night phases.",
     "url": "/guides/fort-rox",
     "sourceUrl": "https://docs.google.com/document/d/1QcjnW_B3V3emuZz4mbQsJ88hbsllaMum9qgjvke",
+    "authors": [
+      "Silvermane"
+    ],
+    "updated": "2017-03",
     "category": "guide",
     "tags": [
       "location",
@@ -495,6 +596,44 @@
     ],
     "locations": [
       "fort-rox"
+    ]
+  },
+  {
+    "id": "bristle-woods-rift-guide",
+    "name": "Bristle Woods Rift Guide",
+    "description": "Silvermane's walkthrough: the chambers, the three mini-games and their curses, and charging and draining the Absolute Acolyte.",
+    "url": "/guides/bristle-woods-rift",
+    "sourceUrl": "https://web.archive.org/web/20251015114148/http://www.cherecwich.com/bristle-woods-rift.html",
+    "authors": [
+      "Silvermane"
+    ],
+    "updated": "2017-10",
+    "category": "guide",
+    "tags": [
+      "location",
+      "reference"
+    ],
+    "locations": [
+      "bristle-woods-rift"
+    ]
+  },
+  {
+    "id": "moussu-picchu-guide",
+    "name": "Moussu Picchu Guide",
+    "description": "Silvermane's walkthrough: farming potions, raising the wind and rain storm, and catching Ful'Mina.",
+    "url": "/guides/moussu-picchu",
+    "sourceUrl": "https://web.archive.org/web/20251110075054/http://www.cherecwich.com/moussu-picchu.html",
+    "authors": [
+      "Silvermane"
+    ],
+    "updated": "2017-11",
+    "category": "guide",
+    "tags": [
+      "location",
+      "reference"
+    ],
+    "locations": [
+      "moussu-picchu"
     ]
   },
   {
@@ -540,6 +679,27 @@
       "prologue-pond",
       "table-of-contents"
     ]
+  },
+  {
+    "id": "reddit-area-guides",
+    "name": "Community Area Guides",
+    "description": "Hunters' guides to each area on the r/mousehunt wiki, with strategies as they change and both Limited Edition and standard trap options.",
+    "url": "https://www.reddit.com/r/mousehunt/wiki/guide",
+    "source": "Reddit",
+    "category": "guide",
+    "dateAdded": "2026-11-28T00:00:00.000Z"
+  },
+  {
+    "id": "mapping-superguide",
+    "name": "Superguide to Maps and Map Terms",
+    "description": "Treasure map terms and the mapping economy, explained.",
+    "url": "https://www.reddit.com/r/mousehunt/comments/5fcmpt/superguide_to_maps_and_map_terms/",
+    "source": "Reddit",
+    "category": "guide",
+    "tags": [
+      "maps"
+    ],
+    "dateAdded": "2026-11-28T00:00:00.000Z"
   },
   {
     "id": "minlucks",
