@@ -11,7 +11,7 @@
 
 ## Getting in
 
-Bristle Woods Rift needs the Grand Duke or Grand Duchess title and the [Rift Detector](/items/rift-detector-map-piece), which the [Living Garden](/locations/living-garden) shop sells for 120,000 gold and 5 [Dol Essence](/items/essence-d-crafting-item). You arrive at the Entrance, and from there you travel through portals from chamber to chamber until you reach the Acolyte Chamber.
+Bristle Woods Rift needs the Grand Duke or Grand Duchess title and the [Rift Detector](/items/rift-detector-map-piece), which the [Living Garden](/locations/living-garden) Cartographer sells for 120,000 gold and 5 [Dol Essence](/items/essence-d-crafting-item). You arrive at the Entrance, where a single portal leads to the Gearworks. From there you travel through portals from chamber to chamber until you reach the Acolyte Chamber, and catching the Absolute Acolyte sends you back to the Entrance to start again.
 
 ## Traps and setup
 
@@ -19,7 +19,7 @@ Every mouse here is a Rift mouse, so arm a Rift trap. The location's highest min
 
 **Riftstalker Codex.** Buy the [Riftstalker Codex](/items/rift-luck-codex-stat-item) from the Bristle Woods Rift shop as soon as you can: 100,000 gold and 1 [Clockwork Cog](/items/rift-clockwork-cog-stat-item). Owning it doubles the Riftwalker set bonus, from +20% power and +5 luck to +40% power (with two Rift pieces armed) and +10 luck (with three). Arm a Rift trap, a Rift base, and a Rift charm together to get all of it.
 
-**Traps.** The [Timesplit Dissonance Trap](/items/temporal-dissonance-weapon) (3,000 power, 7 luck) is the trap this area builds toward. It costs 36,400,000 gold, 50 Clockwork Cogs, and 10 [Timesplit Runes](/items/temporal-rune-stat-item) in the Bristle Woods Rift shop. You also need it to buy the [Celestial Dissonance Trap](/items/celestial-dissonance-weapon) (3,500 power, 10 luck) at [Valour Rift](/locations/valour-rift), and its chrome upgrade, the [Chrome Celestial Dissonance Trap](/items/chrome-celestial-dissonance-weapon) (4,750 power, 13 luck), is the strongest Rift trap in the game. Both of those need Archduke or Archduchess. Until you have the Timesplit Dissonance, the [Mysteriously unYielding Null-Onyx Rampart of Cascading Amperes](/items/rift-mynorca-weapon) from [Furoma Rift](/locations/furoma-rift) (1,835 power, 5 luck) is the usual trap to bring.
+**Traps.** The [Timesplit Dissonance Trap](/items/temporal-dissonance-weapon) (3,000 power, 7 luck) is the trap this area builds toward. It costs 36,400,000 gold, 50 Clockwork Cogs, and 10 [Timesplit Runes](/items/temporal-rune-stat-item) in the Bristle Woods Rift shop. You also need it to buy the [Celestial Dissonance Trap](/items/celestial-dissonance-weapon) (3,500 power, 10 luck) at [Valour Rift](/locations/valour-rift), and its chrome upgrade, the [Chrome Celestial Dissonance Trap](/items/chrome-celestial-dissonance-weapon) (4,750 power, 13 luck), is the strongest Rift trap in the game. Both of those need Archduke or Archduchess. Until you have the Timesplit Dissonance, the [Mysteriously unYielding Null-Onyx Rampart of Cascading Amperes](/items/rift-mynorca-weapon) from [Furoma Rift](/locations/furoma-rift) (1,835 power, 5 luck) is the usual trap to bring. The [Derelict Airship Trap](/items/derelict-airship-weapon) from Ronza's Traveling Shoppe (2,000 power, 3 luck) is a little stronger if you own one.
 
 **Bases.** The [Clockwork Base](/items/clockwork-base) (800 power, 13 luck, 20% power bonus) is the best Rift base for this area. It costs 8,400,000 gold, 25 Clockwork Cogs, and 1 Timesplit Rune, and you need the [Fissure Base](/items/fissure-base) from [Whisker Woods Rift](/locations/whisker-woods-rift) to buy it. Until then, the Fissure Base (450 power, 12 luck) does the job.
 
@@ -55,15 +55,15 @@ Timesplit Runes are also tradable on the Marketplace and come in the Acolyte's b
 
 Each chamber has a loot counter. It starts full and drops as you collect Rift loot there. When it reaches zero, new portals open and you choose where to go next. Only Rift loot counts: theme scraps, treasure map clues, and other non-Rift drops don't move the counter, and spending loot doesn't put it back.
 
-You always start in the Gearworks. The chambers fall into three groups:
+Every run starts in the Gearworks. The chambers fall into three groups:
 
 | Group | Chamber | Loot needed |
 | --- | --- | --- |
 | General | Gearworks | 25 |
 | General | Ancient Lab | 35 |
 | General | Runic Laboratory | 30 |
-| General | Lucky Tower | 100 |
-| General | Hidden Treasury | 100 |
+| General | Lucky Tower | 99 |
+| General | Hidden Treasury | 99 |
 | Mini-game | Guard Barracks | 40 |
 | Mini-game | Security Chamber (lifts the Guard Barracks curse) | 10 |
 | Mini-game | Frozen Alcove | 35 |
@@ -73,27 +73,27 @@ You always start in the Gearworks. The chambers fall into three groups:
 | End game | Timewarp Chamber | 30 |
 | End game | Acolyte Chamber | 100 |
 
-**Chamber Cleaver.** The [Chamber Cleaver](/mice/rift-realm-ripper) only comes to Runic String Cheese, and only in the Gearworks, Ancient Lab, and Runic Laboratory once you've collected part of the chamber's loot. In the Gearworks, the game says he's available once 16 loot are left. Catching him opens the portals early (you can keep hunting the chamber's loot if you want), which helps when you need to move on quickly.
+**Chamber Cleaver.** The [Chamber Cleaver](/mice/rift-realm-ripper) only comes to Runic String Cheese, and only in the Gearworks, Ancient Lab, and Runic Laboratory, once about a fifth of the chamber's loot is gone. A small mouse appears on the loot meter when he's available. Catching him opens the portals early (you can keep hunting the chamber's loot if you want), which helps when you need to move on quickly.
 
 **Who's where.** Each chamber and cheese has its own mice: the [Dread Knight](/mice/rift-terror-knight), for example, is most common in the Gearworks with Runic String Cheese. The [location page](/locations/bristle-woods-rift) has the current attraction rates for every chamber.
 
 ## Mini-games
 
-The Guard Barracks, Frozen Alcove, and Ingress Chamber each give a bonus for the rest of the run when you clear their loot, and a curse if you fail. Use [Runic String Cheese](/items/runic-string-cheese), keep [Quantum Quartz](/items/rift-quantum-quartz-stat-item) active, and arm your best Rift charm in all three.
+The Guard Barracks, Frozen Alcove, and Ingress Chamber each give a bonus for the rest of the run once you clear their loot, and each has a challenge that leaves you cursed if you fail it. You can enter each one only once per run. Use [Runic String Cheese](/items/runic-string-cheese), keep [Quantum Quartz](/items/rift-quantum-quartz-stat-item) active, and arm your best Rift charm in all three.
 
 ### Guard Barracks
 
 Clear this one. Its bonus, Paladin's Bane, removes the [Portal Paladin](/mice/rift-gate-guardian) from every chamber for the rest of the run, including the Acolyte Chamber, where he would otherwise be the most common mouse. A Paladin that gets away in the Acolyte Chamber also steals a Time Sand.
 
-To win, catch a Paladin at least every six hunts: each catch resets the meter, and if you collect all 40 loot without going six hunts between catches, you've cleared it. His minluck is 64, so bring power. If you fail, the curse drops your luck sharply until you find a Security Chamber and collect its 10 loot. Use a [Portal Scrambler](/items/rift-scramble-portals-stat-item) if you need one.
+An alarm counts every hunt, caught or not, and catching a Paladin resets it to zero. Collect all 40 loot without the alarm reaching six and you've avoided the curse. Runic String Cheese attracts more Paladins, and his minluck is 64, so bring power. If the alarm goes off, it can't be reset: the curse takes away the luck from your trap and base until you find a Security Chamber and collect its 10 loot. Use a [Portal Scrambler](/items/rift-scramble-portals-stat-item) if you need one.
 
 ### Frozen Alcove
 
-You have 15 hunts to collect 35 loot. If you clear it, the [Absolute Acolyte](/mice/rift-acolyte) drops 3 to 4 extra items when you catch him, which could include a [Timesplit Rune](/items/temporal-rune-stat-item). If you fail, one of your portals freezes over each time portals appear. Find a Furnace Room to lift it, or use a [Portal Rekindling Key](/items/rift-portal-warmer-stat-item), which only thaws one set of portals.
+Each hunt drops the temperature by 2 degrees, and the curse sets in at -30, so you have 15 hunts to collect 35 loot. Clearing the loot stops the [Absolute Acolyte](/mice/rift-acolyte) pillaging your trap and adds extra loot when you catch him (Silvermane counted 3 to 4 extra items), which could include a [Timesplit Rune](/items/temporal-rune-stat-item). If you run out of hunts, one of your portals freezes over each time portals appear. Find a Furnace Room to lift it, or use a [Portal Rekindling Key](/items/rift-portal-warmer-stat-item), which only thaws one set of portals.
 
 ### Ingress Chamber
 
-Clearing it gives you a fourth portal each time portals appear, which helps when you're looking for a particular chamber. Failing it sends the [Portal Pursuer](/mice/rift-stalker) after you in every chamber, taking up hunts, until you find and clear a Pursuer Mousoleum. Take it on if you're confident of clearing it, and skip it if not.
+Clearing it gives you a fourth portal each time portals appear, which helps when you're looking for a particular chamber. To avoid the curse, catch three [Portal Pursuers](/mice/rift-stalker) while you're there. If you don't, the Portal Pursuer follows you into every chamber, taking up hunts, until you find and clear a Pursuer Mousoleum. Take it on if you're confident of catching the three, and skip it if not.
 
 ## The end game
 
@@ -105,10 +105,10 @@ The first [Chronomaster](/mice/rift-chrono) you catch drops the [Ancient Hourgla
 
 ### Acolyte Chamber
 
-Every hunt in the Acolyte Chamber costs one Time Sand. You can leave whenever you like and your progress stays where it is; if your sand runs out, you're sent out and your progress still stays. The [Absolute Acolyte](/mice/rift-acolyte) can be attracted at any point, but he can't be caught until his sand is gone.
+Every hunt in the Acolyte Chamber costs one Time Sand. You can retreat whenever you like, and the Obelisk's charge and both piles of sand stay as they are. If your sand runs out, you're sent back to a Gearworks with your progress kept, and you need more sand before the chamber will appear again. The [Absolute Acolyte](/mice/rift-acolyte) can be attracted at any point, but he can't be caught until his sand is gone.
 
-1. **Charge the Obelisk.** The Rift loot you collect charges the Obelisk, and it needs 100. Until it's full, each hunt also moves one of your sand to the Acolyte. [Quantum Quartz](/items/rift-quantum-quartz-stat-item) and a vacuum charm speed this up.
-2. **Drain the Acolyte.** Once the Obelisk is charged, each catch takes back one of his sand.
+1. **Charge the Obelisk.** The Rift loot you collect charges the Obelisk, and it needs 100. Until it's full, each hunt also moves one of your sand to the Acolyte (Silvermane found that the hunt that fills it doesn't). [Quantum Quartz](/items/rift-quantum-quartz-stat-item) and a vacuum charm speed this up, since their extra loot counts.
+2. **Drain the Acolyte.** Once the Obelisk is charged, each catch takes away one of his sand. Every hunt still costs one of yours.
 3. **Catch him.** With his sand gone, he's catchable. A [Rift Antiskele Charm](/items/rift-anti-skele-trinket) makes him show up more often, and a wealth charm such as the [Wealth Charm](/items/gold-bonus-trinket) adds to his 300,000 gold.
 
 Silvermane's rule of thumb was to go in with at least 40 Time Sand and 50 Runic String Cheese, with the Guard Barracks cleared; charging usually took him 14 to 22 hunts. For numbers that fit your own trap, use the [Bristle Woods Rift sand calculator](/bristle-woods-sand-calculator): it works out the hunts and sand to charge, drain, and catch with your setup, for one run or for every run up to a box tier.
@@ -124,7 +124,7 @@ Every Absolute Acolyte catch drops a box, and which box depends on how many time
 | 100 to 499 | [Mysterious Silver Rift Box](/items/rift-acolyte-silver-chest-convertible) | 20 Clockwork Cogs, 50 Tiny Sprockets, 15 to 20 Quantum Quartz, 20 Ber Essence, 10 Magic Essence, 2 Rift Ultimate Power Charms, a Rift Ultimate Luck Charm, a Timesplit Charm, and a Timesplit Rune |
 | 500 and up | [Mysterious Gold Rift Box](/items/rift-acolyte-gold-chest-convertible) | 40 Clockwork Cogs, 100 Tiny Sprockets, 40 to 50 Quantum Quartz, 30 Cynd Essence, 20 Magic Essence, 3 Rift Ultimate Power Charms, 2 Rift Ultimate Luck Charms, a Rift Ultimate Lucky Power Charm, 2 Timesplit Charms, and 2 Timesplit Runes |
 
-The Silver box is where Timesplit Runes become guaranteed, so the first 100 catches are the long stretch toward a Timesplit Dissonance Trap. The Absolute Acolyte's page lists everything else he drops, including the [Ancient Relic](/items/ancient-relic-collectible) you'll want for treasure maps.
+The Timesplit Dissonance Trap and Clockwork Base need 11 Timesplit Runes between them. Until the Silver box, where a Rune is guaranteed, they're down to luck in the boxes, or you can buy them in the shop (50 Clockwork Cogs and 50,000 gold each) or on the Marketplace. The Absolute Acolyte's page lists everything else he drops, including the [Ancient Relic](/items/ancient-relic-collectible) you'll want for treasure maps.
 
 ## Treasure maps
 
