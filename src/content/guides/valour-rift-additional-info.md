@@ -9,7 +9,7 @@ Ignore the target TEs, but the general order is still correct: [upgrade order ch
 - [Re's sim](https://docs.google.com/spreadsheets/d/1CxF0BZyUSsfQPNjwgBRNUziWBQUo9PQzTQr1WjlbIKw/edit?usp=sharing)
 - [Aaron's sim](https://docs.google.com/spreadsheets/d/1ntN6GWsSR6Hq5EUDqHzrT-QBGCDo7_BCKzSdS_R8duA/edit#gid=61828636)
 
-> These simulators are **exclusive to Google Sheets and DO NOT WORK IN EXCEL.** (You'll know it's wrong if you see Shade 5 on the first run.)
+> These simulators **only work in Google Sheets, not Excel.** (You'll know it's wrong if you see Shade 5 on the first run.)
 
 ## How to use Re's Valour Rift Simulator
 

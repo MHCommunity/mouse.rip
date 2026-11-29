@@ -65,7 +65,7 @@ Following the recommended route, your first run is a **Treasury run**. Stay at *
 After getting the [Labyrinth Base](/items/labyrinth-base), aim for the [Endless Labyrinth Trap](/items/endless-labyrinth-weapon). You can now use the Laby Base in hallways for a chance to prevent Dead End Clues on a failure to catch. Your main goals are to clear a Fealty, Tech, and Scholar run once each for the [Moussu Picchu](/locations/moussu-picchu) map piece, and to gather materials for Endless Labyrinth Trap, [Infinite Labyrinth Trap](/items/infinite-labyrinth-weapon), and [Event Horizon Trap](/items/event-horizon-weapon).
 
 1. Enter your chosen district hallway with [Glowing Gruyere Cheese](/items/glowing-gruyere-cheese) and hope for clue-dropping mice.
-2. Enter same-type hallways until you reach 15 district-specific clues (don't use [Lantern Oil](/items/labyrinth-lantern-fuel) unless you're feeling lucky).
+2. Enter same-type hallways until you reach 15 district-specific clues (don't use [Lantern Oil](/items/labyrinth-lantern-fuel) yet unless you have plenty).
 3. Hope for a Superior hallway after exiting with 15+ clues. If no same-type hallways appear, buy a [Shuffler's Cube](/items/labyrinth-scramble-doors-stat-item) (King Credits or materials); otherwise pick the shortest hallway (any type).
 4. Keep choosing the same hallway type until you collect 80. Lantern Oil on in Superior/Epic hallways (only if you can spare it).
 5. Repeat while making sure you don't exit the [Labyrinth](/locations/labyrinth) with fewer than 80 district clues. Once you exit a hallway with 100+ clues, you face the [Zokor](/locations/zokor) doors.
@@ -75,9 +75,9 @@ After getting the [Labyrinth Base](/items/labyrinth-base), aim for the [Endless 
 
 ## Secondary goals
 
-Purchase the **[Infinite Labyrinth Trap](/items/infinite-labyrinth-weapon)**. You'll still suffer in [Floating Islands](/locations/floating-islands), but future Labykor runs will be much better.
+Purchase the **[Infinite Labyrinth Trap](/items/infinite-labyrinth-weapon)**. [Floating Islands](/locations/floating-islands) will still be hard, but future Labykor runs will be much easier.
 
-Purchase the **[Event Horizon Trap](/items/event-horizon-weapon)** so you won't suffer in Floating Islands (for Arcane Islands) until the first Arcane Trap. With a [Droid Archmagus Trap](/items/droid-archmagus-weapon), the Floating Islands adventure is doable, but try to avoid Arcane Islands until the first Arcane Trap.
+Purchase the **[Event Horizon Trap](/items/event-horizon-weapon)** so you can hunt the Arcane Islands in Floating Islands until you get the first Floating Islands Arcane trap. With a [Droid Archmagus Trap](/items/droid-archmagus-weapon), the Floating Islands adventure is doable, but try to avoid Arcane Islands until the first Arcane Trap.
 
 ## Tertiary goals (far future)
 
@@ -88,13 +88,13 @@ Purchase the **[Event Horizon Trap](/items/event-horizon-weapon)** so you won't 
 
 - Equip your strongest base when you think you're in your final hallway. Dead End Clues don't matter anymore, so maximize catch rate.
 - If you're at 99 total clues with a few steps left and need one more intersection/hallway to reach 80 district clues, equip a non-Forgotten trap and arm [Compass Magnet](/items/labyrinth-scramble-clues-stat-item) Charms. It can be costly, but it may get you to 80 district clues.
-- Get 15 clues ASAP so you have a higher chance at intersections of unlocking a door of your district/Treasury. Use [Glowing Gruyere Cheese](/items/glowing-gruyere-cheese) and, if needed, [Lantern Oil](/items/labyrinth-lantern-fuel) in the second hallway to reach 15 (the first Plain hallway is always painful).
+- Get 15 clues ASAP so you have a higher chance at intersections of unlocking a door of your district/Treasury. Use [Glowing Gruyere Cheese](/items/glowing-gruyere-cheese) and, if needed, [Lantern Oil](/items/labyrinth-lantern-fuel) in the second hallway to reach 15 (clues come slowly in the first Plain hallway).
 - No need for cubes unless your last hallway is coming soon. Take other district-type hallways and use Compass Magnets to delete the extra clues.
 
 ## FAQ
 
 **The run isn't going well. Should I retreat?**
-Never retreat, never surrender! Especially mid-run or near the end. One or two good hallways, or good use of cubes and magnets, can really save a run.
+No, especially not mid-run or near the end. One or two good hallways, or good use of cubes and magnets, can still save the run.
 
 **I have [Forgotten Charms](/items/forgotten-trinket). Can I skip Labykor and get the next-best Forgotten Trap (Chrome Forgotten Trap pathline)?**
 Sure, with enough Forgotten Charms plus a strong Hydro ([Queso Fount Trap](/items/geyser-hydro-weapon) or [School of Sharks Trap](/items/upgraded-rune-shark-weapon)) or Physical (Queso Physical or [Chrome Monstrobot](/items/chrome-monstrobot-weapon)) trap. Head into Laby, start a Fealty/Tech/Scholar run, micro-manage to 80 clues, and in [Zokor](/locations/zokor) you can retreat after catching the district boss to save Forgotten Charms for the next district.

@@ -14,7 +14,7 @@ The purpose of [Valour Rift](/locations/valour-rift) is to do **Ultimate Umbra (
 - If you don't own that base, do normal (non-UU) runs until 6/4/4.
 - Upgrade according to the [Valour Rift](/locations/valour-rift) Upgrade Chart in the "Extra Info" page (floors may differ from the chart, but the order is still the same). On Discord, run `... vrift upgrade` in the bot channels of the MouseHunt server.
 
-For **all UU runs** you need 75 Fragments and to turn on Ultimate Umbra, Sigil Hunter, Secret Research and Super Siphon. Elixir Rain does not exist for UU, and String Stepping (SSte) applies from UU2 onwards. **DO NOT USE ANYTHING OTHER THAN [GAUNTLET STRING CHEESE](/items/gauntlet-string-cheese) FOR YOUR UU RUNS.**
+For **all UU runs** you need 75 Fragments and to turn on Ultimate Umbra, Sigil Hunter, Secret Research, and Super Siphon. Elixir Rain does not exist for UU, and String Stepping (SSte) applies from UU2 onwards. **Use only [Gauntlet String Cheese](/items/gauntlet-string-cheese) for UU runs.**
 
 ### Auras
 
@@ -33,7 +33,7 @@ For **all UU runs** you need 75 Fragments and to turn on Ultimate Umbra, Sigil H
 
 ## UU2: requirements before starting
 
-*(WIP; refer to Discord for any doubts.)*
+*(WIP; ask on Discord if anything is unclear.)*
 
 - Reach 8/6/5, 2.5k secrets, 1.5k sigils, triple aura (use Halloween or Lunar New Year to replace one if needed), full CF.
 - Mid-run upgrades: Speed 9 after TE4, Speed 10 after TE8, [Celestial Dissonance Trap](/items/celestial-dissonance-weapon) (or its Chrome upgrade) after TE9.

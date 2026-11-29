@@ -52,7 +52,7 @@ At 3% a catch, Low takes 12 catches, Medium 15 more, and High another 7, so a cl
 
 **Storm Dragons follow the lower side.** With Dragonvine armed, the Storm Dragon level is whichever of wind and rain is lower. If wind is at 100% and rain is Low, you only see the Low dragons.
 
-> The HUD helps: each meter shows its percentage and level, with an arrow for whether a catch on the cheese you have armed will raise or lower it.
+> Each meter on the HUD shows its percentage and level, with an arrow for whether a catch on the cheese you have armed will raise or lower it.
 
 ## The mice
 

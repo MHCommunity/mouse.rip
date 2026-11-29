@@ -24,7 +24,7 @@ Reframe the question to: **what is the probability to reach `<that position>` (f
 
 ## Retreating strategy
 
-While the climb can be as simple as "arm your best setup, turn CF on, and widget-hunt for 10 days straight", some hunters want the best possible start (when TA attraction rate is still as high as 18.3%) instead of relying on ~8% attraction rate on the final laps. That's why this strategy exists.
+While the climb can be as simple as "arm your best setup, turn CF on, and widget-hunt for 10 days straight", some hunters want the best possible start (when TA attraction rate is still as high as 18.3%) instead of relying on ~8% attraction rate on the final laps.
 
 It can be done with either Ultimate Charms or your best non-Ultimate Charm setup, and that choice heavily affects the rest of the decision-making.
 
@@ -32,7 +32,7 @@ It can be done with either Ultimate Charms or your best non-Ultimate Charm setup
 
 > ⚠️ Retreat strategy is very expensive. Think of it like a 1.5× [Ultimate Charm](/items/ultimate-trinket) push, and it may not even work for you. Be sure you understand the time and resource cost before committing.
 
-**Step 1: Pick an aim you're comfortable with.** Note the expected usage of charms, CF, Fragments, and Secrets. Make sure you know the total cost before committing.
+**Step 1: Pick an aim you're comfortable with.** Note the expected usage of charms, CF, Fragments, and Secrets.
 
 **Step 2: Farm Fragments and Secrets.**
 
