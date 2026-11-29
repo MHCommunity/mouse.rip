@@ -1,4 +1,4 @@
-import { itemImageUrl } from '@/lib/image-urls';
+import { itemCdnImageUrl } from '@/lib/image-urls';
 import { ogCard, pageMetadata } from '@/seo';
 
 export const tool = {
@@ -13,7 +13,7 @@ export const metadata = pageMetadata({
   image: ogCard({
     title: 'Fort Rox calculator',
     eyebrow: 'MouseHunt tool',
-    image: itemImageUrl('howlite_stat_item', 'large'),
+    image: itemCdnImageUrl('howlite_stat_item', 'large'),
     accent: 'violet',
   }),
 });
