@@ -397,16 +397,18 @@ function Calculator({
   );
 }
 
+/** What the sand does in the run it can’t finish, as a clause that follows "it". */
 function where(shortfall: Shortfall): React.ReactNode {
-  if (shortfall.step === 'charge') return <>with the Obelisk at about {shortfall.obelisk}%</>;
+  if (shortfall.step === 'charge') return <>runs out with the Obelisk at about {shortfall.obelisk}%</>;
   if (shortfall.step === 'drain') {
-    return <>with about {formatNumber(shortfall.acolyteSand)} of the Absolute Acolyte’s sand left</>;
+    return <>runs out with about {formatNumber(shortfall.acolyteSand)} of the Absolute Acolyte’s sand left</>;
   }
-  if (shortfall.huntsLeft <= 0) return <>just as the Absolute Acolyte’s sand is gone</>;
+  if (shortfall.huntsLeft <= 0) return <>runs out just as the Absolute Acolyte’s sand is gone</>;
   return (
     <>
-      with {formatNumber(shortfall.huntsLeft)} {shortfall.huntsLeft === 1 ? 'hunt' : 'hunts'} at the Absolute Acolyte,
-      about a {percent(shortfall.catchChance)} chance to catch him
+      pays for about {formatNumber(shortfall.huntsLeft)} {shortfall.huntsLeft === 1 ? 'hunt' : 'hunts'} at the Absolute
+      Acolyte, about a <strong className={strongClasses}>{chance(shortfall.catchChance)}</strong> chance to catch him
+      with it
     </>
   );
 }
@@ -478,15 +480,16 @@ function Headline({ result, sand }: { result: Plan; sand: number }) {
           </>
         ) : result.reached === result.catches ? (
           <>
-            Your {formatNumber(sand)} Time Sand runs out {result.shortfall && where(result.shortfall)}, before this
-            run’s catch. You need about <strong className={strongClasses}>{formatNumber(result.short)}</strong> more.
+            Your {formatNumber(sand)} Time Sand is about{' '}
+            <strong className={strongClasses}>{formatNumber(result.short)}</strong> short of the expected cost.
+            {result.shortfall && <> It {where(result.shortfall)}.</>}
           </>
         ) : (
           <>
-            Your {formatNumber(sand)} Time Sand gets you to {formatNumber(result.reached)}{' '}
-            {result.reached === 1 ? 'catch' : 'catches'}, then runs out {result.shortfall && where(result.shortfall)} in
-            the next run{tier && <>, short of the {box.name}</>}. You need about{' '}
-            <strong className={strongClasses}>{formatNumber(result.short)}</strong> more.
+            Your {formatNumber(sand)} Time Sand covers {formatNumber(result.reached)}{' '}
+            {result.reached === 1 ? 'catch' : 'catches'} and is about{' '}
+            <strong className={strongClasses}>{formatNumber(result.short)}</strong> short of the expected cost
+            {tier && <> of the {box.name}</>}.{result.shortfall && <> In the next run, it {where(result.shortfall)}.</>}
           </>
         )}
       </p>
