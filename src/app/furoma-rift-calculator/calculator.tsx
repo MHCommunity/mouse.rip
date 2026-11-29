@@ -128,6 +128,8 @@ const thClasses = 'px-3 py-3 text-right text-sm font-semibold text-zinc-950 dark
 const firstThClasses = 'py-3 pr-3 pl-4 text-left text-sm font-semibold text-zinc-950 sm:pl-6 dark:text-white';
 const tdClasses = 'whitespace-nowrap px-3 py-3 text-right text-sm tabular-nums text-zinc-600 dark:text-zinc-400';
 const firstTdClasses = 'whitespace-nowrap py-3 pr-3 pl-4 text-sm text-zinc-950 sm:pl-6 dark:text-white';
+/** A row's first cell, marked up as its header. */
+const rowHeaderClasses = `${firstTdClasses} text-left font-normal`;
 const totalTdClasses =
   'whitespace-nowrap px-3 py-3 text-right text-sm font-semibold tabular-nums text-zinc-950 dark:text-white';
 const tableWrapClasses =
@@ -536,8 +538,17 @@ function Headline({
     <>
       <p>
         Hunting {span} takes about <strong className={strongClasses}>{formatNumber(cycle.totals.hunts)}</strong> hunts
-        and brings in about <strong className={strongClasses}>{formatNumber(cycle.totals.fragments)}</strong> Battery
-        Fragments.
+        and brings in{' '}
+        {cycle.totals.fragments === 0 && cycle.exact.fragments > 0 ? (
+          // Every row rounds to none, yet the repair forecast counts the fractions, so say there's a little.
+          <>
+            <strong className={strongClasses}>less than one</strong> Battery Fragment.
+          </>
+        ) : (
+          <>
+            about <strong className={strongClasses}>{formatNumber(cycle.totals.fragments)}</strong> Battery Fragments.
+          </>
+        )}
       </p>
       <p className="mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400">
         {balance.net >= 0 ? (
@@ -620,7 +631,9 @@ function LevelTable({ cycle, cheeseName }: { cycle: WholeCycle; cheeseName: (typ
         <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
           {cycle.rows.map((row) => (
             <tr key={row.level}>
-              <td className={firstTdClasses}>{row.level}</td>
+              <th scope="row" className={rowHeaderClasses}>
+                {row.level}
+              </th>
               <td className="px-3 py-3 text-sm whitespace-nowrap text-zinc-600 dark:text-zinc-400">
                 <PageLink href={itemHref(row.cheese)}>{cheeseName(row.cheese)}</PageLink>
               </td>
@@ -671,7 +684,9 @@ function EnerchiTable({ balance, entry, exit }: { balance: Balance; entry: numbe
           <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
             {rows.map((row) => (
               <tr key={row.key}>
-                <td className={firstTdClasses}>{row.label}</td>
+                <th scope="row" className={rowHeaderClasses}>
+                  {row.label}
+                </th>
                 <td className={tdClasses}>{signed(row.value)}</td>
               </tr>
             ))}
@@ -701,17 +716,17 @@ function LootTable({ cycle, cheeseName }: { cycle: WholeCycle; cheeseName: (type
           <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
             {cycle.cheese.map((row) => (
               <tr key={row.cheese}>
-                <td className={firstTdClasses}>
+                <th scope="row" className={rowHeaderClasses}>
                   <PageLink href={itemHref(row.cheese)}>{cheeseName(row.cheese)}</PageLink>
-                </td>
+                </th>
                 <td className={tdClasses}>{signed(-row.pieces)}</td>
               </tr>
             ))}
             {cycle.loot.map((row) => (
               <tr key={row.type}>
-                <td className={firstTdClasses}>
+                <th scope="row" className={rowHeaderClasses}>
                   <PageLink href={itemHref(row.type)}>{LOOT_NAME.get(row.type)}</PageLink>
-                </td>
+                </th>
                 <td className={tdClasses}>{signed(row.amount)}</td>
               </tr>
             ))}
@@ -764,7 +779,9 @@ function RepairTable({ repair, highest, target }: { repair: Repair; highest: num
           <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
             {repair.rows.map((row) => (
               <tr key={row.level}>
-                <td className={firstTdClasses}>{row.level}</td>
+                <th scope="row" className={rowHeaderClasses}>
+                  {row.level}
+                </th>
                 <td className={tdClasses}>{formatNumber(row.fragments)}</td>
                 <td className={tdClasses}>{formatNumber(row.tinyPlatinumBars)}</td>
                 <td className={tdClasses}>{formatNumber(row.riftCircuitry)}</td>

@@ -121,6 +121,8 @@ const thClasses = 'px-3 py-3 text-right text-sm font-semibold text-zinc-950 dark
 const firstThClasses = 'py-3 pr-3 pl-4 text-left text-sm font-semibold text-zinc-950 sm:pl-6 dark:text-white';
 const tdClasses = 'whitespace-nowrap px-3 py-3 text-right text-sm tabular-nums text-zinc-600 dark:text-zinc-400';
 const firstTdClasses = 'py-3 pr-3 pl-4 text-sm text-zinc-950 sm:pl-6 dark:text-white';
+/** A row's first cell, marked up as its header. */
+const rowHeaderClasses = `${firstTdClasses} text-left font-normal`;
 const tableWrapClasses =
   'overflow-x-auto rounded-2xl bg-white shadow-xs ring-1 ring-zinc-200 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:bg-zinc-900 dark:ring-zinc-800';
 const strongClasses = 'font-semibold text-zinc-950 dark:text-white';
@@ -539,10 +541,10 @@ function RunTable({
             const charm = charmName(row.step);
             return (
               <tr key={row.step}>
-                <td className={firstTdClasses}>
+                <th scope="row" className={rowHeaderClasses}>
                   <span className="mr-2 text-zinc-500 tabular-nums dark:text-zinc-400">{index + 1}.</span>
                   {STEP_NAME[row.step]}
-                </td>
+                </th>
                 <td className="px-3 py-3 text-sm text-zinc-600 dark:text-zinc-400">{charm ?? 'None'}</td>
                 <td className={tdClasses}>{formatNumber(row.hunts)}</td>
                 <td className={clsx(tdClasses, 'text-zinc-950 dark:text-white')}>{formatNumber(row.sand)}</td>
@@ -551,10 +553,10 @@ function RunTable({
           })}
           {more > 0 && full && (
             <tr>
-              <td className={firstTdClasses}>
+              <th scope="row" className={rowHeaderClasses}>
                 <span className="mr-2 text-zinc-500 tabular-nums dark:text-zinc-400">{rows.length + 1}.</span>
                 {formatNumber(more)} more {more === 1 ? 'run' : 'runs'} from an empty Obelisk
-              </td>
+              </th>
               <td className="px-3 py-3 text-sm text-zinc-600 dark:text-zinc-400">As above</td>
               <td className={tdClasses}>{formatNumber(more * full.hunts)}</td>
               <td className={clsx(tdClasses, 'text-zinc-950 dark:text-white')}>{formatNumber(more * full.sand)}</td>
@@ -616,7 +618,9 @@ function StepTable({ steps, charging }: { steps: Record<StepKey, StepOdds>; char
           <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
             {STEPS.filter((step) => step !== 'charge' || charging).map((step) => (
               <tr key={step}>
-                <td className={clsx(firstTdClasses, 'whitespace-nowrap')}>{STEP_NAME[step]}</td>
+                <th scope="row" className={clsx(rowHeaderClasses, 'whitespace-nowrap')}>
+                  {STEP_NAME[step]}
+                </th>
                 <td className={tdClasses}>{percent(step === 'catch' ? acolyteChance : steps[step].catches)}</td>
                 <td className={tdClasses}>{gain[step]}</td>
                 {stolen && <td className={tdClasses}>{steps[step].paladinMisses.toFixed(2)}</td>}

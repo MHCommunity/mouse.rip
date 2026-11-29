@@ -158,6 +158,8 @@ const thClasses = 'px-3 py-3 text-right text-sm font-semibold text-zinc-950 dark
 const firstThClasses = 'py-3 pr-3 pl-4 text-left text-sm font-semibold text-zinc-950 sm:pl-6 dark:text-white';
 const tdClasses = 'whitespace-nowrap px-3 py-3 text-right text-sm tabular-nums text-zinc-600 dark:text-zinc-400';
 const firstTdClasses = 'py-3 pr-3 pl-4 text-sm text-zinc-950 sm:pl-6 dark:text-white';
+/** A row's first cell, marked up as its header. */
+const rowHeaderClasses = `${firstTdClasses} text-left font-normal`;
 const totalRowClasses = 'border-t-2 border-zinc-300 font-semibold dark:border-zinc-700';
 const tableWrapClasses =
   'overflow-x-auto rounded-2xl bg-white shadow-xs ring-1 ring-zinc-200 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:bg-zinc-900 dark:ring-zinc-800';
@@ -763,7 +765,9 @@ function NightTable({
               const { trap, step } = choices[stage];
               return (
                 <tr key={stage}>
-                  <td className={clsx(firstTdClasses, 'whitespace-nowrap')}>{stage}</td>
+                  <th scope="row" className={clsx(rowHeaderClasses, 'whitespace-nowrap')}>
+                    {stage}
+                  </th>
                   <td className="px-3 py-3 text-sm text-zinc-600 dark:text-zinc-400">{trapName(trap)}</td>
                   <td className={tdClasses}>{percent(step.catchRate)}</td>
                   <td className={tdClasses}>{step.damage.toFixed(2)}</td>
@@ -783,16 +787,18 @@ function NightTable({
               );
             })}
             <tr>
-              <td className={clsx(firstTdClasses, 'whitespace-nowrap')}>Dawn</td>
+              <th scope="row" className={clsx(rowHeaderClasses, 'whitespace-nowrap')}>
+                Dawn
+              </th>
               <td colSpan={7} className="px-3 py-3 text-sm text-zinc-600 dark:text-zinc-400">
                 {night.reachedDawn ? `Reached, with ${whole(night.wallLeft)} wall health left` : 'Not reached'}
               </td>
             </tr>
             {finite && (
               <tr className={totalRowClasses}>
-                <td className={firstTdClasses} colSpan={4}>
+                <th scope="row" className={clsx(firstTdClasses, 'text-left font-semibold')} colSpan={4}>
                   Total
-                </td>
+                </th>
                 <td className={clsx(tdClasses, 'text-zinc-950 dark:text-white')}>{formatNumber(totals.hunts)}</td>
                 <td className={tdClasses}>{formatNumber(totals.damage)}</td>
                 <td className={tdClasses}>{formatNumber(totals.howlite)}</td>
@@ -892,7 +898,7 @@ function PlanSection({ result }: { result: Plan }) {
                 <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
                   {groups.map(({ row, last, count }) => (
                     <tr key={row.index}>
-                      <td className={clsx(firstTdClasses, 'tabular-nums whitespace-nowrap')}>
+                      <th scope="row" className={clsx(rowHeaderClasses, 'tabular-nums whitespace-nowrap')}>
                         {count > 1 ? (
                           <>
                             Nights {row.index}–{last}
@@ -901,7 +907,7 @@ function PlanSection({ result }: { result: Plan }) {
                         ) : (
                           row.index
                         )}
-                      </td>
+                      </th>
                       <td className="px-3 py-3 text-sm whitespace-nowrap text-zinc-600 dark:text-zinc-400">
                         {row.night.reachedDawn ? 'Dawn' : `${row.night.endedIn ?? ''}, wall down`}
                       </td>
@@ -915,9 +921,9 @@ function PlanSection({ result }: { result: Plan }) {
                     </tr>
                   ))}
                   <tr className={totalRowClasses}>
-                    <td className={firstTdClasses} colSpan={2}>
+                    <th scope="row" className={clsx(firstTdClasses, 'text-left font-semibold')} colSpan={2}>
                       Total
-                    </td>
+                    </th>
                     <td className={clsx(tdClasses, 'text-zinc-950 dark:text-white')}>{formatNumber(totals.hunts)}</td>
                     <td className={tdClasses}>{formatNumber(totals.howlite)}</td>
                     <td className={tdClasses}>{formatNumber(totals.bloodstone)}</td>
@@ -980,19 +986,21 @@ function CostTable({ result }: { result: Plan }) {
         <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
           {result.upgrades.map((upgrade) => (
             <tr key={`${upgrade.part}-${upgrade.level}`}>
-              <td className={clsx(firstTdClasses, 'whitespace-nowrap')}>
+              <th scope="row" className={clsx(rowHeaderClasses, 'whitespace-nowrap')}>
                 {upgrade.name}{' '}
                 <span className="text-zinc-500 dark:text-zinc-400">
                   ({PART_NAME[upgrade.part]} {upgrade.level})
                 </span>
-              </td>
+              </th>
               <td className={tdClasses}>{formatNumber(upgrade.howlite)}</td>
               <td className={tdClasses}>{formatNumber(upgrade.bloodstone)}</td>
               <td className={tdClasses}>{formatNumber(upgrade.gold)}</td>
             </tr>
           ))}
           <tr className={totalRowClasses}>
-            <td className={firstTdClasses}>Total</td>
+            <th scope="row" className={clsx(firstTdClasses, 'text-left font-semibold')}>
+              Total
+            </th>
             <td className={tdClasses}>{formatNumber(result.cost.howlite)}</td>
             <td className={tdClasses}>{formatNumber(result.cost.bloodstone)}</td>
             <td className={tdClasses}>{formatNumber(result.cost.gold)}</td>
