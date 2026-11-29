@@ -13,7 +13,8 @@
 // The sheet's intensity rules (its "Reference" table): each catch with an element's cheese raises it by 3% (6%
 // with the Forecaster Base), a miss lowers it by 2% (10% for that phase's boss), a hunt that attracts nothing lowers
 // it by 3%, and the element you aren't feeding drops 3% every hunt. Dragonvine raises both at once. A lit Fire Bowl
-// stops intensity falling.
+// stops intensity falling. One figure isn't the sheet's: missing Ful'Mina costs 15%, as MHWiki and Silvermane's guide
+// both have it, where the sheet uses 10% for every boss.
 //
 // A few of the sheet's formulas don't do what its notes say, and this follows the notes: catches while climbing
 // count the catch rate, equalising stops gaining once a phase is full, the Dragonvine used climbing to Storm max is
@@ -21,9 +22,11 @@
 // Arcanevines.
 //
 // It also goes further than the sheet in a few places. Crafts and potions come in whole batches, so vines and potions
-// are rounded up to the next full recipe. A goal the bag already meets needs no hunts at all. And when the side the
-// sheet would take to 100% can't get there but the other side can, the two swap; when neither route can finish, the
-// plan says which phase stalls instead of adding up hunts that never end.
+// are rounded up to the next full recipe. A goal the bag already meets needs no hunts at all. Wind and rain carry over
+// from step to step: the sheet starts equalising from 0%, but the stronger side starts from wherever its vine run left
+// it, less 3% for every hunt of the other side's run. And when the side the sheet would take to 100% can't get there but
+// the other side can, the two swap; when neither route can finish, the plan says which phase stalls instead of adding
+// up hunts that never end.
 
 import { estimate, type Estimate, type Setup } from '@/lib/catch-rate/engine';
 import type { Catalog } from '@/lib/catch-rate/data';
@@ -38,6 +41,8 @@ export const CATCH_GAIN = 0.03;
 export const FORECASTER_CATCH_GAIN = 0.06;
 export const MISS_LOSS = 0.02;
 export const BOSS_MISS_LOSS = 0.1;
+/** Ful'Mina's miss costs more than the Wind Warrior's or the Rainmancer's. */
+export const FUL_MINA_MISS_LOSS = 0.15;
 export const NO_ATTRACTION_LOSS = 0.03;
 /** What the element you aren't using loses each hunt. */
 export const IDLE_LOSS = 0.03;
@@ -108,17 +113,19 @@ export function oddsFor(catalog: Catalog, setup: Setup, boss?: string): Odds | u
 }
 
 /** How far one hunt moves the intensity of the element being fed. */
-export function intensityPerHunt(odds: Odds, forecaster: boolean, fireBowlLit = false): number {
+export function intensityPerHunt(odds: Odds, forecaster: boolean, fireBowlLit = false, boss?: string): number {
   const gain = odds.catch * (forecaster ? FORECASTER_CATCH_GAIN : CATCH_GAIN);
   if (fireBowlLit) return gain;
-  return gain - odds.miss * MISS_LOSS - odds.bossMiss * BOSS_MISS_LOSS - odds.noAttraction * NO_ATTRACTION_LOSS;
+  const bossMissLoss = boss === BOSS.storm ? FUL_MINA_MISS_LOSS : BOSS_MISS_LOSS;
+  return gain - odds.miss * MISS_LOSS - odds.bossMiss * bossMissLoss - odds.noAttraction * NO_ATTRACTION_LOSS;
 }
 
-export function toStep(odds: Odds, forecaster: boolean): Step {
+/** `boss` is the phase's boss, as given to `oddsFor`: it sets what a boss miss costs. */
+export function toStep(odds: Odds, forecaster: boolean, boss?: string): Step {
   return {
     catchRate: odds.catch,
-    gain: intensityPerHunt(odds, forecaster),
-    litGain: intensityPerHunt(odds, forecaster, true),
+    gain: intensityPerHunt(odds, forecaster, false, boss),
+    litGain: intensityPerHunt(odds, forecaster, true, boss),
   };
 }
 
@@ -156,6 +163,8 @@ export interface Farming {
   climbHunts: number;
   /** Whether the element got to 100%. */
   reachedMax: boolean;
+  /** Where the element ends, as a share of 100%. */
+  intensity: number;
   /** The phase that loses intensity and stops the climb, if one does. */
   stalledAt?: Exclude<Level, 'max'>;
 }
@@ -174,23 +183,29 @@ export function farmVines(
   let left = Math.max(0, amount);
   let hunts = 0;
   for (const level of CLIMB) {
-    if (left <= 0 && !toMax) return { hunts, climbHunts: hunts, reachedMax: false };
+    if (left <= 0 && !toMax) return { hunts, climbHunts: hunts, reachedMax: false, intensity };
     const step = steps[level];
     const perHunt = step.catchRate * perCatch[level];
     if (step.gain <= 0) {
-      // Stuck below the top: the rest comes from this phase, and max is never reached.
+      // Stuck below the top: the rest comes from this phase, and max is never reached. Intensity hovers where the
+      // phase starts, held up by the climb of the phase below.
       const more = left > 0 ? (perHunt > 0 ? left / perHunt : Infinity) : 0;
-      return { hunts: hunts + more, climbHunts: Infinity, reachedMax: false, stalledAt: level };
+      return { hunts: hunts + more, climbHunts: Infinity, reachedMax: false, intensity, stalledAt: level };
     }
     const toTop = (LEVEL_TOP[level] - intensity) / step.gain;
     const toFinish = perHunt > 0 ? left / perHunt : Infinity;
     const taken = toMax ? toTop : Math.min(toTop, toFinish);
     hunts += taken;
     left -= taken * perHunt;
-    intensity = LEVEL_TOP[level];
+    intensity = taken < toTop ? intensity + taken * step.gain : LEVEL_TOP[level];
   }
   const climbHunts = hunts;
-  return { hunts: hunts + huntsAtTop(left, steps.high, steps.max, perCatch), climbHunts, reachedMax: true };
+  return {
+    hunts: hunts + huntsAtTop(left, steps.high, steps.max, perCatch),
+    climbHunts,
+    reachedMax: true,
+    intensity: 1,
+  };
 }
 
 export interface Equalising {
@@ -200,14 +215,16 @@ export interface Equalising {
 }
 
 /**
- * Hunts with the stronger side's cheese, starting from 0% while the other element sits at 100% and fades, until the
- * two meet.
+ * Hunts with the stronger side's cheese, starting from `start` (a share of 100%) while the other element sits at 100%
+ * and fades, until the two meet.
  */
-export function equalise(steps: Record<Level, Step>): Equalising {
-  let rising = 0;
+export function equalise(steps: Record<Level, Step>, start = 0): Equalising {
+  let rising = Math.max(0, start);
   let falling = 1;
   let hunts = 0;
+  if (rising >= falling) return { hunts, intensity: falling };
   for (const level of CLIMB) {
+    if (rising >= LEVEL_TOP[level]) continue;
     // Intensity can't drop below 0%, so a side that can't climb just waits for the other to come down.
     const gain = Math.max(0, steps[level].gain);
     const toMeet = (falling - rising) / (gain + IDLE_LOSS);
@@ -430,12 +447,46 @@ export function plan(input: PlanInput): Plan {
   return other.stalls.length < first.stalls.length ? other : first;
 }
 
-/** The route with `stronger` doing the equalising. */
+/**
+ * The route with `stronger` doing the equalising. Where the stronger side starts equalising depends on how many vines
+ * it farmed first, which depends on how much Dragonvine the climb from the meeting point takes, so this looks for the
+ * highest starting level the route's own vine runs actually leave. A start of 0% always qualifies.
+ */
 function route(input: PlanInput, stronger: 'arcane' | 'shadow'): Plan {
+  const from = (start: number) => routeFrom(input, stronger, start);
+  // A start fits when the route really leaves the stronger side at least that high.
+  const fits = (result: RouteFrom, start: number) => result.leftover >= start - 1e-12;
+  let best = from(0);
+  let low = 0;
+  let high = best.leftover;
+  const atHigh = from(high);
+  if (fits(atHigh, high)) return atHigh.plan;
+  // Vines come in whole crafts, so the leftover jumps; settle for the highest start it doesn't fall short of.
+  for (let i = 0; i < 50 && high - low > 1e-9; i++) {
+    const mid = (low + high) / 2;
+    const result = from(mid);
+    if (fits(result, mid)) {
+      low = mid;
+      best = result;
+    } else {
+      high = mid;
+    }
+  }
+  return best.plan;
+}
+
+interface RouteFrom {
+  plan: Plan;
+  /** Where the stronger side really is once the other side's run ends. */
+  leftover: number;
+}
+
+/** The route with the stronger side starting to equalise from `start`. */
+function routeFrom(input: PlanInput, stronger: 'arcane' | 'shadow', start: number): RouteFrom {
   const { bag } = input;
   const strongSteps = stronger === 'arcane' ? input.wind : input.rain;
 
-  const meet = equalise(strongSteps);
+  const meet = equalise(strongSteps, start);
   const climb = climbStorm(meet.intensity, input.storm, input.fuelAt);
   const scalesNeeded = Math.max(0, input.targetScales);
   const scalesLeft = Math.max(0, scalesNeeded - climb.scales - bag.scales);
@@ -459,15 +510,18 @@ function route(input: PlanInput, stronger: 'arcane' | 'shadow'): Plan {
   const gruyere = need(potions, bag.gruyere);
 
   const stalls: Stall[] = [];
+  const strongRun = stronger === 'arcane' ? arcaneRun : shadowRun;
   const toMax =
     stronger === 'arcane' ? { run: shadowRun, element: 'rain' as const } : { run: arcaneRun, element: 'wind' as const };
+  // The stronger side fades while the other side climbs to 100%.
+  const leftover = Math.max(0, strongRun.intensity - IDLE_LOSS * toMax.run.hunts);
   if (!toMax.run.reachedMax) stalls.push({ element: toMax.element, level: toMax.run.stalledAt ?? 'low' });
   if (climb.stalledAt) stalls.push({ element: 'storm', level: climb.stalledAt });
 
   const totalHunts =
     stalls.length > 0 ? Infinity : potions + arcaneRun.hunts + shadowRun.hunts + meet.hunts + climb.hunts + atMax.hunts;
 
-  return {
+  const result: Plan = {
     complete: false,
     stalls,
     stronger,
@@ -492,4 +546,5 @@ function route(input: PlanInput, stronger: 'arcane' | 'shadow'): Plan {
       scales: need(scalesNeeded, bag.scales),
     },
   };
+  return { plan: result, leftover };
 }

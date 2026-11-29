@@ -172,7 +172,7 @@ function phasesFor(catalog: Catalog, entries: Equipment): Phases | undefined {
     for (const level of LEVELS) {
       const odds = oddsFor(catalog, { ...base, weapon, cheese, stage: `${element} ${level}` }, boss);
       if (!odds) return undefined;
-      result[level] = toStep(odds, forecaster);
+      result[level] = toStep(odds, forecaster, boss);
     }
     return result as Record<Level, Step>;
   };
@@ -669,10 +669,11 @@ function PhaseTable({ phases }: { phases: Phases }) {
         Your traps in each phase
       </h2>
       <p className="mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400">
-        Each catch raises its element by 3% (6% with the Forecaster Base). A miss takes 2%, or 10% against{' '}
+        Each catch raises its element by 3% (6% with the Forecaster Base). A miss takes 2%, or{' '}
         {groups.map((group, index) => (
           <React.Fragment key={group.boss}>
             {index > 0 && (index === groups.length - 1 ? ', and ' : ', ')}
+            {group.boss === BOSS.storm ? '15%' : '10%'} against{' '}
             <PageLink href={`/mice/${group.boss.replaceAll('_', '-')}`}>{group.bossName}</PageLink>
           </React.Fragment>
         ))}

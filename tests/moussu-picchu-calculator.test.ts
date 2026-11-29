@@ -80,6 +80,14 @@ describe('intensity per hunt', () => {
     expect(intensityPerHunt(odds, true, true)).toBeCloseTo(0.03, 10);
   });
 
+  test('takes 15% for a Ful’Mina miss, and 10% for the Wind Warrior or Rainmancer', () => {
+    const odds = { catch: 0.5, bossMiss: 0.3, miss: 0.1, noAttraction: 0.1 };
+    expect(intensityPerHunt(odds, true, false, BOSS.storm)).toBeCloseTo(0.03 - 0.045 - 0.002 - 0.003, 10);
+    expect(intensityPerHunt(odds, true, false, BOSS.wind)).toBeCloseTo(0.03 - 0.03 - 0.002 - 0.003, 10);
+    expect(toStep(odds, true, BOSS.storm).gain).toBeCloseTo(-0.02, 10);
+    expect(toStep(odds, true, BOSS.storm).litGain).toBeCloseTo(0.03, 10);
+  });
+
   test('levels', () => {
     expect(levelAt(0)).toBe('low');
     expect(levelAt(0.35)).toBe('medium');
@@ -144,6 +152,15 @@ describe('equalising', () => {
     const result = equalise(slow);
     expect(result.hunts).toBeCloseTo(1 / 0.036, 8);
     expect(result.intensity).toBeCloseTo(0.006 / 0.036, 8);
+  });
+
+  test('starts from where the vine runs left the rising side', () => {
+    const sure = { catchRate: 1, gain: 0.06 };
+    const result = equalise(steps(sure, sure, sure, sure), 0.5);
+    // 5 hunts to 80% while the other side falls to 85%, then 0.05 / 0.09 more.
+    expect(result.hunts).toBeCloseTo(5 + 0.05 / 0.09, 8);
+    expect(result.intensity).toBeCloseTo(0.8 + 0.06 * (0.05 / 0.09), 8);
+    expect(equalise(steps(sure, sure, sure, sure), 1)).toEqual({ hunts: 0, intensity: 1 });
   });
 });
 
@@ -261,6 +278,21 @@ describe('plan', () => {
     expect(result.shadowvineHunts).toBe(0);
     // Windy Cheese until wind is at 100%, ready to equalise.
     expect(result.arcanevineHunts).toBeCloseTo(22.27222578, 6);
+  });
+
+  test('carries the wind left over from the Arcanevine run into equalising', () => {
+    // Every hunt catches and the Forecaster Base gives 6% a catch. Wind reaches 100% farming Arcanevine, then falls
+    // 3% a hunt for the 16.7 hunts rain takes to reach 100%, so it starts equalising at 50%, not 0%.
+    const sure = { catchRate: 1, gain: 0.06, litGain: 0.06 };
+    const perfect = steps(sure, sure, sure, sure);
+    const result = plan({ ...input, wind: perfect, rain: perfect, bag: { ...input.bag, shadowvine: 10_000 } });
+    expect(result.stalls).toEqual([]);
+    expect(result.stronger).toBe('arcane');
+    expect(result.shadowvineHunts).toBeCloseTo(1 / 0.06, 8);
+    expect(result.equaliseHunts).toBeCloseTo(5 + 0.05 / 0.09, 6);
+    expect(result.equalisedAt).toBeCloseTo(0.8 + 0.06 * (0.05 / 0.09), 6);
+    // The Dragonvine climb starts from there too.
+    expect(result.stormClimbHunts).toBeCloseTo(climbStorm(result.equalisedAt, STORM, 0.8).hunts, 8);
   });
 
   test('picks the side that climbs faster', () => {
