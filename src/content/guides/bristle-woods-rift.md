@@ -1,4 +1,4 @@
-*Silvermane's (Steven Cherecwich's) classic guide to [Bristle Woods Rift](/locations/bristle-woods-rift), first written in May 2017 and last updated in October 2017. Some details may be dated, and the Acolyte's Silver and Gold Rift Boxes, unknown at the time, now have their own pages. The original's screenshots and mouse charts aren't reproduced here; the location page has the current mouse list. Item and mouse names have been updated where they were renamed or misspelled.*
+*Written in 2017, so some details are dated. The [location page](/locations/bristle-woods-rift) has the current mouse list.*
 
 **Contents**
 
@@ -13,12 +13,10 @@
 - [Advanced tactics](#advanced-tactics)
 - [Treasure maps](#treasure-maps)
 - [Trivia](#trivia)
-- [Release posts](#release-posts)
-- [Change log](#change-log)
 
 ## TL;DR
 
-1. Go to the new area. Catch lots of mice.
+1. Travel to Bristle Woods Rift. Catch lots of mice.
 2. Enter the Ancient Labs and get Ancient potions.
 3. Use [Ancient cheese](/items/ancient-string-cheese) in the Runic Labs to get Runic potions.
 4. Use [Runic cheese](/items/runic-string-cheese) to catch the [Chronomaster](/mice/rift-chrono) in the Timewarp Chamber.
@@ -29,7 +27,7 @@
 
 ## How to get in
 
-Just travel to the new area, but you must be a Grand Duke to get in, and you need the Rift Detector! If you don't have the detector, it's purchased from the [Living Garden](/locations/living-garden) cartographer. Once you're in, you'll travel through several portals until you eventually find your way into the Acolyte Chamber.
+You need to be a Grand Duke or Grand Duchess, and you need the Rift Detector. If you don't have the detector, it's purchased from the [Living Garden](/locations/living-garden) cartographer. Once you're in, you'll travel through several portals until you eventually find your way into the Acolyte Chamber.
 
 ## New mice
 
@@ -112,7 +110,7 @@ The curse, though, is bad. If you get cursed, your luck plummets like a rock and
 
 Next in importance is the **Frozen Alcove**. (This used to need 50 loot; a later change brought it down to 35.) With each hunt in the alcove it gets a little colder. You've got 15 hunts to get 35 loot, or you'll be cursed and one of your portals will freeze over. A pain, but survivable if you want.
 
-The bonus, though, is worth it. The [Absolute Acolyte](/mice/rift-acolyte) normally drops just gold, but if you've cleared this chamber, the Acolyte drops 3–4 extra loot, which could include the elusive [Timesplit Rune](/items/temporal-rune-stat-item).
+The bonus, though, is worth it. If you've cleared this chamber, the [Absolute Acolyte](/mice/rift-acolyte) drops 3–4 extra loot, which could include the elusive [Timesplit Rune](/items/temporal-rune-stat-item).
 
 If you do get frozen, you have two options: find a **Furnace Room**, or buy a [Portal Rekindling Key](/items/rift-portal-warmer-stat-item) from the store. The key only works for one rotation, though, so it's not really worth it to me.
 
@@ -126,24 +124,57 @@ The final two chambers are the **Timewarp Chamber** and the **Acolyte Chamber**.
 
 Once you're in the **Acolyte Chamber**, it's a two-step process. You can retreat ANY time you want, and your progress stays right where it is, waiting for you to come back. If you run out of sand you'll be kicked out, and your progress stays. The Acolyte himself shows up whenever he feels like it, and you can't do a thing about it: he's invincible until the sand is all cleared. (Keep reading.)
 
-**Step one, charge the Obelisk.** The left side of the HUD is your sand, in light blue. The gears in the centre start at 0%. With each hunt your sand drops by one and the purple Acolyte sand rises by one. The gears rise by however much Rift loot you get, so this is a good place to use your Quartz. Once the gears reach 100%, the purple sand stops being stolen. Instead, you're now stealing his sand.
+**Step one, charge the Obelisk.** The left side of the HUD is your sand, in light blue. The gears in the center start at 0%. With each hunt your sand drops by one and the purple Acolyte sand rises by one. The gears rise by however much Rift loot you get, so this is a good place to use your Quartz. Once the gears reach 100%, the purple sand stops being stolen. Instead, you're now stealing his sand.
 
 **Step two, drain the Acolyte.** Only once you've stolen all the purple Acolyte sand can you *finally* catch the Acolyte himself. He's pretty easy to catch once his shields are gone, so arm your Quartz and a good [wealth charm](/items/gold-bonus-trinket) and you'll be set.
 
 ### Acolyte loot
 
-Just as the original Acolyte drops a [Mysterious Box](/items/mysterious-box-convertible), the Rift's [Absolute Acolyte](/mice/rift-acolyte) drops a [Mysterious Rift Box](/items/rift-acolyte-chest-convertible). And he has lots of loot to share:
+Just as the original Acolyte drops a [Mysterious Box](/items/mysterious-box-convertible), the Rift's [Absolute Acolyte](/mice/rift-acolyte) drops a Rift box, which gets better the more often you've caught him:
 
-| Acolyte catches | Box dropped |
-| --- | --- |
-| 1–9 | [Mysterious Rift Box](/items/rift-acolyte-chest-convertible) |
-| 10–99 | [Mysterious Bronze Rift Box](/items/rift-acolyte-bronze-chest-convertible) |
-| 100–499 | [Mysterious Silver Rift Box](/items/rift-acolyte-silver-chest-convertible) |
-| 500 and more | [Mysterious Gold Rift Box](/items/rift-acolyte-gold-chest-convertible) |
+| Acolyte catches | Box dropped | What's inside |
+| --- | --- | --- |
+| 1–9 | [Mysterious Rift Box](/items/rift-acolyte-chest-convertible) | 5 Clockwork Cogs, 10 Tiny Sprockets, and a 5% chance at a Timesplit Rune |
+| 10–99 | [Mysterious Bronze Rift Box](/items/rift-acolyte-bronze-chest-convertible) | 10 Cogs, 25 Sprockets, 4–6 Quantum Quartz, 10 Aleth Essence, a Rift Ultimate Power Charm, and a 15% chance at a Timesplit Rune |
+| 100–499 | [Mysterious Silver Rift Box](/items/rift-acolyte-silver-chest-convertible) | 20 Cogs, 50 Sprockets, 15–20 Quartz, 20 Ber Essence, 10 Magic Essence, Rift Ultimate Power and Luck Charms, a Timesplit Charm, and a Timesplit Rune |
+| 500 and more | [Mysterious Gold Rift Box](/items/rift-acolyte-gold-chest-convertible) | 40 Cogs, 100 Sprockets, 40–50 Quartz, 30 Cynd Essence, 20 Magic Essence, Rift Ultimate Power, Luck and Lucky Power Charms, 2 Timesplit Charms, and 2 Timesplit Runes |
 
-Each box's page shows what's been found inside it.
+Box contents are from MHCT's records; each box's page has the full odds.
 
-Congrats to Grace Thomson for being the first to Silver the [Absolute Acolyte](/mice/rift-acolyte), on 10/1/2017. One [Mysterious Silver Rift Box](/items/rift-acolyte-silver-chest-convertible) gave 1 [Timesplit Rune](/items/temporal-rune-stat-item), 20 Clockwork Cogs, 50 Tiny Sprockets, 15 [Quantum Quartz](/items/rift-quantum-quartz-stat-item), 1 [Timesplit Charm](/items/temporal-fusion-trinket), 10 [Magic Essence](/items/magic-essence-craft-item), 2 Rift Ultimate Power Charms, 1 [Rift Ultimate Luck Charm](/items/rift-ultimate-luck-trinket) and 20 [Ber Essence](/items/essence-b-crafting-item).
+Everything the Acolyte drops, boxes included, from about 4,100 catches in MHCT's hunt records (November 2026):
+
+| Chance | Avg. amount | Item |
+| --- | --- | --- |
+| 76% | 1 | [Ancient Relic](/items/ancient-relic-collectible) |
+| 68% | 1.1 | [Rift Ultimate Luck Charm](/items/rift-ultimate-luck-trinket) |
+| 68% | 1.1 | [Rift Ultimate Power Charm](/items/rift-ultimate-power-trinket) |
+| 47% | 1 | [Mysterious Bronze Rift Box](/items/rift-acolyte-bronze-chest-convertible) |
+| 28% | 1 | [Mysterious Rift Box](/items/rift-acolyte-chest-convertible) |
+| 22% | 34 | [Calcified Rift Mist](/items/calcified-rift-mist-crafting-item) |
+| 19% | 1 | [Mysterious Silver Rift Box](/items/rift-acolyte-silver-chest-convertible) |
+| 16% | 30 | [Rift Antiskele Charm](/items/rift-anti-skele-trinket) |
+| 7.7% | 1 | [SUPER\|brie+](/items/super-brie-cheese) |
+| 6.7% | 1 | [Mysterious Gold Rift Box](/items/rift-acolyte-gold-chest-convertible) |
+| 6.7% | 1 | [Party Charm](/items/party-trinket) |
+| 6.5% | 30 | [Rift Extreme Luck Charm](/items/rift-extreme-luck-trinket) |
+| 5.6% | 50 | [Rift Super Vacuum Charm](/items/super-rift-vacuum-trinket) |
+| 5.1% | 30 | [Rift Super Luck Charm](/items/rift-super-luck-trinket) |
+| 4.2% | 69 | [Tiny Sprocket](/items/rift-sprocket-stat-item) |
+| 4.1% | 10 | [Ancient String Cheese Potion](/items/ancient-string-cheese-potion) |
+| 3.7% | 30 | [Ber Essence](/items/essence-b-crafting-item) |
+| 3.0% | 1 | [Bristle Woods Rift Journal Theme Scrap III](/items/bristle-woods-rift-theme-scrap-III-crafting-item) |
+| 3.0% | 1 | [Chrome Charm](/items/chrome-trinket) |
+| 2.7% | 10 | [Runic String Cheese Potion](/items/runic-string-cheese-potion) |
+| 2.4% | 30 | [Rift Curd](/items/rift-cheese-curd-crafting-item) |
+| 2.4% | 1 | [Ful'Mina's Gift](/items/fulminas-gift-convertible) |
+| 2.1% | 5.2 | [Clockwork Cog](/items/rift-clockwork-cog-stat-item) |
+| 2.1% | 96 | [Rift Distortion](/items/rift-temporal-distortion-stat-item) |
+| 2.0% | 13 | [Quantum Quartz](/items/rift-quantum-quartz-stat-item) |
+| 1.4% | 2.0 | [Timesplit Charm](/items/temporal-fusion-trinket) |
+| 1.3% | 50 | [Rift Vacuum Charm](/items/rift-vacuum-trinket) |
+| 1.2% | 300,000 | [Cursed Gold](/items/cursed-gold-stat-item) |
+
+Rarer still (under 1%): [Magic Essence](/items/magic-essence-craft-item), [Rift Rumble Cheese](/items/rift-rumble-cheese), [Wealth Charm](/items/gold-bonus-trinket), [Timesplit Rune](/items/temporal-rune-stat-item), [Portal Scrambler](/items/rift-scramble-portals-stat-item), [Super Wealth Charm](/items/super-gold-bonus-trinket), [Bristle Woods Rift Gift Basket](/items/bristle-woods-rift-gift-basket-convertible), [Ultimate Charm](/items/ultimate-trinket), [Magical String Cheese](/items/magical-string-cheese), [Rift Ultimate Lucky Power Charm](/items/rift-ultimate-luck-power-trinket), [Extreme Wealth Charm](/items/extreme-gold-bonus-trinket), [Rift Super Snowball Charm](/items/rift-super-snowball-trinket), [King's Prize Key](/items/kings-prize-key-stat-item), [Ultimate Wealth Charm](/items/ultimate-gold-bonus-trinket).
 
 ## Advanced tactics
 
@@ -176,24 +207,6 @@ Many of the mice have Roman numerals in their artwork. Numerals are common on cl
 - The [Harbinger of Death](/mice/rift-reaper)'s scythe is set to ten minutes to midnight: a countdown to Doomsday, and a reference to the 1980s Cold War atomic era.
 - The [Portal Paladin](/mice/rift-gate-guardian) has a 6 and a 7. (Perhaps the areas he protects the most?)
 - The [Shackled Servant](/mice/rift-spectre) has no numbers. He's lost the right.
-
-## Release posts
-
-- [Original release](https://www.mousehuntgame.com/canvas/newspost.php?news_post_id=280)
-- [Changes in the 7/5/2017 release](https://www.mousehuntgame.com/canvas/newspost.php?news_post_id=282)
-
-## Change log
-
-- 5/26/17: Initial version.
-- 5/31/17: Lots of new additions.
-- 6/1/17: Tweaks, and added tips and tricks.
-- 6/2/17: Complete redo of the Mice Found section.
-- 6/6/17: Added some mice details.
-- 6/7/17: Cleaned up some Barracks details.
-- 6/11/17: Updated Acolyte Rift Box loot.
-- 7/6/17: Tweak updates.
-- 7/17/17: Noted throughout that the Frozen Alcove is now 35 loot instead of 50.
-- 7/22/17: Revised the Mice Found charts.
 
 ---
 

@@ -1,4 +1,4 @@
-*Silvermane's (Steven Cherecwich's) classic guide to [Fort Rox](/locations/fort-rox), last updated March 2017. Some mechanics, prices, and trap recommendations are dated, but the area's core flow is unchanged. Reproduced here for easier reading.*
+*Written in 2017. Prices and trap picks are dated, but the area still plays the same way.*
 
 **Contents**
 
@@ -26,13 +26,11 @@ In this area, you can use multiple different cheeses to attract different mice. 
 
 The top left shows a **Defend Fort** button — this is when you're ready to switch to the Night HUD. You get the option to cancel or retreat from Night as you wish.
 
-That blue crystal is mana, and the **Activate** is for when you build the Mage Tower. This has some uses to help speed through the area, but isn't required by any means.
+The HUD also tracks your mana (the blue crystal), and its **Activate** button is for when you've built the Mage Tower. This has some uses to help speed through the area, but isn't required by any means.
 
-The black rock is meteorite pieces, and the next two are **Howlite** and **Bloodstone** — two new loot drops that are only found during the Night phase, and are used for upgrading your various defences (see the pictures below for requirements and benefits of upgrading).
+Next to it are your meteorite pieces, **Howlite** and **Bloodstone**. Howlite and Bloodstone are only found during the Night phase and pay for upgrading your defenses (see below for what each upgrade does).
 
-![Fort Rox daytime HUD](/images/guides/fort-rox-1.png)
-
-> **Power play tip** — [Meteorite Piece](/items/meteorite-piece-craft-item) use will be contentious for a while. If you can use Moon Cheese by buying from the Marketplace, crafting, or buying a Mouseoleum Champion Kit, then that's great. Meteorite pieces can be obtained from loot drops, or if you're desperate, in the King's Cart for one [King's Credit](/items/prize-credit-stat-item) per piece. For now I suggest splitting your supply in half — use half for cheese crafting and half for rebuilding the wall after each run.
+> **Power play tip** — Deciding where your [Meteorite Pieces](/items/meteorite-piece-craft-item) go is a trade-off. If you can use Moon Cheese by buying from the Marketplace, crafting, or buying a Mouseoleum Champion Kit, then that's great. Meteorite pieces can be obtained from loot drops, or if you're desperate, in the King's Cart for one [King's Credit](/items/prize-credit-stat-item) per piece. I suggest splitting your supply in half — use half for cheese crafting and half for rebuilding the wall after each run.
 
 ## Upgrading the fort
 
@@ -40,31 +38,21 @@ The fort has five separate areas you can upgrade: the **Wall, Ballista, Cannon, 
 
 The HUD will light up the **Upgrade** button during daytime whenever you have enough supplies, so you don't need to be too meticulous about checking the requirements. You can click Upgrade anytime, day or night, to see where you stand on supplies — but note that you can only upgrade during the day!
 
-![Wall upgrade panel](/images/guides/fort-rox-2.png)
-
 > **Important tip — upgrading the wall** — When you start with the basic wall, you'll notice it takes 50 meteorite pieces to build a 50-health wall. When you upgrade, though, no meteorite pieces are used! Your wall still has 50 health, but you've raised the max to 100. This means you'll need 50 more meteorite pieces to fully heal the wall before you can go into the Night once more. You can enter the night anytime, though, even at 1 health if you really want to.
 
-![Ballista upgrade panel](/images/guides/fort-rox-3.png)
-
-All ballista effects are immediately active. There's no need to do anything other than sit back and reap the benefits of making the Twilight–Midnight areas just a little bit easier.
+**Ballista.** All ballista effects are immediately active. There's no need to do anything other than sit back and reap the benefits of making the Twilight–Midnight areas just a little bit easier.
 
 - **Ballista 1** increases your catch rate by approx ×1.5 for [Reaper's Perch](/items/reaper-perch-weapon) or similar.
 - **Ballista 2** gives around a 40–50% chance of automatically catching any Werewolf encountered.
 - **Ballista 3** automatically catches the Nightmancer mouse, which is encountered approx 5% at Twilight and 10% at Midnight.
 
-![Cannon upgrade panel](/images/guides/fort-rox-4.png)
+**Cannon.** Like the Ballista, there's nothing special to do here other than enjoy the benefits of making the Utter Darkness and First Light areas a bit easier to get through. Nightfire is encountered approx 10% at Utter Darkness and 20–24% at First Light.
 
-Like the Ballista, there's nothing special to do here other than enjoy the benefits of making the Utter Darkness and First Light areas a bit easier to get through. Nightfire is encountered approx 10% at Utter Darkness and 20–24% at First Light.
+**Moat.** Who doesn't like taking less damage?
 
-![Moat upgrade panel](/images/guides/fort-rox-5.png)
+**Mage Tower.** Upon building the Mage Tower you will gain 5 mana. The choice is yours whether to activate it or not. This is similar to the [lantern oil](/items/labyrinth-lantern-fuel) mechanic, in that you get double loot drops — and it's also required to upgrade the tower.
 
-Who doesn't like taking less damage?
-
-![Mage Tower upgrade panel](/images/guides/fort-rox-6.png)
-
-Upon building the Mage Tower you will gain 5 mana. The choice is yours whether to activate it or not. This is similar to the [lantern oil](/items/labyrinth-lantern-fuel) mechanic, in that you get double loot drops — and it's also required to upgrade the tower.
-
-Mana can be obtained many ways: you can donate, find it as loot drops, or buy it from the general store with Howlite and Bloodstones. Notice many of the effects are only available when active. Please note the "Sunsphere Enchantment" is a little misleading in its wording — you don't skip two hunts, but rather get one extra hunt (advancing you two total: your regular hunt plus one extra).
+Mana can be obtained many ways: you can donate, find it as loot drops, or buy it from the general store with Howlite and Bloodstones. Many of the tower's effects only apply while it's active. Please note the "Sunsphere Enchantment" is a little misleading in its wording — you don't skip two hunts, but rather get one extra hunt (advancing you two total: your regular hunt plus one extra).
 
 > **Power play tip** — Unless you've donated, be cautious about when to activate the tower, as mana drops are scarce. After upgrading, activation abilities stack, so you may decide to activate only when your wall needs healing (it heals in the dark!), or when you need extra loot such as Howlite at Twilight or Bloodstones in First Light.
 
@@ -84,9 +72,7 @@ At the beginning of each hunt, your workers try to repair the damage before the 
 
 Night is a dangerous time! You need to hide behind the walls you've built and wait out 130 attacks (hunts), which progress at the top of the HUD. As long as you capture the mice, the wall will not be damaged. But if you miss…
 
-![Fort Rox night HUD](/images/guides/fort-rox-7.png)
-
-It seems every mouse you fail to catch does a minimum of 3 damage, giving you a grey box. If the mouse steals from you, a red box means 5 damage to your wall. The exception is the **[Battering Ram](/mice/battering-ram-night)**, which does 15 damage *every encounter* — that's right, even if you catch him you still take the damage. The only way to avoid the Battering Ram is to use special cheese like Crescent or [Moon Cheese](/items/moon-cheese) (similar to how the [Shadow Stalker](/mice/mist-stalker) in the [Labyrinth](/locations/labyrinth) avoids [Glowing Gruyere Cheese](/items/glowing-gruyere-cheese)).
+It seems every mouse you fail to catch does a minimum of 3 damage, giving you a gray box. If the mouse steals from you, a red box means 5 damage to your wall. The exception is the **[Battering Ram](/mice/battering-ram-night)**, which does 15 damage *every encounter* — that's right, even if you catch him you still take the damage. The only way to avoid the Battering Ram is to use special cheese like Crescent or [Moon Cheese](/items/moon-cheese) (similar to how the [Shadow Stalker](/mice/mist-stalker) in the [Labyrinth](/locations/labyrinth) avoids [Glowing Gruyere Cheese](/items/glowing-gruyere-cheese)).
 
 Of interesting note, a failure to attract means no mice show up, and yet your wall still takes 5 damage.
 
@@ -114,7 +100,7 @@ A [Battering Ram](/mice/battering-ram-night) failure to catch damages your wall 
 
 Note that leaving the area does **not** reset the timeline — much like the [Iceberg](/locations/iceberg), you'll come back right where you left off.
 
-> **Power play tip** — While [Moon Cheese](/items/moon-cheese) offers a "near perfect" attraction rate, [Crescent Cheese](/items/crescent-cheese) is much cheaper, with a reduction in attraction. HornTracker also shows consistently better loot drops when using Moon Cheese (no surprise, since it takes [SUPER|brie+](/items/super-brie-cheese) to make).
+> **Power play tip** — While [Moon Cheese](/items/moon-cheese) offers a "near perfect" attraction rate, [Crescent Cheese](/items/crescent-cheese) is much cheaper, with a reduction in attraction. Hunt records also show consistently better loot drops when using Moon Cheese (no surprise, since it takes [SUPER|brie+](/items/super-brie-cheese) to make).
 
 **Midnight — Length: 25 hunts (95–70). Trap: Shadow.**
 As you enter Midnight, the mice become a mixture of eight mice weak to Shadow (but normal to Arcane) and four mice weak to Arcane (and normal to Shadow), plus the Battering Ram. My suggestion is to stick with the best Shadow trap you have — the pushback from the Nightmancer is not worth the extra loot from the Gunslinger and [Night Watcher](/mice/night-watcher).
@@ -280,9 +266,7 @@ Here are my experiences in each area (a small sample size — two full run-throu
 
 All of it was recorded with Crescent or [Moon Cheese](/items/moon-cheese) and the [Temporal Turbine](/items/temporal-turbine) or [Grand Arcanum Trap](/items/grand-arcanum-weapon), with no mana spent on changing drops.
 
-Cheese does seem to make a difference! Here are two HornTracker screens side by side — bird drops and [Dawn Dust](/items/dawn-dust-stat-item) both tripled when using Moon Cheese:
-
-![HornTracker cheese comparison](/images/guides/fort-rox-9.png)
+Cheese does seem to make a difference! When this guide was written, bird drops and [Dawn Dust](/items/dawn-dust-stat-item) both tripled when using Moon Cheese.
 
 > **Power play tip** — Still stuck on the [Battering Ram](/mice/battering-ram-night) and just want him once to finish your collection? Finish your run-through to daylight, then use all but two of your meteorite pieces to craft [Crescent Cheese](/items/crescent-cheese). Heal your wall for two points, enter Twilight, and hope you catch him. If you miss, you'll be bumped back to Daytime — do a hunt for a few pieces of meteorite to heal your wall and try again. It's a lot of work, but this method means you're only losing 2–3 meteorite pieces each hunt instead of dozens.
 
@@ -290,19 +274,19 @@ Cheese does seem to make a difference! Here are two HornTracker screens side by 
 
 There are no new bases or skins, but there are three new traps that can be built through the Trapsmith in [Fort Rox](/locations/fort-rox). Both the **[Droid ArchMagus](/items/droid-archmagus-weapon)** and the **[Interdimensional Crossbow](/items/wolfsbane-weapon)** require special items ([Animatronic Bird](/items/droid-bird-stat-item) and Silver Bolts, respectively), bought for 500 [Dawn Dust](/items/dawn-dust-stat-item) each — or, if you've got the DHU, the [Monster of the Meteor](/mice/monster-of-the-meteor) is known to drop the bird/bolt as loot. You'll also need some Howlite, so don't spend it all converting to mana.
 
-**Please remember the new Arcane/Shadow traps are *not* the most powerful in the game.** The [Zokor](/locations/zokor) traps are more powerful (and more expensive), and if you were around for Ronza in 2016, the Chrome Arcane is buried in your inventory — and it's better too!
+**These Arcane/Shadow traps are far from the most powerful in the game.** The [Zokor](/locations/zokor) traps are more powerful (and more expensive), and if you were around for Ronza in 2016, the Chrome Arcane is buried in your inventory — and it's better too!
 
 There is also the **[Meteor Prison Core Trap](/items/meteor-prison-core-weapon)**, the best Law trap in the game. This requires a part from the [Heart of the Meteor](/mice/heart-of-the-meteor) mouse (see the next section).
 
 > **Game boost tip** — Once you have the traps, Dawn Dust has three uses, in my recommended order: save for future portal crafting (100 Dawn Dust each); craft Sunshine Cheese (25 Dawn Dust each); or buy Bolts/Birds in the store and sell them on the open market.
 
-> **MouseHunt fun fact** — This game can change quickly, and the people who watch it are the ones who get *rich*. When this guide was first written, the Animatronic Bird sold on the Marketplace for 7 million a few days after opening; by 11/11/16 it was down to 2 million; and by 3/22/17 they sold for less than 200,000. True early birds made some nice money!
+> **MouseHunt fun fact** — This game can change quickly, and the people who watch it are the ones who get *rich*. When this guide was first written, the Animatronic Bird sold on the Marketplace for 7 million a few days after opening; by 11/11/16 it was down to 2 million; and by 3/22/17 they sold for less than 200,000. True early birds made some nice money! In November 2026 a bird sells for about 70,000 gold and a Silver Bolt for about 280,000, though so few trade that prices swing a lot from week to week. Check [MarketHunt](https://markethunt.win/index.php?item_id=2219) before you buy or sell.
 
 ## Treasure chests &amp; the Heart of the Meteor
 
-Treasure chests for [Fort Rox](/locations/fort-rox) were released on March 15, 2017. You'll need to collect two components from these chests — a **Portal Core** and a **Portal Console**. Take these plus 100 [Dawn Dust](/items/dawn-dust-stat-item) to the Fort Rox General Store and buy the **Portal Projector**, your key to entering the [Heart of the Meteor](/mice/heart-of-the-meteor).
+For the Heart of the Meteor, you'll need to collect two components from the [Fort Rox](/locations/fort-rox) treasure chests — a **Portal Core** and a **Portal Console**. Take these plus 100 [Dawn Dust](/items/dawn-dust-stat-item) to the Fort Rox General Store and buy the **Portal Projector**, your key to entering the [Heart of the Meteor](/mice/heart-of-the-meteor).
 
-With massive DHU, you might do three chests and end up with three Cores. You can also scour the Marketplace for a Console. As of this writing there's roughly a 25% chance of a Console/portal from a rare chest, and a 12% chance from the regular chest.
+With massive DHU, you might do three chests and end up with three Cores. You can also scour the Marketplace for a Console. Hunt records put the chance of each part (Console or Core) at about 19% from a rare chest and about 6% from a regular one.
 
 When you reach Dawn, you can activate the portal via the HUD. Note that the portal is destroyed when it opens — it's one-time use! Much like the Tower, once you go in there's no coming back without crafting another, so be sure to have your Sunshine Cheese (25 Dawn Dust each, Cheese Shop) ready to go.
 

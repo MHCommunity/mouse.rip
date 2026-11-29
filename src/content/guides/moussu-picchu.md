@@ -1,6 +1,4 @@
-*Silvermane's (Steven Cherecwich's) classic guide to [Moussu Picchu](/locations/moussu-picchu), written for the area's launch in September 2017 and last updated in November 2017. Some details may be dated: attraction and drop rates are the author's own from 2017, HornTracker (which the original linked to) is long gone, and the area has gained gear since, such as the [Chrome Storm Wrought Ballista Trap](/items/chrome-storm-wrought-ballista-weapon), stronger Dragonbane charms, and [Ful'mina's Charged Toothlet](/items/fulmina-charged-tooth-stat-item). Item names have been updated where they were simply renamed.*
-
-Welcome to the new area, Moussu Picchu! Spoiler warning: this guide is full of spoilers to help guide you through it. Please don't scroll down unless you're prepared for what you might see. Ful'Mina, the Mountain Queen, awaits!
+*Written for the area's 2017 launch. Drop rates are the author's own from then, and newer gear such as the [Chrome Storm Wrought Ballista Trap](/items/chrome-storm-wrought-ballista-weapon) isn't covered.*
 
 **Contents**
 
@@ -14,8 +12,6 @@ Welcome to the new area, Moussu Picchu! Spoiler warning: this guide is full of s
 - [Treasure maps](#treasure-maps)
 - [Trivia](#trivia)
 - [Ful'Mina's loot](#ful-mina-s-loot)
-- [Release posts](#release-posts)
-- [Change log](#change-log)
 
 ## TL;DR
 
@@ -96,7 +92,7 @@ At 100% charge on a side, only one mouse shows up, depending on the cheese: the 
 
 ## New traps, bases and charms
 
-The **[Dragonvine Ballista Trap](/items/dragonvine-ballista-weapon)**, first shown in the July 2017 FBF, is fairly cheap for gold, at only about 2 million, but needs 300 Dragon Scales and 90 Minerals. It seems worth it: its power is 5,750, compared to the next best Draconic trap at 5,200 (the [Dragon Lance](/items/dragon-lance-weapon)). There's also a skin for it in the Trapsmith for 400 scales.
+The **[Dragonvine Ballista Trap](/items/dragonvine-ballista-weapon)** is fairly cheap for gold, at only about 2 million, but needs 300 Dragon Scales and 90 Minerals. It seems worth it: its power is 5,750, compared to the next best Draconic trap at 5,200 (the [Dragon Lance](/items/dragon-lance-weapon)). There's also a skin for it in the Trapsmith for 400 scales.
 
 Once you've collected enough scales (1,800!), you can buy three [Ful'Mina's Tooth](/items/fulmina-tooth-crafting-item) from the General Store. (You might get lucky and get one as a drop, or buy them on the Marketplace.) By smashing the Ballista and adding the three teeth, you can create the **[Storm Wrought Ballista Trap](/items/storm-wrought-ballista-weapon)**, with 6,000 power and extra scale drops on each catch in [Moussu Picchu](/locations/moussu-picchu).
 
@@ -106,13 +102,13 @@ There are no new bases. The only change to charms is that you can now buy a [Dra
 
 - **[Windy Potion](/items/wind-cheese-potion)**: hunt with Gouda, [SUPER|brie+](/items/super-brie-cheese) or Glowing Gruyere to get Windy Potions, which you can convert into [Windy Cheese](/items/wind-cheese). You can convert with two Gouda, three Glowing Gruyere or three SUPER|brie+.
 - **[Rainy Potion](/items/rain-cheese-potion)**: hunt with Gouda, Glowing Gruyere or SUPER|brie+ to get Rainy Potions, and convert them into [Rainy Cheese](/items/rain-cheese). Again, the options are two Gouda, three Glowing Gruyere or three SUPER|brie+.
-- **[Dragonvine Cheese](/items/dragonvine-cheese)**: hunt with Rainy or Windy Cheese to get the ingredients for the new dragon cheese, then hunt with it to get [Dragon Scale](/items/dragon-scale-crafting-item) loot (used to buy the new trap). It's crafted from Arcanevine, Shadowvine, [Curds and Whey](/items/curds-and-whey-craft-item), and [Ionized Salt](/items/ionized-salt-craft-item). The recipe is built into the game: just hover over the cheese in the centre of the HUD. It takes 6 of each vine to craft 3 cheese, but you can boost that to 5 cheese by adding 2 [Magic Essence](/items/magic-essence-craft-item).
+- **[Dragonvine Cheese](/items/dragonvine-cheese)**: hunt with Rainy or Windy Cheese to get the ingredients for the new dragon cheese, then hunt with it to get [Dragon Scale](/items/dragon-scale-crafting-item) loot (used to buy the new trap). It's crafted from Arcanevine, Shadowvine, [Curds and Whey](/items/curds-and-whey-craft-item), and [Ionized Salt](/items/ionized-salt-craft-item). The recipe is built into the game: just hover over the cheese in the center of the HUD. It takes 6 of each vine to craft 3 cheese, but you can boost that to 5 cheese by adding 2 [Magic Essence](/items/magic-essence-craft-item).
 
-As the area has just launched, there are massive threads and discussions about what's best to convert with: Glowing Gruyere, SUPER|brie+ or plain Gouda. We're still learning the drop rates of the farming supplies used to craft Glowing Gruyere, and of the potions. The general consensus so far is this: if you crafted your Glowing Gruyere with SUPER|brie+, you're wasting loot and should brew potions with SUPER|brie+. If you crafted your Glowing Gruyere without SUPER|brie+, you're OK to convert potions with Glowing Gruyere. At the end of the day it comes down to how many supplies you're sitting on and what you can afford to spare. Glowing Gruyere is now also available through donation and on the Marketplace.
+Which to convert with, Glowing Gruyere, SUPER|brie+, or plain Gouda, depends on how you made your Glowing Gruyere. If you crafted your Glowing Gruyere with SUPER|brie+, you're wasting loot and should brew potions with SUPER|brie+. If you crafted your Glowing Gruyere without SUPER|brie+, you're OK to convert potions with Glowing Gruyere. At the end of the day it comes down to how many supplies you're sitting on and what you can afford to spare. Glowing Gruyere is now also available through donation and on the Marketplace.
 
-(**Update:** I'm personally moving more to using Glowing Gruyere to farm potions, but converting potions with Gouda. It takes longer, but the potions are plentiful and I'm in no hurry to move on.)
+You can also farm potions with Glowing Gruyere and convert them with Gouda. It takes longer, but the potions are plentiful.
 
-**[Moussu Picchu](/locations/moussu-picchu) theme:** added on November 14, 2017!
+**[Moussu Picchu](/locations/moussu-picchu) theme:**
 
 - Scrap I: General Store, for 900 scales. (Ouch!)
 - Scrap II: from either the [Wind Warrior](/mice/wind-warrior) or the Rainmancer (max level on either side).
@@ -120,7 +116,7 @@ As the area has just launched, there are massive threads and discussions about w
 
 ## Basic mechanics
 
-One change from the last few releases is that the devs have made this area a bit more passive, though you'll still need to keep an eye on your bait and loot setups.
+The area is fairly passive, though you'll still need to keep an eye on your bait and loot setups.
 
 **Farming Glowing Gruyere:** to start, arm any basic cheese, or [SUPER|brie+](/items/super-brie-cheese). I'd recommend Gouda to start. Hunt with this for a while and you'll catch lots of mice that drop Nightshade and [Cavern Fungus](/items/cavern-fungus-crafting-item), and possibly the occasional potion as well. Set it and forget it. Come back in a day and see how much loot you've got. The [Nightshade Maiden](/mice/nightshade-maiden) is SUPER|brie+ only, and of course drops the best loot.
 
@@ -128,7 +124,7 @@ One change from the last few releases is that the devs have made this area a bit
 
 **Raising a storm:** when you're ready, pick a side, either wind or rain (it doesn't matter which is first), and convert a bunch of potions into cheese. Set your best trap for that side (wind = Arcane, rain = Shadow) and start working that side up. The storm starts at Low and works up to Medium and High, and the mouse population changes at each level.
 
-Each time you hunt on one side, a catch raises that side by 3%. Anything else lowers it by 3% (a failure to catch, a failure to attract, or hunting the other side). The stronger a side is, the more powerful the mice that come out and the better the loot drops. Weather intensity is split into Low (0%–34%), Medium (35%–79%) and High (80%–100%), and the population changes at each level. You'll also lose a percent or so for every grey and red box, so watch out for those misses!
+Each time you hunt on one side, a catch raises that side by 3%. Anything else lowers it by 3% (a failure to catch, a failure to attract, or hunting the other side). The stronger a side is, the more powerful the mice that come out and the better the loot drops. Weather intensity is split into Low (0%–34%), Medium (35%–79%) and High (80%–100%), and the population changes at each level. You'll also lose a percent or so for every gray and red box, so watch out for those misses!
 
 **Percentage primer**, using rain as an example:
 
@@ -149,7 +145,7 @@ At some point you'll have enough loot that you'll want to go after Ful'Mina. Tha
 
 Once your storm is over 80%, Ful'Mina might appear and come attacking! She's pretty random until you hit 100% on both sides, at which point she's a 100% attraction. This is where you arm a [Dragonbane Charm](/items/dragonbane-trinket) for your best shot at catching her.
 
-> **Hint:** The HUD wants to help. To quickly work out which trap you need, check the top corners: the trap type will be highlighted. No highlight means your choice of Arcane or Shadow. The arrows in the centre of the HUD also light up blue (increasing), red (decreasing) or grey (no change).
+> **Hint:** The HUD wants to help. To quickly work out which trap you need, check the top corners: the trap type will be highlighted. No highlight means your choice of Arcane or Shadow. The arrows in the center of the HUD also light up blue (increasing), red (decreasing) or gray (no change).
 
 ## Advanced tactics
 
@@ -173,7 +169,7 @@ A word of caution: at higher levels, you get pushed back further for each miss.
 
 ## Treasure maps
 
-On November 14, 2017, [Moussu Picchu](/locations/moussu-picchu) maps were added as a location item. There's one scroll case (common or dusted), the [Moussu Picchu Scroll Case](/items/moussu-picchu-scroll-case-convertible), bought from the Moussu Picchu Cartographer for 5 Ancient Relics. The maps contain 15 mice spread across the whole area, from the lowest farming mice to Ful'Mina herself.
+[Moussu Picchu](/locations/moussu-picchu) has its own treasure maps. There's one scroll case (common or dusted), the [Moussu Picchu Scroll Case](/items/moussu-picchu-scroll-case-convertible), bought from the Moussu Picchu Cartographer for 5 Ancient Relics. The maps contain 15 mice spread across the whole area, from the lowest farming mice to Ful'Mina herself.
 
 ## Trivia
 
@@ -183,92 +179,49 @@ This area is the gatekeeper to a new Archduke/Archduchess area coming sometime i
 
 ## Ful'Mina's loot
 
-Here is a list of all the known Ful'Mina loot drops, with approximate drop rates. It's under miscellaneous because there's nothing you can do about it except pray for something good.
+What [Ful'Mina the Mountain Queen](/mice/ful-mina-mountain-queen) drops, from about 40,000 catches in MHCT's hunt records (November 2026). There's nothing you can do to change it except hope for something good.
 
-For current drop rates, see [Ful'Mina the Mountain Queen](/mice/ful-mina-mountain-queen).
+| Chance | Avg. amount | Item |
+| --- | --- | --- |
+| 100% | 4.3 | [Dragon Scale](/items/dragon-scale-crafting-item) |
+| 29% | 15 | [Dragonhide Sliver](/items/dragonhide-sliver-stat-item) |
+| 11% | 28 | [Mineral](/items/mineral-crafting-item) |
+| 9.4% | 1 | [SUPER\|brie+](/items/super-brie-cheese) |
+| 8.9% | 1 | [Chrome Charm](/items/chrome-trinket) |
+| 8.8% | 19 | [Scrap Metal](/items/scrap-metal-craft-item) |
+| 8.6% | 1 | [Party Charm](/items/party-trinket) |
+| 7.6% | 1 | [Ancient Relic](/items/ancient-relic-collectible) |
+| 7.5% | 5.1 | [Cavern Fungus](/items/cavern-fungus-crafting-item) |
+| 5.8% | 8.9 | [Unstable Charm](/items/unstable-trinket) |
+| 5.4% | 15 | [Pollutinum](/items/recycled-essence-crafting-item) |
+| 5.2% | 3.0 | [Ionized Salt](/items/ionized-salt-craft-item) |
+| 5.0% | 5.5 | [Living Shard](/items/living-shard-crafting-item) |
+| 4.9% | 26 | [Meteorite Piece](/items/meteorite-piece-craft-item) |
+| 4.1% | 2.4 | [Inferno Havarti Cheese](/items/inferno-havarti-cheese) |
+| 4.0% | 1 | [Arcanevine](/items/arcanevine-crafting-item) |
+| 3.6% | 1 | [Shadowvine](/items/shadowvine-crafting-item) |
+| 2.8% | 1 | [Ful'Mina's Gift](/items/fulminas-gift-convertible) |
+| 2.7% | 30,000 | [Cursed Gold](/items/cursed-gold-stat-item) |
+| 2.6% | 1 | [Ultimate Spore Charm](/items/ultimate-spore-trinket) |
+| 2.6% | 10 | [Empowered Brie](/items/toxic-brie-cheese) |
+| 2.5% | 1 | [Windy Potion](/items/wind-cheese-potion) |
+| 2.5% | 4.2 | [Vengeful Vanilla Stilton Cheese](/items/vengeful-vanilla-stilton-cheese) |
+| 2.5% | 1 | [Gauntlet Potion Tier 5](/items/gauntlet-potion-5) |
+| 2.5% | 1 | [Rainy Potion](/items/rain-cheese-potion) |
+| 2.4% | 2.5 | [Glowing Gruyere Cheese](/items/glowing-gruyere-cheese) |
+| 1.6% | 2.0 | [Simple Orb](/items/simple-orb-crafting-item) |
+| 1.4% | 1 | [Wealth Charm](/items/gold-bonus-trinket) |
+| 1.3% | 1 | [Nightshade](/items/cave-nightshade-crafting-item) |
+| 1.2% | 1 | [Gauntlet Potion Tier 6](/items/gauntlet-potion-6) |
+| 1.2% | 5 | [Lantern Oil](/items/labyrinth-lantern-fuel) |
+| 1.2% | 7.4 | [Rumble Cheese](/items/rumble-cheese) |
+| 1.2% | 1 | [Ful'Mina's Tooth](/items/fulmina-tooth-crafting-item) |
+| 1.1% | 7.4 | [Moon Cheese](/items/moon-cheese) |
+| 1.1% | 3.9 | [Ultimate Lucky Power Charm](/items/ultimate-luck-power-trinket) |
+| 1.0% | 1 | [Ultimate Luck Charm](/items/ultimate-luck-trinket) |
+| 1.0% | 1 | [Ultimate Power Charm](/items/ultimate-power-trinket) |
 
-| Drop rate | Item |
-| --- | --- |
-| **Charms** | |
-| <1% | [Baitkeep Charm](/items/baitkeep-trinket) |
-| 5% | Chrome Charm |
-| 1% | [Ultimate Attraction Charm](/items/ultimate-attraction-trinket) |
-| <1% | [Ultimate Charm](/items/ultimate-trinket) |
-| 1% | [Ultimate Luck Charm](/items/ultimate-luck-trinket) |
-| 3% | [Ultimate Lucky Power Charm](/items/ultimate-luck-power-trinket) |
-| 1% | [Ultimate Spore Charm](/items/ultimate-spore-trinket) |
-| 2% | [Unstable Charm](/items/unstable-trinket) |
-| 39% | [Unstable Charm](/items/unstable-trinket) (listed twice in the original) |
-| **Cheese** | |
-| 1% | [Galleon Gouda](/items/galleon-gouda-cheese) |
-| 4% | [Glowing Gruyere Cheese](/items/glowing-gruyere-cheese) |
-| 6% | [Inferno Havarti Cheese](/items/inferno-havarti-cheese) |
-| 4% | [Moon Cheese](/items/moon-cheese) |
-| 5% | [Rumble Cheese](/items/rumble-cheese) |
-| 14% | Toxic Brie (not in current game data) |
-| 3% | Toxic SUPER\|brie+ (not in current game data) |
-| 7% | [Vengeful Vanilla Stilton Cheese](/items/vengeful-vanilla-stilton-cheese) |
-| **Crafting** | |
-| 3% | [Arcanevine](/items/arcanevine-crafting-item) |
-| 23% | [Cavern Fungus](/items/cavern-fungus-crafting-item) |
-| <1% | [Divine Orb](/items/perfect-orb) |
-| 100% | [Dragon Scale](/items/dragon-scale-crafting-item) |
-| 1% | [Flawless Orb](/items/flawless-orb-crafting-item) |
-| 10% | [Ionized Salt](/items/ionized-salt-craft-item) |
-| 17% | [Living Shard](/items/living-shard-crafting-item) |
-| 6% | [Magic Essence](/items/magic-essence-craft-item) |
-| <1% | [Meteoric Core Fragments](/items/meteoric-core-fragments-stat-item) |
-| 95% | [Meteorite Piece](/items/meteorite-piece-craft-item) |
-| 100% | [Mineral](/items/mineral-crafting-item) |
-| 1% | [Nightshade](/items/cave-nightshade-crafting-item) |
-| 40% | [Pollutinum](/items/recycled-essence-crafting-item) |
-| 3% | [Shadowvine](/items/shadowvine-crafting-item) |
-| 2% | [Simple Orb](/items/simple-orb-crafting-item) |
-| **Misc** | |
-| 4% | Ancient Relic |
-| 100% | Gold |
-| 3% | [Lantern Oil](/items/labyrinth-lantern-fuel) |
-| <1% | [Rare Map Dust](/items/rare-map-dust-stat-item) |
-| 1% | [Tower Mana](/items/fort-rox-tower-mana-stat-item) |
-| **Potions** | |
-| 2% | [Gauntlet Potion Tier 5](/items/gauntlet-potion-5) |
-| 1% | [Gauntlet Potion Tier 6](/items/gauntlet-potion-6) |
-| <1% | [Gauntlet Potion Tier 7](/items/gauntlet-potion-7) |
-| <1% | [Gauntlet Potion Tier 8](/items/gauntlet-potion-8) |
-| 1% | [Rainy Potion](/items/rain-cheese-potion) |
-| 1% | [Windy Potion](/items/wind-cheese-potion) |
-| **Trap components** | |
-| <1% | [Enigmatic Core](/items/enigmatic-core-crafting-item) |
-| <1% | [Essence of Destruction](/items/essence-of-destruction-crafting-item) |
-| 1% | [Ful'Mina's Tooth](/items/fulmina-tooth-crafting-item) |
-| <1% | [Infused Plate](/items/infused-plate-crafting-item) |
-| <1% | [Powercore Hammer](/items/powercore-hammer-crafting-item) |
-| <1% | [Predatory Processor](/items/predatory-processor-crafting-item) |
-| <1% | [Sacred Script](/items/sacred-scroll-crafting-item) |
-| <1% | [Sandblasted Metal](/items/sandblasted-metal-crafting-item) |
-| 88% | [Scrap Metal](/items/scrap-metal-craft-item) |
-| <1% | [Sphynx Crystal](/items/sphynx-crystal-crafting-item) |
-| <1% | [Temporal Shadow Plate](/items/temporal-plate-crafting-item) |
-
-Silvermane's guesses for drops #55 to #60, not yet seen: [SUPER|brie+](/items/super-brie-cheese), [Epic Orb](/items/epic-orb-crafting-item), [Really, Really Shiny Precious Gold](/items/minotaur-base-crafting-item), [Oasis Bead](/items/oasis-bead-crafting-item), and two more unknowns.
-
-## Release posts
-
-- [First official news release](https://www.mousehuntgame.com/canvas/newspost.php?news_post_id=291)
-- [FBF, September 1st](https://www.youtube.com/watch?v=OlR73RWUrCA): Dave explains the area in detail.
-- [Launch day, September 6th, 2017](https://www.mousehuntgame.com/canvas/newspost.php?news_post_id=292)
-- [Two new maps at Moussu Picchu, November 14th, 2017](https://www.mousehuntgame.com/canvas/newspost.php?news_post_id=299)
-
-## Change log
-
-- 8/31/17: Copied from an empty template and first changes made.
-- 9/1/17: Added tons of detail from the FBF video.
-- 9/5/17: Spaced things out, added some colour. Got ready for launch.
-- 9/6/17: Lots of changes. It's launch day!
-- 9/10/17: Updated the tactics section to give people options.
-- 10/11/17: Added the Ful'Mina loot list.
-- 11/15/17: Added [Moussu Picchu](/locations/moussu-picchu) maps.
-- 11/16/17: Added the Moussu Picchu theme to collectibles.
+Rarer still (under 1%): [Flawless Orb](/items/flawless-orb-crafting-item), [Ultimate Attraction Charm](/items/ultimate-attraction-trinket), [Gauntlet Potion Tier 7](/items/gauntlet-potion-7), [Super Wealth Charm](/items/super-gold-bonus-trinket), [Shard of Glass](/items/glass-shard-crafting-item), [Essence Prism](/items/essence-prism-crafting-item), [Gold Leaf](/items/gold-leaf-crafting-item), [Scavenger Hunt Hint](/items/scavenger-hunt-hint-stat-item), [Empowered SUPER|brie+](/items/toxic-super-brie-cheese), [Crystal Crucible](/items/crystal-crucible-crafting-item), [Divine Orb](/items/perfect-orb), [Tower Mana](/items/fort-rox-tower-mana-stat-item), [Dragon Ember](/items/dragon-ember), [Extreme Wealth Charm](/items/extreme-gold-bonus-trinket), [Powercore Hammer](/items/powercore-hammer-crafting-item), [Galleon Gouda](/items/galleon-gouda-cheese), [Rare Map Dust](/items/rare-map-dust-stat-item), [Gauntlet Potion Tier 8](/items/gauntlet-potion-8), [Infused Plate](/items/infused-plate-crafting-item), [Sacred Script](/items/sacred-scroll-crafting-item), [Magic Essence](/items/magic-essence-craft-item), [Ultimate Charm](/items/ultimate-trinket), [Baitkeep Charm](/items/baitkeep-trinket), [Ultimate Wealth Charm](/items/ultimate-gold-bonus-trinket), [Super Ancient Charm](/items/super-ancient-trinket), [Damaged Oculus](/items/damaged-oculus-crafting-item), [Super Snowball Charm](/items/super-snowball-trinket).
 
 ---
 
