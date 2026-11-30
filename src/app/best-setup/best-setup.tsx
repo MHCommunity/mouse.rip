@@ -787,8 +787,8 @@ function Results({
             : `The setups that earn the most ${goal.kind} per hunt, before any bonuses.`}
         {tied > 1 &&
           (goal.kind === 'catches' || goal.kind === 'mouse'
-            ? ` ${tied === results.length ? 'Every setup listed catches' : `The first ${tied} catch`} the same, so any of them will do.`
-            : ` ${tied === results.length ? 'Every setup listed earns' : `The first ${tied} earn`} the same, so any of them will do.`)}
+            ? ` ${tied === results.length ? 'Every setup listed catches' : `The first ${tied} catch`} the same, so you can use any of them.`
+            : ` ${tied === results.length ? 'Every setup listed earns' : `The first ${tied} earn`} the same, so you can use any of them.`)}
       </p>
       <ol className="space-y-2">
         {results.slice(0, shown).map((result, index) => {

@@ -105,7 +105,7 @@ test('a link that only names a location keeps the charm, shield and bonuses', as
 
 test('setups that tie at the top say so', async ({ page }) => {
   await page.goto('/best-setup?location=meadow&cheese=cheddar_cheese');
-  await expect(page.getByText(/catch the same, so any of them will do\./)).toBeVisible();
+  await expect(page.getByText(/catch the same, so you can use any of them\./)).toBeVisible();
 });
 
 test('a mouse page opens Best Setup aimed at that mouse, with the saved shield and bonuses', async ({ page }) => {
