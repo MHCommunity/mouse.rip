@@ -2,7 +2,7 @@ A progression guide for [Valour Rift](/locations/valour-rift) outside of events.
 
 ## What is Valour Rift?
 
-When you first arrive in Valour Rift, you hunt with String Cheese to collect [Gauntlet Elixir](/items/gauntlet-elixir-stat-item), which you craft or exchange into [Gauntlet String Cheese](/items/gauntlet-string-cheese). Once you have enough Gauntlet String Cheese, you can step into the tower. Before starting a climb, there are 6 augmentations you can turn on using gold and loot from inside the tower. You need the **Ultimate Umbra** augmentation to face **[The Total Eclipse](/mice/rift-gaunt-final-eclipse)**—the boss that drops Cores of the Eclipse—instead of the normal [Shade of the Eclipse](/mice/rift-gaunt-eclipse). As you push to higher floors, more augmentations unlock and you can upgrade your Speed, Sync, and Siphon to make future climbs go further.
+When you first arrive in Valour Rift, you hunt with String Cheese to collect [Gauntlet Elixir](/items/gauntlet-elixir-stat-item), which you craft or exchange into [Gauntlet String Cheese](/items/gauntlet-string-cheese). Once you have enough Gauntlet String Cheese, you can step into the tower. Before starting a climb, there are 6 augmentations you can turn on using gold and loot from inside the tower. You need the **Ultimate Umbra** augmentation to face **[The Total Eclipse](/mice/rift-gaunt-final-eclipse)**, the boss that drops Cores of the Eclipse, instead of the normal [Shade of the Eclipse](/mice/rift-gaunt-eclipse). As you push to higher floors, more augmentations unlock and you can upgrade your Speed, Sync, and Siphon to make future climbs go further.
 
 The whole point of [Valour Rift](/locations/valour-rift) is doing **Ultimate Umbra (UU)** runs (UU1 is your first UU run, UU2 your second, and so on; `x/x/x` stands for **Speed / Sync / Siphon**). Those runs drop the Cores of the Eclipse you need for the [Prestige Base](/items/valour-rift-prestige-base) and the strongest Rift trap in the game. Unlike other bases, the Prestige Base starts weak and gets stronger as you push higher in UU runs.
 
@@ -33,7 +33,7 @@ If UU1 ends at TE5 or TE6, do a normal run with SH/SR/SSip and full Rift Extreme
 
 ## UU2: what to have before starting
 
-*(Still a work in progress—ask in Discord if anything is unclear.)*
+*(Still a work in progress. Ask in Discord if anything is unclear.)*
 
 - Reach 8/6/5, 2.5k secrets, 1.5k sigils, triple aura (swap in Halloween or Lunar New Year if you're missing one), and full CF.
 - Mid-run upgrades: Speed 9 after TE4, Speed 10 after TE8, and [Celestial Dissonance Trap](/items/celestial-dissonance-weapon) (or its Chrome upgrade) after TE9.
@@ -51,4 +51,4 @@ If UU1 ends at TE5 or TE6, do a normal run with SH/SR/SSip and full Rift Extreme
 
 ## More reading
 
-Re and Aaron built simulators for [Valour Rift](/locations/valour-rift) that estimate how your runs will go. The [Valour Rift Upgrades, Simulators & FAQ](/guides/valour-rift-upgrades-and-simulators) guide walks through how to use them, along with upgrade orders and common questions. When you're ready for deeper strategy—tracking your climb, retreating, and farming [Ultimate Charms](/items/ultimate-trinket) for a push—head over to the [Valour Rift Advanced Strategy & Prestige Push](/guides/valour-rift-prestige-push) guide.
+Re and Aaron built simulators for [Valour Rift](/locations/valour-rift) that estimate how your runs will go. The [Valour Rift Upgrades, Simulators & FAQ](/guides/valour-rift-upgrades-and-simulators) guide walks through how to use them, along with upgrade orders and common questions. For deeper strategy (tracking your climb, retreating, and farming [Ultimate Charms](/items/ultimate-trinket) for a push), see the [Valour Rift Advanced Strategy & Prestige Push](/guides/valour-rift-prestige-push) guide.

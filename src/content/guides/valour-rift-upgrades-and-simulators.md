@@ -2,7 +2,7 @@ Extra data and notes for [Valour Rift](/locations/valour-rift), meant to be read
 
 ## Valour Rift upgrade order
 
-Ignore the target TEs on this chart, since the general upgrade order is still right: [upgrade order chart](https://imgur.com/a/sv6Z1lB).
+Ignore the target TEs on this chart; the general upgrade order is still right: [upgrade order chart](https://imgur.com/a/sv6Z1lB).
 
 ## Simulators
 
@@ -23,7 +23,7 @@ Ignore the target TEs on this chart, since the general upgrade order is still ri
 - **CF EC**: Champion's Fire toggled on just for Shade/TE floors.
 - **UU**: Ultimate Umbra augmentation, on or off.
 - **Str. Step**: String Stepping augmentation, on or off.
-- **Bail Flr**: the floor where you plan to retreat. Leave this high unless you're simulating a retreat right after a Shade/TE—in that case, set it to the floor *after* that mouse.
+- **Bail Flr**: the floor where you plan to retreat. Leave this high unless you're simulating a retreat right after a Shade/TE. In that case, set it to the floor *after* that mouse.
 
 **Stats on the right-hand side:** your Power and Luck values for each stage.
 
@@ -68,7 +68,7 @@ Ignore the target TEs on this chart, since the general upgrade order is still ri
 - Probably not if your upgrades still cost sigils.
 - Before Siphon 5, use it whenever you can (starting at Speed 7, you should be able to keep it on permanently).
 - Once you have Siphon 5, you can run it alongside Super Siphon (SSi). The gap between SR alone and SSi+SR is tiny (SSi+SR adds about +0.01 secret/hunt).
-- If you're already pouring resources into a UU run, turn it on—you'll be climbing high enough for it to pay off.
+- If you're already spending resources on a UU run, turn it on. You'll climb high enough for it to be worth it.
 
 **When should I use Super Siphon (SSi)?**
 
@@ -76,13 +76,13 @@ Ignore the target TEs on this chart, since the general upgrade order is still ri
 - It isn't great for farming secrets on its own. Efficiency looks roughly like: SSi+SR (Siphon 5) ~ SR only > SSi+SR (Siphon 4) > SSi.
 - SSi+SR drains sigils fast, so you'll need SH-only runs afterward to build your sigils back up.
 - At Speed 6 / Sync 4–5 / Siphon 4, you may need an SSi run just to reach F25 and unlock UU (unless you upgrade Sync to 6).
-- Save it for UU runs or when Fragments are holding you back. At Siphon 5, SSi+SR becomes decent for secret farming again.
+- Save it for UU runs or for when you're short on Fragments. At Siphon 5, SSi+SR becomes decent for secret farming again.
 
 **Should I get Sync 5 and 6?**
 
 - They barely speed up secret farming (at best 1 extra secret per 50 hunts), so buying them early actually slows down your secret income.
 - That said, you might need them to hit your next TE in a UU run. Check your setup in the simulator to be sure.
-- The takeaway: hold off on Sync 5 and 6 until right before a UU run that actually needs them.
+- Wait to buy Sync 5 and 6 until right before a UU run that needs them.
 
 **Speed 9 or Siphon 5 first?**
 
@@ -97,7 +97,7 @@ Ignore the target TEs on this chart, since the general upgrade order is still ri
   - **2 UU runs:** TE5 (30 cores) + TE9 (90) = 120
   - **3 UU runs:** TE4 (20) + TE5 (30) + TE8 (72) = 122
   - **4 UU runs:** TE3 (12) + TE4 (20) + TE6 (42) + TE7 (56) = 128
-- Remember to turn on CF, and use the sims to plan your charms and auras—for 2 or 3 UU runs, expect at least Lightning or Spooky with CF and R2021+.
+- Remember to turn on CF, and use the sims to plan your charms and auras. For 2 or 3 UU runs, expect at least Lightning or Spooky with CF and R2021+.
 - Almost never start a UU run without enough secrets on hand for every upgrade you plan to buy mid-run.
 
 **Buy upgrades in this order:**

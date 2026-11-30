@@ -24,24 +24,24 @@ The easiest way to measure a run is to ask: **what are the odds of reaching `<th
 
 ## Retreating strategy
 
-You can always just arm your best setup, flip CF on, and hunt for 10 days straight—nothing wrong with that. Still, some hunters prefer to reset until they get a strong start (while TA attraction is still up at 18.3%) instead of banking on the ~8% attraction rate on the final laps.
+You can always arm your best setup, turn CF on, and hunt for 10 days straight. Some hunters prefer to reset until they get a strong start (while TA attraction is still up at 18.3%) instead of relying on the ~8% attraction rate on the final laps.
 
-You can do this with Ultimate Charms or with your best non-Ultimate Charm setup, and that choice shapes everything else.
+You can do this with Ultimate Charms or with your best non-Ultimate Charm setup, and the steps below depend on which you choose.
 
 ![Valour Rift retreating tables](/images/guides/vrft-retreating.png)
 
-> ⚠️ Retreating is expensive. Think of it like a 1.5× [Ultimate Charm](/items/ultimate-trinket) push, and even then luck might not go your way. Make sure you're okay with the time and resource cost before diving in.
+> ⚠️ Retreating is expensive. Think of it like a 1.5× [Ultimate Charm](/items/ultimate-trinket) push, and even then luck might not go your way. Make sure you're okay with the time and resource cost before you start.
 
-**Step 1: Pick a goal you're happy with.** Keep an eye on how many charms, CF, Fragments, and Secrets it'll eat.
+**Step 1: Pick a goal you're happy with.** Keep an eye on how many charms, CF, Fragments, and Secrets it'll use.
 
 **Step 2: Stock up on Fragments and Secrets.**
 
 - *Retreating with Ultimate Charms:* farm enough Fragments and Secrets for one climb, then start.
-- *Retreating without Ultimate Charms:* farm enough for several climbs to fit inside an aura window. A common window is 7 days (1 [Cursed Skull](/items/cursed-skull-convertible) of Spooky Aura), which fits up to ~20 climbs depending on your goal. Factor in your expected retreats—if you expect 20 climbs and are willing to burn 4 Cursed Skulls, farming 5–7 climbs' worth up front is plenty.
+- *Retreating without Ultimate Charms:* farm enough for several climbs to fit inside an aura window. A common window is 7 days (1 [Cursed Skull](/items/cursed-skull-convertible) of Spooky Aura), which fits up to ~20 climbs depending on your goal. Factor in your expected retreats. If you expect 20 climbs and are willing to use 4 Cursed Skulls, farming 5–7 climbs' worth up front is plenty.
 
 **Step 3: Climb!**
 
-- Turn on **Super Siphon + Ultimate Umbra + String Stepping**. Everything else is optional, except **Elixir Rain**—leave that *off* to save Secrets.
+- Turn on **Super Siphon + Ultimate Umbra + String Stepping**. Everything else is optional except **Elixir Rain**: leave that *off* to save Secrets.
 - Retreat if your odds of hitting your goal drop to 0%.
 - If you have multiple checkpoints, only retreat when the odds of hitting *all* of them drop to 0%.
 - Once you hit your checkpoint, commit to the rest of the run.
@@ -96,7 +96,7 @@ Where Ultimate Charms come from, so you can plan your [Ultimate Charm](/items/ul
 
 **[Ultimate Potion](/items/ultimate-potion) farming**
 
-- From the [Boiling Cauldron Trap](/items/boiling-cauldron-weapon): its boon procs 4% of hunts, 14.3% of those are an [Ultimate Potion](/items/ultimate-potion), and you get 2 pots per proc with the Alchemist base—about 32 Ultimate Potions over a 2,800-hunt Halloween.
+- From the [Boiling Cauldron Trap](/items/boiling-cauldron-weapon): its boon procs 4% of hunts, 14.3% of those are an [Ultimate Potion](/items/ultimate-potion), and you get 2 pots per proc with the Alchemist base. That's about 32 Ultimate Potions over a 2,800-hunt Halloween.
 - Apothecary: 20 [Evil Extract](/items/halloween-extract-stat-item) per Ultimate Potion. Check the [Halloween calc](https://docs.google.com/spreadsheets/d/1ZitkRDp6K3-5UIxbFu8Ulaz7L2-RFSDwI4raTZP6G_c/edit#gid=2112475390) to see how much Evil Extract you can expect (usually 100–350 Ultimate Potions per Halloween).
 
 **Essence farming: Lunaria materials**
@@ -123,7 +123,7 @@ Where Ultimate Charms come from, so you can plan your [Ultimate Charm](/items/ul
 ### What you'll need
 
 - **Before starting:** 1,000 Sigils + 75 Fragments + 1,500 Secrets for augmentations
-- **During the run:** 1,000 [Gauntlet String Cheese](/items/gauntlet-string-cheese) + 500 Ultimate Charms + 1,000 CF (you'll get 500+ CF back from poking Unstable Rift Cores, so you only actually burn ~500)
+- **During the run:** 1,000 [Gauntlet String Cheese](/items/gauntlet-string-cheese) + 500 Ultimate Charms + 1,000 CF (you'll get 500+ CF back from opening Unstable Rift Cores, so you only use ~500)
 - **Average Ultimate Charms used: 475**
 
 ### Suggested order
@@ -143,7 +143,7 @@ Where Ultimate Charms come from, so you can plan your [Ultimate Charm](/items/ul
 
 - You can split the climb up over time, since the climb itself doesn't need an aura or event boost. Even if you don't have a full stash of Ultimate Charms yet, pushing your [Prestige Base](/items/valour-rift-prestige-base) higher makes farming the rest of them faster.
 - **300–400 Ultimate Charms is plenty to start with.** That gets you ~600 hunts (TE14) to ~850 hunts (TE17), the two breakpoints that make minlucking TC much easier. You can always farm more Ultimate Charms later from Ful'Mina, Unstable Rift Cores, Kalor, LotA, upcoming events, or more Carmine runs.
-- Turn CF off whenever it won't save you a hunt—check the grid below.
+- Turn CF off whenever it won't save you a hunt. Check the grid below.
 
 ### When should I turn off Champion's Fire?
 
