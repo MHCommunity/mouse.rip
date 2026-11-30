@@ -1,64 +1,64 @@
-Advanced [Valour Rift](/locations/valour-rift) strategy, first shared on the MouseHunt Discord: climbing performance, retreating, and [Ultimate Charm](/items/ultimate-trinket) farming. New to the area? Start with the [Valour Rift Guide](/guides/valour-rift-guide) and [Valour Rift Additional Info](/guides/valour-rift-additional-info).
+Advanced [Valour Rift](/locations/valour-rift) strategy, first shared on the MouseHunt Discord, covering how to judge a climb, when to retreat, and how to farm [Ultimate Charms](/items/ultimate-trinket). If you're new to the area, start with the [Valour Rift Guide](/guides/valour-rift-guide) and [Valour Rift Additional Info](/guides/valour-rift-additional-info).
 
 ## Comparing climbing performance
 
-*In other words: how am I doing?*
+*Or simply: how's my run going?*
 
-Reframe the question to: **what is the probability to reach `<that position>` (floor/step) in `<that number of hunts>` or fewer?**
+The easiest way to measure a run is to ask: **what are the odds of reaching `<this floor or step>` in `<this many hunts>` or fewer?**
 
 - **Tool:** [Re's sim (modified)](https://docs.google.com/spreadsheets/d/13Xim9pWDPAYbq7vZjfchGV_wCF44_pUuivRN1sTonOA/edit#gid=354376783)
 
-**Checking current progress:**
+**Checking where you stand:**
 
-- **At a certain TE:** On the Sim sheet, input Step = 0, Sync = `<number of hunts done>`, Siphon = 0. (For example, if you reached TE2 in 20 hunts, enter `0 / 20 / 0`.) Check the **At least** column of that TE.
-- **At the start of a custom floor:** Same as above, except check the **At least** column of that particular floor.
+- **At a TE:** On the Sim sheet, set Step = 0, Sync = `<hunts you've done>`, and Siphon = 0 (for example, if you hit TE2 in 20 hunts, enter `0 / 20 / 0`), then look at the **At least** column for that TE.
+- **At the start of any floor:** Same idea, just check the **At least** column for that specific floor.
 
 ![Climbing performance chart](/images/guides/vrft-climbing-performance.png)
 
-**Planning a retreat** (i.e. "I will retreat if I can't reach TEx by y hunts"):
+**Planning a retreat** (for instance, "I'll bail if I can't hit TEx by y hunts"):
 
-1. On the Sim sheet, input Step = 0 and Siphon = 0.
-2. Track the change of the **At least** value at your checkpoint TEx (x can be any number between 2 and 6).
-3. Decide a threshold you're comfortable with. Dajka's is 10%, which works out to ~20 hunts to TE2 (9.9%) or ~38 hunts to TE3 (8.6%).
-4. Follow the plan.
+1. On the Sim sheet, set Step = 0 and Siphon = 0.
+2. Watch how the **At least** number changes at your checkpoint TEx (anywhere from TE2 to TE6).
+3. Pick a cutoff you're comfortable with. Dajka uses 10%, which works out to around 20 hunts to TE2 (9.9%) or 38 hunts to TE3 (8.6%).
+4. Stick to the plan.
 
 ## Retreating strategy
 
-While the climb can be as simple as "arm your best setup, turn CF on, and widget-hunt for 10 days straight", some hunters want the best possible start (when TA attraction rate is still as high as 18.3%) instead of relying on ~8% attraction rate on the final laps.
+You can always just arm your best setup, flip CF on, and hunt for 10 days straight—nothing wrong with that. Still, some hunters prefer to reset until they get a strong start (while TA attraction is still up at 18.3%) instead of banking on the ~8% attraction rate on the final laps.
 
-It can be done with either Ultimate Charms or your best non-Ultimate Charm setup, and that choice heavily affects the rest of the decision-making.
+You can do this with Ultimate Charms or with your best non-Ultimate Charm setup, and that choice shapes everything else.
 
 ![Valour Rift retreating tables](/images/guides/vrft-retreating.png)
 
-> ⚠️ Retreat strategy is very expensive. Think of it like a 1.5× [Ultimate Charm](/items/ultimate-trinket) push, and it may not even work for you. Be sure you understand the time and resource cost before committing.
+> ⚠️ Retreating is expensive. Think of it like a 1.5× [Ultimate Charm](/items/ultimate-trinket) push, and even then luck might not go your way. Make sure you're okay with the time and resource cost before diving in.
 
-**Step 1: Pick an aim you're comfortable with.** Note the expected usage of charms, CF, Fragments, and Secrets.
+**Step 1: Pick a goal you're happy with.** Keep an eye on how many charms, CF, Fragments, and Secrets it'll eat.
 
-**Step 2: Farm Fragments and Secrets.**
+**Step 2: Stock up on Fragments and Secrets.**
 
-- *Retreating with Ultimate Charms:* farm enough Fragments and Secrets for one climb, then start climbing.
-- *Retreating with non-Ultimate Charm setups:* farm enough for multiple climbs and fit them to a certain aura span. A common span is 7 days (1 [Cursed Skull](/items/cursed-skull-convertible) of Spooky Aura), which can hold up to ~20 climbs depending on your aim. Account for the expected number of retreats: e.g. if you expect 20 climbs and are willing to use 4 Cursed Skulls, farming 5–7 climbs' worth before starting is fine.
+- *Retreating with Ultimate Charms:* farm enough Fragments and Secrets for one climb, then start.
+- *Retreating without Ultimate Charms:* farm enough for several climbs to fit inside an aura window. A common window is 7 days (1 [Cursed Skull](/items/cursed-skull-convertible) of Spooky Aura), which fits up to ~20 climbs depending on your goal. Factor in your expected retreats—if you expect 20 climbs and are willing to burn 4 Cursed Skulls, farming 5–7 climbs' worth up front is plenty.
 
 **Step 3: Climb!**
 
-- Start with **Super Siphon + Ultimate Umbra + String Stepping** augmentations. All others are optional, except **Elixir Rain**, which should *not* be activated (to save Secrets).
-- Retreat if the chance of reaching the aim drops to 0%.
-- If you have more than one checkpoint, retreat only when the chance of *all* aims drops to 0%.
-- If you achieve the aim, commit to the run.
+- Turn on **Super Siphon + Ultimate Umbra + String Stepping**. Everything else is optional, except **Elixir Rain**—leave that *off* to save Secrets.
+- Retreat if your odds of hitting your goal drop to 0%.
+- If you have multiple checkpoints, only retreat when the odds of hitting *all* of them drop to 0%.
+- Once you hit your checkpoint, commit to the rest of the run.
 
 ## Ultimate Charm farming
 
-Where Ultimate Charms come from, so you can plan your [Ultimate Charm](/items/ultimate-trinket) Prestige push efficiently.
+Where Ultimate Charms come from, so you can plan your [Ultimate Charm](/items/ultimate-trinket) Prestige push without wasting hunts.
 
-### Non-event sources
+### Year-round sources
 
-**Mouse loot**
+**Mouse drops**
 
 - [Sunken City](/locations/sunken-city) LotA (5%)
-- [Retired Minotaur](/mice/retired-minotaur) (1.6%, 3 Ultimate Charms each drop)
-- Kalor (0–3 Ultimate Charms per tonic-ed WF Nest)
+- [Retired Minotaur](/mice/retired-minotaur) (1.6%, 3 Ultimate Charms per drop)
+- Kalor (0–3 Ultimate Charms per tonic'd WF Nest)
 - [Consumed Charm Tinkerer](/mice/empyrean-charm-hoarder) (1%)
-- [Monster of the Meteor](/mice/monster-of-the-meteor) (0.5%) & [Heart of the Meteor](/mice/heart-of-the-meteor)
+- [Monster of the Meteor](/mice/monster-of-the-meteor) (0.5%) and [Heart of the Meteor](/mice/heart-of-the-meteor)
 - Ful'Mina (0.25%)
 - [Absolute Acolyte](/mice/rift-acolyte) (>0.3%, requires Acolyte buff)
 
@@ -96,13 +96,13 @@ Where Ultimate Charms come from, so you can plan your [Ultimate Charm](/items/ul
 
 **[Ultimate Potion](/items/ultimate-potion) farming**
 
-- Generated by the [Boiling Cauldron Trap](/items/boiling-cauldron-weapon): boon procs 4% per hunt, 14.3% of a boon being an [Ultimate Potion](/items/ultimate-potion), 2 pots per proc with the Alchemist base, averaging ~32 Ultimate Potions for a 2,800-hunt Halloween.
-- Apothecary: 20 [Evil Extract](/items/halloween-extract-stat-item) per Ultimate Potion. See the [Halloween calc](https://docs.google.com/spreadsheets/d/1ZitkRDp6K3-5UIxbFu8Ulaz7L2-RFSDwI4raTZP6G_c/edit#gid=2112475390) for how much Evil Extract you can likely farm (typically 100–350 Ultimate Potions per Halloween).
+- From the [Boiling Cauldron Trap](/items/boiling-cauldron-weapon): its boon procs 4% of hunts, 14.3% of those are an [Ultimate Potion](/items/ultimate-potion), and you get 2 pots per proc with the Alchemist base—about 32 Ultimate Potions over a 2,800-hunt Halloween.
+- Apothecary: 20 [Evil Extract](/items/halloween-extract-stat-item) per Ultimate Potion. Check the [Halloween calc](https://docs.google.com/spreadsheets/d/1ZitkRDp6K3-5UIxbFu8Ulaz7L2-RFSDwI4raTZP6G_c/edit#gid=2112475390) to see how much Evil Extract you can expect (usually 100–350 Ultimate Potions per Halloween).
 
 **Essence farming: Lunaria materials**
 
-- Standard farming: ~0.6 mat/hunt → ~1,000 hunts for 300 Lunaria + 300 Plumepearl = 400 Camembert (using [Living Base](/items/living-base)).
-- Halloween Baron–Duke Shuffle board: 17.86% to appear, 30 per appearance → ~5.36 Lunaria + 5.36 Plumepearl = 7.14 Camembert per board.
+- Normal farming: ~0.6 mat/hunt → around 1,000 hunts for 300 Lunaria + 300 Plumepearl = 400 Camembert (with [Living Base](/items/living-base)).
+- Halloween Baron–Duke Shuffle board: 17.86% chance to show up, 30 per appearance → ~5.36 Lunaria + 5.36 Plumepearl = 7.14 Camembert per board.
 - Great Winter Hunt golems (pre-2022): 12.8 Plumepearl per [Lost City](/locations/lost-city) golem, 12.8 Lunaria per [Sand Dunes](/locations/sand-dunes) golem → 470 golems for 3,000 + 3,000 = 4,000 Camembert.
 
 **Essence farming: [Twisted Carmine](/mice/twisted-carmine)**
@@ -112,38 +112,38 @@ Where Ultimate Charms come from, so you can plan your [Ultimate Charm](/items/ul
   - Chrome School of Sharks Trap / PB17 / Rainbow + Lucky Golden Shield + ChromeSlayer + 20xx codex
   - Chrome School of Sharks Trap / PB13 / [Ultimate Luck Charm](/items/ultimate-luck-trinket) + Lucky Golden Shield + ChromeSlayer + 20xx codex
 - TC attraction rate: ~29%
-- Average chest essence: 1 Gur + 0.25 Fel = 0.12 Icuri → 0.035 Icuri/hunt. See the [essence farming calc](https://docs.google.com/spreadsheets/d/1ZitkRDp6K3-5UIxbFu8Ulaz7L2-RFSDwI4raTZP6G_c/edit#gid=2106274890) (or use the on-site [essence calculator](/essence-calculator)).
+- Average chest essence: 1 Gur + 0.25 Fel = 0.12 Icuri → 0.035 Icuri/hunt. Plug your numbers into the [essence farming calc](https://docs.google.com/spreadsheets/d/1ZitkRDp6K3-5UIxbFu8Ulaz7L2-RFSDwI4raTZP6G_c/edit#gid=2106274890) or use the on-site [essence calculator](/essence-calculator).
 
 **Essence from Great Winter Hunt golems (pre-2022):** 0.01 Icuri/exceptional slot, 0.094 Icuri/hat → 30–80 Icuri per Great Winter Hunt.
 
 ## Ultimate Umbra run (Ultimate Charm Prestige push)
 
-*TL;DR: farm Ultimate Charms, then climb the tower with them.*
+*In short: farm a pile of Ultimate Charms, then climb the tower with them.*
 
-### Requirements
+### What you'll need
 
-- **Before the run:** 1,000 Sigils + 75 Fragments + 1,500 Secrets for augmentations
-- **During the run:** 1,000 [Gauntlet String Cheese](/items/gauntlet-string-cheese) + 500 Ultimate Charms + 1,000 CF (the run refunds 500+ CF from poking Unstable Rift Cores, so only ~500 CF is actually spent)
-- **Average Ultimate Charms needed: 475**
+- **Before starting:** 1,000 Sigils + 75 Fragments + 1,500 Secrets for augmentations
+- **During the run:** 1,000 [Gauntlet String Cheese](/items/gauntlet-string-cheese) + 500 Ultimate Charms + 1,000 CF (you'll get 500+ CF back from poking Unstable Rift Cores, so you only actually burn ~500)
+- **Average Ultimate Charms used: 475**
 
-### Recommended steps
+### Suggested order
 
-1. Farm Ultimate Potions during Halloween(s).
-2. Farm Lunaria & Plumepearl during Great Winter Hunt.
-3. Farm Carmine with PB14 between Great Winter Hunt and MouseHunt Birthday (you can also farm during Lunar New Year).
-4. Push after MouseHunt Birthday / Spring Egg Hunt.
+1. Farm Ultimate Potions during Halloween.
+2. Farm Lunaria and Plumepearl during Great Winter Hunt.
+3. Farm Carmine with PB14 between Great Winter Hunt and MouseHunt Birthday (or during Lunar New Year).
+4. Do your push after MouseHunt Birthday / Spring Egg Hunt.
 
 ### Using the sims
 
 - **Average run:** [Aaron's sim](https://docs.google.com/spreadsheets/d/1ntN6GWsSR6Hq5EUDqHzrT-QBGCDo7_BCKzSdS_R8duA/edit#gid=61828636)
-- **Probability to reach a certain TE:** [Re's sim (modified)](https://docs.google.com/spreadsheets/d/13Xim9pWDPAYbq7vZjfchGV_wCF44_pUuivRN1sTonOA/edit#gid=354376783)
-- **Comparing run performance:** see the *Comparing climbing performance* section above.
+- **Odds of reaching a specific TE:** [Re's sim (modified)](https://docs.google.com/spreadsheets/d/13Xim9pWDPAYbq7vZjfchGV_wCF44_pUuivRN1sTonOA/edit#gid=354376783)
+- **Checking a run in progress:** see *Comparing climbing performance* above.
 
-### Considerations
+### Things to keep in mind
 
-- You can climb in parts, since no aura/event boost is needed for the actual climb. Even without enough Ultimate Charms, raising your [Prestige Base](/items/valour-rift-prestige-base) stats speeds up the [Ultimate Charm](/items/ultimate-trinket) farming process.
-- **300–400 Ultimate Charms is a good starting point.** It takes ~600 hunts to reach TE14 and ~850 hunts to reach TE17, the two checkpoints that make minlucking TC easier. You can always farm more Ultimate Charms later (Ful'Mina and her gifts, Unstable Rift Cores, Kalor, LotA, upcoming events, or more Carmine farming).
-- Turn off CF if it doesn't help reduce the needed hunts; see the lookup grid below.
+- You can split the climb up over time, since the climb itself doesn't need an aura or event boost. Even if you don't have a full stash of Ultimate Charms yet, pushing your [Prestige Base](/items/valour-rift-prestige-base) higher makes farming the rest of them faster.
+- **300–400 Ultimate Charms is plenty to start with.** That gets you ~600 hunts (TE14) to ~850 hunts (TE17), the two breakpoints that make minlucking TC much easier. You can always farm more Ultimate Charms later from Ful'Mina, Unstable Rift Cores, Kalor, LotA, upcoming events, or more Carmine runs.
+- Turn CF off whenever it won't save you a hunt—check the grid below.
 
 ### When should I turn off Champion's Fire?
 
