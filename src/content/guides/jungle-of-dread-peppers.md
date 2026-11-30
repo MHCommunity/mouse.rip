@@ -1,6 +1,6 @@
-Which seeds to plant in the **[Jungle of Dread](/locations/jungle-of-dread)** for each pepper, the Havarti cheese it makes, and the mouse it attracts.
+A quick reference for which seeds to plant in the **[Jungle of Dread](/locations/jungle-of-dread)**, what pepper and Havarti cheese they make, and which mouse each one brings in.
 
-## Seed combinations → cheese → mouse
+## Seed combinations and target mice
 
 | Seeds | Pepper | Cheese | Target mouse | Minluck (Shadow) |
 | --- | --- | --- | --- | --- |
@@ -12,9 +12,9 @@ Which seeds to plant in the **[Jungle of Dread](/locations/jungle-of-dread)** fo
 | <img class="icon" src="https://i.mouse.rip/images/items/thumbnail/red-pepper-seed-craft-item.png" alt="">Red + <img class="icon" src="https://i.mouse.rip/images/items/thumbnail/blue-pepper-seed-craft-item.png" alt="">Blue | [<img class="icon" src="https://i.mouse.rip/images/items/thumbnail/pungent-purple-pepper-craft-item.png" alt="">Pungent Purple](/items/pungent-purple-pepper-craft-item) | [<img class="icon" src="https://i.mouse.rip/images/items/thumbnail/pungent-havarti-cheese.png" alt="">Pungent Havarti](/items/pungent-havarti-cheese) | [<img class="icon" src="https://i.mouse.rip/images/mice/thumbnail/chitinous.png" alt="">Chitinous](/mice/chitinous) | 60 |
 | <img class="icon" src="https://i.mouse.rip/images/items/thumbnail/red-pepper-seed-craft-item.png" alt="">Red + <img class="icon" src="https://i.mouse.rip/images/items/thumbnail/yellow-pepper-seed-craft-item.png" alt="">Yellow + <img class="icon" src="https://i.mouse.rip/images/items/thumbnail/blue-pepper-seed-craft-item.png" alt="">Blue | Special (all three) | — | Region's toughest mice | 139 / 26 / 82 |
 
-## Notes
+## A few things to keep in mind
 
-- Each single-color or two-color mix targets one specific mouse, so plant the seeds for the mouse you still need.
-- Minluck values are the lowest luck that guarantees a catch with Shadow, the only power type that works on all six.
-- The **three-seed** combination (Red + Yellow + Blue) grows the special pepper used for the area's hardest targets; their minlucks (139 / 26 / 82) are much higher, so bring your best setup.
-- Use the [catch rate estimator](/catch-rate-estimator) or the [minluck table](/minlucks) to check the luck you need for your own trap and power type.
+- Each one- or two-seed mix targets a single mouse, so you only need to plant the seeds for the mice you're still chasing.
+- Those minlucks assume a Shadow trap, since Shadow is the only power type that works on all six.
+- Planting all three seeds (Red + Yellow + Blue) grows the special pepper for the region's hardest mice. Their minlucks (139 / 26 / 82) jump way up, so bring your strongest setup.
+- If you want to check the exact luck you need for your own trap and power type, plug it into the [catch rate estimator](/catch-rate-estimator) or look it up on the [minlucks](/minlucks) page.
