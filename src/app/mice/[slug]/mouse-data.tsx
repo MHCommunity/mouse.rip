@@ -237,7 +237,6 @@ export function MouseData({ attraction, maps }: { attraction: AttractionRow[]; m
         <section>
           <SectionHeading>{pastMapsOnly ? 'Found on past maps' : 'Found on maps'}</SectionHeading>
           <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-            {pastMapsOnly && 'This mouse isn’t on any current map. '}
             The share of each map type that included this mouse, from <SourceLink source="mhct" />.
           </p>
           <div className="mt-4">
