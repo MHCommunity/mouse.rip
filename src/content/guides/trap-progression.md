@@ -1,4 +1,4 @@
-Cat's trap upgrade path, adapted from Zafiast's Traps and Bases 2.0 guide and meant to go alongside the [Shellnut Guide](/guides/ranks-beyond-mhbasics). The ranks listed below are when each trap *unlocks*.
+Cat's trap upgrade path, adapted from Zafiast's Traps and Bases 2.0 guide and meant to go alongside the [Baron to Viceroy Progression Guide](/guides/rank-progression). The ranks listed below are when each trap *unlocks*.
 
 If you're a returning player, your old Limited Edition traps might still beat some of these. Plug them into the [catch rate estimator](/catch-rate-estimator) to see where they stand.
 

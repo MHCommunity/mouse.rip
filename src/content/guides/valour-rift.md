@@ -1,4 +1,4 @@
-A progression guide for [Valour Rift](/locations/valour-rift) outside of events. For the full rank-by-rank path, see the [Shellnut Guide](/guides/ranks-beyond-mhbasics).
+A progression guide for [Valour Rift](/locations/valour-rift) outside of events. For the full rank-by-rank path, see the [Baron to Viceroy Progression Guide](/guides/rank-progression).
 
 ## What is Valour Rift?
 
@@ -9,7 +9,7 @@ The whole point of [Valour Rift](/locations/valour-rift) is doing **Ultimate Umb
 ## Before your first UU run
 
 - Finish the main progression guide up to (but not including) Archduke, or at least all the Rift sections in it.
-- Grab the [Attuned Enerchi Induction Base](/items/furoma-rift-energy-upgraded-base) and [Timesplit Dissonance Trap](/items/temporal-dissonance-weapon) (or [Adorned Empyrean Refractor Base](/items/empyrean-jewel-base) / Clockwork if you already have them; see the [Traps and Bases guide](/guides/trap-progression-guide)).
+- Grab the [Attuned Enerchi Induction Base](/items/furoma-rift-energy-upgraded-base) and [Timesplit Dissonance Trap](/items/temporal-dissonance-weapon) (or [Adorned Empyrean Refractor Base](/items/empyrean-jewel-base) / Clockwork if you already have them; see the [Trap & Base Progression Guide](/guides/trap-progression)).
 - If you own the [Elixir Exchanger base](/items/elixir-exchanger-base), use it *outside* the tower until you have 360 sigils (3/3/2).
 - Otherwise, do normal (non-UU) runs until you reach 6/4/4.
 - Follow the [Valour Rift](/locations/valour-rift) Upgrade Chart on the "Extra Info" page (the exact floors may differ, but the order stays the same). You can also run `... vrift upgrade` in the MouseHunt Discord bot channels.
@@ -51,4 +51,4 @@ If UU1 ends at TE5 or TE6, do a normal run with SH/SR/SSip and full Rift Extreme
 
 ## More reading
 
-Re and Aaron built simulators for [Valour Rift](/locations/valour-rift) that estimate how your runs will go. The [Valour Rift Additional Info](/guides/valour-rift-additional-info) guide walks through how to use them, along with upgrade orders and common questions. When you're ready for deeper strategy—tracking your climb, retreating, and farming [Ultimate Charms](/items/ultimate-trinket) for a push—head over to the [Valour Rift Strategy Guides](/guides/valour-rift-strategy-guides).
+Re and Aaron built simulators for [Valour Rift](/locations/valour-rift) that estimate how your runs will go. The [Valour Rift Upgrades, Simulators & FAQ](/guides/valour-rift-upgrades-and-simulators) guide walks through how to use them, along with upgrade orders and common questions. When you're ready for deeper strategy—tracking your climb, retreating, and farming [Ultimate Charms](/items/ultimate-trinket) for a push—head over to the [Valour Rift Advanced Strategy & Prestige Push](/guides/valour-rift-prestige-push) guide.

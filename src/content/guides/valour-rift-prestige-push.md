@@ -1,4 +1,4 @@
-Advanced [Valour Rift](/locations/valour-rift) strategy, first shared on the MouseHunt Discord, covering how to judge a climb, when to retreat, and how to farm [Ultimate Charms](/items/ultimate-trinket). If you're new to the area, start with the [Valour Rift Guide](/guides/valour-rift-guide) and [Valour Rift Additional Info](/guides/valour-rift-additional-info).
+Advanced [Valour Rift](/locations/valour-rift) strategy, first shared on the MouseHunt Discord, covering how to judge a climb, when to retreat, and how to farm [Ultimate Charms](/items/ultimate-trinket). If you're new to the area, start with the [Valour Rift Guide](/guides/valour-rift) and [Valour Rift Upgrades, Simulators & FAQ](/guides/valour-rift-upgrades-and-simulators).
 
 ## Comparing climbing performance
 

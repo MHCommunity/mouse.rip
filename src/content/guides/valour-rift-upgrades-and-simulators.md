@@ -1,4 +1,4 @@
-Extra data and notes for [Valour Rift](/locations/valour-rift), meant to be read alongside the [Shellnut Guide](/guides/ranks-beyond-mhbasics) and the main [Valour Rift Guide](/guides/valour-rift-guide).
+Extra data and notes for [Valour Rift](/locations/valour-rift), meant to be read alongside the [Baron to Viceroy Progression Guide](/guides/rank-progression) and the main [Valour Rift Guide](/guides/valour-rift).
 
 ## Valour Rift upgrade order
 

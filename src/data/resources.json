@@ -439,9 +439,9 @@
   },
   {
     "id": "trap-progression-guide",
-    "name": "Trap Progression Guide",
-    "description": "Cat's recommended trap and base upgrade path for every power type, from Novice to Viceroy.",
-    "url": "/guides/trap-progression-guide",
+    "name": "Trap & Base Progression Guide",
+    "description": "Recommended trap and base upgrade paths for every power type, from Novice to Viceroy.",
+    "url": "/guides/trap-progression",
     "sourceUrl": "https://pastebin.com/SA7eRfgm",
     "authors": [
       "Cat"
@@ -455,9 +455,9 @@
   },
   {
     "id": "ranks-beyond-mhbasics",
-    "name": "Shellnut Guide",
-    "description": "Which traps, bases, and areas to work on from Baron onward.",
-    "url": "/guides/ranks-beyond-mhbasics",
+    "name": "Baron to Viceroy Progression Guide",
+    "description": "Which traps, bases, and areas to tackle from Baron through Viceroy (the Shellnut Guide).",
+    "url": "/guides/rank-progression",
     "sourceUrl": "https://pastebin.com/mfXiFLYA",
     "authors": [
       "Zafiast"
@@ -470,9 +470,9 @@
   },
   {
     "id": "shellnut-checklist",
-    "name": "Shellnut Checklist",
-    "description": "What to get done between Baron and Archduke or Archduchess.",
-    "url": "/guides/shellnut-checklist",
+    "name": "Baron to Viceroy Progression Checklist",
+    "description": "A printable checklist of traps, bases, and adventures to finish from Baron through Archduke and Viceroy.",
+    "url": "/guides/progression-checklist",
     "sourceUrl": "https://pastebin.com/bNr3v7Ws",
     "authors": [
       "Zafiast"
@@ -489,7 +489,7 @@
     "id": "labyrinth-guide",
     "name": "Labyrinth & Zokor Guide",
     "description": "Clue management, hallway strategy, and trap and base progression for the 100-clue maze.",
-    "url": "/guides/labyrinth-guide",
+    "url": "/guides/labyrinth-and-zokor",
     "authors": [
       "Aard"
     ],
@@ -508,7 +508,7 @@
     "id": "valour-rift-guide",
     "name": "Valour Rift Guide",
     "description": "How Ultimate Umbra runs work, what to upgrade first, and which traps to bring.",
-    "url": "/guides/valour-rift-guide",
+    "url": "/guides/valour-rift",
     "sourceUrl": "https://pastebin.com/UCAqCgGg",
     "authors": [
       "Zafiast"
@@ -521,9 +521,9 @@
   },
   {
     "id": "valour-rift-additional-info",
-    "name": "Valour Rift Additional Info",
+    "name": "Valour Rift Upgrades, Simulators & FAQ",
     "description": "Upgrade order, how to use the simulators, and answers to common Valour Rift questions.",
-    "url": "/guides/valour-rift-additional-info",
+    "url": "/guides/valour-rift-upgrades-and-simulators",
     "sourceUrl": "https://pastebin.com/3E59L69r",
     "updated": "2026-11-26",
     "category": "guide",
@@ -533,9 +533,9 @@
   },
   {
     "id": "valour-rift-strategy-guides",
-    "name": "Valour Rift Strategy Guides",
+    "name": "Valour Rift Advanced Strategy & Prestige Push",
     "description": "Deeper Valour Rift strategy: judging a climb, when to retreat, farming Ultimate Charms, and the UC Prestige push.",
-    "url": "/guides/valour-rift-strategy-guides",
+    "url": "/guides/valour-rift-prestige-push",
     "authors": [
       "Dajka"
     ],
@@ -566,7 +566,7 @@
   },
   {
     "id": "jungle-of-dread-peppers",
-    "name": "Jungle of Dread Peppers",
+    "name": "Jungle of Dread Peppers & Cheese",
     "description": "Which pepper seeds to plant for each Havarti cheese, the mouse it attracts, and its minluck.",
     "url": "/guides/jungle-of-dread-peppers",
     "updated": "2026-11-26",

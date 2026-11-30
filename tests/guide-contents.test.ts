@@ -13,7 +13,7 @@ describe('guide contents', () => {
   test('a guide that writes its own contents, or a short one, gets none', () => {
     const ownContents = `**Contents**\n\n- [One](#one)\n\n${'x'.repeat(4000)}\n## One\n## Two`;
     expect(guideSections(ownContents, headingId)).toEqual([]);
-    expect(guideSections(getGuideBody('shellnut-checklist')!, headingId)).toEqual([]);
+    expect(guideSections(getGuideBody('progression-checklist')!, headingId)).toEqual([]);
   });
 
   test('headings inside a code block, and link and emphasis markup, are handled', () => {

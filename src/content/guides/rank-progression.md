@@ -1,6 +1,6 @@
 A rank-by-rank guide to what to work on from Baron onward. If you skipped anything from earlier ranks, take care of that first—the [MouseHunt Essentials Guide](https://guide.mouse.rip/) walks through those. And if anything here feels unclear, feel free to ask in the Discord.
 
-This goes alongside the [Trap Progression Guide](/guides/trap-progression-guide) (your Limited Edition traps may let you skip a few steps) and the printable [Shellnut Checklist](/guides/shellnut-checklist).
+This goes alongside the [Trap & Base Progression Guide](/guides/trap-progression) (your Limited Edition traps may let you skip a few steps) and the printable [Baron to Viceroy Progression Checklist](/guides/progression-checklist).
 
 ## Baron
 
@@ -40,7 +40,7 @@ If you're still shy of Count after all that, you can stick around in Fort Rox fo
 - *(Optional)* Visit [Whisker Woods Rift](/locations/whisker-woods-rift) and pick up the **[Fracture Base](/items/fracture-base)**. Stick to at least [Brie String Cheese](/items/brie-string-cheese) in all Rift areas.
 - Head to **[Burroughs Rift](/locations/burroughs-rift)** and get the **[Null Gauntlet](/items/null-gauntlet-stat-item)**.
 - Finish the [Fungal Cavern](/locations/fungal-cavern) adventure to unlock the [Labyrinth](/locations/labyrinth) map piece.
-- Enter the **Labyrinth**, do a Treasury run with 49 or fewer clues (do *not* hit 50), and buy the **[Labyrinth Base](/items/labyrinth-base)** (the [Compass Magnet Base](/items/compass-magnet-base) is *not* a substitute). You'll want [Glowing Gruyere Cheese](/items/glowing-gruyere-cheese) for basically every Labyrinth and Zokor hunt, and you can spend King's Credits on Shuffler's Cubes when needed. Check the [Labyrinth & Zokor guide](/guides/labyrinth-guide) for the full rundown.
+- Enter the **Labyrinth**, do a Treasury run with 49 or fewer clues (do *not* hit 50), and buy the **[Labyrinth Base](/items/labyrinth-base)** (the [Compass Magnet Base](/items/compass-magnet-base) is *not* a substitute). You'll want [Glowing Gruyere Cheese](/items/glowing-gruyere-cheese) for basically every Labyrinth and Zokor hunt, and you can spend King's Credits on Shuffler's Cubes when needed. Check the [Labyrinth & Zokor guide](/guides/labyrinth-and-zokor) for the full rundown.
 - Finish 3 Labyrinth/Zokor runs (one Scholar, one Fealty, and one Tech at 80+ clues) to build the **[Endless Labyrinth Trap](/items/endless-labyrinth-weapon)**.
 - *(Optional)* Do one more Tech run to upgrade Endless Labyrinth Trap into the **[Infinite Labyrinth Trap](/items/infinite-labyrinth-weapon)**.
 - Do one Scholar run to build the **[Event Horizon Trap](/items/event-horizon-weapon)**.
@@ -72,8 +72,8 @@ In whatever order you prefer: grind 50 Clockwork Cogs in Bristle Woods Rift for 
 ## Archduke
 
 - Finish grinding for the [Timesplit Dissonance Trap](/items/temporal-dissonance-weapon) if you still need it.
-- Finish the **[Valour Rift](/locations/valour-rift)** adventure and keep climbing until you have at least a **TE10 [Prestige Base](/items/valour-rift-prestige-base)** and the **[Chrome Celestial Dissonance Trap](/items/chrome-celestial-dissonance-weapon)** (see the [Valour Rift Guide](/guides/valour-rift-guide)).
-- Pick up the remaining Best in Slot (BiS) traps in this order (see the [Traps guide](/guides/trap-progression-guide)):
+- Finish the **[Valour Rift](/locations/valour-rift)** adventure and keep climbing until you have at least a **TE10 [Prestige Base](/items/valour-rift-prestige-base)** and the **[Chrome Celestial Dissonance Trap](/items/chrome-celestial-dissonance-weapon)** (see the [Valour Rift Guide](/guides/valour-rift)).
+- Pick up the remaining Best in Slot (BiS) traps in this order (see the [Trap & Base Progression Guide](/guides/trap-progression)):
   - [Ember Prison Core Trap](/items/ember-prison-core-weapon) (Queso Canyon—basically free)
   - [Chrome School of Sharks](/items/chrome-school-of-sharks-weapon) ([Sunken City](/locations/sunken-city))
   - A Physical trap: [Smoldering Stone Sentinel](/items/geyser-physical-weapon) ([Queso Geyser](/locations/queso-geyser)) or [Chrome MonstroBot](/items/chrome-monstrobot-weapon) ([Fiery Warpath](/locations/fiery-warpath))

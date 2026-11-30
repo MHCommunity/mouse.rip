@@ -45,6 +45,22 @@ const nextConfig: NextConfig = {
         destination: '/userscripts/gifting-buttons',
         permanent: true,
       },
+      // Old guide slugs kept as permanent redirects so existing links and bookmarks keep working.
+      { source: '/guides/ranks-beyond-mhbasics', destination: '/guides/rank-progression', permanent: true },
+      { source: '/guides/shellnut-checklist', destination: '/guides/progression-checklist', permanent: true },
+      { source: '/guides/trap-progression-guide', destination: '/guides/trap-progression', permanent: true },
+      { source: '/guides/labyrinth-guide', destination: '/guides/labyrinth-and-zokor', permanent: true },
+      { source: '/guides/valour-rift-guide', destination: '/guides/valour-rift', permanent: true },
+      {
+        source: '/guides/valour-rift-additional-info',
+        destination: '/guides/valour-rift-upgrades-and-simulators',
+        permanent: true,
+      },
+      {
+        source: '/guides/valour-rift-strategy-guides',
+        destination: '/guides/valour-rift-prestige-push',
+        permanent: true,
+      },
     ];
   },
   async headers() {
