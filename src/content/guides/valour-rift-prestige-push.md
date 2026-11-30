@@ -1,4 +1,4 @@
-Advanced [Valour Rift](/locations/valour-rift) strategy, first shared on the MouseHunt Discord, covering how to judge a climb, when to retreat, and how to farm [Ultimate Charms](/items/ultimate-trinket). If you're new to the area, start with the [Valour Rift Guide](/guides/valour-rift) and [Valour Rift Upgrades, Simulators & FAQ](/guides/valour-rift-upgrades-and-simulators).
+Advanced [Valour Rift](/locations/valour-rift) strategy, first shared on the MouseHunt Discord, covering how to judge a climb, when to retreat, and how to collect [Ultimate Charms](/items/ultimate-trinket). If you're new to the area, start with the [Valour Rift Guide](/guides/valour-rift) and [Valour Rift Upgrades, Simulators & FAQ](/guides/valour-rift-upgrades-and-simulators).
 
 ## Comparing climbing performance
 
@@ -36,8 +36,8 @@ You can do this with Ultimate Charms or with your best non-Ultimate Charm setup,
 
 **Step 2: Stock up on Fragments and Secrets.**
 
-- *Retreating with Ultimate Charms:* farm enough Fragments and Secrets for one climb, then start.
-- *Retreating without Ultimate Charms:* farm enough for several climbs to fit inside an aura window. A common window is 7 days (1 [Cursed Skull](/items/cursed-skull-convertible) of Spooky Aura), which fits up to ~20 climbs depending on your goal. Factor in your expected retreats. If you expect 20 climbs and are willing to use 4 Cursed Skulls, farming 5–7 climbs' worth up front is plenty.
+- *Retreating with Ultimate Charms:* collect enough Fragments and Secrets for one climb, then start.
+- *Retreating without Ultimate Charms:* collect enough for several climbs to fit inside an aura window. A common window is 7 days (1 [Cursed Skull](/items/cursed-skull-convertible) of Spooky Aura), which fits up to ~20 climbs depending on your goal. Factor in your expected retreats. If you expect 20 climbs and are willing to use 4 Cursed Skulls, collecting 5–7 climbs' worth up front is plenty.
 
 **Step 3: Climb!**
 
@@ -46,7 +46,7 @@ You can do this with Ultimate Charms or with your best non-Ultimate Charm setup,
 - If you have multiple checkpoints, only retreat when the odds of hitting *all* of them drop to 0%.
 - Once you hit your checkpoint, commit to the rest of the run.
 
-## Ultimate Charm farming
+## Collecting Ultimate Charms
 
 Where Ultimate Charms come from, so you can plan your [Ultimate Charm](/items/ultimate-trinket) Prestige push without wasting hunts.
 
@@ -94,31 +94,31 @@ Where Ultimate Charms come from, so you can plan your [Ultimate Charm](/items/ul
 
 ### Ultimate Potion conversion
 
-**[Ultimate Potion](/items/ultimate-potion) farming**
+**Collecting [Ultimate Potions](/items/ultimate-potion)**
 
 - From the [Boiling Cauldron Trap](/items/boiling-cauldron-weapon): its boon procs 4% of hunts, 14.3% of those are an [Ultimate Potion](/items/ultimate-potion), and you get 2 pots per proc with the Alchemist base. That's about 32 Ultimate Potions over a 2,800-hunt Halloween.
 - Apothecary: 20 [Evil Extract](/items/halloween-extract-stat-item) per Ultimate Potion. Check the [Halloween calc](https://docs.google.com/spreadsheets/d/1ZitkRDp6K3-5UIxbFu8Ulaz7L2-RFSDwI4raTZP6G_c/edit#gid=2112475390) to see how much Evil Extract you can expect (usually 100–350 Ultimate Potions per Halloween).
 
-**Essence farming: Lunaria materials**
+**Collecting essence: Lunaria materials**
 
-- Normal farming: ~0.6 mat/hunt → around 1,000 hunts for 300 Lunaria + 300 Plumepearl = 400 Camembert (with [Living Base](/items/living-base)).
+- Normal hunting: ~0.6 mat/hunt → around 1,000 hunts for 300 Lunaria + 300 Plumepearl = 400 Camembert (with [Living Base](/items/living-base)).
 - Halloween Baron–Duke Shuffle board: 17.86% chance to show up, 30 per appearance → ~5.36 Lunaria + 5.36 Plumepearl = 7.14 Camembert per board.
 - Great Winter Hunt golems (pre-2022): 12.8 Plumepearl per [Lost City](/locations/lost-city) golem, 12.8 Lunaria per [Sand Dunes](/locations/sand-dunes) golem → 470 golems for 3,000 + 3,000 = 4,000 Camembert.
 
-**Essence farming: [Twisted Carmine](/mice/twisted-carmine)**
+**Collecting essence: [Twisted Carmine](/mice/twisted-carmine)**
 
 - TC minluck: 100. Recommended setups:
   - [Chrome School of Sharks Trap](/items/chrome-school-of-sharks-weapon) / PB14 / Rainbow + Lucky Golden Shield + ChromeSlayerWinter + 20xx codex
   - Chrome School of Sharks Trap / PB17 / Rainbow + Lucky Golden Shield + ChromeSlayer + 20xx codex
   - Chrome School of Sharks Trap / PB13 / [Ultimate Luck Charm](/items/ultimate-luck-trinket) + Lucky Golden Shield + ChromeSlayer + 20xx codex
 - TC attraction rate: ~29%
-- Average chest essence: 1 Gur + 0.25 Fel = 0.12 Icuri → 0.035 Icuri/hunt. Plug your numbers into the [essence farming calc](https://docs.google.com/spreadsheets/d/1ZitkRDp6K3-5UIxbFu8Ulaz7L2-RFSDwI4raTZP6G_c/edit#gid=2106274890) or use the on-site [essence calculator](/essence-calculator).
+- Average chest essence: 1 Gur + 0.25 Fel = 0.12 Icuri → 0.035 Icuri/hunt. Plug your numbers into the [essence spreadsheet](https://docs.google.com/spreadsheets/d/1ZitkRDp6K3-5UIxbFu8Ulaz7L2-RFSDwI4raTZP6G_c/edit#gid=2106274890) or use the on-site [essence calculator](/essence-calculator).
 
 **Essence from Great Winter Hunt golems (pre-2022):** 0.01 Icuri/exceptional slot, 0.094 Icuri/hat → 30–80 Icuri per Great Winter Hunt.
 
 ## Ultimate Umbra run (Ultimate Charm Prestige push)
 
-*In short: farm a pile of Ultimate Charms, then climb the tower with them.*
+*In short: collect a lot of Ultimate Charms, then climb the tower with them.*
 
 ### What you'll need
 
@@ -128,9 +128,9 @@ Where Ultimate Charms come from, so you can plan your [Ultimate Charm](/items/ul
 
 ### Suggested order
 
-1. Farm Ultimate Potions during Halloween.
-2. Farm Lunaria and Plumepearl during Great Winter Hunt.
-3. Farm Carmine with PB14 between Great Winter Hunt and MouseHunt Birthday (or during Lunar New Year).
+1. Collect Ultimate Potions during Halloween.
+2. Collect Lunaria and Plumepearl during Great Winter Hunt.
+3. Hunt Twisted Carmine with PB14 between Great Winter Hunt and MouseHunt Birthday (or during Lunar New Year).
 4. Do your push after MouseHunt Birthday / Spring Egg Hunt.
 
 ### Using the sims
@@ -141,8 +141,8 @@ Where Ultimate Charms come from, so you can plan your [Ultimate Charm](/items/ul
 
 ### Things to keep in mind
 
-- You can split the climb up over time, since the climb itself doesn't need an aura or event boost. Even if you don't have a full stash of Ultimate Charms yet, pushing your [Prestige Base](/items/valour-rift-prestige-base) higher makes farming the rest of them faster.
-- **300–400 Ultimate Charms is plenty to start with.** That gets you ~600 hunts (TE14) to ~850 hunts (TE17), the two breakpoints that make minlucking TC much easier. You can always farm more Ultimate Charms later from Ful'Mina, Unstable Rift Cores, Kalor, LotA, upcoming events, or more Carmine runs.
+- You can split the climb up over time, since the climb itself doesn't need an aura or event boost. Even if you don't have a full stash of Ultimate Charms yet, pushing your [Prestige Base](/items/valour-rift-prestige-base) higher makes collecting the rest of them faster.
+- **300–400 Ultimate Charms is plenty to start with.** That gets you ~600 hunts (TE14) to ~850 hunts (TE17), the two breakpoints that make minlucking TC much easier. You can always collect more Ultimate Charms later from Ful'Mina, Unstable Rift Cores, Kalor, LotA, upcoming events, or more Carmine runs.
 - Turn CF off whenever it won't save you a hunt. Check the grid below.
 
 ### When should I turn off Champion's Fire?

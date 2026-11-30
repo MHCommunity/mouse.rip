@@ -51,4 +51,4 @@ If UU1 ends at TE5 or TE6, do a normal run with SH/SR/SSip and full Rift Extreme
 
 ## More reading
 
-Re and Aaron built simulators for [Valour Rift](/locations/valour-rift) that estimate how your runs will go. The [Valour Rift Upgrades, Simulators & FAQ](/guides/valour-rift-upgrades-and-simulators) guide walks through how to use them, along with upgrade orders and common questions. For deeper strategy (tracking your climb, retreating, and farming [Ultimate Charms](/items/ultimate-trinket) for a push), see the [Valour Rift Advanced Strategy & Prestige Push](/guides/valour-rift-prestige-push) guide.
+Re and Aaron built simulators for [Valour Rift](/locations/valour-rift) that estimate how your runs will go. The [Valour Rift Upgrades, Simulators & FAQ](/guides/valour-rift-upgrades-and-simulators) guide walks through how to use them, along with upgrade orders and common questions. For deeper strategy (tracking your climb, retreating, and collecting [Ultimate Charms](/items/ultimate-trinket) for a push), see the [Valour Rift Advanced Strategy & Prestige Push](/guides/valour-rift-prestige-push) guide.

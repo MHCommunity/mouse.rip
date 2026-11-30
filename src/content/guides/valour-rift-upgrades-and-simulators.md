@@ -73,20 +73,20 @@ Ignore the target TEs on this chart; the general upgrade order is still right: [
 **When should I use Super Siphon (SSi)?**
 
 - SSi pushes you to higher floors and Eclipses, which means more Fragments.
-- It isn't great for farming secrets on its own. Efficiency looks roughly like: SSi+SR (Siphon 5) ~ SR only > SSi+SR (Siphon 4) > SSi.
+- It isn't great for collecting secrets on its own. Efficiency looks roughly like: SSi+SR (Siphon 5) ~ SR only > SSi+SR (Siphon 4) > SSi.
 - SSi+SR drains sigils fast, so you'll need SH-only runs afterward to build your sigils back up.
 - At Speed 6 / Sync 4–5 / Siphon 4, you may need an SSi run just to reach F25 and unlock UU (unless you upgrade Sync to 6).
-- Save it for UU runs or for when you're short on Fragments. At Siphon 5, SSi+SR becomes decent for secret farming again.
+- Save it for UU runs or for when you're short on Fragments. At Siphon 5, SSi+SR becomes decent for collecting secrets again.
 
 **Should I get Sync 5 and 6?**
 
-- They barely speed up secret farming (at best 1 extra secret per 50 hunts), so buying them early actually slows down your secret income.
+- They barely speed up collecting secrets (at best 1 extra secret per 50 hunts), so buying them early actually slows down your secret income.
 - That said, you might need them to hit your next TE in a UU run. Check your setup in the simulator to be sure.
 - Wait to buy Sync 5 and 6 until right before a UU run that needs them.
 
 **Speed 9 or Siphon 5 first?**
 
-- Speed 9 farms secrets faster; Siphon 5 reaches higher floors (with SSi).
+- Speed 9 collects secrets faster; Siphon 5 reaches higher floors (with SSi).
 - Pick whichever adds more TEs to your current or next UU run. If they tie, go Speed 9 > Siphon 5 > Speed 10.
 
 **How should I plan my UU runs and spend my cores?**
@@ -109,4 +109,4 @@ Speed 7 → Prestige Base [1] → Speed 8 → Speed 9 + Siphon 5 (see above) →
 1. If you're doing 4 UU runs, wait to buy Prestige Base until after Speed 8.
 2. During an event boost, recalculate how many TEs you need for your run, though the upgrade order stays mostly the same.
 3. It can be worth rushing a UU run during Lunar New Year since tripled cores save a ton of time. If you're short on secrets for an upgrade, but buying Celestial Dissonance Trap (or its Chrome upgrade) gets you an extra TE, grab the trap.
-4. For some upgrades, you won't have enough cores until after your final TE of the run. In that case, farm the secrets for that upgrade after the run finishes, taking advantage of your new mid-run bonuses.
+4. For some upgrades, you won't have enough cores until after your final TE of the run. In that case, collect the secrets for that upgrade after the run finishes, taking advantage of your new mid-run bonuses.
