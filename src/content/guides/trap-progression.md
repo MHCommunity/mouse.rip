@@ -26,7 +26,7 @@ Costs more, but can give you a 3 to 4% better catch rate. Mutated Venus Mouse Tr
 
 Skip [Gouging Geyserite Trap](/items/geyser-tactical-weapon): it's only a tiny catch-rate bump in areas you won't stay in long, and it actually has less luck than Sphynx Wrath. That hurts once you're stacking luck (Chrome Slayer Aura, high-luck charms) in [Foreword Farm](/locations/foreword-farm), where most mice have low minlucks.
 
-The Lumberdroid Sawmill Trap is a dead-end sidegrade between Sleeping Stone and Slumbering Boulder, sold in [Afterword Acres](/locations/afterword-acres) for 30m. If you don't want to grind out all the [Adorned Empyrean Jewels](/items/floating-trap-upgrade-stat-item) for Slumbering Boulder and its chrome kit, it's enough to finish the Acres adventure.
+The Lumberdroid Sawmill Trap is a dead-end sidegrade between Sleeping Stone and Slumbering Boulder, sold in [Afterword Acres](/locations/afterword-acres) for 30m. If you don't want to collect all the [Adorned Empyrean Jewels](/items/floating-trap-upgrade-stat-item) for Slumbering Boulder and its chrome kit, it's enough to finish the Acres adventure.
 
 ### Shadow
 
@@ -54,7 +54,7 @@ If you're speedrunning or want to put off the Floating Islands Arcane traps, you
 
 [Ancient Box Trap](/items/ancient-box-trap-weapon) (Hero) → [Scarlet Ember Root Trap](/items/queso-canyon-forgotten-weapon) (Count) → [Endless Labyrinth Trap](/items/endless-labyrinth-weapon) (Duke) → *[optional [Infinite Labyrinth Trap](/items/infinite-labyrinth-weapon) (Duke) → [Tome of the Mind's Eye Trap](/items/tome-of-the-minds-eye-weapon) (Archduke)]* → [Thought Manipulator Trap](/items/floating-forgotten-weapon) (Archduke) → [Thought Obliterator Trap](/items/floating-forgotten-upgraded-weapon) (Archduke) → [Chrome Thought Obliterator Trap](/items/chrome-floating-forgotten-upgraded-weapon) (Archduke) **[BiS]**
 
-Infinite Labyrinth Trap doesn't get much use once you're done with the [Labyrinth](/locations/labyrinth), unless you're sticking around for [Event Horizon Trap](/items/event-horizon-weapon) or farming [Zokor](/locations/zokor) bosses, so you can skip it.
+Infinite Labyrinth Trap doesn't get much use once you're done with the [Labyrinth](/locations/labyrinth), unless you're sticking around for [Event Horizon Trap](/items/event-horizon-weapon) or hunting [Zokor](/locations/zokor) bosses, so you can skip it.
 
 Get Thought Obliterator Trap or Chrome Thought Obliterator Trap before heading into [Table of Contents](/locations/table-of-contents). The mice there are hard to catch.
 
@@ -114,4 +114,4 @@ The Denture Bases are only sold during the annual Ronza event and run on [Ful'Mi
 
 The Folklore Printing Press Base uses one [Prolific Printing Paper](/items/printing-press-charge-stat-item) per hunt to boost your stats in any Folklore Forest area. You can trade Folklore Forest materials for Printing Paper in the General Store. It's not meant to be your everyday base. Save it for tough mice where misses are costly, especially in later areas like [School of Sorcery](/locations/school-of-sorcery), [Epilogue Falls](/locations/epilogue-falls), [Afterword Acres](/locations/afterword-acres), and [Conclusion Cliffs](/locations/conclusion-cliffs).
 
-Trading in eggs at [Bountiful Beanstalk](/locations/bountiful-beanstalk) is one of the quickest ways to farm paper. Run `... paper` in Discord for more on paper farming.
+Trading in eggs at [Bountiful Beanstalk](/locations/bountiful-beanstalk) is one of the quickest ways to collect paper. Run `... paper` in Discord for more on collecting paper.
