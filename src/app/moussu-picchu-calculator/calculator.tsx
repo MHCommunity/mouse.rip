@@ -485,7 +485,7 @@ function Headline({ result, target }: { result: Plan; target: number }) {
         <p className="mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400">
           Try a stronger trap or more luck for that phase, or the Forecaster Base
           {result.stalls.some((stall) => stall.element === 'storm') && <>, or light the Fire Bowl sooner</>}. The phase
-          table below shows how much intensity each phase gains or loses a hunt.
+          table below shows how much intensity each phase gains or loses per hunt.
         </p>
       </>
     );

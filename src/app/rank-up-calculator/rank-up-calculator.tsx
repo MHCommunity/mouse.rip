@@ -377,7 +377,7 @@ export function RankUpCalculator({
                   <strong className="font-semibold text-zinc-950 dark:text-white">
                     {formatNumber(Math.ceil(needed / perHunt))}
                   </strong>{' '}
-                  {Math.ceil(needed / perHunt) === 1 ? 'hunt' : 'hunts'} at {formatNumber(perHunt)} wisdom a hunt.
+                  {Math.ceil(needed / perHunt) === 1 ? 'hunt' : 'hunts'} at {formatNumber(perHunt)} wisdom per hunt.
                 </p>
               ) : (
                 <p className="mt-2 text-xs text-zinc-600 dark:text-zinc-400">
@@ -388,7 +388,7 @@ export function RankUpCalculator({
                   >
                     catch rate estimator
                   </Link>{' '}
-                  shows what your setup earns a hunt.
+                  shows what your setup earns per hunt.
                 </p>
               )}
             </div>

@@ -73,6 +73,6 @@ test('wisdom per hunt from the estimator goes on top of the saved entries', asyn
   await expect(result(page)).toContainText('4,900,621');
   await page.goto('/rank-up-calculator?perhunt=500');
   await expect(result(page)).toContainText('4,900,621');
-  await expect(result(page)).toContainText('About 9,802 hunts at 500 wisdom a hunt.');
+  await expect(result(page)).toContainText('About 9,802 hunts at 500 wisdom per hunt.');
   await expect(page).toHaveURL(/title=baron_baroness.*perhunt=500/);
 });
