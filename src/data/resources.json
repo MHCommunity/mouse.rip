@@ -279,7 +279,7 @@
   {
     "id": "queso-pump-calculator",
     "name": "Queso pump calculator",
-    "description": "The fastest Queso cheese for farming the Nachore that upgrades the Queso River pump.",
+    "description": "The fastest Queso cheese for collecting the Nachore that upgrades the Queso River pump.",
     "url": "/queso-pump-calculator",
     "category": "tool",
     "tags": [
@@ -296,7 +296,7 @@
   {
     "id": "moussu-picchu-calculator",
     "name": "Moussu Picchu calculator",
-    "description": "The hunts, potions, vines, and Dragonvine Cheese it takes to reach Storm max and farm Dragon Scales.",
+    "description": "The hunts, potions, vines, and Dragonvine Cheese it takes to reach Storm max and collect Dragon Scales.",
     "url": "/moussu-picchu-calculator",
     "category": "tool",
     "tags": [
@@ -534,7 +534,7 @@
   {
     "id": "valour-rift-strategy-guides",
     "name": "Valour Rift Advanced Strategy & Prestige Push",
-    "description": "Deeper Valour Rift strategy: judging a climb, when to retreat, farming Ultimate Charms, and the UC Prestige push.",
+    "description": "Deeper Valour Rift strategy: judging a climb, when to retreat, collecting Ultimate Charms, and the UC Prestige push.",
     "url": "/guides/valour-rift-prestige-push",
     "authors": [
       "Dajka"
@@ -619,7 +619,7 @@
   {
     "id": "moussu-picchu-guide",
     "name": "Moussu Picchu Guide",
-    "description": "Farming potions and vines, raising the wind and rain to a storm, and farming Dragon Scales from Ful'Mina.",
+    "description": "Collecting potions and vines, raising the wind and rain to a storm, and collecting Dragon Scales from Ful'Mina.",
     "url": "/guides/moussu-picchu",
     "sourceUrl": "https://web.archive.org/web/20251110075054/http://www.cherecwich.com/moussu-picchu.html",
     "originalAuthors": [

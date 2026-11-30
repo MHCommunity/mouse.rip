@@ -29,7 +29,7 @@ const features: { href: string; name: string; description: string }[] = [
   {
     href: '/queso-pump-calculator',
     name: 'Queso pump calculator',
-    description: 'the fastest cheese for farming Nachore.',
+    description: 'the fastest cheese for collecting Nachore.',
   },
   {
     href: '/moussu-picchu-calculator',

@@ -134,7 +134,7 @@ const PAGE_RECORDS: SearchRecord[] = [
   [
     '/queso-pump-calculator',
     'Queso pump calculator',
-    'Nachore farming for the Queso River pump',
+    'Collecting Nachore for the Queso River pump',
     'queso pump calculator geyser river',
   ],
   [
