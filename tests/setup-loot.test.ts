@@ -37,7 +37,7 @@ describe('poolSetupLoot', () => {
     expect(pooled.loot.combat_energy_stat_item.chance).toBeCloseTo((800 - 200) / 800, 9);
   });
 
-  test('ignores single-charm rows it isn’t told to leave out, and setups it doesn’t match', () => {
+  test("ignores single-charm rows it isn't told to leave out, and setups it doesn't match", () => {
     const pooled = poolSetupLoot([everyCharm, noCharm], (row) => row.cheese === 'brie_string_cheese');
     expect(pooled.catches).toBe(1000);
     expect(poolSetupLoot([everyCharm], () => false)).toEqual({ catches: 0, loot: {} });

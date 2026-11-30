@@ -124,7 +124,7 @@ describe('fetchPerEntity', () => {
 });
 
 describe('loot', () => {
-  test('event loot is only location loot in its own event’s locations', () => {
+  test("event loot is only location loot in its own event's locations", () => {
     expect(isLocationLoot(823, 'meadow')).toBe(false); // Party Charm
     expect(isLocationLoot(3521, 'cinnamon hill')).toBe(true); // Festive Spirit at home
     expect(isLocationLoot(3521, 'meadow')).toBe(false);
@@ -225,7 +225,7 @@ describe('image signatures', () => {
     expect(imageType(null)).toBeNull();
   });
 
-  test('the site’s own images are real images', () => {
+  test("the site's own images are real images", () => {
     const dir = path.join(import.meta.dir, '../public/images');
     const files = fs
       .readdirSync(dir, { recursive: true, encoding: 'utf8' })

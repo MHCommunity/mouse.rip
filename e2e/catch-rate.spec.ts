@@ -52,7 +52,7 @@ test('matching the camp works out the aura bonuses', async ({ page }) => {
   await expect(page).toHaveURL(/bonus_power=45/);
 });
 
-test('a mouse the power type can’t catch says so', async ({ page }) => {
+test("a mouse the power type can't catch says so", async ({ page }) => {
   await page.goto(
     '/catch-rate-estimator?location=fort_rox&stage=Midnight&cheese=crescent_cheese&weapon=chrome_monstrobot_weapon&base=rainbow_diamond_refractor_base',
   );
@@ -139,7 +139,7 @@ test('a location opens on the cheese most hunted there', async ({ page }) => {
   await expect(page.getByText('Overall catch rate')).toBeVisible();
 });
 
-test('an item page’s link swaps that item into the saved setup', async ({ page }) => {
+test("an item page's link swaps that item into the saved setup", async ({ page }) => {
   await page.goto(STINGER);
   await expect(stat(page, 'Power')).toHaveText('16,027');
   await page.goto('/items/acronym-weapon');
@@ -148,7 +148,7 @@ test('an item page’s link swaps that item into the saved setup', async ({ page
   await expect(stat(page, 'Power type')).toHaveText('Arcane');
 });
 
-test('a mouse page’s link opens its best place with the saved trap', async ({ page }) => {
+test("a mouse page's link opens its best place with the saved trap", async ({ page }) => {
   await page.goto(STINGER);
   await expect(stat(page, 'Power')).toHaveText('16,027');
   await page.goto('/mice/glazed');

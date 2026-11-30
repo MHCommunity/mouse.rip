@@ -218,7 +218,7 @@ describe('weights', () => {
     ...extra,
   });
 
-  test('“timers” leads with the site’s own timers, then the locations that have one, then the userscript', () => {
+  test('"timers" leads with the site\'s own timers, then the locations that have one, then the userscript', () => {
     for (const query of ['timers', 'timer']) {
       const found = titles(query, 6);
       expect(found[0]).toBe('Location timers');
@@ -244,7 +244,7 @@ describe('weights', () => {
     expect(searchRecords(list, 'tides').map((r) => r.id)).toEqual(['named', 'weighted']);
   });
 
-  test('a standing weight moves a record among the results but doesn’t add it to them', () => {
+  test("a standing weight moves a record among the results but doesn't add it to them", () => {
     const list = [
       record('first', 'Cheese guide'),
       record('second', 'Cheese guide two', { weighting: { always: 5000 } }),

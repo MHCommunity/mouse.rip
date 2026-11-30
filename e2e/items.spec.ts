@@ -21,7 +21,7 @@ for (const viewport of [
   });
 }
 
-test('Special items split into the game’s own groups', async ({ page }) => {
+test("Special items split into the game's own groups", async ({ page }) => {
   await page.goto('/items?type=stat');
   const groups = page.getByRole('group', { name: 'Special groups' });
   await expect(groups).toBeVisible();

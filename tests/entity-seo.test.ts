@@ -42,7 +42,7 @@ describe('mouse pages', () => {
     expect(description.endsWith('word…')).toBe(true);
   });
 
-  test('structured data names the page’s own URL and image', () => {
+  test("structured data names the page's own URL and image", () => {
     const mouse = mice[0];
     const slug = mouseSlug(mouse.type);
     const data = mouseJsonLd(mouse, getMouseAttraction(mouse.id), slug);

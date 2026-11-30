@@ -96,7 +96,7 @@ describe('bestSetups', () => {
     expect(best.catchRate).toBe(1);
   });
 
-  test('on Iceberg each base is scored against its own stage’s mice', () => {
+  test("on Iceberg each base is scored against its own stage's mice", () => {
     const iceberg = where({ location: 'iceberg', stage: 'Bombing Run', cheese: 'gouda_cheese' });
     const owned = { weapons: ['acronym_weapon'], bases: ['magnet_base', 'rift_base'], charms: [] };
     const results = bestSetups(iceberg, catalog, owned, { kind: 'catches' });

@@ -78,12 +78,12 @@ describe.each(routes)('$name slice', ({ slice, location, population, powerTypes 
   const sliced = buildCatalog(slice);
   const wanted = full.populations.filter((entry) => entry.location === location && (!population || population(entry)));
 
-  test('keeps only and all of the route’s populations', () => {
+  test("keeps only and all of the route's populations", () => {
     expect(wanted.length).toBeGreaterThan(0);
     expect(sliced.populations).toEqual(wanted);
   });
 
-  test('resolves each population’s cheese, charm and mice to the same names as the full catalog', () => {
+  test("resolves each population's cheese, charm and mice to the same names as the full catalog", () => {
     sliced.populations.forEach((entry, i) => {
       expect(sliced.cheeseName.get(entry.cheese)).toBe(full.cheeseName.get(wanted[i].cheese)!);
       expect(entry.charm).toBe(wanted[i].charm);

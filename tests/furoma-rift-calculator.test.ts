@@ -94,15 +94,15 @@ describe('battery table', () => {
     expect(cumulativeEnerchi(0)).toBe(0);
   });
 
-  test('retreating keeps half of what is left, matching Toast’s "Enerchi wasted by retreating" column', () => {
+  test('retreating keeps half of what is left, matching Toast\'s "Enerchi wasted by retreating" column', () => {
     expect(BATTERY.map((level) => retreatRefund(level.level))).toEqual([0, 10, 32, 70, 130, 230, 385, 610, 917, 1312]);
   });
 
-  test('Ulver’s cycle: leaving battery 4 with 9.2 Enerchi in it gives back 74', () => {
+  test("Ulver's cycle: leaving battery 4 with 9.2 Enerchi in it gives back 74", () => {
     expect(retreatRefund(4, 9.2038017)).toBe(74);
   });
 
-  test('a cycle run dry costs the full charge, not the 3,580 Toast’s Calculator tab shows', () => {
+  test("a cycle run dry costs the full charge, not the 3,580 Toast's Calculator tab shows", () => {
     // Calculator!E4 subtracts battery 1's capacity (20) where nothing is left to subtract.
     expect(cumulativeEnerchi(10) - retreatRefund(1)).toBe(3600);
     // Leaving after battery 4: 3,460 hunted away and 70 of the 140 left lost. The sheet's formula says 3,550.
@@ -111,7 +111,7 @@ describe('battery table', () => {
 });
 
 describe('Enerchi drained per hunt', () => {
-  test('Toast’s Hunts tab: 31.79 a hunt, 30.67 hunts and 24.39 catches at battery 10', () => {
+  test("Toast's Hunts tab: 31.79 a hunt, 30.67 hunts and 24.39 catches at battery 10", () => {
     const drain = drainPerHunt(toastOdds(), 10);
     expect(drain).toBeCloseTo(31.78971848, 6);
     const hunts = battery(10).capacity / drain;
@@ -119,7 +119,7 @@ describe('Enerchi drained per hunt', () => {
     expect(hunts * TOAST_CATCH).toBeCloseTo(24.38912798, 6);
   });
 
-  test('Ulver’s Calculations tab, where half of failed catches pillage', () => {
+  test("Ulver's Calculations tab, where half of failed catches pillage", () => {
     const ulver = (catchRate: number, attraction: number, level: number) =>
       drainPerHunt({ catch: catchRate * attraction, attracted: attraction }, level, { pillageShare: 0.5 });
     expect(ulver(0.7791354555, 0.9921, 10)).toBeCloseTo(32.77849643, 6);
@@ -153,7 +153,7 @@ describe('loot', () => {
     expect(loot.rift_menace).toBeUndefined();
   });
 
-  test('Toast’s Loot tab: 219.5 Battery Fragments at battery 10, with the Attuned base’s extra one a catch', () => {
+  test("Toast's Loot tab: 219.5 Battery Fragments at battery 10, with the Attuned base's extra one a catch", () => {
     const odds = toastOdds();
     const perHunt = yieldPerHunt(odds, loot, ATTUNED_INDUCTION_BASE, '');
     const hunts = battery(10).capacity / drainPerHunt(odds, 10);
@@ -161,7 +161,7 @@ describe('loot', () => {
     expect(yieldPerHunt(odds, loot, '', '').fragments * hunts).toBeCloseTo(195.1130239, 5);
   });
 
-  test('Enerchi: each mouse’s own drop plus the base on catches that drop some', () => {
+  test("Enerchi: each mouse's own drop plus the base on catches that drop some", () => {
     const odds = toastOdds();
     const catches = TOAST_CATCH;
     // The sheet's Attuned base bonus (Loot!B19) is 3 a catch; the Supreme Sensei drops 4 of its own.
@@ -182,7 +182,7 @@ describe('loot', () => {
     marble_string_cheese: { perCatch: 2.48, dropChance: 0.5957 },
   };
 
-  test('Training Grounds Enerchi from Toast’s MHCT averages', () => {
+  test("Training Grounds Enerchi from Toast's MHCT averages", () => {
     const toast = TOAST_TRAINING_GROUNDS;
     expect(trainingGroundsEnerchiPerHunt(toast, 0.5, 'brie_string_cheese', ATTUNED_INDUCTION_BASE, '')).toBeCloseTo(
       0.5 * (3.43 + 3 * 0.7927),
@@ -195,7 +195,7 @@ describe('loot', () => {
     expect(trainingGroundsEnerchiPerHunt(toast, 0.5, 'unknown_cheese', '', '')).toBe(0);
   });
 
-  test('MHCT’s current Training Grounds Enerchi is close to Toast’s for each cheese', () => {
+  test("MHCT's current Training Grounds Enerchi is close to Toast's for each cheese", () => {
     const enerchi = trainingGroundsEnerchi((setupLoot as Record<string, { setups: SetupLoot[] }>)[LOCATION].setups);
     for (const [cheese, toast] of Object.entries(TOAST_TRAINING_GROUNDS)) {
       expect(enerchi[cheese]?.perCatch).toBeGreaterThan(toast.perCatch * 0.75);
@@ -206,21 +206,21 @@ describe('loot', () => {
   });
 });
 
-describe('a cycle with the site’s engine', () => {
-  test('Toast’s setup reaches the sheet’s power and luck at battery 10', () => {
+describe("a cycle with the site's engine", () => {
+  test("Toast's setup reaches the sheet's power and luck at battery 10", () => {
     const result = estimate({ ...TOAST_SETUP, cheese: 'rift_onyx_cheese', extras: { battery: 10 } }, catalog);
     expect(result?.trap.power).toBe(567951);
     expect(result?.trap.luck).toBe(151);
   });
 
-  test('battery 10 lands close to the sheet’s 30.67 hunts and 219.5 fragments', () => {
+  test("battery 10 lands close to the sheet's 30.67 hunts and 219.5 fragments", () => {
     const levels = toastLevels();
     const cycle = huntCycle({ entry: 10, exit: 10, levels, base: ATTUNED_INDUCTION_BASE, charm: ENERCHI_CHARM, loot });
     expect(cycle.rows[0].hunts).toBeCloseTo(30.67, 0);
     expect(cycle.rows[0].fragments).toBeCloseTo(219.5, -1);
   });
 
-  test('the whole run, 10 down to 1, comes within a few percent of the sheet’s 491 hunts and 821 fragments', () => {
+  test("the whole run, 10 down to 1, comes within a few percent of the sheet's 491 hunts and 821 fragments", () => {
     const cycle = huntCycle({
       entry: 10,
       exit: 1,
@@ -304,7 +304,7 @@ describe('rounding and totals', () => {
 });
 
 describe('Enerchi balance', () => {
-  test('Ulver’s cycle: 1,730 short, covered by smashing whole Rift Blossom Branches', () => {
+  test("Ulver's cycle: 1,730 short, covered by smashing whole Rift Blossom Branches", () => {
     // Required 3,600 and 1,869.56 gained (User input!M14), of which 74 is the retreat refund with 9.2 Enerchi still
     // in battery 4. Here battery 4 is hunted to empty, so the refund is 70 and the mice make up the rest. Ulver
     // smashes 17.3 of the 22.6 branches; only whole ones smash.
@@ -315,7 +315,7 @@ describe('Enerchi balance', () => {
     expect(balance.net).toBeCloseTo(balance.refund + balance.fromMice + balance.fromBranches - balance.charge, 9);
   });
 
-  test('the balance uses the cycle’s unrounded Enerchi, not the rows rounded one by one', () => {
+  test("the balance uses the cycle's unrounded Enerchi, not the rows rounded one by one", () => {
     const row = (level: number, enerchi: number, branches: number) => ({
       level,
       cheese: 'rift_rumble_cheese',
@@ -360,7 +360,7 @@ describe('repairs', () => {
     expect(repair.cycles).toBe(0);
   });
 
-  test('repair costs add up, from Toast’s Frift Effects tab', () => {
+  test("repair costs add up, from Toast's Frift Effects tab", () => {
     const repair = repairPlan(5, 7, 0, 100);
     expect(repair.rows.map((row) => row.level)).toEqual([6, 7]);
     expect(repair.totals).toEqual({ fragments: 290, tinyPlatinumBars: 8, riftCircuitry: 3 });

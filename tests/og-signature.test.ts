@@ -34,7 +34,7 @@ test('changing any of the text or the picture breaks the signature', () => {
   );
 });
 
-test('text can’t be moved between fields under the same signature', () => {
+test("text can't be moved between fields under the same signature", () => {
   const signature = signOgCard({ title: 'a', subtitle: 'b' })!;
   expect(verifyOgCard({ title: 'a', eyebrow: 'b' }, signature)).toBe(false);
 });

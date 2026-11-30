@@ -81,7 +81,7 @@ describe('minluck', () => {
     expect(minluck(1.4, 1900)).toBeLessThan(minluck(1, 1900) ?? 0);
   });
 
-  test('a mouse the power type can’t catch has no minluck', () => {
+  test("a mouse the power type can't catch has no minluck", () => {
     expect(minluck(0, 1900)).toBeUndefined();
   });
 
@@ -144,7 +144,7 @@ describe('trap totals', () => {
     expect(codex.powerBonus - three.powerBonus).toBe(20);
   });
 
-  test('power-type charms change the trap’s type, except on the Golem Guardian and Isle Idol', () => {
+  test("power-type charms change the trap's type, except on the Golem Guardian and Isle Idol", () => {
     expect(trap({ charm: 'shadow_trinket' }).powerType).toBe('shadow');
     expect(trap({ charm: 'nanny_trinket' }).powerType).toBe('parental');
     expect(trap({ weapon: 'isle_idol_weapon', charm: 'shadow_trinket' }).powerType).toBe(
@@ -158,7 +158,7 @@ describe('trap totals', () => {
     expect(trap({ cheese: 'cheddar_cheese', empowered: true }).powerBonus).toBe(trap().powerBonus);
   });
 
-  test('the Golem Guardian grows from 2,500 power to its skin’s full stats as it charges', () => {
+  test("the Golem Guardian grows from 2,500 power to its skin's full stats as it charges", () => {
     const empty = trap({ weapon: 'snow_golem_trap_weapon', extras: { golemType: 'hydro', golemCharge: 0 } });
     const full = trap({ weapon: 'snow_golem_trap_weapon', extras: { golemType: 'hydro', golemCharge: 100 } });
     expect(full.powerType).toBe('hydro');
@@ -189,7 +189,7 @@ describe('trap totals', () => {
     expect(on('champions_gold_base') - on('competitors_bronze_base')).toBe(2);
   });
 
-  test('the Zugzwang’s Tower amplifier scales power fully but luck only downwards', () => {
+  test("the Zugzwang's Tower amplifier scales power fully but luck only downwards", () => {
     const zt = { location: 'zugzwang_tower', stage: 'Technic Pawn Pincher' };
     const full = trap({ ...zt, extras: { amplifier: 100 } });
     expect(trap({ ...zt, extras: { amplifier: 175 } }).power).toBe(
@@ -222,11 +222,11 @@ describe('special cases against particular mice', () => {
     expect(against('white', { charm: 'ultimate_trinket' }).catchRate).toBe(1);
   });
 
-  test('Zurreal can only be caught with Zurreal’s Folly', () => {
+  test("Zurreal can only be caught with Zurreal's Folly", () => {
     expect(against('library_boss').catchRate).toBe(0);
   });
 
-  test('a sure catch beats the power type, but not a mouse that can’t be caught at all', () => {
+  test("a sure catch beats the power type, but not a mouse that can't be caught at all", () => {
     // Dragons are immune to Law, but the Ultimate Charm catches them anyway.
     expect(against('dragon').catchRate).toBe(0);
     expect(against('dragon', { charm: 'ultimate_trinket' }).catchRate).toBe(1);
@@ -276,14 +276,14 @@ describe('special cases against particular mice', () => {
 });
 
 describe('populations and attraction', () => {
-  test('cheese attraction rises with the trap’s attraction bonus', () => {
+  test("cheese attraction rises with the trap's attraction bonus", () => {
     expect(attractionRate('cheddar_cheese', 0)).toBe(0.7);
     expect(attractionRate('cheddar_cheese', 100)).toBe(1);
     expect(attractionRate('gouda_cheese', 50)).toBeCloseTo(0.95, 10);
     expect(attractionRate('super_brie_cheese', 0)).toBe(1);
   });
 
-  test('a charm’s own population is used when there is one', () => {
+  test("a charm's own population is used when there is one", () => {
     const plain = findPopulation(setup({ location: 'meadow', cheese: 'cheddar_cheese' }), catalog);
     expect(plain?.charm).toBe('-');
     const special = catalog.populations.find((population) => population.charm !== '-');
@@ -295,7 +295,7 @@ describe('populations and attraction', () => {
     expect(found).toBe(special);
   });
 
-  test('each population’s attraction rates add up to 100%', () => {
+  test("each population's attraction rates add up to 100%", () => {
     const off = catalog.populations.filter((population) => {
       const total = population.mice.reduce((sum, mouse) => sum + mouse.rate, 0);
       return Math.abs(total - 100) > 1.5;
@@ -317,7 +317,7 @@ describe('populations and attraction', () => {
     }
   });
 
-  test('what a hunt earns adds up each mouse’s catches and rewards', () => {
+  test("what a hunt earns adds up each mouse's catches and rewards", () => {
     const result = estimate(setup(), catalog);
     if (!result) throw new Error('no estimate');
     const byType = new Map(miceJson.map((mouse) => [mouse.type, mouse]));
@@ -406,7 +406,7 @@ describe('estimator options and links', () => {
     });
   });
 
-  test('a mouse page links to a Best Setup search that can find the mouse, keeping the hunter’s settings', () => {
+  test("a mouse page links to a Best Setup search that can find the mouse, keeping the hunter's settings", () => {
     const href = bestSetupLinkFor(catalog, 'glazed', {
       location: 'Ice Fortress',
       stage: null,
@@ -441,7 +441,7 @@ describe('estimator options and links', () => {
     expect(href).toContain(`charm=${scholar.type}`);
   });
 
-  test('no link when the catch rate data doesn’t have the mouse there', () => {
+  test("no link when the catch rate data doesn't have the mouse there", () => {
     const spot = { location: 'Meadow', stage: null, cheese: 'Cheddar Cheese' };
     expect(bestSetupLinkFor(catalog, 'glazed', spot)).toBeUndefined();
     expect(bestSetupLinkFor(catalog, 'glazed', { ...spot, location: 'Nowhere' })).toBeUndefined();

@@ -20,7 +20,7 @@ test('ranks are shared on ties and kept when filtering', async ({ page }) => {
   await expect(page.locator(`${rows} td:first-child`).first()).not.toHaveText('1');
 
   await page.getByRole('searchbox', { name: 'Find a mouse' }).fill('zzzz');
-  await expect(page.getByText('No mice match “zzzz”.')).toBeVisible();
+  await expect(page.getByText('No mice match "zzzz".')).toBeVisible();
 });
 
 test('sorting keeps the choice in the URL', async ({ page }) => {

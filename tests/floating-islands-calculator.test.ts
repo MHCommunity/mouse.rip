@@ -38,11 +38,11 @@ const SHEET_EXAMPLE: SimOptions = {
 describe('simulate', () => {
   const result = simulate(SHEET_EXAMPLE);
 
-  test('runs the sheet’s 75 hunts', () => {
+  test("runs the sheet's 75 hunts", () => {
     expect(result.rows).toHaveLength(HUNTS);
   });
 
-  test('matches the sheet’s hunt-by-hunt steps and drops', () => {
+  test("matches the sheet's hunt-by-hunt steps and drops", () => {
     const [first, second] = result.rows;
     expect(first.steps).toBe(0);
     expect(first.glass).toBeCloseTo(2.445071502, 8);
@@ -74,7 +74,7 @@ describe('simulate', () => {
     expect(treasure.corsairsCurd).toBeCloseTo(6.520190672, 8);
   });
 
-  test('matches the sheet’s no-retreat totals, less the treasure hunt the failed attempt took', () => {
+  test("matches the sheet's no-retreat totals, less the treasure hunt the failed attempt took", () => {
     // Sim!C… totals 239.6170072 glass, 438.4828227 ore and 445.8180372 Corsair's Curd over 75 hunts. The failed
     // attempt is a hunt with no drops, so one treasure hunt drops off the end.
     const { total, perHunt } = result.noRetreat;
@@ -85,7 +85,7 @@ describe('simulate', () => {
     expect(perHunt.glass).toBeCloseTo(total.glass / HUNTS, 10);
   });
 
-  test('treasure and warden retreats sum the hunts before them, not the sheet’s extra row', () => {
+  test("treasure and warden retreats sum the hunts before them, not the sheet's extra row", () => {
     // Sim!C32 and friends sum 18 rows (the 17 before the treasure and one at it) and divide by 17. The 18 hunts
     // here are the sheet's first 17 and the failed warden attempt, which drops nothing.
     expect(result.milestones).toEqual({ encounter: 16, defeat: 18, treasure: 18 });
@@ -122,7 +122,7 @@ describe('simulate', () => {
     expect(stuck.noRetreat.total.glass).toBe(0);
   });
 
-  test('a hunt that reaches the treasure a rounding hair short of 40 gets the treasure’s wind', () => {
+  test("a hunt that reaches the treasure a rounding hair short of 40 gets the treasure's wind", () => {
     // At 90% with a 50% warden, the steps add up to 39.99999999999996 on the hunt that reaches the treasure.
     const run = simulate({
       tiles: ['-', '-', '-', '-'],
@@ -162,7 +162,7 @@ describe('milestones', () => {
     expect(result.treasureRetreat.hunts).toBeNull();
   });
 
-  test('the warden’s catch rate moves when it’s caught', () => {
+  test("the warden's catch rate moves when it's caught", () => {
     const sure = simulate({ ...weak, wardenCatchRate: 1 });
     const tenth = simulate(weak);
     const hopeless = simulate({ ...weak, wardenCatchRate: 0.01 });
@@ -177,7 +177,7 @@ describe('milestones', () => {
     expect(hopeless.milestones.treasure).toBeNull();
   });
 
-  test('a warden that can’t be caught still leaves the loot from before it', () => {
+  test("a warden that can't be caught still leaves the loot from before it", () => {
     const never = simulate({ ...weak, wardenCatchRate: 0 });
     const encounter = never.milestones.encounter ?? -1;
     expect(encounter).toBeGreaterThan(0);
@@ -191,7 +191,7 @@ describe('milestones', () => {
     expect(never.noRetreat.total.glass).toBeCloseTo(before);
   });
 
-  test('the warden can’t be met when the island runs out first', () => {
+  test("the warden can't be met when the island runs out first", () => {
     const slow = simulate({ ...weak, catchRate: 0.5, tiles: ['-', '-', '-', '-'] });
     // Half a step and half a red step a hunt fill 40 on the 40th hunt; with no Shrine nothing is faster.
     expect(slow.milestones.encounter).toBe(40);

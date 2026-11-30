@@ -43,7 +43,7 @@ test('searching from the phone menu leaves the new page clear', async ({ page })
   await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
 });
 
-test('“timers” opens the site’s own timers', async ({ page }) => {
+test('"timers" opens the site\'s own timers', async ({ page }) => {
   await page.goto('/about');
   await page.keyboard.press('ControlOrMeta+k');
   await page.getByRole('combobox').fill('timers');

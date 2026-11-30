@@ -334,7 +334,7 @@ describe('the upgrade plan', () => {
   const fort: Fort = { wall: 1, ballista: 0, cannon: 0, moat: 0 };
   const steady = flat({ damage: 1, howlite: 0.5, bloodstone: 0.2 });
 
-  test('uses the game’s costs since the 2022 rebalance, Bloodstone included for the bigger walls', () => {
+  test("uses the game's costs since the 2022 rebalance, Bloodstone included for the bigger walls", () => {
     expect(UPGRADE_COST.wall[2]).toMatchObject({ howlite: 8, bloodstone: 0 });
     expect(UPGRADE_COST.wall[3]).toMatchObject({ howlite: 35, bloodstone: 15 });
     expect(UPGRADE_COST.wall[4]).toMatchObject({ howlite: 120, bloodstone: 60, gold: 128_000 });

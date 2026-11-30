@@ -45,8 +45,8 @@ const SHEET_LOOT: ChargingLoot = [
   { type: 'runic_string_cheese_potion', perCatch: 0.547, dropChance: 0.3146 },
 ];
 
-describe('the sheet’s loot table', () => {
-  test('loot per catch without Quantum Quartz is the sum of the Loot tab’s Qty / Catch (Loot!C5:C9)', () => {
+describe("the sheet's loot table", () => {
+  test("loot per catch without Quantum Quartz is the sum of the Loot tab's Qty / Catch (Loot!C5:C9)", () => {
     expect(lootPerCatch(SHEET_LOOT, false, false)).toBeCloseTo(0.00313 + 0.257 + 1.44 + 0.23 + 0.547, 9);
   });
 
@@ -54,7 +54,7 @@ describe('the sheet’s loot table', () => {
     expect(lootPerCatch(SHEET_LOOT, true, false)).toBeCloseTo(3.80963, 9);
   });
 
-  test('loot per hunt without Quantum Quartz matches Loot!D5:D9 at the sheet’s 0.866 catches a hunt', () => {
+  test("loot per hunt without Quantum Quartz matches Loot!D5:D9 at the sheet's 0.866 catches a hunt", () => {
     const cached = 0.002711570373 + 0.2226433181 + 1.247495635 + 0.199252775 + 0.4738750779;
     expect(lootPerHunt(SHEET_LOOT, 0.866316413, false, false)).toBeCloseTo(cached, 8);
   });
@@ -69,7 +69,7 @@ describe('the sheet’s loot table', () => {
     );
   });
 
-  test('MHCT’s current loot while charging is close to the sheet’s', () => {
+  test("MHCT's current loot while charging is close to the sheet's", () => {
     const current = chargingLoot((setupLoot as Record<string, { setups: SetupLoot[] }>)[LOCATION].setups);
     const total = (table: ChargingLoot) => table.reduce((sum, item) => sum + item.perCatch, 0);
     expect(total(current)).toBeGreaterThan(total(SHEET_LOOT) * 0.85);
@@ -81,18 +81,18 @@ describe('the sheet’s loot table', () => {
     }
   });
 
-  test('Quantum Quartz’s extra drops are scaled by catches a hunt, unlike Loot!D10', () => {
+  test("Quantum Quartz's extra drops are scaled by catches a hunt, unlike Loot!D10", () => {
     const catches = 0.5;
     expect(lootPerHunt(SHEET_LOOT, catches, true, false)).toBeCloseTo(catches * 3.80963, 9);
   });
 });
 
-describe('the sheet’s three steps (Results tab)', () => {
+describe("the sheet's three steps (Results tab)", () => {
   test('charging takes loot needed over loot a hunt (Results!C6)', () => {
     expect(chargeHunts(0, 4.99)).toBeCloseTo(20.04008016, 7);
   });
 
-  test('draining takes the Acolyte’s sand over the catch rate (Results!C13)', () => {
+  test("draining takes the Acolyte's sand over the catch rate (Results!C13)", () => {
     expect(drainHunts(20.04008016, 0.8663)).toBeCloseTo(23.13295644, 7);
   });
 
@@ -283,7 +283,7 @@ describe('plan', () => {
     }
   });
 
-  test('a box tier the sand doesn’t cover is not reached', () => {
+  test("a box tier the sand doesn't cover is not reached", () => {
     const result = ok(plan(input({ catches: 0, goal: 10, sand: 300 })));
     expect(result.short).toBeGreaterThan(0);
     expect(result.reached).toBeLessThan(10);
@@ -301,7 +301,7 @@ describe('plan', () => {
     expect(enough.short).toBe(0);
   });
 
-  test('a step that can’t finish is named instead of totalled', () => {
+  test("a step that can't finish is named instead of totalled", () => {
     const charge = { ...SHEET_STEPS, charge: { ...SHEET_STEPS.charge, catches: 0 } };
     expect(plan(input({ steps: charge }))).toEqual({ status: 'stalled', step: 'charge' });
     const drain = { ...SHEET_STEPS, drain: { ...SHEET_STEPS.drain, catches: 0 } };
@@ -320,7 +320,7 @@ describe('plan', () => {
   });
 });
 
-describe('with the site’s catch rates', () => {
+describe("with the site's catch rates", () => {
   const data = sandCalculatorData(raw as unknown as RawCatchRateData);
   const catalog = buildCatalog(data);
   const gear: Gear = {
@@ -365,7 +365,7 @@ describe('with the site’s catch rates', () => {
     expect(catalog.mice.has(ACOLYTE)).toBe(true);
   });
 
-  test('Paladin’s Bane means no Portal Paladins and no stolen sand', () => {
+  test("Paladin's Bane means no Portal Paladins and no stolen sand", () => {
     const bane = gearOdds(catalog, gear)!;
     expect(bane.charge.paladinMisses).toBe(0);
     const paladins = gearOdds(catalog, { ...gear, chamber: 'Acolyte' })!;
@@ -381,7 +381,7 @@ describe('with the site’s catch rates', () => {
     expect(off.charge.lootPerCatch).toBeCloseTo(lootPerCatch(SHEET_LOOT, false, true), 9);
   });
 
-  test('a run lands near the guide’s 18 to 22 hunts to charge', () => {
+  test("a run lands near the guide's 18 to 22 hunts to charge", () => {
     const steps = withLoot(gearOdds(catalog, gear)!, SHEET_LOOT, true, gear.charms.charge);
     const result = ok(plan({ steps, progress: START, sand: 40, catches: 0, goal: 1 }));
     expect(result.thisRun.rows[0].hunts).toBeGreaterThanOrEqual(15);

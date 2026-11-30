@@ -97,7 +97,7 @@ describe('intensity per hunt', () => {
     expect(intensityPerHunt(odds, FORECASTER_CATCH_GAIN, true)).toBeCloseTo(0.03, 10);
   });
 
-  test('takes 15% for a Ful’Mina miss, and 10% for the Wind Warrior or Rainmancer', () => {
+  test("takes 15% for a Ful'Mina miss, and 10% for the Wind Warrior or Rainmancer", () => {
     const odds = { catch: 0.5, bossMiss: 0.3, miss: 0.1, noAttraction: 0.1 };
     expect(intensityPerHunt(odds, FORECASTER_CATCH_GAIN, false, BOSS.storm)).toBeCloseTo(
       0.03 - 0.045 - 0.002 - 0.003,
@@ -123,7 +123,7 @@ describe('intensity per hunt', () => {
     expect(toStep(odds, catchGainFor('picchu_freeze_base')).gain).toBeLessThan(0);
   });
 
-  test('the element you aren’t feeding loses 3% a catch, 2% a miss, and 3% when nothing is attracted', () => {
+  test("the element you aren't feeding loses 3% a catch, 2% a miss, and 3% when nothing is attracted", () => {
     const odds = { catch: 0.5, bossMiss: 0.2, miss: 0.1, noAttraction: 0.2 };
     expect(idleLossPerHunt(odds)).toBeCloseTo(0.015 + 0.006 + 0.006, 10);
     expect(toStep(odds, CATCH_GAIN).idleLoss).toBeCloseTo(0.027, 10);
@@ -195,7 +195,7 @@ describe('equalising', () => {
     expect(result.intensity).toBeCloseTo(0.006 / 0.036, 8);
   });
 
-  test('uses each phase’s own idle loss when it has one', () => {
+  test("uses each phase's own idle loss when it has one", () => {
     const sure = { catchRate: 1, gain: 0.06, idleLoss: 0.02 };
     const result = equalise(steps(sure, sure, sure, sure), 0.5);
     // 5 hunts to 80% while the other side falls to 90%, then 0.1 / 0.08 more.
@@ -220,7 +220,7 @@ describe('loot from MHCT', () => {
     expect(value).toBeLessThan(sheet * 1.25);
   };
 
-  test('vines, scales and potions per catch are close to the sheet’s', () => {
+  test("vines, scales and potions per catch are close to the sheet's", () => {
     for (const level of LEVELS) {
       near(loot.vines.arcane[level], SHEET_LOOT.vines.arcane[level]);
       near(loot.vines.shadow[level], SHEET_LOOT.vines.shadow[level]);

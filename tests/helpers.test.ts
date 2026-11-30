@@ -24,7 +24,7 @@ import {
 import type { AttractionRow } from '@/types';
 
 describe('numbers', () => {
-  test('formatNumber uses commas whatever the visitor’s locale', () => {
+  test("formatNumber uses commas whatever the visitor's locale", () => {
     expect(formatNumber(1234567)).toBe('1,234,567');
     expect(formatNumber(0)).toBe('0');
     expect(formatNumber(undefined as unknown as number)).toBe('0');
@@ -162,7 +162,7 @@ describe('timers', () => {
     ],
   };
 
-  test('stagesAt finds the stage running now, even after the API’s current one has ended', () => {
+  test("stagesAt finds the stage running now, even after the API's current one has ended", () => {
     expect(stagesAt(timer, at('2026-01-01T05:00:00Z'))?.current.name).toBe('Hero');
     const later = stagesAt(timer, at('2026-01-01T12:00:00Z'));
     expect(later?.current.name).toBe('Knight');
@@ -177,7 +177,7 @@ describe('timers', () => {
     expect(formatCountdown((3 * 24 + 7) * 3_600_000)).toBe('3d 7h');
   });
 
-  test('timerLocationHref maps the game’s id to the site’s page', () => {
+  test("timerLocationHref maps the game's id to the site's page", () => {
     expect(timerLocationHref(timer)).toBe('/locations/toxic-spill');
     expect(timerLocationHref({ ...timer, id: 'seasonal_garden' })).toBe('/locations/seasonal-garden');
   });
@@ -199,9 +199,9 @@ describe('page metadata', () => {
   });
 
   test('ogCard escapes its parameters', () => {
-    const url = ogCard({ title: 'Ful’Mina & co', subtitle: 'a=b' });
+    const url = ogCard({ title: "Ful'Mina & co", subtitle: 'a=b' });
     const params = new URL(url, 'https://mouse.rip').searchParams;
-    expect(params.get('title')).toBe('Ful’Mina & co');
+    expect(params.get('title')).toBe("Ful'Mina & co");
     expect(params.get('subtitle')).toBe('a=b');
     expect(params.has('eyebrow')).toBe(false);
   });

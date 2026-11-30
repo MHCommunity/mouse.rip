@@ -102,7 +102,7 @@ describe('links that leave the site', () => {
     expect(odd.map((script) => script.id)).toEqual([]);
   });
 
-  test('extensions install from the browser stores or the project’s own repository', () => {
+  test("extensions install from the browser stores or the project's own repository", () => {
     const allowed = [
       /^https:\/\/chrome\.google\.com\/webstore\/detail\/[a-z0-9-]+\/[a-p]{32}$/,
       /^https:\/\/addons\.mozilla\.org\/en-US\/firefox\/addon\/[a-z0-9-]+\/$/,
