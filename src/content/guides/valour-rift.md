@@ -12,7 +12,7 @@ The whole point of [Valour Rift](/locations/valour-rift) is doing **Ultimate Umb
 - Grab the [Attuned Enerchi Induction Base](/items/furoma-rift-energy-upgraded-base) and [Timesplit Dissonance Trap](/items/temporal-dissonance-weapon) (or [Adorned Empyrean Refractor Base](/items/empyrean-jewel-base) / Clockwork if you already have them; see the [Trap & Base Progression Guide](/guides/trap-progression)).
 - If you own the [Elixir Exchanger base](/items/elixir-exchanger-base), use it *outside* the tower until you have 360 sigils (3/3/2).
 - Otherwise, do normal (non-UU) runs until you reach 6/4/4.
-- Follow the [Valour Rift](/locations/valour-rift) Upgrade Chart on the "Extra Info" page (the exact floors may differ, but the order stays the same). You can also run `... vrift upgrade` in the MouseHunt Discord bot channels.
+- Follow the upgrade order in the [Valour Rift Upgrades, Simulators & FAQ](/guides/valour-rift-upgrades-and-simulators#valour-rift-upgrade-order) guide (the exact floors may differ, but the order stays the same). You can also run `... vrift upgrade` in the MouseHunt Discord bot channels.
 
 For **every UU run**, you'll need 75 Fragments and four augmentations turned on: Ultimate Umbra, Sigil Hunter, Secret Research, and Super Siphon. Skip Elixir Rain on UU runs, and turn on String Stepping (SSte) from UU2 onward. **Only use [Gauntlet String Cheese](/items/gauntlet-string-cheese) during UU runs.**
 
