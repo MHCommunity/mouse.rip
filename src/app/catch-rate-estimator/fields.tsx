@@ -342,7 +342,7 @@ export function ExtrasCard({
   if (location === 'ancient_city') {
     fields.push(
       <Toggle key="boss" checked={Boolean(extras.zokorBossDefeated)} onChange={(v) => onExtra('zokorBossDefeated', v)}>
-        District boss defeated <span className={hintClasses}>(Forgotten does double)</span>
+        District boss defeated <span className={hintClasses}>(Forgotten power is twice as effective)</span>
       </Toggle>,
     );
     if (stage.startsWith('Lair')) {
