@@ -208,7 +208,7 @@ describe('a hunt', () => {
     expect(step.bloodstone).toBe(odds.bloodstone);
   });
 
-  test('picks the trap that loses the least wall for the ground it covers', () => {
+  test('picks the trap that loses the least wall for each step forward', () => {
     const strong: Step = { catchRate: 0.9, damage: 1, progress: 1, howlite: 0, bloodstone: 0 };
     const pushedBack: Step = { catchRate: 0.95, damage: 0.5, progress: -0.1, howlite: 0, bloodstone: 0 };
     expect(

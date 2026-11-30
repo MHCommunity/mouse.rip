@@ -98,9 +98,8 @@ export default function QuesoPumpCalculator() {
         description={
           <>
             Nachore, mined in <PageLink href="/locations/cantera-quarry">Cantera Quarry</PageLink>, upgrades the pump in{' '}
-            <PageLink href="/locations/queso-river">Queso River</PageLink>. Enter how much Nachore you need to find the
-            most time-efficient Queso to farm it with. Ported from fysh&apos;s original Queso Canyon Resource
-            Calculator.
+            <PageLink href="/locations/queso-river">Queso River</PageLink>. Enter how much Nachore you need to see which
+            Queso gets it in the fewest hunts. Ported from fysh&apos;s original Queso Canyon Resource Calculator.
           </>
         }
       />
@@ -175,10 +174,10 @@ export default function QuesoPumpCalculator() {
         )}
         .{' '}
         {nextNachore === null ? (
-          <>Pump is at the maximum level.</>
+          <>The pump is at its maximum level.</>
         ) : (
           <>
-            Next pump level needs{' '}
+            The next pump level needs{' '}
             <strong className="font-semibold text-zinc-950 dark:text-white">{formatNumber(nextNachore)}</strong>{' '}
             Nachore.
           </>
@@ -194,8 +193,8 @@ export default function QuesoPumpCalculator() {
         {best ? (
           <>
             <p>
-              The most time-efficient strategy is{' '}
-              <strong className="font-semibold text-zinc-950 dark:text-white">{best.name}</strong>, taking a minimum of{' '}
+              The fastest strategy is{' '}
+              <strong className="font-semibold text-zinc-950 dark:text-white">{best.name}</strong>, which takes at least{' '}
               <strong className="font-semibold text-zinc-950 dark:text-white">{formatNumber(best.hunts)}</strong>{' '}
               {best.hunts === 1 ? 'hunt' : 'hunts'}
               {best.tier > 0 && (

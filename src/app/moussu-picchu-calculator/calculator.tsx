@@ -463,11 +463,11 @@ const ELEMENT_NAME: Record<Stall['element'], string> = { wind: 'Wind', rain: 'Ra
 
 function Headline({ result, target }: { result: Plan; target: number }) {
   if (result.complete) {
-    if (target <= 0) return <p>Enter how many Dragon Scales you want to see a plan.</p>;
+    if (target <= 0) return <p>To see a plan, enter how many Dragon Scales you want.</p>;
     return (
       <p>
-        You already have the <strong className={strongClasses}>{formatNumber(target)}</strong> Dragon Scales you want:
-        no hunts needed.
+        You already have the <strong className={strongClasses}>{formatNumber(target)}</strong> Dragon Scales you want,
+        so you don&apos;t need to hunt.
       </p>
     );
   }
@@ -741,7 +741,7 @@ function PhaseTable({ phases, condenser }: { phases: Phases; condenser: boolean 
                 Catches
               </th>
               <th scope="col" className={thClasses}>
-                Intensity a hunt
+                Intensity per hunt
               </th>
             </tr>
           </thead>

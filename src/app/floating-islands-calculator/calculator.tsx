@@ -164,7 +164,7 @@ function RetreatRow({ name, retreat }: { name: string; retreat: Retreat }) {
           ) : (
             <>
               <span className="text-zinc-950 dark:text-white">{amount(retreat.total[key])}</span>
-              <span className="block text-xs">{amount(retreat.perHunt[key])} a hunt</span>
+              <span className="block text-xs">{amount(retreat.perHunt[key])} per hunt</span>
             </>
           )}
         </td>

@@ -670,7 +670,7 @@ const PUSHBACK_NOTE = 'a missed Nightmancer sends the night back faster than it 
 function nightSummary(night: Night) {
   const hunts = <strong className={strongClasses}>{whole(night.hunts)}</strong>;
   if (night.stall === 'stuck') {
-    return <>The night never gets past {night.endedIn}: nothing moves it forward, and nothing knocks the wall down.</>;
+    return <>The night never gets past {night.endedIn}: no hunt moves it forward, and the wall takes no damage.</>;
   }
   if (night.reachedDawn) {
     return (
@@ -712,7 +712,9 @@ const nights = (count: number) => `${formatNumber(count)} ${count === 1 ? 'night
 
 function planSummary(result: Plan) {
   if (result.upgrades.length === 0) return 'Add upgrades to the list to plan the nights they take.';
-  if (result.complete) return 'Your Howlite and Bloodstone already pay for every upgrade on the list: no hunts needed.';
+  if (result.complete) {
+    return "Your Howlite and Bloodstone already pay for every upgrade on the list, so you don't need to hunt.";
+  }
   if (result.stall) {
     return `The plan stalls at the ${result.stall.upgrade.name}${result.nights.length > 0 ? ` after ${nights(result.nights.length)}` : ''}.`;
   }
@@ -758,7 +760,7 @@ function NightTable({
                 Catch rate
               </th>
               <th scope="col" className={thClasses}>
-                Wall lost a hunt
+                Wall lost per hunt
               </th>
               <th scope="col" className={thClasses}>
                 Hunts
@@ -824,11 +826,11 @@ function NightTable({
         </table>
       </div>
       <p className={clsx('mt-3', mutedClasses)}>
-        Each phase uses whichever trap loses the least wall for the ground it covers. A hunt that attracts nothing costs
-        5 wall, a missed <PageLink href={mouseHref('nightfire_wallbreak')}>Nightfire</PageLink> 10, and any other miss
-        3, or 5 if it steals from you. The <PageLink href={itemHref(SHIELDING_CHARM)}>Shielding Charm</PageLink> stops
-        the stealing, the <PageLink href={mouseHref('battering_ram_night')}>Battering Ram</PageLink> hits for 15 caught
-        or not, and the Moat takes its level off every hit. A missed{' '}
+        Each phase uses whichever trap loses the least wall for each step forward. A hunt that attracts nothing costs 5
+        wall, a missed <PageLink href={mouseHref('nightfire_wallbreak')}>Nightfire</PageLink> 10, and any other miss 3,
+        or 5 if it steals from you. The <PageLink href={itemHref(SHIELDING_CHARM)}>Shielding Charm</PageLink> stops the
+        stealing, the <PageLink href={mouseHref('battering_ram_night')}>Battering Ram</PageLink> hits for 15 caught or
+        not, and the Moat takes its level off every hit. A missed{' '}
         <PageLink href={mouseHref('nightmancer')}>Nightmancer</PageLink> sends the night back 3 hunts. Attraction and
         drop rates come from <PageLink href="https://www.mhct.win/">MHCT</PageLink>.
       </p>
@@ -917,7 +919,7 @@ function PlanSection({ result }: { result: Plan }) {
                         {count > 1 ? (
                           <>
                             Nights {row.index}–{last}
-                            <span className={clsx('block', hintClasses)}>{nights(count)}, figures for each</span>
+                            <span className={clsx('block', hintClasses)}>{nights(count)}, figures per night</span>
                           </>
                         ) : (
                           row.index
@@ -960,9 +962,9 @@ function PlanSection({ result }: { result: Plan }) {
           ) : null}
           {result.nights.length > 0 && (
             <p className={clsx('mt-3', mutedClasses)}>
-              Each night starts with the wall repaired to full, one{' '}
-              <PageLink href={itemHref('meteorite_piece_craft_item')}>Meteorite Piece</PageLink> a point of health, and
-              a night that reaches Dawn ends there.
+              Each night starts with the wall repaired to full, at one{' '}
+              <PageLink href={itemHref('meteorite_piece_craft_item')}>Meteorite Piece</PageLink> per point of health. A
+              night that reaches Dawn ends there.
             </p>
           )}
         </>

@@ -430,7 +430,7 @@ function Headline({ result, sand }: { result: Plan; sand: number }) {
     return (
       <p>
         You’ve caught the Absolute Acolyte <strong className={strongClasses}>{formatNumber(result.catches)}</strong>{' '}
-        times, so you’re already at the {boxFor(result.goal).name}: no hunts needed.
+        times, so you’ve already reached the {boxFor(result.goal).name} and don’t need to hunt.
       </p>
     );
   }
@@ -607,14 +607,14 @@ function StepTable({ steps, charging }: { steps: Record<StepKey, StepOdds>; char
                 Step
               </th>
               <th scope="col" className={thClasses}>
-                Catches a hunt
+                Catches per hunt
               </th>
               <th scope="col" className={thClasses}>
-                Progress a hunt
+                Progress per hunt
               </th>
               {stolen && (
                 <th scope="col" className={thClasses}>
-                  Sand stolen a hunt
+                  Sand stolen per hunt
                 </th>
               )}
             </tr>

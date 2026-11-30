@@ -860,7 +860,7 @@ function Notes() {
         Attraction and drop rates come from <PageLink href="https://www.mhct.win/">MHCT</PageLink>. The battery table,
         the drain per hunt, and the cheese suggested for each level are from Toast&apos;s{' '}
         <PageLink href={TOAST_SHEET}>Furoma Rift Battery Calculator</PageLink>. The Enerchi each mouse drops, smashing
-        Rift Blossom Branches, and farming the shortfall in the Training Grounds are from Ulver&apos;s{' '}
+        Rift Blossom Branches, and hunting in the Training Grounds to cover a shortfall are from Ulver&apos;s{' '}
         <PageLink href={ULVER_SHEET}>Furoma Rift Cycle Calculator</PageLink>.
       </p>
     </section>
