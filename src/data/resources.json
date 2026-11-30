@@ -122,7 +122,7 @@
   {
     "id": "location-specific-trap-effects",
     "name": "Location Trap Effects",
-    "description": "Effects of traps and bases that are location-specific.",
+    "description": "Which traps and bases do something extra in specific locations.",
     "url": "https://docs.google.com/spreadsheets/d/e/2PACX-1vRg_s_It1mDCefWgwc-7Gexr5Hc7lKBztFue9kYZidI76iodSUan3BoGsagLCI1M26U_zG7uVMe9kgK/pubhtml?gid=0&single=true",
     "source": "Google Sheets",
     "category": "spreadsheet"
@@ -138,7 +138,7 @@
   {
     "id": "mousehunt-item-db",
     "name": "MouseHunt Item DB",
-    "description": "Item IDs, types, and stats.",
+    "description": "Every item's ID, type, and stats in one sheet.",
     "url": "https://docs.google.com/spreadsheets/d/1xWFQgV3T2NOvfN_I8kvFxWHbH9i240rp2UFi2SEi6Zc/edit#gid=1624144283",
     "source": "Google Sheets",
     "category": "spreadsheet"
@@ -249,7 +249,7 @@
   {
     "id": "valour-rift-simulator",
     "name": "Valour Rift Simulator",
-    "description": "Simulate your Valour Rift runs.",
+    "description": "See how far a Valour Rift run is likely to get with your setup.",
     "url": "https://docs.google.com/spreadsheets/d/1xJcJo7byeqbIiKzm2VRmdbVZbhee5vk2vsza860-JwQ/edit",
     "source": "Google Sheets",
     "category": "tool",
@@ -507,7 +507,7 @@
   {
     "id": "valour-rift-guide",
     "name": "Valour Rift Guide",
-    "description": "Ultimate Umbra runs, upgrade strategies, and trap recommendations.",
+    "description": "How Ultimate Umbra runs work, what to upgrade first, and which traps to bring.",
     "url": "/guides/valour-rift-guide",
     "sourceUrl": "https://pastebin.com/UCAqCgGg",
     "authors": [
@@ -522,7 +522,7 @@
   {
     "id": "valour-rift-additional-info",
     "name": "Valour Rift Additional Info",
-    "description": "Upgrade orders, simulator tools, and optimization tips.",
+    "description": "Upgrade order, how to use the simulators, and answers to common Valour Rift questions.",
     "url": "/guides/valour-rift-additional-info",
     "sourceUrl": "https://pastebin.com/3E59L69r",
     "updated": "2026-11-26",
@@ -534,7 +534,7 @@
   {
     "id": "valour-rift-strategy-guides",
     "name": "Valour Rift Strategy Guides",
-    "description": "Advanced strategy: comparing climbing performance, retreating, Ultimate Charm farming, and the UC Prestige push.",
+    "description": "Deeper Valour Rift strategy: judging a climb, when to retreat, farming Ultimate Charms, and the UC Prestige push.",
     "url": "/guides/valour-rift-strategy-guides",
     "authors": [
       "Dajka"
