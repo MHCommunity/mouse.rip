@@ -156,7 +156,7 @@
   {
     "id": "catch-rate-estimator",
     "name": "MH-Tools Catch Rate Estimator",
-    "description": "The original that mouse.rip’s estimator is built on. It also shows gold, points, and tournament points, and fills in your setup from the game with a bookmarklet.",
+    "description": "The original that mouse.rip's estimator is built on. It also shows gold, points, and tournament points, and fills in your setup from the game with a bookmarklet.",
     "url": "https://tsitu.github.io/MH-Tools/cre.html",
     "source": "tsitu.github.io",
     "category": "tool",
