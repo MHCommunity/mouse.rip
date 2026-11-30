@@ -211,7 +211,7 @@ function EstimatorForm({
   );
 }
 
-/** Bonuses the estimator can’t see, such as auras, with a helper that works them out from the camp. */
+/** Bonuses the estimator can't see, such as auras, with a helper that works them out from the camp. */
 function BonusCard({ catalog, setup, onChange }: { catalog: Catalog; setup: Setup; onChange: (setup: Setup) => void }) {
   const [shownPower, setShownPower] = useState('');
   const [shownLuck, setShownLuck] = useState('');
@@ -235,7 +235,7 @@ function BonusCard({ catalog, setup, onChange }: { catalog: Catalog; setup: Setu
       </summary>
       <div className="mt-4 space-y-4">
         <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          Auras, events, and some location effects add power and luck that aren’t on the items. Add them here, or type
+          Auras, events, and some location effects add power and luck that aren't on the items. Add them here, or type
           in the power and luck your camp shows and the estimator calculates them.
         </p>
         <div className="grid grid-cols-2 gap-3">
@@ -411,7 +411,7 @@ function Results({
       {result.mice.every((mouse) => mouse.minluck === undefined) && (
         <p className="rounded-2xl bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200 dark:bg-amber-950/40 dark:text-amber-100 dark:ring-amber-900">
           None of these mice can be caught with {powerTypeLabel(trap.powerType)} power. Try a weapon of another power
-          type; each mouse’s page lists what it’s weak to.
+          type; each mouse's page lists what it's weak to.
         </p>
       )}
 
@@ -462,7 +462,7 @@ function Results({
                 </td>
                 <td className="hidden px-3 py-2 text-right tabular-nums text-zinc-700 sm:table-cell sm:px-4 dark:text-zinc-300">
                   {mouse.minluck === undefined ? (
-                    <span title="This power type can’t catch it">—</span>
+                    <span title="This power type can't catch it">—</span>
                   ) : (
                     formatNumber(mouse.minluck)
                   )}

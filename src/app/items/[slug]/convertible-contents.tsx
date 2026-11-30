@@ -117,7 +117,7 @@ export function ConvertibleContents({ itemId, rows }: { itemId: number; rows: Co
 
   return (
     <section>
-      <SectionHeading>What&rsquo;s inside</SectionHeading>
+      <SectionHeading>What's inside</SectionHeading>
       <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
         From <SourceLink source="mhct" />.
       </p>

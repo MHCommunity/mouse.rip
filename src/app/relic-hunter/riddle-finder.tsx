@@ -95,7 +95,7 @@ export function RiddleFinder({ locations }: { locations: RiddleLocation[] }) {
                     key={hint}
                     className="rounded-lg bg-zinc-50 px-3 py-2 text-sm text-pretty text-zinc-600 italic ring-1 ring-zinc-950/5 dark:bg-zinc-800/50 dark:text-zinc-300 dark:ring-white/5"
                   >
-                    “{hint}”
+                    "{hint}"
                   </li>
                 ))}
               </ul>

@@ -32,8 +32,8 @@ export default function CatchRateEstimatorPage() {
         title="Catch rate estimator"
         description={
           <>
-            Pick where you’re hunting and your trap to see how often you’ll attract and catch each mouse there. Built on{' '}
-            <PageLink href="https://tsitu.github.io/MH-Tools/cre.html">tsitu’s catch rate estimator</PageLink>, with
+            Pick where you're hunting and your trap to see how often you'll attract and catch each mouse there. Built on{' '}
+            <PageLink href="https://tsitu.github.io/MH-Tools/cre.html">tsitu's catch rate estimator</PageLink>, with
             attraction rates from <PageLink href="https://www.mhct.win/">MHCT</PageLink>.
           </>
         }

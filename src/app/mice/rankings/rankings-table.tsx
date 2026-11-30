@@ -266,7 +266,7 @@ export function RankingsTable({
         </table>
         {rows.length === 0 && (
           <p className="px-3 py-6 text-center text-sm text-zinc-600 dark:text-zinc-400">
-            No mice match “{query.trim()}”{group ? ` in ${group}` : ''}.{' '}
+            No mice match "{query.trim()}"{group ? ` in ${group}` : ''}.{' '}
             <button
               type="button"
               onClick={() => {

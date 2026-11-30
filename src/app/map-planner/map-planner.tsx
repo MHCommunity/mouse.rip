@@ -140,7 +140,7 @@ export function MapPlanner({
           Mice on your map
         </label>
         <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
-          One per line, or separated by commas. &ldquo;Mouse&rdquo; at the end is optional.
+          One per line, or separated by commas. "Mouse" at the end is optional.
         </p>
         <textarea
           ref={textRef}
@@ -158,7 +158,7 @@ export function MapPlanner({
 
         {loadFailed && (
           <p role="alert" className="mt-3 text-sm text-red-700 dark:text-red-400">
-            The attraction data didn&rsquo;t load. Reload the page to try again.
+            The attraction data didn't load. Reload the page to try again.
           </p>
         )}
 
@@ -188,7 +188,7 @@ export function MapPlanner({
           {plan
             ? `${formatNumber(ranked.length)} ${ranked.length === 1 ? 'setup' : 'setups'} for ${matched.length} ${
                 matched.length === 1 ? 'mouse' : 'mice'
-              }.${unmatched.length > 0 ? ` ${unmatched.length} ${unmatched.length === 1 ? 'name wasn’t' : 'names weren’t'} recognized.` : ''}`
+              }.${unmatched.length > 0 ? ` ${unmatched.length} ${unmatched.length === 1 ? "name wasn't" : "names weren't"} recognized.` : ''}`
             : ''}
         </p>
 
@@ -201,7 +201,7 @@ export function MapPlanner({
                 <span className="text-zinc-900 dark:text-zinc-100">{name}</span>
               </React.Fragment>
             ))}
-            . Check the spelling against the mouse&rsquo;s page.
+            . Check the spelling against the mouse's page.
           </p>
         )}
       </section>
@@ -239,7 +239,7 @@ export function MapPlanner({
                       only here
                     </span>{' '}
                     marks a mouse that no other location attracts. A rate with an asterisk comes from fewer than{' '}
-                    {formatNumber(MIN_HUNTS)} hunts. “Per hunt” is the chance a hunt attracts one of the mice listed,
+                    {formatNumber(MIN_HUNTS)} hunts. "Per hunt" is the chance a hunt attracts one of the mice listed,
                     and the hunts figure is how many it takes on average to attract them all, not counting misses.
                   </p>
                 )}

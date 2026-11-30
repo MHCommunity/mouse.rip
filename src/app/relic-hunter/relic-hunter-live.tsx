@@ -155,11 +155,11 @@ export function RelicHunterLive({ locationIds }: { locationIds: string[] }) {
     <Card>
       {state.status === 'unknown' ? (
         <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          We&rsquo;re not tracking the Relic Hunter&rsquo;s location right now. Check back soon.
+          We're not tracking the Relic Hunter's location right now. Check back soon.
         </p>
       ) : (
         <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          Couldn&rsquo;t load her current location.{' '}
+          Couldn't load her current location.{' '}
           <button
             type="button"
             onClick={() => {

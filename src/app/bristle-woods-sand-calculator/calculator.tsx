@@ -338,7 +338,7 @@ function Calculator({
                 onChange={set('obelisk')}
               />
               <NumberField
-                label="Absolute Acolyte’s sand"
+                label="Absolute Acolyte's sand"
                 value={entries.acolyteSand}
                 min={0}
                 max={10_000}
@@ -391,10 +391,10 @@ function Calculator({
         Every hunt in the chamber costs one{' '}
         <PageLink href={itemHref('rift_hourglass_sand_stat_item')}>Time Sand</PageLink>, and a{' '}
         <PageLink href={mouseHref(PALADIN)}>Portal Paladin</PageLink> that gets away steals one more. Time Sand found in
-        the chamber, or on the way back to it, isn’t counted. Rift loot per catch comes from the sheet’s{' '}
+        the chamber, or on the way back to it, isn't counted. Rift loot per catch comes from the sheet's{' '}
         <PageLink href="https://www.mhct.win/">MHCT</PageLink> figures for{' '}
         <PageLink href={itemHref('runic_string_cheese')}>Runic String Cheese</PageLink>, the same for every mouse. Once
-        his sand is gone, the sheet puts the <PageLink href={mouseHref(ACOLYTE)}>Absolute Acolyte</PageLink>’s
+        his sand is gone, the sheet puts the <PageLink href={mouseHref(ACOLYTE)}>Absolute Acolyte</PageLink>'s
         attraction at 50% with a <PageLink href={itemHref('rift_anti_skele_trinket')}>Rift Antiskele Charm</PageLink>{' '}
         and 40% without. The <PageLink href="/guides/bristle-woods-rift">Bristle Woods Rift guide</PageLink> explains
         the chamber.
@@ -403,13 +403,13 @@ function Calculator({
   );
 }
 
-/** What the sand does in the run it can’t finish, as a clause that follows "it". */
+/** What the sand does in the run it can't finish, as a clause that follows "it". */
 function where(shortfall: Shortfall): React.ReactNode {
   if (shortfall.step === 'charge') return <>runs out with the Obelisk at about {shortfall.obelisk}%</>;
   if (shortfall.step === 'drain') {
-    return <>runs out with about {formatNumber(shortfall.acolyteSand)} of the Absolute Acolyte’s sand left</>;
+    return <>runs out with about {formatNumber(shortfall.acolyteSand)} of the Absolute Acolyte's sand left</>;
   }
-  if (shortfall.huntsLeft <= 0) return <>runs out just as the Absolute Acolyte’s sand is gone</>;
+  if (shortfall.huntsLeft <= 0) return <>runs out just as the Absolute Acolyte's sand is gone</>;
   return (
     <>
       pays for about {formatNumber(shortfall.huntsLeft)} {shortfall.huntsLeft === 1 ? 'hunt' : 'hunts'} at the Absolute
@@ -422,15 +422,15 @@ function where(shortfall: Shortfall): React.ReactNode {
 const STALL: Record<StepKey, string> = {
   charge: 'This setup never charges the Obelisk: it catches nothing while charging.',
   drain: 'This setup never drains the Absolute Acolyte: it catches nothing while draining.',
-  catch: 'This setup can’t catch the Absolute Acolyte.',
+  catch: "This setup can't catch the Absolute Acolyte.",
 };
 
 function Headline({ result, sand }: { result: Plan; sand: number }) {
   if (result.status === 'done') {
     return (
       <p>
-        You’ve caught the Absolute Acolyte <strong className={strongClasses}>{formatNumber(result.catches)}</strong>{' '}
-        times, so you’ve already reached the {boxFor(result.goal).name} and don’t need to hunt.
+        You've caught the Absolute Acolyte <strong className={strongClasses}>{formatNumber(result.catches)}</strong>{' '}
+        times, so you've already reached the {boxFor(result.goal).name} and don't need to hunt.
       </p>
     );
   }
@@ -474,7 +474,7 @@ function Headline({ result, sand }: { result: Plan; sand: number }) {
             {result.atCatch && (
               <>
                 {' '}
-                That’s {formatNumber(result.atCatch.hunts)} {result.atCatch.hunts === 1 ? 'hunt' : 'hunts'} at the
+                That's {formatNumber(result.atCatch.hunts)} {result.atCatch.hunts === 1 ? 'hunt' : 'hunts'} at the
                 Absolute Acolyte, about a{' '}
                 <strong className={strongClasses}>{chance(result.atCatch.catchChance)}</strong> chance to catch him.
               </>

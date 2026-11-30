@@ -78,7 +78,7 @@ const EMPTY: Entries = {
 };
 
 const FUEL_OPTIONS = [
-  { value: -1, label: 'Don’t light it' },
+  { value: -1, label: "Don't light it" },
   { value: 35, label: 'At 35% (Storm medium)' },
   { value: 50, label: 'At 50%' },
   { value: 80, label: 'At 80% (Storm high)' },
@@ -414,7 +414,7 @@ function Calculator({
           <>
             <p>
               <strong className={strongClasses}>The Storm Condenser Base stops intensity from rising</strong>, so wind
-              and rain never climb and there&apos;s no route to plan.
+              and rain never climb and there's no route to plan.
             </p>
             <p className="mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400">
               To plan a run, pick another base, such as the{' '}
@@ -426,8 +426,8 @@ function Calculator({
         ) : null}
         {result && !result.complete && !condenser && EXTRA_SCALE_TRAPS.has(entries.draconic) && (
           <p className="mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400">
-            The extra Dragon Scale the {catalog.weapons.get(entries.draconic)?.name ?? 'trap'} adds when one drops
-            isn&apos;t counted, so you may need fewer hunts.
+            The extra Dragon Scale the {catalog.weapons.get(entries.draconic)?.name ?? 'trap'} adds when one drops isn't
+            counted, so you may need fewer hunts.
           </p>
         )}
       </div>
@@ -467,7 +467,7 @@ function Headline({ result, target }: { result: Plan; target: number }) {
     return (
       <p>
         You already have the <strong className={strongClasses}>{formatNumber(target)}</strong> Dragon Scales you want,
-        so you don&apos;t need to hunt.
+        so you don't need to hunt.
       </p>
     );
   }
@@ -493,8 +493,8 @@ function Headline({ result, target }: { result: Plan; target: number }) {
   if (!Number.isFinite(result.totalHunts)) {
     return (
       <p>
-        With these traps one step never finishes: a trap catches nothing there. The phase table below shows each
-        phase&apos;s catch rate.
+        With these traps one step never finishes: a trap catches nothing there. The phase table below shows each phase's
+        catch rate.
       </p>
     );
   }
@@ -696,7 +696,7 @@ function PhaseTable({ phases, condenser }: { phases: Phases; condenser: boolean 
       cheese: 'Dragonvine Cheese',
       steps: phases.storm,
       boss: BOSS.storm,
-      bossName: 'Ful’Mina, The Mountain Queen',
+      bossName: "Ful'Mina, The Mountain Queen",
     },
   ];
   return (
@@ -706,7 +706,7 @@ function PhaseTable({ phases, condenser }: { phases: Phases; condenser: boolean 
       </h2>
       <p className="mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400">
         {condenser ? (
-          <>With the Storm Condenser Base, a catch doesn&apos;t raise its element. </>
+          <>With the Storm Condenser Base, a catch doesn't raise its element. </>
         ) : (
           <>
             Each catch raises its element by 3%, or 6% with the Forecaster Base (or a Chrome Stormcaster or Ultimate
@@ -721,7 +721,7 @@ function PhaseTable({ phases, condenser }: { phases: Phases; condenser: boolean 
             <PageLink href={`/mice/${group.boss.replaceAll('_', '-')}`}>{group.bossName}</PageLink>
           </React.Fragment>
         ))}
-        ; a hunt that attracts nothing takes 3%. The element you aren’t raising drops 3% for each catch, 2% for each
+        ; a hunt that attracts nothing takes 3%. The element you aren't raising drops 3% for each catch, 2% for each
         miss, and 3% when nothing is attracted. A lit Fire Bowl stops Dragonvine hunts from losing intensity.
       </p>
       <div

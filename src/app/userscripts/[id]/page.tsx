@@ -78,8 +78,8 @@ export default async function UserscriptPage({ params }: { params: Promise<{ id:
 
       {item.mhImproved && (
         <p className="mt-6 text-sm/6 text-zinc-600 dark:text-zinc-400">
-          <PageLink href="/extensions">MouseHunt Improved</PageLink> has this feature built in, so you don&apos;t need
-          this script if you use it.
+          <PageLink href="/extensions">MouseHunt Improved</PageLink> has this feature built in, so you don't need this
+          script if you use it.
         </p>
       )}
 
@@ -114,7 +114,7 @@ export default async function UserscriptPage({ params }: { params: Promise<{ id:
             <ul className="mt-1 ml-5 list-inside list-disc space-y-1">
               <li>
                 Chrome or Edge: <PageLink href="https://www.tampermonkey.net/">Tampermonkey</PageLink>. Then open its
-                Details page in your browser’s extension settings and turn on Allow User Scripts, or scripts won’t run.
+                Details page in your browser's extension settings and turn on Allow User Scripts, or scripts won't run.
               </li>
               <li>
                 Firefox: <PageLink href="https://violentmonkey.github.io/">Violentmonkey</PageLink> or Tampermonkey

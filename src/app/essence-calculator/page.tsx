@@ -71,7 +71,7 @@ function Summary({ finalCounts, crafted }: { finalCounts: number[]; crafted: boo
 
   return (
     <>
-      You&rsquo;ll end up with{' '}
+      You'll end up with{' '}
       <strong className="font-semibold text-zinc-950 dark:text-white">
         {formatNumber(highest.val)} {ESSENCES[highestIdx]}
       </strong>

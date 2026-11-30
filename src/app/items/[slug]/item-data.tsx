@@ -187,7 +187,7 @@ export function ItemData({
       {contents.length > 0 && <ConvertibleContents itemId={itemId} rows={contents} />}
       {isConvertible && contents.length === 0 && (
         <section>
-          <SectionHeading>What&rsquo;s inside</SectionHeading>
+          <SectionHeading>What's inside</SectionHeading>
           <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
             <SourceLink source="mhct" /> has no record of what this one holds yet.
           </p>

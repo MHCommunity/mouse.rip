@@ -363,8 +363,7 @@ export function ItemsBrowser({
             onClick={() => setTag(null)}
             className="inline-flex items-center gap-1.5 rounded-md bg-pink-600 px-2 py-1 text-xs font-medium text-white transition hover:bg-pink-700"
           >
-            Tagged &ldquo;{tag.replaceAll('_', ' ')}&rdquo;
-            <span aria-hidden="true">×</span>
+            Tagged "{tag.replaceAll('_', ' ')}"<span aria-hidden="true">×</span>
             <span className="sr-only">Clear tag filter</span>
           </button>
         </div>
@@ -430,7 +429,7 @@ export function ItemsBrowser({
         </div>
       ) : loadFailed ? (
         <p className="mt-10 text-sm text-zinc-500 dark:text-zinc-400">
-          Couldn&rsquo;t load the item list. Reload the page to try again.
+          Couldn't load the item list. Reload the page to try again.
         </p>
       ) : !items ? (
         <div className="mt-8 space-y-2">
@@ -442,7 +441,7 @@ export function ItemsBrowser({
         <div className="mt-10 text-sm text-zinc-600 dark:text-zinc-400">
           <p>
             No items match
-            {debouncedQuery.trim() ? ` “${debouncedQuery.trim()}”` : ' these filters'}
+            {debouncedQuery.trim() ? ` "${debouncedQuery.trim()}"` : ' these filters'}
             {active ? ` among ${classificationLabel(active).toLowerCase()}` : ''}.
           </p>
           <p className="mt-3 flex flex-wrap gap-2">

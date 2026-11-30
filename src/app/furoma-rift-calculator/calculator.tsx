@@ -555,7 +555,7 @@ function Headline({
       <>
         {missing.map((row) => (
           <p key={row.level}>
-            <strong className={strongClasses}>Battery {row.level}</strong>: there&apos;s no attraction data for{' '}
+            <strong className={strongClasses}>Battery {row.level}</strong>: there's no attraction data for{' '}
             {row.cheese || 'that cheese'} in the Pagoda.
           </p>
         ))}
@@ -590,7 +590,7 @@ function Headline({
         ) : perCycle.stalled ? (
           <>
             The cycle comes back {formatNumber(-wholeNet(balance.net))} Enerchi short, and your trap brings in no
-            Enerchi in the Training Grounds with {outsideCheese}, so hunting there won&apos;t cover the shortfall.
+            Enerchi in the Training Grounds with {outsideCheese}, so hunting there won't cover the shortfall.
           </>
         ) : (
           <>
@@ -607,7 +607,7 @@ function Headline({
             </>
           ) : (
             <>
-              Charging to battery {entry} takes {formatNumber(balance.charge)} Enerchi: you&apos;re{' '}
+              Charging to battery {entry} takes {formatNumber(balance.charge)} Enerchi: you're{' '}
               {formatNumber(firstCharge.short)} short, about {formatNumber(firstCharge.hunts)} hunts in the Training
               Grounds first.
             </>
@@ -782,12 +782,12 @@ function RepairTable({ repair, highest, target }: { repair: Repair; highest: num
           <>You have the {formatNumber(repair.totals.fragments)} Battery Fragments these repairs take.</>
         ) : repair.cycles === undefined ? (
           <>
-            You&apos;re {formatNumber(repair.fragmentsShort)} Battery Fragments short, and this cycle brings in none, so
-            repeating it won&apos;t cover them.
+            You're {formatNumber(repair.fragmentsShort)} Battery Fragments short, and this cycle brings in none, so
+            repeating it won't cover them.
           </>
         ) : (
           <>
-            You&apos;re {formatNumber(repair.fragmentsShort)} Battery Fragments short: {formatNumber(repair.cycles)}{' '}
+            You're {formatNumber(repair.fragmentsShort)} Battery Fragments short: {formatNumber(repair.cycles)}{' '}
             {repair.cycles === 1 ? 'cycle' : 'cycles'} like this one.
           </>
         )}
@@ -849,18 +849,18 @@ function Notes() {
         Each battery level holds a set amount of Enerchi, and every hunt drains some. At battery 10 a catch takes{' '}
         {top.catch}, a miss {top.miss}, and a failed catch where the mouse pillages {top.pillage}; a quarter of failed
         catches pillage, none with a <PageLink href={itemHref('shielding_trinket')}>Shielding Charm</PageLink>. When a
-        level runs out the battery drops to the next one down. Retreating gives back half of what&apos;s left. The{' '}
+        level runs out the battery drops to the next one down. Retreating gives back half of what's left. The{' '}
         <PageLink href={itemHref('rift_furoma_energy_trinket')}>Enerchi Charm</PageLink> adds 2 Enerchi to every catch,
         the <PageLink href={itemHref('rift_super_furoma_energy_trinket')}>Super Enerchi Charm</PageLink> 5, and the{' '}
         <PageLink href={itemHref('furoma_rift_energy_base')}>Enerchi Induction Base</PageLink> 2 on catches that drop
         some. <PageLink href={itemHref('unstable_broom_convertible')}>Unstable Brooms</PageLink> hold 25 to 300 Enerchi,
-        so they aren&apos;t counted.
+        so they aren't counted.
       </p>
       <p className={noteClasses}>
         Attraction and drop rates come from <PageLink href="https://www.mhct.win/">MHCT</PageLink>. The battery table,
-        the drain per hunt, and the cheese suggested for each level are from Toast&apos;s{' '}
+        the drain per hunt, and the cheese suggested for each level are from Toast's{' '}
         <PageLink href={TOAST_SHEET}>Furoma Rift Battery Calculator</PageLink>. The Enerchi each mouse drops, smashing
-        Rift Blossom Branches, and hunting in the Training Grounds to cover a shortfall are from Ulver&apos;s{' '}
+        Rift Blossom Branches, and hunting in the Training Grounds to cover a shortfall are from Ulver's{' '}
         <PageLink href={ULVER_SHEET}>Furoma Rift Cycle Calculator</PageLink>.
       </p>
     </section>

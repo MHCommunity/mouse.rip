@@ -42,7 +42,7 @@ export default function FloatingIslandsCalculatorPage() {
           <>
             Pick your island and board in the <PageLink href="/locations/floating-islands">Floating Islands</PageLink>{' '}
             to see how many hunts it takes to reach and catch the warden or Paragon, and how much Sky Glass, Sky Ore,
-            and curd you&apos;d bring home for each place you could retreat. Ported from 50&apos;s{' '}
+            and curd you'd bring home for each place you could retreat. Ported from 50's{' '}
             <PageLink href={SHEET_URL}>Floating Islands Sim</PageLink> spreadsheet.
           </>
         }

@@ -167,11 +167,11 @@ export function ItemPicker({
           ))}
           {failed && options.length === 0 && (
             <div className="px-2.5 py-1.5 text-sm text-zinc-600 dark:text-zinc-400" role="status">
-              The list didn’t load. Check your connection, then type here to try again.
+              The list didn't load. Check your connection, then type here to try again.
             </div>
           )}
           {filtered.length === 0 && query.trim() !== '' && options.length > 0 && (
-            <div className="px-2.5 py-2 text-sm text-zinc-600 dark:text-zinc-400">Nothing matches “{query}”.</div>
+            <div className="px-2.5 py-2 text-sm text-zinc-600 dark:text-zinc-400">Nothing matches "{query}".</div>
           )}
           {hidden > 0 && (
             <div className="px-2.5 py-2 text-xs text-zinc-500 dark:text-zinc-400">

@@ -35,8 +35,8 @@ export default function BristleWoodsSandCalculatorPage() {
             Work out how much <PageLink href="/items/rift-hourglass-sand-stat-item">Time Sand</PageLink> it takes to
             charge the Obelisk, drain the <PageLink href="/mice/rift-acolyte">Absolute Acolyte</PageLink>, and catch him
             in the <PageLink href="/locations/bristle-woods-rift">Bristle Woods Rift</PageLink> Acolyte Chamber, for one
-            run or all the way to a box tier. Ported from Toast&apos;s{' '}
-            <PageLink href={SHEET_URL}>Sand Calculator</PageLink> spreadsheet.
+            run or all the way to a box tier. Ported from Toast's <PageLink href={SHEET_URL}>Sand Calculator</PageLink>{' '}
+            spreadsheet.
           </>
         }
       />

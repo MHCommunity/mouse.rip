@@ -82,7 +82,7 @@ export type SortKey = 'best' | 'mice' | 'hunts';
 export const SORTS: Record<SortKey, { label: string; title: string }> = {
   best: {
     label: 'Best overall',
-    title: 'Total attraction, with each mouse capped so one easy mouse doesn’t dominate.',
+    title: "Total attraction, with each mouse capped so one easy mouse doesn't dominate.",
   },
   mice: { label: 'Most mice', title: 'Setups that attract the most of your mice first.' },
   hunts: { label: 'Quickest to clear', title: 'Fewest expected hunts to attract every mouse listed for the setup.' },

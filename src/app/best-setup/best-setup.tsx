@@ -486,7 +486,7 @@ function BestSetupForm({
               onChange={(value) => setSetup({ ...setup, bonusLuck: value ?? 0 })}
             />
           </div>
-          <p className={hintClasses}>For auras and anything else your camp adds that isn’t on the items.</p>
+          <p className={hintClasses}>For auras and anything else your camp adds that isn't on the items.</p>
         </fieldset>
 
         <ExtrasCard catalog={catalog} setup={setup} onExtra={setExtra} items={ownItems} />
@@ -755,7 +755,7 @@ function Results({
   if (!setup.location) {
     return (
       <div className="rounded-2xl border border-dashed border-zinc-300 p-8 text-center dark:border-zinc-700">
-        <p className="text-base font-medium text-zinc-900 dark:text-white">Pick where you’re hunting</p>
+        <p className="text-base font-medium text-zinc-900 dark:text-white">Pick where you're hunting</p>
         <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
           The best weapon and base for the location and cheese show up here.
         </p>

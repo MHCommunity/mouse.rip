@@ -309,7 +309,7 @@ export function RankUpCalculator({
           <p className="text-sm text-zinc-700 dark:text-zinc-300">{current.name} is the top title.</p>
         ) : needed === 0 ? (
           <p className="text-sm text-zinc-700 dark:text-zinc-300">
-            With {formatNumber(Math.floor(wisdom))} wisdom you&rsquo;ve already reached{' '}
+            With {formatNumber(Math.floor(wisdom))} wisdom you've already reached{' '}
             <strong className="font-semibold text-zinc-950 dark:text-white">{target.name}</strong>.
           </p>
         ) : (

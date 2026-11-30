@@ -184,7 +184,7 @@ export function LocationTimerPanel({ locationName }: { locationName: string }) {
       {state.status === 'loading' && <div className="h-[104px] animate-pulse rounded-lg" aria-busy="true" />}
       {(state.status === 'error' || (state.status === 'ready' && !stages)) && (
         <p className="px-4 py-3 text-sm text-zinc-600 dark:text-zinc-400">
-          This location&rsquo;s timer is unavailable right now.
+          This location's timer is unavailable right now.
         </p>
       )}
       {stages && (

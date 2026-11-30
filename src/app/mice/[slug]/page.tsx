@@ -317,7 +317,7 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
                 </table>
                 {immuneTypes.length > 0 && (
                   <p className="border-t border-zinc-100 px-4 py-3 text-sm text-zinc-600 sm:px-5 dark:border-zinc-800 dark:text-zinc-400">
-                    {immuneTypes.map((type) => powerTypeLabel(type)).join(', ')} traps can&rsquo;t catch this mouse.
+                    {immuneTypes.map((type) => powerTypeLabel(type)).join(', ')} traps can't catch this mouse.
                   </p>
                 )}
               </div>

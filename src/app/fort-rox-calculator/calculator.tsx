@@ -684,14 +684,14 @@ function nightSummary(night: Night) {
     return (
       <>
         The night stalls in <strong className={strongClasses}>{night.endedIn}</strong>: {PUSHBACK_NOTE}. The wall falls
-        after about {hunts} hunts, and you don&apos;t reach Dawn.
+        after about {hunts} hunts, and you don't reach Dawn.
       </>
     );
   }
   return (
     <>
       The wall falls in <strong className={strongClasses}>{night.endedIn}</strong> after about {hunts} hunts, with the
-      night {whole(night.progress)} of its {NIGHT_LENGTH} hunts along. You don&apos;t reach Dawn.
+      night {whole(night.progress)} of its {NIGHT_LENGTH} hunts along. You don't reach Dawn.
     </>
   );
 }
@@ -857,7 +857,7 @@ function PlanSection({ result }: { result: Plan }) {
       </h2>
       {result.complete ? (
         <p className={clsx('mt-1', mutedClasses)}>
-          Once it&apos;s all bought, you&apos;ll have {formatNumber(Math.floor(result.left.howlite))} Howlite and{' '}
+          Once it's all bought, you'll have {formatNumber(Math.floor(result.left.howlite))} Howlite and{' '}
           {formatNumber(Math.floor(result.left.bloodstone))} Bloodstone left.
         </p>
       ) : (

@@ -20,7 +20,7 @@ const TAG_NAMES: Record<string, string> = {
 
 /** One line on what a tag's scripts do, shown at the top of its page. */
 const TAG_DESCRIPTIONS: Record<string, string> = {
-  ui: 'Scripts that change how the game’s pages look or behave, like extra buttons and shortcuts.',
+  ui: "Scripts that change how the game's pages look or behave, like extra buttons and shortcuts.",
   location:
     'Scripts built for one area, like calculators and add-ons for its display. Each location page lists its own.',
   stats: 'Scripts that track and show numbers about your hunting, like catches and wisdom.',

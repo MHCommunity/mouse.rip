@@ -307,8 +307,8 @@ export function SearchDialog({
                 role="alert"
                 className="border-b border-zinc-200 px-4 py-2 text-xs text-zinc-700 dark:border-zinc-800 dark:text-zinc-300"
               >
-                The list of mice and items didn&rsquo;t load, so they&rsquo;re missing from these results. Check your
-                connection and reload the page.
+                The list of mice and items didn't load, so they're missing from these results. Check your connection and
+                reload the page.
               </p>
             )}
 
@@ -323,7 +323,7 @@ export function SearchDialog({
 
             {trimmed.length > 0 && indexSettled && results.length === 0 && (
               <div className="px-4 py-10 text-center text-sm text-zinc-600 dark:text-zinc-400">
-                <p>No results for &ldquo;{trimmed}&rdquo;.</p>
+                <p>No results for "{trimmed}".</p>
                 <p className="mt-1">
                   Browse{' '}
                   <Link
@@ -502,7 +502,7 @@ export function SearchDialog({
             {trimmed.length === 0 && (
               <ComboboxOptions static modal={false} className="p-2">
                 <div className="px-2 pt-1.5 pb-1 text-xs text-zinc-600 dark:text-zinc-400">
-                  Try &ldquo;zombie&rdquo; or &ldquo;beginner guide&rdquo;.
+                  Try "zombie" or "beginner guide".
                 </div>
                 <div className="px-2 pt-2 pb-1 text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                   Quick lookups

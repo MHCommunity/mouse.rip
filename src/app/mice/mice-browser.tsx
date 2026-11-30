@@ -177,7 +177,7 @@ export function MiceBrowser({
       {filtering ? (
         loadFailed ? (
           <p className="mt-10 text-sm text-zinc-500 dark:text-zinc-400">
-            Couldn&rsquo;t load the mouse list. Reload the page to try again.
+            Couldn't load the mouse list. Reload the page to try again.
           </p>
         ) : !mice ? (
           <div className="mt-8 space-y-2">
@@ -188,7 +188,7 @@ export function MiceBrowser({
         ) : results.length === 0 ? (
           <p className="mt-10 text-sm text-zinc-600 dark:text-zinc-400">
             No mice match
-            {query.trim() && <> &ldquo;{query.trim()}&rdquo;</>}
+            {query.trim() && <> "{query.trim()}"</>}
             {activePower && <> weak to {powerTypeLabel(activePower)}</>}.{' '}
             <button
               type="button"

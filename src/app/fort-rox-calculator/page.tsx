@@ -31,7 +31,7 @@ export default function FortRoxCalculatorPage() {
             See how far a night in <PageLink href="/locations/fort-rox">Fort Rox</PageLink> gets before the wall falls,
             how much <PageLink href="/items/howlite-stat-item">Howlite</PageLink> and{' '}
             <PageLink href="/items/blood-stone-stat-item">Bloodstone</PageLink> you collect, and how many nights your
-            next upgrades take. Ported from Toast&apos;s <PageLink href={SHEET_URL}>Fort Rox Calculator</PageLink>{' '}
+            next upgrades take. Ported from Toast's <PageLink href={SHEET_URL}>Fort Rox Calculator</PageLink>{' '}
             spreadsheet. New to the area? Start with the <PageLink href="/guides/fort-rox">Fort Rox guide</PageLink>.
           </>
         }

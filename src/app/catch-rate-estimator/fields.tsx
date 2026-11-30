@@ -45,7 +45,7 @@ export function useCatchRateCatalog(): { catalog: Catalog | null; failed: boolea
 export function CatalogStatus({ failed }: { failed: boolean }) {
   return failed ? (
     <p role="alert" className={cardClasses}>
-      The catch rate data didn’t load. Check your connection and reload the page.
+      The catch rate data didn't load. Check your connection and reload the page.
     </p>
   ) : (
     <div
@@ -114,7 +114,7 @@ export function WhereFields({
 
   return (
     <fieldset className={clsx(cardClasses, 'space-y-4')}>
-      <legend className="sr-only">Where you’re hunting</legend>
+      <legend className="sr-only">Where you're hunting</legend>
       <label className={labelClasses}>
         Location
         <select
@@ -362,7 +362,7 @@ export function ExtrasCard({
   if (location === 'desert_warpath' && (stage === 'Wave 4' || stage === 'Portal')) {
     fields.push(
       <Toggle key="guards" checked={Boolean(extras.warpathGuards)} onChange={(v) => onExtra('warpathGuards', v)}>
-        Guards still standing <span className={hintClasses}>(the boss can’t be caught yet)</span>
+        Guards still standing <span className={hintClasses}>(the boss can't be caught yet)</span>
       </Toggle>,
     );
   }
@@ -442,7 +442,7 @@ export function ExtrasCard({
       <NumberField
         key="acolytes"
         label="Acolytes caught"
-        hint="Father Winter’s Timepiece: 2,000 power each"
+        hint="Father Winter's Timepiece: 2,000 power each"
         value={extras.acolyteCatches}
         min={0}
         max={99}
@@ -453,7 +453,7 @@ export function ExtrasCard({
   if (population?.mice.some((mouse) => dragons.has(mouse.type))) {
     fields.push(
       <Toggle key="might" checked={Boolean(extras.dragonsMight)} onChange={(v) => onExtra('dragonsMight', v)}>
-        Dragon’s Might aura <span className={hintClasses}>(300% against dragons)</span>
+        Dragon's Might aura <span className={hintClasses}>(300% against dragons)</span>
       </Toggle>,
     );
   }
@@ -493,7 +493,7 @@ export function NoDataHint({ cheese, charmsWithData }: { cheese: string; charmsW
   return (
     <>
       {cheese} only has attraction data here with a charm. Pick {list}
-      {charmsWithData.length > 4 ? ', or another marked “Own attraction data”,' : ''} under Charm, or try another
+      {charmsWithData.length > 4 ? ', or another marked "Own attraction data",' : ''} under Charm, or try another
       cheese.
     </>
   );

@@ -171,10 +171,10 @@ const PAGE_RECORDS: SearchRecord[] = [
   [
     '/#timers-heading',
     'Location timers',
-    'What’s on now at the rotating locations, and what’s next',
+    "What's on now at the rotating locations, and what's next",
     'timers timer countdown right now tide season open closed forbidden grove balack cove seasonal garden toxic spill',
   ],
-  ['/about', 'About', 'What’s on the site and how to get involved', 'about contact info'],
+  ['/about', 'About', "What's on the site and how to get involved", 'about contact info'],
 ].map(([href, title, subtitle, keywords]) => ({
   id: `page-${href}`,
   group: 'Pages' as const,

@@ -115,7 +115,7 @@ export default function Tools() {
         <section aria-labelledby="tools-by-area" className="mt-12">
           <SectionHeading id="tools-by-area">For one area</SectionHeading>
           <p className="mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400">
-            Each location’s page also lists the guides and scripts written for it.
+            Each location's page also lists the guides and scripts written for it.
           </p>
           {regionGroups.map(({ region, tools }) => (
             <div key={region.id} className="mt-6">

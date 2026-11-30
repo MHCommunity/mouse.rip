@@ -105,7 +105,7 @@ export default async function About() {
         </p>
       </div>
 
-      <Subheading className="mt-10">What&apos;s here</Subheading>
+      <Subheading className="mt-10">What's here</Subheading>
 
       <ul className="mt-3 list-disc space-y-2 pl-5 text-base/7 text-zinc-700 marker:text-zinc-400 dark:text-zinc-300 dark:marker:text-zinc-600">
         {features.map(({ href, name, description }) => (
@@ -122,7 +122,7 @@ export default async function About() {
 
       <p className="mt-3 text-base/7 text-zinc-700 dark:text-zinc-300">
         Come say hi on the <PageLink href="https://discord.gg/mousehunt">MouseHunt Community Discord</PageLink> to ask
-        questions, suggest something, or share a tool you&apos;ve made. The code is on{' '}
+        questions, suggest something, or share a tool you've made. The code is on{' '}
         <PageLink href="https://github.com/MHCommunity">GitHub</PageLink>, and pull requests are welcome.
       </p>
 

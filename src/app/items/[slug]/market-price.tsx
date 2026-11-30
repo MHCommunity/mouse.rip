@@ -273,7 +273,7 @@ export function MarketPrice({ itemId }: { itemId: number }) {
       {/* While a retry is under way the message stays, with its button, so the keyboard isn't left on nothing. */}
       {(state.status === 'error' || (state.status === 'loading' && attempt > 0)) && (
         <p className="mt-4 rounded-2xl ring-1 ring-zinc-200 px-4 py-3 text-sm text-zinc-700 dark:ring-zinc-800 dark:text-zinc-300">
-          Couldn&rsquo;t load prices from Markethunt.{' '}
+          Couldn't load prices from Markethunt.{' '}
           <button
             type="button"
             aria-disabled={state.status === 'loading'}

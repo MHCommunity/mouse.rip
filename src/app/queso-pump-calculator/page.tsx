@@ -99,7 +99,7 @@ export default function QuesoPumpCalculator() {
           <>
             Nachore, mined in <PageLink href="/locations/cantera-quarry">Cantera Quarry</PageLink>, upgrades the pump in{' '}
             <PageLink href="/locations/queso-river">Queso River</PageLink>. Enter how much Nachore you need to see which
-            Queso gets it in the fewest hunts. Ported from fysh&apos;s original Queso Canyon Resource Calculator.
+            Queso gets it in the fewest hunts. Ported from fysh's original Queso Canyon Resource Calculator.
           </>
         }
       />

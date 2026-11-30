@@ -30,9 +30,9 @@ export default function BestSetupPage() {
         title="Best setup"
         description={
           <>
-            Pick where you’re hunting to rank every weapon and base by how many mice they’d catch, or aim for one mouse,
+            Pick where you're hunting to rank every weapon and base by how many mice they'd catch, or aim for one mouse,
             points, or gold. Built on{' '}
-            <PageLink href="https://tsitu.github.io/MH-Tools/setup.html">tsitu’s Best Setup</PageLink>, with the same
+            <PageLink href="https://tsitu.github.io/MH-Tools/setup.html">tsitu's Best Setup</PageLink>, with the same
             catch rates as the <PageLink href="/catch-rate-estimator">catch rate estimator</PageLink>.
           </>
         }

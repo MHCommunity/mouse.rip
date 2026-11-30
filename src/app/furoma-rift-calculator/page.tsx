@@ -31,8 +31,8 @@ export default function FuromaRiftCalculatorPage() {
             and a cheese for each battery level, and see the hunts, cheese, and{' '}
             <PageLink href="/items/rift-battery-piece-crafting-item">Battery Fragments</PageLink> it comes to, and
             whether the <PageLink href="/items/combat-energy-stat-item">Enerchi</PageLink> you bring back pays for the
-            next charge. Ported from Toast&apos;s <PageLink href={TOAST_SHEET}>Furoma Rift Battery Calculator</PageLink>{' '}
-            and Ulver&apos;s <PageLink href={ULVER_SHEET}>Furoma Rift Cycle Calculator</PageLink> spreadsheets.
+            next charge. Ported from Toast's <PageLink href={TOAST_SHEET}>Furoma Rift Battery Calculator</PageLink> and
+            Ulver's <PageLink href={ULVER_SHEET}>Furoma Rift Cycle Calculator</PageLink> spreadsheets.
           </>
         }
       />

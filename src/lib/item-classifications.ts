@@ -14,7 +14,7 @@ export const CLASSIFICATION_ORDER = [
 ];
 
 export const CLASSIFICATION_DESCRIPTIONS: Record<string, string> = {
-  weapon: 'Traps that determine your setup’s power and power type.',
+  weapon: "Traps that determine your setup's power and power type.",
   base: 'Bases that sit under your trap and add power, luck, and other bonuses.',
   bait: 'Cheese and other bait used to attract mice.',
   trinket: 'Charms that add bonuses to your setup while armed.',
@@ -66,7 +66,7 @@ export const SUBGROUPS: Record<string, { id: string; label: string; tag?: string
     { id: 'theme', label: 'Journal themes', tag: 'theme' },
     { id: 'great_winter_hunt', label: 'Great Winter Hunt', tag: 'great_winter_hunt' },
     { id: 'lunar_new_year', label: 'Lunar New Year', tag: 'lunar_new_year' },
-    { id: 'valentines', label: 'Valentine’s', tag: 'valentines' },
+    { id: 'valentines', label: "Valentine's", tag: 'valentines' },
     { id: 'mousehunt_birthday', label: 'Birthday', tag: 'mousehunt_birthday' },
     { id: 'halloween', label: 'Halloween', tag: 'halloween' },
     { id: 'spring_hunt', label: 'Spring Egg Hunt', tag: 'spring_hunt' },
