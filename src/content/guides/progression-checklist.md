@@ -1,4 +1,4 @@
-A printable checklist of everything to finish from Baron through Archduke and Viceroy. It goes hand in hand with the full [Baron to Viceroy Progression Guide](/guides/rank-progression).
+A printable checklist of everything to finish from Baron through Archduke and Viceroy. Use it with the full [Baron to Viceroy Progression Guide](/guides/rank-progression).
 
 ## Baron
 

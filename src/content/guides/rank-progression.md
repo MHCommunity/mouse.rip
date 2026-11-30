@@ -1,4 +1,4 @@
-A rank-by-rank guide to what to work on from Baron onward. If you skipped anything from earlier ranks, take care of that first—the [MouseHunt Essentials Guide](https://guide.mouse.rip/) walks through those. And if anything here feels unclear, feel free to ask in the Discord.
+A rank-by-rank guide to what to work on from Baron onward. If you skipped anything from earlier ranks, take care of that first. The [MouseHunt Essentials Guide](https://guide.mouse.rip/) walks through those. If anything here is unclear, ask in the Discord.
 
 This goes alongside the [Trap & Base Progression Guide](/guides/trap-progression) (your Limited Edition traps may let you skip a few steps) and the printable [Baron to Viceroy Progression Checklist](/guides/progression-checklist).
 
@@ -13,7 +13,7 @@ This goes alongside the [Trap & Base Progression Guide](/guides/trap-progression
 - Move over to **[Sand Dunes](/locations/sand-dunes)**, trigger a stampede with a Bonanza Charm, buy Grubling Chow charms from the shop, and farm 15 C Essence with your Interdimensional Crossbow.
 - Buy the **Rift Detector** to wrap up the adventure.
 
-If you're still shy of Count after all that, you can stick around in Fort Rox for the [Meteor Prison Core Trap](/items/meteor-prison-core-weapon) (optional), finish rebuilding whatever's left in Muridae Market, or farm extra Living Garden essence so you're ready for the [Living Base](/items/living-base) later.
+If you haven't reached Count after all that, you can stick around in Fort Rox for the [Meteor Prison Core Trap](/items/meteor-prison-core-weapon) (optional), finish rebuilding whatever's left in Muridae Market, or farm extra Living Garden essence so you're ready for the [Living Base](/items/living-base) later.
 
 **Grab before moving on:** Queso Dowsing Rod, Droid Archmagus Trap, Interdimensional Crossbow, and the Rift Detector.
 **Save up for next rank:** as much [SUPER|brie+](/items/super-brie-cheese) as you can.
@@ -23,14 +23,14 @@ If you're still shy of Count after all that, you can stick around in Fort Rox fo
 - *(Optional)* Snipe in [Queso River](/locations/queso-river) for [SUPER|brie+](/items/super-brie-cheese) using the [Meteor Prison Core Trap](/items/meteor-prison-core-weapon) or [Judge Droid Trap](/items/judge-droid-weapon).
 - Leech Queso Canyon Grand Tour maps for [Bland Queso](/items/bland-queso-cheese), Hot, Flamin', and so on.
 - Catch plenty of Nachous (ideally with Wild Tonic active) to stock up on Nachore.
-- Buy the **[Overgrown Ember Stone Base](/items/queso-canyon-base)** (skip it if you have a Limited Edition base that holds its own—check the [catch rate estimator](/catch-rate-estimator)) and the **[Blazing Ember Spear Trap](/items/queso-canyon-draconic-weapon)**.
+- Buy the **[Overgrown Ember Stone Base](/items/queso-canyon-base)** (skip it if you have a Limited Edition base with similar stats; compare them in the [catch rate estimator](/catch-rate-estimator)) and the **[Blazing Ember Spear Trap](/items/queso-canyon-draconic-weapon)**.
 - Upgrade your Queso Pump to level 6 and finish the Inferna adventure.
 - Pick up the [Queso Geyser](/locations/queso-geyser) map piece.
 - Run small, medium, and large eruptions to work your way up to an Epic eruption.
 - Do one hunt for the Kalor adventure, then buy the **[Queso Fount Trap](/items/geyser-hydro-weapon)**.
 - Head to **[Gnawnia Rift](/locations/gnawnia-rift)**: use the Queso Fount Trap or Overgrown Ember Stone Base to collect Riftiago potions and craft [Riftiago cheese](/items/riftiago-cheese) (or buy the potions with King's Credits). Use Riftiago cheese to farm [Resonator cheese](/items/gnawnia-boss-cheese).
 - Catch the [Goliath Field Mouse](/mice/rift-field) and buy the **[Crystal Tower](/items/crystal-tower-weapon)**.
-- Snipe and leech until you rank up, or knock out the [Sunken City](/locations/sunken-city) adventure.
+- Snipe and leech until you rank up, or finish the [Sunken City](/locations/sunken-city) adventure.
 
 **Grab before moving on:** Overgrown Ember Stone Base, Blazing Ember Spear Trap, Queso Fount Trap, Crystal Tower, and the [Fungal Cavern](/locations/fungal-cavern) Map Piece.
 **Save up for next rank:** Cherry, Gnarled, and Stagnant Charms, Super Rift Vacuum Charms, [Glowing Gruyere Cheese](/items/glowing-gruyere-cheese), [Forgotten Charms](/items/forgotten-trinket), King's Credits, [Essence of Destruction](/items/essence-of-destruction-crafting-item), and [Enigmatic Core](/items/enigmatic-core-crafting-item).
@@ -40,7 +40,7 @@ If you're still shy of Count after all that, you can stick around in Fort Rox fo
 - *(Optional)* Visit [Whisker Woods Rift](/locations/whisker-woods-rift) and pick up the **[Fracture Base](/items/fracture-base)**. Stick to at least [Brie String Cheese](/items/brie-string-cheese) in all Rift areas.
 - Head to **[Burroughs Rift](/locations/burroughs-rift)** and get the **[Null Gauntlet](/items/null-gauntlet-stat-item)**.
 - Finish the [Fungal Cavern](/locations/fungal-cavern) adventure to unlock the [Labyrinth](/locations/labyrinth) map piece.
-- Enter the **Labyrinth**, do a Treasury run with 49 or fewer clues (do *not* hit 50), and buy the **[Labyrinth Base](/items/labyrinth-base)** (the [Compass Magnet Base](/items/compass-magnet-base) is *not* a substitute). You'll want [Glowing Gruyere Cheese](/items/glowing-gruyere-cheese) for basically every Labyrinth and Zokor hunt, and you can spend King's Credits on Shuffler's Cubes when needed. Check the [Labyrinth & Zokor guide](/guides/labyrinth-and-zokor) for the full rundown.
+- Enter the **Labyrinth**, do a Treasury run with 49 or fewer clues (do *not* hit 50), and buy the **[Labyrinth Base](/items/labyrinth-base)** (the [Compass Magnet Base](/items/compass-magnet-base) is *not* a substitute). You'll want [Glowing Gruyere Cheese](/items/glowing-gruyere-cheese) for almost every Labyrinth and Zokor hunt, and you can spend King's Credits on Shuffler's Cubes when needed. Check the [Labyrinth & Zokor guide](/guides/labyrinth-and-zokor) for the full rundown.
 - Finish 3 Labyrinth/Zokor runs (one Scholar, one Fealty, and one Tech at 80+ clues) to build the **[Endless Labyrinth Trap](/items/endless-labyrinth-weapon)**.
 - *(Optional)* Do one more Tech run to upgrade Endless Labyrinth Trap into the **[Infinite Labyrinth Trap](/items/infinite-labyrinth-weapon)**.
 - Do one Scholar run to build the **[Event Horizon Trap](/items/event-horizon-weapon)**.
@@ -60,7 +60,7 @@ If you're still shy of Count after all that, you can stick around in Fort Rox fo
   - Hunt with [Dragonvine Cheese](/items/dragonvine-cheese) to push both to 100%.
 - Finish the Ful'Mina adventure and buy the **[Chrome Storm Wrought Ballista Trap](/items/chrome-storm-wrought-ballista-weapon)**.
 - *(Optional)* Buy the [Dragon Slayer Cannon](/items/geyser-draconic-weapon) outright if you have the gold.
-- Knock out an Epic eruption if you haven't already.
+- Complete an Epic eruption if you haven't already.
 - Visit **[Bristle Woods Rift](/locations/bristle-woods-rift)** and grab the **[Riftstalker Codex](/items/rift-luck-codex-stat-item)**.
 - Head to **[Furoma Rift](/locations/furoma-rift)**, repair Battery 4, and get the **[Attuned Enerchi Induction Base](/items/furoma-rift-energy-upgraded-base)**. Repair Batteries 7 and 8 and pick up [MYNORCA](/items/rift-mynorca-weapon) (unless you already have Multi-Crystal Laser).
 
@@ -74,10 +74,10 @@ In whatever order you prefer: grind 50 Clockwork Cogs in Bristle Woods Rift for 
 - Finish grinding for the [Timesplit Dissonance Trap](/items/temporal-dissonance-weapon) if you still need it.
 - Finish the **[Valour Rift](/locations/valour-rift)** adventure and keep climbing until you have at least a **TE10 [Prestige Base](/items/valour-rift-prestige-base)** and the **[Chrome Celestial Dissonance Trap](/items/chrome-celestial-dissonance-weapon)** (see the [Valour Rift Guide](/guides/valour-rift)).
 - Pick up the remaining Best in Slot (BiS) traps in this order (see the [Trap & Base Progression Guide](/guides/trap-progression)):
-  - [Ember Prison Core Trap](/items/ember-prison-core-weapon) (Queso Canyon—basically free)
+  - [Ember Prison Core Trap](/items/ember-prison-core-weapon) (Queso Canyon, costs very little)
   - [Chrome School of Sharks](/items/chrome-school-of-sharks-weapon) ([Sunken City](/locations/sunken-city))
   - A Physical trap: [Smoldering Stone Sentinel](/items/geyser-physical-weapon) ([Queso Geyser](/locations/queso-geyser)) or [Chrome MonstroBot](/items/chrome-monstrobot-weapon) ([Fiery Warpath](/locations/fiery-warpath))
-  - A Tactical trap: [Gouging Geyserite](/items/geyser-tactical-weapon) (Queso Geyser, *recommended*) or [Chrome Sphynx Wrath](/items/chrome-sphynx-weapon) (Fiery Warpath)—or skip straight to [Sleeping Stone](/items/floating-tactical-weapon) in [Floating Islands](/locations/floating-islands)
+  - A Tactical trap: [Gouging Geyserite](/items/geyser-tactical-weapon) (Queso Geyser, *recommended*) or [Chrome Sphynx Wrath](/items/chrome-sphynx-weapon) (Fiery Warpath), or skip straight to [Sleeping Stone](/items/floating-tactical-weapon) in [Floating Islands](/locations/floating-islands)
   - [Dragon Slayer Cannon](/items/geyser-draconic-weapon) (Queso Geyser)
   - [Chrome Temporal Turbine](/items/chrome-temporal-turbine-weapon) is **not** recommended
 - Aim to have at least one solid trap for every power type before heading into [Floating Islands](/locations/floating-islands):
@@ -98,17 +98,17 @@ In whatever order you prefer: grind 50 Clockwork Cogs in Bristle Woods Rift for 
   - At Oculus 8, farm [Corsair's Curd](/items/sky-pirate-cheese-curd-crafting-item) at High Altitude (×16) and seals at Low Altitude (2 pirate tiles) while picking up Tier 1 Forgotten.
   - Use your seals on pirate maps while grinding out the rest of the [Floating Islands](/locations/floating-islands) traps.
   - **Oculus 9:** roll for 2 Keys + 1 Pirate, or [Cloud Curd](/items/cloud-curd-crafting-item) on both low- and high-altitude islands (you can also stick with 2 Pirates on low-altitude islands).
-- **Sky Palace:** unlock the boosters as soon as you can—Sky Palace runs don't get in the way of low- or high-altitude islands. At Oculus 1–8, roll strictly for 4 Loot Caches (4K). At Oculus 9, roll for 4 Seals, 3 Keys + 1 Seal, or 4 Pirates when you need Sky Palace Maps; otherwise stick with 4K.
+- **Sky Palace:** unlock the boosters as soon as you can. Sky Palace runs don't interfere with low- or high-altitude islands. At Oculus 1–8, roll strictly for 4 Loot Caches (4K). At Oculus 9, roll for 4 Seals, 3 Keys + 1 Seal, or 4 Pirates when you need Sky Palace Maps; otherwise stick with 4K.
 - Head back to Folklore Forest with the Chrome Thought Obliterator Trap, grab all the area upgrades (except Farm 4 and 7), then buy [Charming PrinceBot](/items/charming-princebot-weapon) and Dark Magic Mirror. Finish buying the rest of the Floating Islands traps (see the Traps guide for the order).
   - **Foreword Farm (with T2):** alternate Magical Parable Papyrus (coins) and Magical Twisted Parable Papyrus (Papyrus). All 3 plots need the same plant to attract Locust or Midge; otherwise plant Magical Mulch.
 
 ### Bountiful Beanstalk (Viceroy)
 
 - Buy the [Bountiful Beanstalk](/locations/bountiful-beanstalk) map piece, but **hold off on entering** until you have the Golden Quill ([Table of Contents](/locations/table-of-contents) upgrade 6) and [Charming PrinceBot](/items/charming-princebot-weapon).
-- *(Optional)* Leech Bountiful Beanstalk maps. Farm or buy [Beanster Cheese](/items/beanster-cheese)—only farm it in Ultimate Zones once you're set up, though Extreme Zones are fine for your first few runs.
+- *(Optional)* Leech Bountiful Beanstalk maps. Farm or buy [Beanster Cheese](/items/beanster-cheese). Only farm it in Ultimate Zones once you're set up, though Extreme Zones are fine for your first few runs.
 - Catch at least one Vinneus to earn your first **[Fabled Fertilizer](/items/fabled-fertilizer-stat-item)**.
 - **Short Vine → Dungeon Floor:** farm Lavish Beanster in Ultimate Zones, using Leaping Lavish to skip Standard and Super rooms ([Condensed Creativity](/items/condensed-creativity-stat-item) is optional here). Keep planting Short Vines until you have 12 Fabled Fertilizer for Medium Vines.
-- **Medium Vine → Ballroom Floor:** farm Royal Beanster and Golden Harps in Extreme or Ultimate rooms (drop back to Short Vines if you run out of Lavish). Use Ruby Remover on Medium Vines if you're drowning in Ruby Beans, and craft Leaping Lavish with Harps to speed up runs. Once you have around 30k Harps and 4k Ruby Beans, use Harps to trigger the giant in the first room for faster Fabled Fertilizer. Keep alternating Medium and Short Vines until you have enough Fabled Fertilizer for a Tall Vine *plus* 12 left over to restart at Medium.
+- **Medium Vine → Ballroom Floor:** farm Royal Beanster and Golden Harps in Extreme or Ultimate rooms (drop back to Short Vines if you run out of Lavish). Use Ruby Remover on Medium Vines if you have more Ruby Beans than you need, and craft Leaping Lavish with Harps to speed up runs. Once you have around 30k Harps and 4k Ruby Beans, use Harps to trigger the giant in the first room for faster Fabled Fertilizer. Keep alternating Medium and Short Vines until you have enough Fabled Fertilizer for a Tall Vine *plus* 12 left over to restart at Medium.
 - **Tall Vine:** buy one [Giant's Golden Key](/items/giant-golden-key-stat-item) and one [Golden Goose Feather](/items/golden-goose-feather-stat-item) per Tall Vine. Leap until you hit an Ultimate Egg room, turn on Condensed Creativity, and arm your strongest setup (skipping Ultimate Charms and Embers). Buy the **[Legendary KingBot](/items/legendary-kingbot-weapon)** as soon as you can, restart the cycle at Medium Vine, and pick up the [Infinite Dark Magic Mirrors Trap](/items/infinite-dark-magic-mirror-weapon) when you're ready.
 
-That's the whole climb—you've officially beaten the game. Time to coast. 🎉
+That's the whole climb: you've beaten the game. 🎉
