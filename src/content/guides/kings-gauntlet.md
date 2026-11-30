@@ -1,4 +1,4 @@
-A level-by-level reference for the **[King's Gauntlet](/locations/kings-gauntlet)**. Each of the 8 levels favors a power type and drops a potion that converts into the next level's cheese. Drop-rate data and chart by **Trevor Hastings**.
+A level-by-level reference for the **[King's Gauntlet](/locations/kings-gauntlet)**. Each of the 8 levels favors a power type and drops a potion that converts into the next level's cheese. Drop-rate data by **Trevor Hastings**.
 
 ## How to read this
 
