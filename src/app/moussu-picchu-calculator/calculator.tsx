@@ -518,7 +518,7 @@ function RouteTable({ result, phases, trapName }: { result: Plan; phases: Phases
     key: 'arcanevine',
     what: (
       <>
-        Farm <PageLink href={itemHref('arcanevine_crafting_item')}>Arcanevine</PageLink>
+        Collect <PageLink href={itemHref('arcanevine_crafting_item')}>Arcanevine</PageLink>
         {!strongArcane && <> until wind reaches 100%</>}
       </>
     ),
@@ -531,7 +531,7 @@ function RouteTable({ result, phases, trapName }: { result: Plan; phases: Phases
     key: 'shadowvine',
     what: (
       <>
-        Farm <PageLink href={itemHref('shadowvine_crafting_item')}>Shadowvine</PageLink>
+        Collect <PageLink href={itemHref('shadowvine_crafting_item')}>Shadowvine</PageLink>
         {strongArcane && <> until rain reaches 100%</>}
       </>
     ),
@@ -545,7 +545,7 @@ function RouteTable({ result, phases, trapName }: { result: Plan; phases: Phases
       key: 'potions',
       what: (
         <>
-          Farm <PageLink href={itemHref('wind_cheese_potion')}>Windy</PageLink> and{' '}
+          Collect <PageLink href={itemHref('wind_cheese_potion')}>Windy</PageLink> and{' '}
           <PageLink href={itemHref('rain_cheese_potion')}>Rainy Potions</PageLink>
         </>
       ),
@@ -575,7 +575,7 @@ function RouteTable({ result, phases, trapName }: { result: Plan; phases: Phases
       key: 'scales',
       what: (
         <>
-          Farm <PageLink href={itemHref('dragon_scale_crafting_item')}>Dragon Scales</PageLink> at Storm max
+          Collect <PageLink href={itemHref('dragon_scale_crafting_item')}>Dragon Scales</PageLink> at Storm max
         </>
       ),
       cheese: 'dragonvine_cheese',

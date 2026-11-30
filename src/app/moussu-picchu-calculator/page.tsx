@@ -29,10 +29,10 @@ export default function MoussuPicchuCalculatorPage() {
         description={
           <>
             Plan a run for <PageLink href={itemHref('dragon_scale_crafting_item')}>Dragon Scales</PageLink> in{' '}
-            <PageLink href="/locations/moussu-picchu">Moussu Picchu</PageLink>: farm both vines, even out wind and rain,
-            then hunt <PageLink href={itemHref('dragonvine_cheese')}>Dragonvine Cheese</PageLink> up to Storm max. Pick
-            your traps and what you have, and see how many hunts each step takes. Ported from chro&apos;s Moussu Picchu
-            Calculator spreadsheet.
+            <PageLink href="/locations/moussu-picchu">Moussu Picchu</PageLink>: collect both vines, even out wind and
+            rain, then hunt <PageLink href={itemHref('dragonvine_cheese')}>Dragonvine Cheese</PageLink> up to Storm max.
+            Pick your traps and what you have, and see how many hunts each step takes. Ported from chro&apos;s Moussu
+            Picchu Calculator spreadsheet.
           </>
         }
       />

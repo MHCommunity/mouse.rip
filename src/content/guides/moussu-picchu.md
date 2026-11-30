@@ -1,12 +1,12 @@
-*How to reach [Moussu Picchu](/locations/moussu-picchu), raise the wind and rain to a storm, and farm Dragon Scales from Ful'Mina the Mountain Queen.*
+*How to reach [Moussu Picchu](/locations/moussu-picchu), raise the wind and rain to a storm, and collect Dragon Scales from Ful'Mina the Mountain Queen.*
 
 ## The short version
 
-1. Hunt Gouda to farm [Nightshade](/items/cave-nightshade-crafting-item) and [Cavern Fungus](/items/cavern-fungus-crafting-item) for [Glowing Gruyere Cheese](/items/glowing-gruyere-cheese), or buy Glowing Gruyere on the Marketplace.
+1. Hunt Gouda to collect [Nightshade](/items/cave-nightshade-crafting-item) and [Cavern Fungus](/items/cavern-fungus-crafting-item) for [Glowing Gruyere Cheese](/items/glowing-gruyere-cheese), or buy Glowing Gruyere on the Marketplace.
 2. Hunt Glowing Gruyere with your best Arcane or Shadow trap to collect [Windy Potions](/items/wind-cheese-potion) and [Rainy Potions](/items/rain-cheese-potion).
 3. Turn them into [Windy Cheese](/items/wind-cheese) (hunt with Arcane) and [Rainy Cheese](/items/rain-cheese) (hunt with Shadow), and climb each side to collect [Arcanevine](/items/arcanevine-crafting-item) and [Shadowvine](/items/shadowvine-crafting-item).
 4. Craft [Dragonvine Cheese](/items/dragonvine-cheese) and hunt it with Draconic to raise both sides at once.
-5. At 100% wind and 100% rain, [Ful'Mina the Mountain Queen](/mice/ful-mina-mountain-queen) is the only mouse. Farm her for [Dragon Scales](/items/dragon-scale-crafting-item).
+5. At 100% wind and 100% rain, [Ful'Mina the Mountain Queen](/mice/ful-mina-mountain-queen) is the only mouse. Hunt her for [Dragon Scales](/items/dragon-scale-crafting-item).
 
 The [Moussu Picchu calculator](/moussu-picchu-calculator) plans a whole run from your traps: how many hunts, potions, vines, and Dragonvine Cheese it takes to reach the top and collect the scales you want.
 
@@ -27,7 +27,7 @@ The HUD has two sides, wind and rain, each running from 0% to 100%. The cheese y
 - **Windy Cheese** raises wind and attracts Arcane mice.
 - **Rainy Cheese** raises rain and attracts Shadow mice.
 - **Dragonvine Cheese** raises both and attracts the Draconic Storm Dragons.
-- **Gouda, SUPER|brie+, and Glowing Gruyere** raise neither and attract the farming mice. Each farming catch lowers both sides by 3%.
+- **Gouda, SUPER|brie+, and Glowing Gruyere** raise neither and attract the mice that drop ingredients and potions. Each catch of one of those mice lowers both sides by 3%.
 
 Each side has four levels, and the mice change at each one:
 
@@ -58,7 +58,7 @@ At 3% a catch, Low takes 12 catches, Medium 15 more, and High another 7, so a cl
 
 Every mouse below links to its page, with current attraction and loot.
 
-**Farming mice** show up on Gouda, [SUPER|brie+](/items/super-brie-cheese), and Glowing Gruyere. Arcane, Shadow, and Draconic all work on them.
+**Mice that drop ingredients and potions** show up on Gouda, [SUPER|brie+](/items/super-brie-cheese), and Glowing Gruyere. Arcane, Shadow, and Draconic all work on them.
 
 | Mouse | Cheese | Main drop |
 | --- | --- | --- |
@@ -114,7 +114,7 @@ Ful'Mina's minluck is 142 and the Dragoon's is 111, so no trap guarantees either
 - 3 SUPER|brie+ into 3
 - 3 Glowing Gruyere into 3
 
-Which to use depends on what you have. If you crafted your Glowing Gruyere from SUPER|brie+ loot, convert with SUPER|brie+ rather than spending the Glowing Gruyere. If you have plenty of Glowing Gruyere, it's fine to use. Farming potions on Glowing Gruyere and converting them with Gouda is slower but cheap.
+Which to use depends on what you have. If you crafted your Glowing Gruyere from SUPER|brie+ loot, convert with SUPER|brie+ rather than spending the Glowing Gruyere. If you have plenty of Glowing Gruyere, it's fine to use. Collecting potions on Glowing Gruyere and converting them with Gouda is slower but cheap.
 
 **Dragonvine Cheese.** The recipe unlocks once you've caught both the Wind Warrior and the Rainmancer. A batch takes 6 Arcanevine, 6 Shadowvine, 25 [Curds and Whey](/items/curds-and-whey-craft-item), and 10 [Ionized Salt](/items/ionized-salt-craft-item) (both sold in the General Store, 4,800 gold for the lot). That makes 3 Dragonvine, or 5 if you add 2 [Magic Essence](/items/magic-essence-craft-item).
 
@@ -157,7 +157,7 @@ The Charm Shoppe also sells the [Nightshade Farming Charm](/items/nightshade-boo
 
 ## Planning a run
 
-Don't start the climb to Ful'Mina without enough Dragonvine to finish it. If you run out partway, wind and rain both fall while you farm more.
+Don't start the climb to Ful'Mina without enough Dragonvine to finish it. If you run out partway, wind and rain both fall while you collect more.
 
 This is the route the [Moussu Picchu calculator](/moussu-picchu-calculator) plans, from chro's community spreadsheet:
 
