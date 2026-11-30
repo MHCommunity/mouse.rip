@@ -14,7 +14,7 @@ A quick reference for which seeds to plant in the **[Jungle of Dread](/locations
 
 ## A few things to keep in mind
 
-- Each one- or two-seed mix targets a single mouse, so you only need to plant the seeds for the mice you're still chasing.
+- Each one- or two-seed mix targets a single mouse, so you only need to plant the seeds for the mice you still need.
 - Those minlucks assume a Shadow trap, since Shadow is the only power type that works on all six.
-- Planting all three seeds (Red + Yellow + Blue) grows the special pepper for the region's hardest mice. Their minlucks (139 / 26 / 82) jump way up, so bring your strongest setup.
-- If you want to check the exact luck you need for your own trap and power type, plug it into the [catch rate estimator](/catch-rate-estimator) or look it up on the [minlucks](/minlucks) page.
+- Planting all three seeds (Red + Yellow + Blue) grows the special pepper for the region's hardest mice. Their minlucks (139 / 26 / 82) are much higher, so bring your strongest setup.
+- To check the exact luck you need for your own trap and power type, use the [catch rate estimator](/catch-rate-estimator) or look it up on the [minlucks](/minlucks) page.
