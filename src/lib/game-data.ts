@@ -14,6 +14,7 @@ import type {
   MiceGroup,
   MiceRegion,
   Mouse,
+  MouseDrop,
   MouseMapRow,
   SetupLoot,
 } from '@/types';
@@ -236,6 +237,13 @@ const getMouseMapRows = lazy(() => readJson<Record<string, MouseMapRow[]>>('mous
 /** The treasure maps a mouse can turn up on now (from MHCT), or the latest retired ones if it's on no current map. */
 export function getMouseMaps(mouseId: number): MouseMapRow[] {
   return currentMapRows(getMouseMapRows()[String(mouseId)] ?? []);
+}
+
+const getMouseDropRows = lazy(() => readJson<Record<string, MouseDrop[]>>('mouse-drops.json'));
+
+/** What a mouse drops (from MHCT), one row per item, most likely first. */
+export function getMouseDrops(mouseId: number): MouseDrop[] {
+  return getMouseDropRows()[String(mouseId)] ?? [];
 }
 
 const getCatchRate = lazy(() => readJson<RawCatchRateData>('catch-rate.json'));

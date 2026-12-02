@@ -13,6 +13,7 @@ import {
   getMiceGroupBySlug,
   getMouseAttraction,
   getMouseBySlug,
+  getMouseDrops,
   getMouseMaps,
   getMouseRanks,
   groupSlugForName,
@@ -326,7 +327,7 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
         </section>
       )}
 
-      <MouseData attraction={attraction} maps={getMouseMaps(mouse.id)} />
+      <MouseData attraction={attraction} drops={getMouseDrops(mouse.id)} maps={getMouseMaps(mouse.id)} />
 
       {paragraphs.length > 0 && (
         <section className="mt-10">

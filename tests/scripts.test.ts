@@ -6,11 +6,12 @@ import attractionJson from '@/data/generated/mice-attraction.json';
 import miceSearch from '@/data/generated/mice-search.json';
 import { bestAttractionRow } from '@/lib/attraction';
 import type { PlannerData } from '@/lib/map-plan';
-import type { AttractionRow } from '@/types';
+import type { AttractionRow, MouseDrop } from '@/types';
 import { fileImageType, imageType } from '../scripts/image-signature.js';
 import {
   bestSpot,
   buildMapPlanner,
+  buildMouseDrops,
   fetchPerEntity,
   isLocationLoot,
   requireArray,
@@ -232,5 +233,36 @@ describe('image signatures', () => {
       .filter((f) => /\.(png|jpe?g|gif|webp)$/.test(f));
     expect(files.length).toBeGreaterThan(0);
     expect(files.filter((f) => !fileImageType(path.join(dir, f)))).toEqual([]);
+  });
+});
+
+describe('mouse drops', () => {
+  const row = (location: string, itemId: number, catches: number, dropLikelihood: number) => ({
+    location,
+    item_id: itemId,
+    item_name: `Item ${itemId}`,
+    catches,
+    drop_likelihood: dropLikelihood,
+    drops_per_catch: dropLikelihood / 100,
+    min: 1,
+    max: 2,
+  });
+  const items = new Map([[1, { id: 1, name: 'Rune', type: 'rune_crafting_item' }]]);
+
+  test('pools each item across locations, most likely first, and leaves out mice without drops', () => {
+    const drops = buildMouseDrops(
+      {
+        10: [row('Acolyte Realm', 1, 300, 20), row('Forbidden Grove', 1, 100, 60), row('Acolyte Realm', 2, 300, 50)],
+        11: [],
+      },
+      items,
+    );
+    expect(Object.keys(drops)).toEqual(['10']);
+    expect(
+      drops['10'].map((drop: MouseDrop) => [drop.name, drop.slug, drop.locations, drop.catches, drop.drop_likelihood]),
+    ).toEqual([
+      ['Item 2', null, ['Acolyte Realm'], 300, 50],
+      ['Rune', 'rune-crafting-item', ['Acolyte Realm', 'Forbidden Grove'], 400, 30],
+    ]);
   });
 });

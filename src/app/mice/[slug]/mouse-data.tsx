@@ -1,9 +1,11 @@
 import clsx from 'clsx';
 import React from 'react';
 
+import { Link } from '@/components/site-link';
+
 import { CheeseCell, LocationCell } from '@/components/mhct-cells';
-import type { AttractionRow, MouseMapRow } from '@/types';
-import { formatCompactNumber, formatNumber } from '@/utils';
+import type { AttractionRow, MouseDrop, MouseMapRow } from '@/types';
+import { formatCompactNumber, formatCount, formatNumber } from '@/utils';
 import { SectionHeading } from '@/components/section-heading';
 import { SourceLink } from '@/components/source-link';
 import { bestAttractionRow, formatAttractionRate } from '@/lib/attraction';
@@ -12,6 +14,7 @@ import { isRetiredMap } from '@/lib/mouse-maps';
 // Rows shown before "Show all", so the long tail doesn't bury the sections below.
 const ATTRACTION_PREVIEW = 10;
 const ATTRACTION_LIMIT = 50;
+const DROPS_PREVIEW = 10;
 const MAPS_PREVIEW = 10;
 const MAPS_LIMIT = 40;
 
@@ -165,12 +168,97 @@ function MapChips({ rows }: { rows: MouseMapRow[] }) {
   );
 }
 
+function formatQuantity(min: number, max: number): string {
+  if (!min && !max) return '';
+  if (min === max) return `${min}`;
+  return `${min}–${max}`;
+}
+
+function DropsTable({ rows, showLocation }: { rows: MouseDrop[]; showLocation: boolean }) {
+  return (
+    <div className="overflow-x-auto rounded-2xl bg-white shadow-xs ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">
+      <table className="w-full text-sm">
+        <thead className="bg-zinc-50 text-left text-xs text-zinc-600 dark:bg-zinc-900/60 dark:text-zinc-400">
+          <tr>
+            <th className="px-3 py-2 font-medium sm:px-4">Item</th>
+            {showLocation && <th className="px-3 py-2 font-medium sm:px-4">Location</th>}
+            <th className="hidden px-3 py-2 text-right font-medium sm:table-cell sm:px-4">Qty</th>
+            <th className="py-2 pr-3 pl-1 text-right font-medium sm:px-4">
+              <span className="sm:hidden">Rate</span>
+              <span className="hidden sm:inline">Drop rate</span>
+            </th>
+            <th className="hidden px-3 py-2 text-right font-medium sm:table-cell sm:px-4">Sample</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+          {rows.map((row) => (
+            <tr key={row.id}>
+              <td className="px-3 py-2 align-top sm:px-4">
+                {row.slug ? (
+                  <Link
+                    href={`/items/${row.slug}`}
+                    className="text-zinc-900 hover:text-pink-700 dark:text-white dark:hover:text-pink-300"
+                  >
+                    {row.name}
+                  </Link>
+                ) : (
+                  <span className="text-zinc-900 dark:text-white">{row.name}</span>
+                )}
+              </td>
+              {showLocation && (
+                <td className="px-3 py-2 align-top sm:px-4">
+                  <LocationCell location={row.locations[0]} />
+                  {row.locations.length > 1 && (
+                    <details className="group">
+                      <summary className="mt-1 cursor-pointer py-1 text-xs text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200">
+                        <span className="group-open:hidden">+{row.locations.length - 1} more</span>
+                        <span className="hidden group-open:inline">Fewer</span>
+                      </summary>
+                      <ul className="mt-1 space-y-0.5">
+                        {row.locations.slice(1).map((location) => (
+                          <li key={location}>
+                            <LocationCell location={location} />
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  )}
+                </td>
+              )}
+              <td className="hidden px-3 py-2 text-right align-top tabular-nums text-zinc-600 sm:table-cell sm:px-4 dark:text-zinc-400">
+                {formatQuantity(row.min, row.max) || '—'}
+              </td>
+              <td className="py-2 pr-3 pl-1 text-right align-top font-medium tabular-nums text-zinc-900 sm:px-4 dark:text-white">
+                {row.drop_likelihood}%{/* On phones Qty and Sample are hidden, so the sample rides under the rate. */}
+                <span className="block text-xs font-normal text-zinc-600 sm:hidden dark:text-zinc-400">
+                  {formatCompactNumber(row.catches)} {row.catches === 1 ? 'catch' : 'catches'}
+                </span>
+              </td>
+              <td className="hidden px-3 py-2 text-right align-top tabular-nums text-zinc-600 sm:table-cell sm:px-4 dark:text-zinc-400">
+                {formatCount(row.catches, 'catch', 'catches')}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 /**
- * Attraction and map tables. Both datasets are baked in at build time (see
+ * Attraction, drop and map tables. Both datasets are baked in at build time (see
  * scripts/update-data.js), so this renders on the server — no fetch, no
  * skeleton, and the tables are in the HTML for crawlers.
  */
-export function MouseData({ attraction, maps }: { attraction: AttractionRow[]; maps: MouseMapRow[] }) {
+export function MouseData({
+  attraction,
+  drops,
+  maps,
+}: {
+  attraction: AttractionRow[];
+  drops: MouseDrop[];
+  maps: MouseMapRow[];
+}) {
   const attractionRows = attraction.slice(0, ATTRACTION_LIMIT);
   // The row the summary above calls best always makes the preview, in rate order,
   // even when charm rows outrank it.
@@ -183,6 +271,9 @@ export function MouseData({ attraction, maps }: { attraction: AttractionRow[]; m
   // A stage rides beside the cheese, so the cheese column only folds away without one.
   const cheeses = new Set(attractionRows.map((row) => row.cheese));
   const onlyCheese = cheeses.size === 1 && attractionRows.every((row) => !row.stage) ? attractionRows[0].cheese : null;
+  // A mouse caught in one place drops everything there, so the column would repeat on every row.
+  const dropLocations = new Set(drops.flatMap((row) => row.locations));
+  const onlyDropLocation = dropLocations.size === 1 ? drops[0].locations[0] : null;
   const mapRows = maps.slice(0, MAPS_LIMIT);
   // A mouse that's on no current map still lists the retired ones it was on.
   const pastMapsOnly = maps.every((row) => isRetiredMap(row.map));
@@ -232,6 +323,28 @@ export function MouseData({ attraction, maps }: { attraction: AttractionRow[]; m
           </>
         )}
       </section>
+
+      {drops.length > 0 && (
+        <section>
+          <SectionHeading>What it drops</SectionHeading>
+          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+            {onlyDropLocation && (
+              <>
+                In <LocationCell location={onlyDropLocation} />.{' '}
+              </>
+            )}
+            From <SourceLink source="mhct" />, leaving out charm and aura loot any mouse can drop.
+          </p>
+          <div className="mt-4">
+            <DropsTable rows={drops.slice(0, DROPS_PREVIEW)} showLocation={!onlyDropLocation} />
+          </div>
+          {drops.length > DROPS_PREVIEW && (
+            <ShowAll more={drops.length - DROPS_PREVIEW} shown={drops.length} total={drops.length}>
+              <DropsTable rows={drops.slice(DROPS_PREVIEW)} showLocation={!onlyDropLocation} />
+            </ShowAll>
+          )}
+        </section>
+      )}
 
       {maps.length > 0 && (
         <section>

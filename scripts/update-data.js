@@ -549,6 +549,56 @@ export const EVENT_LOOT_HOMES = new Map([
   [3521, WINTER_HUNT_LOCATIONS], // Festive Spirit
 ]);
 
+/**
+ * One mouse's drops of one item at each of its locations, pooled, most catches first.
+ *
+ * The API leaves out charm and aura loot that any mouse can drop, so every row is the mouse's own.
+ */
+export const poolDropRows = (rows) => {
+  const sorted = rows.toSorted((a, b) => b.catches - a.catches);
+  const catches = sorted.reduce((sum, row) => sum + row.catches, 0);
+  const dropped = sorted.reduce((sum, row) => sum + (row.drop_likelihood / 100) * row.catches, 0);
+  const total = sorted.reduce((sum, row) => sum + row.drops_per_catch * row.catches, 0);
+  return {
+    locations: sorted.map((row) => row.location),
+    catches,
+    drop_likelihood: Math.round((10000 * dropped) / catches) / 100,
+    drops_per_catch: Math.round((10000 * total) / catches) / 10000,
+    min: Math.min(...sorted.map((row) => row.min)),
+    max: Math.max(...sorted.map((row) => row.max)),
+  };
+};
+
+/** The most items kept for each mouse page; the long tail is mostly tiny samples. */
+const MOUSE_DROPS_LIMIT = 50;
+
+/**
+ * What each mouse drops, by mouse ID: one row per item with its locations pooled, most likely first.
+ * Mice with no drops on record are left out.
+ */
+export const buildMouseDrops = (loot, itemsById) =>
+  Object.fromEntries(
+    Object.entries(loot)
+      .map(([mouseId, rows]) => [
+        mouseId,
+        [...Map.groupBy(rows, (row) => row.item_id)]
+          .map(([itemId, itemRows]) => {
+            const item = itemsById.get(itemId);
+            return {
+              id: itemId,
+              name: item?.name ?? itemRows[0].item_name,
+              slug: item ? slugify(item.type) : null,
+              ...poolDropRows(itemRows),
+            };
+          })
+          .sort(
+            (a, b) => b.drop_likelihood - a.drop_likelihood || b.catches - a.catches || a.name.localeCompare(b.name),
+          )
+          .slice(0, MOUSE_DROPS_LIMIT),
+      ])
+      .filter(([, rows]) => rows.length > 0),
+  );
+
 /** Whether a drop at this location says something about the place rather than an event. */
 export const isLocationLoot = (itemId, location) => {
   if (EVENT_LOOT_IDS.has(itemId)) return false;
@@ -721,19 +771,10 @@ const updateRelationalData = async (items, mice) => {
     const mouse = miceById.get(Number(mouseId));
     const byItem = Map.groupBy(rows, (row) => row.item_id);
     for (const [itemId, itemRows] of byItem) {
-      const sorted = itemRows.toSorted((a, b) => b.catches - a.catches);
-      const catches = sorted.reduce((sum, row) => sum + row.catches, 0);
-      const dropped = sorted.reduce((sum, row) => sum + (row.drop_likelihood / 100) * row.catches, 0);
-      const total = sorted.reduce((sum, row) => sum + row.drops_per_catch * row.catches, 0);
       (drops[itemId] ??= []).push({
         mouse_name: mouse.name,
         mouse_slug: slugify(mouse.type),
-        locations: sorted.map((row) => row.location),
-        catches,
-        drop_likelihood: Math.round((10000 * dropped) / catches) / 100,
-        drops_per_catch: Math.round((10000 * total) / catches) / 10000,
-        min: Math.min(...sorted.map((row) => row.min)),
-        max: Math.max(...sorted.map((row) => row.max)),
+        ...poolDropRows(itemRows),
       });
     }
   }
@@ -748,11 +789,20 @@ const updateRelationalData = async (items, mice) => {
     ),
   );
 
+  // Mouse pages: what each mouse drops, one row per item with its locations pooled.
+  const itemsById = new Map(items.map((item) => [item.id, item]));
+  const mouseDrops = buildMouseDrops(loot, itemsById);
+  validateMinimumCoverage(
+    'mouse-drops',
+    Object.keys(mouseDrops).length,
+    Object.keys(readGenerated('mouse-drops', {})).length,
+  );
+  stage('mouse-drops', mouseDrops);
+
   // Location pages: each item seen dropping there, with the mouse most likely
   // to drop it and that mouse's drop chance. A rate averaged across every mouse
   // at the location would hide that one mouse always drops it. Built from every
   // row, not just the ones the item pages keep.
-  const itemsById = new Map(items.map((item) => [item.id, item]));
   // The mice that live at each location. A drop recorded there from any other
   // mouse came from an event visitor, not from the place itself.
   const regionList = pendingFiles.has('mice-regions')
