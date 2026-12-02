@@ -18,6 +18,7 @@ import type {
   SetupLoot,
 } from '@/types';
 import type { RawCatchRateData } from '@/lib/catch-rate/data';
+import { withoutIrrelevantCharms } from '@/lib/attraction';
 import { currentMapRows } from '@/lib/mouse-maps';
 
 // These datasets are large (multiple MB). We read them from disk at build time
@@ -225,9 +226,9 @@ export function getItemsForEnvironment(environmentId: string): GameItem[] {
 
 const getAttraction = lazy(() => readJson<Record<string, AttractionRow[]>>('mice-attraction.json'));
 
-/** Where a mouse is attracted and how often, best rate first (from MHCT and MH-Tools). */
+/** Where a mouse is attracted and how often, best rate first (from MHCT and MH-Tools), naming a charm only where it changes attraction. */
 export function getMouseAttraction(mouseId: number): AttractionRow[] {
-  return getAttraction()[String(mouseId)] ?? [];
+  return withoutIrrelevantCharms(getAttraction()[String(mouseId)] ?? []);
 }
 
 const getMouseMapRows = lazy(() => readJson<Record<string, MouseMapRow[]>>('mouse-maps.json'));

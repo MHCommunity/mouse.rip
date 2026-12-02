@@ -211,7 +211,7 @@ export function MouseData({ attraction, maps }: { attraction: AttractionRow[]; m
           )}
           From <SourceLink source="mhct" /> and <SourceLink source="mh-tools" />.
           {attractionRows.some((row) => row.charm) && attractionRows.some((row) => !row.charm) && (
-            <> A row that names a charm is the rate with that charm armed, which can be higher than without one.</>
+            <> A row that names a charm is the rate with that charm armed, which attracts this mouse more often.</>
           )}
         </p>
 
