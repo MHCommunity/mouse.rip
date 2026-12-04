@@ -37,7 +37,7 @@ function isTypingTarget(target: EventTarget | null): boolean {
   return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable;
 }
 
-/** A button or link inside the palette (Cancel, a "browse all" link), where Space is for the control. */
+/** A button or link inside the palette (the close button, a "browse all" link), where Space is for the control. */
 function isPaletteControl(target: EventTarget | null): boolean {
   return (
     target instanceof HTMLElement &&

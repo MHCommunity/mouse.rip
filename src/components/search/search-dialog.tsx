@@ -22,6 +22,7 @@ import {
   TableCellsIcon,
   TrophyIcon,
   WrenchIcon,
+  XMarkIcon,
 } from '@heroicons/react/20/solid';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -281,15 +282,13 @@ export function SearchDialog({
                 }}
                 displayValue={() => query}
               />
-              <kbd className="hidden shrink-0 rounded border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 text-[11px] font-medium text-zinc-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400 pointer-fine:block">
-                Esc
-              </kbd>
               <button
                 type="button"
                 onClick={dismiss}
-                className="-mr-1 shrink-0 rounded-md px-2 py-1.5 text-sm font-medium text-zinc-600 dark:text-zinc-300 pointer-fine:hidden"
+                aria-label="Close search"
+                className="-mr-1.5 flex size-9 shrink-0 items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
               >
-                Cancel
+                <XMarkIcon className="size-5" aria-hidden="true" />
               </button>
             </div>
 
@@ -361,7 +360,7 @@ export function SearchDialog({
             {results.length > 0 && (
               <ComboboxOptions
                 static
-                // The dialog already traps focus; a modal list would also make Cancel inert.
+                // The dialog already traps focus; a modal list would also make the close button inert.
                 modal={false}
                 className="max-h-[60vh] overflow-y-auto overscroll-contain p-2"
               >
