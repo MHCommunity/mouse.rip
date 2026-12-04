@@ -507,7 +507,7 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
         </section>
       )}
 
-      <ExternalRefs name={item.name} kind="items" id={item.id} tradable={item.is_tradable} />
+      <ExternalRefs name={item.name} kind="items" id={item.id} tradable={item.is_tradable} type={item.type} />
     </div>
   );
 }

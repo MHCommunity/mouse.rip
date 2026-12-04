@@ -9,22 +9,37 @@ function wikiName(name: string): string {
 
 /**
  * Outbound "more info" links to community references. Pass `id` to add an MHCT
- * deep link (via the api.mouse.rip redirect, which maps our ids to MHCT's), and
- * `tradable` to add a Markethunt link.
+ * deep link (via the api.mouse.rip redirect, which maps our ids to MHCT's),
+ * `tradable` to add a Markethunt link, and the game's `type` to link to the mouse or item in the game.
  */
 export function ExternalRefs({
   name,
   kind,
   id,
   tradable,
+  type,
 }: {
   name: string;
   /** Locations get the MHWiki link only: MHCT and Markethunt have no location pages to link to. */
   kind: 'mice' | 'items' | 'locations';
   id?: number;
   tradable?: boolean;
+  /** The game's id for the mouse or item, like "glazed" or "brie_cheese". */
+  type?: string;
 }) {
   const refs = [
+    ...(type && kind !== 'locations'
+      ? [
+          {
+            label: 'In MouseHunt',
+            // The adversaries page opens the mouse's popup; an item has a page of its own.
+            href:
+              kind === 'mice'
+                ? `https://www.mousehuntgame.com/adversaries.php?mouse=${encodeURIComponent(type)}`
+                : `https://www.mousehuntgame.com/item.php?item_type=${encodeURIComponent(type)}`,
+          },
+        ]
+      : []),
     {
       label: 'MHWiki',
       href: `https://mhwiki.hitgrab.com/wiki/index.php/${wikiName(name)}`,

@@ -377,7 +377,7 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
         </section>
       )}
 
-      <ExternalRefs name={mouse.name} kind="mice" id={mouse.id} />
+      <ExternalRefs name={mouse.name} kind="mice" id={mouse.id} type={mouse.type} />
     </div>
   );
 }
