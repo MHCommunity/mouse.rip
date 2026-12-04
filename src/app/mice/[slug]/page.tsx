@@ -247,13 +247,10 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
                         ? `Attraction rate from ${formatCount(bestSpot.total_hunts, 'hunt')} on MHCT.`
                         : 'Attraction rate from MH-Tools.'}
                     </p>
-                    {bestSetupHref && catchRateHref && (
-                      <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+                    {catchRateHref && (
+                      <p className="mt-3 text-sm">
                         <Link href={catchRateHref} className={`${accentLink} inline-block py-0.5`}>
                           Your catch rate there
-                        </Link>
-                        <Link href={bestSetupHref} className={`${accentLink} inline-block py-0.5`}>
-                          Best setup for this mouse
                         </Link>
                       </p>
                     )}

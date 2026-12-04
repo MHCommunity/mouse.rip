@@ -108,19 +108,6 @@ test('setups that tie at the top say so', async ({ page }) => {
   await expect(page.getByText(/catch the same, so you can use any of them\./)).toBeVisible();
 });
 
-test('a mouse page opens Best Setup aimed at that mouse, with the saved shield and bonuses', async ({ page }) => {
-  await page.goto(`${FORT_ROX}&gs=0&bonus_luck=5`);
-  await expect(page.getByRole('checkbox', { name: 'Golden Shield' })).not.toBeChecked();
-
-  await page.goto('/mice/glazed');
-  await page.getByRole('link', { name: 'Best setup for this mouse' }).click();
-  await expect(page).toHaveURL(/\/best-setup\?location=winter_hunt_fortress.*target=glazed/);
-  await expect(page.getByText('The setups that catch the most Glazy Mouse per 100 hunts.')).toBeVisible();
-  await expect(page.getByRole('radio', { name: /One mouse/ })).toBeChecked();
-  await expect(page.getByRole('checkbox', { name: 'Golden Shield' })).not.toBeChecked();
-  await expect(page.getByLabel('Extra luck')).toHaveValue('5');
-});
-
 test('the choices work with the arrow keys, as radios do', async ({ page }) => {
   await page.goto(FORT_ROX);
   await page.getByRole('radio', { name: /Most catches/ }).focus();
