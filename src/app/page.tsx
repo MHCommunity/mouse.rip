@@ -7,7 +7,7 @@ import clsx from 'clsx';
 
 import { ItemList } from '@/components/item-list';
 import { SearchBar, SearchExamples } from '@/components/search/search-button';
-import { TINTS, type Tint } from '@/components/tool-card';
+import { type Tint } from '@/components/tool-card';
 import { TimersStrip } from '@/components/timers';
 
 import { getLocations, getResourcesByCategory, getPopularResources } from '@/lib/site-data';
@@ -83,6 +83,38 @@ const quickLookups = [
   icon?: React.ComponentType<React.SVGProps<SVGSVGElement>>;
   tint: Tint;
 }[];
+
+/**
+ * Bolder chips than the tool cards' soft tints, so the Handy tools row carries some colour. Each tint also
+ * colours its card's ring and name on hover.
+ */
+const LOOKUP_TINTS: Record<Tint, { chip: string; card: string; name: string }> = {
+  pink: {
+    chip: 'bg-pink-100 ring-pink-200 dark:bg-pink-900/50 dark:ring-pink-800/60',
+    card: 'hover:ring-pink-300 dark:hover:ring-pink-800',
+    name: 'group-hover:text-pink-700 dark:group-hover:text-pink-300',
+  },
+  amber: {
+    chip: 'bg-amber-100 ring-amber-200 dark:bg-amber-900/40 dark:ring-amber-800/60',
+    card: 'hover:ring-amber-300 dark:hover:ring-amber-800',
+    name: 'group-hover:text-amber-800 dark:group-hover:text-amber-300',
+  },
+  sky: {
+    chip: 'bg-sky-100 ring-sky-200 dark:bg-sky-900/50 dark:ring-sky-800/60',
+    card: 'hover:ring-sky-300 dark:hover:ring-sky-800',
+    name: 'group-hover:text-sky-700 dark:group-hover:text-sky-300',
+  },
+  green: {
+    chip: 'bg-emerald-100 ring-emerald-200 dark:bg-emerald-900/50 dark:ring-emerald-800/60',
+    card: 'hover:ring-emerald-300 dark:hover:ring-emerald-800',
+    name: 'group-hover:text-emerald-700 dark:group-hover:text-emerald-300',
+  },
+  violet: {
+    chip: 'bg-violet-100 ring-violet-200 dark:bg-violet-900/50 dark:ring-violet-800/60',
+    card: 'hover:ring-violet-300 dark:hover:ring-violet-800',
+    name: 'group-hover:text-violet-700 dark:group-hover:text-violet-300',
+  },
+};
 
 type DirectoryEntry = {
   href: string;
@@ -231,7 +263,17 @@ export default function Home() {
 
   return (
     <div className="mx-auto max-w-5xl">
-      <section className="pt-2">
+      <section className="relative isolate pt-2">
+        {/* A soft glow of the sidebar's colours behind the title. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-32 left-1/2 -z-10 h-[460px] w-[820px] max-w-[140%] -translate-x-1/2 opacity-70 blur-[90px] dark:opacity-50"
+        >
+          <div className="absolute top-10 left-0 size-64 rounded-full bg-pink-300/50 dark:bg-pink-600/25" />
+          <div className="absolute top-0 left-1/3 size-64 rounded-full bg-cyan-300/40 dark:bg-cyan-500/20" />
+          <div className="absolute top-16 right-0 size-64 rounded-full bg-purple-300/40 dark:bg-purple-600/20" />
+        </div>
+
         <h1 className="text-3xl font-semibold tracking-tight text-balance text-zinc-950 sm:text-4xl dark:text-white">
           MouseHunt guides, tools, and resources
         </h1>
@@ -269,12 +311,15 @@ export default function Home() {
               <li key={href}>
                 <Link
                   href={href}
-                  className="group flex h-full items-center gap-2.5 rounded-2xl bg-white px-3 py-2.5 shadow-xs ring-1 ring-zinc-200 transition hover:-translate-y-0.5 hover:shadow-md hover:ring-pink-200 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:gap-3 sm:px-3.5 sm:py-3 dark:bg-zinc-900 dark:ring-zinc-800 dark:hover:ring-pink-900"
+                  className={clsx(
+                    'group flex h-full items-center gap-2.5 rounded-2xl bg-white px-3 py-2.5 shadow-xs ring-1 ring-zinc-200 transition hover:-translate-y-0.5 hover:shadow-md focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:gap-3 sm:px-3.5 sm:py-3 dark:bg-zinc-900 dark:ring-zinc-800',
+                    LOOKUP_TINTS[tint].card,
+                  )}
                 >
                   <span
                     className={clsx(
                       'flex size-11 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset',
-                      TINTS[tint],
+                      LOOKUP_TINTS[tint].chip,
                     )}
                   >
                     {Icon ? (
@@ -294,7 +339,12 @@ export default function Home() {
                     )}
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-sm/5 font-semibold text-zinc-900 group-hover:text-pink-700 dark:text-zinc-100 dark:group-hover:text-pink-300">
+                    <span
+                      className={clsx(
+                        'block text-sm/5 font-semibold text-zinc-900 dark:text-zinc-100',
+                        LOOKUP_TINTS[tint].name,
+                      )}
+                    >
                       {name}
                     </span>
                     {/* Phones get the names alone, so the tiles stay short and the timers come sooner. */}
