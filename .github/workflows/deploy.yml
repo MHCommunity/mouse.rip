@@ -1,0 +1,50 @@
+name: Deploy
+
+# Deploys main to Cloudflare once its checks pass. Code Quality runs on every push to main.
+# Update Data pushes with GITHUB_TOKEN, which doesn't start Code Quality, so its own finished run starts the deploy.
+on:
+  workflow_run:
+    workflows: [Code Quality, Update Data]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+# One deploy at a time, and a newer one replaces a queued one.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # The build signs social card links with it, and the Worker checks them with its own copy. The two must match.
+      OG_CARD_SECRET: ${{ secrets.OG_CARD_SECRET }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Code Quality checked one commit, so deploy that commit. Update Data's run starts from the commit before the
+          # one it pushes, so deploy main to pick up the new data.
+          ref: >-
+            ${{ github.event.workflow_run.name == 'Code Quality' && github.event.workflow_run.head_sha || 'main' }}
+          persist-credentials: false
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          # One version everywhere, so a new Bun release can't change what the lockfile installs unannounced.
+          bun-version-file: .bun-version
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Build and deploy
+        run: bun run deploy
