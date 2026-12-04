@@ -34,3 +34,17 @@ export function LocationArt({ src, className }: { src: string; className?: strin
     </div>
   );
 }
+
+/** A location's picture cut from the game's travel map (750×275), shown whole. */
+export function LocationMapArt({ src, alt, className }: { src: string; alt: string; className?: string }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt={alt}
+      width={750}
+      height={275}
+      className={clsx('h-auto w-full rounded-lg ring-1 ring-zinc-950/5 dark:ring-white/10', className)}
+    />
+  );
+}

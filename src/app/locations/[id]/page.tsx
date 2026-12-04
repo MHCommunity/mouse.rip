@@ -12,12 +12,18 @@ import { getResourcesForLocation, getLocation, getLocations, getTrapEffects } fr
 import { getCatchRateData, getItemsForEnvironment, getLocationLoot, itemSlug } from '@/lib/game-data';
 import { ogCard, pageMetadata } from '@/seo';
 import { cleanDescription } from '@/utils';
-import { itemImageUrl, locationHeaderImageUrl, locationImageUrl, mouseImageUrl } from '@/lib/image-urls';
+import {
+  itemImageUrl,
+  locationHeaderImageUrl,
+  locationImageUrl,
+  locationMapImageUrl,
+  mouseImageUrl,
+} from '@/lib/image-urls';
 import { SectionHeading } from '@/components/section-heading';
 import { ClampedText } from '@/components/clamped-text';
 import { GameImage } from '@/components/game-image';
 
-import { LocationArt } from './location-art';
+import { LocationArt, LocationMapArt } from './location-art';
 import { LocationMice, getLocationMiceByCheese } from './location-mice';
 import { LocationLoot } from './location-loot';
 import { LocationTimerPanel, TimersProvider } from '@/components/timers';
@@ -114,6 +120,7 @@ export default async function Location({ params }: { params: Promise<{ id: strin
     ? (getTrapEffects().find((entry) => entry.location === location.name)?.effects ?? [])
     : [];
   const environmentKey = location.environmentId ?? location.id;
+  const mapImage = locationMapImageUrl(resolvedParams.id);
   // The catch rate tools know locations by the game's id; match this page to one by name.
   const catchRateLocation = getCatchRateData().locations.find((entry) => entry.name === location.name)?.id;
   const locationItems = getItemsForEnvironment(environmentKey);
@@ -149,7 +156,12 @@ export default async function Location({ params }: { params: Promise<{ id: strin
         ]}
       />
 
-      {location.headerImage && <LocationArt src={locationHeaderImageUrl(environmentKey)} className="mb-6 max-w-2xl" />}
+      {/* The travel map's picture of the place where there is one; the game's header strip otherwise. */}
+      {mapImage ? (
+        <LocationMapArt src={mapImage} alt={`${name} on the MouseHunt travel map`} className="mb-6 max-w-2xl" />
+      ) : (
+        location.headerImage && <LocationArt src={locationHeaderImageUrl(environmentKey)} className="mb-6 max-w-2xl" />
+      )}
 
       <header className="flex items-start gap-3 sm:gap-4">
         {/* eslint-disable-next-line @next/next/no-img-element */}

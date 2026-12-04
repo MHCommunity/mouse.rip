@@ -1,3 +1,5 @@
+import locationMapPositions from '@/data/location-map-positions.json';
+
 const IMAGE_ORIGIN = 'https://i.mouse.rip';
 
 function assetSlug(value: string): string {
@@ -22,6 +24,17 @@ export function mouseGroupImageUrl(groupId: string): string {
 
 export function locationImageUrl(locationId: string): string {
   return `${IMAGE_ORIGIN}/images/locations/${assetSlug(locationId)}.png`;
+}
+
+/**
+ * A location's picture cut from the game's travel map, or undefined if it has none. The crops are in this repo
+ * (public/images/locations/map), made by scripts/crop-location-maps.js from the positions in
+ * src/data/location-map-positions.json; tests/links.test.ts checks each one is a location and has its crop.
+ */
+export function locationMapImageUrl(locationId: string): string | undefined {
+  return Object.hasOwn(locationMapPositions, locationId)
+    ? `/images/locations/map/${assetSlug(locationId)}.jpg`
+    : undefined;
 }
 
 export function locationHeaderImageUrl(locationId: string): string {

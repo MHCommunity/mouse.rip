@@ -10,8 +10,9 @@ import sitemap from '@/app/sitemap';
 import miceGroups from '@/data/generated/mice-groups.json';
 import itemIndex from '@/data/generated/game-items-search.json';
 import titles from '@/data/generated/titles.json';
+import locationMapPositions from '@/data/location-map-positions.json';
 import { getAllMice, getGameItemBySlug, getMiceGroupBySlug, getMouseBySlug } from '@/lib/game-data';
-import { itemImageUrl, titleImageUrl } from '@/lib/image-urls';
+import { itemImageUrl, locationMapImageUrl, titleImageUrl } from '@/lib/image-urls';
 import { getStaticSearchRecords } from '@/lib/search';
 import { getGuide, getLocation, getLocations, getResources, getResourcesByCategory } from '@/lib/site-data';
 import { isInternalPath } from '@/utils';
@@ -152,6 +153,15 @@ describe('art kept in this repo', () => {
   test('every title has its icon', () => {
     const missing = (titles as { id: string }[]).map((title) => titleImageUrl(title.id)).filter((url) => !exists(url));
     expect(missing).toEqual([]);
+  });
+
+  test('every travel map position is a location with its crop', () => {
+    const ids = new Set(
+      getLocations().flatMap((region) => region.locations.map((location: { id: string }) => location.id)),
+    );
+    const positioned = Object.keys(locationMapPositions);
+    expect(positioned.filter((id) => !ids.has(id))).toEqual([]);
+    expect(positioned.map((id) => locationMapImageUrl(id)).filter((url) => !url || !exists(url))).toEqual([]);
   });
 
   test('item pictures come from the CDN, which the social card can fetch', () => {
