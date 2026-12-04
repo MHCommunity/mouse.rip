@@ -7,14 +7,14 @@ import { CheeseCell, LocationCell } from '@/components/mhct-cells';
 import type { AttractionRow, MouseDrop, MouseMapRow } from '@/types';
 import { formatCompactNumber, formatCount, formatNumber } from '@/utils';
 import { SectionHeading } from '@/components/section-heading';
+import { ScrollTable } from '@/components/scroll-table';
 import { SourceLink } from '@/components/source-link';
-import { bestAttractionRow, formatAttractionRate } from '@/lib/attraction';
+import { formatAttractionRate } from '@/lib/attraction';
 import { isRetiredMap } from '@/lib/mouse-maps';
 
-// Rows shown before "Show all", so the long tail doesn't bury the sections below.
-const ATTRACTION_PREVIEW = 10;
+// The attraction and drop tables scroll inside themselves past 60% of the screen, so they list every row (up to
+// the limit). Map chips aren't a table: they show this many before "Show all", so they don't bury what's below.
 const ATTRACTION_LIMIT = 50;
-const DROPS_PREVIEW = 10;
 const MAPS_PREVIEW = 10;
 const MAPS_LIMIT = 40;
 
@@ -56,12 +56,18 @@ function ShowAll({
         <span className="hidden group-open:inline">Show fewer</span>
       </summary>
       <div className="mt-2">{children}</div>
-      {shown < total && (
-        <p className="mt-2 px-1 text-sm text-zinc-600 dark:text-zinc-400">
-          Showing the top {formatNumber(shown)} of {formatNumber(total)}.
-        </p>
-      )}
+      <TopOf shown={shown} total={total} />
     </details>
+  );
+}
+
+/** Says a list was cut short, when it was. */
+function TopOf({ shown, total }: { shown: number; total: number }) {
+  if (shown >= total) return null;
+  return (
+    <p className="mt-2 px-1 text-sm text-zinc-600 dark:text-zinc-400">
+      Showing the top {formatNumber(shown)} of {formatNumber(total)}.
+    </p>
   );
 }
 
@@ -78,9 +84,13 @@ function AttractionTable({
   // that would repeat on every row, or stay empty on every row, are left out.
   const showCharm = rows.some((row) => row.charm);
   return (
-    <div className="overflow-x-auto rounded-2xl bg-white shadow-xs ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">
+    <ScrollTable
+      label="Where to find it"
+      rows={rows.length}
+      className="bg-white shadow-xs ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800"
+    >
       <table className="w-full text-sm">
-        <thead className="bg-zinc-50 text-left text-xs text-zinc-600 dark:bg-zinc-900/60 dark:text-zinc-400">
+        <thead className="bg-zinc-50 text-left text-xs text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400">
           <tr>
             {showLocation && <th className="px-3 py-2 font-medium sm:px-4">Location</th>}
             {showCheese && <th className="px-3 py-2 font-medium sm:px-4">Cheese</th>}
@@ -142,7 +152,7 @@ function AttractionTable({
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollTable>
   );
 }
 
@@ -176,9 +186,13 @@ function formatQuantity(min: number, max: number): string {
 
 function DropsTable({ rows, showLocation }: { rows: MouseDrop[]; showLocation: boolean }) {
   return (
-    <div className="overflow-x-auto rounded-2xl bg-white shadow-xs ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">
+    <ScrollTable
+      label="What it drops"
+      rows={rows.length}
+      className="bg-white shadow-xs ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800"
+    >
       <table className="w-full text-sm">
-        <thead className="bg-zinc-50 text-left text-xs text-zinc-600 dark:bg-zinc-900/60 dark:text-zinc-400">
+        <thead className="bg-zinc-50 text-left text-xs text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400">
           <tr>
             <th className="px-3 py-2 font-medium sm:px-4">Item</th>
             {showLocation && <th className="px-3 py-2 font-medium sm:px-4">Location</th>}
@@ -241,7 +255,7 @@ function DropsTable({ rows, showLocation }: { rows: MouseDrop[]; showLocation: b
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollTable>
   );
 }
 
@@ -260,12 +274,6 @@ export function MouseData({
   maps: MouseMapRow[];
 }) {
   const attractionRows = attraction.slice(0, ATTRACTION_LIMIT);
-  // The row the summary above calls best always makes the preview, in rate order,
-  // even when charm rows outrank it.
-  const best = bestAttractionRow(attractionRows);
-  const preview = attractionRows.slice(0, ATTRACTION_PREVIEW);
-  if (best && !preview.includes(best)) preview.splice(ATTRACTION_PREVIEW - 1, 1, best);
-  const rest = attractionRows.filter((row) => !preview.includes(row));
   const locations = new Set(attractionRows.map((row) => row.location));
   const onlyLocation = locations.size === 1 ? attractionRows[0].location : null;
   // A stage rides beside the cheese, so the cheese column only folds away without one.
@@ -313,13 +321,9 @@ export function MouseData({
         ) : (
           <>
             <div className="mt-4">
-              <AttractionTable rows={preview} showLocation={!onlyLocation} showCheese={!onlyCheese} />
+              <AttractionTable rows={attractionRows} showLocation={!onlyLocation} showCheese={!onlyCheese} />
             </div>
-            {rest.length > 0 && (
-              <ShowAll more={rest.length} shown={attractionRows.length} total={attraction.length}>
-                <AttractionTable rows={rest} showLocation={!onlyLocation} showCheese={!onlyCheese} />
-              </ShowAll>
-            )}
+            <TopOf shown={attractionRows.length} total={attraction.length} />
           </>
         )}
       </section>
@@ -336,13 +340,8 @@ export function MouseData({
             From <SourceLink source="mhct" />, leaving out charm and aura loot any mouse can drop.
           </p>
           <div className="mt-4">
-            <DropsTable rows={drops.slice(0, DROPS_PREVIEW)} showLocation={!onlyDropLocation} />
+            <DropsTable rows={drops} showLocation={!onlyDropLocation} />
           </div>
-          {drops.length > DROPS_PREVIEW && (
-            <ShowAll more={drops.length - DROPS_PREVIEW} shown={drops.length} total={drops.length}>
-              <DropsTable rows={drops.slice(DROPS_PREVIEW)} showLocation={!onlyDropLocation} />
-            </ShowAll>
-          )}
         </section>
       )}
 
