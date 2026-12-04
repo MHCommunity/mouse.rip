@@ -1,0 +1,10 @@
+{
+  // Root docs only. AGENTS.md is written by `next dev`.
+  "globs": ["*.md"],
+  "ignores": ["LICENSE.md", "AGENTS.md", "node_modules"],
+  "config": {
+    "default": true,
+    "MD013": false,
+    "MD033": false,
+  },
+}
