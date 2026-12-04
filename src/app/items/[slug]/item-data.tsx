@@ -8,6 +8,7 @@ import { formatCompactNumber, formatCount, formatNumber } from '@/utils';
 import { itemImageUrl } from '@/lib/image-urls';
 import { ConvertibleContents } from './convertible-contents';
 import { SectionHeading } from '@/components/section-heading';
+import { ScrollTable } from '@/components/scroll-table';
 import { SourceLink } from '@/components/source-link';
 import { GameImage } from '@/components/game-image';
 
@@ -15,8 +16,6 @@ import { GameImage } from '@/components/game-image';
 // makes the page several hundred KB.
 // Shown before the "Show all" disclosure, so the ranked drop table isn't pushed down.
 const FOUND_IN_PREVIEW = 8;
-// Drop rows shown before "Show all"; the long tail is mostly tiny samples.
-const DROPS_PREVIEW = 10;
 
 function formatQuantity(min: number, max: number): string {
   if (!min && !max) return '';
@@ -26,9 +25,13 @@ function formatQuantity(min: number, max: number): string {
 
 function DropsTable({ rows }: { rows: ItemDropper[] }) {
   return (
-    <div className="overflow-x-auto rounded-2xl ring-1 ring-zinc-200 dark:ring-zinc-800">
+    <ScrollTable
+      label="Hunting drops"
+      rows={rows.length}
+      className="bg-white shadow-xs ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800"
+    >
       <table className="w-full text-sm">
-        <thead className="bg-zinc-50 text-left text-xs text-zinc-600 dark:bg-zinc-900/60 dark:text-zinc-400">
+        <thead className="bg-zinc-50 text-left text-xs text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400">
           <tr>
             <th className="px-3 py-2 font-medium sm:px-4">Mouse</th>
             <th className="px-3 py-2 font-medium sm:px-4">Location</th>
@@ -85,7 +88,7 @@ function DropsTable({ rows }: { rows: ItemDropper[] }) {
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollTable>
   );
 }
 
@@ -136,19 +139,8 @@ export function ItemData({
                 From <SourceLink source="mhct" />.
               </p>
               <div className="mt-4">
-                <DropsTable rows={drops.slice(0, DROPS_PREVIEW)} />
+                <DropsTable rows={drops} />
               </div>
-              {drops.length > DROPS_PREVIEW && (
-                <details className="group mt-2">
-                  <summary className="inline-flex min-h-9 cursor-pointer items-center rounded-md px-1 text-sm font-medium text-pink-700 hover:text-pink-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:text-pink-300 dark:hover:text-pink-200">
-                    <span className="group-open:hidden">Show all {formatNumber(drops.length)}</span>
-                    <span className="hidden group-open:inline">Show fewer</span>
-                  </summary>
-                  <div className="mt-2">
-                    <DropsTable rows={drops.slice(DROPS_PREVIEW)} />
-                  </div>
-                </details>
-              )}
             </div>
           )}
           {foundIn.length > 0 && (
