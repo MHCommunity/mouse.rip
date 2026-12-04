@@ -145,7 +145,7 @@ export default function EssenceCalculator() {
       />
 
       <form onSubmit={(e) => e.preventDefault()} aria-label="Essence amounts">
-        <div className="overflow-hidden rounded-2xl shadow-xs ring-1 ring-zinc-200 bg-white dark:ring-zinc-800 dark:bg-zinc-900">
+        <div className="overflow-hidden rounded-2xl bg-white shadow-xs ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">
           <table className="min-w-full divide-y divide-zinc-200 dark:divide-zinc-800">
             <thead className="bg-zinc-50 dark:bg-zinc-800/50">
               <tr>
@@ -195,7 +195,7 @@ export default function EssenceCalculator() {
                       className="ml-auto w-24 sm:w-28 [&_input]:text-right"
                     />
                   </td>
-                  <td className="py-2.5 pr-4 pl-3 text-right text-sm tabular-nums text-zinc-600 sm:pr-6 dark:text-zinc-400">
+                  <td className="py-2.5 pr-4 pl-3 text-right text-sm text-zinc-600 tabular-nums sm:pr-6 dark:text-zinc-400">
                     {craftableFromLower[idx] > 0 ? formatNumber(craftableFromLower[idx]) : ''}
                   </td>
                 </tr>

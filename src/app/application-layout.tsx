@@ -74,7 +74,7 @@ function LocationRegionGroup({ region, pathname }: { region: LocationRegion; pat
           className={`size-4 shrink-0 fill-zinc-500 transition-transform motion-reduce:transition-none dark:fill-zinc-400 ${expanded ? 'rotate-90' : ''}`}
         />
         <span className="flex-1 truncate">{region.name}</span>
-        <span className="text-xs tabular-nums text-zinc-600 dark:text-zinc-400">{region.locations.length}</span>
+        <span className="text-xs text-zinc-600 tabular-nums dark:text-zinc-400">{region.locations.length}</span>
       </button>
       {expanded && (
         <div id={listId} className="mb-2 ml-3 border-l border-zinc-950/5 pl-1 dark:border-white/10">
@@ -135,7 +135,7 @@ export function ApplicationLayout({ children }: ApplicationLayoutProps) {
             <SidebarHeader>
               <SidebarItem href="/" aria-label="mouse.rip home">
                 <Logo aria-hidden="true" />
-                <SidebarLabel className="rounded text-2xl text-pink-800 hover:text-pink-900 focus:outline-hidden focus:ring-2 focus:ring-pink-500 dark:text-pink-200 dark:hover:text-pink-300">
+                <SidebarLabel className="rounded text-2xl text-pink-800 hover:text-pink-900 focus:ring-2 focus:ring-pink-500 focus:outline-hidden dark:text-pink-200 dark:hover:text-pink-300">
                   mouse.rip
                 </SidebarLabel>
               </SidebarItem>
@@ -151,7 +151,7 @@ export function ApplicationLayout({ children }: ApplicationLayoutProps) {
                 <SidebarItem
                   href="/"
                   current={pathname === '/'}
-                  className="rounded focus:outline-hidden focus:ring-2 focus:ring-pink-500"
+                  className="rounded focus:ring-2 focus:ring-pink-500 focus:outline-hidden"
                 >
                   <HomeIcon aria-hidden="true" />
                   <SidebarLabel>Home</SidebarLabel>
@@ -164,7 +164,7 @@ export function ApplicationLayout({ children }: ApplicationLayoutProps) {
                     pathname.startsWith('/titles') ||
                     pathname.startsWith('/trap-special-effects')
                   }
-                  className="rounded focus:outline-hidden focus:ring-2 focus:ring-pink-500"
+                  className="rounded focus:ring-2 focus:ring-pink-500 focus:outline-hidden"
                 >
                   <AcademicCapIcon aria-hidden="true" />
                   <SidebarLabel>Guides</SidebarLabel>
@@ -172,7 +172,7 @@ export function ApplicationLayout({ children }: ApplicationLayoutProps) {
                 <SidebarItem
                   href="/extensions"
                   current={pathname.startsWith('/extension')}
-                  className="rounded focus:outline-hidden focus:ring-2 focus:ring-pink-500"
+                  className="rounded focus:ring-2 focus:ring-pink-500 focus:outline-hidden"
                 >
                   <BoltIcon aria-hidden="true" />
                   <SidebarLabel>Extensions</SidebarLabel>
@@ -180,7 +180,7 @@ export function ApplicationLayout({ children }: ApplicationLayoutProps) {
                 <SidebarItem
                   href="/tools"
                   current={pathname === '/tools' || pathname.startsWith('/tools/') || TOOL_PATHS.includes(pathname)}
-                  className="rounded focus:outline-hidden focus:ring-2 focus:ring-pink-500"
+                  className="rounded focus:ring-2 focus:ring-pink-500 focus:outline-hidden"
                 >
                   <WrenchIcon aria-hidden="true" />
                   <SidebarLabel>Tools</SidebarLabel>
@@ -188,7 +188,7 @@ export function ApplicationLayout({ children }: ApplicationLayoutProps) {
                 <SidebarItem
                   href="/spreadsheets"
                   current={pathname.startsWith('/spreadsheet')}
-                  className="rounded focus:outline-hidden focus:ring-2 focus:ring-pink-500"
+                  className="rounded focus:ring-2 focus:ring-pink-500 focus:outline-hidden"
                 >
                   <TableCellsIcon aria-hidden="true" />
                   <SidebarLabel>Spreadsheets</SidebarLabel>
@@ -196,7 +196,7 @@ export function ApplicationLayout({ children }: ApplicationLayoutProps) {
                 <SidebarItem
                   href="/userscripts"
                   current={pathname.startsWith('/userscript')}
-                  className="rounded focus:outline-hidden focus:ring-2 focus:ring-pink-500"
+                  className="rounded focus:ring-2 focus:ring-pink-500 focus:outline-hidden"
                 >
                   <SwatchIcon aria-hidden="true" />
                   <SidebarLabel>Userscripts</SidebarLabel>
@@ -206,7 +206,7 @@ export function ApplicationLayout({ children }: ApplicationLayoutProps) {
                   current={
                     pathname.startsWith('/mice') || pathname.startsWith('/mouse') || pathname.startsWith('/groups')
                   }
-                  className="rounded focus:outline-hidden focus:ring-2 focus:ring-pink-500"
+                  className="rounded focus:ring-2 focus:ring-pink-500 focus:outline-hidden"
                 >
                   <MouseIcon aria-hidden="true" />
                   <SidebarLabel>Mice</SidebarLabel>
@@ -214,7 +214,7 @@ export function ApplicationLayout({ children }: ApplicationLayoutProps) {
                 <SidebarItem
                   href="/items"
                   current={pathname.startsWith('/item')}
-                  className="rounded focus:outline-hidden focus:ring-2 focus:ring-pink-500"
+                  className="rounded focus:ring-2 focus:ring-pink-500 focus:outline-hidden"
                 >
                   <CheeseIcon aria-hidden="true" />
                   <SidebarLabel>Items</SidebarLabel>

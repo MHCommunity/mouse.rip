@@ -40,12 +40,12 @@ export function SearchBar({ className }: { className?: string }) {
   return (
     <label
       className={clsx(
-        'group flex w-full cursor-text items-center gap-3 rounded-xl border border-zinc-950/45 bg-white px-5 py-4 shadow-sm transition-[border-color,box-shadow] duration-200 hover:border-pink-500 hover:shadow-md focus-within:border-pink-500 focus-within:ring-2 focus-within:ring-pink-500 dark:border-white/35 dark:bg-zinc-900 dark:hover:border-pink-400 dark:focus-within:border-pink-400',
+        'group flex w-full cursor-text items-center gap-3 rounded-xl border border-zinc-950/45 bg-white px-5 py-4 shadow-sm transition-[border-color,box-shadow] duration-200 focus-within:border-pink-500 focus-within:ring-2 focus-within:ring-pink-500 hover:border-pink-500 hover:shadow-md dark:border-white/35 dark:bg-zinc-900 dark:focus-within:border-pink-400 dark:hover:border-pink-400',
         className,
       )}
     >
       <MagnifyingGlassIcon
-        className="size-5 shrink-0 text-zinc-500 transition-colors group-hover:text-pink-600 group-focus-within:text-pink-600 dark:text-zinc-400"
+        className="size-5 shrink-0 text-zinc-500 transition-colors group-focus-within:text-pink-600 group-hover:text-pink-600 dark:text-zinc-400"
         aria-hidden="true"
       />
       <span className="sr-only">Search mice, items, locations, guides, and tools</span>
@@ -76,7 +76,7 @@ export function SearchBar({ className }: { className?: string }) {
       <kbd
         // Inside the label, so without this the shortcut is read out as part of the field's name.
         aria-hidden="true"
-        className="hidden shrink-0 rounded-md border whitespace-nowrap border-zinc-200 bg-zinc-50 px-2 py-1 text-xs font-medium text-zinc-500 pointer-fine:block dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400"
+        className="hidden shrink-0 rounded-md border border-zinc-200 bg-zinc-50 px-2 py-1 text-xs font-medium whitespace-nowrap text-zinc-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400 pointer-fine:block"
       >
         {shortcut}
       </kbd>
@@ -114,7 +114,7 @@ export function SearchExamples({
           onPointerEnter={preload}
           onFocus={preload}
           onClick={() => open(name)}
-          className="inline-flex items-center rounded-full border border-zinc-200 bg-white px-2.5 py-1 font-medium pointer-coarse:min-h-11 pointer-coarse:px-3.5 text-zinc-800 transition-colors hover:border-pink-300 hover:bg-pink-50/50 hover:text-pink-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-pink-800 dark:hover:bg-pink-950/20 dark:hover:text-pink-300"
+          className="inline-flex items-center rounded-full border border-zinc-200 bg-white px-2.5 py-1 font-medium text-zinc-800 transition-colors hover:border-pink-300 hover:bg-pink-50/50 hover:text-pink-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-pink-800 dark:hover:bg-pink-950/20 dark:hover:text-pink-300 pointer-coarse:min-h-11 pointer-coarse:px-3.5"
         >
           {name}
         </button>
@@ -136,7 +136,7 @@ export function SearchButton({ className }: { className?: string }) {
       onFocus={preload}
       onClick={() => open()}
       className={clsx(
-        'group flex shrink-0 items-center gap-2.5 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-left text-sm shadow-sm transition hover:border-pink-300 hover:shadow-md active:translate-y-px focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:border-pink-800',
+        'group flex shrink-0 items-center gap-2.5 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-left text-sm shadow-sm transition hover:border-pink-300 hover:shadow-md focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 active:translate-y-px dark:border-zinc-700 dark:bg-zinc-900 dark:hover:border-pink-800',
         className,
       )}
     >
@@ -145,7 +145,7 @@ export function SearchButton({ className }: { className?: string }) {
       <kbd
         aria-hidden="true"
         // From 400px up: on a narrower window with a mouse, the hint pushed the button into the wordmark.
-        className="hidden shrink-0 rounded border whitespace-nowrap border-zinc-200 bg-zinc-50 px-1.5 py-0.5 text-[11px] font-medium text-zinc-500 pointer-fine:min-[400px]:block dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400"
+        className="hidden shrink-0 rounded border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap text-zinc-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400 pointer-fine:min-[400px]:block"
       >
         {shortcut}
       </kbd>

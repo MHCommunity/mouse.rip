@@ -201,12 +201,12 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
               <dd className="mt-0.5">
                 <Link
                   href={`/mice/rankings?by=${key}&mouse=${slug}`}
-                  className="text-base font-semibold tabular-nums text-zinc-900 underline decoration-zinc-300 underline-offset-2 hover:text-pink-700 hover:decoration-pink-400 sm:text-lg dark:text-white dark:decoration-zinc-600 dark:hover:text-pink-300"
+                  className="text-base font-semibold text-zinc-900 tabular-nums underline decoration-zinc-300 underline-offset-2 hover:text-pink-700 hover:decoration-pink-400 sm:text-lg dark:text-white dark:decoration-zinc-600 dark:hover:text-pink-300"
                 >
                   {value}
                 </Link>
                 {ranks && (
-                  <span className="block text-xs tabular-nums text-zinc-600 dark:text-zinc-400">
+                  <span className="block text-xs text-zinc-600 tabular-nums dark:text-zinc-400">
                     #{ranks[key].toLocaleString('en-US')} of {ranks.total.toLocaleString('en-US')}
                   </span>
                 )}
@@ -222,7 +222,7 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
           {/* Where to hunt and the power types sit side by side once there's room, and stack on a phone. */}
           <div className={`mt-3 grid gap-4 ${whereCard && typeRows.length > 0 ? 'lg:grid-cols-2' : ''}`}>
             {whereCard && (
-              <div className="rounded-2xl bg-white shadow-xs ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800 px-4 py-4 sm:px-5">
+              <div className="rounded-2xl bg-white px-4 py-4 shadow-xs ring-1 ring-zinc-200 sm:px-5 dark:bg-zinc-900 dark:ring-zinc-800">
                 <p className="text-sm font-medium text-zinc-600 dark:text-zinc-400">Best place to hunt</p>
                 {bestSpot ? (
                   <>
@@ -238,11 +238,11 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
                           </>
                         )}
                       </p>
-                      <p className="rounded-full bg-pink-50 px-3 py-1 text-lg font-semibold tabular-nums text-pink-800 ring-1 ring-pink-100 dark:bg-pink-950/50 dark:text-pink-200 dark:ring-pink-900/60">
+                      <p className="rounded-full bg-pink-50 px-3 py-1 text-lg font-semibold text-pink-800 tabular-nums ring-1 ring-pink-100 dark:bg-pink-950/50 dark:text-pink-200 dark:ring-pink-900/60">
                         {formatAttractionRate(bestSpot.rate)}
                       </p>
                     </div>
-                    <p className="mt-1 text-xs tabular-nums text-zinc-600 dark:text-zinc-400">
+                    <p className="mt-1 text-xs text-zinc-600 tabular-nums dark:text-zinc-400">
                       {bestSpot.total_hunts
                         ? `Attraction rate from ${formatCount(bestSpot.total_hunts, 'hunt')} on MHCT.`
                         : 'Attraction rate from MH-Tools.'}
@@ -306,7 +306,7 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
                             </span>
                           )}
                         </td>
-                        <td className="px-4 py-2 text-right tabular-nums text-zinc-700 sm:px-5 dark:text-zinc-300">
+                        <td className="px-4 py-2 text-right text-zinc-700 tabular-nums sm:px-5 dark:text-zinc-300">
                           {row.effectiveness}%
                         </td>
                         <td className="px-4 py-2 text-right sm:px-5">

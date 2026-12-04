@@ -72,16 +72,16 @@ function DropsTable({ rows }: { rows: ItemDropper[] }) {
                   </details>
                 )}
               </td>
-              <td className="hidden px-3 py-2 text-right align-top tabular-nums text-zinc-600 sm:table-cell sm:px-4 dark:text-zinc-400">
+              <td className="hidden px-3 py-2 text-right align-top text-zinc-600 tabular-nums sm:table-cell sm:px-4 dark:text-zinc-400">
                 {formatQuantity(row.min, row.max) || '—'}
               </td>
-              <td className="py-2 pr-3 pl-1 text-right align-top font-medium tabular-nums text-zinc-900 sm:px-4 dark:text-white">
+              <td className="py-2 pr-3 pl-1 text-right align-top font-medium text-zinc-900 tabular-nums sm:px-4 dark:text-white">
                 {row.drop_likelihood}%{/* On phones Qty and Sample are hidden, so the sample rides under the rate. */}
                 <span className="block text-xs font-normal text-zinc-600 sm:hidden dark:text-zinc-400">
                   {formatCompactNumber(row.catches)} {row.catches === 1 ? 'catch' : 'catches'}
                 </span>
               </td>
-              <td className="hidden px-3 py-2 text-right align-top tabular-nums text-zinc-600 sm:table-cell sm:px-4 dark:text-zinc-400">
+              <td className="hidden px-3 py-2 text-right align-top text-zinc-600 tabular-nums sm:table-cell sm:px-4 dark:text-zinc-400">
                 {formatCount(row.catches, 'catch', 'catches')}
               </td>
             </tr>
@@ -127,7 +127,7 @@ export function ItemData({
           <SectionHeading>How to get it</SectionHeading>
 
           {obtainHint && (
-            <p className="mt-3 rounded-2xl bg-amber-50 ring-1 ring-amber-200 px-4 py-3 text-sm font-medium text-amber-950 dark:bg-amber-950/40 dark:ring-amber-900 dark:text-amber-100">
+            <p className="mt-3 rounded-2xl bg-amber-50 px-4 py-3 text-sm font-medium text-amber-950 ring-1 ring-amber-200 dark:bg-amber-950/40 dark:text-amber-100 dark:ring-amber-900">
               {obtainHint}
             </p>
           )}
@@ -213,7 +213,7 @@ function MapRelations({
         {relations.map((relation) => (
           <div
             key={`${relation.map.mhctId}-${relation.scrollCase.id}`}
-            className="rounded-2xl shadow-xs ring-1 ring-zinc-200 bg-white p-4 dark:ring-zinc-800 dark:bg-zinc-900"
+            className="rounded-2xl bg-white p-4 shadow-xs ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800"
           >
             <div className="flex flex-wrap items-baseline gap-x-2">
               <span className="font-semibold tracking-tight text-zinc-900 dark:text-white">{relation.map.name}</span>
@@ -228,7 +228,7 @@ function MapRelations({
               {relation.chests.map((chest) => (
                 <li key={chest.id}>
                   <span
-                    className={`inline-flex items-center gap-1.5 rounded-full ring-1 px-3 py-1.5 text-sm shadow-xs transition ${
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm shadow-xs ring-1 transition ${
                       chest.id === itemId
                         ? 'bg-pink-50 text-pink-800 ring-pink-300 dark:bg-pink-950 dark:text-pink-200 dark:ring-pink-800'
                         : 'bg-white text-zinc-700 ring-zinc-200 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800'

@@ -256,7 +256,7 @@ export function SearchDialog({
                 ref={inputRef}
                 autoFocus
                 aria-label="Search mice, items, locations, guides, and tools"
-                className="w-full border-0 bg-transparent py-4 text-base text-zinc-900 placeholder:text-zinc-500 focus:outline-hidden focus:ring-0 dark:text-white dark:placeholder:text-zinc-400"
+                className="w-full border-0 bg-transparent py-4 text-base text-zinc-900 placeholder:text-zinc-500 focus:ring-0 focus:outline-hidden dark:text-white dark:placeholder:text-zinc-400"
                 placeholder="Search mice, items, locations, guides…"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
@@ -281,13 +281,13 @@ export function SearchDialog({
                 }}
                 displayValue={() => query}
               />
-              <kbd className="hidden shrink-0 rounded border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 text-[11px] font-medium text-zinc-500 pointer-fine:block dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400">
+              <kbd className="hidden shrink-0 rounded border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 text-[11px] font-medium text-zinc-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400 pointer-fine:block">
                 Esc
               </kbd>
               <button
                 type="button"
                 onClick={dismiss}
-                className="-mr-1 shrink-0 rounded-md px-2 py-1.5 text-sm font-medium text-zinc-600 pointer-fine:hidden dark:text-zinc-300"
+                className="-mr-1 shrink-0 rounded-md px-2 py-1.5 text-sm font-medium text-zinc-600 dark:text-zinc-300 pointer-fine:hidden"
               >
                 Cancel
               </button>
@@ -368,7 +368,7 @@ export function SearchDialog({
                 {answer?.mouse && (
                   <ComboboxOption
                     value={answer}
-                    className="group mb-2 block cursor-pointer rounded-2xl ring-1 ring-zinc-200 p-3 data-focus:ring-pink-300 data-focus:bg-pink-50/60 data-focus:outline-2 data-focus:-outline-offset-2 data-focus:outline-pink-600 dark:data-focus:outline-pink-400 dark:ring-zinc-800 dark:data-focus:ring-pink-800 dark:data-focus:bg-pink-950/30"
+                    className="group mb-2 block cursor-pointer rounded-2xl p-3 ring-1 ring-zinc-200 data-focus:bg-pink-50/60 data-focus:ring-pink-300 data-focus:outline-2 data-focus:-outline-offset-2 data-focus:outline-pink-600 dark:ring-zinc-800 dark:data-focus:bg-pink-950/30 dark:data-focus:ring-pink-800 dark:data-focus:outline-pink-400"
                   >
                     <div className="flex items-start gap-3">
                       {answer.image && (
@@ -412,7 +412,7 @@ export function SearchDialog({
                         <div>
                           <dt className="text-xs text-zinc-600 dark:text-zinc-400">Best attraction</dt>
                           <dd className="mt-1 text-zinc-800 dark:text-zinc-200">
-                            <span className="font-semibold tabular-nums text-zinc-900 dark:text-white">
+                            <span className="font-semibold text-zinc-900 tabular-nums dark:text-white">
                               {formatAttractionRate(answer.mouse.best.rate)}
                             </span>{' '}
                             with {answer.mouse.best.cheese}
@@ -455,7 +455,7 @@ export function SearchDialog({
                       <ComboboxOption
                         key={record.id}
                         value={record}
-                        className="group flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 data-focus:bg-pink-50 data-focus:outline-2 data-focus:-outline-offset-2 data-focus:outline-pink-600 dark:data-focus:outline-pink-400 dark:data-focus:bg-pink-950/40"
+                        className="group flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 data-focus:bg-pink-50 data-focus:outline-2 data-focus:-outline-offset-2 data-focus:outline-pink-600 dark:data-focus:bg-pink-950/40 dark:data-focus:outline-pink-400"
                       >
                         {record.image ? (
                           <GameImage
@@ -482,13 +482,13 @@ export function SearchDialog({
                           )}
                           {/* On phones the badge (e.g. minluck) sits under the title instead of beside it. */}
                           {record.badge && (
-                            <span className="mt-1 inline-block rounded-md bg-zinc-100 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-zinc-700 sm:hidden dark:bg-zinc-800 dark:text-zinc-300">
+                            <span className="mt-1 inline-block rounded-md bg-zinc-100 px-1.5 py-0.5 text-[11px] font-medium text-zinc-700 tabular-nums sm:hidden dark:bg-zinc-800 dark:text-zinc-300">
                               {record.badge}
                             </span>
                           )}
                         </span>
                         {record.badge && (
-                          <span className="hidden shrink-0 rounded-md bg-zinc-100 px-2 py-1 text-[11px] font-medium tabular-nums text-zinc-700 sm:block dark:bg-zinc-800 dark:text-zinc-300">
+                          <span className="hidden shrink-0 rounded-md bg-zinc-100 px-2 py-1 text-[11px] font-medium text-zinc-700 tabular-nums sm:block dark:bg-zinc-800 dark:text-zinc-300">
                             {record.badge}
                           </span>
                         )}
@@ -511,7 +511,7 @@ export function SearchDialog({
                   <ComboboxOption
                     key={record.id}
                     value={record}
-                    className="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-2 py-2 text-sm data-focus:bg-pink-50 data-focus:outline-2 data-focus:-outline-offset-2 data-focus:outline-pink-600 dark:data-focus:outline-pink-400 dark:data-focus:bg-pink-950/40"
+                    className="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-2 py-2 text-sm data-focus:bg-pink-50 data-focus:outline-2 data-focus:-outline-offset-2 data-focus:outline-pink-600 dark:data-focus:bg-pink-950/40 dark:data-focus:outline-pink-400"
                   >
                     <span className="font-medium text-zinc-900 dark:text-zinc-100">{record.title}</span>
                     <span className="truncate text-xs text-zinc-600 dark:text-zinc-400">{record.subtitle}</span>

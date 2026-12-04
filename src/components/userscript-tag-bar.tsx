@@ -15,7 +15,7 @@ export function UserscriptTagBar({ scripts, current }: { scripts: { tags?: strin
       chip,
       active
         ? 'bg-pink-600 text-white ring-pink-600'
-        : 'bg-white text-zinc-700 ring-zinc-200 hover:ring-pink-300 hover:text-pink-700 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-700 dark:hover:ring-pink-800 dark:hover:text-pink-300',
+        : 'bg-white text-zinc-700 ring-zinc-200 hover:text-pink-700 hover:ring-pink-300 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-700 dark:hover:text-pink-300 dark:hover:ring-pink-800',
     );
   return (
     <nav aria-label="Userscripts by tag" className="mb-6">

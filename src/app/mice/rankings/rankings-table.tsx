@@ -196,7 +196,7 @@ export function RankingsTable({
         </div>
       </div>
 
-      <div className="mt-4 overflow-x-auto rounded-2xl shadow-xs ring-1 ring-zinc-200 bg-white dark:ring-zinc-800 dark:bg-zinc-900">
+      <div className="mt-4 overflow-x-auto rounded-2xl bg-white shadow-xs ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">
         {/* Fixed column widths: more rows load as the page scrolls, and with widths taken from the content a longer
             name further down would re-flow every row already on screen. */}
         <table className="w-full table-fixed text-sm">
@@ -231,7 +231,7 @@ export function RankingsTable({
                     'bg-pink-50 shadow-[inset_3px_0_0_var(--color-pink-600)] dark:bg-pink-950/40 dark:shadow-[inset_3px_0_0_var(--color-pink-400)]',
                 )}
               >
-                <td className="px-3 py-1.5 text-right tabular-nums text-zinc-600 dark:text-zinc-400">
+                <td className="px-3 py-1.5 text-right text-zinc-600 tabular-nums dark:text-zinc-400">
                   {formatNumber(rank)}
                 </td>
                 <td className="px-3 py-1.5">
@@ -291,7 +291,7 @@ export function RankingsTable({
           ref={moreRef}
           type="button"
           onClick={() => setLimit(shown.length + PAGE_SIZE)}
-          className="mt-3 w-full rounded-2xl ring-1 ring-zinc-200 px-3 py-2 text-sm font-medium text-zinc-700 hover:ring-zinc-300 hover:text-zinc-950 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:ring-zinc-800 dark:text-zinc-300 dark:hover:ring-zinc-700 dark:hover:text-white"
+          className="mt-3 w-full rounded-2xl px-3 py-2 text-sm font-medium text-zinc-700 ring-1 ring-zinc-200 hover:text-zinc-950 hover:ring-zinc-300 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:text-white dark:hover:ring-zinc-700"
         >
           Show {formatNumber(Math.min(PAGE_SIZE, remaining))} more of {formatNumber(remaining)}
         </button>

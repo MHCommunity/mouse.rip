@@ -268,7 +268,7 @@ export function ItemsBrowser({
           className="w-full border-0 bg-transparent py-3 text-base text-zinc-900 placeholder:text-zinc-500 focus:outline-hidden dark:text-white dark:placeholder:text-zinc-400"
         />
         {/* Always there, so a screen reader hears the count change as the filters do. */}
-        <span role="status" className="shrink-0 text-xs tabular-nums text-zinc-600 dark:text-zinc-400">
+        <span role="status" className="shrink-0 text-xs text-zinc-600 tabular-nums dark:text-zinc-400">
           {filtering && items && `${formatNumber(total)} ${total === 1 ? 'item' : 'items'}`}
         </span>
       </div>
@@ -377,7 +377,7 @@ export function ItemsBrowser({
               <Link
                 key={key}
                 href={`/items/type/${key}`}
-                className="group flex flex-col rounded-2xl ring-1 ring-zinc-200 bg-white p-4 text-left shadow-xs transition hover:-translate-y-0.5 hover:ring-pink-300 hover:shadow-md motion-reduce:transform-none dark:ring-zinc-800 dark:bg-zinc-900 dark:hover:ring-pink-800"
+                className="group flex flex-col rounded-2xl bg-white p-4 text-left shadow-xs ring-1 ring-zinc-200 transition hover:-translate-y-0.5 hover:shadow-md hover:ring-pink-300 motion-reduce:transform-none dark:bg-zinc-900 dark:ring-zinc-800 dark:hover:ring-pink-800"
               >
                 <span className="flex items-start gap-3">
                   {TYPE_ART[key] && (
@@ -394,7 +394,7 @@ export function ItemsBrowser({
                       <span className="font-semibold tracking-tight text-zinc-900 transition-colors group-hover:text-pink-700 dark:text-white dark:group-hover:text-pink-300">
                         {classificationName(key)}
                       </span>
-                      <span className="shrink-0 text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
+                      <span className="shrink-0 text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
                         {formatNumber(counts[key] ?? 0)}
                       </span>
                     </span>
@@ -418,7 +418,7 @@ export function ItemsBrowser({
                     >
                       {classificationName(key)}
                     </Link>
-                    <span className="ml-1.5 text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
+                    <span className="ml-1.5 text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
                       {formatNumber(counts[key] ?? 0)}
                     </span>
                   </li>
@@ -480,7 +480,7 @@ export function ItemsBrowser({
             <section key={key}>
               <h2 className="text-sm font-semibold tracking-tight text-zinc-900 dark:text-white">
                 {sectionName(key)}
-                <span className="ml-2 text-xs font-normal tabular-nums text-zinc-500 dark:text-zinc-400">
+                <span className="ml-2 text-xs font-normal text-zinc-500 tabular-nums dark:text-zinc-400">
                   {formatNumber(list.length)}
                 </span>
               </h2>

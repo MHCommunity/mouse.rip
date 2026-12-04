@@ -27,7 +27,7 @@ export function PageHeader({
         {Icon && (
           <span
             className={clsx(
-              'flex size-12 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset ring-black/5 dark:ring-white/10',
+              'flex size-12 shrink-0 items-center justify-center rounded-xl ring-1 ring-black/5 ring-inset dark:ring-white/10',
               iconClassName,
             )}
           >
@@ -37,7 +37,7 @@ export function PageHeader({
         <div className="min-w-0">
           <Heading>{title}</Heading>
           {typeof count === 'number' && (
-            <p className="mt-1 text-sm font-medium tabular-nums text-zinc-500 dark:text-zinc-400">
+            <p className="mt-1 text-sm font-medium text-zinc-500 tabular-nums dark:text-zinc-400">
               {formatNumber(count)} {countLabel}
             </p>
           )}

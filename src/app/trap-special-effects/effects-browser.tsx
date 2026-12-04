@@ -128,7 +128,7 @@ export function EffectsBrowser({ locations, shared }: BrowserProps) {
           {shared.length > 0 && (
             <section aria-labelledby="shared-effects-heading">
               <SectionHeading id="shared-effects-heading">In many locations</SectionHeading>
-              <dl className="mt-4 divide-y divide-zinc-100 rounded-2xl ring-1 ring-zinc-200 bg-white px-5 shadow-xs dark:divide-zinc-800 dark:ring-zinc-800 dark:bg-zinc-900">
+              <dl className="mt-4 divide-y divide-zinc-100 rounded-2xl bg-white px-5 shadow-xs ring-1 ring-zinc-200 dark:divide-zinc-800 dark:bg-zinc-900 dark:ring-zinc-800">
                 {shared.map((effect) => (
                   <div
                     key={effect.key}
@@ -182,7 +182,7 @@ export function EffectsBrowser({ locations, shared }: BrowserProps) {
                 return (
                   <details
                     key={region}
-                    className="group rounded-2xl ring-1 ring-zinc-200 bg-white shadow-xs dark:ring-zinc-800 dark:bg-zinc-900"
+                    className="group rounded-2xl bg-white shadow-xs ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800"
                   >
                     <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-5 py-3 hover:bg-pink-50/50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:hover:bg-pink-950/20 [&::-webkit-details-marker]:hidden">
                       <span>
@@ -223,7 +223,7 @@ function LocationCard({
   heading?: 'h2' | 'h3';
 }) {
   return (
-    <div className="rounded-2xl ring-1 ring-zinc-200 bg-white shadow-xs dark:ring-zinc-800 dark:bg-zinc-900">
+    <div className="rounded-2xl bg-white shadow-xs ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">
       <LocationEffects location={location} effects={effects} heading={heading} />
     </div>
   );

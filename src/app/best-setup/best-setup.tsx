@@ -653,7 +653,7 @@ function OwnedItemsCard({
                     : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white',
                 )}
               >
-                {label} <span className="tabular-nums text-xs font-normal">{formatNumber(items[key].length)}</span>
+                {label} <span className="text-xs font-normal tabular-nums">{formatNumber(items[key].length)}</span>
               </button>
             ))}
           </div>
@@ -803,7 +803,7 @@ function Results({
                   : 'bg-white ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800',
               )}
             >
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-sm font-semibold tabular-nums text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-sm font-semibold text-zinc-700 tabular-nums dark:bg-zinc-800 dark:text-zinc-300">
                 {index + 1}
               </span>
               <div className="min-w-0 flex-1 space-y-1">
@@ -827,14 +827,14 @@ function Results({
                     <span className="truncate">{itemName}</span>
                   </p>
                 ))}
-                <p className="text-xs tabular-nums text-zinc-600 dark:text-zinc-400">
+                <p className="text-xs text-zinc-600 tabular-nums dark:text-zinc-400">
                   {formatNumber(result.trap.power)} {powerTypeLabel(result.trap.powerType)} power,{' '}
                   {formatNumber(result.trap.luck)} luck, {result.trap.attraction}% attraction bonus
                 </p>
               </div>
               <div className="flex items-end justify-between gap-4 sm:flex-col sm:items-end">
                 <p className="text-right">
-                  <span className="block text-2xl font-semibold tabular-nums text-zinc-950 dark:text-white">
+                  <span className="block text-2xl font-semibold text-zinc-950 tabular-nums dark:text-white">
                     {goal.kind === 'points' || goal.kind === 'gold'
                       ? formatNumber(Math.round(score(result, goal)))
                       : score(result, goal).toFixed(goal.kind === 'mouse' ? 2 : 1)}
@@ -862,7 +862,7 @@ function Results({
         <button
           type="button"
           onClick={() => setShown(shown + PAGE)}
-          className="w-full rounded-xl px-3 py-2 text-sm font-medium text-zinc-700 ring-1 ring-zinc-200 hover:ring-zinc-300 hover:text-zinc-950 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:text-white"
+          className="w-full rounded-xl px-3 py-2 text-sm font-medium text-zinc-700 ring-1 ring-zinc-200 hover:text-zinc-950 hover:ring-zinc-300 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:text-white"
         >
           Show {Math.min(PAGE, results.length - shown)} more
         </button>

@@ -3,6 +3,10 @@
   "printWidth": 120,
   "singleQuote": true,
   "sortPackageJson": false,
+  "sortTailwindcss": {
+    "stylesheet": "./src/app/styles.css",
+    "functions": ["clsx"]
+  },
   "ignorePatterns": [
     ".next/**",
     ".open-next/**",

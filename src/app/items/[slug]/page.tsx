@@ -219,7 +219,7 @@ function StatRow({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-4 px-4 py-2.5">
       <span className="shrink-0 text-sm text-zinc-600 dark:text-zinc-400">{label}</span>
-      <span className="min-w-0 text-right text-sm font-medium tabular-nums break-words text-zinc-900 dark:text-white">
+      <span className="min-w-0 text-right text-sm font-medium break-words text-zinc-900 tabular-nums dark:text-white">
         {value}
       </span>
     </div>
@@ -401,7 +401,7 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
         {(stats || ranks || estimatorParam) && (
           <div className={clsx('max-w-md', image && 'sm:ml-46')}>
             {stats && <StatsTable stats={stats} />}
-            {ranks && <p className="mt-2 text-xs tabular-nums text-zinc-600 dark:text-zinc-400">{ranks}</p>}
+            {ranks && <p className="mt-2 text-xs text-zinc-600 tabular-nums dark:text-zinc-400">{ranks}</p>}
             {estimatorParam && (
               <p className="mt-3 text-sm">
                 <Link
@@ -438,14 +438,14 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
                 <Link
                   key={environment.name}
                   href={`/locations/${environment.id}`}
-                  className="inline-flex rounded-full ring-1 ring-zinc-200 bg-white px-3 py-1.5 text-sm text-zinc-700 transition hover:ring-pink-300 hover:text-pink-700 dark:ring-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:ring-pink-800 dark:hover:text-pink-300"
+                  className="inline-flex rounded-full bg-white px-3 py-1.5 text-sm text-zinc-700 ring-1 ring-zinc-200 transition hover:text-pink-700 hover:ring-pink-300 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:text-pink-300 dark:hover:ring-pink-800"
                 >
                   {environment.name}
                 </Link>
               ) : (
                 <span
                   key={environment.name}
-                  className="inline-flex rounded-full ring-1 ring-zinc-200 bg-white px-3 py-1.5 text-sm text-zinc-500 dark:ring-zinc-800 dark:bg-zinc-900 dark:text-zinc-400"
+                  className="inline-flex rounded-full bg-white px-3 py-1.5 text-sm text-zinc-500 ring-1 ring-zinc-200 dark:bg-zinc-900 dark:text-zinc-400 dark:ring-zinc-800"
                 >
                   {environment.name}
                 </span>
@@ -463,7 +463,7 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
               <Link
                 key={skin.id}
                 href={`/items/${itemSlug(skin.type)}`}
-                className="inline-flex items-center gap-2 rounded-full ring-1 ring-zinc-200 bg-white px-3 py-1.5 text-sm text-zinc-700 transition hover:ring-pink-300 hover:text-pink-700 dark:ring-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:ring-pink-800 dark:hover:text-pink-300"
+                className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-sm text-zinc-700 ring-1 ring-zinc-200 transition hover:text-pink-700 hover:ring-pink-300 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:text-pink-300 dark:hover:ring-pink-800"
               >
                 {skin.images?.thumbnail && (
                   <GameImage src={itemImageUrl(skin.type)} className="size-6 shrink-0 rounded" />
@@ -494,7 +494,7 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
               <li key={peer.id}>
                 <Link
                   href={`/items/${itemSlug(peer.type)}`}
-                  className="inline-flex items-center gap-2 rounded-full ring-1 ring-zinc-200 bg-white px-3 py-1.5 text-sm text-zinc-700 transition hover:ring-pink-300 hover:text-pink-700 dark:ring-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:ring-pink-800 dark:hover:text-pink-300"
+                  className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-sm text-zinc-700 ring-1 ring-zinc-200 transition hover:text-pink-700 hover:ring-pink-300 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:text-pink-300 dark:hover:ring-pink-800"
                 >
                   {peer.images?.thumbnail && (
                     <GameImage src={itemImageUrl(peer.type)} className="size-6 shrink-0 rounded" />

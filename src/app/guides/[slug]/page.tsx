@@ -124,7 +124,7 @@ export default async function Guide({ params }: { params: Promise<{ slug: string
           <h2 id="contents-heading" className="text-sm font-semibold text-zinc-900 dark:text-white">
             Contents
           </h2>
-          <ol className="mt-2 gap-x-6 space-y-1 text-sm sm:columns-2">
+          <ol className="mt-2 space-y-1 gap-x-6 text-sm sm:columns-2">
             {sections.map((section) => (
               <li key={section.id} className="break-inside-avoid">
                 <a

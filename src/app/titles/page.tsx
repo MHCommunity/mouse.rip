@@ -149,7 +149,7 @@ export default function TitlesPage() {
           return (
             <li
               key={title.id}
-              className="rounded-2xl ring-1 ring-zinc-200 bg-white p-5 shadow-xs dark:ring-zinc-800 dark:bg-zinc-900"
+              className="rounded-2xl bg-white p-5 shadow-xs ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800"
             >
               <div className="flex items-center gap-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -164,7 +164,7 @@ export default function TitlesPage() {
                 <div className="min-w-0 flex-1">
                   <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">{title.name}</h2>
                   {wisdom !== undefined && (
-                    <div className="text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
+                    <div className="text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
                       {wisdom.toLocaleString('en-US')} wisdom
                     </div>
                   )}

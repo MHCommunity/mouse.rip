@@ -124,7 +124,7 @@ export function TimersStrip({ className }: { className?: string }) {
                   <li key={timer.id}>
                     <Link
                       href={timerLocationHref(timer)}
-                      className="group flex h-full flex-col rounded-2xl shadow-xs ring-1 ring-zinc-200 bg-white px-3.5 py-3 transition-colors hover:ring-pink-300 hover:bg-pink-50/50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:ring-zinc-800 dark:bg-zinc-900 dark:hover:ring-pink-800 dark:hover:bg-pink-950/20"
+                      className="group flex h-full flex-col rounded-2xl bg-white px-3.5 py-3 shadow-xs ring-1 ring-zinc-200 transition-colors hover:bg-pink-50/50 hover:ring-pink-300 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:bg-zinc-900 dark:ring-zinc-800 dark:hover:bg-pink-950/20 dark:hover:ring-pink-800"
                     >
                       <span className="flex items-center gap-1.5 text-xs text-zinc-600 dark:text-zinc-400">
                         <GameImage
@@ -176,7 +176,7 @@ export function LocationTimerPanel({ locationName }: { locationName: string }) {
   return (
     <section
       aria-labelledby="timer-heading"
-      className="mt-6 rounded-2xl shadow-xs ring-1 ring-zinc-200 bg-zinc-50 dark:ring-zinc-800 dark:bg-zinc-900/60"
+      className="mt-6 rounded-2xl bg-zinc-50 shadow-xs ring-1 ring-zinc-200 dark:bg-zinc-900/60 dark:ring-zinc-800"
     >
       <h2 id="timer-heading" className="sr-only">
         {locationName} timer

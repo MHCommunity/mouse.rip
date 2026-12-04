@@ -83,7 +83,7 @@ export function ItemPicker({
           )}
           <Headless.ComboboxInput
             className={clsx(
-              'w-full rounded-xl border border-zinc-950/45 bg-white py-2.5 pr-16 text-base/6 text-zinc-950 shadow-xs placeholder:text-zinc-500 hover:border-zinc-950/60 focus:border-pink-500 focus:outline-hidden focus:ring-2 focus:ring-pink-500 sm:py-2 sm:text-sm/6 dark:border-white/35 dark:bg-white/5 dark:text-white dark:placeholder:text-zinc-400 dark:hover:border-white/45',
+              'w-full rounded-xl border border-zinc-950/45 bg-white py-2.5 pr-16 text-base/6 text-zinc-950 shadow-xs placeholder:text-zinc-500 hover:border-zinc-950/60 focus:border-pink-500 focus:ring-2 focus:ring-pink-500 focus:outline-hidden sm:py-2 sm:text-sm/6 dark:border-white/35 dark:bg-white/5 dark:text-white dark:placeholder:text-zinc-400 dark:hover:border-white/45',
               selected?.image ? 'pl-10' : 'pl-3',
             )}
             displayValue={(option: PickerOption | null) => option?.name ?? ''}
@@ -136,7 +136,7 @@ export function ItemPicker({
           {clearable && !query && (
             <Headless.ComboboxOption
               value={null}
-              className="flex cursor-default items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm text-zinc-600 select-none data-focus:bg-pink-50 data-focus:outline-2 data-focus:-outline-offset-2 data-focus:outline-pink-600 dark:data-focus:outline-pink-400 data-focus:text-pink-900 dark:text-zinc-400 dark:data-focus:bg-pink-950/50 dark:data-focus:text-pink-100"
+              className="flex cursor-default items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm text-zinc-600 select-none data-focus:bg-pink-50 data-focus:text-pink-900 data-focus:outline-2 data-focus:-outline-offset-2 data-focus:outline-pink-600 dark:text-zinc-400 dark:data-focus:bg-pink-950/50 dark:data-focus:text-pink-100 dark:data-focus:outline-pink-400"
             >
               {clearLabel}
             </Headless.ComboboxOption>
@@ -150,7 +150,7 @@ export function ItemPicker({
             <Headless.ComboboxOption
               key={option.value}
               value={option}
-              className="group flex cursor-default items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm text-zinc-900 select-none data-focus:bg-pink-50 data-focus:outline-2 data-focus:-outline-offset-2 data-focus:outline-pink-600 dark:data-focus:outline-pink-400 data-focus:text-pink-900 dark:text-zinc-100 dark:data-focus:bg-pink-950/50 dark:data-focus:text-pink-100"
+              className="group flex cursor-default items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm text-zinc-900 select-none data-focus:bg-pink-50 data-focus:text-pink-900 data-focus:outline-2 data-focus:-outline-offset-2 data-focus:outline-pink-600 dark:text-zinc-100 dark:data-focus:bg-pink-950/50 dark:data-focus:text-pink-100 dark:data-focus:outline-pink-400"
             >
               {option.image ? (
                 <GameImage

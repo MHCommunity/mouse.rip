@@ -136,7 +136,7 @@ function ValourRiftFloors({
                   <span className="text-sm font-medium text-pink-700 dark:text-pink-300">Floor {floorNum}</span>
                 )}
               </span>
-              <span className="text-sm tabular-nums text-zinc-600 dark:text-zinc-400">
+              <span className="text-sm text-zinc-600 tabular-nums dark:text-zinc-400">
                 <span className="sr-only">Floors </span>
                 {floors.map((number) => formatNumber(number)).join(', ')}
               </span>

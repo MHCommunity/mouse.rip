@@ -915,7 +915,7 @@ function PlanSection({ result }: { result: Plan }) {
                 <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
                   {groups.map(({ row, last, count }) => (
                     <tr key={row.index}>
-                      <th scope="row" className={clsx(rowHeaderClasses, 'tabular-nums whitespace-nowrap')}>
+                      <th scope="row" className={clsx(rowHeaderClasses, 'whitespace-nowrap tabular-nums')}>
                         {count > 1 ? (
                           <>
                             Nights {row.index}–{last}

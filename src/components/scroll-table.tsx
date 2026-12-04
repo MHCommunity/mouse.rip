@@ -30,7 +30,7 @@ export function ScrollTable({
       {long && (
         <a
           href={`#${endId}`}
-          className="sr-only focus:not-sr-only focus:mb-2 focus:inline-block focus:rounded-md focus:px-1 focus:text-sm focus:font-medium focus:text-pink-700 focus:outline-hidden focus:ring-2 focus:ring-pink-500 dark:focus:text-pink-300"
+          className="sr-only focus:not-sr-only focus:mb-2 focus:inline-block focus:rounded-md focus:px-1 focus:text-sm focus:font-medium focus:text-pink-700 focus:ring-2 focus:ring-pink-500 focus:outline-hidden dark:focus:text-pink-300"
         >
           Skip past the table: {label}
         </a>

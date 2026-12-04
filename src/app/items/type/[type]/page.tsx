@@ -133,7 +133,7 @@ export default async function ItemTypePage({ params }: { params: Promise<{ type:
                   className="text-base font-semibold tracking-tight text-zinc-900 dark:text-white"
                 >
                   {subgroupLabel(type, id)}
-                  <span className="ml-2 text-xs font-normal tabular-nums text-zinc-500 dark:text-zinc-400">
+                  <span className="ml-2 text-xs font-normal text-zinc-500 tabular-nums dark:text-zinc-400">
                     {formatNumber(inGroup.length)}
                   </span>
                 </h2>

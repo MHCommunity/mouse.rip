@@ -624,7 +624,7 @@ export function FloatingIslandsCalculator({ islands }: { islands: Island[] }) {
                   <tr key={goal.id}>
                     <th
                       scope="row"
-                      className={clsx(firstTdClasses, 'whitespace-normal font-normal text-zinc-700 dark:text-zinc-300')}
+                      className={clsx(firstTdClasses, 'font-normal whitespace-normal text-zinc-700 dark:text-zinc-300')}
                     >
                       {goal.label}
                     </th>

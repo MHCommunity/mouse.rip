@@ -328,7 +328,7 @@ export default function Home() {
                     <Link
                       href={href}
                       className={clsx(
-                        'group flex h-full items-center gap-3 rounded-2xl shadow-xs ring-1 ring-zinc-200 bg-white px-3.5 py-3 transition-colors focus:outline-hidden focus-visible:ring-2 dark:ring-zinc-800 dark:bg-zinc-900',
+                        'group flex h-full items-center gap-3 rounded-2xl bg-white px-3.5 py-3 shadow-xs ring-1 ring-zinc-200 transition-colors focus:outline-hidden focus-visible:ring-2 dark:bg-zinc-900 dark:ring-zinc-800',
                         ACCENTS[accent].tile,
                       )}
                     >
@@ -336,7 +336,7 @@ export default function Home() {
                         <span className="flex items-baseline justify-between gap-3">
                           <span className={clsx('text-sm font-semibold', ACCENTS[accent].name)}>{name}</span>
                           {count !== undefined && (
-                            <span className="shrink-0 text-xs tabular-nums text-zinc-600 dark:text-zinc-400">
+                            <span className="shrink-0 text-xs text-zinc-600 tabular-nums dark:text-zinc-400">
                               {formatNumber(count)} {countLabel}
                             </span>
                           )}
@@ -371,7 +371,7 @@ export default function Home() {
           ))}
 
           {/* Phones have no sidebar, so this is their way into the location pages. Folded, since it's 14 regions long. */}
-          <details className="group rounded-2xl shadow-xs ring-1 ring-zinc-200 bg-white dark:ring-zinc-800 dark:bg-zinc-900">
+          <details className="group rounded-2xl bg-white shadow-xs ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">
             <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-3.5 py-3 hover:bg-pink-50/50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:hover:bg-pink-950/20 [&::-webkit-details-marker]:hidden">
               <span>
                 <span className="block text-sm font-semibold text-zinc-900 dark:text-zinc-100">Locations</span>
@@ -389,10 +389,10 @@ export default function Home() {
                 <li key={region.id}>
                   <Link
                     href={`/regions/${region.id}`}
-                    className="inline-flex min-h-11 items-center gap-2 rounded-2xl shadow-xs ring-1 ring-zinc-200 bg-white px-3 text-sm font-medium text-zinc-800 transition-colors hover:ring-pink-300 hover:bg-pink-50/50 hover:text-pink-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 sm:min-h-9 dark:ring-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:ring-pink-800 dark:hover:bg-pink-950/20 dark:hover:text-pink-300"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-white px-3 text-sm font-medium text-zinc-800 shadow-xs ring-1 ring-zinc-200 transition-colors hover:bg-pink-50/50 hover:text-pink-700 hover:ring-pink-300 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 sm:min-h-9 dark:bg-zinc-900 dark:text-zinc-200 dark:ring-zinc-800 dark:hover:bg-pink-950/20 dark:hover:text-pink-300 dark:hover:ring-pink-800"
                   >
                     {region.name}
-                    <span className="text-xs font-normal tabular-nums text-zinc-600 dark:text-zinc-400">
+                    <span className="text-xs font-normal text-zinc-600 tabular-nums dark:text-zinc-400">
                       {region.locations.length}
                     </span>
                   </Link>

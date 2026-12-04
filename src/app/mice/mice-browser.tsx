@@ -145,7 +145,7 @@ export function MiceBrowser({
           className="w-full border-0 bg-transparent py-3 text-base text-zinc-900 placeholder:text-zinc-500 focus:outline-hidden dark:text-white dark:placeholder:text-zinc-400"
         />
         {/* Always there, so a screen reader hears the count change as the filters do. */}
-        <span role="status" className="shrink-0 text-xs tabular-nums text-zinc-600 dark:text-zinc-400">
+        <span role="status" className="shrink-0 text-xs text-zinc-600 tabular-nums dark:text-zinc-400">
           {filtering && mice && `${formatNumber(results.length)} ${results.length === 1 ? 'mouse' : 'mice'}`}
         </span>
       </div>
@@ -211,7 +211,7 @@ export function MiceBrowser({
                 <li key={mouse.id}>
                   <Link
                     href={`/mice/${slug}`}
-                    className="inline-flex items-center gap-2 rounded-full ring-1 ring-zinc-200 bg-white px-3 py-1.5 text-sm text-zinc-700 shadow-xs transition hover:ring-pink-300 hover:text-pink-700 dark:ring-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:ring-pink-800 dark:hover:text-pink-300"
+                    className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-sm text-zinc-700 shadow-xs ring-1 ring-zinc-200 transition hover:text-pink-700 hover:ring-pink-300 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:text-pink-300 dark:hover:ring-pink-800"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={mouseImageUrl(slug)} alt="" loading="lazy" className="size-6 shrink-0" />
@@ -242,7 +242,7 @@ export function MiceBrowser({
               <Link
                 key={group.slug}
                 href={`/groups/${group.slug}`}
-                className="group flex flex-col overflow-hidden rounded-2xl shadow-xs ring-1 ring-zinc-200 bg-white transition-colors hover:ring-pink-300 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:ring-zinc-800 dark:bg-zinc-900 dark:hover:ring-pink-800"
+                className="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-xs ring-1 ring-zinc-200 transition-colors hover:ring-pink-300 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:bg-zinc-900 dark:ring-zinc-800 dark:hover:ring-pink-800"
               >
                 {/* The game's banner for the group: its mice, painted together. */}
                 <GameImage
@@ -256,7 +256,7 @@ export function MiceBrowser({
                     <span className="font-semibold tracking-tight text-zinc-900 transition-colors group-hover:text-pink-700 dark:text-white dark:group-hover:text-pink-300">
                       {group.name}
                     </span>
-                    <span className="shrink-0 text-xs tabular-nums text-zinc-600 dark:text-zinc-400">
+                    <span className="shrink-0 text-xs text-zinc-600 tabular-nums dark:text-zinc-400">
                       {group.count} {group.count === 1 ? 'mouse' : 'mice'}
                     </span>
                   </span>

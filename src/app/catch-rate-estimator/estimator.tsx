@@ -357,7 +357,7 @@ function Results({
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
           <p>
             <span className="block text-sm text-zinc-700 dark:text-zinc-300">Overall catch rate</span>
-            <span className="block text-4xl font-semibold tracking-tight tabular-nums text-zinc-950 dark:text-white">
+            <span className="block text-4xl font-semibold tracking-tight text-zinc-950 tabular-nums dark:text-white">
               {percent(overall.catchRate * 100)}
             </span>
           </p>
@@ -380,7 +380,7 @@ function Results({
               className="rounded-2xl bg-white/80 px-3 py-2 ring-1 ring-zinc-200/80 dark:bg-white/5 dark:ring-zinc-700/60"
             >
               <dt className="text-xs text-zinc-600 dark:text-zinc-400">{label}</dt>
-              <dd className="mt-0.5 text-sm font-semibold tabular-nums text-zinc-900 dark:text-white">{value}</dd>
+              <dd className="mt-0.5 text-sm font-semibold text-zinc-900 tabular-nums dark:text-white">{value}</dd>
             </div>
           ))}
         </dl>
@@ -393,7 +393,7 @@ function Results({
                 className="rounded-2xl bg-white/80 px-3 py-2 ring-1 ring-zinc-200/80 dark:bg-white/5 dark:ring-zinc-700/60"
               >
                 <dt className="text-xs text-zinc-600 dark:text-zinc-400">{label}</dt>
-                <dd className="mt-0.5 text-sm font-semibold tabular-nums text-zinc-900 dark:text-white">{value}</dd>
+                <dd className="mt-0.5 text-sm font-semibold text-zinc-900 tabular-nums dark:text-white">{value}</dd>
               </div>
             ))}
           </dl>
@@ -446,21 +446,21 @@ function Results({
                     {mouse.name}
                   </Link>
                   {/* On a phone the attraction and minluck columns fold into a line under the name. */}
-                  <span className="mt-0.5 block pl-9 text-xs tabular-nums text-zinc-600 sm:hidden dark:text-zinc-400">
+                  <span className="mt-0.5 block pl-9 text-xs text-zinc-600 tabular-nums sm:hidden dark:text-zinc-400">
                     {percent(mouse.attraction, 2)} attraction
                     {mouse.minluck !== undefined && mouse.minluck > 0 ? `, minluck ${formatNumber(mouse.minluck)}` : ''}
                   </span>
                 </td>
-                <td className="hidden px-3 py-2 text-right tabular-nums text-zinc-700 sm:table-cell dark:text-zinc-300">
+                <td className="hidden px-3 py-2 text-right text-zinc-700 tabular-nums sm:table-cell dark:text-zinc-300">
                   {percent(mouse.attraction, 2)}
                 </td>
                 <td className="px-3 py-2 text-right">
                   <CatchRateCell rate={mouse.catchRate} immune={mouse.minluck === undefined} />
                 </td>
-                <td className="px-3 py-2 text-right font-semibold tabular-nums text-zinc-900 dark:text-white">
+                <td className="px-3 py-2 text-right font-semibold text-zinc-900 tabular-nums dark:text-white">
                   {mouse.catches.toFixed(2)}
                 </td>
-                <td className="hidden px-3 py-2 text-right tabular-nums text-zinc-700 sm:table-cell sm:px-4 dark:text-zinc-300">
+                <td className="hidden px-3 py-2 text-right text-zinc-700 tabular-nums sm:table-cell sm:px-4 dark:text-zinc-300">
                   {mouse.minluck === undefined ? (
                     <span title="This power type can't catch it">—</span>
                   ) : (

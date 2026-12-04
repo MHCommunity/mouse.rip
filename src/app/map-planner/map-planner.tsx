@@ -153,7 +153,7 @@ export function MapPlanner({
           }}
           placeholder={'Glazy\nAbominable Snow\nRelic Hunter'}
           spellCheck={false}
-          className="mt-2 block w-full rounded-lg border border-zinc-950/45 bg-white px-3 py-2 text-base/6 text-zinc-950 shadow-sm placeholder:text-zinc-500 focus:border-pink-500 focus:outline-hidden focus:ring-2 focus:ring-pink-500 sm:text-sm/6 dark:border-white/35 dark:bg-zinc-900 dark:text-white dark:placeholder:text-zinc-400"
+          className="mt-2 block w-full rounded-lg border border-zinc-950/45 bg-white px-3 py-2 text-base/6 text-zinc-950 shadow-sm placeholder:text-zinc-500 focus:border-pink-500 focus:ring-2 focus:ring-pink-500 focus:outline-hidden sm:text-sm/6 dark:border-white/35 dark:bg-zinc-900 dark:text-white dark:placeholder:text-zinc-400"
         />
 
         {loadFailed && (
@@ -166,7 +166,7 @@ export function MapPlanner({
           <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Mice in the plan">
             {matched.map((mouse) => (
               <li key={mouse.id}>
-                <span className="inline-flex items-center gap-1.5 rounded-2xl shadow-xs ring-1 ring-zinc-200 bg-white py-0.5 pr-1 pl-1 text-sm text-zinc-800 dark:ring-zinc-800 dark:bg-zinc-900 dark:text-zinc-200">
+                <span className="inline-flex items-center gap-1.5 rounded-2xl bg-white py-0.5 pr-1 pl-1 text-sm text-zinc-800 shadow-xs ring-1 ring-zinc-200 dark:bg-zinc-900 dark:text-zinc-200 dark:ring-zinc-800">
                   <GameImage src={mouseImageUrl(mouse.type)} width={20} height={20} className="size-5 shrink-0" />
                   {mouse.name}
                   <button
@@ -211,7 +211,7 @@ export function MapPlanner({
           {plan.guaranteed.length > 0 && (
             <section aria-labelledby="guaranteed-heading">
               <SectionHeading id="guaranteed-heading">Guaranteed attractions</SectionHeading>
-              <ul className="mt-3 divide-y divide-zinc-100 rounded-2xl shadow-xs ring-1 ring-zinc-200 bg-white dark:divide-zinc-800 dark:ring-zinc-800 dark:bg-zinc-900">
+              <ul className="mt-3 divide-y divide-zinc-100 rounded-2xl bg-white shadow-xs ring-1 ring-zinc-200 dark:divide-zinc-800 dark:bg-zinc-900 dark:ring-zinc-800">
                 {plan.guaranteed.map((entry) => (
                   <li key={entry.mouse.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 text-sm">
                     <MouseName mouse={entry.mouse} />
@@ -279,7 +279,7 @@ export function MapPlanner({
           {(plan.hard.length > 0 || plan.noData.length > 0) && (
             <section aria-labelledby="leftover-heading">
               <SectionHeading id="leftover-heading">Harder to plan</SectionHeading>
-              <ul className="mt-3 divide-y divide-zinc-100 rounded-2xl shadow-xs ring-1 ring-zinc-200 bg-white dark:divide-zinc-800 dark:ring-zinc-800 dark:bg-zinc-900">
+              <ul className="mt-3 divide-y divide-zinc-100 rounded-2xl bg-white shadow-xs ring-1 ring-zinc-200 dark:divide-zinc-800 dark:bg-zinc-900 dark:ring-zinc-800">
                 {plan.hard.map((entry) => (
                   <li key={entry.mouse.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 text-sm">
                     <MouseName mouse={entry.mouse} />
@@ -359,7 +359,7 @@ function SetupCard({
   });
 
   return (
-    <li className="rounded-2xl ring-1 ring-zinc-200 bg-white shadow-xs dark:ring-zinc-800 dark:bg-zinc-900">
+    <li className="rounded-2xl bg-white shadow-xs ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">
       <div className="flex gap-3 px-4 pt-4 pb-3">
         {place?.image ? (
           <GameImage src={place.image} width={44} height={44} className="size-11 shrink-0 rounded-md object-cover" />
@@ -378,7 +378,7 @@ function SetupCard({
               )}
               {setup.stage && <span className="font-normal text-zinc-600 dark:text-zinc-400"> ({setup.stage})</span>}
             </h3>
-            <p className="text-sm tabular-nums text-zinc-600 dark:text-zinc-400">
+            <p className="text-sm text-zinc-600 tabular-nums dark:text-zinc-400">
               <span
                 className="font-semibold text-zinc-950 dark:text-white"
                 title="Chance one hunt attracts one of these mice"

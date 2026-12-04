@@ -47,7 +47,7 @@ function Card({ children }: { children: React.ReactNode }) {
   return (
     <div className={`relative overflow-hidden ${HEADLINE_PANEL}`} role="status" aria-live="polite">
       <div className="flex items-stretch">
-        <div className="relative w-24 shrink-0 self-stretch overflow-hidden border-r border-pink-100 bg-white/60 dark:border-zinc-800 dark:from-zinc-100 dark:to-zinc-200 sm:w-32">
+        <div className="relative w-24 shrink-0 self-stretch overflow-hidden border-r border-pink-100 bg-white/60 sm:w-32 dark:border-zinc-800 dark:from-zinc-100 dark:to-zinc-200">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/images/relic-hunter.jpg"

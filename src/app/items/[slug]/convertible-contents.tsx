@@ -157,14 +157,14 @@ export function ConvertibleContents({ itemId, rows }: { itemId: number; rows: Co
                     row.name
                   )}
                 </td>
-                <td className="px-4 py-2 text-right tabular-nums text-zinc-600 dark:text-zinc-300">
+                <td className="px-4 py-2 text-right text-zinc-600 tabular-nums dark:text-zinc-300">
                   {formatQuantity(row.min, row.max)}
                 </td>
-                <td className="px-4 py-2 text-right font-medium tabular-nums text-zinc-900 dark:text-white">
+                <td className="px-4 py-2 text-right font-medium text-zinc-900 tabular-nums dark:text-white">
                   {Number(row.chance) > 0 ? `${row.chance}%` : '—'}
                 </td>
                 {showValues && (
-                  <td className="hidden px-4 py-2 text-right tabular-nums text-zinc-500 sm:table-cell dark:text-zinc-400">
+                  <td className="hidden px-4 py-2 text-right text-zinc-500 tabular-nums sm:table-cell dark:text-zinc-400">
                     {value != null ? `${formatGold(value)} gold` : '—'}
                   </td>
                 )}
@@ -177,7 +177,7 @@ export function ConvertibleContents({ itemId, rows }: { itemId: number; rows: Co
       {showValues && expectedValue > 0 && (
         <p className="mt-3 text-sm text-zinc-600 dark:text-zinc-300">
           Opening one is worth{' '}
-          <strong className="font-semibold tabular-nums text-zinc-900 dark:text-white">
+          <strong className="font-semibold text-zinc-900 tabular-nums dark:text-white">
             ~{formatGold(expectedValue)} gold
           </strong>{' '}
           on average

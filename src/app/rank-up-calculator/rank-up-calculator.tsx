@@ -315,7 +315,7 @@ export function RankUpCalculator({
         ) : (
           <>
             <p className="text-sm text-zinc-600 dark:text-zinc-400">Wisdom needed for {target.name}</p>
-            <p className="mt-1 text-3xl font-semibold tracking-tight tabular-nums text-zinc-950 dark:text-white">
+            <p className="mt-1 text-3xl font-semibold tracking-tight text-zinc-950 tabular-nums dark:text-white">
               {formatNumber(needed)}
             </p>
             <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
@@ -401,12 +401,12 @@ export function RankUpCalculator({
           <h2 id="rank-steps-heading" className="text-base/7 font-semibold text-zinc-900 dark:text-white">
             Titles on the way
           </h2>
-          <ol className="mt-3 divide-y divide-zinc-100 rounded-2xl shadow-xs ring-1 ring-zinc-200 bg-white dark:divide-zinc-800 dark:ring-zinc-800 dark:bg-zinc-900">
+          <ol className="mt-3 divide-y divide-zinc-100 rounded-2xl bg-white shadow-xs ring-1 ring-zinc-200 dark:divide-zinc-800 dark:bg-zinc-900 dark:ring-zinc-800">
             {steps.map((title) => (
               <li key={title.id} className="flex items-center gap-3 px-4 py-2.5">
                 <GameImage src={title.image} width={28} height={28} className="size-7 shrink-0" />
                 <span className="flex-1 text-sm font-medium text-zinc-900 dark:text-zinc-100">{title.name}</span>
-                <span className="text-right text-sm tabular-nums text-zinc-600 dark:text-zinc-400">
+                <span className="text-right text-sm text-zinc-600 tabular-nums dark:text-zinc-400">
                   {formatNumber(Math.ceil(title.wisdom - wisdom))} more
                 </span>
               </li>

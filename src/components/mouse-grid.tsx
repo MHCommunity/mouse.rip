@@ -21,7 +21,7 @@ export function MouseGrid({
         <li key={mouse.id}>
           <Link
             href={`/mice/${mouseSlug(mouse.type)}`}
-            className="group flex items-center gap-3 rounded-2xl ring-1 ring-zinc-200 bg-white p-3 shadow-xs transition hover:ring-pink-300 hover:shadow-md dark:ring-zinc-800 dark:bg-zinc-900 dark:hover:ring-pink-900"
+            className="group flex items-center gap-3 rounded-2xl bg-white p-3 shadow-xs ring-1 ring-zinc-200 transition hover:shadow-md hover:ring-pink-300 dark:bg-zinc-900 dark:ring-zinc-800 dark:hover:ring-pink-900"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img

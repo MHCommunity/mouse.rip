@@ -104,7 +104,7 @@ const components: Components = {
     />
   ),
   li: ({ node: _node, className, ...props }) => (
-    <li {...props} className={clsx(className, 'pl-1 [&>ul]:my-1.5 [&>ol]:my-1.5')} />
+    <li {...props} className={clsx(className, 'pl-1 [&>ol]:my-1.5 [&>ul]:my-1.5')} />
   ),
   blockquote: ({ node: _node, className, ...props }) => (
     <blockquote
@@ -160,7 +160,7 @@ const components: Components = {
       />
     ),
   table: ({ node: _node, className, ...props }) => (
-    <div className="scroll-shadows my-6 overflow-x-auto rounded-2xl ring-1 ring-zinc-200 dark:ring-zinc-800">
+    <div className="my-6 overflow-x-auto rounded-2xl ring-1 ring-zinc-200 scroll-shadows dark:ring-zinc-800">
       <table
         {...props}
         className={clsx(className, 'min-w-full divide-y divide-zinc-200 text-sm dark:divide-zinc-700')}
@@ -200,7 +200,7 @@ const SANITIZE_SCHEMA = {
 
 export function Markdown({ children, className }: { children: string; className?: string }) {
   return (
-    <div className={clsx(className, '[&>:is(p,ul,ol,h1,h2,h3,h4)]:max-w-prose [&_p]:text-pretty')}>
+    <div className={clsx(className, '[&_p]:text-pretty [&>:is(p,ul,ol,h1,h2,h3,h4)]:max-w-prose')}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeRaw, [rehypeSanitize, SANITIZE_SCHEMA]]}

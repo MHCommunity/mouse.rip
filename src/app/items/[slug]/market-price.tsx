@@ -128,7 +128,7 @@ export function PriceChart({ points }: { points: PricePoint[] }) {
   return (
     <div>
       {/* Hover readout. Holds its height when empty so the chart doesn't jump. */}
-      <div className="flex h-5 items-center justify-end gap-3 text-xs tabular-nums text-zinc-600 dark:text-zinc-400">
+      <div className="flex h-5 items-center justify-end gap-3 text-xs text-zinc-600 tabular-nums dark:text-zinc-400">
         {hovered && (
           <>
             <span>{formatDate(hovered.date)}</span>
@@ -145,7 +145,7 @@ export function PriceChart({ points }: { points: PricePoint[] }) {
           {[geometry.max, (geometry.max + geometry.min) / 2, geometry.min].map((value, i) => (
             <span
               key={i}
-              className="pointer-events-none absolute right-2 -translate-y-1/2 text-[11px] tabular-nums text-zinc-600 dark:text-zinc-400"
+              className="pointer-events-none absolute right-2 -translate-y-1/2 text-[11px] text-zinc-600 tabular-nums dark:text-zinc-400"
               style={{ top: `${(geometry.yFor(value) / H) * 100}%` }}
             >
               {formatCompact(value)}
@@ -221,7 +221,7 @@ export function PriceChart({ points }: { points: PricePoint[] }) {
       </div>
       <div
         aria-hidden="true"
-        className="mt-1 ml-11 flex justify-between text-[11px] tabular-nums text-zinc-600 dark:text-zinc-400"
+        className="mt-1 ml-11 flex justify-between text-[11px] text-zinc-600 tabular-nums dark:text-zinc-400"
       >
         <span>{formatDate(series[0].date)}</span>
         <span>{formatDate(series[series.length - 1].date)}</span>
@@ -272,7 +272,7 @@ export function MarketPrice({ itemId }: { itemId: number }) {
 
       {/* While a retry is under way the message stays, with its button, so the keyboard isn't left on nothing. */}
       {(state.status === 'error' || (state.status === 'loading' && attempt > 0)) && (
-        <p className="mt-4 rounded-2xl ring-1 ring-zinc-200 px-4 py-3 text-sm text-zinc-700 dark:ring-zinc-800 dark:text-zinc-300">
+        <p className="mt-4 rounded-2xl px-4 py-3 text-sm text-zinc-700 ring-1 ring-zinc-200 dark:text-zinc-300 dark:ring-zinc-800">
           Couldn't load prices from Markethunt.{' '}
           <button
             type="button"
@@ -330,10 +330,10 @@ function MarketCard({ itemId, data }: { itemId: number; data: MarkethuntResponse
   const low = window.reduce((best, point) => (point.price < best.price ? point : best), window[0]);
 
   return (
-    <div className="mt-4 rounded-2xl shadow-xs ring-1 ring-zinc-200 bg-white p-4 sm:p-5 dark:ring-zinc-800 dark:bg-zinc-900">
+    <div className="mt-4 rounded-2xl bg-white p-4 shadow-xs ring-1 ring-zinc-200 sm:p-5 dark:bg-zinc-900 dark:ring-zinc-800">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div className="text-3xl font-semibold tabular-nums text-zinc-900 dark:text-white">
+          <div className="text-3xl font-semibold text-zinc-900 tabular-nums dark:text-white">
             {formatGold(latest.price)}
             <span className="ml-1.5 text-base font-normal text-zinc-600 dark:text-zinc-400">gold</span>
           </div>
@@ -365,7 +365,7 @@ function MarketCard({ itemId, data }: { itemId: number; data: MarkethuntResponse
           <div
             role="group"
             aria-label="Chart range"
-            className="flex items-center gap-1 rounded-2xl ring-1 ring-zinc-200 p-0.5 dark:ring-zinc-800"
+            className="flex items-center gap-1 rounded-2xl p-0.5 ring-1 ring-zinc-200 dark:ring-zinc-800"
           >
             {RANGES.map((option) => (
               <button
@@ -383,7 +383,7 @@ function MarketCard({ itemId, data }: { itemId: number; data: MarkethuntResponse
               </button>
             ))}
           </div>
-          <div className="text-right text-xs tabular-nums text-zinc-600 dark:text-zinc-400">
+          <div className="text-right text-xs text-zinc-600 tabular-nums dark:text-zinc-400">
             <div>
               High {formatCompact(high.price)} on {formatDate(high.date)}
             </div>
@@ -427,10 +427,10 @@ function MarketCard({ itemId, data }: { itemId: number; data: MarkethuntResponse
                     <th scope="row" className="px-3 py-1.5 text-left font-normal text-zinc-700 dark:text-zinc-300">
                       {formatDate(point.date)}
                     </th>
-                    <td className="px-3 py-1.5 text-right tabular-nums text-zinc-900 dark:text-zinc-100">
+                    <td className="px-3 py-1.5 text-right text-zinc-900 tabular-nums dark:text-zinc-100">
                       {formatGold(point.price)}
                     </td>
-                    <td className="px-3 py-1.5 text-right tabular-nums text-zinc-600 dark:text-zinc-400">
+                    <td className="px-3 py-1.5 text-right text-zinc-600 tabular-nums dark:text-zinc-400">
                       {point.volume != null ? formatGold(point.volume) : ''}
                     </td>
                   </tr>
