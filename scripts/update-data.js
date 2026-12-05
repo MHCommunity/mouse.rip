@@ -63,11 +63,6 @@ const readGeneratedText = (file) => {
 
 const flushPendingFiles = () => {
   const changed = [...pendingFiles].filter(([file, contents]) => readGeneratedText(file) !== contents);
-  // Only move the refresh time (sitemap lastmod) when the data itself changed,
-  // so a week with no new data doesn't produce a commit.
-  if (changed.length > 0) {
-    changed.push(['data-updated', `${JSON.stringify({ updatedAt: new Date().toISOString() })}\n`]);
-  }
   for (const [file, contents] of changed) {
     fs.writeFileSync(path.join(DATA_DIR, `${file}.json`), contents, 'utf-8');
   }
@@ -935,9 +930,6 @@ const updateRelationalData = async (items, mice) => {
     Object.keys(readGenerated('mouse-maps', {})).length,
   );
   stage('mouse-maps', mouseMaps);
-
-  // data-updated (the refresh time for sitemap lastmod) is written by
-  // flushPendingFiles, and only when some other file changed.
 };
 
 /** Below this, a setup can't help plan a map, so the planner never sees it. In hundredths of a percent. */

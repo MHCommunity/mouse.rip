@@ -11,17 +11,15 @@ import { pageMetadata } from '@/seo';
 import { getResourcesByCategory } from '@/lib/site-data';
 import { Resource } from '@/types';
 import { UserscriptTagBar } from '@/components/userscript-tag-bar';
-import { userscriptTagDescription, userscriptTagName } from '@/lib/userscript-tags';
+import { userscriptTagCounts, userscriptTagDescription, userscriptTagName } from '@/lib/userscript-tags';
 
 function getUserscriptsByTag(tag: string): Resource[] {
   return getResourcesByCategory('userscript').filter((item) => item.tags?.includes(tag));
 }
 
 export function generateStaticParams() {
-  const tags = new Set<string>();
-  getResourcesByCategory('userscript').forEach((item) => item.tags?.forEach((tag) => tags.add(tag)));
   // Next encodes params when it builds the paths, so pass the tags as-is.
-  return [...tags].map((tag) => ({ tag }));
+  return userscriptTagCounts(getResourcesByCategory('userscript')).map(({ tag }) => ({ tag }));
 }
 
 export const dynamicParams = false;

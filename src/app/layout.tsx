@@ -65,6 +65,7 @@ export const metadata: Metadata = {
     icon: [
       { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
       { url: '/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
+      { url: '/favicon.svg', sizes: 'any', type: 'image/svg+xml' },
     ],
     apple: '/apple-touch-icon.png',
   },
@@ -113,16 +114,6 @@ export default async function RootLayout({ children }: RootLayoutProps) {
                 name: 'mouse.rip',
                 url: 'https://mouse.rip',
                 sameAs: ['https://discord.gg/mousehunt', 'https://github.com/MHCommunity'],
-              },
-              // Makes us eligible for a search box in our own Google result, so
-              // people can jump straight to a mouse or item from the SERP.
-              potentialAction: {
-                '@type': 'SearchAction',
-                target: {
-                  '@type': 'EntryPoint',
-                  urlTemplate: 'https://mouse.rip/items?q={search_term_string}',
-                },
-                'query-input': 'required name=search_term_string',
               },
             }),
           }}

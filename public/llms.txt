@@ -1,0 +1,25 @@
+# mouse.rip
+
+> Community-built guides, calculators, and game data for MouseHunt.
+
+## Guides and game data
+
+- [Guides](https://mouse.rip/guides): Progression, locations, traps, and hunting strategies.
+- [Mouse database](https://mouse.rip/mice): Mouse stats, attraction rates, minimum luck, and drops.
+- [Item database](https://mouse.rip/items): Equipment, bait, charms, drop sources, and Marketplace prices where available.
+- [Regions and locations](https://mouse.rip/#browse-heading): Hunting areas grouped by region.
+
+## Tools and add-ons
+
+- [Tools](https://mouse.rip/tools): Calculators, simulators, and planners.
+- [Catch rate estimator](https://mouse.rip/catch-rate-estimator): Estimate catch rates for a location, bait, and trap setup.
+- [Best setup](https://mouse.rip/best-setup): Compare trap setups for a hunting location.
+- [Minlucks](https://mouse.rip/minlucks): Find the luck needed to guarantee a catch for each power type.
+- [Userscripts](https://mouse.rip/userscripts): Browser scripts for the game, grouped by tag.
+
+## About
+
+- [About mouse.rip](https://mouse.rip/about): Site overview and community links.
+- [XML sitemap](https://mouse.rip/sitemap.xml): Canonical URLs for guides, game data, and tools.
+
+Game data comes from [MouseHunt Community Tools](https://mhct.win/) and [MH-Tools](https://tsitu.github.io/MH-Tools/). Marketplace prices come from [Markethunt](https://markethunt.win/).

@@ -1,10 +1,11 @@
 import type { MetadataRoute } from 'next';
 
 import { getResourcesByCategory, getLocations, getOnSiteGuides } from '@/lib/site-data';
-import { getAllGameItems, getAllMice, getAllMiceGroups, getDataUpdatedAt, itemSlug, mouseSlug } from '@/lib/game-data';
+import { getAllGameItems, getAllMice, getAllMiceGroups, itemSlug, mouseSlug } from '@/lib/game-data';
 import { orderClassifications } from '@/lib/item-classifications';
 import { TOOL_PATHS } from '@/lib/tool-paths';
 import { itemImageUrl, locationImageUrl, mouseGroupImageUrl, mouseImageUrl } from '@/lib/image-urls';
+import { userscriptTagCounts } from '@/lib/userscript-tags';
 
 const BASE_URL = 'https://mouse.rip';
 
@@ -14,10 +15,6 @@ function absolute(url: string): string {
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  // When the game data was last actually refreshed — not the build time, which
-  // would claim every page changed on every deploy and get lastmod ignored.
-  const lastModified = getDataUpdatedAt();
-
   const staticRoutes = [
     '',
     '/guides',
@@ -62,8 +59,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.5,
   }));
 
-  const userscriptRoutes = getResourcesByCategory('userscript').map((item) => ({
+  const userscripts = getResourcesByCategory('userscript');
+  const userscriptRoutes = userscripts.map((item) => ({
     url: `${BASE_URL}/userscripts/${item.id}`,
+    changeFrequency: 'monthly' as const,
+    priority: 0.5,
+  }));
+
+  const userscriptTagRoutes = userscriptTagCounts(userscripts).map(({ tag }) => ({
+    url: `${BASE_URL}/userscripts/tags/${encodeURIComponent(tag)}`,
     changeFrequency: 'monthly' as const,
     priority: 0.5,
   }));
@@ -72,7 +76,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     url: `${BASE_URL}/mice/${mouseSlug(mouse.type)}`,
     // So the mouse's picture can turn up in image search, linked back here.
     ...(mouse.images ? { images: [mouseImageUrl(mouseSlug(mouse.type), 'large')] } : {}),
-    lastModified,
     changeFrequency: 'weekly' as const,
     priority: 0.6,
   }));
@@ -80,7 +83,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const groupRoutes = getAllMiceGroups().map((group) => ({
     url: `${BASE_URL}/groups/${group.id}`,
     ...(group.banner ? { images: [mouseGroupImageUrl(group.id)] } : {}),
-    lastModified,
     changeFrequency: 'weekly' as const,
     priority: 0.5,
   }));
@@ -90,7 +92,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const itemRoutes = items.map((item) => ({
     url: `${BASE_URL}/items/${itemSlug(item.type)}`,
     ...(item.images ? { images: [absolute(itemImageUrl(item.type, 'large'))] } : {}),
-    lastModified,
     changeFrequency: 'weekly' as const,
     priority: 0.5,
   }));
@@ -98,7 +99,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // The per-type hub pages, which are how crawlers reach the item pages at all.
   const itemTypeRoutes = orderClassifications(items.map((item) => item.classification || 'other')).map((type) => ({
     url: `${BASE_URL}/items/type/${type}`,
-    lastModified,
     changeFrequency: 'weekly' as const,
     priority: 0.7,
   }));
@@ -109,6 +109,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...locationRoutes,
     ...regionRoutes,
     ...userscriptRoutes,
+    ...userscriptTagRoutes,
     ...mouseRoutes,
     ...groupRoutes,
     ...itemTypeRoutes,
