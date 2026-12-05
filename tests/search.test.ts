@@ -1,5 +1,8 @@
-import { beforeAll, describe, expect, test } from 'bun:test';
+import { beforeAll, describe, expect, mock, test } from 'bun:test';
 
+import itemsSearch from '@/data/generated/game-items-search.json';
+import miceSearch from '@/data/generated/mice-search.json';
+import * as clientIndex from '@/lib/client-index';
 import {
   getStaticSearchRecords,
   loadGameItemRecords,
@@ -8,6 +11,13 @@ import {
   searchRecords,
   type SearchRecord,
 } from '@/lib/search';
+
+// On the site these are fetched from src/app/data; there's no server here, so read the same files directly.
+mock.module('@/lib/client-index', () => ({
+  ...clientIndex,
+  loadItemIndex: () => Promise.resolve(itemsSearch),
+  loadMouseIndex: () => Promise.resolve(miceSearch),
+}));
 
 let records: SearchRecord[] = [];
 

@@ -2,18 +2,6 @@ import React from 'react';
 
 import { Link } from '@/components/site-link';
 
-// Imported directly (it's tiny): the footer renders inside a client layout, so
-// going through @/lib/game-data would pull server-only data into the bundle.
-import dataUpdated from '@/data/generated/data-updated.json';
-
-/** When scripts/update-data.js last refreshed the game data, as a plain date. */
-const DATA_UPDATED = new Date(dataUpdated.updatedAt).toLocaleDateString('en-US', {
-  month: 'long',
-  day: 'numeric',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
-
 const browse = [
   { href: '/guides', label: 'Guides' },
   { href: '/mice', label: 'Mice' },
@@ -116,7 +104,7 @@ export function Footer() {
         >
           Markethunt
         </a>
-        . Game data last updated {DATA_UPDATED}. MouseHunt is a trademark of HitGrab Inc.
+        . MouseHunt is a trademark of HitGrab Inc.
       </div>
     </footer>
   );

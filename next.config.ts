@@ -1,4 +1,43 @@
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
 import type { NextConfig } from 'next';
+
+/** The folder the daily Update Data run rewrites. Everything else counts as code. */
+const GENERATED_DATA_DIR = 'src/data/generated/';
+
+/**
+ * A build ID that changes only when the code does.
+ *
+ * Next.js writes the build ID into every prerendered page, so a new random ID each build changes every page, and a
+ * deploy uploads all of them again. Hashing the code, but not the generated data, keeps the ID the same across
+ * data-only updates, so those deploys upload only the pages whose data changed. Any code change still gives a new ID,
+ * which is how a browser running the previous deploy notices it needs a full reload.
+ *
+ * Returns null, which tells Next.js to make up its own ID, when git isn't there to list the files.
+ */
+function codeBuildId(): string | null {
+  let files: string[];
+  try {
+    files = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], {
+      encoding: 'utf8',
+    }).split('\0');
+  } catch {
+    return null;
+  }
+
+  const hash = createHash('sha256');
+  for (const file of files.filter((f) => f && !f.startsWith(GENERATED_DATA_DIR)).toSorted()) {
+    // A file deleted from the working tree but not yet from git's index.
+    if (!existsSync(file)) continue;
+    hash.update(`${file}\0`).update(readFileSync(file)).update('\0');
+  }
+  // These are written into the client code at build time.
+  for (const [key, value] of Object.entries(process.env).toSorted(([a], [b]) => a.localeCompare(b))) {
+    if (key.startsWith('NEXT_PUBLIC_')) hash.update(`${key}=${value}\0`);
+  }
+  return hash.digest('hex').slice(0, 20);
+}
 
 /**
  * What the pages load today, written down as a policy.
@@ -23,6 +62,7 @@ const CONTENT_SECURITY_POLICY = [
 const nextConfig: NextConfig = {
   // Nobody needs to be told which framework this is.
   poweredByHeader: false,
+  generateBuildId: codeBuildId,
   async redirects() {
     return [
       // A short link hunters pass around. It used to live in a Cloudflare Pages _redirects file, which Workers
@@ -65,6 +105,12 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      {
+        // src/app/data's files keep their URLs between data updates, so browsers may only keep them a while. Data
+        // changes at most daily, so an hour, then one more day while a fresh copy loads in the background.
+        source: '/data/:file',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=3600, stale-while-revalidate=86400' }],
+      },
       {
         source: '/:path*',
         headers: [
