@@ -142,23 +142,13 @@ table,
 }
 
 @utility sidebar-item {
-  /* Base */
-  @apply flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left text-base/6 font-medium text-zinc-700 sm:py-2 sm:text-sm/5;
-  /* Leading icon/icon-only */
-  @apply *:data-[slot=icon]:size-6 *:data-[slot=icon]:shrink-0 *:data-[slot=icon]:fill-zinc-500 sm:*:data-[slot=icon]:size-5;
-  /* Trailing icon (down chevron or similar) */
-  @apply *:last:data-[slot=icon]:ml-auto *:last:data-[slot=icon]:size-5 sm:*:last:data-[slot=icon]:size-4;
-  /* Avatar */
-  @apply *:data-[slot=avatar]:-m-0.5 *:data-[slot=avatar]:size-7 sm:*:data-[slot=avatar]:size-6;
-  /* Hover, active and current */
-  @apply data-hover:bg-zinc-950/5 data-hover:text-zinc-950 data-hover:*:data-[slot=icon]:fill-zinc-950;
-  @apply data-active:bg-zinc-950/5 data-active:*:data-[slot=icon]:fill-zinc-950;
-  @apply data-current:bg-zinc-950/5 data-current:font-semibold data-current:text-zinc-950 data-current:*:data-[slot=icon]:fill-zinc-950;
-  /* Dark mode */
-  @apply dark:text-zinc-300 dark:*:data-[slot=icon]:fill-zinc-400;
-  @apply dark:data-hover:bg-white/5 dark:data-hover:text-white dark:data-hover:*:data-[slot=icon]:fill-white;
-  @apply dark:data-active:bg-white/5 dark:data-active:*:data-[slot=icon]:fill-white;
-  @apply dark:data-current:bg-white/10 dark:data-current:text-white dark:data-current:*:data-[slot=icon]:fill-white;
+  /*
+   * One @apply, so Tailwind orders the rules as it did for the class list: written as one @apply per group, the
+   * current item's rules came after hover's, and hovering the current item no longer changed it.
+   * Groups, in order: base, leading icon, trailing icon (a chevron or similar), avatar, hover, active, current,
+   * dark mode.
+   */
+  @apply flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left text-base/6 font-medium text-zinc-700 data-active:bg-zinc-950/5 data-current:bg-zinc-950/5 data-current:font-semibold data-current:text-zinc-950 data-hover:bg-zinc-950/5 data-hover:text-zinc-950 *:data-[slot=avatar]:-m-0.5 *:data-[slot=avatar]:size-7 *:data-[slot=icon]:size-6 *:data-[slot=icon]:shrink-0 *:data-[slot=icon]:fill-zinc-500 *:last:data-[slot=icon]:ml-auto *:last:data-[slot=icon]:size-5 data-active:*:data-[slot=icon]:fill-zinc-950 data-current:*:data-[slot=icon]:fill-zinc-950 data-hover:*:data-[slot=icon]:fill-zinc-950 sm:py-2 sm:text-sm/5 sm:*:data-[slot=avatar]:size-6 sm:*:data-[slot=icon]:size-5 sm:*:last:data-[slot=icon]:size-4 dark:text-zinc-300 dark:data-active:bg-white/5 dark:data-current:bg-white/10 dark:data-current:text-white dark:data-hover:bg-white/5 dark:data-hover:text-white dark:*:data-[slot=icon]:fill-zinc-400 dark:data-active:*:data-[slot=icon]:fill-white dark:data-current:*:data-[slot=icon]:fill-white dark:data-hover:*:data-[slot=icon]:fill-white;
 }
 
 /* A sidebar location region's open/close button: chevron, region name, then the count of its locations. */
@@ -179,21 +169,11 @@ table,
 }
 
 @utility navbar-item {
-  /* Base */
-  @apply relative flex min-w-0 items-center gap-3 rounded-lg p-2 text-left text-base/6 font-medium text-zinc-950 sm:text-sm/5;
-  /* Leading icon/icon-only */
-  @apply *:data-[slot=icon]:size-6 *:data-[slot=icon]:shrink-0 *:data-[slot=icon]:fill-zinc-500 sm:*:data-[slot=icon]:size-5;
-  /* Trailing icon (down chevron or similar) */
-  @apply *:not-nth-2:last:data-[slot=icon]:ml-auto *:not-nth-2:last:data-[slot=icon]:size-5 sm:*:not-nth-2:last:data-[slot=icon]:size-4;
-  /* Avatar */
-  @apply *:data-[slot=avatar]:-m-0.5 *:data-[slot=avatar]:size-7 *:data-[slot=avatar]:[--avatar-radius:var(--radius-md)] sm:*:data-[slot=avatar]:size-6;
-  /* Hover and active */
-  @apply data-hover:bg-zinc-950/5 data-hover:*:data-[slot=icon]:fill-zinc-950;
-  @apply data-active:bg-zinc-950/5 data-active:*:data-[slot=icon]:fill-zinc-950;
-  /* Dark mode */
-  @apply dark:text-white dark:*:data-[slot=icon]:fill-zinc-400;
-  @apply dark:data-hover:bg-white/5 dark:data-hover:*:data-[slot=icon]:fill-white;
-  @apply dark:data-active:bg-white/5 dark:data-active:*:data-[slot=icon]:fill-white;
+  /*
+   * One @apply, so Tailwind orders the rules as it did for the class list (see sidebar-item).
+   * Groups, in order: base, leading icon, trailing icon, avatar, hover, active, dark mode.
+   */
+  @apply relative flex min-w-0 items-center gap-3 rounded-lg p-2 text-left text-base/6 font-medium text-zinc-950 data-active:bg-zinc-950/5 data-hover:bg-zinc-950/5 *:data-[slot=avatar]:-m-0.5 *:data-[slot=avatar]:size-7 *:data-[slot=avatar]:[--avatar-radius:var(--radius-md)] *:data-[slot=icon]:size-6 *:data-[slot=icon]:shrink-0 *:data-[slot=icon]:fill-zinc-500 *:not-nth-2:last:data-[slot=icon]:ml-auto *:not-nth-2:last:data-[slot=icon]:size-5 data-active:*:data-[slot=icon]:fill-zinc-950 data-hover:*:data-[slot=icon]:fill-zinc-950 sm:text-sm/5 sm:*:data-[slot=avatar]:size-6 sm:*:data-[slot=icon]:size-5 sm:*:not-nth-2:last:data-[slot=icon]:size-4 dark:text-white dark:data-active:bg-white/5 dark:data-hover:bg-white/5 dark:*:data-[slot=icon]:fill-zinc-400 dark:data-active:*:data-[slot=icon]:fill-white dark:data-hover:*:data-[slot=icon]:fill-white;
 }
 
 @utility tool-card {
