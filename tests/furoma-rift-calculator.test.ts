@@ -143,6 +143,32 @@ describe('Enerchi drained per hunt', () => {
 });
 
 describe('loot', () => {
+  // Made-up rows rather than MHCT's, whose figures change with every data update.
+  test('Pagoda loot counts Furoma Rift drops only, by mouse, with the fragment chance as a fraction', () => {
+    const dropper = (mouse: string, locations: string[], likelihood: number, perCatch: number): ItemDropper => ({
+      mouse_name: mouse,
+      mouse_slug: mouse,
+      locations,
+      catches: 100,
+      drop_likelihood: likelihood,
+      drops_per_catch: perCatch,
+      min: 1,
+      max: 4,
+    });
+    const rows: Record<number, ItemDropper[]> = {
+      // Battery Fragments
+      2082: [dropper('rift-dojo-master', ['Furoma Rift'], 85, 3.4), dropper('rift-archer', ['Burroughs Rift'], 50, 1)],
+      // Rift Blossom Branch
+      2084: [dropper('rift-dojo-sensei', ['Furoma Rift', 'Burroughs Rift'], 100, 1)],
+    };
+    const fixed = pagodaLoot((itemId) => rows[itemId] ?? []);
+
+    expect(fixed).toEqual({
+      rift_dojo_master: { perCatch: { [FRAGMENT]: 3.4 }, fragmentChance: 0.85 },
+      rift_dojo_sensei: { perCatch: { [BRANCH]: 1 }, fragmentChance: 0 },
+    });
+  });
+
   test("Toast's Loot tab: 219.5 Battery Fragments at battery 10, with the Attuned base's extra one a catch", () => {
     const odds = toastOdds();
     const perHunt = yieldPerHunt(odds, loot, ATTUNED_INDUCTION_BASE, '');

@@ -1,12 +1,24 @@
+import type { Page } from '@playwright/test';
+
 import { expect, test } from './fixtures';
 
 const rows = 'main tbody tr';
 
+/**
+ * Scrolls to the foot of the page and waits for the list to grow to `count` rows. The page prerenders a stand-in table
+ * that React swaps for the real one just after it loads, so a button found before the swap can be taken out of the
+ * page before it's scrolled to. Scrolling the window holds on to no element, and the real table loads more as soon
+ * as it sees its button near the bottom.
+ */
+async function loadMoreUntil(page: Page, count: number) {
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(page.locator(rows)).toHaveCount(count);
+}
+
 test('shows 100 mice and loads more on scroll', async ({ page }) => {
   await page.goto('/mice/rankings');
   await expect(page.locator(rows)).toHaveCount(100);
-  await page.getByRole('button', { name: /^Show 100 more of/ }).scrollIntoViewIfNeeded();
-  await expect(page.locator(rows)).toHaveCount(200);
+  await loadMoreUntil(page, 200);
 });
 
 test('ranks are shared on ties and kept when filtering', async ({ page }) => {
@@ -65,10 +77,7 @@ test('the name filter goes in the address, and an empty result can be cleared', 
 
 test('going to a mouse and Back returns to the same place in a long list', async ({ page }) => {
   await page.goto('/mice/rankings');
-  for (const count of [200, 300]) {
-    await page.getByRole('button', { name: /^Show 100 more of/ }).scrollIntoViewIfNeeded();
-    await expect(page.locator(rows)).toHaveCount(count);
-  }
+  for (const count of [200, 300]) await loadMoreUntil(page, count);
   const link = page.locator(rows).nth(250).getByRole('link');
   await link.scrollIntoViewIfNeeded();
   const before = await page.evaluate(() => window.scrollY);
