@@ -18,7 +18,9 @@ import {
   getMapRelationsForItem,
   itemSlug,
   itemSlugForId,
+  prepareGameData,
 } from '@/lib/game-data';
+import { ITEM_PAGE_DATA } from '@/lib/game-data-files';
 import { descriptionToParagraphs, powerTypeLabel, POWER_TYPE_CHIP } from '@/lib/power-types';
 import type { GameItem, GameItemStats, MapRelation } from '@/types';
 import { JsonLd } from '@/components/json-ld';
@@ -32,16 +34,20 @@ import { MarketPrice } from './market-price';
 import { SectionHeading } from '@/components/section-heading';
 import { GameImage } from '@/components/game-image';
 
-export const dynamicParams = false;
+export const dynamic = 'force-static';
 
 export function generateStaticParams() {
-  return getAllGameItems().map((item) => ({ slug: itemSlug(item.type) }));
+  return getAllGameItems()
+    .filter((item) => ['weapon', 'base', 'bait'].includes(item.classification))
+    .map((item) => ({ slug: itemSlug(item.type) }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  await prepareGameData(['game-items.json']);
   const item = getGameItemBySlug(slug);
   if (!item) return { title: 'Not Found' };
+  await prepareGameData(['item-drops.json', 'convertible-contents.json']);
 
   const { title, description } = itemSeo(item, {
     contents: item.classification === 'convertible' ? getConvertibleContents(item.id) : [],
@@ -302,8 +308,10 @@ function StatsTable({ stats }: { stats: GameItemStats }) {
 
 export default async function ItemPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  await prepareGameData(['game-items.json']);
   const item = getGameItemBySlug(slug);
   if (!item) notFound();
+  await prepareGameData(ITEM_PAGE_DATA);
 
   const paragraphs = descriptionToParagraphs(item.description);
   const image = pickImage(item);

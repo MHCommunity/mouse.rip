@@ -2,6 +2,8 @@ import 'server-only';
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { getCloudflareContext } from '@opennextjs/cloudflare';
+import { cache } from 'react';
 
 import type {
   AttractionRow,
@@ -21,13 +23,34 @@ import type {
 import type { RawCatchRateData } from '@/lib/catch-rate/data';
 import { withoutIrrelevantCharms } from '@/lib/attraction';
 import { currentMapRows } from '@/lib/mouse-maps';
+import { WORKER_GAME_DATA_PATH, type EntityDataFile } from '@/lib/game-data-files';
 
-// These datasets are large (multiple MB). We read them from disk at build time
-// (pages are statically generated) instead of `import`-ing them, so they never
-// get bundled into the Cloudflare runtime worker.
+// Read from disk during builds and local Next.js runs. On-demand pages load
+// the same build's files through the Worker's static assets binding.
 const DATA_DIR = path.join(process.cwd(), 'src/data/generated');
+const workerData = new Map<string, unknown>();
+
+const loadWorkerData = cache(async (file: EntityDataFile) => {
+  if (workerData.has(file)) return;
+
+  const assets = getCloudflareContext().env.ASSETS;
+  if (!assets) throw new Error('The Worker ASSETS binding is required to load game data');
+  const response = await assets.fetch(`http://assets.local/${WORKER_GAME_DATA_PATH}/${file}`);
+  if (!response.ok) {
+    await response.body?.cancel();
+    throw new Error(`Could not load game data ${file} (${response.status})`);
+  }
+  const data: unknown = await response.json();
+  if (!workerData.has(file)) workerData.set(file, data);
+});
+
+export async function prepareGameData(files: readonly EntityDataFile[]): Promise<void> {
+  if (globalThis.navigator?.userAgent !== 'Cloudflare-Workers') return;
+  await Promise.all(files.map(loadWorkerData));
+}
 
 function readJson<T>(file: string): T {
+  if (workerData.has(file)) return workerData.get(file) as T;
   return JSON.parse(fs.readFileSync(path.join(DATA_DIR, file), 'utf-8')) as T;
 }
 

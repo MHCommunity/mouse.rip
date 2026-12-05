@@ -10,6 +10,20 @@ for (const path of PAGES) {
   });
 }
 
+for (const [path, title, section] of [
+  ['/items/unstable-curd-convertible', 'Unstable Curd', "What's inside"],
+  ['/mice/aged', 'Aged Mouse', 'Where to find it'],
+]) {
+  test(`${path} serves on-demand content and a canonical URL`, async ({ request }) => {
+    const response = await request.get(path);
+    expect(response.status()).toBe(200);
+    const html = await response.text();
+    expect(html).toContain(title);
+    expect(html).toContain(section.replaceAll("'", '&#x27;'));
+    expect(html).toContain(`<link rel="canonical" href="https://mouse.rip${path}"`);
+  });
+}
+
 test('an unknown page is a 404 with a way back', async ({ page, consoleErrors }) => {
   const response = await page.goto('/mice/not-a-real-mouse');
   expect(response?.status()).toBe(404);

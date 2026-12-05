@@ -18,7 +18,9 @@ import {
   getMouseRanks,
   groupSlugForName,
   mouseSlug,
+  prepareGameData,
 } from '@/lib/game-data';
+import { MOUSE_PAGE_DATA } from '@/lib/game-data-files';
 import {
   POWER_TYPES,
   POWER_TYPE_CHIP,
@@ -41,16 +43,20 @@ import { SectionHeading } from '@/components/section-heading';
 import { ColorScaleBadge } from '@/components/color-scale-badge';
 import { CheeseCell, LocationCell } from '@/components/mhct-cells';
 
-export const dynamicParams = false;
+export const dynamic = 'force-static';
 
 export function generateStaticParams() {
-  return getAllMice().map((mouse) => ({ slug: mouseSlug(mouse.type) }));
+  return getAllMice()
+    .filter((mouse) => mouse.group === 'Indigenous Mice' || ['acolyte', 'glazed'].includes(mouse.type))
+    .map((mouse) => ({ slug: mouseSlug(mouse.type) }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  await prepareGameData(['mice.json']);
   const mouse = getMouseBySlug(slug);
   if (!mouse) return { title: 'Not Found' };
+  await prepareGameData(['mice-attraction.json']);
 
   const { title, description } = mouseSeo(mouse, getMouseAttraction(mouse.id));
   return pageMetadata({
@@ -81,8 +87,10 @@ const accentLink =
 
 export default async function MousePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  await prepareGameData(['mice.json']);
   const mouse = getMouseBySlug(slug);
   if (!mouse) notFound();
+  await prepareGameData(MOUSE_PAGE_DATA);
 
   const paragraphs = descriptionToParagraphs(mouse.description);
   const image = mouse.images ? mouseImageUrl(slug, 'large') : undefined;
