@@ -460,11 +460,7 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
           <SectionHeading>Skins</SectionHeading>
           <div className="mt-3 flex flex-wrap gap-2">
             {skins.map((skin) => (
-              <Link
-                key={skin.id}
-                href={`/items/${itemSlug(skin.type)}`}
-                className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-sm text-zinc-700 ring-1 ring-zinc-200 transition hover:text-pink-700 hover:ring-pink-300 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:text-pink-300 dark:hover:ring-pink-800"
-              >
+              <Link key={skin.id} href={`/items/${itemSlug(skin.type)}`} className="pill-link">
                 {skin.images?.thumbnail && (
                   <GameImage src={itemImageUrl(skin.type)} className="size-6 shrink-0 rounded" />
                 )}
@@ -492,10 +488,7 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
           <ul className="mt-4 flex flex-wrap gap-2">
             {related.map((peer) => (
               <li key={peer.id}>
-                <Link
-                  href={`/items/${itemSlug(peer.type)}`}
-                  className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-sm text-zinc-700 ring-1 ring-zinc-200 transition hover:text-pink-700 hover:ring-pink-300 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:text-pink-300 dark:hover:ring-pink-800"
-                >
+                <Link href={`/items/${itemSlug(peer.type)}`} className="pill-link">
                   {peer.images?.thumbnail && (
                     <GameImage src={itemImageUrl(peer.type)} className="size-6 shrink-0 rounded" />
                   )}

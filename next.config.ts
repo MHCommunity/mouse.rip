@@ -39,6 +39,8 @@ function codeBuildId(): string | null {
   return hash.digest('hex').slice(0, 20);
 }
 
+const BUILD_ID = codeBuildId();
+
 /**
  * What the pages load today, written down as a policy.
  *
@@ -62,7 +64,12 @@ const CONTENT_SECURITY_POLICY = [
 const nextConfig: NextConfig = {
   // Nobody needs to be told which framework this is.
   poweredByHeader: false,
-  generateBuildId: codeBuildId,
+  generateBuildId: () => BUILD_ID,
+  env: {
+    // The sprite's version (see src/components/icon.tsx). Without git, a version per build: pages change every
+    // build then anyway, as Next.js makes up its own build ID.
+    ICONS_VERSION: (BUILD_ID ?? Date.now().toString(36)).slice(0, 8),
+  },
   async redirects() {
     return [
       // A short link hunters pass around. It used to live in a Cloudflare Pages _redirects file, which Workers
@@ -110,6 +117,11 @@ const nextConfig: NextConfig = {
         // changes at most daily, so an hour, then one more day while a fresh copy loads in the background.
         source: '/data/:file',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=3600, stale-while-revalidate=86400' }],
+      },
+      {
+        // Its address changes whenever the code does (see src/components/icon.tsx), so a copy never goes stale.
+        source: '/icons.svg',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
       },
       {
         source: '/:path*',

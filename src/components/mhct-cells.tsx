@@ -8,8 +8,8 @@ import { LOCATION_ALIASES } from '@/lib/map-plan';
 const cheeseLookup = lookup.cheese as Record<string, string>;
 const locationLookup = lookup.location as Record<string, string>;
 
-const linkClass =
-  'text-zinc-700 underline decoration-zinc-300 decoration-dotted underline-offset-2 hover:text-zinc-900 hover:decoration-zinc-500 dark:text-zinc-300 dark:hover:text-white';
+// Defined in styles.css: these links are on every row of a mouse's attraction table.
+const linkClass = 'link-dotted';
 
 /** A cheese name, linked to its item page when we can resolve it. */
 export function CheeseCell({ cheese }: { cheese: string }) {

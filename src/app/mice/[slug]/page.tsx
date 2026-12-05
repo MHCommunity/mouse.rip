@@ -345,10 +345,7 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
               const otherSlug = mouseSlug(other.type);
               return (
                 <li key={other.id}>
-                  <Link
-                    href={`/mice/${otherSlug}`}
-                    className="group flex h-full flex-col items-center gap-2 rounded-2xl bg-white p-3 text-center shadow-xs ring-1 ring-zinc-200 transition hover:-translate-y-0.5 hover:shadow-md hover:ring-pink-200 motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:bg-zinc-900 dark:ring-zinc-800 dark:hover:ring-pink-900"
-                  >
+                  <Link href={`/mice/${otherSlug}`} className="group mouse-card">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={mouseImageUrl(otherSlug)}

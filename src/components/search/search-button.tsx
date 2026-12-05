@@ -1,8 +1,9 @@
 'use client';
 
-import { MagnifyingGlassIcon } from '@heroicons/react/20/solid';
 import clsx from 'clsx';
 import React, { useState, useSyncExternalStore } from 'react';
+
+import { Icon } from '@/components/icon';
 
 import { useSearch } from './search-context';
 
@@ -44,9 +45,9 @@ export function SearchBar({ className }: { className?: string }) {
         className,
       )}
     >
-      <MagnifyingGlassIcon
+      <Icon
+        name="magnifying-glass"
         className="size-5 shrink-0 text-zinc-500 transition-colors group-focus-within:text-pink-600 group-hover:text-pink-600 dark:text-zinc-400"
-        aria-hidden="true"
       />
       <span className="sr-only">Search mice, items, locations, guides, and tools</span>
       <input
@@ -140,7 +141,7 @@ export function SearchButton({ className }: { className?: string }) {
         className,
       )}
     >
-      <MagnifyingGlassIcon className="size-4 shrink-0 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />
+      <Icon name="magnifying-glass" className="size-4 shrink-0 text-zinc-500 dark:text-zinc-400" />
       <span className="flex-1 text-zinc-600 max-[359px]:sr-only dark:text-zinc-400">Search…</span>
       <kbd
         aria-hidden="true"

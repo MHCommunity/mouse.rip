@@ -235,10 +235,7 @@ export default async function Location({ params }: { params: Promise<{ id: strin
               const slug = itemSlug(item.type);
               return (
                 <li key={item.id}>
-                  <Link
-                    href={`/items/${slug}`}
-                    className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-sm text-zinc-700 ring-1 ring-zinc-200 transition hover:text-pink-700 hover:ring-pink-300 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:text-pink-300 dark:hover:ring-pink-800"
-                  >
+                  <Link href={`/items/${slug}`} className="pill-link">
                     <GameImage src={itemImageUrl(slug)} width={24} height={24} className="size-6 shrink-0 rounded" />
                     {item.name}
                   </Link>

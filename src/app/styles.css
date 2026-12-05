@@ -200,6 +200,52 @@ table,
   @apply flex h-full items-start gap-4 rounded-2xl bg-white p-4 shadow-xs ring-1 ring-zinc-200 transition hover:-translate-y-0.5 hover:shadow-md hover:ring-pink-200 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:bg-zinc-900 dark:ring-zinc-800 dark:hover:ring-pink-900;
 }
 
+/* Rounded chips: a pill without colour or behaviour, and the usual linked one. */
+@utility pill {
+  @apply inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-sm ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800;
+}
+
+@utility pill-link {
+  @apply inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-sm text-zinc-700 ring-1 ring-zinc-200 transition hover:text-pink-700 hover:ring-pink-300 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:text-pink-300 dark:hover:ring-pink-800;
+}
+
+/* The links to other sites under "More references". */
+@utility pill-external {
+  @apply inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm font-medium text-zinc-600 shadow-xs ring-1 ring-zinc-200 transition hover:text-zinc-900 hover:ring-zinc-300 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:text-white;
+}
+
+/* A mouse in the "More from" grid on a mouse page. */
+@utility mouse-card {
+  @apply flex h-full flex-col items-center gap-2 rounded-2xl bg-white p-3 text-center shadow-xs ring-1 ring-zinc-200 transition hover:-translate-y-0.5 hover:shadow-md hover:ring-pink-200 motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:bg-zinc-900 dark:ring-zinc-800 dark:hover:ring-pink-900;
+}
+
+/*
+ * Cells repeated on every row of the drop and attraction tables. cell-figure leaves out padding, which differs
+ * between tables.
+ */
+@utility cell-extra {
+  /* A number shown from the sm breakpoint up, like Qty and Sample. */
+  @apply hidden px-3 py-2 text-right align-top text-zinc-600 tabular-nums sm:table-cell sm:px-4 dark:text-zinc-400;
+}
+
+@utility cell-figure {
+  @apply text-right align-top font-medium text-zinc-900 tabular-nums dark:text-white;
+}
+
+/* Under a cell's main figure on phones: what a column hidden there would have said. */
+@utility cell-note {
+  @apply block text-xs font-normal text-zinc-600 sm:hidden dark:text-zinc-400;
+}
+
+/* A mouse, item or location named in a table row. */
+@utility row-link {
+  @apply text-zinc-900 hover:text-pink-700 dark:text-white dark:hover:text-pink-300;
+}
+
+@utility link-dotted {
+  @apply text-zinc-700 underline decoration-zinc-300 decoration-dotted underline-offset-2 hover:text-zinc-900 hover:decoration-zinc-500 dark:text-zinc-300 dark:hover:text-white;
+}
+
 /*
  * A soft shadow on whichever side of a wide table has more to scroll to. The local layers cover the shadows at each
  * end and scroll with the content, so a shadow only shows while there's something hidden behind it.

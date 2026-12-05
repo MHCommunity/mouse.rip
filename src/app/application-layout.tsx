@@ -26,18 +26,7 @@ import { PrefetchOnIntent } from '@/components/prefetch-on-intent';
 import locationsData from '@/data/locations.json';
 import type { LocationRegion } from '@/types';
 
-import {
-  AcademicCapIcon,
-  BoltIcon,
-  ChevronRightIcon,
-  HomeIcon,
-  QuestionMarkCircleIcon,
-  SwatchIcon,
-  TableCellsIcon,
-  WrenchIcon,
-} from '@heroicons/react/20/solid';
-import { CheeseIcon, MouseIcon } from '@/components/game-icons';
-import { DiscordIcon, GitHubIcon } from '@/components/social-icon';
+import { Icon } from '@/components/icon';
 import { Avatar } from '@/components/avatar';
 import { locationImageUrl } from '@/lib/image-urls';
 import { TOOL_PATHS } from '@/lib/tool-paths';
@@ -70,7 +59,7 @@ function LocationRegionGroup({ region, pathname }: { region: LocationRegion; pat
         // Styles the chevron, name and count too, and turns the chevron when open: see styles.css.
         className="sidebar-region-toggle"
       >
-        <ChevronRightIcon aria-hidden="true" />
+        <Icon name="chevron-right" />
         <span>{region.name}</span>
         <span>{region.locations.length}</span>
       </button>
@@ -147,7 +136,7 @@ export function ApplicationLayout({ children }: ApplicationLayoutProps) {
               )}
               <SidebarSection>
                 <SidebarItem href="/" current={pathname === '/'}>
-                  <HomeIcon aria-hidden="true" />
+                  <Icon name="home" />
                   <SidebarLabel>Home</SidebarLabel>
                 </SidebarItem>
                 <SidebarItem
@@ -159,26 +148,26 @@ export function ApplicationLayout({ children }: ApplicationLayoutProps) {
                     pathname.startsWith('/trap-special-effects')
                   }
                 >
-                  <AcademicCapIcon aria-hidden="true" />
+                  <Icon name="academic-cap" />
                   <SidebarLabel>Guides</SidebarLabel>
                 </SidebarItem>
                 <SidebarItem href="/extensions" current={pathname.startsWith('/extension')}>
-                  <BoltIcon aria-hidden="true" />
+                  <Icon name="bolt" />
                   <SidebarLabel>Extensions</SidebarLabel>
                 </SidebarItem>
                 <SidebarItem
                   href="/tools"
                   current={pathname === '/tools' || pathname.startsWith('/tools/') || TOOL_PATHS.includes(pathname)}
                 >
-                  <WrenchIcon aria-hidden="true" />
+                  <Icon name="wrench" />
                   <SidebarLabel>Tools</SidebarLabel>
                 </SidebarItem>
                 <SidebarItem href="/spreadsheets" current={pathname.startsWith('/spreadsheet')}>
-                  <TableCellsIcon aria-hidden="true" />
+                  <Icon name="table-cells" />
                   <SidebarLabel>Spreadsheets</SidebarLabel>
                 </SidebarItem>
                 <SidebarItem href="/userscripts" current={pathname.startsWith('/userscript')}>
-                  <SwatchIcon aria-hidden="true" />
+                  <Icon name="swatch" />
                   <SidebarLabel>Userscripts</SidebarLabel>
                 </SidebarItem>
                 <SidebarItem
@@ -187,11 +176,11 @@ export function ApplicationLayout({ children }: ApplicationLayoutProps) {
                     pathname.startsWith('/mice') || pathname.startsWith('/mouse') || pathname.startsWith('/groups')
                   }
                 >
-                  <MouseIcon aria-hidden="true" />
+                  <Icon name="mouse" />
                   <SidebarLabel>Mice</SidebarLabel>
                 </SidebarItem>
                 <SidebarItem href="/items" current={pathname.startsWith('/item')}>
-                  <CheeseIcon aria-hidden="true" />
+                  <Icon name="cheese" />
                   <SidebarLabel>Items</SidebarLabel>
                 </SidebarItem>
               </SidebarSection>
@@ -206,17 +195,17 @@ export function ApplicationLayout({ children }: ApplicationLayoutProps) {
               <SidebarDivider />
               <SidebarSection>
                 <SidebarItem href="/about" current={pathname.startsWith('/about')}>
-                  <QuestionMarkCircleIcon aria-hidden="true" />
+                  <Icon name="question-mark-circle" />
                   <SidebarLabel>About</SidebarLabel>
                 </SidebarItem>
                 <SidebarItem href="https://github.com/MHCommunity" target="_blank" rel="noopener noreferrer">
-                  <GitHubIcon />
+                  <Icon name="github" />
                   <SidebarLabel>
                     GitHub<span className="sr-only"> (opens in a new tab)</span>
                   </SidebarLabel>
                 </SidebarItem>
                 <SidebarItem href="https://discord.gg/mousehunt" target="_blank" rel="noopener noreferrer">
-                  <DiscordIcon />
+                  <Icon name="discord" />
                   <SidebarLabel>
                     Discord<span className="sr-only"> (opens in a new tab)</span>
                   </SidebarLabel>

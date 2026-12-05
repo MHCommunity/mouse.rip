@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { ChevronRightIcon } from '@heroicons/react/20/solid';
+import { Icon } from '@/components/icon';
 import { Link } from '@/components/link';
 import { scriptJson } from '@/components/json-ld';
 
@@ -35,9 +35,7 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
           const isLast = index === items.length - 1;
           return (
             <li key={`${crumb.name}-${index}`} className="flex items-center gap-x-1.5">
-              {index > 0 && (
-                <ChevronRightIcon className="size-4 shrink-0 text-zinc-300 dark:text-zinc-600" aria-hidden="true" />
-              )}
+              {index > 0 && <Icon name="chevron-right" className="size-4 shrink-0 text-zinc-300 dark:text-zinc-600" />}
               {crumb.href && !isLast ? (
                 <Link
                   href={crumb.href}

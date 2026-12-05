@@ -131,16 +131,16 @@ function AttractionTable({
                   {row.charm ?? <span className="text-zinc-500 dark:text-zinc-400">None</span>}
                 </td>
               )}
-              <td className="px-3 py-2 text-right align-top font-medium text-zinc-900 tabular-nums sm:px-4 dark:text-white">
+              <td className="px-3 py-2 cell-figure sm:px-4">
                 {formatAttractionRate(row.rate)}
                 {/* On phones the Sample column is hidden, so the sample rides under the rate. */}
-                <span className="block text-xs font-normal whitespace-nowrap text-zinc-600 sm:hidden dark:text-zinc-400">
+                <span className="cell-note whitespace-nowrap">
                   {row.total_hunts
                     ? `${formatCompactNumber(row.total_hunts)} ${row.total_hunts === 1 ? 'hunt' : 'hunts'}`
                     : 'MH-Tools'}
                 </span>
               </td>
-              <td className="hidden px-3 py-2 text-right align-top text-zinc-600 tabular-nums sm:table-cell sm:px-4 dark:text-zinc-400">
+              <td className="cell-extra">
                 {/* MH-Tools rows come without a hunt count. */}
                 {row.total_hunts ? (
                   formatNumber(row.total_hunts)
@@ -162,7 +162,7 @@ function MapChips({ rows }: { rows: MouseMapRow[] }) {
       {rows.map((row) => (
         <li
           key={row.map}
-          className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-sm text-zinc-700 ring-1 ring-zinc-200 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800"
+          className="pill text-zinc-700 dark:text-zinc-300"
           title={`On ${formatNumber(row.seen_maps)} of ${formatNumber(row.total_maps)} maps`}
         >
           {mapName(row.map)}
@@ -209,10 +209,7 @@ function DropsTable({ rows, showLocation }: { rows: MouseDrop[]; showLocation: b
             <tr key={row.id}>
               <td className="px-3 py-2 align-top sm:px-4">
                 {row.slug ? (
-                  <Link
-                    href={`/items/${row.slug}`}
-                    className="text-zinc-900 hover:text-pink-700 dark:text-white dark:hover:text-pink-300"
-                  >
+                  <Link href={`/items/${row.slug}`} className="row-link">
                     {row.name}
                   </Link>
                 ) : (
@@ -239,18 +236,14 @@ function DropsTable({ rows, showLocation }: { rows: MouseDrop[]; showLocation: b
                   )}
                 </td>
               )}
-              <td className="hidden px-3 py-2 text-right align-top text-zinc-600 tabular-nums sm:table-cell sm:px-4 dark:text-zinc-400">
-                {formatQuantity(row.min, row.max) || '—'}
-              </td>
-              <td className="py-2 pr-3 pl-1 text-right align-top font-medium text-zinc-900 tabular-nums sm:px-4 dark:text-white">
+              <td className="cell-extra">{formatQuantity(row.min, row.max) || '—'}</td>
+              <td className="py-2 pr-3 pl-1 cell-figure sm:px-4">
                 {row.drop_likelihood}%{/* On phones Qty and Sample are hidden, so the sample rides under the rate. */}
-                <span className="block text-xs font-normal text-zinc-600 sm:hidden dark:text-zinc-400">
+                <span className="cell-note">
                   {formatCompactNumber(row.catches)} {row.catches === 1 ? 'catch' : 'catches'}
                 </span>
               </td>
-              <td className="hidden px-3 py-2 text-right align-top text-zinc-600 tabular-nums sm:table-cell sm:px-4 dark:text-zinc-400">
-                {formatCount(row.catches, 'catch', 'catches')}
-              </td>
+              <td className="cell-extra">{formatCount(row.catches, 'catch', 'catches')}</td>
             </tr>
           ))}
         </tbody>

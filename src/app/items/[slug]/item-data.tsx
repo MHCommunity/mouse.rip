@@ -47,10 +47,7 @@ function DropsTable({ rows }: { rows: ItemDropper[] }) {
           {rows.map((row) => (
             <tr key={row.mouse_slug}>
               <td className="px-3 py-2 align-top sm:px-4">
-                <Link
-                  href={`/mice/${row.mouse_slug}`}
-                  className="text-zinc-900 hover:text-pink-700 dark:text-white dark:hover:text-pink-300"
-                >
+                <Link href={`/mice/${row.mouse_slug}`} className="row-link">
                   {row.mouse_name}
                 </Link>
               </td>
@@ -72,18 +69,14 @@ function DropsTable({ rows }: { rows: ItemDropper[] }) {
                   </details>
                 )}
               </td>
-              <td className="hidden px-3 py-2 text-right align-top text-zinc-600 tabular-nums sm:table-cell sm:px-4 dark:text-zinc-400">
-                {formatQuantity(row.min, row.max) || '—'}
-              </td>
-              <td className="py-2 pr-3 pl-1 text-right align-top font-medium text-zinc-900 tabular-nums sm:px-4 dark:text-white">
+              <td className="cell-extra">{formatQuantity(row.min, row.max) || '—'}</td>
+              <td className="py-2 pr-3 pl-1 cell-figure sm:px-4">
                 {row.drop_likelihood}%{/* On phones Qty and Sample are hidden, so the sample rides under the rate. */}
-                <span className="block text-xs font-normal text-zinc-600 sm:hidden dark:text-zinc-400">
+                <span className="cell-note">
                   {formatCompactNumber(row.catches)} {row.catches === 1 ? 'catch' : 'catches'}
                 </span>
               </td>
-              <td className="hidden px-3 py-2 text-right align-top text-zinc-600 tabular-nums sm:table-cell sm:px-4 dark:text-zinc-400">
-                {formatCount(row.catches, 'catch', 'catches')}
-              </td>
+              <td className="cell-extra">{formatCount(row.catches, 'catch', 'catches')}</td>
             </tr>
           ))}
         </tbody>
@@ -274,17 +267,12 @@ function ItemChipLink({
 
 /** A chest or other openable this item comes out of, as a pill with its picture. */
 function SourceChip({ source }: { source: { name: string; slug?: string } }) {
-  const classes =
-    'inline-flex min-h-9 items-center gap-2 rounded-full bg-white px-3 py-1.5 text-sm ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800';
   return source.slug ? (
-    <Link
-      href={`/items/${source.slug}`}
-      className={`${classes} text-zinc-700 transition hover:text-pink-700 hover:ring-pink-300 dark:text-zinc-300 dark:hover:text-pink-300 dark:hover:ring-pink-800`}
-    >
+    <Link href={`/items/${source.slug}`} className="pill-link min-h-9">
       <GameImage src={itemImageUrl(source.slug)} className="size-5 shrink-0 rounded" />
       {source.name}
     </Link>
   ) : (
-    <span className={`${classes} text-zinc-600 dark:text-zinc-400`}>{source.name}</span>
+    <span className="pill min-h-9 text-zinc-600 dark:text-zinc-400">{source.name}</span>
   );
 }

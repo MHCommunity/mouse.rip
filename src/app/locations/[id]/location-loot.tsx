@@ -19,10 +19,7 @@ function LootRow({ row }: { row: LocationLootRow }) {
   return (
     <tr>
       <td className="px-3 py-2 sm:px-4">
-        <Link
-          href={`/items/${row.slug}`}
-          className="inline-flex items-center gap-2 font-medium text-zinc-900 hover:text-pink-700 dark:text-white dark:hover:text-pink-300"
-        >
+        <Link href={`/items/${row.slug}`} className="inline-flex items-center gap-2 font-medium row-link">
           <GameImage src={itemImageUrl(row.slug)} width={24} height={24} className="size-6 shrink-0 rounded" />
           {row.name}
         </Link>

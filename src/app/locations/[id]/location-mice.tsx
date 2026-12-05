@@ -105,10 +105,7 @@ function CheeseTitle({ cheese }: { cheese: string | null }) {
     </>
   );
   return slug ? (
-    <Link
-      href={`/items/${slug}`}
-      className="inline-flex min-w-0 items-center gap-2 text-zinc-900 hover:text-pink-700 dark:text-white dark:hover:text-pink-300"
-    >
+    <Link href={`/items/${slug}`} className="inline-flex min-w-0 items-center gap-2 row-link">
       {content}
     </Link>
   ) : (

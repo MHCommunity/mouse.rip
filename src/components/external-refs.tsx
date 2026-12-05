@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { ArrowUpRightIcon } from '@heroicons/react/20/solid';
+import { Icon } from '@/components/icon';
 import { SectionHeading } from '@/components/section-heading';
 
 function wikiName(name: string): string {
@@ -63,16 +63,10 @@ export function ExternalRefs({
       <SectionHeading>More references</SectionHeading>
       <div className="mt-3 flex flex-wrap gap-2">
         {refs.map((ref) => (
-          <a
-            key={ref.label}
-            href={ref.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm font-medium text-zinc-600 shadow-xs ring-1 ring-zinc-200 transition hover:text-zinc-900 hover:ring-zinc-300 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:text-white"
-          >
+          <a key={ref.label} href={ref.href} target="_blank" rel="noopener noreferrer" className="pill-external">
             {ref.label}
             <span className="sr-only"> (opens in a new tab)</span>
-            <ArrowUpRightIcon className="size-3.5 text-zinc-400" aria-hidden="true" />
+            <Icon name="arrow-up-right" className="size-3.5 text-zinc-400" />
           </a>
         ))}
       </div>
