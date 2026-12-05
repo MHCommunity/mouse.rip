@@ -5,7 +5,7 @@ import type { IconName } from '@/components/icon-sprite';
 /**
  * One of the icons on every page, drawn from the shared /icons.svg. Written out in full, the site's icons were
  * 14 KB of every page's HTML; the sprite is fetched once and cached. Its address carries the build ID, which
- * changes with any code change, so a browser never keeps a stale copy.
+ * changes with any code change, so a new deploy's icons are fetched straight away.
  */
 export function Icon({ name, ...props }: { name: IconName } & ComponentPropsWithoutRef<'svg'>) {
   return (

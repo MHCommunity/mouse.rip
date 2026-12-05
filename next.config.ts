@@ -119,9 +119,12 @@ const nextConfig: NextConfig = {
         headers: [{ key: 'Cache-Control', value: 'public, max-age=3600, stale-while-revalidate=86400' }],
       },
       {
-        // Its address changes whenever the code does (see src/components/icon.tsx), so a copy never goes stale.
+        // Its address changes whenever the code does (see src/components/icon.tsx), so a deploy reaches browsers at
+        // once. Not immutable: the route serves the current sprite whatever the address says, so a page from the
+        // previous deploy can still fetch the new one under its old address. A day's cache lets that copy correct
+        // itself.
         source: '/icons.svg',
-        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400' }],
       },
       {
         source: '/:path*',

@@ -4,8 +4,8 @@ import { Link } from '@/components/site-link';
 
 import React from 'react';
 
-import { HomeIcon } from '@heroicons/react/20/solid';
 import { Heading } from '@/components/heading';
+import { Icon } from '@/components/icon';
 import { SearchBar } from '@/components/search/search-button';
 import { ToolCard, type Tint } from '@/components/tool-card';
 import { itemImageUrl, mouseImageUrl } from '@/lib/image-urls';
@@ -77,7 +77,7 @@ export function NotFoundContent() {
         href="/"
         className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-pink-600 px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-pink-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-900"
       >
-        <HomeIcon className="size-4" aria-hidden="true" />
+        <Icon name="home" className="size-4" />
         Back to home
       </Link>
 

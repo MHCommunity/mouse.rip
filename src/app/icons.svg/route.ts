@@ -12,6 +12,12 @@ function renderIcon(component: IconComponent): SvgElement {
   return 'render' in component ? component.render({}, null) : component({});
 }
 
+const XML_ESCAPES: Record<string, string> = { '&': '&amp;', '"': '&quot;', '<': '&lt;', '>': '&gt;' };
+
+function escapeXml(value: string): string {
+  return value.replace(/[&"<>]/g, (character) => XML_ESCAPES[character]);
+}
+
 function attribute(name: string): string {
   return name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
 }
@@ -26,7 +32,7 @@ function markup(node: ReactNode): string {
   const { children, ...props } = node.props;
   const attributes = Object.entries(props)
     .filter(([, value]) => value != null)
-    .map(([name, value]) => ` ${attribute(name)}="${String(value)}"`)
+    .map(([name, value]) => ` ${attribute(name)}="${escapeXml(String(value))}"`)
     .join('');
   return `<${node.type}${attributes}>${markup(children as ReactNode)}</${node.type}>`;
 }
@@ -34,7 +40,7 @@ function markup(node: ReactNode): string {
 function sprite(): string {
   const symbols = Object.entries(SPRITE_ICONS).map(([name, component]) => {
     const svg = renderIcon(component as unknown as IconComponent);
-    return `<symbol id="${name}" viewBox="${svg.props.viewBox ?? '0 0 20 20'}">${markup(svg.props.children)}</symbol>`;
+    return `<symbol id="${name}" viewBox="${escapeXml(svg.props.viewBox ?? '0 0 20 20')}">${markup(svg.props.children)}</symbol>`;
   });
   return `<svg xmlns="http://www.w3.org/2000/svg">${symbols.join('')}</svg>`;
 }
