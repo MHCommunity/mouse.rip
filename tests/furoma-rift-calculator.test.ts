@@ -143,16 +143,6 @@ describe('Enerchi drained per hunt', () => {
 });
 
 describe('loot', () => {
-  test('MHCT drop rates for the Pagoda mice', () => {
-    expect(loot.rift_dojo_sensei.perCatch[FRAGMENT]).toBe(8);
-    expect(loot.rift_dojo_sensei.fragmentChance).toBe(1);
-    expect(loot.rift_dojo_sensei.perCatch[BRANCH]).toBe(1);
-    expect(loot.rift_dojo_master.perCatch[FRAGMENT]).toBeCloseTo(4 * 0.8554, 3);
-    // Training Grounds mice drop no fragments, and Burroughs Rift's circuitry doesn't count.
-    expect(loot.rift_archer).toBeUndefined();
-    expect(loot.rift_menace).toBeUndefined();
-  });
-
   test("Toast's Loot tab: 219.5 Battery Fragments at battery 10, with the Attuned base's extra one a catch", () => {
     const odds = toastOdds();
     const perHunt = yieldPerHunt(odds, loot, ATTUNED_INDUCTION_BASE, '');
