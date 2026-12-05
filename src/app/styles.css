@@ -132,6 +132,75 @@ table,
 }
 
 /*
+ * Named class lists for elements repeated on every page. Each page is stored several times over (its HTML and its
+ * RSC payloads), so a 1,000-character class list on a dozen sidebar rows was costing megabytes across the site.
+ */
+
+/* Expands an element's hit area to at least 44×44px on touch devices. */
+@utility touch-target {
+  @apply absolute top-1/2 left-1/2 size-[max(100%,2.75rem)] -translate-x-1/2 -translate-y-1/2 pointer-fine:hidden;
+}
+
+@utility sidebar-item {
+  /* Base */
+  @apply flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left text-base/6 font-medium text-zinc-700 sm:py-2 sm:text-sm/5;
+  /* Leading icon/icon-only */
+  @apply *:data-[slot=icon]:size-6 *:data-[slot=icon]:shrink-0 *:data-[slot=icon]:fill-zinc-500 sm:*:data-[slot=icon]:size-5;
+  /* Trailing icon (down chevron or similar) */
+  @apply *:last:data-[slot=icon]:ml-auto *:last:data-[slot=icon]:size-5 sm:*:last:data-[slot=icon]:size-4;
+  /* Avatar */
+  @apply *:data-[slot=avatar]:-m-0.5 *:data-[slot=avatar]:size-7 sm:*:data-[slot=avatar]:size-6;
+  /* Hover, active and current */
+  @apply data-hover:bg-zinc-950/5 data-hover:text-zinc-950 data-hover:*:data-[slot=icon]:fill-zinc-950;
+  @apply data-active:bg-zinc-950/5 data-active:*:data-[slot=icon]:fill-zinc-950;
+  @apply data-current:bg-zinc-950/5 data-current:font-semibold data-current:text-zinc-950 data-current:*:data-[slot=icon]:fill-zinc-950;
+  /* Dark mode */
+  @apply dark:text-zinc-300 dark:*:data-[slot=icon]:fill-zinc-400;
+  @apply dark:data-hover:bg-white/5 dark:data-hover:text-white dark:data-hover:*:data-[slot=icon]:fill-white;
+  @apply dark:data-active:bg-white/5 dark:data-active:*:data-[slot=icon]:fill-white;
+  @apply dark:data-current:bg-white/10 dark:data-current:text-white dark:data-current:*:data-[slot=icon]:fill-white;
+}
+
+/* A sidebar location region's open/close button: chevron, region name, then the count of its locations. */
+@utility sidebar-region-toggle {
+  @apply flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm/5 font-medium text-zinc-700 hover:bg-zinc-950/5 hover:text-zinc-950 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 sm:py-1.5 dark:text-zinc-300 dark:hover:bg-white/5 dark:hover:text-white;
+  & > svg {
+    @apply size-4 shrink-0 fill-zinc-500 transition-transform motion-reduce:transition-none dark:fill-zinc-400;
+  }
+  &[aria-expanded='true'] > svg {
+    @apply rotate-90;
+  }
+  & > :nth-child(2) {
+    @apply flex-1 truncate;
+  }
+  & > :nth-child(3) {
+    @apply text-xs text-zinc-600 tabular-nums dark:text-zinc-400;
+  }
+}
+
+@utility navbar-item {
+  /* Base */
+  @apply relative flex min-w-0 items-center gap-3 rounded-lg p-2 text-left text-base/6 font-medium text-zinc-950 sm:text-sm/5;
+  /* Leading icon/icon-only */
+  @apply *:data-[slot=icon]:size-6 *:data-[slot=icon]:shrink-0 *:data-[slot=icon]:fill-zinc-500 sm:*:data-[slot=icon]:size-5;
+  /* Trailing icon (down chevron or similar) */
+  @apply *:not-nth-2:last:data-[slot=icon]:ml-auto *:not-nth-2:last:data-[slot=icon]:size-5 sm:*:not-nth-2:last:data-[slot=icon]:size-4;
+  /* Avatar */
+  @apply *:data-[slot=avatar]:-m-0.5 *:data-[slot=avatar]:size-7 *:data-[slot=avatar]:[--avatar-radius:var(--radius-md)] sm:*:data-[slot=avatar]:size-6;
+  /* Hover and active */
+  @apply data-hover:bg-zinc-950/5 data-hover:*:data-[slot=icon]:fill-zinc-950;
+  @apply data-active:bg-zinc-950/5 data-active:*:data-[slot=icon]:fill-zinc-950;
+  /* Dark mode */
+  @apply dark:text-white dark:*:data-[slot=icon]:fill-zinc-400;
+  @apply dark:data-hover:bg-white/5 dark:data-hover:*:data-[slot=icon]:fill-white;
+  @apply dark:data-active:bg-white/5 dark:data-active:*:data-[slot=icon]:fill-white;
+}
+
+@utility tool-card {
+  @apply flex h-full items-start gap-4 rounded-2xl bg-white p-4 shadow-xs ring-1 ring-zinc-200 transition hover:-translate-y-0.5 hover:shadow-md hover:ring-pink-200 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:bg-zinc-900 dark:ring-zinc-800 dark:hover:ring-pink-900;
+}
+
+/*
  * A soft shadow on whichever side of a wide table has more to scroll to. The local layers cover the shadows at each
  * end and scroll with the content, so a shadow only shows while there's something hidden behind it.
  */

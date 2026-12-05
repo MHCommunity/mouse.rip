@@ -67,14 +67,12 @@ function LocationRegionGroup({ region, pathname }: { region: LocationRegion; pat
         aria-expanded={expanded}
         aria-controls={listId}
         onClick={() => setExpanded(!expanded)}
-        className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm/5 font-medium text-zinc-700 hover:bg-zinc-950/5 hover:text-zinc-950 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 sm:py-1.5 dark:text-zinc-300 dark:hover:bg-white/5 dark:hover:text-white"
+        // Styles the chevron, name and count too, and turns the chevron when open: see styles.css.
+        className="sidebar-region-toggle"
       >
-        <ChevronRightIcon
-          aria-hidden="true"
-          className={`size-4 shrink-0 fill-zinc-500 transition-transform motion-reduce:transition-none dark:fill-zinc-400 ${expanded ? 'rotate-90' : ''}`}
-        />
-        <span className="flex-1 truncate">{region.name}</span>
-        <span className="text-xs text-zinc-600 tabular-nums dark:text-zinc-400">{region.locations.length}</span>
+        <ChevronRightIcon aria-hidden="true" />
+        <span>{region.name}</span>
+        <span>{region.locations.length}</span>
       </button>
       {expanded && (
         <div id={listId} className="mb-2 ml-3 border-l border-zinc-950/5 pl-1 dark:border-white/10">
@@ -148,11 +146,7 @@ export function ApplicationLayout({ children }: ApplicationLayoutProps) {
                 </div>
               )}
               <SidebarSection>
-                <SidebarItem
-                  href="/"
-                  current={pathname === '/'}
-                  className="rounded focus:ring-2 focus:ring-pink-500 focus:outline-hidden"
-                >
+                <SidebarItem href="/" current={pathname === '/'}>
                   <HomeIcon aria-hidden="true" />
                   <SidebarLabel>Home</SidebarLabel>
                 </SidebarItem>
@@ -164,40 +158,26 @@ export function ApplicationLayout({ children }: ApplicationLayoutProps) {
                     pathname.startsWith('/titles') ||
                     pathname.startsWith('/trap-special-effects')
                   }
-                  className="rounded focus:ring-2 focus:ring-pink-500 focus:outline-hidden"
                 >
                   <AcademicCapIcon aria-hidden="true" />
                   <SidebarLabel>Guides</SidebarLabel>
                 </SidebarItem>
-                <SidebarItem
-                  href="/extensions"
-                  current={pathname.startsWith('/extension')}
-                  className="rounded focus:ring-2 focus:ring-pink-500 focus:outline-hidden"
-                >
+                <SidebarItem href="/extensions" current={pathname.startsWith('/extension')}>
                   <BoltIcon aria-hidden="true" />
                   <SidebarLabel>Extensions</SidebarLabel>
                 </SidebarItem>
                 <SidebarItem
                   href="/tools"
                   current={pathname === '/tools' || pathname.startsWith('/tools/') || TOOL_PATHS.includes(pathname)}
-                  className="rounded focus:ring-2 focus:ring-pink-500 focus:outline-hidden"
                 >
                   <WrenchIcon aria-hidden="true" />
                   <SidebarLabel>Tools</SidebarLabel>
                 </SidebarItem>
-                <SidebarItem
-                  href="/spreadsheets"
-                  current={pathname.startsWith('/spreadsheet')}
-                  className="rounded focus:ring-2 focus:ring-pink-500 focus:outline-hidden"
-                >
+                <SidebarItem href="/spreadsheets" current={pathname.startsWith('/spreadsheet')}>
                   <TableCellsIcon aria-hidden="true" />
                   <SidebarLabel>Spreadsheets</SidebarLabel>
                 </SidebarItem>
-                <SidebarItem
-                  href="/userscripts"
-                  current={pathname.startsWith('/userscript')}
-                  className="rounded focus:ring-2 focus:ring-pink-500 focus:outline-hidden"
-                >
+                <SidebarItem href="/userscripts" current={pathname.startsWith('/userscript')}>
                   <SwatchIcon aria-hidden="true" />
                   <SidebarLabel>Userscripts</SidebarLabel>
                 </SidebarItem>
@@ -206,16 +186,11 @@ export function ApplicationLayout({ children }: ApplicationLayoutProps) {
                   current={
                     pathname.startsWith('/mice') || pathname.startsWith('/mouse') || pathname.startsWith('/groups')
                   }
-                  className="rounded focus:ring-2 focus:ring-pink-500 focus:outline-hidden"
                 >
                   <MouseIcon aria-hidden="true" />
                   <SidebarLabel>Mice</SidebarLabel>
                 </SidebarItem>
-                <SidebarItem
-                  href="/items"
-                  current={pathname.startsWith('/item')}
-                  className="rounded focus:ring-2 focus:ring-pink-500 focus:outline-hidden"
-                >
+                <SidebarItem href="/items" current={pathname.startsWith('/item')}>
                   <CheeseIcon aria-hidden="true" />
                   <SidebarLabel>Items</SidebarLabel>
                 </SidebarItem>

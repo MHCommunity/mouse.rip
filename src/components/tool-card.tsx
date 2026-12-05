@@ -36,8 +36,8 @@ export function ToolCard({
   headingLevel?: 2 | 3 | 4;
 }) {
   const Title = `h${headingLevel}` as const;
-  const className =
-    'group flex h-full items-start gap-4 rounded-2xl bg-white p-4 shadow-xs ring-1 ring-zinc-200 transition hover:-translate-y-0.5 hover:shadow-md hover:ring-pink-200 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:bg-zinc-900 dark:ring-zinc-800 dark:hover:ring-pink-900';
+  // group: the title's group-hover colour keys off it. The rest of the card's styles are in styles.css.
+  const className = 'group tool-card';
   const body = (
     <>
       {image && (
