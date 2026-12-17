@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { CloudIcon } from '@heroicons/react/20/solid';
+import { toolArt } from '@/components/field-guide/tools';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { PageHeader } from '@/components/page-header';
 import { PageLink } from '@/components/page-link';
@@ -26,7 +26,7 @@ export default function FloatingIslandsCalculatorPage() {
   }));
 
   return (
-    <div className="max-w-3xl">
+    <>
       <Breadcrumbs
         items={[
           { name: 'Home', href: '/' },
@@ -35,19 +35,15 @@ export default function FloatingIslandsCalculatorPage() {
         ]}
       />
       <PageHeader
-        icon={CloudIcon}
-        iconClassName="bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300"
+        image={toolArt['floating-islands-calculator']}
         title="Floating Islands calculator"
-        description={
-          <>
-            Pick your island and board in the <PageLink href="/locations/floating-islands">Floating Islands</PageLink>{' '}
-            to see how many hunts it takes to reach and catch the warden or Paragon, and how much Sky Glass, Sky Ore,
-            and curd you'd bring home for each place you could retreat. Ported from 50's{' '}
-            <PageLink href={SHEET_URL}>Floating Islands Sim</PageLink> spreadsheet.
-          </>
-        }
+        description="Compare Sky Glass, Sky Ore and curd drops for different boards and retreat points."
       />
       <FloatingIslandsCalculator islands={islands} />
-    </div>
+      <footer className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-(--muted)">
+        <PageLink href="/locations/floating-islands">Mice and loot</PageLink>
+        <PageLink href={SHEET_URL}>50’s Floating Islands Sim</PageLink>
+      </footer>
+    </>
   );
 }
