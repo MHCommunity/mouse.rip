@@ -2,8 +2,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
+import { itemArtwork } from '../src/lib/image-urls.ts';
 import { compressImage, folderOf } from './compress-image.js';
 import { imageType } from './image-signature.js';
+import { itemIcon } from './item-icon.js';
 
 // Puts the images the site serves into the i.mouse.rip R2 bucket, from the data `update:data` already saved.
 // Only images the bucket doesn't have yet are downloaded, and they're uploaded together at the end. Large item and
@@ -11,10 +13,14 @@ import { imageType } from './image-signature.js';
 //
 // Needs rclone with a remote for the bucket. IMAGES_REMOTE names it (default "imouserip:i-mouse-rip").
 // Pass --dry-run to list what's missing without downloading or uploading anything.
+// --local-icons builds just the item icons in public/ without contacting the bucket through rclone.
 
 const root = path.join(import.meta.dir, '..');
 const REMOTE = process.env.IMAGES_REMOTE ?? 'imouserip:i-mouse-rip';
 const DRY_RUN = process.argv.includes('--dry-run');
+const LOCAL_ICONS = process.argv.includes('--local-icons');
+const ICON_DIR = 'images/items/icons/';
+const MIRROR = process.env.IMAGES_DIR;
 
 async function readJson(file) {
   return JSON.parse(await fs.promises.readFile(path.join(root, file), 'utf8'));
@@ -58,7 +64,16 @@ function bucketImages() {
 async function download(urls) {
   for (const url of [urls].flat().filter(Boolean)) {
     if (!isImageUrl(url)) {
-      console.error(`Skipping ${url}: not an https URL on a host the game's art comes from.`);
+      console.error(`Skipping ${url}: expected an HTTPS URL from a game art host.`);
+      continue;
+    }
+    if (MIRROR && LOCAL_ICONS) {
+      const { hostname, pathname } = new URL(url);
+      if (hostname !== 'i.mouse.rip') continue;
+      const file = path.join(MIRROR, pathname);
+      if (!fs.existsSync(file)) continue;
+      const bytes = await fs.promises.readFile(file);
+      if (imageType(bytes)) return bytes;
       continue;
     }
     let data;
@@ -120,10 +135,23 @@ function wantedImages({ mice, items, groups, environments, regions }) {
 
   for (const item of items) {
     const images = item.images ?? {};
-    want([images.upscaled, images.best, images.large, images.thumbnail], imagePath(item.type, 'items', 'large', 'png'));
-    want([images.thumbnail, images.best, images.large], imagePath(item.type, 'items', 'thumbnail', 'png'));
-    // How weapons, bases and skins are drawn in a trap setup. Nothing shows them yet; kept so they're there when it does.
+    const large = [images.upscaled, images.transparent_large, images.best, images.large, images.thumbnail];
+    want(large, imagePath(item.type, 'items', 'large', 'png'));
+    want(
+      [images.transparent, images.thumbnail, images.best, images.large],
+      imagePath(item.type, 'items', 'thumbnail', 'png'),
+    );
+    // The site also uses this cutout for equipment without upscaled art.
     want(images.trap, imagePath(item.type, 'items', 'trap', 'png'));
+
+    // Prefer the mapped upscales. For game-hosted art, reuse the copy on our image
+    // host, falling back to the API sources when a new item has no copy yet.
+    const { folder, slug: artSlug } = itemArtwork(item.type);
+    if (artSlug !== slug(item.type)) continue; // Shares another item's icon.
+    const source = imagePath(item.type, 'items', folder, 'png');
+    const urls = folder === 'trap' ? [images.trap] : large;
+    const mapped = images.upscaled?.startsWith('https://i.mouse.rip/') ? images.upscaled : null;
+    want([mapped, `https://i.mouse.rip/${source}`, ...urls], imagePath(item.type, 'items', 'icons', folder, 'webp'));
   }
 
   for (const group of groups) {
@@ -159,26 +187,23 @@ const [mice, items, groups, environments, regions] = await Promise.all([
 ]);
 
 const wanted = wantedImages({ mice, items, groups, environments, regions });
-const existing = bucketImages();
-const missing = [...wanted].filter(([key]) => !existing.has(key));
 
-console.log(`${wanted.size} images used, ${existing.size} in the bucket, ${missing.length} missing.`);
-
-if (DRY_RUN) {
-  for (const [key] of missing) console.log(`  ${key}`);
-} else if (missing.length > 0) {
-  // Downloads are saved in the bucket's layout, then uploaded in one go.
-  const staging = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'mouse-rip-images-'));
+async function saveImages(entries, directory) {
   let saved = 0;
-  const queue = [...missing];
+  const queue = [...entries];
   await Promise.all(
     Array.from({ length: DOWNLOADS_AT_ONCE }, async () => {
       for (let next = queue.shift(); next; next = queue.shift()) {
         const [key, urls] = next;
         const downloaded = await download(urls);
-        const data = downloaded && (await compressImage(downloaded, folderOf(key)));
-        if (!data) continue;
-        const file = path.join(staging, key);
+        if (!downloaded) {
+          console.error(`No source found for ${key}`);
+          continue;
+        }
+        const data = key.startsWith(ICON_DIR)
+          ? await itemIcon(downloaded, folderOf(key) === ICON_DIR + 'trap')
+          : await compressImage(downloaded, folderOf(key));
+        const file = path.join(directory, key);
         await fs.promises.mkdir(path.dirname(file), { recursive: true });
         await fs.promises.writeFile(file, data);
         saved++;
@@ -186,6 +211,20 @@ if (DRY_RUN) {
     }),
   );
 
+  return saved;
+}
+
+async function updateBucket() {
+  const existing = bucketImages();
+  const missing = [...wanted].filter(([key]) => !existing.has(key));
+  console.log(`${wanted.size} images used, ${existing.size} in the bucket, ${missing.length} missing.`);
+  if (DRY_RUN || !missing.length) {
+    for (const [key] of missing) console.log(`  ${key}`);
+    return;
+  }
+  // Downloads are saved in the bucket's layout, then uploaded in one go.
+  const staging = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'mouse-rip-images-'));
+  const saved = await saveImages(missing, staging);
   if (saved > 0) {
     console.log(`Uploading ${saved} images...`);
     try {
@@ -197,4 +236,17 @@ if (DRY_RUN) {
   }
   await fs.promises.rm(staging, { recursive: true, force: true });
   console.log(`Uploaded ${saved} of ${missing.length} missing images.`);
+}
+
+if (LOCAL_ICONS) {
+  const icons = [...wanted].filter(([key]) => key.startsWith(ICON_DIR));
+  if (DRY_RUN) {
+    for (const [key] of icons) console.log(`  ${key}`);
+  } else {
+    const saved = await saveImages(icons, path.join(root, 'public'));
+    console.log(`Generated ${saved} of ${icons.length} icons in public/${ICON_DIR}`);
+    if (saved !== icons.length) process.exitCode = 1;
+  }
+} else {
+  await updateBucket();
 }

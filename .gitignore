@@ -12,6 +12,9 @@
 /.next/
 /out/
 
+# Local previews of the item icons normally served by i.mouse.rip
+/public/images/items/icons/
+
 # production
 /build
 

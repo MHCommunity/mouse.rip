@@ -66,6 +66,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   generateBuildId: () => BUILD_ID,
   env: {
+    // A local icon build can be checked before publishing any files to the image bucket.
+    LOCAL_ITEM_ICONS: existsSync('public/images/items/icons') ? '1' : '0',
     // The sprite's version (see src/components/icon.tsx). Without git, a version per build: pages change every
     // build then anyway, as Next.js makes up its own build ID.
     ICONS_VERSION: (BUILD_ID ?? Date.now().toString(36)).slice(0, 8),

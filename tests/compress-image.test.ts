@@ -1,8 +1,10 @@
 import { describe, expect, test } from 'bun:test';
+import UPNG from '@pdf-lib/upng';
 import sharp from 'sharp';
 
 import { compressImage, folderOf, isAnimatedPng } from '../scripts/compress-image.js';
 import { imageType } from '../scripts/image-signature.js';
+import { itemIcon } from '../scripts/item-icon.js';
 
 /** A noisy picture, so compression has something to work on. */
 async function picture(size: number, format: 'png' | 'jpeg' | 'gif') {
@@ -51,6 +53,52 @@ describe('compressImage', () => {
     const png = await picture(500, 'png');
     expect(await compressImage(png, 'images/items/thumbnail')).toBe(png);
     expect(await compressImage(png, 'images/items/trap')).toBe(png);
+  });
+});
+
+describe('itemIcon', () => {
+  test('fits the original inside 96px without stretching small artwork', async () => {
+    for (const width of [320, 80]) {
+      const bytes = await sharp({ create: { width, height: width / 2, channels: 4, background: '#ffffff88' } })
+        .png()
+        .toBuffer();
+      const icon = await itemIcon(bytes, false);
+      const size = Math.min(width, 96);
+      expect(await sharp(icon).metadata()).toMatchObject({
+        format: 'webp',
+        width: size,
+        height: size / 2,
+        hasAlpha: true,
+      });
+    }
+  });
+
+  test('centers white equipment on transparent padding', async () => {
+    const sprite = await sharp({ create: { width: 80, height: 40, channels: 4, background: 'white' } })
+      .extend({ top: 180, bottom: 20, left: 10, right: 150, background: '#00000000' })
+      .png()
+      .toBuffer();
+    const icon = await itemIcon(sprite, true);
+    const { data, info } = await sharp(icon).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    expect(info).toMatchObject({ width: 192, height: 192 });
+    const alpha = (x: number, y: number) => data[(192 * y + x) * 4 + 3];
+    expect(alpha(96, 10)).toBe(0);
+    expect(alpha(96, 180)).toBe(0);
+    expect(alpha(10, 96)).toBe(255);
+    expect(alpha(180, 96)).toBe(255);
+  });
+
+  test('keeps animated PNG frames and their durations', async () => {
+    const frame = (value: number) => new Uint8Array(120 * 120 * 4).fill(value).buffer;
+    const bytes = Buffer.from(UPNG.encode([frame(0), frame(255)], 120, 120, 0, [80, 120]));
+    const icon = await itemIcon(bytes, false);
+    expect(await sharp(icon).metadata()).toMatchObject({
+      format: 'webp',
+      width: 96,
+      height: 96,
+      pages: 2,
+      delay: [80, 120],
+    });
   });
 });
 
