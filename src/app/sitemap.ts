@@ -1,3 +1,4 @@
+import { references, powerPages } from '@/lib/reference';
 import type { MetadataRoute } from 'next';
 
 import { getResourcesByCategory, getLocations, getOnSiteGuides } from '@/lib/site-data';
@@ -25,10 +26,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/mice',
     '/mice/rankings',
     '/items',
+    '/locations',
     '/about',
     '/titles',
-    '/trap-special-effects',
     ...TOOL_PATHS,
+    ...[...references, ...powerPages].map((item) => item.href).filter((href) => !TOOL_PATHS.includes(href)),
   ].map((path) => ({
     url: `${BASE_URL}${path}`,
     changeFrequency: 'weekly' as const,

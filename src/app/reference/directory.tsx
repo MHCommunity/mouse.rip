@@ -1,0 +1,285 @@
+'use client';
+import { TYPE_ART } from '../items/type-art';
+import { itemImageUrl } from '@/lib/image-urls';
+import { ItemPicker } from '@/components/item-picker';
+import { SearchField } from '@/components/field-guide/search-field';
+import { formatNumber } from '@/utils';
+import { useRef, useState } from 'react';
+import { GameImage } from '@/components/game-image';
+import { Link } from '@/components/site-link';
+import { StatIcon } from '@/components/trap-stat';
+import { PowerTypeName } from '@/components/power-type';
+import { normalizeSearchText } from '@/lib/normalize-search-text';
+import styles from './reference.module.css';
+
+export type Entry = {
+  name: string;
+  image?: string;
+  href?: string;
+  text?: string;
+  rank?: number;
+  limited?: boolean;
+  stats?: { power: number; luck: number; powerBonus?: string };
+  detail?: string;
+  type?: string;
+  group?: string;
+  links?: { name: string; href?: string }[];
+  more?: string;
+  search?: string;
+};
+
+export function Directory({
+  entries,
+  label,
+  by,
+  groupImages,
+  ranks,
+  types = false,
+  inlineLinks = false,
+}: {
+  entries: Entry[];
+  label: string;
+  by?: string;
+  ranks?: { name: string; order: number }[];
+  groupImages?: Record<string, string>;
+  types?: boolean;
+  inlineLinks?: boolean;
+}) {
+  const search = useRef<HTMLInputElement>(null);
+  const [upToRank, setUpToRank] = useState(true);
+  const [limited, setLimited] = useState(false);
+  const [sort, setSort] = useState('rank');
+  const [query, setQuery] = useState('');
+  const [group, setGroup] = useState('');
+  const [power, setPower] = useState('');
+  const [limit, setLimit] = useState(24);
+  const terms = normalizeSearchText(query).split(' ').filter(Boolean);
+  const rank = ranks?.find((r) => r.name === group);
+  const options = ranks?.map((r) => r.name) ?? [
+    ...new Set(entries.map((item) => item.group).filter((value): value is string => !!value)),
+  ];
+  const filtered = entries.filter((item) => {
+    if ((power && item.type !== power) || (item.limited && !limited)) return false;
+    if (rank && upToRank) {
+      if (item.rank === undefined || item.rank > rank.order) return false;
+    } else if (group && item.group !== group) return false;
+    if (!terms.length) return true;
+    const text = normalizeSearchText(
+      [
+        item.name,
+        item.type,
+        item.text,
+        item.group,
+        item.detail,
+        item.search,
+        ...(item.links ?? []).map((link) => link.name),
+      ].join(' '),
+    );
+    return terms.every((term) => text.includes(term));
+  });
+  if (sort === 'power' || sort === 'luck') {
+    filtered.sort((a, b) => (b.stats?.[sort] ?? 0) - (a.stats?.[sort] ?? 0));
+  } else if (rank && upToRank) {
+    filtered.sort((a, b) => (b.rank ?? 0) - (a.rank ?? 0));
+  }
+  function reset() {
+    setQuery('');
+    setGroup('');
+    setPower('');
+    setUpToRank(true);
+    setLimited(false);
+    setSort('rank');
+    setLimit(24);
+    search.current?.focus();
+  }
+  return (
+    <section aria-label={label}>
+      <div className={styles.controls}>
+        <SearchField
+          ref={search}
+          className={styles.search}
+          aria-label={'Search ' + label}
+          placeholder={'Search ' + label}
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setLimit(24);
+          }}
+        />
+        {by && (
+          <div className={styles.filter}>
+            {options.length <= 6 ? (
+              <select
+                className="w-full"
+                aria-label={'Filter by ' + by}
+                value={group}
+                onChange={(event) => {
+                  setGroup(event.target.value);
+                  setLimit(24);
+                }}
+              >
+                <option value="">All {by}</option>
+                {options.map((name) => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <ItemPicker
+                label={'Filter by ' + by}
+                hideLabel
+                value={group}
+                clearable
+                clearLabel={'All ' + by}
+                placeholder={'All ' + by}
+                options={options.map((name) => ({ value: name, name, image: groupImages?.[name] }))}
+                onChange={(value) => {
+                  setGroup(value);
+                  setLimit(24);
+                }}
+              />
+            )}
+          </div>
+        )}
+        {types && (
+          <div className={styles.filter}>
+            <ItemPicker
+              label="Filter by equipment"
+              hideLabel
+              value={power}
+              clearable
+              clearLabel="All equipment"
+              placeholder="All equipment"
+              options={[...new Set(entries.map((item) => item.type).filter((value): value is string => !!value))]
+                .sort()
+                .map((value) => ({
+                  value,
+                  name: value === 'base' ? 'Bases' : value[0].toUpperCase() + value.slice(1),
+                  image: value === 'base' ? itemImageUrl(TYPE_ART.base) : '/images/power-types/' + value + '.png',
+                }))}
+              onChange={(value) => {
+                setPower(value);
+                setLimit(24);
+              }}
+            />
+          </div>
+        )}
+        {ranks && (
+          <div className="flex w-full flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+            <label className="flex items-center gap-2">
+              Sort by
+              <select
+                value={sort}
+                onChange={(e) => {
+                  setSort(e.target.value);
+                  setLimit(24);
+                }}
+              >
+                <option value="rank">Rank</option>
+                <option value="power">Highest power</option>
+                <option value="luck">Highest luck</option>
+              </select>
+            </label>
+            <label className="flex min-h-8 items-center gap-2">
+              <input
+                type="checkbox"
+                checked={upToRank}
+                onChange={(e) => {
+                  setUpToRank(e.target.checked);
+                  setLimit(24);
+                }}
+              />
+              Available at my rank
+            </label>
+            <label className="flex min-h-8 items-center gap-2">
+              <input
+                type="checkbox"
+                checked={limited}
+                onChange={(e) => {
+                  setLimited(e.target.checked);
+                  setLimit(24);
+                }}
+              />
+              Include limited editions
+            </label>
+          </div>
+        )}
+        <span aria-live="polite" className="text-sm text-(--muted)">
+          {filtered.length.toLocaleString('en-US')} of {entries.length.toLocaleString('en-US')}
+        </span>
+        {(query || power || group || limited || !upToRank || sort !== 'rank') && (
+          <button type="button" className="min-h-9 text-sm text-(--plum) underline" onClick={reset}>
+            Clear filters
+          </button>
+        )}
+      </div>
+      {!filtered.length && <p>No matches. Try a shorter name or clear a filter.</p>}
+      <ul className={styles.list}>
+        {filtered.slice(0, limit).map((item) => (
+          <li className={styles.entry} key={item.href ?? item.name}>
+            {item.image && <GameImage src={item.image} width={46} height={46} />}
+            <div className="min-w-0">
+              {!inlineLinks && item.group && (
+                <small>
+                  {item.group}
+                  {item.limited && item.detail !== 'Limited edition' && ' · Limited edition'}
+                </small>
+              )}
+              <strong>{item.href ? <Link href={item.href}>{item.name}</Link> : item.name}</strong>
+              {item.type && item.type !== 'base' && (
+                <div>
+                  <PowerTypeName type={item.type} />
+                </div>
+              )}
+              {item.stats && (
+                <div className="flex flex-wrap gap-x-3 gap-y-1 py-1 text-sm">
+                  <span>
+                    <StatIcon stat="power" /> {formatNumber(item.stats.power)} power
+                  </span>
+                  <span>
+                    <StatIcon stat="luck" /> {item.stats.luck} luck
+                  </span>
+                  {item.stats.powerBonus && (
+                    <span>
+                      <StatIcon stat="power_bonus" /> {item.stats.powerBonus} power
+                    </span>
+                  )}
+                </div>
+              )}
+              {item.text && <p>{item.text}</p>}
+              {inlineLinks &&
+                item.links?.map((link) => (
+                  <div key={link.name}>
+                    {link.href ? (
+                      <Link className={styles.resultLink} href={link.href}>
+                        {link.name}
+                      </Link>
+                    ) : (
+                      link.name
+                    )}
+                  </div>
+                ))}
+              {item.detail && <small>{item.detail}</small>}
+              {!inlineLinks && item.links && item.links.length > 0 && (
+                <details>
+                  <summary>{item.more ?? 'Details'}</summary>
+                  <ul>
+                    {item.links.map((link, i) => (
+                      <li key={i}>{link.href ? <Link href={link.href}>{link.name}</Link> : link.name}</li>
+                    ))}
+                  </ul>
+                </details>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+      {filtered.length > limit && (
+        <button type="button" className="mt-4" onClick={() => setLimit(limit + 24)}>
+          Show {Math.min(24, filtered.length - limit)} more
+        </button>
+      )}
+    </section>
+  );
+}
