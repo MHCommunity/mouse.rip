@@ -201,6 +201,8 @@ export interface GameItemImages {
 }
 
 export interface GameItem {
+  required_title?: string;
+  status?: string;
   id: number;
   type: string;
   name: string;
@@ -215,6 +217,7 @@ export interface GameItem {
   is_tradable?: boolean;
   is_convertible?: boolean;
   is_smashable?: boolean;
+  parts?: Record<string, number>;
   is_potion?: boolean;
   is_skin?: boolean;
   is_charm?: boolean;

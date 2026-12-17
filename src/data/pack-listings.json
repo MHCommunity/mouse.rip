@@ -1,0 +1,927 @@
+{
+  "halloween_gift_basket_convertible": {
+    "items": {
+      "super_brie_cheese": 75,
+      "treat_cheese": 25,
+      "trick_cheese": 25
+    },
+    "months": 1
+  },
+  "wishing_well_basket_convertible": {
+    "items": {
+      "super_brie_cheese": 125
+    },
+    "months": 1
+  },
+  "cornucopia_gift_basket_convertible": {
+    "items": {
+      "super_brie_cheese": 125
+    },
+    "months": 1
+  },
+  "massive_festive_basket_convertible": {
+    "items": {
+      "super_brie_cheese": 1600
+    },
+    "months": 2
+  },
+  "heart_of_rabbit_gift_basket_convertible": {
+    "items": {
+      "super_brie_cheese": 200,
+      "valentine_trinket": 3,
+      "lucky_rabbit_trinket": 3
+    },
+    "months": 1
+  },
+  "mh_birthday_gift_basket_convertible": {
+    "items": {
+      "super_brie_cheese": 200,
+      "cupcake_cheese": 100
+    },
+    "months": 1
+  },
+  "muridae_gift_basket_convertible": {
+    "items": {
+      "super_brie_cheese": 15
+    },
+    "months": 1
+  },
+  "library_supply_kit_convertible": {
+    "items": {
+      "super_brie_cheese": 500,
+      "luck_power_trinket": 100,
+      "super_luck_trinket": 30,
+      "super_power_trinket": 30
+    },
+    "months": 1
+  },
+  "halloween_goodie_bag_convertible": {
+    "items": {
+      "super_brie_cheese": 400,
+      "trick_cheese": 100,
+      "treat_cheese": 100,
+      "hween_candy_stat_item": 10
+    },
+    "months": 1
+  },
+  "spooky_supply_kit_convertible": {
+    "items": {
+      "super_brie_cheese": 100,
+      "spooky_trinket": 50,
+      "trick_cheese": 25,
+      "treat_cheese": 25
+    },
+    "months": 1
+  },
+  "winter_survival_kit_convertible": {
+    "items": {
+      "festive_feta_cheese": 100,
+      "festive_trinket": 50
+    },
+    "months": 1
+  },
+  "dragon_festival_celebration_kit_convertible": {
+    "items": {
+      "super_brie_cheese": 250,
+      "firecracker_trinket": 100,
+      "cny_nitropop_potion": 15
+    },
+    "months": 1
+  },
+  "2012_bday_gift_basket_convertible": {
+    "items": {
+      "super_brie_cheese": 100,
+      "party_trinket": 20
+    },
+    "months": 1
+  },
+  "easter_2012_gift_basket_convertible": {
+    "items": {
+      "marshmallow_monterey_cheese": 80,
+      "dark_chocolate_trinket": 20
+    },
+    "months": 1
+  },
+  "cozy_cruise_gift_basket_convertible": {
+    "items": {
+      "super_brie_cheese": 100,
+      "firecracker_trinket": 35
+    },
+    "months": 1
+  },
+  "cruise_commander_crate_convertible": {
+    "items": {
+      "super_brie_cheese": 250,
+      "firecracker_trinket": 100,
+      "cny_nitropop_potion": 15
+    },
+    "months": 1
+  },
+  "2013_bday_party_pack_convertible": {
+    "items": {
+      "super_brie_cheese": 105,
+      "party_trinket": 25
+    },
+    "months": 1
+  },
+  "easter_2013_gift_basket_convertible": {
+    "items": {
+      "marshmallow_monterey_cheese": 80,
+      "dark_chocolate_trinket": 20
+    },
+    "months": 1
+  },
+  "bounty_trail_kit_convertible": {
+    "items": {
+      "super_brie_cheese": 125,
+      "rare_map_dust_stat_item": 2,
+      "sheriff_badge_trinket": 2
+    },
+    "months": 1
+  },
+  "train_raider_river_hunting_kit_convertible": {
+    "items": {
+      "super_brie_cheese": 300,
+      "trouble_area_roof_trinket": 10,
+      "trouble_area_door_trinket": 10,
+      "trouble_area_rails_trinket": 10
+    },
+    "months": 1
+  },
+  "halloween_ult_spooky_supply_bundle_convertible": {
+    "items": {
+      "super_brie_cheese": 3000,
+      "trick_cheese": 500,
+      "treat_cheese": 500,
+      "spooky_trinket": 1000,
+      "brain_trinket": 100,
+      "moon_cheese": 20,
+      "hween_candy_stat_item": 10
+    },
+    "note": "Also includes 10 Haunted Ultimate Luck Charms.",
+    "months": 4
+  },
+  "spooky_skin_pack_convertible": {
+    "items": {
+      "steam_maw_skin": 1,
+      "sentinel_shadow_skin": 1,
+      "zugzwangs_night_mare_skin": 1,
+      "costume_ambush_skin": 1,
+      "lovecraft_shelf_skin": 1,
+      "spooky_mary_onette_skin": 1,
+      "spooky_spiked_crusher_skin": 1,
+      "spooky_slac_ii_skin": 1
+    },
+    "months": 1
+  },
+  "festive_bundle_convertible": {
+    "items": {
+      "snowball_cheese": 275,
+      "festive_trinket": 275,
+      "festive_currency": 12
+    },
+    "note": "Also includes 12 Snow Blocks.",
+    "months": 4
+  },
+  "festive_skin_pack_convertible": {
+    "items": {
+      "winter_drillbot_skin": 1,
+      "winter_oasis_skin": 1,
+      "winter_steam_mk_iii_skin": 1,
+      "festive_box_trap_skin": 1,
+      "winter_slac_ii_skin": 1,
+      "winter_sphynx_skin": 1,
+      "winter_acronym_skin": 1,
+      "winter_enraged_rhinobot_skin": 1,
+      "winter_zugzwangs_skin": 1,
+      "winter_sentinel_skin": 1,
+      "winter_phantasmic_oasis_skin": 1
+    },
+    "months": 2
+  },
+  "fort_builder_lunchbox_convertible": {
+    "items": {
+      "snowball_cheese": 70,
+      "festive_trinket": 70
+    },
+    "note": "Also includes 3 Snow Blocks.",
+    "months": 1
+  },
+  "fort_construction_kit_convertible": {
+    "items": {
+      "snowball_cheese": 160,
+      "festive_trinket": 160
+    },
+    "note": "Also includes 7 Snow Blocks.",
+    "months": 2
+  },
+  "super_festive_bundle_convertible": {
+    "items": {
+      "snowball_cheese": 575,
+      "festive_trinket": 575,
+      "festive_currency": 25,
+      "festive_ultimate_power_trinket": 10
+    },
+    "note": "Also includes 25 Snow Blocks.",
+    "months": 4
+  },
+  "ultimate_festive_bundle_convertible": {
+    "items": {
+      "festive_skin_pack_convertible": 1,
+      "snowball_cheese": 875,
+      "festive_trinket": 875,
+      "festive_currency": 40,
+      "festive_ultimate_luck_trinket": 20,
+      "festive_ultimate_power_trinket": 20
+    },
+    "note": "Also includes 40 Snow Blocks.",
+    "months": 4
+  },
+  "horse_festival_celebration_kit_convertible": {
+    "items": {
+      "super_brie_cheese": 250,
+      "firecracker_trinket": 100,
+      "cny_nitropop_potion": 15
+    },
+    "months": 1
+  },
+  "lunar_athletic_pack_convertible": {
+    "items": {
+      "super_brie_cheese": 500,
+      "runny_cheese": 300,
+      "firecracker_trinket": 300,
+      "cny_nitropop_potion": 45,
+      "lucky_rabbit_trinket": 10
+    },
+    "months": 2
+  },
+  "year_of_the_horse_gift_basket_convertible": {
+    "items": {
+      "super_brie_cheese": 100,
+      "firecracker_trinket": 35
+    },
+    "months": 1
+  },
+  "cupcake_party_tower_convertible": {
+    "items": {
+      "cupcake_cheese": 500,
+      "party_trinket": 500
+    },
+    "months": 2
+  },
+  "cupcake_party_tray_convertible": {
+    "items": {
+      "cupcake_cheese": 175,
+      "party_trinket": 175
+    },
+    "months": 1
+  },
+  "sugar_rush_in_a_box_convertible": {
+    "items": {
+      "cupcake_cheese": 1200,
+      "party_trinket": 1200
+    },
+    "months": 4
+  },
+  "halloween_charm_bag_convertible": {
+    "items": {
+      "shortcut_trinket": 5,
+      "candy_trinket": 5
+    },
+    "months": 1
+  },
+  "halloween_pillowcase_convertible": {
+    "items": {
+      "super_brie_cheese": 750,
+      "trick_cheese": 300,
+      "treat_cheese": 300,
+      "hween_candy_stat_item": 15,
+      "rift_candy_stat_item": 10,
+      "shortcut_trinket": 10,
+      "candy_trinket": 10
+    },
+    "months": 2
+  },
+  "spooky_skin_pack_2_convertible": {
+    "items": {
+      "all_seeing_eye_focused_crystal_laser_skin": 1,
+      "haunted_spires_multi_crystal_laser_skin": 1,
+      "skeletal_rune_shark_skin": 1,
+      "molten_oasis_skin": 1,
+      "spirit_of_halloween_acronym_skin": 1
+    },
+    "months": 1
+  },
+  "festive_skin_pack_2_convertible": {
+    "items": {
+      "winter_crystal_tower_skin": 1,
+      "winter_reaper_perch_skin": 1
+    },
+    "note": "Also includes Winter Wreath Portal Skin.",
+    "months": 1
+  },
+  "ice_fortress_hobbyist_case_convertible": {
+    "items": {
+      "arctic_asiago_cheese": 160,
+      "festive_trinket": 160,
+      "ice_brick_stat_item": 7
+    },
+    "months": 2
+  },
+  "ice_fortress_journeyman_crate_convertible": {
+    "items": {
+      "arctic_asiago_cheese": 275,
+      "festive_trinket": 275,
+      "ice_brick_stat_item": 12,
+      "festive_currency": 12
+    },
+    "months": 4
+  },
+  "ice_fortress_starter_kit_convertible": {
+    "items": {
+      "arctic_asiago_cheese": 70,
+      "festive_trinket": 70,
+      "ice_brick_stat_item": 3
+    },
+    "months": 1
+  },
+  "ice_fortress_pro_pack_convertible": {
+    "items": {
+      "arctic_asiago_cheese": 575,
+      "festive_trinket": 575,
+      "ice_brick_stat_item": 25,
+      "festive_currency": 25,
+      "festive_ultimate_luck_trinket": 10,
+      "festive_ultimate_power_trinket": 10
+    },
+    "months": 4
+  },
+  "winter_builder_charm_kit_convertible": {
+    "items": {
+      "winter_builder_trinket": 40,
+      "arctic_asiago_cheese": 15
+    },
+    "months": 1
+  },
+  "winter_hoarder_charm_kit_convertible": {
+    "items": {
+      "winter_hoarder_trinket": 40,
+      "arctic_asiago_cheese": 15
+    },
+    "months": 1
+  },
+  "winter_miser_charm_kit_convertible": {
+    "items": {
+      "winter_miser_trinket": 40,
+      "arctic_asiago_cheese": 15
+    },
+    "months": 1
+  },
+  "be_mine_big_box_convertible": {
+    "items": {
+      "super_brie_cheese": 1000,
+      "valentine_trinket": 200,
+      "dlu_collectible": 1
+    },
+    "months": 2
+  },
+  "sheep_festival_jumbo_kit_convertible": {
+    "items": {
+      "super_brie_cheese": 2000,
+      "firecracker_trinket": 350,
+      "cny_nitropop_potion": 50
+    },
+    "months": 2
+  },
+  "year_of_the_sheep_gift_basket_convertible": {
+    "items": {
+      "super_brie_cheese": 125,
+      "firecracker_trinket": 35
+    },
+    "months": 1
+  },
+  "6_cupcakes_blue_red_convertible": {
+    "items": {
+      "birthday_cupcake_blue_stat_item": 3,
+      "birthday_cupcake_red_stat_item": 3
+    }
+  },
+  "6_cupcakes_red_yellow_convertible": {
+    "items": {
+      "birthday_cupcake_red_stat_item": 3,
+      "birthday_cupcake_yellow_stat_item": 3
+    }
+  },
+  "6_cupcakes_yellow_blue_convertible": {
+    "items": {
+      "birthday_cupcake_yellow_stat_item": 3,
+      "birthday_cupcake_blue_stat_item": 3
+    }
+  },
+  "cupcake_combo_kit_convertible": {
+    "items": {
+      "cupcake_cheese": 500,
+      "cupcake_trinket": 500
+    },
+    "months": 2
+  },
+  "6_cupcakes_blue_red_yellow_convertible": {
+    "items": {
+      "birthday_cupcake_red_stat_item": 2,
+      "birthday_cupcake_yellow_stat_item": 2,
+      "birthday_cupcake_blue_stat_item": 2
+    }
+  },
+  "adventure_gift_basket_convertible": {
+    "items": {
+      "super_brie_cheese": 250,
+      "extreme_luck_trinket": 20
+    },
+    "months": 1
+  },
+  "2015_halloween_skin_pack_convertible": {
+    "items": {
+      "steam_maw_skin": 1,
+      "sentinel_shadow_skin": 1,
+      "zugzwangs_night_mare_skin": 1,
+      "costume_ambush_skin": 1,
+      "lovecraft_shelf_skin": 1,
+      "spooky_mary_onette_skin": 1,
+      "spooky_spiked_crusher_skin": 1,
+      "spooky_slac_ii_skin": 1,
+      "all_seeing_eye_focused_crystal_laser_skin": 1,
+      "haunted_spires_multi_crystal_laser_skin": 1,
+      "skeletal_rune_shark_skin": 1,
+      "molten_oasis_skin": 1,
+      "spirit_of_halloween_acronym_skin": 1,
+      "pillowslac_slac_ii_skin": 1
+    },
+    "months": 2
+  },
+  "bigger_shuffle_pack_convertible": {
+    "items": {
+      "super_brie_cheese": 500,
+      "2014_spooky_shuffle_admission_ticket_stat_item": 30,
+      "treat_cheese": 100,
+      "trick_cheese": 100,
+      "shortcut_trinket": 5,
+      "candy_trinket": 5
+    },
+    "months": 1
+  },
+  "asiago_gift_basket_convertible": {
+    "items": {
+      "arctic_asiago_cheese": 30,
+      "festive_trinket": 30,
+      "2014_throwable_snowball_stat_item": 20
+    },
+    "months": 1
+  },
+  "festive_skin_pack_2015_convertible": {
+    "items": {
+      "winter_crystal_tower_skin": 1,
+      "winter_sentinel_skin": 1,
+      "winter_oasis_skin": 1,
+      "winter_phantasmic_oasis_skin": 1,
+      "winter_zugzwangs_skin": 1,
+      "winter_reaper_perch_skin": 1,
+      "winter_steam_mk_iii_skin": 1,
+      "winter_slac_ii_skin": 1,
+      "winter_enraged_rhinobot_skin": 1,
+      "festive_box_trap_skin": 1,
+      "winter_acronym_skin": 1,
+      "winter_sinister_portal_skin": 1,
+      "winter_drillbot_skin": 1,
+      "new_years_clockwork_portal_skin": 1,
+      "new_years_dimensional_chest_skin": 1,
+      "school_of_secret_santa_sharks_skin": 1,
+      "winter_wreath_infinite_labyrinth_skin": 1
+    },
+    "months": 2
+  },
+  "tobogganer_big_box_convertible": {
+    "items": {
+      "arctic_asiago_cheese": 300,
+      "toboggan_nitro_stat_item": 300,
+      "festive_ultimate_luck_trinket": 10,
+      "festive_ultimate_power_trinket": 10
+    },
+    "months": 2
+  },
+  "ultimate_festive_kit_convertible": {
+    "items": {
+      "arctic_asiago_cheese": 700,
+      "festive_trinket": 700,
+      "toboggan_nitro_stat_item": 700,
+      "festive_ultimate_luck_trinket": 25,
+      "festive_ultimate_power_trinket": 25
+    },
+    "months": 4
+  },
+  "monkey_festival_jumbo_kit_convertible": {
+    "items": {
+      "super_brie_cheese": 2000,
+      "firecracker_trinket": 350,
+      "cny_nitropop_potion": 50
+    },
+    "months": 2
+  },
+  "year_of_the_monkey_gift_basket_convertible": {
+    "items": {
+      "super_brie_cheese": 125,
+      "firecracker_trinket": 35
+    },
+    "months": 1
+  },
+  "extra_sweet_basket_convertible": {
+    "items": {
+      "extra_sweet_cupcake_cheese": 15,
+      "extra_sweet_cupcake_trinket": 15
+    },
+    "months": 1
+  },
+  "extra_sweet_combo_kit_convertible": {
+    "items": {
+      "extra_sweet_cupcake_cheese": 500,
+      "extra_sweet_cupcake_trinket": 100,
+      "cupcake_sprinkles_stat_item": 30
+    },
+    "months": 2
+  },
+  "ronza_rift_supply_crate_convertible": {
+    "items": {
+      "magical_string_cheese": 300,
+      "airship_trinket": 300,
+      "riftiago_cheese": 20,
+      "mist_canister_stat_item": 100,
+      "cherry_trinket": 20,
+      "gnarled_trinket": 20,
+      "wicked_gnarly_trinket": 20,
+      "rift_furoma_energy_trinket": 50,
+      "essence_a_crafting_item": 100
+    },
+    "months": 2
+  },
+  "gilded_treasure_chest_convertible": {
+    "items": {
+      "gold_stat_item": 50000,
+      "point_stat_item": 50000,
+      "gilded_trinket": 25,
+      "ancient_trinket": 100
+    },
+    "note": "The chest includes 10 Ultimate Luck, Ultimate Power or Ultimate Lucky Power Charms and 10 Super, Extreme or Ultimate Ancient Charms. You may also get a Gilded M.Y.N.O.R.C.A., NVMRC Forcefield or Sandtail Sentinel skin. The chest can also contain a Slayer Scroll Case.",
+    "months": 1
+  },
+  "rare_gilded_treasure_chest_convertible": {
+    "items": {
+      "gold_stat_item": 100000,
+      "point_stat_item": 100000,
+      "gilded_trinket": 50,
+      "ancient_trinket": 200
+    },
+    "note": "The chest includes 20 Ultimate Luck, Ultimate Power or Ultimate Lucky Power Charms and 20 Super, Extreme or Ultimate Ancient Charms. You also get a Gilded M.Y.N.O.R.C.A., NVMRC Forcefield or Sandtail Sentinel skin. The chest can also contain a Slayer Scroll Case.",
+    "months": 1
+  },
+  "gnawnian_games_competitors_kit_convertible": {
+    "items": {
+      "super_brie_cheese": 300,
+      "runny_cheese": 300,
+      "athlete_torch_trinket": 500
+    },
+    "months": 2
+  },
+  "gnawnian_games_gift_basket_convertible": {
+    "items": {
+      "runny_cheese": 50,
+      "athlete_torch_trinket": 50
+    },
+    "months": 1
+  },
+  "september_challenge_fifth_convertible": {
+    "items": {
+      "super_brie_cheese": 900,
+      "extreme_luck_trinket": 500
+    },
+    "months": 2
+  },
+  "september_challenge_first_convertible": {
+    "items": {
+      "super_brie_cheese": 200,
+      "greater_wicked_gnarly_potion": 5,
+      "vengeful_vanilla_stilton_cheese": 100,
+      "dewthief_camembert_cheese": 100
+    },
+    "months": 2
+  },
+  "september_challenge_fourth_convertible": {
+    "items": {
+      "super_brie_cheese": 200,
+      "gilded_cheese": 50,
+      "moon_cheese": 50,
+      "super_flame_march_scout_trinket": 30,
+      "super_flame_march_warrior_trinket": 30,
+      "super_flame_march_archer_trinket": 30,
+      "rift_furoma_energy_trinket": 100,
+      "maki_string_cheese": 100
+    },
+    "months": 2
+  },
+  "september_challenge_second_convertible": {
+    "items": {
+      "super_brie_cheese": 200,
+      "token_of_the_cheese_fang_craft_item": 30,
+      "token_of_the_cheese_claw_craft_item": 30,
+      "token_of_the_cheese_belt_craft_item": 30,
+      "runic_cheese": 100,
+      "oxygen_stat_item": 100,
+      "water_jet_trinket": 25,
+      "anchor_trinket": 50
+    },
+    "months": 2
+  },
+  "2016_halloween_skin_pack_convertible": {
+    "items": {
+      "spooky_endless_labyrinth_skin": 1,
+      "pillowslac_slac_ii_skin": 1,
+      "steam_maw_skin": 1,
+      "sentinel_shadow_skin": 1,
+      "zugzwangs_night_mare_skin": 1,
+      "costume_ambush_skin": 1,
+      "lovecraft_shelf_skin": 1,
+      "spooky_mary_onette_skin": 1,
+      "spooky_spiked_crusher_skin": 1,
+      "spooky_slac_ii_skin": 1,
+      "all_seeing_eye_focused_crystal_laser_skin": 1,
+      "haunted_spires_multi_crystal_laser_skin": 1,
+      "skeletal_rune_shark_skin": 1,
+      "spirit_of_halloween_acronym_skin": 1,
+      "molten_oasis_skin": 1
+    },
+    "months": 2
+  },
+  "battery_gift_box_convertible": {
+    "items": {
+      "super_brie_cheese": 50,
+      "spooky_flashlight_battery_stat_item": 50,
+      "2014_spooky_shuffle_admission_ticket_stat_item": 10
+    },
+    "months": 1
+  },
+  "flashlight_treasure_kit_convertible": {
+    "items": {
+      "super_brie_cheese": 100,
+      "spooky_flashlight_battery_stat_item": 100,
+      "rare_map_dust_stat_item": 3
+    },
+    "months": 1
+  },
+  "spooky_shuffle_ticket_box_convertible": {
+    "items": {
+      "super_brie_cheese": 900,
+      "2014_spooky_shuffle_admission_ticket_stat_item": 20
+    },
+    "months": 2
+  },
+  "festive_skin_pack_2016_convertible": {
+    "items": {
+      "winter_crystal_tower_skin": 1,
+      "winter_sentinel_skin": 1,
+      "winter_oasis_skin": 1,
+      "winter_phantasmic_oasis_skin": 1,
+      "winter_zugzwangs_skin": 1,
+      "winter_reaper_perch_skin": 1,
+      "winter_steam_mk_iii_skin": 1,
+      "winter_slac_ii_skin": 1,
+      "winter_enraged_rhinobot_skin": 1,
+      "festive_box_trap_skin": 1,
+      "winter_acronym_skin": 1,
+      "winter_sinister_portal_skin": 1,
+      "winter_drillbot_skin": 1,
+      "new_years_dimensional_chest_skin": 1,
+      "new_years_clockwork_portal_skin": 1,
+      "school_of_secret_santa_sharks_skin": 1,
+      "winter_wreath_infinite_labyrinth_skin": 1,
+      "wreath_grand_arcanum_trap_skin": 1,
+      "winter_wolfsbane_skin": 1,
+      "winter_temporal_turbine_skin": 1,
+      "winter_droid_archmagus_skin": 1
+    },
+    "months": 2
+  },
+  "gwh_gift_basket_convertible": {
+    "items": {
+      "arctic_asiago_cheese": 50,
+      "toboggan_nitro_stat_item": 20,
+      "festive_anchor_trinket": 10,
+      "festive_trinket": 10,
+      "2014_throwable_snowball_stat_item": 20
+    },
+    "months": 1
+  },
+  "gwh_supply_kit_convertible": {
+    "items": {
+      "arctic_asiago_cheese": 100,
+      "toboggan_nitro_stat_item": 100,
+      "festive_anchor_trinket": 60,
+      "festive_trinket": 30,
+      "2014_throwable_snowball_stat_item": 60
+    },
+    "months": 1
+  },
+  "year_of_the_rooster_supply_kit_convertible": {
+    "items": {
+      "lunar_new_year_2017_cheese": 100,
+      "lny_unlit_lantern_stat_item": 300
+    },
+    "months": 2
+  },
+  "sprinkley_sprinkling_kit_convertible": {
+    "items": {
+      "extra_sweet_cupcake_cheese": 100,
+      "sprinkley_sweet_cupcake_trinket": 25,
+      "cupcake_sprinkles_stat_item": 10
+    },
+    "months": 1
+  },
+  "sprinkley_sweet_basket_convertible": {
+    "items": {
+      "extra_sweet_cupcake_cheese": 20,
+      "sprinkley_sweet_cupcake_trinket": 20,
+      "cupcake_sprinkles_stat_item": 2
+    },
+    "months": 1
+  },
+  "sprinkley_sweet_combo_kit_convertible": {
+    "items": {
+      "extra_sweet_cupcake_cheese": 500,
+      "sprinkley_sweet_cupcake_trinket": 100,
+      "cupcake_sprinkles_stat_item": 30
+    },
+    "months": 2
+  },
+  "ronza_rift_supply_crate_2017_convertible": {
+    "items": {
+      "magical_string_cheese": 300,
+      "rift_airship_trinket": 400,
+      "riftiago_cheese": 20,
+      "mist_canister_stat_item": 50,
+      "cherry_trinket": 15,
+      "gnarled_trinket": 15,
+      "wicked_gnarly_trinket": 15,
+      "rift_furoma_energy_trinket": 50,
+      "ancient_string_cheese": 150,
+      "rift_quantum_quartz_stat_item": 125,
+      "runic_string_cheese_potion": 5,
+      "essence_a_crafting_item": 100
+    },
+    "months": 2
+  },
+  "g_birthday_2018_treasure_chest_convertible": {
+    "items": {
+      "gold_stat_item": 50000,
+      "point_stat_item": 50000,
+      "rewind_raclette_cheese": 10,
+      "gilded_trinket": 25,
+      "ancient_trinket": 100
+    },
+    "note": "The Anniversary Aura lasts two weeks. You may also get a Birthday trap skin. The chest can also contain a Slayer Scroll Case.",
+    "months": 1
+  },
+  "rare_g_birthday_2018_treasure_chest_convertible": {
+    "items": {
+      "gold_stat_item": 100000,
+      "point_stat_item": 100000,
+      "rewind_raclette_cheese": 20,
+      "gilded_trinket": 50,
+      "ancient_trinket": 200
+    },
+    "note": "The Anniversary Aura lasts two weeks. You also get a Birthday trap skin. The chest can also contain a Slayer Scroll Case.",
+    "months": 1
+  },
+  "gwh_2018_supply_kit_convertible": {
+    "items": {
+      "glazed_pecan_pecorino_cheese": 100,
+      "let_it_snow_trinket": 50,
+      "golem_magical_hat_stat_item": 3
+    },
+    "months": 1
+  },
+  "gwh_2018_treasure_hunting_kit_convertible": {
+    "items": {
+      "glazed_pecan_pecorino_cheese": 200,
+      "let_it_snow_trinket": 100,
+      "rare_map_dust_stat_item": 3
+    },
+    "months": 2
+  },
+  "g_birthday_2019_treasure_chest_convertible": {
+    "items": {
+      "gold_stat_item": 50000,
+      "point_stat_item": 50000,
+      "coggy_colby_cheese": 10,
+      "gilded_trinket": 25,
+      "ancient_trinket": 100
+    },
+    "note": "The Anniversary Aura lasts two weeks. You may also get a Birthday trap skin. The chest can also contain a Slayer Scroll Case.",
+    "months": 1
+  },
+  "rare_g_birthday_2019_treasure_chest_convertible": {
+    "items": {
+      "gold_stat_item": 100000,
+      "point_stat_item": 100000,
+      "coggy_colby_cheese": 20,
+      "gilded_trinket": 50,
+      "ancient_trinket": 200
+    },
+    "note": "The Anniversary Aura lasts two weeks. You also get a Birthday trap skin. The chest can also contain a Slayer Scroll Case.",
+    "months": 1
+  },
+  "eggsweeper_starter_kit_convertible": {
+    "items": {
+      "eggstreme_eggscavation_upgrade_stat_item": 3,
+      "eggstreme_eggscavation_shovel_stat_item": 50
+    },
+    "months": 1
+  },
+  "gilded_coin_treasure_chest_convertible": {
+    "items": {
+      "gold_stat_item": 50000,
+      "point_stat_item": 50000,
+      "gilded_trinket": 25,
+      "gilded_coin_stat_item": 10,
+      "ancient_trinket": 100
+    },
+    "note": "The chest includes 10 Ultimate Luck, Ultimate Power or Ultimate Lucky Power Charms and 10 Super, Extreme or Ultimate Ancient Charms. The chest can also contain a Slayer Scroll Case.",
+    "months": 1
+  },
+  "g_birthday_2020_treasure_chest_convertible": {
+    "items": {
+      "gold_stat_item": 50000,
+      "point_stat_item": 50000,
+      "coggy_colby_cheese": 10,
+      "gilded_trinket": 25,
+      "ancient_trinket": 100
+    },
+    "note": "The Anniversary Aura lasts two weeks. You may also get a Birthday trap skin. The chest can also contain a Slayer Scroll Case.",
+    "months": 1
+  },
+  "rare_g_birthday_2020_treasure_chest_convertible": {
+    "items": {
+      "gold_stat_item": 100000,
+      "point_stat_item": 100000,
+      "coggy_colby_cheese": 20,
+      "gilded_trinket": 50,
+      "ancient_trinket": 200
+    },
+    "note": "The Anniversary Aura lasts a month. You also get a Birthday trap skin. The chest can also contain a Slayer Scroll Case.",
+    "months": 1
+  },
+  "be_mine_bouquet_convertible": {
+    "items": {
+      "super_brie_cheese": 100,
+      "lucky_valentine_trinket": 20
+    },
+    "months": 1
+  },
+  "eggscellent_gift_basket_convertible": {
+    "items": {
+      "eggstreme_eggscavation_upgrade_stat_item": 1,
+      "eggstreme_eggscavation_shovel_stat_item": 10,
+      "eggstra_charge_trinket": 10
+    },
+    "months": 1
+  },
+  "eggstravagant_supply_kit_convertible": {
+    "items": {
+      "eggstreme_eggscavation_upgrade_stat_item": 5,
+      "eggstreme_eggscavation_shovel_stat_item": 200,
+      "eggstra_charge_trinket": 200
+    },
+    "months": 2
+  },
+  "ronza_floating_islands_supply_ship_convertible": {
+    "items": {
+      "airship_trinket": 400,
+      "sky_cheese": 300,
+      "bottled_wind_stat_item": 500,
+      "sky_scrambler_stat_item": 10
+    },
+    "months": 2
+  },
+  "conclusion_cliffs_gift_basket_convertible": {
+    "items": {
+      "condensed_creativity_stat_item": 20,
+      "magic_essence_craft_item": 15,
+      "motivation_mallet_stat_item": 3
+    },
+    "months": 1
+  },
+  "cerulean_skyport_gift_basket_convertible": {
+    "items": {
+      "raidbuster_cannonball_stat_item": 15,
+      "super_brie_cheese": 15,
+      "sky_raider_romano_cheese": 15
+    },
+    "months": 1
+  }
+}

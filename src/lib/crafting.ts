@@ -1,0 +1,61 @@
+export type Part = { type: string; name: string; quantity: number; source?: string };
+export type Recipe = {
+  type: string;
+  name: string;
+  result: { name: string; type: string };
+  quantity: number;
+  ingredients: Part[];
+  ingredient_source: string;
+};
+export const itemPath = (type: string) => '/items/' + type.replaceAll('_', '-');
+
+export type Branch = {
+  part: Part;
+  choices: Recipe[];
+  recipe?: Recipe;
+  batches: number;
+  children: Branch[];
+};
+
+// A choice is shared wherever an ingredient appears. An empty string means to
+// use the intermediate directly, even when there is only one way to craft it.
+export function materials(
+  recipe: Recipe,
+  count: number,
+  recipes: Recipe[],
+  expand: boolean,
+  choices: Record<string, string> = {},
+) {
+  const batches = Math.ceil(count / recipe.quantity);
+  const parts = new Map<string, Part>();
+  const surplus = new Map<string, number>();
+  const steps = new Map<string, { recipe: Recipe; batches: number }>();
+  const recipesFor = Object.groupBy(recipes, (entry) => entry.result.type);
+
+  function add(entry: Recipe, times: number, parents: Set<string>): Branch[] {
+    return entry.ingredients.map((ingredient) => {
+      const part = { ...ingredient, quantity: ingredient.quantity * times };
+      const { type, quantity } = part;
+      const options = parents.has(type) ? [] : (recipesFor[type] ?? []);
+      const selected = Object.hasOwn(choices, type)
+        ? options.find((r) => r.type === choices[type])
+        : options.length === 1
+          ? options[0]
+          : undefined;
+      const sub = expand ? selected : undefined;
+      if (!sub) {
+        parts.set(type, { ...part, quantity: quantity + (parts.get(type)?.quantity ?? 0) });
+        return { part, choices: options, batches: 0, children: [] };
+      }
+      // Spend leftovers from an earlier branch before rounding up another batch.
+      const remaining = quantity - (surplus.get(type) ?? 0);
+      const needed = Math.max(0, Math.ceil(remaining / sub.quantity));
+      surplus.set(type, needed * sub.quantity - remaining);
+      const children = needed ? add(sub, needed, new Set([...parents, type])) : [];
+      if (needed) steps.set(sub.type, { recipe: sub, batches: (steps.get(sub.type)?.batches ?? 0) + needed });
+      return { part, choices: options, recipe: sub, batches: needed, children };
+    });
+  }
+  const tree = add(recipe, batches, new Set([recipe.result.type]));
+  return { batches, output: recipe.quantity * batches, parts: [...parts.values()], steps: [...steps.values()], tree };
+}
