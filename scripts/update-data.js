@@ -1,6 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import chestAliases from '../src/data/chest-aliases.json' with { type: 'json' };
+import { availabilityIndex } from './item-availability.js';
 import { buildCatchRateData } from './catch-rate-data.js';
 
 const DATA_DIR = path.join(__dirname, '../src/data/generated');
@@ -14,6 +16,15 @@ const stage = (file, data) => {
 };
 
 const slugify = (value) => String(value).replaceAll('_', '-');
+
+// The CDN's large folder mirrors images.upscaled when it exists. Some equipment only
+// has a white inventory icon there, but the API also supplies the transparent trap art.
+export function trapArtSlugs(items) {
+  return items
+    .filter(({ images }) => images?.trap && !images.upscaled && !images.transparent_large)
+    .map(({ type }) => slugify(type))
+    .sort();
+}
 
 // MHCT logs a few areas under their own names, but they share a page here.
 const DROP_LOCATION_ALIASES = {
@@ -151,8 +162,52 @@ const decodeNameEntities = (value) => {
   return value;
 };
 
+export function storeRewards(rows) {
+  // Keep historical listings, without storefront copy, prices or platform-specific SKUs.
+  return rows.map(({ name, items }) => {
+    if (typeof name !== 'string' || !name || !Array.isArray(items) || !items.length)
+      throw new Error('Invalid store listing');
+    return {
+      name,
+      items: items.map(({ type, quantity }) => {
+        if (typeof type !== 'string' || !type || !Number.isSafeInteger(quantity) || quantity < 1)
+          throw new Error('Invalid store reward');
+        return { type, quantity };
+      }),
+    };
+  });
+}
+
+export function requirePotions(rows) {
+  const item = (part) =>
+    part && typeof part.type === 'string' && part.type && typeof part.name === 'string' && part.name;
+  const amount = (part) => item(part) && Number.isSafeInteger(part.quantity) && part.quantity > 0;
+  for (const potion of rows) {
+    if (
+      !item(potion) ||
+      !Array.isArray(potion.recipes) ||
+      !potion.recipes.length ||
+      !potion.recipes.every(
+        (r) =>
+          amount(r.input) &&
+          amount(r.output) &&
+          Number.isFinite(r.gold_cost) &&
+          r.gold_cost >= 0 &&
+          typeof r.title_required === 'string' &&
+          r.title_required,
+      )
+    ) {
+      throw new Error('Invalid potion recipe');
+    }
+  }
+}
+
 const updateDataFiles = async () => {
   const files = [
+    { file: 'store', shape: 'array', validateCoverage: true, optional: true },
+    { file: 'potions', shape: 'array', validateCoverage: true, optional: true, validate: requirePotions },
+    { file: 'shops', shape: 'array', validateCoverage: true, optional: true },
+    { file: 'recipes', shape: 'array', validateCoverage: true, optional: true },
     { file: 'environments-events', shape: 'array', validateCoverage: false },
     { file: 'environments', shape: 'array', validateCoverage: true },
     { file: 'mice', shape: 'array', validateCoverage: true },
@@ -191,6 +246,7 @@ const updateDataFiles = async () => {
     try {
       json = await fetchJson(endpoint);
       json = 'array' === config.shape ? requireArray(json, endpoint) : requireRecord(json, endpoint);
+      if (file === 'store') json = storeRewards(json);
       config.validate?.(json, endpoint);
 
       if (config.validateCoverage) {
@@ -214,6 +270,7 @@ const updateDataFiles = async () => {
       json = json.filter((item) => !itemsToSkip.has(item.type));
       gameItems = json;
       stage(file, json);
+      stage('item-trap-art', trapArtSlugs(json));
 
       // The client-side item index: the only item data that ever reaches the
       // browser. Shared by site search and the /items browser, so
@@ -372,7 +429,7 @@ export const fetchPerEntity = async (
         'refusing to write a partial dataset',
     );
   }
-  console.log(`  ${label}: ${Object.keys(results).length} with data of ${ids.length}`);
+  console.log(`  ${label}: ${Object.keys(results).length} of ${ids.length} returned data`);
   return results;
 };
 
@@ -420,6 +477,51 @@ export const selectPreferredItemsByName = (items) => {
     }
   }
   return selected;
+};
+
+// The MHCT reverse feed carries names, not chest IDs. Each alias was checked
+// against the numeric ID in MHCT's convertible list. Never match by year alone.
+export const indexConvertibles = (items, reverse, aliases = chestAliases) => {
+  const itemByName = selectPreferredItemsByName(items);
+  for (const { id, name, mhct } of aliases) {
+    const chest = itemByName.get(name);
+    if (chest?.id === id && chest.classification === 'convertible' && !itemByName.has(mhct)) {
+      itemByName.set(mhct, chest);
+    }
+  }
+  const foundIn = {};
+  const contents = {};
+  for (const entry of reverse) {
+    if (!entry.mhct_id) continue;
+    const convertibles = new Map();
+    const rates = new Map();
+    for (const row of entry.convertibles ?? []) {
+      if (!row.convertible) continue;
+      const item = itemByName.get(row.convertible);
+      if (!item) {
+        convertibles.set(`name:${row.convertible}`, { name: row.convertible });
+        continue;
+      }
+      convertibles.set(item.id, { id: item.id, name: item.name });
+      // If MHCT publishes both labels, use the canonical row once. A batch
+      // opening is evidence of contents but never supplies a single-open rate.
+      if (row.single_opens && (item.name === row.convertible || !rates.has(item.id))) rates.set(item.id, row);
+    }
+    if (convertibles.size > 0) foundIn[entry.mhct_id] = [...convertibles.values()];
+    for (const [convertibleId, row] of rates) {
+      (contents[convertibleId] ??= []).push({
+        id: entry.mhct_id,
+        name: entry.name,
+        min: row.min_item_quantity ?? 0,
+        max: row.max_item_quantity ?? 0,
+        chance: ((100 * row.times_with_any) / row.single_opens).toFixed(2),
+      });
+    }
+  }
+  for (const rows of Object.values(contents)) {
+    rows.sort((a, b) => Number(b.chance) - Number(a.chance) || a.name.localeCompare(b.name));
+  }
+  return { foundIn, contents };
 };
 
 export const validateItemReferences = (label, ids, itemIds) => {
@@ -656,28 +758,14 @@ const updateRelationalData = async (items, mice) => {
     itemIds,
   );
   stage('map-relations', mapRelations);
+  const snapshot = (file) => (pendingFiles.has(file) ? JSON.parse(pendingFiles.get(file)) : readGenerated(file, []));
+  stage('item-availability', availabilityIndex(items, snapshot('shops'), snapshot('environments'), mapRelations));
 
   // Item -> the convertibles that contain it. Preserve catalog IDs when a
   // source still exists; historical/virtual sources remain unlinked names.
   console.log('Updating item-found-in...');
   const reverse = requireArray(await fetchJson('mhct-reverse-convertibles'), 'mhct-reverse-convertibles');
-  const itemByName = selectPreferredItemsByName(items);
-  const foundIn = {};
-  for (const entry of reverse) {
-    const convertibles = new Map();
-    for (const row of entry.convertibles ?? []) {
-      if (!row.convertible) continue;
-      const item = itemByName.get(row.convertible);
-      if (!item) {
-        convertibles.set(`name:${row.convertible}`, { name: row.convertible });
-        continue;
-      }
-      convertibles.set(item.id, { id: item.id, name: item.name });
-    }
-    if (entry.mhct_id && convertibles.size > 0) {
-      foundIn[entry.mhct_id] = [...convertibles.values()];
-    }
-  }
+  const { foundIn, contents } = indexConvertibles(items, reverse);
   validateItemReferences('item-found-in rewards', Object.keys(foundIn), itemIds);
   validateItemReferences(
     'item-found-in convertibles',
@@ -696,24 +784,6 @@ const updateRelationalData = async (items, mice) => {
   // times: an item's entry there carries the same quantities, and its chance is
   // times_with_any / single_opens.
   console.log('Updating convertible-contents...');
-  const contents = {};
-  for (const entry of reverse) {
-    if (!entry.mhct_id) continue;
-    for (const row of entry.convertibles ?? []) {
-      const convertibleId = itemByName.get(row.convertible)?.id;
-      if (!convertibleId || !row.single_opens) continue;
-      (contents[convertibleId] ??= []).push({
-        id: entry.mhct_id,
-        name: entry.name,
-        min: row.min_item_quantity ?? 0,
-        max: row.max_item_quantity ?? 0,
-        chance: ((100 * row.times_with_any) / row.single_opens).toFixed(2),
-      });
-    }
-  }
-  for (const rows of Object.values(contents)) {
-    rows.sort((a, b) => Number(b.chance) - Number(a.chance) || a.name.localeCompare(b.name));
-  }
   validateItemReferences('convertible-contents convertibles', Object.keys(contents), itemIds);
   validateItemReferences(
     'convertible-contents rewards',

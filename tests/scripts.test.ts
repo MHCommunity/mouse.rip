@@ -1,8 +1,12 @@
 import { describe, expect, test } from 'bun:test';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
 import attractionJson from '@/data/generated/mice-attraction.json';
+import trapArt from '@/data/generated/item-trap-art.json';
+import { getAllGameItems } from '@/lib/game-data';
+import { itemImageUrl } from '@/lib/image-urls';
 import miceSearch from '@/data/generated/mice-search.json';
 import { bestAttractionRow } from '@/lib/attraction';
 import type { PlannerData } from '@/lib/map-plan';
@@ -17,12 +21,26 @@ import {
   requireArray,
   requireTrapEffects,
   selectPreferredItemsByName,
+  trapArtSlugs,
   validateItemReferences,
   validateMinimumCoverage,
   withoutGlobalLoot,
 } from '../scripts/update-data.js';
 
 const attraction = attractionJson as unknown as Record<string, AttractionRow[]>;
+
+test('the equipment artwork index matches the current item data', () => {
+  expect(trapArtSlugs(getAllGameItems())).toEqual(trapArt);
+});
+
+test('the offline generator covers every item icon the site requests', () => {
+  const manifest = execFileSync(process.execPath, ['scripts/update-images.js', '--local-icons', '--dry-run'], {
+    encoding: 'utf8',
+  });
+  const generated = new Set(manifest.trim().split(/\s+/));
+  const requested = new Set(getAllGameItems().map(({ type }) => new URL(itemImageUrl(type)).pathname.slice(1)));
+  expect(generated).toEqual(requested);
+});
 
 describe('update-data guards', () => {
   test('requireArray', () => {
