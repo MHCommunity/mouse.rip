@@ -1,0 +1,61 @@
+.profile {
+  display: grid;
+  align-content: center;
+  padding: var(--space-6);
+  column-gap: var(--space-6);
+  overflow-wrap: anywhere;
+}
+.profile:has(.portrait) {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.portrait {
+  grid-area: 1 / 1 / span 3;
+  width: 11rem;
+  height: 13rem;
+  padding: var(--space-2);
+  object-fit: contain;
+  align-self: center;
+}
+.portrait:not([data-item-art]) {
+  background: white;
+  border-radius: var(--radius-panel);
+  border: 1px solid var(--line);
+}
+.portrait[data-landscape] {
+  width: clamp(12rem, 24vw, 18rem);
+}
+.profile h1 {
+  align-self: end;
+}
+@media (min-width: 42.01rem) {
+  .profile[data-small-art] .portrait {
+    grid-row: 1 / span 2;
+    width: 8rem;
+    height: 8rem;
+  }
+  .profile[data-small-art] .summary {
+    margin-top: var(--space-2);
+  }
+}
+@media (max-width: 42rem) {
+  .profile {
+    padding: var(--space-4);
+    column-gap: var(--space-3);
+  }
+  .profile h1 {
+    grid-column: 1 / -1;
+    margin-bottom: var(--space-4);
+  }
+  .profile .portrait {
+    grid-row: 2;
+    width: clamp(5rem, 23vw, 8rem);
+    height: clamp(6rem, 27vw, 9rem);
+    padding: var(--space-1);
+  }
+  .summary {
+    align-self: center;
+  }
+  .profile > :last-child:not(.summary) {
+    grid-column: 1 / -1;
+  }
+}

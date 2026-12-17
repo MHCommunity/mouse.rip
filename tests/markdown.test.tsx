@@ -3,6 +3,15 @@ import { renderToStaticMarkup } from 'react-dom/server';
 
 import { Markdown } from '@/components/markdown';
 
+test('old item icons embedded in guides use the generated files', () => {
+  const html = renderToStaticMarkup(
+    <Markdown>
+      {'<img class="icon" src="https://i.mouse.rip/images/items/thumbnail/red-pepper-seed-craft-item.png">'}
+    </Markdown>,
+  );
+  expect(html).toContain('/images/items/icons/large/red-pepper-seed-craft-item.webp');
+});
+
 test('footnote links point at ids that exist', () => {
   const html = renderToStaticMarkup(<Markdown>{'A claim.[^1]\n\n[^1]: The source.'}</Markdown>);
   const ids = new Set([...html.matchAll(/ id="([^"]+)"/g)].map((match) => match[1]));

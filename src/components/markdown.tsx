@@ -5,6 +5,15 @@ import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
 import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 
+import { GameImage } from '@/components/game-image';
+import { itemImageUrl } from '@/lib/image-urls';
+
+function guideIcon(src: React.ComponentProps<'img'>['src']) {
+  if (typeof src !== 'string') return src;
+  const item = /^https:\/\/i\.mouse\.rip\/images\/items\/thumbnail\/([\w-]+)\.png$/.exec(src);
+  return item ? itemImageUrl(item[1]) : src;
+}
+
 /** The plain text of a heading's children. */
 function textOf(node: React.ReactNode): string {
   if (typeof node === 'string' || typeof node === 'number') return String(node);
@@ -43,7 +52,7 @@ const components: Components = {
       id={props.id ?? headingId(children)}
       className={clsx(
         className,
-        'mt-10 mb-3 scroll-mt-20 border-b border-zinc-200 pb-2 text-2xl font-semibold tracking-tight text-zinc-950 first:mt-0 dark:border-zinc-800 dark:text-white',
+        'mt-10 mb-3 scroll-mt-20 border-b border-zinc-200 pb-2 section-title first:mt-0 dark:border-zinc-800',
       )}
     >
       {children}
@@ -139,9 +148,9 @@ const components: Components = {
   img: ({ node: _node, className, alt, ...props }) =>
     // class="icon" is a small picture beside text, such as an item in a table; anything else is a screenshot.
     className?.split(' ').includes('icon') ? (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
+      <GameImage
         {...props}
+        src={guideIcon(props.src)}
         alt={alt ?? ''}
         width={24}
         height={24}
