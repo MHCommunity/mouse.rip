@@ -21,7 +21,15 @@ const NACHORE_PER_CATCH = [0.695, 2.26, 7.618, 34.938, 109.935] as const;
 // Index = target tier (1 = Mild's Spice Leaves … 4 = Flamin's Queso Leaves).
 const LEAF_RATE = [0, 2.902, 1.979, 1.409, 0.872] as const;
 
+/** Percent of hunts that end in a catch. Leaf rates use the cheese armed, not the cheese crafted. */
+export interface HuntRates {
+  river: number;
+  plains: number[];
+  quarry: number[];
+}
+
 export interface PumpOptions {
+  rates?: HuntRates;
   /** Target amount of Nachore. */
   nachore: number;
   /** Pump level, 1–10. */
@@ -41,6 +49,9 @@ export interface StrategyResult {
   name: string;
   /** Total hunts required (hunting + leaf farming + pumping). */
   hunts: number;
+  mining: number;
+  farming: number;
+  pumping: number;
   /** Total Bland Queso consumed. */
   blandQueso: number;
   /** Magic Essence consumed (only meaningful when useMagicEssence is true). */
@@ -59,54 +70,36 @@ function pumpRate({ pumpLevel, useOesb, useQpc }: PumpOptions): number {
   return PUMP_LEVELS[pumpLevel - 1] * (qpc + oesb);
 }
 
-// Total hunts for a tier with a specific essence multiplier (3 or 6).
-function huntsForTier(
-  tier: number,
-  essence: number,
-  options: PumpOptions,
-): {
-  hunts: number;
-  blandQueso: number;
-  magicEssence: number;
-  pumpCharms: number;
-} {
-  const rate = pumpRate(options);
+function attempts(catches: number, percent = 100) {
+  return percent > 0 && percent <= 100 ? Math.ceil((100 * catches) / percent - 1e-9) : Infinity;
+}
 
-  if (tier === 0) {
-    const catches = Math.ceil(options.nachore / NACHORE_PER_CATCH[0]);
-    const pump = Math.ceil(catches / rate);
-    return { hunts: catches + pump, blandQueso: catches, magicEssence: 0, pumpCharms: pump };
-  }
-
-  const catches = Math.ceil(options.nachore / NACHORE_PER_CATCH[tier]);
-
-  const batches: number[] = [];
-  const leafCatches: number[] = [];
-  let prev = catches;
-  for (let t = tier; t >= 1; t -= 1) {
-    const b = Math.ceil(prev / essence);
-    const leaves = b * 10;
-    const lc = Math.ceil(leaves / LEAF_RATE[t]);
-    batches[t] = b;
-    leafCatches[t] = lc;
-    prev = lc;
-  }
-
-  let blandQueso = leafCatches[1];
+// Budget a piece per attempt, including missed mice. Extra attempts can require
+// more batches, so work down from the chosen quarry cheese before sizing the pump.
+function huntsForTier(tier: number, yieldPerBatch: number, options: PumpOptions) {
+  const { rates } = options;
+  const mining = attempts(Math.ceil(options.nachore / NACHORE_PER_CATCH[tier]), rates?.quarry[tier]);
+  let pieces = mining;
+  let farming = 0;
+  let blandQueso = 0;
   let magicEssence = 0;
-  let leafHunts = 0;
-  for (let t = 1; t <= tier; t += 1) {
-    blandQueso += batches[t] * 10 ** t;
-    magicEssence += batches[t] * 3;
-    leafHunts += leafCatches[t];
+  for (let t = tier; t >= 1; t -= 1) {
+    const batches = Math.ceil(pieces / yieldPerBatch);
+    blandQueso += batches * 10 ** t;
+    magicEssence += batches * 3;
+    pieces = attempts(Math.ceil((batches * 10) / LEAF_RATE[t]), rates?.plains[t - 1]);
+    farming += pieces;
   }
-
-  const pump = Math.ceil(blandQueso / rate);
+  blandQueso += pieces;
+  const pumping = attempts(Math.ceil(blandQueso / pumpRate(options)), rates?.river);
   return {
-    hunts: catches + leafHunts + pump,
+    hunts: mining + farming + pumping,
+    mining,
+    farming,
+    pumping,
     blandQueso,
     magicEssence,
-    pumpCharms: pump,
+    pumpCharms: pumping,
   };
 }
 
@@ -118,21 +111,19 @@ export function calculateStrategies(options: PumpOptions): StrategyResult[] {
   const essence = options.useMagicEssence ? 6 : 3;
   const altEssence = options.useMagicEssence ? 3 : 6;
 
-  return CHEESE_NAMES.map((name, tier) => {
+  return CHEESE_NAMES.flatMap((name, tier) => {
     const main = huntsForTier(tier, essence, options);
+    if (!Number.isSafeInteger(main.hunts)) return [];
     const alt = huntsForTier(tier, altEssence, options);
 
-    const savedHunts = Math.abs(main.hunts - alt.hunts);
+    const savedHunts = Number.isSafeInteger(alt.hunts) ? Math.abs(main.hunts - alt.hunts) : 0;
     const denom = Math.max(main.hunts, alt.hunts);
     const savedPercent = denom > 0 ? (savedHunts * 100) / denom : 0;
 
     return {
       tier,
       name,
-      hunts: main.hunts,
-      blandQueso: main.blandQueso,
-      magicEssence: main.magicEssence,
-      pumpCharms: main.pumpCharms,
+      ...main,
       essenceSavedHunts: savedHunts,
       essenceSavedPercent: savedPercent,
     };

@@ -12,9 +12,18 @@ import { PageLink } from '@/components/page-link';
 
 import { formatNumber } from '@/utils';
 
-import { FireIcon } from '@heroicons/react/20/solid';
-import { HEADLINE_PANEL } from '@/components/panel';
+import { toolArt } from '@/components/field-guide/tools';
 import {
+  labelClasses,
+  selectClasses,
+  checkboxClasses,
+  CalculatorWorkspace,
+  Metrics,
+  TableRegion,
+} from '@/components/field-guide/calculator';
+import styles from '@/components/field-guide/calculator.module.css';
+import {
+  CHEESE_NAMES,
   bestStrategy,
   calculateStrategies,
   effectivePumpRate,
@@ -23,18 +32,14 @@ import {
   type PumpOptions,
 } from './calc';
 
-const labelClasses = 'flex flex-col gap-1.5 text-sm font-medium text-zinc-950 dark:text-white';
-
-const selectClasses =
-  'w-full rounded-lg border border-zinc-950/45 bg-white px-3 py-2.5 text-base/6 text-zinc-950 shadow-sm hover:border-zinc-950/60 focus:border-pink-500 focus:outline-hidden focus:ring-2 focus:ring-pink-500 sm:py-1.5 sm:text-sm/6 dark:border-white/35 dark:bg-white/5 dark:text-white dark:scheme-dark dark:hover:border-white/45';
-
-const checkboxClasses =
-  'size-4 shrink-0 rounded border-zinc-300 accent-pink-600 text-pink-600 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 focus-visible:ring-offset-2 dark:border-zinc-700 dark:focus-visible:ring-offset-zinc-900';
-
 const thClasses = 'px-3 py-3 text-right text-sm font-semibold text-zinc-950 dark:text-white';
 const tdClasses = 'whitespace-nowrap px-3 py-3 text-right text-sm tabular-nums text-zinc-600 dark:text-zinc-400';
 
 interface Entries {
+  river: string;
+  plains: string;
+  quarry: string;
+  overrides: string[];
   nachore: string;
   pumpLevel: number;
   useMagicEssence: boolean;
@@ -42,7 +47,15 @@ interface Entries {
   useQpc: boolean;
 }
 
-const EMPTY: Entries = { nachore: '', pumpLevel: 1, useMagicEssence: false, useOesb: false, useQpc: false };
+const DEFAULT_RATES = { river: '', plains: '', quarry: '', overrides: Array<string>(9).fill('') };
+const EMPTY: Entries = {
+  ...DEFAULT_RATES,
+  nachore: '',
+  pumpLevel: 1,
+  useMagicEssence: false,
+  useOesb: false,
+  useQpc: false,
+};
 
 /** Entries saved on an earlier visit, if they still make sense. */
 function parseEntries(saved: unknown): Entries | undefined {
@@ -51,11 +64,43 @@ function parseEntries(saved: unknown): Entries | undefined {
   const valid =
     typeof entries.nachore === 'string' &&
     /^\d*$/.test(entries.nachore) &&
+    Array.isArray(entries.overrides) &&
+    entries.overrides.length === 9 &&
+    [entries.river, entries.plains, entries.quarry, ...entries.overrides].every(validRate) &&
     Number.isInteger(entries.pumpLevel) &&
     entries.pumpLevel >= 1 &&
     entries.pumpLevel <= PUMP_LEVELS.length &&
     [entries.useMagicEssence, entries.useOesb, entries.useQpc].every((value) => typeof value === 'boolean');
   return valid ? entries : undefined;
+}
+
+function validRate(value: unknown) {
+  return typeof value === 'string' && (value === '' || (/^(?:\d+\.?\d*|\.\d+)$/.test(value) && Number(value) <= 100));
+}
+function Rate({
+  label,
+  value,
+  change,
+  placeholder = '100',
+}: {
+  label: string;
+  value: string;
+  change: (v: string) => void;
+  placeholder?: string;
+}) {
+  return (
+    <label className={labelClasses}>
+      {label}
+      <Input
+        type="text"
+        inputMode="decimal"
+        aria-invalid={!validRate(value)}
+        placeholder={placeholder}
+        value={value}
+        onChange={(e) => change(e.target.value)}
+      />
+    </label>
+  );
 }
 
 export default function QuesoPumpCalculator() {
@@ -71,7 +116,17 @@ export default function QuesoPumpCalculator() {
   const setUseOesb = set('useOesb');
   const setUseQpc = set('useQpc');
 
+  const { river, plains, quarry, overrides } = entries;
+  const valid = [river, plains, quarry, ...overrides].every(validRate);
+  const custom = [river, plains, quarry, ...overrides].some((v) => v !== '');
+  const override = (index: number) => (value: string) =>
+    setEntries((current) => ({ ...current, overrides: current.overrides.map((v, i) => (i === index ? value : v)) }));
   const options: PumpOptions = {
+    rates: {
+      river: Number(river || 100),
+      plains: overrides.slice(0, 4).map((v) => Number(v || plains || 100)),
+      quarry: overrides.slice(4).map((v) => Number(v || quarry || 100)),
+    },
     nachore: parseInt(nachore || '0', 10),
     pumpLevel,
     useMagicEssence,
@@ -79,163 +134,207 @@ export default function QuesoPumpCalculator() {
     useQpc,
   };
 
-  const strategies = calculateStrategies(options);
+  const strategies = valid && Number.isSafeInteger(options.nachore) ? calculateStrategies(options) : [];
   const best = bestStrategy(strategies);
 
+  const perfect = best && custom ? calculateStrategies({ ...options, rates: undefined })[best.tier] : undefined;
   const basePump = PUMP_LEVELS[pumpLevel - 1];
   const boostedPump = effectivePumpRate(options);
   const nextNachore = NEXT_PUMP_NACHORE[pumpLevel - 1];
 
   return (
-    <div className="max-w-3xl">
+    <>
       <Breadcrumbs
         items={[{ name: 'Home', href: '/' }, { name: 'Tools', href: '/tools' }, { name: 'Queso pump calculator' }]}
       />
       <PageHeader
-        icon={FireIcon}
-        iconClassName="bg-orange-100 text-orange-700 dark:bg-orange-950 dark:text-orange-300"
+        image={toolArt['queso-pump-calculator']}
         title="Queso pump calculator"
         description={
           <>
-            Nachore, mined in <PageLink href="/locations/cantera-quarry">Cantera Quarry</PageLink>, upgrades the pump in{' '}
-            <PageLink href="/locations/queso-river">Queso River</PageLink>. Enter how much Nachore you need to see which
-            Queso gets it in the fewest hunts. Ported from fysh's original Queso Canyon Resource Calculator.
+            Compare cheeses for mining Nachore in <PageLink href="/locations/cantera-quarry">Cantera Quarry</PageLink>{' '}
+            for your next <PageLink href="/locations/queso-river">Queso River</PageLink> pump upgrade. Based on fysh's
+            Queso Canyon Resource Calculator.
           </>
         }
       />
 
-      <form className="space-y-5" aria-label="Queso pump calculator" onSubmit={(e) => e.preventDefault()}>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <label className={labelClasses}>
-            Nachore wanted
-            <Input
-              type="text"
-              inputMode="numeric"
-              pattern="[0-9]*"
-              autoComplete="off"
-              placeholder="e.g. 1000"
-              value={nachore}
-              onChange={(e: ChangeEvent<HTMLInputElement>) => setNachore(e.target.value.replace(/[^0-9]/g, ''))}
-            />
-          </label>
-
-          <label className={labelClasses}>
-            Pump level
-            <select className={selectClasses} value={pumpLevel} onChange={(e) => setPumpLevel(Number(e.target.value))}>
-              {PUMP_LEVELS.map((amount, idx) => (
-                <option key={idx + 1} value={idx + 1}>
-                  Level {idx + 1}: {amount} Bland Queso/catch
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-
-        <fieldset className="flex flex-col gap-y-2 sm:flex-row sm:flex-wrap sm:gap-x-6">
-          <legend className="sr-only">Boosts</legend>
-          <label className="flex min-h-6 items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
-            <input
-              type="checkbox"
-              checked={useMagicEssence}
-              onChange={(e) => setUseMagicEssence(e.target.checked)}
-              className={checkboxClasses}
-            />
-            Magic Essence (doubles cheese per craft)
-          </label>
-          <label className="flex min-h-6 items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
-            <input
-              type="checkbox"
-              checked={useOesb}
-              onChange={(e) => setUseOesb(e.target.checked)}
-              className={checkboxClasses}
-            />
-            Overgrown Ember Stone Base (+50% pump)
-          </label>
-          <label className="flex min-h-6 items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
-            <input
-              type="checkbox"
-              checked={useQpc}
-              onChange={(e) => setUseQpc(e.target.checked)}
-              className={checkboxClasses}
-            />
-            Queso Pump Charms (×2 pump)
-          </label>
-        </fieldset>
-      </form>
-
-      <p className="mt-5 text-sm/6 text-zinc-600 dark:text-zinc-400">
-        Pumping <strong className="font-semibold text-zinc-950 dark:text-white">{basePump}</strong> Bland Queso per
-        catch
-        {boostedPump !== basePump && (
-          <>
-            {' '}
-            (boosted to <strong className="font-semibold text-zinc-950 dark:text-white">{boostedPump}</strong>)
-          </>
-        )}
-        .{' '}
-        {nextNachore === null ? (
-          <>The pump is at its maximum level.</>
-        ) : (
-          <>
-            The next pump level needs{' '}
-            <strong className="font-semibold text-zinc-950 dark:text-white">{formatNumber(nextNachore)}</strong>{' '}
-            Nachore.
-          </>
-        )}
-      </p>
-
-      {/* Stays mounted while empty so screen readers announce the first result. */}
-      <div
-        aria-live="polite"
-        aria-atomic="true"
-        className={best ? `mt-6 p-5 text-base/7 text-zinc-700 dark:text-zinc-300 ${HEADLINE_PANEL}` : undefined}
-      >
-        {best ? (
-          <>
-            <p>
-              The fastest strategy is{' '}
-              <strong className="font-semibold text-zinc-950 dark:text-white">{best.name}</strong>, which takes at least{' '}
-              <strong className="font-semibold text-zinc-950 dark:text-white">{formatNumber(best.hunts)}</strong>{' '}
-              {best.hunts === 1 ? 'hunt' : 'hunts'}
-              {best.tier > 0 && (
-                <>
-                  {' '}
-                  and{' '}
-                  <strong className="font-semibold text-zinc-950 dark:text-white">
-                    {formatNumber(best.blandQueso)}
-                  </strong>{' '}
-                  Bland Queso
-                  {useMagicEssence && best.magicEssence > 0 && <>, {formatNumber(best.magicEssence)} Magic Essence</>}
-                  {useQpc && (
-                    <>
-                      , {formatNumber(best.pumpCharms)} Queso Pump Charm{best.pumpCharms === 1 ? '' : 's'}
-                    </>
-                  )}
-                </>
-              )}
-              .
-            </p>
-            {best.essenceSavedHunts > 0 && (
-              <p className="mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400">
-                Magic Essence {useMagicEssence ? 'saves' : 'would save'} {formatNumber(best.essenceSavedHunts)}{' '}
-                {best.essenceSavedHunts === 1 ? 'hunt' : 'hunts'} ({best.essenceSavedPercent.toFixed(2)}%).
+      <CalculatorWorkspace
+        title={best ? `Use ${best.name}` : 'Fastest cheese'}
+        location="queso-river"
+        figure={best ? formatNumber(best.hunts) + ' hunts' : undefined}
+        breakdown={best ? 'Compare cheeses' : undefined}
+        summary={
+          best ? (
+            <>
+              <Metrics
+                items={[
+                  ['Estimated hunts', formatNumber(best.hunts)],
+                  ['Bland Queso', formatNumber(best.blandQueso)],
+                ]}
+              />
+              <p>
+                {formatNumber(best.pumping)} hunts pumping, {formatNumber(best.farming)} farming leaves and{' '}
+                {formatNumber(best.mining)} mining {formatNumber(options.nachore)} Nachore.
               </p>
+              {perfect && (
+                <p>
+                  At 100% catch rates, {best.name} takes {formatNumber(perfect.hunts)} hunts.
+                </p>
+              )}
+              {strategies.length < CHEESE_NAMES.length && (
+                <p>Only cheeses you can farm and mine with these rates are shown.</p>
+              )}
+              {useMagicEssence && best.magicEssence > 0 && (
+                <p>You’ll need {formatNumber(best.magicEssence)} Magic Essence.</p>
+              )}
+              {useQpc && (
+                <p>
+                  Bring {formatNumber(best.pumpCharms)} Queso Pump Charm{best.pumpCharms === 1 ? '' : 's'}.
+                </p>
+              )}
+              {best.essenceSavedHunts > 0 && (
+                <p className="mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400">
+                  Magic Essence {useMagicEssence ? 'saves' : 'would save'} {formatNumber(best.essenceSavedHunts)}{' '}
+                  {best.essenceSavedHunts === 1 ? 'hunt' : 'hunts'} ({best.essenceSavedPercent.toFixed(2)}%).
+                </p>
+              )}
+            </>
+          ) : !valid ? (
+            <p role="alert">Enter catch rates from 0 to 100%.</p>
+          ) : options.nachore > 0 ? (
+            <p role="alert">No cheese can reach this goal. Check your catch rates and Nachore target.</p>
+          ) : (
+            <p>Enter a Nachore goal{nextNachore !== null && <> or use the cost of your next pump upgrade</>}.</p>
+          )
+        }
+      >
+        <form
+          data-plan={JSON.stringify(entries)}
+          className={clsx(styles.panel, 'space-y-5')}
+          aria-label="Queso pump calculator"
+          onSubmit={(e) => e.preventDefault()}
+        >
+          <div className="grid gap-4 lg:grid-cols-2">
+            <label className={labelClasses}>
+              Pump level
+              <select
+                className={selectClasses}
+                value={pumpLevel}
+                onChange={(e) => setPumpLevel(Number(e.target.value))}
+              >
+                {PUMP_LEVELS.map((amount, idx) => (
+                  <option key={idx + 1} value={idx + 1}>
+                    Level {idx + 1} ({amount} per catch)
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className={labelClasses}>
+              Nachore wanted
+              <Input
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                autoComplete="off"
+                placeholder="e.g. 1000"
+                value={nachore}
+                onChange={(e: ChangeEvent<HTMLInputElement>) => setNachore(e.target.value.replace(/[^0-9]/g, ''))}
+              />
+            </label>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm text-(--muted)">
+            <span>
+              {boostedPump} Bland Queso per catch{boostedPump !== basePump && <> (up from {basePump})</>}.
+            </span>
+            {nextNachore === null ? (
+              <span>Your pump is at its maximum level.</span>
+            ) : (
+              <button type="button" className={styles.inlineAction} onClick={() => setNachore(String(nextNachore))}>
+                Use level {pumpLevel + 1} cost ({formatNumber(nextNachore)} Nachore)
+              </button>
             )}
-          </>
-        ) : null}
-      </div>
+          </div>
+          <fieldset className="space-y-3">
+            <legend className={styles.legend}>Catch rates (%)</legend>
+            <div className="grid grid-cols-3 gap-3">
+              <Rate label="River" value={river} change={set('river')} />
+              <Rate label="Plains" value={plains} change={set('plains')} />
+              <Rate label="Quarry" value={quarry} change={set('quarry')} />
+            </div>
+            <p className="text-sm text-(--muted)">
+              Use catches per 100 hunts. Allow one piece of cheese per hunt, including misses.
+            </p>
+            <details open={overrides.some((v) => v !== '') || undefined}>
+              <summary className="cursor-pointer font-semibold text-(--plum)">Rates by cheese</summary>
+              <p className="mt-2 text-sm text-(--muted)">Leave a rate blank to use the location rate.</p>
+              <div className="mt-3 grid grid-cols-2 gap-x-4">
+                {(['plains', 'quarry'] as const).map((area) => (
+                  <fieldset key={area} className="min-w-0 space-y-2">
+                    <legend className="font-semibold">{area === 'plains' ? 'Prickly Plains' : 'Cantera Quarry'}</legend>
+                    {CHEESE_NAMES.slice(0, area === 'plains' ? 4 : 5).map((label, i) => {
+                      const index = i + (area === 'plains' ? 0 : 4);
+                      return (
+                        <Rate
+                          key={label}
+                          label={label}
+                          placeholder={entries[area] || '100'}
+                          value={overrides[index]}
+                          change={override(index)}
+                        />
+                      );
+                    })}
+                  </fieldset>
+                ))}
+              </div>
+            </details>
+            {custom && (
+              <button
+                type="button"
+                className={styles.inlineAction}
+                onClick={() => setEntries((current) => ({ ...current, ...DEFAULT_RATES }))}
+              >
+                Reset catch rates
+              </button>
+            )}
+          </fieldset>
+          <fieldset className="flex flex-col gap-y-3">
+            <legend className={styles.legend}>Boosts</legend>
+            <label className="flex min-h-6 items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+              <input
+                type="checkbox"
+                checked={useMagicEssence}
+                onChange={(e) => setUseMagicEssence(e.target.checked)}
+                className={checkboxClasses}
+              />
+              Magic Essence (doubles cheese per craft)
+            </label>
+            <label className="flex min-h-6 items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+              <input
+                type="checkbox"
+                checked={useOesb}
+                onChange={(e) => setUseOesb(e.target.checked)}
+                className={checkboxClasses}
+              />
+              Overgrown Ember Stone Base (+50% pump)
+            </label>
+            <label className="flex min-h-6 items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+              <input
+                type="checkbox"
+                checked={useQpc}
+                onChange={(e) => setUseQpc(e.target.checked)}
+                className={checkboxClasses}
+              />
+              Queso Pump Charms (×2 pump)
+            </label>
+          </fieldset>
+        </form>
+      </CalculatorWorkspace>
 
       {best && (
-        <div
-          // A box that scrolls sideways has to take focus to be scrolled from the keyboard; the lint rule doesn't
-          // know that case.
-          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-          tabIndex={0}
-          role="region"
-          aria-label="Hunts by cheese"
-          className="mt-6 overflow-x-auto rounded-2xl bg-white shadow-xs ring-1 ring-zinc-200 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:bg-zinc-900 dark:ring-zinc-800"
-        >
-          <table className="min-w-full divide-y divide-zinc-200 dark:divide-zinc-800">
+        <TableRegion label="Hunts by cheese" className="mt-6">
+          <table className={clsx(styles.rows, 'min-w-full divide-y divide-zinc-200 dark:divide-zinc-800')}>
             <thead className="bg-zinc-50 dark:bg-zinc-800/50">
               <tr>
                 <th
@@ -267,28 +366,41 @@ export default function QuesoPumpCalculator() {
                 const isBest = s.tier === best.tier;
 
                 return (
-                  <tr key={s.tier} className={clsx(isBest && 'bg-pink-50 dark:bg-pink-950/30')}>
-                    <td className="py-3 pr-3 pl-4 text-sm font-medium whitespace-nowrap text-zinc-950 sm:pl-6 dark:text-white">
+                  <tr key={s.tier} className={clsx(isBest && 'bg-(--blush)')}>
+                    <th
+                      scope="row"
+                      className="py-3 pr-3 pl-4 text-left text-sm font-medium text-zinc-950 sm:pl-6 dark:text-white"
+                    >
                       {s.name}
                       {isBest && (
                         <span className="ml-2 rounded-md bg-pink-600 px-1.5 py-0.5 text-xs font-semibold text-white">
                           Best
                         </span>
                       )}
+                    </th>
+                    <td data-label="Total hunts" className={clsx(tdClasses, 'text-zinc-950 dark:text-white')}>
+                      {formatNumber(s.hunts)}
                     </td>
-                    <td className={clsx(tdClasses, 'text-zinc-950 dark:text-white')}>{formatNumber(s.hunts)}</td>
-                    <td className={tdClasses}>{formatNumber(s.blandQueso)}</td>
+                    <td data-label="Bland Queso" className={tdClasses}>
+                      {formatNumber(s.blandQueso)}
+                    </td>
                     {useMagicEssence && (
-                      <td className={tdClasses}>{s.magicEssence > 0 ? formatNumber(s.magicEssence) : '—'}</td>
+                      <td data-label="Magic Essence" className={tdClasses}>
+                        {s.magicEssence > 0 ? formatNumber(s.magicEssence) : '—'}
+                      </td>
                     )}
-                    {useQpc && <td className={tdClasses}>{formatNumber(s.pumpCharms)}</td>}
+                    {useQpc && (
+                      <td data-label="Pump Charms" className={tdClasses}>
+                        {formatNumber(s.pumpCharms)}
+                      </td>
+                    )}
                   </tr>
                 );
               })}
             </tbody>
           </table>
-        </div>
+        </TableRegion>
       )}
-    </div>
+    </>
   );
 }
