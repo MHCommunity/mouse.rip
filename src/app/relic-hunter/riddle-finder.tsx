@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 
-import { Input } from '@/components/input';
+import { SearchField } from '@/components/field-guide/search-field';
 import { Link } from '@/components/link';
 import { locationImageUrl } from '@/lib/image-urls';
 
@@ -45,10 +45,10 @@ export function RiddleFinder({ locations }: { locations: RiddleLocation[] }) {
     <>
       <label className="mt-4 block max-w-md text-sm font-medium text-zinc-950 dark:text-white">
         Find a riddle
-        <Input
+        <SearchField
           type="search"
           className="mt-1.5"
-          placeholder="Type a few words from the riddle, e.g. crown"
+          placeholder="Location or words from a riddle"
           value={query}
           onChange={(event: React.ChangeEvent<HTMLInputElement>) => setQuery(event.target.value)}
           autoComplete="off"
@@ -60,7 +60,7 @@ export function RiddleFinder({ locations }: { locations: RiddleLocation[] }) {
 
       {shown.length === 0 ? (
         <p className="mt-5 text-sm text-zinc-600 dark:text-zinc-400">
-          No riddle has all of those words. Try fewer, or just one.
+          No matches. Try a location or a single word from the riddle.
         </p>
       ) : (
         <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">

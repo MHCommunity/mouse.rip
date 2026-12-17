@@ -2,9 +2,9 @@ import { expect, relicHunter, test } from './fixtures';
 
 test('names where she is, links to it, and says how fresh that is', async ({ page }) => {
   await page.goto('/relic-hunter');
-  const card = page.getByRole('status').filter({ hasText: 'Currently hiding in' });
+  const card = page.getByRole('status').filter({ hasText: 'Last seen' });
   await expect(card.getByRole('link', { name: 'Laboratory' })).toHaveAttribute('href', '/locations/laboratory');
-  await expect(card).toContainText('Last seen there 20 minutes ago');
+  await expect(card).toContainText('Last seen 20 minutes ago');
 });
 
 test('a failed load offers another try', async ({ page, consoleErrors }) => {

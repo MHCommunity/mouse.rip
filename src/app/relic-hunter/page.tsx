@@ -1,7 +1,8 @@
 import React from 'react';
 
-import { MapPinIcon } from '@heroicons/react/20/solid';
+import { toolArt } from '@/components/field-guide/tools';
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import { PageLink } from '@/components/page-link';
 import { PageHeader } from '@/components/page-header';
 
 import { getEnvironments, getLocations, getRelicHunterHints } from '@/lib/site-data';
@@ -12,10 +13,9 @@ import { SectionHeading } from '@/components/section-heading';
 
 export const metadata = pageMetadata({
   title: 'Relic Hunter Location & Hints',
-  description:
-    'See where the Relic Hunter is hiding right now, plus the riddle she leaves for each location she visits.',
+  description: 'Check the latest Relic Hunter sighting in MouseHunt or look up her hiding place by riddle.',
   path: '/relic-hunter',
-  image: ogCard({ title: 'Relic Hunter', eyebrow: 'MouseHunt tool', icon: 'map-pin', accent: 'rose' }),
+  image: ogCard({ title: 'Relic Hunter', icon: 'map-pin', accent: 'rose' }),
 });
 
 export default function RelicHunterPage() {
@@ -42,12 +42,15 @@ export default function RelicHunterPage() {
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Tools', href: '/tools' }, { name: 'Relic Hunter' }]} />
       <PageHeader
         title="Relic Hunter"
-        description="Each day the Relic Hunter moves to a new location and leaves a riddle about where she has gone."
-        icon={MapPinIcon}
-        iconClassName="bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300"
+        description="The Relic Hunter moves each day. Search for a few words from her riddle to find her."
+        image={toolArt['relic-hunter']}
       />
 
       <RelicHunterLive locationIds={[...locationIds]} />
+
+      <PageLink className="mt-4 inline-block" href="/relic-hunter-history">
+        See past sightings by date and location
+      </PageLink>
 
       <SectionHeading className="mt-12">Riddles by location</SectionHeading>
       <RiddleFinder
