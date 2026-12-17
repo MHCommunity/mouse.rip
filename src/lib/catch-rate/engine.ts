@@ -7,6 +7,7 @@
  */
 
 import { group, type Catalog, type Item, type Population } from './data';
+import { BONUSES } from './bonuses';
 import * as S from './special';
 
 /** Location state that changes the numbers; each only matters in its own location. */
@@ -44,7 +45,17 @@ export interface Extras {
   dragonsMight?: boolean;
 }
 
+export interface TrapTotals {
+  powerType: string;
+  power?: number;
+  luck?: number;
+  attraction?: number;
+}
+
 export interface Setup {
+  /** Final camp totals, already including equipment, location and aura bonuses. */
+  manual?: TrapTotals;
+  bonuses?: string[];
   location: string;
   stage: string;
   cheese: string;
@@ -180,6 +191,11 @@ function riftPieces(setup: Setup, catalog: Catalog): number {
 
 /** The trap's totals for a setup, or undefined until it has a weapon and a base. */
 export function trapStats(setup: Setup, catalog: Catalog, delta: Delta = {}): Trap | undefined {
+  if (setup.manual) {
+    const { powerType, power, luck, attraction = 0 } = setup.manual;
+    if (!powerType || power === undefined || luck === undefined) return;
+    return { powerType, power, luck, attraction, freshness: 0, powerBonus: 0 };
+  }
   const weapon = weaponStats(setup, catalog);
   const base = baseStats(setup, catalog);
   if (!weapon || !base) return undefined;
@@ -302,7 +318,7 @@ export function trapStats(setup: Setup, catalog: Catalog, delta: Delta = {}): Tr
   if (pieces >= 3) luck += 5 * riftMultiplier;
 
   if (location === 'rift_furoma') {
-    const [batteryPower, batteryLuck] = S.BATTERY[Math.min(10, Math.max(0, extras.battery ?? 0))];
+    const [batteryPower, batteryLuck] = S.BATTERY[Math.min(10, Math.max(0, Math.trunc(extras.battery ?? 0)))];
     power += batteryPower;
     luck += batteryLuck;
   }
@@ -315,6 +331,17 @@ export function trapStats(setup: Setup, catalog: Catalog, delta: Delta = {}): Tr
   const empowered = S.EMPOWERED_CHEESES.has(cheese) || (setup.empowered && S.EMPOWERABLE_CHEESES.has(cheese));
   const cheeseBonus = empowered ? 20 : 0;
 
+  const keepsType = setup.weapon === S.ISLE_IDOL || setup.weapon === S.GOLEM_GUARDIAN;
+  const powerType = (!keepsType && S.POWER_TYPE_CHARMS[setup.charm]) || weapon.powerType;
+  if (extras.dragonsMight) shownBonus += 25; // The extra 300% against dragons is in deltaFor.
+  for (const id of setup.bonuses ?? []) {
+    const bonus = BONUSES.get(id);
+    if (!bonus || (bonus.type && bonus.type !== powerType) || (bonus.locations && !bonus.locations.includes(location)))
+      continue;
+    shownBonus += bonus.power ?? 0;
+    luck += bonus.luck ?? 0;
+  }
+
   const amplifier = location === 'zugzwang_tower' ? (extras.amplifier ?? 100) / 100 : 1;
   const setupBonus = weapon.bonus + base.bonus + charm.bonus + (delta.bonus ?? 0);
   const totalBonus = setupBonus + shownBonus + hiddenBonus + cheeseBonus + setup.bonusPower;
@@ -326,14 +353,12 @@ export function trapStats(setup: Setup, catalog: Catalog, delta: Delta = {}): Tr
   const rawLuck =
     weapon.luck + base.luck + charm.luck + (setup.goldenShield ? 7 : 0) + setup.bonusLuck + luck + (delta.luck ?? 0);
 
-  // Power-type charms don't change the Isle Idol or the Golem Guardian.
-  const keepsType = setup.weapon === S.ISLE_IDOL || setup.weapon === S.GOLEM_GUARDIAN;
   return {
     power: Math.max(0, totalPower),
     luck: Math.max(0, Math.floor(rawLuck * Math.min(1, amplifier))),
     attraction: Math.max(0, Math.min(100, weapon.attraction + base.attraction + charm.attraction + attraction)),
     freshness: Math.max(-6, Math.min(6, weapon.freshness + base.freshness + charm.freshness)),
-    powerType: (!keepsType && S.POWER_TYPE_CHARMS[setup.charm]) || weapon.powerType,
+    powerType,
     powerBonus: totalBonus,
   };
 }
@@ -442,7 +467,7 @@ export function mouseCatch(
   if (!mouse) return { catchRate: 0 };
   const { extras, location, stage } = setup;
 
-  const delta = deltaFor(setup, catalog, mouseType);
+  const delta = setup.manual ? {} : deltaFor(setup, catalog, mouseType);
   const against = Object.keys(delta).length > 0 ? (trapStats(setup, catalog, delta) ?? trap) : trap;
   let effectiveness = (mouse.effectiveness[against.powerType as keyof typeof mouse.effectiveness] ?? 0) / 100;
   let power = mouse.power;
@@ -608,6 +633,7 @@ export function matchShownTotals(
 
   // Power is rounded up after the bonus, so take the estimate and step to the smallest tenth that hits it.
   const perBonus = plain.power / (1 + plain.powerBonus / 100);
+  if (!Number.isFinite(perBonus) || perBonus <= 0) return;
   const estimate = Math.round(((shown.power / perBonus - 1) * 100 - plain.powerBonus) * 10) / 10;
   const powerWith = (bonusPower: number) => trapStats({ ...setup, bonusPower, bonusLuck: 0 }, catalog)?.power;
   for (let step = -10; step <= 10; step++) {

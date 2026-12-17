@@ -1,0 +1,47 @@
+import type { Catalog } from './data';
+import { estimate } from './engine';
+import {
+  STAT_LIMITS,
+  applyChanges,
+  cheeseType,
+  hasTrap,
+  resolveStage,
+  setupFromParams,
+  setupToParams,
+} from './options';
+
+export function percent(value: number, digits = 1) {
+  return value >= 100 - 0.5 * 10 ** -digits ? '100%' : value.toFixed(digits) + '%';
+}
+
+/** Only catalog names and calculated numbers can become card content. Never take a rate from the URL. */
+export function sharedEstimate(catalog: Catalog, params: URLSearchParams) {
+  const setup = applyChanges(catalog, setupFromParams(params), {});
+  const location = catalog.locationName.get(setup.location);
+  if (!location || !hasTrap(setup)) return;
+  const result = estimate({ ...setup, stage: resolveStage(catalog, setup.location, setup.stage, setup.base) }, catalog);
+  if (!result) return;
+  const { trap, overall } = result;
+  if (
+    ![trap.power, trap.luck, overall.catchRate, overall.attraction].every(Number.isFinite) ||
+    trap.power > STAT_LIMITS.power ||
+    trap.luck > STAT_LIMITS.luck
+  )
+    return;
+  const cheese = cheeseType(setup);
+  const items = [
+    catalog.weapons.get(setup.weapon),
+    catalog.bases.get(setup.base),
+    catalog.charms.get(setup.charm),
+    { type: cheese, name: catalog.cheeseName.get(cheese) },
+  ].flatMap((item) => (item?.name ? [{ name: item.name, type: item.type }] : []));
+  const card = {
+    location,
+    stage: setup.stage === '-' ? '' : setup.stage,
+    rate: percent(overall.catchRate * 100),
+    items,
+  };
+  return { card, query: setupToParams(setup).toString() };
+}
+
+export type EstimateCard = NonNullable<ReturnType<typeof sharedEstimate>>['card'];

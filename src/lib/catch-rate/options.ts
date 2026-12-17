@@ -6,8 +6,14 @@
  * type ("floating_law_upgraded_weapon"), so a link never depends on how a name is spelled.
  */
 
-import type { Catalog } from './data';
+import { BONUSES } from './bonuses';
+import { EMPOWERABLE_CHEESES } from './special';
+import { POWER_TYPE_ORDER, type Catalog } from './data';
 import type { Extras, Setup } from './engine';
+
+export const ESTIMATOR_STORAGE_KEY = 'mouse.rip:catch-rate-estimator';
+export const MANUAL_TYPES = [...POWER_TYPE_ORDER, 'parental'];
+export const STAT_LIMITS = { power: 99_999_999, luck: 9999, attraction: 100 };
 
 /** Iceberg stages come in a version for each of these bases; the stage picker shows one and the base picks. */
 const BASE_STAGE_SUFFIX: Record<string, string> = {
@@ -17,11 +23,15 @@ const BASE_STAGE_SUFFIX: Record<string, string> = {
 };
 const SUFFIX = new RegExp(` \\((${Object.values(BASE_STAGE_SUFFIX).join('|')})\\)$`);
 
+export function pickerStage(stage: string) {
+  return stage.replace(SUFFIX, '');
+}
+
 /** A location's stages as the picker shows them, in the data's order. '-' means the location has none. */
 export function stagesFor(catalog: Catalog, location: string): string[] {
   const stages = new Set<string>();
   for (const population of catalog.populations) {
-    if (population.location === location) stages.add(population.stage.replace(SUFFIX, ''));
+    if (population.location === location) stages.add(pickerStage(population.stage));
   }
   return [...stages];
 }
@@ -40,13 +50,38 @@ export function resolveStage(catalog: Catalog, location: string, stage: string, 
 export function cheesesFor(catalog: Catalog, location: string, stage: string): { type: string; name: string }[] {
   const types = new Set<string>();
   for (const population of catalog.populations) {
-    if (population.location === location && population.stage.replace(SUFFIX, '') === stage) {
+    if (population.location === location && pickerStage(population.stage) === stage) {
       types.add(population.cheese);
     }
   }
   return [...types]
     .map((type) => ({ type, name: catalog.cheeseName.get(type) ?? type }))
     .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** Older links use empowered=1. Prefer a distinct hunt sample when the game has one. */
+export function cheeseChoices(catalog: Catalog, location: string, stage: string) {
+  const cheeses = cheesesFor(catalog, location, stage);
+  return cheeses.flatMap(({ type, name }) => {
+    const plain = { value: type, name, cheese: type, empowered: false };
+    const other = 'toxic_' + type;
+    if (!EMPOWERABLE_CHEESES.has(type) || cheeses.some((c) => c.type === other)) return [plain];
+    return [
+      plain,
+      { value: other, name: catalog.cheeseName.get(other) ?? 'Empowered ' + name, cheese: type, empowered: true },
+    ];
+  });
+}
+
+export function cheeseType(setup: Setup) {
+  return setup.empowered && EMPOWERABLE_CHEESES.has(setup.cheese) ? 'toxic_' + setup.cheese : setup.cheese;
+}
+
+export function hasTrap(setup: Setup) {
+  const manual = setup.manual;
+  return manual
+    ? Boolean(manual.powerType && manual.power !== undefined && manual.luck !== undefined)
+    : Boolean(setup.weapon && setup.base);
 }
 
 /** Charms with their own attraction data for this location, stage and cheese. */
@@ -56,7 +91,7 @@ export function specialCharmsFor(catalog: Catalog, location: string, stage: stri
       .filter(
         (population) =>
           population.location === location &&
-          population.stage.replace(SUFFIX, '') === stage &&
+          pickerStage(population.stage) === stage &&
           population.cheese === cheese &&
           population.charm !== '-',
       )
@@ -67,15 +102,17 @@ export function specialCharmsFor(catalog: Catalog, location: string, stage: stri
 /** A setup with some fields changed, keeping the stage and cheese valid for the location. */
 export function applyChanges(catalog: Catalog, setup: Setup, changes: Partial<Setup>): Setup {
   const next = { ...setup, ...changes };
+  if (changes.cheese !== undefined && changes.empowered === undefined) next.empowered = false;
   const stages = stagesFor(catalog, next.location);
   // A new location starts at its first stage; a link that names no stage, or one the location lacks, does too.
   if ((changes.location !== undefined && changes.location !== setup.location) || !stages.includes(next.stage)) {
     next.stage = stages[0] ?? '-';
   }
-  const available = cheesesFor(catalog, next.location, next.stage);
-  if (!available.some((cheese) => cheese.type === next.cheese)) {
-    next.cheese = mostHuntedCheese(catalog, next.location, next.stage) ?? available[0]?.type ?? '';
-  }
+  const available = cheeseChoices(catalog, next.location, next.stage);
+  // Keep the equipped variant as a hunter moves between stages with separate and combined samples.
+  const variant = available.find((option) => option.value === cheeseType(next));
+  next.cheese = variant?.cheese ?? mostHuntedCheese(catalog, next.location, next.stage) ?? available[0]?.cheese ?? '';
+  next.empowered = variant?.empowered ?? false;
   return next;
 }
 
@@ -89,7 +126,7 @@ export function applyChanges(catalog: Catalog, setup: Setup, changes: Partial<Se
 function mostHuntedCheese(catalog: Catalog, location: string, stage: string): string | undefined {
   let best: Catalog['populations'][number] | undefined;
   for (const population of catalog.populations) {
-    if (population.location !== location || population.stage.replace(SUFFIX, '') !== stage) continue;
+    if (population.location !== location || pickerStage(population.stage) !== stage) continue;
     const plain = Number(population.charm === '-');
     const bestPlain = Number(best?.charm === '-');
     if (!best || plain > bestPlain || (plain === bestPlain && population.sample > best.sample)) best = population;
@@ -151,13 +188,35 @@ export function setupFromParams(params: URLSearchParams): Setup {
       if (number !== undefined) (extras as Record<string, unknown>)[key] = number;
     } else (extras as Record<string, unknown>)[key] = value;
   }
+  const bonuses = [
+    ...new Set(
+      params
+        .get('bonuses')
+        ?.split(',')
+        .filter((id) => BONUSES.has(id)),
+    ),
+  ];
+  const total = (key: string, max: number) => {
+    const n = finite(params.get(key));
+    return n !== undefined && Number.isInteger(n) && n >= 0 && n <= max ? n : undefined;
+  };
+  const manual = params.has('type')
+    ? {
+        powerType: MANUAL_TYPES.find((type) => type === params.get('type')) ?? '',
+        power: total('power', STAT_LIMITS.power),
+        luck: total('luck', STAT_LIMITS.luck),
+        attraction: total('attraction', STAT_LIMITS.attraction),
+      }
+    : undefined;
   return {
+    ...(manual && { manual }),
+    ...(bonuses.length && { bonuses }),
     location: params.get('location') ?? '',
     stage: params.get('stage') ?? '-',
     cheese: params.get('cheese') ?? '',
-    charm: params.get('charm') ?? '',
-    weapon: params.get('weapon') ?? '',
-    base: params.get('base') ?? '',
+    charm: manual ? '' : (params.get('charm') ?? ''),
+    weapon: manual ? '' : (params.get('weapon') ?? ''),
+    base: manual ? '' : (params.get('base') ?? ''),
     empowered: params.get('empowered') === '1',
     goldenShield: params.get('gs') !== '0',
     riftstalker: params.get('codex') === '1',
@@ -178,6 +237,9 @@ export function overlayOnSaved(saved: string, link: URLSearchParams): URLSearchP
   const merged = new URLSearchParams(saved);
   if (link.has('location') && link.get('location') !== merged.get('location')) {
     for (const param of PLACE_PARAMS) merged.delete(param);
+  }
+  if (link.has('weapon') || link.has('base') || link.has('charm')) {
+    for (const key of ['type', 'power', 'luck', 'attraction']) merged.delete(key);
   }
   for (const [param, value] of link) merged.set(param, value);
   return merged;
@@ -205,7 +267,7 @@ export function bestSetupLinkFor(
   const attractsIt = catalog.populations.some(
     (population) =>
       population.location === location &&
-      population.stage.replace(SUFFIX, '') === stage &&
+      pickerStage(population.stage) === stage &&
       population.cheese === cheese &&
       population.charm === (charm || '-') &&
       population.mice.some((entry) => entry.type === mouse),
@@ -231,6 +293,14 @@ export function setupToParams(setup: Setup): URLSearchParams {
   if (setup.stage !== '-') set('stage', setup.stage);
   set('cheese', setup.cheese);
   set('charm', setup.charm);
+  if (setup.manual) {
+    const { powerType, power, luck, attraction } = setup.manual;
+    params.set('type', powerType);
+    if (power !== undefined) params.set('power', String(power));
+    if (luck !== undefined) params.set('luck', String(luck));
+    if (attraction !== undefined) params.set('attraction', String(attraction));
+  }
+  set('bonuses', setup.bonuses?.join(','));
   set('weapon', setup.weapon);
   set('base', setup.base);
   if (setup.empowered) params.set('empowered', '1');

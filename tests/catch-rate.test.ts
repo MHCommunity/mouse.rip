@@ -14,12 +14,15 @@ import {
   trapStats,
   type Setup,
 } from '@/lib/catch-rate/engine';
+import { sharedEstimate } from '@/lib/catch-rate/share';
 import miceJson from '@/data/generated/mice.json';
 import {
   EMPTY_SETUP,
   applyChanges,
   bestSetupLinkFor,
   cheesesFor,
+  cheeseChoices,
+  cheeseType,
   overlayOnSaved,
   resolveStage,
   setupFromParams,
@@ -486,5 +489,64 @@ describe('estimator options and links', () => {
         expect(cheesesFor(catalog, location.id, stage).length, `${location.id} ${stage}`).toBeGreaterThan(0);
       }
     }
+  });
+});
+
+describe('catch rate inputs and previews', () => {
+  test('auras stack once and a codex page follows the equipped power type', () => {
+    const config = setupFromParams(
+      new URLSearchParams('bonuses=chrome,slayer,chrome,lightning,lucky,magic,sugar,invalid'),
+    );
+    expect(config.bonuses).toEqual(['chrome', 'slayer', 'lightning', 'lucky', 'magic']);
+    const bonuses = config.bonuses;
+    const boosted = trap({ bonuses });
+    expect(boosted.luck).toBe(trap().luck + 11);
+    expect(boosted.powerBonus).toBe(trap().powerBonus + 25);
+    const weapon = 'dark_magic_mirror_weapon';
+    expect(trap({ bonuses, weapon }).powerBonus).toBe(trap({ weapon }).powerBonus + 30);
+    expect(setupFromParams(setupToParams(config))).toEqual(config);
+    expect(trap({ bonuses: ['maze'] }).luck).toBe(trap().luck);
+    expect(trap({ location: 'labyrinth', bonuses: ['maze'] }).luck).toBe(trap().luck + 5);
+  });
+  test('manual power and luck already include the shield, equipment bonuses and cheese', () => {
+    const manual = { power: 13200, luck: 55, powerType: 'shadow', attraction: 15 };
+    const totals = setup({
+      ...EMPTY_SETUP,
+      manual,
+      location: 'fort_rox',
+      stage: 'Midnight',
+      cheese: 'crescent_cheese',
+    });
+    const gear = setup({ ...totals, manual: undefined, weapon: 'dark_magic_mirror_weapon', base: 'clockwork_base' });
+    expect(estimate(totals, catalog)?.overall).toEqual(estimate(gear, catalog)?.overall);
+    expect(
+      trap({ ...totals, bonusPower: 45, bonusLuck: 10, bonuses: ['slayer'], cheese: 'toxic_super_brie_cheese' }),
+    ).toMatchObject(manual);
+    expect(setupFromParams(setupToParams(totals))).toEqual(totals);
+    expect(trapStats({ ...totals, manual: { powerType: 'shadow' } }, catalog)).toBeUndefined();
+  });
+  test('both kinds of SUPER|brie+ appear once and the empowered version survives changes of sample', () => {
+    const id = 'toxic_super_brie_cheese';
+    for (const location of ['meadow', 'zugzwang_library']) {
+      const choices = cheeseChoices(catalog, location, '-');
+      expect(choices.filter((c) => c.value === id)).toHaveLength(1);
+      expect(choices.filter((c) => c.value === 'super_brie_cheese')).toHaveLength(1);
+    }
+    const imported = applyChanges(catalog, setup({ cheese: id }), {});
+    expect(imported.cheese).toBe('super_brie_cheese');
+    expect(cheeseType(imported)).toBe(id);
+    expect(trap(imported).powerBonus).toBe(trap().powerBonus + 20);
+    const moved = applyChanges(catalog, imported, { location: 'zugzwang_library' });
+    expect(moved.cheese).toBe(id);
+    expect(cheeseType(applyChanges(catalog, moved, { location: 'meadow' }))).toBe(id);
+  });
+  test('a preview uses the same calculation as a shared setup and ignores unrelated text', () => {
+    const plain = setupToParams(setup({ bonuses: ['slayer', 'lightning'] }));
+    const shared = sharedEstimate(catalog, plain)!;
+    plain.set('rate', 'Made up');
+    plain.set('title', 'Made up');
+    expect(sharedEstimate(catalog, plain)).toEqual(shared);
+    expect(sharedEstimate(catalog, new URLSearchParams('location=meadow&type=bogus&power=1&luck=5'))).toBeUndefined();
+    expect(sharedEstimate(catalog, new URLSearchParams('location=meadow'))).toBeUndefined();
   });
 });
