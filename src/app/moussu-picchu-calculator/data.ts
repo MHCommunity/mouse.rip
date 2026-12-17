@@ -39,7 +39,14 @@ const byLevel = (pick: (level: Level) => number) =>
  * stage with that element there, whatever the other one is doing. Dragon Scales are from the storm phases, where wind
  * and rain are level, as the route climbs them. Potions pool every stage.
  */
-export function moussuPicchuLoot(setups: readonly SetupLoot[]): LootRates {
+export function moussuPicchuLoot(setups: readonly SetupLoot[]) {
+  const storm = new Map(
+    LEVELS.map((level) => [
+      level,
+      poolSetupLoot(setups, (s) => s.cheese === 'dragonvine_cheese' && s.stage === `Storm ${level}`).loot[DRAGON_SCALE],
+    ]),
+  );
+
   return {
     vines: {
       arcane: byLevel((level) =>
@@ -49,12 +56,18 @@ export function moussuPicchuLoot(setups: readonly SetupLoot[]): LootRates {
         perCatch(setups, (s) => s.cheese === 'rain_cheese' && atLevel(s, 'Rain', level), SHADOWVINE),
       ),
     },
-    scales: byLevel((level) =>
-      perCatch(setups, (s) => s.cheese === 'dragonvine_cheese' && s.stage === `Storm ${level}`, DRAGON_SCALE),
-    ),
+    scales: byLevel((level) => storm.get(level)?.per_catch ?? 0),
+    // One extra per catch with a scale drop, regardless of how many scales fell.
+    // Keep this separate because MHCT pools weapons within each phase.
+    withBonus: byLevel((level) => {
+      const drop = storm.get(level);
+      return drop ? drop.per_catch + drop.chance : 0;
+    }),
     potions: {
       windy: perCatch(setups, (s) => s.cheese === 'glowing_gruyere_cheese', WINDY_POTION),
       rainy: perCatch(setups, (s) => s.cheese === 'glowing_gruyere_cheese', RAINY_POTION),
     },
-  };
+  } satisfies LootRates & { withBonus: LootRates['scales'] };
 }
+
+export type StormLoot = ReturnType<typeof moussuPicchuLoot>;

@@ -1,11 +1,19 @@
 'use client';
+import {
+  RegionalBonusFields,
+  savedGear,
+  validBonuses,
+  type RegionalBonuses,
+} from '../catch-rate-estimator/regional-bonuses';
+import { GearLoader } from '@/components/field-guide/saved-setups';
 
 import clsx from 'clsx';
 import React, { useMemo } from 'react';
 
 import { ItemPicker, type PickerOption } from '@/components/item-picker';
 import { PageLink } from '@/components/page-link';
-import { HEADLINE_PANEL } from '@/components/panel';
+import { CalculatorWorkspace, Metrics, TableRegion } from '@/components/field-guide/calculator';
+import styles from '@/components/field-guide/calculator.module.css';
 import { buildCatalog, type Catalog, type RawCatchRateData } from '@/lib/catch-rate/data';
 import type { Setup } from '@/lib/catch-rate/engine';
 import { EMPTY_SETUP } from '@/lib/catch-rate/options';
@@ -13,14 +21,7 @@ import { itemImageUrl } from '@/lib/image-urls';
 import { useStoredState } from '@/lib/use-stored-state';
 import { formatNumber } from '@/utils';
 
-import {
-  NumberField,
-  Toggle,
-  cardClasses,
-  fieldClasses,
-  hintClasses,
-  labelClasses,
-} from '../catch-rate-estimator/fields';
+import { NumberField, Toggle, fieldClasses, hintClasses, labelClasses } from '../catch-rate-estimator/fields';
 import {
   BOSS,
   CONDENSER_BASE,
@@ -33,27 +34,23 @@ import {
   toStep,
   type Bag,
   type Level,
-  type LootRates,
   type Plan,
   type Stall,
   type Step,
 } from './calc';
-import { LOCATION } from './data';
+import { LOCATION, type StormLoot } from './data';
 
 type Side = 'arcane' | 'shadow' | 'draconic';
 
-interface Entries {
+interface Entries extends RegionalBonuses {
   arcane: string;
   shadow: string;
   draconic: string;
   base: string;
   charm: string;
-  goldenShield: boolean;
-  riftstalker: boolean;
-  bonusPower: number | undefined;
-  bonusLuck: number | undefined;
   bag: Record<keyof Bag, number | undefined>;
   targetScales: number | undefined;
+  scaleBonus: boolean;
   /** Percent, or -1 to leave the Fire Bowl out. */
   fuelAt: number;
   magicEssence: boolean;
@@ -67,11 +64,15 @@ const EMPTY: Entries = {
   base: '',
   charm: '',
   goldenShield: true,
+  bonuses: [],
+  dragonsMight: false,
   riftstalker: false,
   bonusPower: 0,
   bonusLuck: 0,
+  umbraFloor: 0,
   bag: { ...EMPTY_BAG },
   targetScales: 300,
+  scaleBonus: false,
   fuelAt: 80,
   magicEssence: true,
   superBrie: true,
@@ -106,10 +107,11 @@ function parseEntries(saved: unknown): Saved | undefined {
   const partial: Partial<Entries> = fromSaved(saved as Saved);
   const entries: Entries = { ...EMPTY, ...partial, bag: { ...EMPTY.bag, ...partial.bag } };
   const valid =
+    validBonuses(entries) &&
     [entries.arcane, entries.shadow, entries.draconic, entries.base, entries.charm].every(
       (value) => typeof value === 'string',
     ) &&
-    [entries.goldenShield, entries.riftstalker, entries.magicEssence, entries.superBrie].every(
+    [entries.goldenShield, entries.riftstalker, entries.magicEssence, entries.superBrie, entries.scaleBonus].every(
       (value) => typeof value === 'boolean',
     ) &&
     [entries.bonusPower, entries.bonusLuck, entries.targetScales, ...Object.values(entries.bag)].every(
@@ -138,8 +140,6 @@ const leftThClasses = 'px-3 py-3 text-left text-sm font-semibold text-zinc-950 d
 const firstThClasses = 'py-3 pr-3 pl-4 text-left text-sm font-semibold text-zinc-950 sm:pl-6 dark:text-white';
 const tdClasses = 'whitespace-nowrap px-3 py-3 text-right text-sm tabular-nums text-zinc-600 dark:text-zinc-400';
 const firstTdClasses = 'py-3 pr-3 pl-4 text-left text-sm font-normal text-zinc-950 sm:pl-6 dark:text-white';
-const tableWrapClasses =
-  'overflow-x-auto rounded-2xl bg-white shadow-xs ring-1 ring-zinc-200 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:bg-zinc-900 dark:ring-zinc-800';
 const strongClasses = 'font-semibold text-zinc-950 dark:text-white';
 
 const hunts = (value: number) => formatNumber(Math.ceil(value - 1e-9));
@@ -154,10 +154,7 @@ interface Phases {
 }
 
 /** The entries that change catch rates. */
-type Equipment = Pick<
-  Entries,
-  'arcane' | 'shadow' | 'draconic' | 'base' | 'charm' | 'goldenShield' | 'riftstalker' | 'bonusPower' | 'bonusLuck'
->;
+type Equipment = Pick<Entries, 'arcane' | 'shadow' | 'draconic' | 'base' | 'charm' | keyof RegionalBonuses>;
 
 /** Each phase's catch rate and intensity change with the hunter's traps, or undefined until every trap is picked. */
 function phasesFor(catalog: Catalog, entries: Equipment): Phases | undefined {
@@ -169,6 +166,8 @@ function phasesFor(catalog: Catalog, entries: Equipment): Phases | undefined {
     charm: entries.charm,
     goldenShield: entries.goldenShield,
     riftstalker: entries.riftstalker,
+    bonuses: entries.bonuses,
+    extras: { dragonsMight: entries.dragonsMight, umbraFloor: entries.umbraFloor },
     bonusPower: entries.bonusPower ?? 0,
     bonusLuck: entries.bonusLuck ?? 0,
   };
@@ -196,7 +195,7 @@ function phasesFor(catalog: Catalog, entries: Equipment): Phases | undefined {
   return { wind, rain, storm, gruyere };
 }
 
-export function MoussuPicchuCalculator({ data, loot }: { data: RawCatchRateData; loot: LootRates }) {
+export function MoussuPicchuCalculator({ data, loot }: { data: RawCatchRateData; loot: StormLoot }) {
   const catalog = useMemo(() => buildCatalog(data), [data]);
   const [saved, setSaved] = useStoredState('mouse.rip:moussu-picchu-calculator', EMPTY_SAVED, parseEntries);
   const entries = useMemo(() => fromSaved(saved), [saved]);
@@ -209,10 +208,20 @@ export function MoussuPicchuCalculator({ data, loot }: { data: RawCatchRateData;
   const setBag = (key: keyof Bag) => (value: number | undefined) =>
     setEntries((current) => ({ ...current, bag: { ...current.bag, [key]: value } }));
 
-  return <Calculator catalog={catalog} loot={loot} entries={entries} set={set} setBag={setBag} />;
+  return (
+    <Calculator
+      catalog={catalog}
+      loot={loot}
+      entries={entries}
+      set={set}
+      loadGear={(changes) => setSaved((current) => toSaved({ ...fromSaved(current), ...changes }))}
+      setBag={setBag}
+    />
+  );
 }
 
 function Calculator({
+  loadGear,
   catalog,
   loot,
   entries,
@@ -220,8 +229,9 @@ function Calculator({
   setBag,
 }: {
   catalog: Catalog;
-  loot: LootRates;
+  loot: StormLoot;
   entries: Entries;
+  loadGear: (changes: Partial<Entries>) => void;
   set: <K extends keyof Entries>(key: K) => (value: Entries[K]) => void;
   setBag: (key: keyof Bag) => (value: number | undefined) => void;
 }) {
@@ -252,19 +262,60 @@ function Calculator({
   );
 
   // Fifteen estimates, so they only rerun when the gear changes, not the goal or the bag.
-  const { arcane, shadow, draconic, base, charm, goldenShield, riftstalker, bonusPower, bonusLuck } = entries;
+  const {
+    arcane,
+    shadow,
+    draconic,
+    base,
+    charm,
+    goldenShield,
+    riftstalker,
+    bonuses,
+    dragonsMight,
+    bonusPower,
+    umbraFloor,
+    bonusLuck,
+  } = entries;
   const phases = useMemo(
     () =>
-      phasesFor(catalog, { arcane, shadow, draconic, base, charm, goldenShield, riftstalker, bonusPower, bonusLuck }),
-    [catalog, arcane, shadow, draconic, base, charm, goldenShield, riftstalker, bonusPower, bonusLuck],
+      phasesFor(catalog, {
+        arcane,
+        shadow,
+        draconic,
+        base,
+        charm,
+        goldenShield,
+        riftstalker,
+        bonuses,
+        dragonsMight,
+        bonusPower,
+        umbraFloor,
+        bonusLuck,
+      }),
+    [
+      catalog,
+      arcane,
+      shadow,
+      draconic,
+      base,
+      charm,
+      goldenShield,
+      riftstalker,
+      bonuses,
+      dragonsMight,
+      bonusPower,
+      umbraFloor,
+      bonusLuck,
+    ],
   );
   const { bag: entriesBag, targetScales, fuelAt, magicEssence, superBrie } = entries;
-  const result = useMemo(() => {
+  const eligible = EXTRA_SCALE_TRAPS.has(draconic);
+  const climbs = useMemo(() => {
     if (!phases) return undefined;
     const bag = Object.fromEntries(
       Object.entries(entriesBag).map(([key, value]) => [key, Math.max(0, value ?? 0)]),
     ) as unknown as Bag;
-    return plan({
+    const input = {
       wind: phases.wind,
       rain: phases.rain,
       storm: phases.storm,
@@ -275,168 +326,205 @@ function Calculator({
       superBrie,
       bag,
       loot,
-    });
-  }, [phases, entriesBag, targetScales, fuelAt, magicEssence, superBrie, loot]);
+    };
+    return {
+      observed: plan(input),
+      bonus: eligible ? plan({ ...input, loot: { ...loot, scales: loot.withBonus } }) : undefined,
+    };
+  }, [phases, entriesBag, targetScales, fuelAt, magicEssence, superBrie, loot, eligible]);
+  const result = entries.scaleBonus && climbs?.bonus ? climbs.bonus : climbs?.observed;
 
   const trapName = (side: Side) => catalog.weapons.get(entries[side])?.name ?? '';
   const condenser = entries.base === CONDENSER_BASE;
 
   return (
     <>
-      <form className="space-y-5" aria-label="Moussu Picchu calculator" onSubmit={(e) => e.preventDefault()}>
-        <div className="grid gap-5 lg:grid-cols-2">
-          <fieldset className={clsx(cardClasses, 'space-y-4')}>
-            <legend className="sr-only">Your traps</legend>
-            <ItemPicker
-              label="Arcane trap (Windy Cheese)"
-              options={weapons.arcane}
-              value={entries.arcane}
-              onChange={set('arcane')}
-            />
-            <ItemPicker
-              label="Shadow trap (Rainy Cheese)"
-              options={weapons.shadow}
-              value={entries.shadow}
-              onChange={set('shadow')}
-            />
-            <ItemPicker
-              label="Draconic trap (Dragonvine Cheese)"
-              options={weapons.draconic}
-              value={entries.draconic}
-              onChange={set('draconic')}
-            />
-            <ItemPicker label="Base" options={bases} value={entries.base} onChange={set('base')} />
-            <ItemPicker
-              label="Charm"
-              options={charms}
-              value={entries.charm}
-              onChange={set('charm')}
-              placeholder="No charm"
-              clearable
-              clearLabel="No charm"
-            />
-            <div className="flex flex-wrap gap-x-5 gap-y-2">
-              <Toggle checked={entries.goldenShield} onChange={set('goldenShield')}>
-                Golden Shield
-              </Toggle>
-              <Toggle checked={entries.riftstalker} onChange={set('riftstalker')}>
-                Riftstalker Codex
-              </Toggle>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <NumberField
-                label="Extra power bonus"
-                hint="%"
-                value={entries.bonusPower}
-                min={0}
-                max={1000}
-                onChange={set('bonusPower')}
-              />
-              <NumberField label="Extra luck" value={entries.bonusLuck} min={0} max={200} onChange={set('bonusLuck')} />
-            </div>
-            {DUAL_MODE_BASES.has(entries.base) ? (
-              <p className={hintClasses}>
-                The plan uses Forecasting Mode, which doubles the intensity each catch adds.
-              </p>
-            ) : (
-              entries.base &&
-              entries.base !== 'forecaster_base' &&
-              entries.base !== CONDENSER_BASE && (
-                <p className={hintClasses}>
-                  The <PageLink href={itemHref('forecaster_base')}>Forecaster Base</PageLink> doubles the intensity each
-                  catch adds.
-                </p>
-              )
-            )}
-          </fieldset>
-
-          <div className="space-y-5">
-            <fieldset className={clsx(cardClasses, 'space-y-4')}>
-              <legend className="sr-only">Goal</legend>
-              <NumberField
-                label="Dragon Scales wanted"
-                value={entries.targetScales}
-                min={0}
-                max={100000}
-                onChange={set('targetScales')}
-              />
-              <label className={labelClasses}>
-                Light the Fire Bowl
-                <select
-                  className={fieldClasses}
-                  value={entries.fuelAt}
-                  onChange={(event) => set('fuelAt')(Number(event.target.value))}
-                >
-                  {FUEL_OPTIONS.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <div className="flex flex-col gap-2">
-                <Toggle checked={entries.magicEssence} onChange={set('magicEssence')}>
-                  Craft Dragonvine with Magic Essence <span className={hintClasses}>(5 cheese a craft, not 3)</span>
-                </Toggle>
-                <Toggle checked={entries.superBrie} onChange={set('superBrie')}>
-                  Make Windy and Rainy with SUPER|brie+ <span className={hintClasses}>(3 a potion, not 2)</span>
-                </Toggle>
-              </div>
-            </fieldset>
-
-            <fieldset className={cardClasses}>
-              <legend className="sr-only">In your inventory</legend>
-              <p className="mb-3 text-sm font-medium text-zinc-950 dark:text-white">In your inventory</p>
-              <div className="grid grid-cols-2 gap-3">
-                {BAG_FIELDS.map((field) => (
-                  <NumberField
-                    key={field.key}
-                    label={field.label}
-                    value={entries.bag[field.key]}
-                    min={0}
-                    max={1_000_000}
-                    onChange={setBag(field.key)}
-                  />
-                ))}
-              </div>
-            </fieldset>
-          </div>
-        </div>
-      </form>
-
-      {/* Stays mounted while empty so screen readers announce the first result. */}
-      <div
-        aria-live="polite"
-        aria-atomic="true"
-        className={result ? `mt-6 p-5 text-base/7 text-zinc-700 dark:text-zinc-300 ${HEADLINE_PANEL}` : undefined}
-      >
-        {result && condenser && !result.complete ? (
+      <CalculatorWorkspace
+        location="moussu-picchu"
+        title="Your climb"
+        figure={
+          result && !condenser && !result.complete && !result.stalls.length && Number.isFinite(result.totalHunts)
+            ? hunts(result.totalHunts) + ' hunts'
+            : undefined
+        }
+        longForm
+        breakdown={phases ? 'Hunts by phase' : undefined}
+        summary={
           <>
-            <p>
-              <strong className={strongClasses}>The Storm Condenser Base stops intensity from rising</strong>, so wind
-              and rain never climb and there's no route to plan.
-            </p>
-            <p className="mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400">
-              To plan a run, pick another base, such as the{' '}
-              <PageLink href={itemHref('forecaster_base')}>Forecaster Base</PageLink>.
-            </p>
+            {result && condenser && !result.complete ? (
+              <>
+                <p>
+                  <strong className={strongClasses}>The Storm Condenser Base stops wind and rain from rising.</strong>
+                </p>
+                <p className="mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400">
+                  Try another base, such as the <PageLink href={itemHref('forecaster_base')}>Forecaster Base</PageLink>.
+                </p>
+              </>
+            ) : result ? (
+              <Headline result={result} target={entries.targetScales ?? 0} />
+            ) : null}
+            {climbs?.bonus &&
+              !climbs.observed.complete &&
+              !condenser &&
+              Number.isFinite(climbs.bonus.totalHunts) &&
+              Number.isFinite(climbs.observed.totalHunts) && (
+                <p className="mt-2 border-t border-(--line) pt-2 text-sm/6">
+                  {entries.scaleBonus ? (
+                    <>
+                      This includes the bonus. Using recorded rates alone takes {hunts(climbs.observed.totalHunts)}{' '}
+                      hunts.
+                    </>
+                  ) : (
+                    <>
+                      With one extra scale per drop, your {trapName('draconic')} would take about{' '}
+                      <strong>{hunts(climbs.bonus.totalHunts)} hunts</strong>.
+                    </>
+                  )}
+                </p>
+              )}
+            {!result && <p>Pick your Arcane, Shadow and Draconic traps and a base.</p>}
           </>
-        ) : result ? (
-          <Headline result={result} target={entries.targetScales ?? 0} />
-        ) : null}
-        {result && !result.complete && !condenser && EXTRA_SCALE_TRAPS.has(entries.draconic) && (
-          <p className="mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400">
-            The extra Dragon Scale the {catalog.weapons.get(entries.draconic)?.name ?? 'trap'} adds when one drops isn't
-            counted, so you may need fewer hunts.
-          </p>
-        )}
-      </div>
+        }
+      >
+        <form
+          data-plan={JSON.stringify(toSaved(entries))}
+          className="space-y-5"
+          aria-label="Moussu Picchu calculator"
+          onSubmit={(e) => e.preventDefault()}
+        >
+          <GearLoader
+            entries={entries}
+            onChange={loadGear}
+            example={{
+              shadow: 'dark_magic_mirror_weapon',
+              arcane: 'event_horizon_weapon',
+              draconic: 'chrome_dragon_slayer_cannon_weapon',
+              base: 'forecaster_base',
+            }}
+            accepts={(gear) => catalog.weapons.has(gear.weapon) && catalog.bases.has(gear.base)}
+            fromSetup={(gear) => ({
+              ...savedGear(gear),
+              [catalog.weapons.get(gear.weapon)!.powerType]: gear.weapon,
+              charm: gear.charm,
+            })}
+          />
+          <div className="grid items-start gap-5 md:grid-cols-2">
+            <fieldset className={clsx(styles.panel, 'space-y-4')}>
+              <legend className={styles.legend}>Your traps</legend>
+              <ItemPicker
+                powerType="arcane"
+                label="Arcane trap (Windy Cheese)"
+                options={weapons.arcane}
+                value={entries.arcane}
+                onChange={set('arcane')}
+              />
+              <ItemPicker
+                powerType="shadow"
+                label="Shadow trap (Rainy Cheese)"
+                options={weapons.shadow}
+                value={entries.shadow}
+                onChange={set('shadow')}
+              />
+              <ItemPicker
+                powerType="draconic"
+                label="Draconic trap (Dragonvine Cheese)"
+                options={weapons.draconic}
+                value={entries.draconic}
+                onChange={set('draconic')}
+              />
+              {eligible && (
+                <div className="space-y-1.5">
+                  <Toggle checked={entries.scaleBonus} onChange={set('scaleBonus')}>
+                    Add one Dragon Scale per drop
+                  </Toggle>
+                  <p className={hintClasses}>MHCT combines traps, so some catches may already include this bonus.</p>
+                </div>
+              )}
+              <ItemPicker label="Base" options={bases} value={entries.base} onChange={set('base')} />
+              <ItemPicker
+                label="Charm"
+                options={charms}
+                value={entries.charm}
+                onChange={set('charm')}
+                placeholder="No charm"
+                clearable
+                clearLabel="No charm"
+              />
+              <RegionalBonusFields
+                entries={entries}
+                location={LOCATION}
+                powerTypes={['arcane', 'shadow', 'draconic']}
+                onChange={loadGear}
+              />
+              {DUAL_MODE_BASES.has(entries.base) ? (
+                <p className={hintClasses}>
+                  The plan uses Forecasting Mode, which doubles the intensity each catch adds.
+                </p>
+              ) : (
+                entries.base &&
+                entries.base !== 'forecaster_base' &&
+                entries.base !== CONDENSER_BASE && (
+                  <p className={hintClasses}>
+                    The <PageLink href={itemHref('forecaster_base')}>Forecaster Base</PageLink> doubles the intensity
+                    each catch adds.
+                  </p>
+                )
+              )}
+            </fieldset>
 
-      {!result && (
-        <p className="mt-6 text-sm/6 text-zinc-600 dark:text-zinc-400">
-          Pick an Arcane, Shadow, and Draconic trap and a base to see your plan.
-        </p>
-      )}
+            <div className="space-y-5">
+              <fieldset className={clsx(styles.panel, 'space-y-4')}>
+                <legend className={styles.legend}>Goal</legend>
+                <NumberField
+                  label="Dragon Scales wanted"
+                  value={entries.targetScales}
+                  min={0}
+                  max={100000}
+                  onChange={set('targetScales')}
+                />
+                <label className={labelClasses}>
+                  Light the Fire Bowl
+                  <select
+                    className={fieldClasses}
+                    value={entries.fuelAt}
+                    onChange={(event) => set('fuelAt')(Number(event.target.value))}
+                  >
+                    {FUEL_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <div className="flex flex-col gap-2">
+                  <Toggle checked={entries.magicEssence} onChange={set('magicEssence')}>
+                    Craft Dragonvine with Magic Essence <span className={hintClasses}>(5 cheese a craft, not 3)</span>
+                  </Toggle>
+                  <Toggle checked={entries.superBrie} onChange={set('superBrie')}>
+                    Make Windy and Rainy with SUPER|brie+ <span className={hintClasses}>(3 a potion, not 2)</span>
+                  </Toggle>
+                </div>
+              </fieldset>
+
+              <fieldset className={styles.panel}>
+                <legend className={styles.legend}>In your inventory</legend>
+                <div className="grid grid-cols-2 items-end gap-3">
+                  {BAG_FIELDS.map((field) => (
+                    <NumberField
+                      key={field.key}
+                      label={field.label}
+                      value={entries.bag[field.key]}
+                      min={0}
+                      max={1_000_000}
+                      onChange={setBag(field.key)}
+                    />
+                  ))}
+                </div>
+              </fieldset>
+            </div>
+          </div>
+        </form>
+      </CalculatorWorkspace>
 
       {result && phases && !result.complete && !condenser && Number.isFinite(result.totalHunts) && (
         <>
@@ -449,8 +537,6 @@ function Calculator({
   );
 }
 
-// The game says these "can rip an additional Dragon Scale" without saying how often or from which mice, and the
-// scale rates here are averages over each phase's mice, so the bonus isn't modelled rather than guessed at.
 const EXTRA_SCALE_TRAPS = new Set([
   'storm_wrought_ballista_weapon',
   'chrome_storm_wrought_ballista_weapon',
@@ -463,11 +549,10 @@ const ELEMENT_NAME: Record<Stall['element'], string> = { wind: 'Wind', rain: 'Ra
 
 function Headline({ result, target }: { result: Plan; target: number }) {
   if (result.complete) {
-    if (target <= 0) return <p>To see a plan, enter how many Dragon Scales you want.</p>;
+    if (target <= 0) return <p>Enter how many Dragon Scales you want.</p>;
     return (
       <p>
-        You already have the <strong className={strongClasses}>{formatNumber(target)}</strong> Dragon Scales you want,
-        so you don't need to hunt.
+        You already have the <strong className={strongClasses}>{formatNumber(target)}</strong> Dragon Scales you want.
       </p>
     );
   }
@@ -479,31 +564,29 @@ function Headline({ result, target }: { result: Plan; target: number }) {
             <strong className={strongClasses}>
               {ELEMENT_NAME[stall.element]} stalls at {stall.level}
             </strong>
-            : this setup loses intensity there, so {stall.element} never reaches 100%.
+            . This setup can’t raise {stall.element} to 100% at this rate.
           </p>
         ))}
         <p className="mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400">
-          Try a stronger trap or more luck for that phase, or the Forecaster Base
-          {result.stalls.some((stall) => stall.element === 'storm') && <>, or light the Fire Bowl sooner</>}. The phase
-          table below shows how much intensity each phase gains or loses per hunt.
+          Try a stronger trap, more luck, or the Forecaster Base.
+          {result.stalls.some((stall) => stall.element === 'storm') && (
+            <> For Storm, try lighting the Fire Bowl sooner.</>
+          )}
         </p>
       </>
     );
   }
   if (!Number.isFinite(result.totalHunts)) {
-    return (
-      <p>
-        With these traps one step never finishes: a trap catches nothing there. The phase table below shows each phase's
-        catch rate.
-      </p>
-    );
+    return <p>This setup can't complete the run. Check the catch rates by phase and try another trap.</p>;
   }
   return (
     <>
-      <p>
-        Reaching <strong className={strongClasses}>{formatNumber(target)}</strong> Dragon Scales takes about{' '}
-        <strong className={strongClasses}>{hunts(result.totalHunts)}</strong> hunts from here.
-      </p>
+      <Metrics
+        items={[
+          ['Estimated hunts', hunts(result.totalHunts)],
+          ['Dragon Scales wanted', formatNumber(target)],
+        ]}
+      />
       <p className="mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400">
         Wind and rain meet at about {percent(result.equalisedAt)}
         {result.fuel > 0 && <>, and the Fire Bowl burns about {hunts(result.fuel)} Fire Bowl Fuel</>}.
@@ -586,16 +669,8 @@ function RouteTable({ result, phases, trapName }: { result: Plan; phases: Phases
   ].filter((row) => row.hunts > 0);
 
   return (
-    <div
-      // A box that scrolls sideways has to take focus to be scrolled from the keyboard; the lint rule doesn't
-      // know that case.
-      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-      tabIndex={0}
-      role="region"
-      aria-label="Steps"
-      className={clsx('mt-6', tableWrapClasses)}
-    >
-      <table className="min-w-full divide-y divide-zinc-200 dark:divide-zinc-800">
+    <TableRegion label="Steps" className="mt-6">
+      <table className={clsx(styles.rows, 'min-w-full divide-y divide-zinc-200 dark:divide-zinc-800')}>
         <thead className="bg-zinc-50 dark:bg-zinc-800/50">
           <tr>
             <th scope="col" className={firstThClasses}>
@@ -616,16 +691,22 @@ function RouteTable({ result, phases, trapName }: { result: Plan; phases: Phases
                 <span className="mr-2 text-zinc-500 tabular-nums dark:text-zinc-400">{index + 1}.</span>
                 {row.what}
               </th>
-              <td className="px-3 py-3 text-sm text-zinc-600 dark:text-zinc-400">
+              <td
+                data-label="Cheese and trap"
+                data-wide=""
+                className="px-3 py-3 text-sm text-zinc-600 dark:text-zinc-400"
+              >
                 <PageLink href={itemHref(row.cheese)}>{row.cheeseName}</PageLink>
                 {row.trap && <>, {row.trap}</>}
               </td>
-              <td className={clsx(tdClasses, 'text-zinc-950 dark:text-white')}>{hunts(row.hunts)}</td>
+              <td data-label="Hunts" className={clsx(tdClasses, 'text-zinc-950 dark:text-white')}>
+                {hunts(row.hunts)}
+              </td>
             </tr>
           ))}
         </tbody>
       </table>
-    </div>
+    </TableRegion>
   );
 }
 
@@ -634,14 +715,8 @@ function ShoppingTable({ result, bag }: { result: Plan; bag: Entries['bag'] }) {
     (row) => row.need.needed > 0,
   );
   return (
-    <div
-      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-      tabIndex={0}
-      role="region"
-      aria-label="What you need"
-      className={clsx('mt-6', tableWrapClasses)}
-    >
-      <table className="min-w-full divide-y divide-zinc-200 dark:divide-zinc-800">
+    <TableRegion label="What you need" className="mt-6">
+      <table className={clsx(styles.rows, 'min-w-full divide-y divide-zinc-200 dark:divide-zinc-800')}>
         <thead className="bg-zinc-50 dark:bg-zinc-800/50">
           <tr>
             <th scope="col" className={firstThClasses}>
@@ -664,9 +739,13 @@ function ShoppingTable({ result, bag }: { result: Plan; bag: Entries['bag'] }) {
               <th scope="row" className={clsx(firstTdClasses, 'whitespace-nowrap')}>
                 <PageLink href={itemHref(row.type)}>{row.label}</PageLink>
               </th>
-              <td className={tdClasses}>{hunts(row.need.needed)}</td>
-              <td className={tdClasses}>{formatNumber(bag[row.key] ?? 0)}</td>
-              <td className={clsx(tdClasses, 'text-zinc-950 dark:text-white')}>
+              <td data-label="Needed" className={tdClasses}>
+                {hunts(row.need.needed)}
+              </td>
+              <td data-label="In inventory" className={tdClasses}>
+                {formatNumber(bag[row.key] ?? 0)}
+              </td>
+              <td data-label="Still to get" className={clsx(tdClasses, 'text-zinc-950 dark:text-white')}>
                 {row.need.short > 0 ? hunts(row.need.short) : '—'}
               </td>
             </tr>
@@ -676,14 +755,20 @@ function ShoppingTable({ result, bag }: { result: Plan; bag: Entries['bag'] }) {
               <th scope="row" className={clsx(firstTdClasses, 'whitespace-nowrap')}>
                 <PageLink href={itemHref('tiki_fuel_stat_item')}>Fire Bowl Fuel</PageLink>
               </th>
-              <td className={tdClasses}>{hunts(result.fuel)}</td>
-              <td className={tdClasses}>—</td>
-              <td className={tdClasses}>—</td>
+              <td data-label="Needed" className={tdClasses}>
+                {hunts(result.fuel)}
+              </td>
+              <td data-label="In inventory" className={tdClasses}>
+                —
+              </td>
+              <td data-label="Still to get" className={tdClasses}>
+                —
+              </td>
             </tr>
           )}
         </tbody>
       </table>
-    </div>
+    </TableRegion>
   );
 }
 
@@ -721,16 +806,10 @@ function PhaseTable({ phases, condenser }: { phases: Phases; condenser: boolean 
             <PageLink href={`/mice/${group.boss.replaceAll('_', '-')}`}>{group.bossName}</PageLink>
           </React.Fragment>
         ))}
-        ; a hunt that attracts nothing takes 3%. The element you aren't raising drops 3% for each catch, 2% for each
-        miss, and 3% when nothing is attracted. A lit Fire Bowl stops Dragonvine hunts from losing intensity.
+        . If you attract nothing, you lose 3%. The other element drops 3% on a catch, 2% on a miss and 3% on an empty
+        hunt. A lit Fire Bowl stops Dragonvine hunts from losing intensity.
       </p>
-      <div
-        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-        tabIndex={0}
-        role="region"
-        aria-label="Catch rate by phase"
-        className={clsx('mt-4', tableWrapClasses)}
-      >
+      <TableRegion label="Catch rate by phase" className="mt-4">
         <table className="min-w-full divide-y divide-zinc-200 dark:divide-zinc-800">
           <thead className="bg-zinc-50 dark:bg-zinc-800/50">
             <tr>
@@ -764,7 +843,7 @@ function PhaseTable({ phases, condenser }: { phases: Phases; condenser: boolean 
             )}
           </tbody>
         </table>
-      </div>
+      </TableRegion>
       <p className="mt-3 text-sm/6 text-zinc-600 dark:text-zinc-400">
         Attraction and drop rates come from <PageLink href="https://www.mhct.win/">MHCT</PageLink>. Glowing Gruyere
         draws the same mice everywhere, so the potion step uses whichever of your traps catches them best.

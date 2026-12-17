@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { CloudIcon } from '@heroicons/react/20/solid';
+import { toolArt } from '@/components/field-guide/tools';
 
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { PageHeader } from '@/components/page-header';
@@ -18,25 +18,25 @@ export default function MoussuPicchuCalculatorPage() {
   const loot = moussuPicchuLoot(getSetupLoot(LOCATION));
 
   return (
-    <div className="max-w-4xl">
+    <>
       <Breadcrumbs
         items={[{ name: 'Home', href: '/' }, { name: 'Tools', href: '/tools' }, { name: 'Moussu Picchu calculator' }]}
       />
       <PageHeader
-        icon={CloudIcon}
-        iconClassName="bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300"
+        image={toolArt['moussu-picchu-calculator']}
         title="Moussu Picchu calculator"
         description={
           <>
-            Plan a run for <PageLink href={itemHref('dragon_scale_crafting_item')}>Dragon Scales</PageLink> in{' '}
-            <PageLink href="/locations/moussu-picchu">Moussu Picchu</PageLink>: collect both vines, even out wind and
-            rain, then hunt <PageLink href={itemHref('dragonvine_cheese')}>Dragonvine Cheese</PageLink> up to Storm max.
-            Pick your traps and what you have, and see how many hunts each step takes. Ported from chro's Moussu Picchu
-            Calculator spreadsheet.
+            Estimate the hunts and <PageLink href={itemHref('dragonvine_cheese')}>Dragonvine Cheese</PageLink> needed
+            for your <PageLink href={itemHref('dragon_scale_crafting_item')}>Dragon Scale</PageLink> goal.
           </>
         }
       />
       <MoussuPicchuCalculator data={data} loot={loot} />
-    </div>
+      <footer className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-(--muted)">
+        <PageLink href="/locations/moussu-picchu">Mice and loot</PageLink>
+        <span>Based on chro’s Moussu Picchu Calculator spreadsheet.</span>
+      </footer>
+    </>
   );
 }

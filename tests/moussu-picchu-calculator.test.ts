@@ -230,6 +230,21 @@ describe('loot from MHCT', () => {
     near(loot.potions.rainy, SHEET_LOOT.potions.rainy);
   });
 
+  test('the bonus applies once per drop, not once per scale or on every catch', () => {
+    const storm = moussuPicchuLoot([
+      {
+        mhct_stage: 'Rain max + Wind max',
+        stage: 'Storm max',
+        cheese: 'dragonvine_cheese',
+        charm: null,
+        catches: 10,
+        loot: { dragon_scale_crafting_item: { per_catch: 2, chance: 0.5 } },
+      },
+    ]);
+    expect(storm.scales.max).toBe(2);
+    expect(storm.withBonus.max).toBe(2.5);
+    expect(storm.withBonus.low).toBe(0);
+  });
   test('a vine pools every stage with its element at that level, whatever the other element is doing', () => {
     const setup = (mhct_stage: string, catches: number, vines: number): SetupLoot => ({
       stage: mhct_stage,
@@ -334,6 +349,14 @@ describe('plan', () => {
     loot: SHEET_LOOT,
   };
 
+  test('scale bonuses flow through the climb, farming, fuel and shopping list', () => {
+    const loot = moussuPicchuLoot((setupLoot as Record<string, { setups: SetupLoot[] }>)[LOCATION].setups);
+    const original = plan({ ...input, loot });
+    const boosted = plan({ ...input, loot: { ...loot, scales: loot.withBonus } });
+    expect(boosted.totalHunts).toBeLessThan(original.totalHunts);
+    expect(boosted.fuel).toBeLessThan(original.fuel);
+    expect(boosted.needs.dragonvine.short).toBeLessThan(original.needs.dragonvine.short);
+  });
   test('adds up the route', () => {
     const result = plan(input);
     // Rain high climbs 3.57% a hunt against wind's 3.15%, so Rainy Cheese does the equalising.
