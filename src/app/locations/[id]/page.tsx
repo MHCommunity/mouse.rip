@@ -1,6 +1,10 @@
 import { notFound } from 'next/navigation';
 import React from 'react';
 
+import { AdventureLinks } from '@/components/adventure-book';
+import { adventures } from '@/lib/adventures';
+import { LibraryResearch } from '@/components/research-assignments';
+import { SectionLinks } from '@/components/field-guide/section-links';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { CollectionJsonLd } from '@/components/json-ld';
 import { ExternalRefs } from '@/components/external-refs';
@@ -9,9 +13,9 @@ import { ItemList } from '@/components/item-list';
 import { Link } from '@/components/site-link';
 
 import { getResourcesForLocation, getLocation, getLocations, getTrapEffects } from '@/lib/site-data';
-import { getCatchRateData, getItemsForEnvironment, getLocationLoot, itemSlug } from '@/lib/game-data';
+import { getAllGameItems, getCatchRateData, getItemsForEnvironment, getLocationLoot, itemSlug } from '@/lib/game-data';
 import { ogCard, pageMetadata } from '@/seo';
-import { cleanDescription } from '@/utils';
+import { cleanDescription, formatCount } from '@/utils';
 import {
   itemImageUrl,
   locationHeaderImageUrl,
@@ -23,11 +27,13 @@ import { SectionHeading } from '@/components/section-heading';
 import { ClampedText } from '@/components/clamped-text';
 import { GameImage } from '@/components/game-image';
 
+import { HuntOverview } from './hunt-overview';
 import { LocationArt, LocationMapArt } from './location-art';
 import { LocationMice, getLocationMiceByCheese } from './location-mice';
 import { LocationLoot } from './location-loot';
 import { LocationTimerPanel, TimersProvider } from '@/components/timers';
 import { TIMER_LOCATION_NAMES } from '@/lib/timer-locations';
+import { toolArt } from '@/components/field-guide/tools';
 import { ToolCard } from '@/components/tool-card';
 
 export const dynamicParams = false;
@@ -40,19 +46,24 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     return { title: 'Not Found' };
   }
 
-  const where = location.article ? location.article : location.name;
-  // Most of the page is the mouse list, so the title leads with that.
-  const hasMice = Boolean(location.name && getLocationMiceByCheese(location.name).total > 0);
+  const name = location.name ?? 'Location';
+  const mice = getLocationMiceByCheese(name).total;
+  const drops = getLocationLoot(name).length;
+  const description = mice
+    ? [
+        `Compare cheese and minlucks for ${formatCount(mice, 'mouse', 'mice')} in ${name}.`,
+        drops
+          ? `Check ${formatCount(drops, 'recorded drop')} and estimate catch rates for your trap.`
+          : 'Estimate catch rates for your trap.',
+      ].join(' ')
+    : `Find hunting tools and guides for ${name} in MouseHunt.`;
   return pageMetadata({
-    title: hasMice ? `${location.name}: Mice, Best Cheese & Minlucks` : `${location.name ?? where}: MouseHunt Location`,
-    description: location.description
-      ? cleanDescription(location.description)
-      : `The mice found in ${where} in MouseHunt, the cheese that attracts each one, and their minlucks.`,
+    title: mice ? `${name}: Mice, Cheese & Minlucks` : `${name}: MouseHunt Location`,
+    description,
     path: `/locations/${resolvedParams.id}`,
     image: location.name
       ? ogCard({
           title: location.name,
-          eyebrow: 'Location',
           // The header art is the biggest picture the game has of a location; its square one is 54px.
           ...(location.headerImage
             ? { banner: locationHeaderImageUrl(location.environmentId ?? location.id) }
@@ -123,14 +134,25 @@ export default async function Location({ params }: { params: Promise<{ id: strin
   const mapImage = locationMapImageUrl(resolvedParams.id);
   // The catch rate tools know locations by the game's id; match this page to one by name.
   const catchRateLocation = getCatchRateData().locations.find((entry) => entry.name === location.name)?.id;
-  const locationItems = getItemsForEnvironment(environmentKey);
+  const localAdventures = adventures(getAllGameItems()).filter(
+    (entry) => !entry.archived && entry.places.some((area) => area.slug === resolvedParams.id),
+  );
+  const locationItems = getItemsForEnvironment(environmentKey).filter(
+    (item) => !localAdventures.some((entry) => entry.item.type === item.type),
+  );
 
   // Guides and tools written for this location lead the page. Site-wide ones, and broad ones
   // like the Essentials guide that's tagged to every early location, wait at the bottom.
   const resources = getResourcesForLocation(resolvedParams.id);
   const isLocal = (resource: (typeof resources)[number]) =>
     !resource.locations?.includes('all') && (resource.locations?.length ?? 0) <= MAX_LOCAL_LOCATIONS;
-  const localResources = resources.filter(isLocal);
+  const loot = location.name ? getLocationLoot(location.name) : [];
+  const localTool = catchRateLocation
+    ? resources.find(
+        (r) => isLocal(r) && r.category === 'tool' && r.url.startsWith('/') && Object.hasOwn(toolArt, r.url.slice(1)),
+      )
+    : undefined;
+  const localResources = resources.filter((resource) => isLocal(resource) && resource !== localTool);
   const generalResources = resources.filter((resource) => !isLocal(resource));
 
   return (
@@ -151,85 +173,119 @@ export default async function Location({ params }: { params: Promise<{ id: strin
       <Breadcrumbs
         items={[
           { name: 'Home', href: '/' },
+          { name: 'Locations', href: '/locations' },
           ...(regionEntry && region !== name ? [{ name: regionEntry.name, href: `/regions/${regionEntry.id}` }] : []),
           { name },
         ]}
       />
 
-      {/* The travel map's picture of the place where there is one; the game's header strip otherwise. */}
-      {mapImage ? (
-        <LocationMapArt src={mapImage} alt={`${name} on the MouseHunt travel map`} className="mb-6 max-w-2xl" />
-      ) : (
-        location.headerImage && <LocationArt src={locationHeaderImageUrl(environmentKey)} className="mb-6 max-w-2xl" />
-      )}
-
-      <header className="flex items-start gap-3 sm:gap-4">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={locationImageUrl(location.id)}
-          alt=""
-          width={54}
-          height={54}
-          className="mt-0.5 size-11 shrink-0 rounded-lg ring-1 ring-zinc-950/5 sm:size-[54px] dark:ring-white/10"
-        />
-        <div className="min-w-0">
+      <header className={mapImage ? 'grid items-center gap-5 lg:grid-cols-2 lg:gap-10' : ''}>
+        <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+          <GameImage
+            src={locationImageUrl(location.id)}
+            alt=""
+            width={54}
+            height={54}
+            loading="eager"
+            className="size-11 shrink-0 rounded-lg ring-1 ring-(--brass) sm:size-[54px]"
+          />
           <Heading>{name}</Heading>
-          {regionEntry && region !== name && (
-            <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-              <Link href={`/regions/${regionEntry.id}`} className={linkClass}>
-                {regionEntry.name}
-              </Link>
-            </p>
-          )}
         </div>
+        {mapImage ? (
+          <LocationMapArt
+            src={mapImage}
+            alt={`${name} on the MouseHunt travel map`}
+            className="lg:col-start-2 lg:row-span-2 lg:row-start-1"
+          />
+        ) : (
+          location.headerImage && (
+            <LocationArt src={locationHeaderImageUrl(environmentKey)} className="mt-5 max-w-2xl" />
+          )
+        )}
+        {description && (
+          <ClampedText className={mapImage ? 'max-w-prose' : 'mt-4 max-w-prose'}>{description}</ClampedText>
+        )}
       </header>
-
-      {description && <ClampedText className="mt-4 max-w-prose">{description}</ClampedText>}
 
       {rotating && location.name && <LocationTimerPanel locationName={location.name} />}
 
-      {localResources.length > 0 && (
-        <section className="mt-10">
-          <SectionHeading>Guides and tools for {name}</SectionHeading>
-          <ItemList items={localResources} headingLevel={3} compact />
-        </section>
-      )}
-
-      {miceTotal > 0 && location.name && (
-        <LocationMice locationName={location.name} groups={cheeseGroups} total={miceTotal} />
-      )}
-
+      <HuntOverview id={environmentKey} mice={cheeseGroups.flatMap((group) => group.mice.map((row) => row.mouse))} />
+      <SectionLinks
+        sections={[
+          Boolean(catchRateLocation) && ['plan-heading', 'Plan your hunt'],
+          location.id === 'crystal-library' && ['research', 'Research assignments'],
+          localAdventures.length > 0 && ['adventures', 'Adventures'],
+          localResources.length > 0 && ['local-guides', 'Local guides and tools'],
+          miceTotal > 0 && ['local-mice', formatCount(miceTotal, 'mouse', 'mice')],
+          loot.length > 0 && ['local-loot', formatCount(loot.length, 'drop')],
+          locationItems.length > 0 && ['local-items', 'Items'],
+          trapEffects.length > 0 && ['local-effects', 'Trap effects'],
+          generalResources.length > 0 && ['more-resources', 'More resources'],
+        ]}
+      />
       {catchRateLocation && (
         <section className="mt-10" aria-labelledby="plan-heading">
-          <SectionHeading id="plan-heading">Plan your hunt here</SectionHeading>
-          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+          <SectionHeading id="plan-heading">Plan your hunt</SectionHeading>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <li>
               <ToolCard
                 href={`/catch-rate-estimator?location=${catchRateLocation}`}
                 title="Catch rates here"
-                description={`Your catch rate against every mouse in ${name} with your trap.`}
-                image={itemImageUrl('acronym_weapon')}
-                tint="pink"
+                description={`Check your trap’s catch rate for each mouse in ${name}.`}
+                image={toolArt['catch-rates']}
               />
             </li>
             <li>
               <ToolCard
                 href={`/best-setup?location=${catchRateLocation}`}
                 title="Best setup here"
-                description={`The weapon and base that catch the most in ${name}.`}
-                image={itemImageUrl('infinite_dark_magic_mirror_weapon')}
-                tint="violet"
+                description={`Compare weapons and bases by expected catches in ${name}.`}
+                image={toolArt['best-setup']}
               />
             </li>
+            {localTool && (
+              <li>
+                <ToolCard
+                  href={localTool.url}
+                  title={localTool.name}
+                  description={localTool.description}
+                  image={toolArt[localTool.url.slice(1) as keyof typeof toolArt]}
+                />
+              </li>
+            )}
           </ul>
         </section>
       )}
 
-      {location.name && <LocationLoot rows={getLocationLoot(location.name)} />}
+      {location.id === 'crystal-library' && <LibraryResearch />}
+      {localAdventures.length > 0 && (
+        <section className="mt-10">
+          <SectionHeading id="adventures">Adventures</SectionHeading>
+          <AdventureLinks entries={localAdventures} showRank />
+        </section>
+      )}
+      {localResources.length > 0 && (
+        <section className="mt-10">
+          <SectionHeading id="local-guides">Local guides and tools</SectionHeading>
+          <ItemList items={localResources} headingLevel={3} compact />
+        </section>
+      )}
+
+      {miceTotal > 0 && location.name && (
+        <div id="local-mice">
+          <LocationMice locationName={location.name} groups={cheeseGroups} total={miceTotal} />
+        </div>
+      )}
+
+      {loot.length > 0 && (
+        <div id="local-loot">
+          <LocationLoot rows={loot} />
+        </div>
+      )}
 
       {locationItems.length > 0 && (
         <section className="mt-10">
-          <SectionHeading>Items for this location</SectionHeading>
+          <SectionHeading id="local-items">Items for this location</SectionHeading>
           <ul className="mt-4 flex flex-wrap gap-2">
             {locationItems.map((item) => {
               const slug = itemSlug(item.type);
@@ -247,14 +303,12 @@ export default async function Location({ params }: { params: Promise<{ id: strin
       )}
 
       {trapEffects.length > 0 && (
-        <section className="mt-10">
-          <SectionHeading>Trap and base special effects here</SectionHeading>
+        <section id="local-effects" className="mt-10">
+          <SectionHeading>Trap and base special effects</SectionHeading>
           <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-            See{' '}
             <Link href="/trap-special-effects" className={linkClass}>
-              all trap and base special effects
+              Compare effects across locations
             </Link>
-            .
           </p>
           <div className="mt-4 overflow-hidden rounded-2xl bg-white shadow-xs ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">
             <table className="w-full text-sm">
@@ -281,7 +335,7 @@ export default async function Location({ params }: { params: Promise<{ id: strin
 
       {generalResources.length > 0 && (
         <section className="mt-10">
-          <SectionHeading>More guides and tools</SectionHeading>
+          <SectionHeading id="more-resources">More guides and tools</SectionHeading>
           <ItemList items={generalResources} headingLevel={3} compact />
         </section>
       )}

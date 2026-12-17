@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const names = region.locations.map((location) => location.name);
   return pageMetadata({
     title: `${region.name} Locations in MouseHunt`,
-    description: `The ${names.length} MouseHunt locations in ${region.name}: ${names.join(', ')}. Mice, cheese, and loot for each.`,
+    description: `Find mice, cheese and loot in ${region.name}. ${names.length > 3 ? 'Locations include ' : 'Visit '}${new Intl.ListFormat('en').format(names.slice(0, 3))}.`,
     path: `/regions/${id}`,
   });
 }
@@ -68,7 +68,9 @@ export default async function RegionPage({ params }: { params: Promise<{ id: str
           image: locationImageUrl(location.id),
         }))}
       />
-      <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: region.name }]} />
+      <Breadcrumbs
+        items={[{ name: 'Home', href: '/' }, { name: 'Locations', href: '/locations' }, { name: region.name }]}
+      />
 
       <Heading>{region.name}</Heading>
       <p className="mt-2 text-sm text-zinc-600 tabular-nums dark:text-zinc-400">

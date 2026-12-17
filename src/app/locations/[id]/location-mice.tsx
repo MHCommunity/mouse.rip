@@ -1,3 +1,4 @@
+import { PowerTypeSet } from '@/components/power-type';
 import 'server-only';
 
 import React from 'react';
@@ -11,7 +12,7 @@ import { SourceLink } from '@/components/source-link';
 import lookup from '@/data/generated/name-lookup.json';
 import { getMiceForRegionName, getMouseAttraction, mouseSlug } from '@/lib/game-data';
 import { itemImageUrl, mouseImageUrl } from '@/lib/image-urls';
-import { POWER_TYPES, powerTypeSetLabel } from '@/lib/power-types';
+import { POWER_TYPES } from '@/lib/power-types';
 import { bestAttractionRow, formatAttractionRate } from '@/lib/attraction';
 import { LiveStageLabel, LiveStageNote, LiveStageProvider, LiveStageRow } from './live-stage';
 import type { AttractionRow, Mouse } from '@/types';
@@ -95,7 +96,7 @@ export function getLocationMiceByCheese(locationName: string): { groups: CheeseG
 
 function CheeseTitle({ cheese }: { cheese: string | null }) {
   if (cheese === null) {
-    return <span className="text-zinc-700 dark:text-zinc-300">No attraction data yet</span>;
+    return <span className="text-zinc-700 dark:text-zinc-300">No attraction data</span>;
   }
   const slug = cheeseSlug(cheese);
   const content = (
@@ -145,11 +146,11 @@ function MouseRow({ entry }: { entry: LocationMouse }) {
           <>
             <ColorScaleBadge value={minluck.value} />
             <span className="max-w-32 text-right text-xs text-zinc-600 sm:max-w-48 dark:text-zinc-400">
-              {powerTypeSetLabel(minluck.types)}
+              <PowerTypeSet types={minluck.types} />
             </span>
           </>
         ) : (
-          <span className="text-sm text-zinc-600 dark:text-zinc-400">No minluck</span>
+          <span className="text-sm text-zinc-600 dark:text-zinc-400">Minluck unknown</span>
         )}
       </div>
     </LiveStageRow>
@@ -172,7 +173,7 @@ export function LocationMice({
           <span className="tabular-nums">{total}</span> {total === 1 ? 'mouse' : 'mice'} found here
         </SectionHeading>
         <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-          Grouped by the cheese that attracts each mouse best here, with its lowest minluck. Attraction rates from{' '}
+          Each mouse appears under its best cheese without a charm, alongside its lowest minluck. Attraction rates from{' '}
           <SourceLink source="mhct" /> and <SourceLink source="mh-tools" />. See the{' '}
           <Link
             href="/minlucks"
