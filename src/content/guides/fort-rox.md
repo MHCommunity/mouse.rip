@@ -1,5 +1,3 @@
-*How to get into Fort Rox, build up the fort, survive the five phases of the night, reach Dawn, and catch the Heart of the Meteor.*
-
 ## Getting there
 
 [Fort Rox](/locations/fort-rox) opens at Baron/Baroness. Buy the [Fort Rox Battle Summons](/items/fort-rox-map-piece) from the [Claw Shot City](/locations/claw-shot-city) shop for 25 [Fool's Gold](/items/fools-gold-stat-item), then travel straight there.

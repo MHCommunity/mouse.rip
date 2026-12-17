@@ -1,14 +1,13 @@
-A level-by-level reference for the **[King's Gauntlet](/locations/kings-gauntlet)**. Each of the 8 levels favors a power type and drops a potion that converts into the next level's cheese. Drop-rate data by **Trevor Hastings**.
+The [King's Gauntlet](/locations/kings-gauntlet) has 8 levels. Each favors a different setup. On the first 7 levels, mice drop potions you can use to make cheese for the next level. Drop rates are from Trevor Hastings.
 
 ## How to read this
 
-- **PPH** is the potion drops per hunt on that level.
-- **Conversions** are the recipes the level potion turns into, with the cheese cost per craft in brackets.
-- **SUPER|brie+** and **2nd** columns are the approximate catches to clear the level using [SuperBrie+](/items/super-brie-cheese) or the second-best cheese, plus the relative efficiency multiplier.
+- Conversions show how many pieces of each cheese you can convert with one potion. The cost per craft is in parentheses.
+- Clear estimates compare [SUPER|brie+](/items/super-brie-cheese) with the second-best cheese. The numbers in parentheses show relative efficiency.
 
 ## Level 1: Puppet (anything, high luck)
 
-Potion II · PPH ≈ 0.22
+Potion II (about 0.22 drops per hunt)
 
 | Mouse | Points | Gold | Frequency |
 | --- | --- | --- | --- |
@@ -20,11 +19,12 @@ Potion II · PPH ≈ 0.22
 | [Sock Puppet Ghost](/mice/sock-puppet-ghost) | 225 | 210 | Infrequent |
 
 **Conversions:** 6 [SUPER|brie+](/items/super-brie-cheese) (0 ea), 4 Swiss (25 ea), 2 Marble (10 ea)
-**Clear estimate:** ~1,000 catches · SUPER|brie+ ×1.32 · 2nd ×0.88
+
+About 1,000 catches to clear this level. Relative efficiency is ×1.32 with SUPER|brie+ and ×0.88 with the second-best cheese.
 
 ## Level 2: Thief (physical, high luck)
 
-Potion III · PPH ≈ 0.15
+Potion III (about 0.15 drops per hunt)
 
 | Mouse | Points | Gold | Frequency |
 | --- | --- | --- | --- |
@@ -36,11 +36,12 @@ Potion III · PPH ≈ 0.15
 | Rogue | 700 | 295 | Rare |
 
 **Conversions:** 7 [SUPER|brie+](/items/super-brie-cheese) (0 ea), 5 Swiss (50 ea), 4 Marble (25 ea)
-**Clear estimate:** SUPER|brie+ 1,320 ×1.05 · 2nd 880 ×0.75
+
+About 1,320 catches with SUPER|brie+ (×1.05) or 880 with the second-best cheese (×0.75).
 
 ## Level 3: Melee (tactical, high luck)
 
-Potion IV · PPH ≈ 0.11
+Potion IV (about 0.11 drops per hunt)
 
 | Mouse | Points | Gold | Frequency |
 | --- | --- | --- | --- |
@@ -52,11 +53,12 @@ Potion IV · PPH ≈ 0.11
 | Cavalier | 1,300 | 700 | Infrequent |
 
 **Conversions:** 6 [SUPER|brie+](/items/super-brie-cheese) (100 ea), 4 Brie (150 ea), 3 Swiss (150 ea)
-**Clear estimate:** SUPER|brie+ 1,386 ×0.66 · 2nd 660 ×0.44
+
+About 1,386 catches with SUPER|brie+ (×0.66) or 660 with the second-best cheese (×0.44).
 
 ## Level 4: Bard (tactical, high power)
 
-Potion V · PPH ≈ 0.11
+Potion V (about 0.11 drops per hunt)
 
 | Mouse | Points | Gold | Frequency |
 | --- | --- | --- | --- |
@@ -67,11 +69,12 @@ Potion V · PPH ≈ 0.11
 | [Guqin Player](/mice/guqin-player) | 5,000 | 800 | Frequent |
 
 **Conversions:** 5 [SUPER|brie+](/items/super-brie-cheese) (250 ea), 4 Brie (800 ea), 2 Swiss (800 ea)
-**Clear estimate:** SUPER|brie+ 915 ×0.55 · 2nd 290 ×0.44
+
+About 915 catches with SUPER|brie+ (×0.55) or 290 with the second-best cheese (×0.44).
 
 ## Level 5: Magic (shadow, Clockapult of Time)
 
-Potion VI · PPH ≈ 0.11
+Potion VI (about 0.11 drops per hunt)
 
 | Mouse | Points | Gold | Frequency |
 | --- | --- | --- | --- |
@@ -82,11 +85,12 @@ Potion VI · PPH ≈ 0.11
 | Aquos | 6,750 | 1,000 | Frequent |
 
 **Conversions:** 4 [SUPER|brie+](/items/super-brie-cheese) (500 ea), 3 Brie (1,000 ea)
-**Clear estimate:** SUPER|brie+ 503 ×0.44 · 2nd 128 ×0.33
+
+About 503 catches with SUPER|brie+ (×0.44) or 128 with the second-best cheese (×0.33).
 
 ## Level 6: Noble (arcane, ACRONYM)
 
-Potion VII · PPH ≈ 0.11
+Potion VII (about 0.11 drops per hunt)
 
 | Mouse | Points | Gold | Frequency |
 | --- | --- | --- | --- |
@@ -95,11 +99,12 @@ Potion VII · PPH ≈ 0.11
 | Paladin | 25,200 | 2,500 | Frequent |
 
 **Conversions:** 3 [SUPER|brie+](/items/super-brie-cheese) (900 ea), 2 Brie (1,500 ea)
-**Clear estimate:** SUPER|brie+ 221 ×0.33 · 2nd 42 ×0.22
+
+About 221 catches with SUPER|brie+ (×0.33) or 42 with the second-best cheese (×0.22).
 
 ## Level 7: Dust (hydro, Ancient Spear Gun / King's Credits)
 
-Potion VIII · PPH ≈ 0.11
+Potion VIII (about 0.11 drops per hunt)
 
 | Mouse | Points | Gold | Frequency |
 | --- | --- | --- | --- |
@@ -107,7 +112,8 @@ Potion VIII · PPH ≈ 0.11
 | Fiend | 72,000 | 50,000 | Ubiquitous |
 
 **Conversions:** 1 [SUPER|brie+](/items/super-brie-cheese) (2,000 ea), 1 Gouda (15,000 ea)
-**Clear estimate:** SUPER|brie+ 73 ×0.11 · 2nd 9 ×0.11
+
+About 73 catches with SUPER|brie+ (×0.11) or 9 with the second-best cheese (×0.11).
 
 ## Level 8: Eclipse (forgotten, Ancient Box Trap)
 
@@ -115,4 +121,4 @@ Potion VIII · PPH ≈ 0.11
 | --- | --- | --- | --- |
 | Eclipse | 379,000 | 300,000 | Ubiquitous |
 
-There is no level potion to convert, because clearing the Eclipse completes the Gauntlet. **Clear estimate:** [SUPER|brie+](/items/super-brie-cheese) ~8 · 2nd ~1.
+Catching the Eclipse completes the Gauntlet. There's no potion on this level. Expect about 8 catches with [SUPER|brie+](/items/super-brie-cheese) or 1 with the second-best cheese.

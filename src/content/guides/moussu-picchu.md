@@ -1,5 +1,3 @@
-*How to reach [Moussu Picchu](/locations/moussu-picchu), raise the wind and rain to a storm, and collect Dragon Scales from Ful'Mina the Mountain Queen.*
-
 ## The short version
 
 1. Hunt Gouda to collect [Nightshade](/items/cave-nightshade-crafting-item) and [Cavern Fungus](/items/cavern-fungus-crafting-item) for [Glowing Gruyere Cheese](/items/glowing-gruyere-cheese), or buy Glowing Gruyere on the Marketplace.
@@ -12,7 +10,7 @@ The [Moussu Picchu calculator](/moussu-picchu-calculator) plans a whole run from
 
 ## Getting in
 
-Moussu Picchu needs the Grand Duke or Grand Duchess title and the [Moussu Picchu Climbing Route](/items/moussu-picchu-map-piece). To get the route, collect three pieces of climbing gear from the [Zokor](/locations/zokor) district bosses:
+To enter [Moussu Picchu](/locations/moussu-picchu), you need the Grand Duke or Grand Duchess title and the [Moussu Picchu Climbing Route](/items/moussu-picchu-map-piece). To get the route, collect three pieces of climbing gear from the [Zokor](/locations/zokor) district bosses:
 
 - [Climbing Grapnel of Tech](/items/moussu-picchu-tech-stat-item), from the [Manaforge Smith](/mice/manaforge-smith)
 - [Climbing Boots of Fealty](/items/moussu-picchu-fealty-stat-item), from the [Paladin Weapon Master](/mice/manaforge-weapon-master)
@@ -55,8 +53,6 @@ At 3% a catch, Low takes 12 catches, Medium 15 more, and High another 7, so a cl
 > Each meter on the HUD shows its percentage and level, with an arrow for whether a catch on the cheese you have armed will raise or lower it.
 
 ## The mice
-
-Every mouse below links to its page, with current attraction and loot.
 
 **Mice that drop ingredients and potions** show up on Gouda, [SUPER|brie+](/items/super-brie-cheese), and Glowing Gruyere. Arcane, Shadow, and Draconic all work on them.
 
@@ -114,7 +110,7 @@ Ful'Mina's minluck is 142 and the Dragoon's is 111, so no trap guarantees either
 - 3 SUPER|brie+ into 3
 - 3 Glowing Gruyere into 3
 
-Which to use depends on what you have. If you crafted your Glowing Gruyere from SUPER|brie+ loot, convert with SUPER|brie+ rather than spending the Glowing Gruyere. If you have plenty of Glowing Gruyere, it's fine to use. Collecting potions on Glowing Gruyere and converting them with Gouda is slower but cheap.
+If you crafted Glowing Gruyere from SUPER|brie+ loot, save it for hunting and use SUPER|brie+ for conversions. If you have Glowing Gruyere to spare, use it for both. Hunting with Glowing Gruyere and converting with Gouda is slower but cheap.
 
 **Dragonvine Cheese.** The recipe unlocks once you've caught both the Wind Warrior and the Rainmancer. A batch takes 6 Arcanevine, 6 Shadowvine, 25 [Curds and Whey](/items/curds-and-whey-craft-item), and 10 [Ionized Salt](/items/ionized-salt-craft-item) (both sold in the General Store, 4,800 gold for the lot). That makes 3 Dragonvine, or 5 if you add 2 [Magic Essence](/items/magic-essence-craft-item).
 

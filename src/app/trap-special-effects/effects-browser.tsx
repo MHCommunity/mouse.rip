@@ -4,6 +4,8 @@ import React, { useRef, useState, useSyncExternalStore } from 'react';
 import { ChevronDownIcon } from '@heroicons/react/20/solid';
 import { usePathname, useRouter } from 'next/navigation';
 
+import { ItemPicker } from '@/components/item-picker';
+import { locationImageUrl } from '@/lib/image-urls';
 import { GameImage } from '@/components/game-image';
 import { Link } from '@/components/link';
 import { SectionHeading } from '@/components/section-heading';
@@ -37,9 +39,6 @@ interface BrowserProps {
   shared: SharedEffect[];
 }
 
-const selectClasses =
-  'w-full rounded-lg border border-zinc-950/45 bg-white px-3 py-2.5 text-base/6 text-zinc-950 shadow-sm hover:border-zinc-950/60 focus:border-pink-500 focus:outline-hidden focus:ring-2 focus:ring-pink-500 sm:py-1.5 sm:text-sm/6 dark:border-white/35 dark:bg-white/5 dark:text-white dark:scheme-dark dark:hover:border-white/45';
-
 const linkClasses =
   'underline decoration-zinc-300 underline-offset-2 hover:text-pink-700 hover:decoration-current dark:decoration-zinc-600 dark:hover:text-pink-300';
 
@@ -60,6 +59,12 @@ export function EffectsBrowser({ locations, shared }: BrowserProps) {
   const [picked, setPicked] = useState<string | null>(null);
   const selected = picked ?? linked;
   const pickerRef = useRef<HTMLDivElement>(null);
+  const focusPicker = () => {
+    // Focusing the input would immediately reopen the list.
+    pickerRef.current
+      ?.querySelector<HTMLButtonElement>('button[aria-haspopup="listbox"]')
+      ?.focus({ preventScroll: true });
+  };
   const current = locations.find((location) => location.key === selected);
 
   const choose = (key: string) => {
@@ -87,26 +92,20 @@ export function EffectsBrowser({ locations, shared }: BrowserProps) {
   return (
     <>
       <div ref={pickerRef} className="max-w-xs scroll-mt-20">
-        <label htmlFor="effects-location" className="block text-sm font-medium text-zinc-950 dark:text-white">
-          Location
-        </label>
-        <select
-          id="effects-location"
-          className={`${selectClasses} mt-1.5`}
-          value={current ? current.key : ''}
-          onChange={(event) => choose(event.target.value)}
-        >
-          <option value="">All locations</option>
-          {regions.map(({ region, locations: inRegion }) => (
-            <optgroup key={region} label={region}>
-              {inRegion.map((location) => (
-                <option key={location.key} value={location.key}>
-                  {location.name}
-                </option>
-              ))}
-            </optgroup>
-          ))}
-        </select>
+        <ItemPicker
+          label="Location"
+          options={locations.map(({ key, name, region, href }) => ({
+            value: key,
+            name,
+            aliases: region,
+            image: href ? locationImageUrl(key) : undefined,
+          }))}
+          value={current?.key ?? ''}
+          onChange={choose}
+          clearable
+          clearLabel="All locations"
+          placeholder="All locations"
+        />
       </div>
 
       {current ? (
@@ -116,7 +115,7 @@ export function EffectsBrowser({ locations, shared }: BrowserProps) {
             type="button"
             onClick={() => {
               choose('');
-              document.getElementById('effects-location')?.focus({ preventScroll: true });
+              focusPicker();
             }}
             className="mt-4 text-sm font-medium text-pink-700 hover:text-pink-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:text-pink-300 dark:hover:text-pink-200"
           >
@@ -151,7 +150,7 @@ export function EffectsBrowser({ locations, shared }: BrowserProps) {
                                   choose(location.key);
                                   pickerRef.current?.scrollIntoView({ block: 'start' });
                                   // This button is about to be replaced by the location's own view.
-                                  document.getElementById('effects-location')?.focus({ preventScroll: true });
+                                  focusPicker();
                                 }}
                                 className={`${linkClasses} focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500`}
                               >

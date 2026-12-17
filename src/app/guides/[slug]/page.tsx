@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { AcademicCapIcon } from '@heroicons/react/20/solid';
+import { guideBook } from '@/components/field-guide/tools';
 
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { PageHeader } from '@/components/page-header';
@@ -109,12 +109,7 @@ export default async function Guide({ params }: { params: Promise<{ slug: string
         }}
       />
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Guides', href: '/guides' }, { name: guide.name }]} />
-      <PageHeader
-        title={guide.name}
-        description={guide.description}
-        icon={AcademicCapIcon}
-        iconClassName="bg-pink-100 text-pink-700 dark:bg-pink-950 dark:text-pink-300"
-      />
+      <PageHeader title={guide.name} description={guide.description} image={guideBook} />
 
       {sections.length > 0 && (
         <nav

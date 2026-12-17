@@ -1,6 +1,7 @@
 import React from 'react';
 
-import { SparklesIcon } from '@heroicons/react/20/solid';
+import { toolArt } from '@/components/field-guide/tools';
+import { Breadcrumbs } from '@/components/breadcrumbs';
 import { PageHeader } from '@/components/page-header';
 import { PageLink } from '@/components/page-link';
 
@@ -14,11 +15,10 @@ import { EffectsBrowser, type EffectItem, type EffectLocation, type SharedEffect
 export const metadata = pageMetadata({
   title: 'Trap and Base Special Effects',
   description:
-    'Which traps, bases, and charms have special effects in each MouseHunt location, such as bonus loot, instacatches, and attraction rate changes.',
+    'Look up traps, bases and charms by MouseHunt location. Check where they grant bonus loot, trigger instacatches or change attraction rates.',
   path: '/trap-special-effects',
   image: ogCard({
     title: 'Trap and base special effects',
-    eyebrow: 'MouseHunt tool',
     icon: 'sparkles',
     accent: 'green',
   }),
@@ -82,23 +82,27 @@ export default function TrapSpecialEffectsPage() {
 
   return (
     <div>
+      <Breadcrumbs
+        items={[
+          { name: 'Home', href: '/' },
+          { name: 'Tools', href: '/tools' },
+          { name: 'Trap and base special effects' },
+        ]}
+      />
       <PageHeader
         title="Trap and base special effects"
-        description={
-          <>
-            Traps, bases, and charms with special effects that only apply in certain locations, such as bonus loot,
-            instacatches, and attraction rate changes. Adapted from the community{' '}
-            <PageLink href="https://docs.google.com/spreadsheets/d/e/2PACX-1vRg_s_It1mDCefWgwc-7Gexr5Hc7lKBztFue9kYZidI76iodSUan3BoGsagLCI1M26U_zG7uVMe9kgK/pubhtml?gid=0&single=true">
-              Location Trap Effects
-            </PageLink>{' '}
-            spreadsheet.
-          </>
-        }
-        icon={SparklesIcon}
-        iconClassName="bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300"
+        description="Find where your trap, base or charm grants extra loot, triggers instacatches or changes attraction rates."
+        image={toolArt['trap-special-effects']}
       />
 
       <EffectsBrowser {...props} />
+      <footer className="mt-8 text-sm text-(--muted)">
+        Adapted from the community{' '}
+        <PageLink href="https://docs.google.com/spreadsheets/d/e/2PACX-1vRg_s_It1mDCefWgwc-7Gexr5Hc7lKBztFue9kYZidI76iodSUan3BoGsagLCI1M26U_zG7uVMe9kgK/pubhtml?gid=0&single=true">
+          Location Trap Effects
+        </PageLink>{' '}
+        spreadsheet.
+      </footer>
     </div>
   );
 }

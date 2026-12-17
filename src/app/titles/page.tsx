@@ -1,7 +1,10 @@
 import React from 'react';
 
-import { TrophyIcon } from '@heroicons/react/20/solid';
+import { adventures } from '@/lib/adventures';
+import { getAllGameItems } from '@/lib/game-data';
+import { toolArt } from '@/components/field-guide/tools';
 import { Link } from '@/components/link';
+import { Breadcrumbs } from '@/components/breadcrumbs';
 import { PageHeader } from '@/components/page-header';
 
 import { getTitles } from '@/lib/site-data';
@@ -11,10 +14,9 @@ import { WISDOM_BY_TITLE } from '@/lib/titles';
 
 export const metadata = pageMetadata({
   title: 'MouseHunt Titles & Ranks',
-  description:
-    'Every MouseHunt hunter title from Novice to Fabled, in order, with what each rank unlocks and the wisdom needed to reach it.',
+  description: 'Check how much wisdom each MouseHunt rank requires and what it unlocks, from Novice to Fabled.',
   path: '/titles',
-  image: ogCard({ title: 'Titles and ranks', eyebrow: 'MouseHunt tool', icon: 'trophy', accent: 'amber' }),
+  image: ogCard({ title: 'Titles and ranks', icon: 'trophy', accent: 'amber' }),
 });
 
 const WISDOM_ITEM_URL = 'https://www.mousehuntgame.com/item.php?item_type=wisdom_stat_item';
@@ -53,70 +55,78 @@ const PERKS_BY_TITLE: Record<string, string[]> = {
   hero: [
     'Access to 29 of 70 locations in the Kingdom',
     "Hunt in the Jungle of Dread, the King's Gauntlet, and the Toxic Spill",
-    'Toxic Spill: Limited contamination level clearance granted',
+    'Hunt at limited contamination levels in the Toxic Spill',
     'Combine 7 items while crafting',
   ],
   knight: [
     'Access to 31 of 70 locations in the Kingdom',
     "Hunt in Dracano and Balack's Cove",
-    'Toxic Spill: Higher contamination level clearance granted',
+    'Hunt at higher contamination levels in the Toxic Spill',
     'Combine 8 items while crafting',
   ],
   lord_lady: [
     'Access to 38 of 70 locations in the Kingdom',
     "Hunt in the Seasonal Garden, Zugzwang's Tower, Crystal Library, Slushy Shoreline, the Iceberg, Claw Shot City, and Gnawnian Express Station",
-    'Toxic Spill: Higher contamination level clearance granted',
+    'Hunt at higher contamination levels in the Toxic Spill',
     'Combine 9 items while crafting',
   ],
   baron_baroness: [
     'Access to 44 of 70 locations in the Kingdom',
     'Hunt at Fort Rox, Fiery Warpath, Muridae Market, Living Garden, Lost City, and Sand Dunes',
-    'Toxic Spill: Higher contamination level clearance granted',
+    'Hunt at higher contamination levels in the Toxic Spill',
     'Combine 10 items while crafting',
     'Charge your Tower Amplifier to 160% when hunting in the Seasonal Garden',
   ],
   count_countess: [
     'Access to 50 of 70 locations in the Kingdom',
     'Hunt at the Gnawnian Rift, Queso River, Prickly Plains, Cantera Quarry, Queso Geyser, and the Sunken City',
-    'Toxic Spill: Higher contamination level clearance granted',
+    'Hunt at higher contamination levels in the Toxic Spill',
     'Combine 11 items while crafting',
     'Charge your Tower Amplifier to 175% when hunting in the Seasonal Garden',
   ],
   duke_dutchess: [
     'Access to 55 of 70 locations in the Kingdom',
     'Hunt at the Burroughs Rift, Whisker Woods Rift, Fungal Cavern, Labyrinth, and Zokor',
-    'Toxic Spill: Higher contamination level clearance granted',
+    'Hunt at higher contamination levels in the Toxic Spill',
     'Combine 12 items while crafting',
   ],
   grand_duke: [
     'Access to 58 of 70 locations in the Kingdom',
     'Hunt at the Furoma Rift, Bristle Woods Rift, and Moussu Picchu',
-    'Toxic Spill: Higher contamination level clearance granted',
+    'Hunt at higher contamination levels in the Toxic Spill',
   ],
   archduke_archduchess: [
     'Access to 64 of 70 locations in the Kingdom',
     'Hunt at the Valour Rift, Floating Islands, Cerulean Skyport, Foreword Farm, Prologue Pond, and Table of Contents',
-    'Toxic Spill: Maximum contamination level clearance granted',
+    'Hunt at the highest contamination level in the Toxic Spill',
   ],
   viceroy: [
-    'Access to 70 of 70 locations in the Kingdom',
+    'Access to all 70 locations in the Kingdom',
     'Hunt at the Bountiful Beanstalk, School of Sorcery, Draconic Depths, Afterword Acres, Epilogue Falls, and Conclusion Cliffs',
   ],
-  elder: ['Access to 70 of 70 locations in the Kingdom', 'Combine 13 items while crafting'],
-  sage: ['Access to 70 of 70 locations in the Kingdom', 'Combine 14 items while crafting'],
-  fabled: ['Access to 70 of 70 locations in the Kingdom', 'Combine 15 items while crafting'],
+  elder: ['Access to all 70 locations in the Kingdom', 'Combine 13 items while crafting'],
+  sage: ['Access to all 70 locations in the Kingdom', 'Combine 14 items while crafting'],
+  fabled: ['Access to all 70 locations in the Kingdom', 'Combine 15 items while crafting'],
 };
 
 export default function TitlesPage() {
   const titles = getTitles();
+  const adventureRanks = new Set(
+    adventures(getAllGameItems())
+      .filter((entry) => !entry.archived)
+      .map((entry) => entry.rank.id),
+  );
 
   return (
     <div>
+      <Breadcrumbs
+        items={[{ name: 'Home', href: '/' }, { name: 'Guides', href: '/guides' }, { name: 'Titles and ranks' }]}
+      />
       <PageHeader
         title="Titles and ranks"
         description={
           <>
-            You rank up as you earn{' '}
+            Catch mice to earn{' '}
             <a
               href={WISDOM_ITEM_URL}
               target="_blank"
@@ -125,7 +135,7 @@ export default function TitlesPage() {
             >
               wisdom
             </a>{' '}
-            from catching mice. The{' '}
+            and rank up. The{' '}
             <Link
               href="/rank-up-calculator"
               className="font-medium text-pink-700 underline decoration-pink-300 underline-offset-2 transition-colors hover:text-pink-800 hover:decoration-pink-500 dark:text-pink-300 dark:decoration-pink-700 dark:hover:text-pink-200"
@@ -137,8 +147,7 @@ export default function TitlesPage() {
         }
         count={titles.length}
         countLabel="ranks"
-        icon={TrophyIcon}
-        iconClassName="bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300"
+        image={toolArt['titles']}
       />
 
       <ol className="space-y-4">
@@ -149,6 +158,7 @@ export default function TitlesPage() {
           return (
             <li
               key={title.id}
+              id={title.id}
               className="rounded-2xl bg-white p-5 shadow-xs ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800"
             >
               <div className="flex items-center gap-3">
@@ -171,6 +181,13 @@ export default function TitlesPage() {
                 </div>
               </div>
 
+              {adventureRanks.has(title.id) && (
+                <div className="mt-3 text-sm">
+                  <Link className="source-link" href={'/items/type/adventure#' + title.id}>
+                    {title.name} adventures
+                  </Link>
+                </div>
+              )}
               {perks.length > 0 && (
                 <ul className="mt-4 space-y-2 border-l-2 border-pink-200 pl-4 text-sm text-zinc-600 dark:border-pink-900/60 dark:text-zinc-300">
                   {perks.map((perk) => (

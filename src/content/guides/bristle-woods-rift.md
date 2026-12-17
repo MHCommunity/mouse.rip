@@ -1,5 +1,3 @@
-*How Bristle Woods Rift works today: getting in, the chambers and their mini-games, the Acolyte Chamber, the Rift gear worth buying, and treasure maps.*
-
 ## The short version
 
 1. Get to [Bristle Woods Rift](/locations/bristle-woods-rift) and catch mice in the general chambers to collect [Tiny Sprockets](/items/rift-sprocket-stat-item) and potions.
