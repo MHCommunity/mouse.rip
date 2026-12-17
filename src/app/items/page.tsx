@@ -1,6 +1,6 @@
 import React, { Suspense } from 'react';
 
-import { CheeseIcon } from '@/components/game-icons';
+import { itemImageUrl } from '@/lib/image-urls';
 import { PageHeader } from '@/components/page-header';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 
@@ -12,7 +12,7 @@ import { ItemsBrowser, ItemsBrowserFromUrl } from './items-browser';
 export const metadata = pageMetadata({
   title: 'MouseHunt Items',
   description:
-    'Every item in MouseHunt: weapons, bases, charms, cheese, collectibles, and more. Filter by type or name for stats, descriptions, and drop info.',
+    'Find MouseHunt items by name or type. Check trap stats, see which mice drop an item, or look inside a chest.',
   path: '/items',
 });
 
@@ -36,11 +36,9 @@ export default function ItemsIndexPage() {
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Items' }]} />
       <PageHeader
         title="Items"
-        description="Every item in MouseHunt, with stats, drop sources, and contents."
         count={items.length}
         countLabel="items"
-        icon={CheeseIcon}
-        iconClassName="bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300"
+        image={itemImageUrl('cheddar_cheese', 'large')}
       />
 
       {/* The browser reads its filters off the URL with useSearchParams, which would opt this page into dynamic

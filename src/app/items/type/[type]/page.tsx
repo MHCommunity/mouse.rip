@@ -1,7 +1,11 @@
 import { notFound } from 'next/navigation';
 import React from 'react';
 
+import { TYPE_ART } from '../../type-art';
+import { PageHeader } from '@/components/page-header';
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import { adventures } from '@/lib/adventures';
+import { AdventureBook } from '@/components/adventure-book';
 import { JsonLd } from '@/components/json-ld';
 import { Link } from '@/components/site-link';
 
@@ -9,6 +13,7 @@ import { getAllGameItems, itemSlug } from '@/lib/game-data';
 import {
   CLASSIFICATION_DESCRIPTIONS,
   classificationLabel,
+  itemDisplayName,
   itemSubgroup,
   orderClassifications,
   subgroupLabel,
@@ -16,6 +21,7 @@ import {
 } from '@/lib/item-classifications';
 import { pageMetadata, ogCard } from '@/seo';
 import { formatNumber } from '@/utils';
+import { GameImage } from '@/components/game-image';
 import { itemImageUrl } from '@/lib/image-urls';
 
 export const dynamicParams = false;
@@ -50,11 +56,15 @@ export async function generateMetadata({ params }: { params: Promise<{ type: str
 
   return pageMetadata({
     title: `All MouseHunt ${label}`,
-    description: `All ${formatNumber(items.length)} ${label.toLowerCase()} in MouseHunt.${blurb ? ` ${blurb}` : ''} Stats, drop rates, and where to get each one.`,
+    description:
+      type === 'adventure'
+        ? 'Find MouseHunt adventures by rank, with hunting locations, target mice and past events.'
+        : type === 'achievement'
+          ? 'Look up the wisdom needed for each title achievement and calculate how many hunts you have left.'
+          : `All ${formatNumber(items.length)} ${label.toLowerCase()} in MouseHunt.${blurb ? ` ${blurb}` : ''} Stats, drop rates, and where to get each one.`,
     path: `/items/type/${type}`,
     image: ogCard({
       title: label,
-      eyebrow: 'MouseHunt items',
       subtitle: `${formatNumber(items.length)} items`,
       accent: 'blue',
     }),
@@ -68,6 +78,10 @@ export default async function ItemTypePage({ params }: { params: Promise<{ type:
 
   const label = classificationLabel(type);
 
+  const book = type === 'adventure' ? adventures(items) : [];
+  const listed = new Set(book.map((entry) => entry.item.type));
+  const others = type === 'adventure' ? items.filter((i) => !listed.has(i.type)) : [];
+  const ordered = book.length ? [...book.map((entry) => entry.item), ...others] : items;
   // The big types are split into the groups the game uses, each its own section.
   const byGroup = new Map<string, typeof items>();
   for (const item of items) {
@@ -87,10 +101,10 @@ export default async function ItemTypePage({ params }: { params: Promise<{ type:
           numberOfItems: items.length,
           // Capped: a 1,380-entry list helps no one, and Google reads the first
           // page of it anyway. The links themselves are all in the markup below.
-          itemListElement: items.slice(0, 100).map((item, index) => ({
+          itemListElement: ordered.slice(0, 100).map((item, index) => ({
             '@type': 'ListItem',
             position: index + 1,
-            name: item.name,
+            name: itemDisplayName(item),
             url: `https://mouse.rip/items/${itemSlug(item.type)}`,
           })),
         }}
@@ -98,20 +112,37 @@ export default async function ItemTypePage({ params }: { params: Promise<{ type:
 
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Items', href: '/items' }, { name: label }]} />
 
-      <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-white">{label}</h1>
-      <p className="mt-2 max-w-2xl text-pretty text-zinc-500 dark:text-zinc-400">
-        {CLASSIFICATION_DESCRIPTIONS[type] ?? `All ${label.toLowerCase()} in MouseHunt.`} {formatNumber(items.length)}{' '}
-        in total.{' '}
-        <Link
-          href={`/items?type=${type}`}
-          className="font-medium text-pink-700 underline decoration-pink-700/30 underline-offset-2 hover:text-pink-900 hover:decoration-current dark:text-pink-300 dark:decoration-pink-300/40 dark:hover:text-pink-200"
-        >
-          Search or filter them
-        </Link>
-        .
-      </p>
-
-      {groups ? (
+      <PageHeader
+        title={label}
+        image={TYPE_ART[type] ? itemImageUrl(TYPE_ART[type]) : undefined}
+        count={book.length ? undefined : items.length}
+        description={
+          book.length ? (
+            <>
+              {book.filter((e) => !e.archived).length} current adventures by rank and{' '}
+              {book.filter((e) => e.archived).length} past adventures.
+            </>
+          ) : (
+            <>
+              {CLASSIFICATION_DESCRIPTIONS[type] ?? `All ${label.toLowerCase()} in MouseHunt.`}{' '}
+              <Link href={`/items?type=${type}`} className="font-semibold text-(--plum) underline underline-offset-2">
+                Search or filter
+              </Link>
+            </>
+          )
+        }
+      />
+      {book.length > 0 ? (
+        <>
+          <AdventureBook entries={book} />
+          {others.length > 0 && (
+            <>
+              <h2 className="mt-8 section-title">Other adventures</h2>
+              <ItemColumns items={others} />
+            </>
+          )}
+        </>
+      ) : groups ? (
         <>
           <nav aria-label={`${label} by group`} className="mt-6 flex flex-wrap gap-2">
             {groups.map(({ id, items: inGroup }) => (
@@ -125,13 +156,10 @@ export default async function ItemTypePage({ params }: { params: Promise<{ type:
               </a>
             ))}
           </nav>
-          <div className="mt-10 space-y-10">
+          <div className="mt-7 space-y-8">
             {groups.map(({ id, items: inGroup }) => (
               <section key={id} id={id} aria-labelledby={`${id}-heading`} className="scroll-mt-20">
-                <h2
-                  id={`${id}-heading`}
-                  className="text-base font-semibold tracking-tight text-zinc-900 dark:text-white"
-                >
+                <h2 id={`${id}-heading`} className="section-title">
                   {subgroupLabel(type, id)}
                   <span className="ml-2 text-xs font-normal text-zinc-500 tabular-nums dark:text-zinc-400">
                     {formatNumber(inGroup.length)}
@@ -151,7 +179,7 @@ export default async function ItemTypePage({ params }: { params: Promise<{ type:
 
 function ItemColumns({ items, className }: { items: ReturnType<typeof itemsOfType>; className?: string }) {
   return (
-    <ul className={`${className ?? 'mt-3'} columns-2 gap-x-6 sm:columns-3 lg:columns-4`}>
+    <ul className={`${className ?? 'mt-3'} columns-1 gap-x-6 min-[28rem]:columns-2 sm:columns-3 lg:columns-4`}>
       {items.map((item) => {
         const slug = itemSlug(item.type);
         return (
@@ -160,10 +188,9 @@ function ItemColumns({ items, className }: { items: ReturnType<typeof itemsOfTyp
               href={`/items/${slug}`}
               className="flex items-center gap-2 py-1 text-sm text-zinc-600 transition hover:text-pink-700 dark:text-zinc-400 dark:hover:text-pink-300"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={itemImageUrl(slug)} alt="" loading="lazy" className="size-5 shrink-0 rounded" />
-              <span className="line-clamp-2" title={item.name}>
-                {item.name}
+              <GameImage src={itemImageUrl(slug)} className="size-5 shrink-0 rounded" />
+              <span className="wrap-anywhere" title={itemDisplayName(item)}>
+                {itemDisplayName(item)}
               </span>
             </Link>
           </li>

@@ -4,18 +4,23 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import { Link } from '@/components/site-link';
 import { useSearchParams } from 'next/navigation';
-import { MagnifyingGlassIcon } from '@heroicons/react/20/solid';
+import { SearchField } from '@/components/field-guide/search-field';
 
+import { availabilityLabels, availabilityHelp, itemAvailability, availabilityFromUrl } from '@/lib/item-availability';
 import { loadItemIndex, type IndexedItem } from '@/lib/client-index';
 import {
   CLASSIFICATION_DESCRIPTIONS,
   SUBGROUPS,
   classificationLabel,
   classificationName,
+  itemDisplayName,
   itemSubgroup,
   subgroupLabel,
   subgroupsPresent,
 } from '@/lib/item-classifications';
+import { ResultIcon } from './result-icon';
+import { TYPE_ART } from './type-art';
+import { GameImage } from '@/components/game-image';
 import { itemImageUrl } from '@/lib/image-urls';
 import { useRememberedCount } from '@/lib/use-remembered-count';
 import { formatNumber } from '@/utils';
@@ -44,26 +49,12 @@ function filtersFromUrl(params: URLSearchParams, classificationOrder: string[]) 
   return {
     active: type && classificationOrder.includes(type) ? type : null,
     query: params.get('q') ?? '',
+    availability: availabilityFromUrl(params.get('availability')),
     tradableOnly: params.get('tradable') === '1',
     tag: params.get('tag') ?? null,
     sub: params.get('sub') ?? null,
   };
 }
-
-/** A familiar item to picture each type. */
-const TYPE_ART: Record<string, string> = {
-  weapon: 'acronym_weapon',
-  base: 'valour_rift_prestige_base',
-  bait: 'super_brie_cheese',
-  trinket: 'super_power_trinket',
-  potion: 'greater_radioactive_blue_cheese_potion',
-  crafting_item: 'curds_and_whey_craft_item',
-  convertible: 'treasure_map_scroll_case_convertible',
-  collectible: 'christmas_coal_collectible',
-  stat: 'gold_stat_item',
-  map_piece: 'gnawnia_map_piece',
-  skin: 'jet_black_acronym_skin',
-};
 
 interface ItemsBrowserProps {
   /** Per-type totals, so the default view renders without the item list. */
@@ -103,6 +94,7 @@ export function ItemsBrowser({
 
   const [query, setQuery] = useState(initial.query);
   const [active, setActive] = useState<string | null>(initial.active);
+  const [availability, setAvailability] = useState(initial.availability);
   const [tradableOnly, setTradableOnly] = useState(initial.tradableOnly);
   // Set only by following a tag link from an item page; cleared from here.
   const [tag, setTag] = useState<string | null>(initial.tag);
@@ -128,6 +120,8 @@ export function ItemsBrowser({
       else params.delete('type');
       if (query.trim()) params.set('q', query.trim());
       else params.delete('q');
+      if (availability) params.set('availability', availability);
+      else params.delete('availability');
       if (tradableOnly) params.set('tradable', '1');
       else params.delete('tradable');
       if (tag) params.set('tag', tag);
@@ -139,7 +133,7 @@ export function ItemsBrowser({
       window.history.replaceState(null, '', next ? `?${next}` : window.location.pathname);
     }, 200);
     return () => clearTimeout(timer);
-  }, [active, query, tradableOnly, tag, sub, syncUrl]);
+  }, [active, query, tradableOnly, availability, tag, sub, syncUrl]);
 
   // A soft navigation (the sidebar's Items link, a /items?type= card) changes the
   // URL out from under us; adopt it so the browser doesn't stay stuck on the
@@ -150,6 +144,7 @@ export function ItemsBrowser({
     setActive(next.active);
     setQuery(next.query);
     setTradableOnly(next.tradableOnly);
+    setAvailability(next.availability);
     setTag(next.tag);
     setSub(next.sub);
   }, [search, classificationOrder]);
@@ -159,7 +154,7 @@ export function ItemsBrowser({
 
   // Like the mice page: the default view is a grid of type cards, and the full
   // item list (with icons) only renders once a filter is active.
-  const filtering = Boolean(debouncedQuery.trim()) || active !== null || tradableOnly || tag !== null;
+  const filtering = Boolean(debouncedQuery.trim()) || active !== null || tradableOnly || !!availability || tag !== null;
 
   // Nothing is filterable until the list arrives, so only pay for it when the
   // visitor filters. Kicking the load off on mount would defeat the point.
@@ -178,7 +173,7 @@ export function ItemsBrowser({
   const sortedItems = useMemo(
     () =>
       items
-        ?.map((item) => ({ item, lowerName: item.name.toLowerCase() }))
+        ?.map((item) => ({ item, lowerName: itemDisplayName(item).toLowerCase() }))
         .sort((a, b) => a.item.name.localeCompare(b.item.name)) ?? [],
     [items],
   );
@@ -191,6 +186,7 @@ export function ItemsBrowser({
     for (const { item, lowerName } of sortedItems) {
       if (active && item.classification !== active) continue;
       if (tradableOnly && !item.tradable) continue;
+      if (availability && !itemAvailability(item.id).includes(availability)) continue;
       if (tag && !item.tags?.includes(tag)) continue;
       if (q && !lowerName.includes(q)) continue;
       const group = subgroups ? (itemSubgroup(item) ?? '') : item.classification;
@@ -205,7 +201,7 @@ export function ItemsBrowser({
       grouped: order.filter((key) => map.has(key)).map((key) => [key, map.get(key)!] as const),
       subCounts: perSub,
     };
-  }, [sortedItems, debouncedQuery, active, subgroups, sub, tradableOnly, tag, classificationOrder]);
+  }, [sortedItems, debouncedQuery, active, subgroups, sub, tradableOnly, availability, tag, classificationOrder]);
   const sectionName = (key: string) => (active && subgroups ? subgroupLabel(active, key) : classificationName(key));
 
   const total = grouped.reduce((sum, [, list]) => sum + list.length, 0);
@@ -217,17 +213,18 @@ export function ItemsBrowser({
     const out: Record<string, number> = {};
     for (const { item, lowerName } of sortedItems) {
       if (tradableOnly && !item.tradable) continue;
+      if (availability && !itemAvailability(item.id).includes(availability)) continue;
       if (tag && !item.tags?.includes(tag)) continue;
       if (q && !lowerName.includes(q)) continue;
       out[item.classification] = (out[item.classification] ?? 0) + 1;
     }
     return out;
-  }, [items, counts, sortedItems, debouncedQuery, tradableOnly, tag]);
+  }, [items, counts, sortedItems, debouncedQuery, tradableOnly, availability, tag]);
 
   // Broad filters (a whole type, tradable only) can match thousands of items, so
   // render the first ROW_LIMIT until asked. Changing the filters re-caps it. The count is kept across a visit to
   // an item's page and Back, so "Show all" doesn't have to be pressed again to return to the same item.
-  const filterKey = [debouncedQuery.trim(), active, sub, tradableOnly, tag].join('|');
+  const filterKey = [debouncedQuery.trim(), active, sub, tradableOnly, availability, tag].join('|');
   const [limit, setLimit] = useRememberedCount(
     syncUrl ? `items|${filterKey}` : null,
     ROW_LIMIT,
@@ -256,25 +253,49 @@ export function ItemsBrowser({
 
   return (
     <div>
-      <div className="flex items-center gap-2 rounded-xl border border-zinc-950/45 bg-white px-4 shadow-sm focus-within:border-pink-600 focus-within:ring-2 focus-within:ring-pink-500 dark:border-white/35 dark:bg-zinc-900 dark:focus-within:border-pink-400">
-        <MagnifyingGlassIcon className="size-5 shrink-0 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />
-        <input
-          ref={searchRef}
-          type="text"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search items by name…"
-          aria-label="Search items by name"
-          className="w-full border-0 bg-transparent py-3 text-base text-zinc-900 placeholder:text-zinc-500 focus:outline-hidden dark:text-white dark:placeholder:text-zinc-400"
-        />
+      <SearchField
+        ref={searchRef}
+        type="text"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        placeholder="Search items by name…"
+        aria-label="Search items by name"
+      >
         {/* Always there, so a screen reader hears the count change as the filters do. */}
         <span role="status" className="shrink-0 text-xs text-zinc-600 tabular-nums dark:text-zinc-400">
           {filtering && items && `${formatNumber(total)} ${total === 1 ? 'item' : 'items'}`}
         </span>
-      </div>
+      </SearchField>
 
       {/* Type chips narrow a search; with no filter on, the type cards below do that job instead.
-          The toggle keeps its own column so the chips coming and going never move it. */}
+          Availability and tradability can be combined with any type. */}
+      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+        <label className="flex flex-wrap items-center gap-2 font-semibold">
+          Availability
+          <select
+            className="rounded-lg border border-current/25 bg-(--paper) px-3 py-2 font-normal text-(--ink)"
+            value={availability}
+            onChange={(e) => setAvailability(availabilityFromUrl(e.target.value))}
+          >
+            <option value="">All items</option>
+            {Object.entries(availabilityLabels).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex shrink-0 cursor-pointer items-center gap-2 py-1 text-sm text-zinc-600 dark:text-zinc-300">
+          <input
+            type="checkbox"
+            checked={tradableOnly}
+            onChange={(event) => setTradableOnly(event.target.checked)}
+            className="size-4 rounded border-zinc-300 text-pink-600 focus:ring-pink-500 dark:border-zinc-600"
+          />
+          Tradable only
+        </label>
+        {availability && <span className="text-(--muted)">{availabilityHelp[availability]}</span>}
+      </div>
       <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
         <div
           role="group"
@@ -318,17 +339,13 @@ export function ItemsBrowser({
             </>
           )}
         </div>
-        <label className="flex shrink-0 cursor-pointer items-center gap-2 self-end py-1 text-sm text-zinc-600 sm:self-auto dark:text-zinc-300">
-          <input
-            type="checkbox"
-            checked={tradableOnly}
-            onChange={(event) => setTradableOnly(event.target.checked)}
-            className="size-4 rounded border-zinc-300 text-pink-600 focus:ring-pink-500 dark:border-zinc-600"
-          />
-          Tradable only
-        </label>
       </div>
 
+      {active === 'adventure' && (
+        <Link className="mt-4 inline-block source-link" href="/items/type/adventure">
+          Browse adventures by rank
+        </Link>
+      )}
       {filtering && active && subgroups && items && (
         <div
           className="mt-3 flex flex-wrap items-center gap-2 border-l-2 border-pink-200 pl-3 dark:border-pink-900"
@@ -381,11 +398,8 @@ export function ItemsBrowser({
               >
                 <span className="flex items-start gap-3">
                   {TYPE_ART[key] && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
+                    <GameImage
                       src={itemImageUrl(TYPE_ART[key])}
-                      alt=""
-                      loading="lazy"
                       className="size-11 shrink-0 rounded-xl bg-zinc-50 object-contain p-1 ring-1 ring-zinc-100 dark:bg-zinc-800 dark:ring-zinc-700"
                     />
                   )}
@@ -464,6 +478,7 @@ export function ItemsBrowser({
                 chooseType(null);
                 setQuery('');
                 setTradableOnly(false);
+                setAvailability('');
                 setTag(null);
                 // This button leaves with the empty result; the search field is where to go next.
                 searchRef.current?.focus();
@@ -493,18 +508,9 @@ export function ItemsBrowser({
                         href={`/items/${slug}`}
                         className="flex items-center gap-2 py-1 text-sm text-zinc-600 transition hover:text-pink-700 dark:text-zinc-400 dark:hover:text-pink-300"
                       >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={itemImageUrl(slug)}
-                          alt=""
-                          loading="lazy"
-                          className="size-5 shrink-0 rounded"
-                          onError={(event) => {
-                            event.currentTarget.style.visibility = 'hidden';
-                          }}
-                        />
-                        <span className="line-clamp-2" title={item.name}>
-                          {item.name}
+                        <ResultIcon slug={slug} />
+                        <span className="line-clamp-2" title={itemDisplayName(item)}>
+                          {itemDisplayName(item)}
                         </span>
                       </Link>
                     </li>

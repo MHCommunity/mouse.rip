@@ -5,14 +5,17 @@ import { CheckIcon, ChevronUpDownIcon, XMarkIcon } from '@heroicons/react/16/sol
 import clsx from 'clsx';
 import React, { useMemo, useRef, useState } from 'react';
 
+import { normalizeSearchText } from '@/lib/normalize-search-text';
+import theme from './field-guide/theme.module.css';
 import { GameImage } from '@/components/game-image';
 
 export interface PickerOption {
   value: string;
   name: string;
   image?: string;
+  aliases?: string;
   /** A short note beside the name, such as a power type. */
-  hint?: string;
+  hint?: React.ReactNode;
 }
 
 /** Shown in the list before anything is typed; more than this and the list asks for a search instead. */
@@ -24,6 +27,7 @@ const LIST_LIMIT = 80;
  */
 export function ItemPicker({
   label,
+  powerType,
   options,
   value,
   onChange,
@@ -33,8 +37,13 @@ export function ItemPicker({
   onUse,
   loading = false,
   failed = false,
+  required = false,
+  disabled = false,
+  hideLabel = false,
+  inlineLabel = false,
 }: {
   label: string;
+  powerType?: string;
   options: PickerOption[];
   value: string;
   onChange: (value: string) => void;
@@ -48,31 +57,54 @@ export function ItemPicker({
   loading?: boolean;
   /** The options didn't arrive. */
   failed?: boolean;
+  required?: boolean;
+  disabled?: boolean;
+  hideLabel?: boolean;
+  inlineLabel?: boolean;
 }) {
   const [query, setQuery] = useState('');
   const showAllRef = useRef<HTMLButtonElement>(null);
   const selected = options.find((option) => option.value === value) ?? null;
 
   const { filtered, hidden } = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    const matches = needle ? options.filter((option) => option.name.toLowerCase().includes(needle)) : options;
+    const needle = normalizeSearchText(query).replaceAll(' ', '');
+    const matches = needle
+      ? options.filter((option) =>
+          [option.name, option.aliases].some(
+            (text) => text && normalizeSearchText(text).replaceAll(' ', '').includes(needle),
+          ),
+        )
+      : options;
     return { filtered: matches.slice(0, LIST_LIMIT), hidden: Math.max(0, matches.length - LIST_LIMIT) };
   }, [options, query]);
 
   return (
-    <Headless.Field className="flex flex-col gap-1.5">
-      <Headless.Label className="text-sm font-medium text-zinc-950 dark:text-white">{label}</Headless.Label>
+    <Headless.Field
+      disabled={disabled}
+      className={clsx(
+        'min-w-0 gap-1.5 data-disabled:opacity-65',
+        inlineLabel ? 'grid grid-cols-[5rem_minmax(0,1fr)] items-center' : 'flex flex-col',
+      )}
+    >
+      <Headless.Label
+        className={
+          hideLabel ? 'sr-only' : 'flex items-center gap-1.5 text-sm font-medium text-zinc-950 dark:text-white'
+        }
+      >
+        {powerType && <GameImage src={`/images/power-types/${powerType}.png`} width={18} height={18} />}
+        {label}
+      </Headless.Label>
       <Headless.Combobox
         value={selected}
         onChange={(option: PickerOption | null) => {
-          onChange(option?.value ?? '');
+          if (option || !required) onChange(option?.value ?? '');
           setQuery('');
         }}
         onClose={() => setQuery('')}
         by="value"
         immediate
       >
-        <div className="relative">
+        <div className="relative min-w-0">
           {selected?.image && (
             <GameImage
               src={selected.image}
@@ -83,9 +115,11 @@ export function ItemPicker({
           )}
           <Headless.ComboboxInput
             className={clsx(
-              'w-full rounded-xl border border-zinc-950/45 bg-white py-2.5 pr-16 text-base/6 text-zinc-950 shadow-xs placeholder:text-zinc-500 hover:border-zinc-950/60 focus:border-pink-500 focus:ring-2 focus:ring-pink-500 focus:outline-hidden sm:py-2 sm:text-sm/6 dark:border-white/35 dark:bg-white/5 dark:text-white dark:placeholder:text-zinc-400 dark:hover:border-white/45',
+              'w-full rounded-(--radius-control) border border-zinc-950/45 bg-white py-2.5 text-base/6 text-zinc-950 shadow-xs placeholder:text-zinc-500 hover:border-zinc-950/60 focus:border-pink-500 focus:ring-2 focus:ring-pink-500 focus:outline-hidden sm:py-2 sm:text-sm/6 dark:border-white/35 dark:bg-white/5 dark:text-white dark:placeholder:text-zinc-400 dark:hover:border-white/45',
+              clearable && selected ? 'pr-16' : 'pr-9',
               selected?.image ? 'pl-10' : 'pl-3',
             )}
+            title={selected?.name}
             displayValue={(option: PickerOption | null) => option?.name ?? ''}
             onChange={(event) => {
               setQuery(event.target.value);
@@ -124,33 +158,44 @@ export function ItemPicker({
               className="rounded-md p-1.5 text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
             >
               <ChevronUpDownIcon className="size-4" aria-hidden="true" />
-              <span className="sr-only">Show all</span>
+              <span className="sr-only">Show options for {label.toLowerCase()}</span>
             </Headless.ComboboxButton>
           </div>
         </div>
+        <span className="sr-only" role="status">
+          {loading ? 'Loading…' : failed ? 'The list didn’t load.' : query && !filtered.length ? 'No matches' : ''}
+        </span>
         <Headless.ComboboxOptions
           anchor="bottom start"
           transition
-          className="z-50 mt-1 max-h-80 w-(--input-width) min-w-64 overflow-y-auto rounded-xl bg-white p-1 shadow-lg ring-1 ring-zinc-950/10 transition duration-100 ease-out empty:invisible data-closed:opacity-0 dark:bg-zinc-900 dark:ring-white/10"
+          className={clsx(
+            theme.theme,
+            theme.picker,
+            'z-50 mt-1 max-h-80 w-(--input-width) min-w-64 overflow-y-auto p-1 shadow-lg transition duration-100 ease-out empty:invisible data-closed:opacity-0',
+          )}
         >
           {clearable && !query && (
             <Headless.ComboboxOption
               value={null}
-              className="flex cursor-default items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm text-zinc-600 select-none data-focus:bg-pink-50 data-focus:text-pink-900 data-focus:outline-2 data-focus:-outline-offset-2 data-focus:outline-pink-600 dark:text-zinc-400 dark:data-focus:bg-pink-950/50 dark:data-focus:text-pink-100 dark:data-focus:outline-pink-400"
+              className="flex cursor-default items-center gap-2 rounded-(--radius-control) px-2.5 py-2 text-sm select-none"
             >
               {clearLabel}
             </Headless.ComboboxOption>
           )}
           {loading && options.length === 0 && (
-            <div className="px-2.5 py-1.5 text-sm text-zinc-600 dark:text-zinc-400" role="status">
+            <Headless.ComboboxOption
+              value={null}
+              disabled
+              className="px-2.5 py-1.5 text-sm text-zinc-600 dark:text-zinc-400"
+            >
               Loading…
-            </div>
+            </Headless.ComboboxOption>
           )}
           {filtered.map((option) => (
             <Headless.ComboboxOption
               key={option.value}
               value={option}
-              className="group flex cursor-default items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm text-zinc-900 select-none data-focus:bg-pink-50 data-focus:text-pink-900 data-focus:outline-2 data-focus:-outline-offset-2 data-focus:outline-pink-600 dark:text-zinc-100 dark:data-focus:bg-pink-950/50 dark:data-focus:text-pink-100 dark:data-focus:outline-pink-400"
+              className="group flex cursor-default items-center gap-2.5 rounded-(--radius-control) px-2.5 py-2 text-sm select-none"
             >
               {option.image ? (
                 <GameImage
@@ -160,23 +205,37 @@ export function ItemPicker({
                   className="size-6 shrink-0 rounded object-contain"
                 />
               ) : null}
-              <span className="min-w-0 flex-1 truncate">{option.name}</span>
+              <span className="min-w-0 flex-1 wrap-anywhere">{option.name}</span>
               {option.hint && <span className="shrink-0 text-xs text-zinc-600 dark:text-zinc-400">{option.hint}</span>}
               <CheckIcon className="invisible size-4 shrink-0 group-data-selected:visible" aria-hidden="true" />
             </Headless.ComboboxOption>
           ))}
           {failed && options.length === 0 && (
-            <div className="px-2.5 py-1.5 text-sm text-zinc-600 dark:text-zinc-400" role="status">
-              The list didn't load. Check your connection, then type here to try again.
-            </div>
+            <Headless.ComboboxOption
+              value={null}
+              disabled
+              className="px-2.5 py-1.5 text-sm text-zinc-600 dark:text-zinc-400"
+            >
+              The list didn’t load. Type to try again.
+            </Headless.ComboboxOption>
           )}
           {filtered.length === 0 && query.trim() !== '' && options.length > 0 && (
-            <div className="px-2.5 py-2 text-sm text-zinc-600 dark:text-zinc-400">Nothing matches "{query}".</div>
+            <Headless.ComboboxOption
+              value={null}
+              disabled
+              className="px-2.5 py-2 text-sm text-zinc-600 dark:text-zinc-400"
+            >
+              Nothing matches "{query}".
+            </Headless.ComboboxOption>
           )}
           {hidden > 0 && (
-            <div className="px-2.5 py-2 text-xs text-zinc-500 dark:text-zinc-400">
+            <Headless.ComboboxOption
+              value={null}
+              disabled
+              className="px-2.5 py-2 text-xs text-zinc-500 dark:text-zinc-400"
+            >
               {hidden} more. Type part of a name to find them.
-            </div>
+            </Headless.ComboboxOption>
           )}
         </Headless.ComboboxOptions>
       </Headless.Combobox>

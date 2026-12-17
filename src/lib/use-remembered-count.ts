@@ -85,7 +85,9 @@ export function useRememberedCount(
   }, [ready]);
 
   useLayoutEffect(() => {
-    if (!scope) return;
+    // An empty loading state has no meaningful position. Its cleanup (including
+    // the development Strict Mode remount) mustn't overwrite the saved scroll.
+    if (!scope || !ready) return;
     let scrollY = window.scrollY;
     const onScroll = () => {
       scrollY = window.scrollY;
@@ -97,9 +99,9 @@ export function useRememberedCount(
       const { scope: lastScope, count: lastCount } = latest.current;
       if (lastScope) write({ scope: lastScope, count: lastCount, scrollY });
     };
-    // Once, as the list arrives and as it leaves; what it saves on the way out comes from `latest`.
+    // Track the rendered list across filter changes. The last scope and count come from `latest`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [ready]);
 
   return [count, setCount];
 }
