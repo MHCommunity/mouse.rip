@@ -4,6 +4,7 @@ import { getAllGameItems, getMouseBySlug, mouseSlug } from '@/lib/game-data';
 import { getLocations, getTitles } from '@/lib/site-data';
 import { pastSources } from '@/lib/past-sources';
 import records from '@/data/adventures.json';
+import events from '@/data/generated/environments-events.json';
 
 const items = getAllGameItems();
 const byType = new Map(items.map((item) => [item.type, item]));
@@ -11,6 +12,7 @@ const byType = new Map(items.map((item) => [item.type, item]));
 test('the book resolves each adventure to its rank, published areas and target mice', () => {
   const book = adventures(items);
   const slugs = new Set(getLocations().flatMap((region) => region.locations.map((location) => location.id)));
+  const eventAreas = new Map(events.map((area) => [area.id, area.name]));
   const ranks = new Set(getTitles().map((rank) => rank.id));
   expect(book).toHaveLength(items.filter((i) => i.classification === 'adventure').length);
   for (const key of Object.keys(records)) expect(byType.get(key)?.classification).toBe('adventure');
@@ -22,11 +24,18 @@ test('the book resolves each adventure to its rank, published areas and target m
     else expect(past).toBe(false);
     for (const place of places) {
       expect(place.name.length).toBeGreaterThan(0);
-      if (place.slug || !archived) expect(slugs.has(place.slug)).toBe(true);
+      if (place.slug) expect(slugs.has(place.slug)).toBe(true);
+      // Seasonal areas can be open without having permanent location pages.
+      else if (!archived) expect(eventAreas.get(place.id)).toBe(place.name);
     }
     for (const m of mice) expect(getMouseBySlug(mouseSlug(m.type))?.name).toBe(m.name);
   }
   expect(book.find((e) => e.item.type === 'catch_xmas_2016_boss_adv')).toMatchObject({ archived: true, year: '2016' });
+  expect(book.find((e) => e.item.type === 'catch_xmas_2026_boss_adv')).toMatchObject({
+    year: '2026',
+    places: [{ id: 'winter_hunt_grove' }, { id: 'winter_hunt_workshop' }, { id: 'winter_hunt_fortress' }],
+    mice: [{ type: 'winter_boss_2022', name: 'Frost King' }],
+  });
 });
 
 test('real area keys override the fallback, and unknown or incomplete lists stay unresolved', () => {

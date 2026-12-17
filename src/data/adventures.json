@@ -944,5 +944,18 @@
     "areas": [
       "halloween_event_location"
     ]
+  },
+  "catch_xmas_2026_boss_adv": {
+    "areas": [
+      "winter_hunt_grove",
+      "winter_hunt_workshop",
+      "winter_hunt_fortress"
+    ],
+    "mice": [
+      {
+        "type": "winter_boss_2022",
+        "name": "Frost King"
+      }
+    ]
   }
 }
