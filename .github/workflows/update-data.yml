@@ -43,6 +43,23 @@ jobs:
       - name: Check the new data
         run: bun run test
 
+      - name: Install rclone
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends rclone
+
+      # Publish the artwork before the catalog that references it. Run even
+      # when the data is unchanged so a rerun can fill gaps in the bucket.
+      - name: Upload missing images to R2
+        run: bun run update:images
+        env:
+          RCLONE_CONFIG_IMOUSERIP_TYPE: s3
+          RCLONE_CONFIG_IMOUSERIP_PROVIDER: Cloudflare
+          RCLONE_CONFIG_IMOUSERIP_REGION: auto
+          RCLONE_CONFIG_IMOUSERIP_ENDPOINT: https://${{ secrets.CLOUDFLARE_ACCOUNT_ID }}.r2.cloudflarestorage.com
+          RCLONE_CONFIG_IMOUSERIP_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          RCLONE_CONFIG_IMOUSERIP_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+
       - name: Commit changes
         run: |
           git config --local user.name "github-actions[bot]"

@@ -228,7 +228,7 @@ async function updateBucket() {
   if (saved > 0) {
     console.log(`Uploading ${saved} images...`);
     try {
-      rclone('copy', staging, REMOTE);
+      rclone('copy', staging, REMOTE, '--ignore-existing');
     } catch (error) {
       console.error(`${error.message} The downloads are still in ${staging}.`);
       process.exit(1);
@@ -236,6 +236,8 @@ async function updateBucket() {
   }
   await fs.promises.rm(staging, { recursive: true, force: true });
   console.log(`Uploaded ${saved} of ${missing.length} missing images.`);
+  // Keep successful uploads for the next run, but don't publish a catalog with missing artwork.
+  if (saved !== missing.length) process.exitCode = 1;
 }
 
 if (LOCAL_ICONS) {

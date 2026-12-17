@@ -73,7 +73,9 @@ Run `bun run generate:icons` before starting the site to preview the resized art
 
 The generator fits regular items inside 96 pixels and centers equipment in a transparent 192-pixel square. Equipment portraits reuse that square. Full-size artwork and original trap sprites stay unchanged.
 
-Builds without a local icon directory use the same paths on `i.mouse.rip`. Run `bun run update:images --dry-run` to list missing files. The existing `bun run update:images` command generates missing icons and uploads them along with other missing images. It needs write access to `i.mouse.rip`. Run `bun run update` to refresh the data first and then upload missing images.
+Builds without a local icon directory use the same paths on `i.mouse.rip`. Run `bun run update:images --dry-run` to list missing files. Run `bun run update:images` to generate missing icons and upload them along with other missing images, or `bun run update` to refresh the data first. The uploader uses the rclone remote `imouserip:i-mouse-rip` by default.
+
+The weekly **Update Data** workflow tests the refreshed data, uploads missing artwork, then commits and pushes the catalog. It uses the Actions secrets `CLOUDFLARE_ACCOUNT_ID`, `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY`. The R2 key needs object read and write access to the `i-mouse-rip` bucket. If an image is unavailable or an upload fails, the workflow stops before committing. Rerun **Update Data** once the problem is resolved. It skips files already in R2.
 
 ## Discussion and feedback
 
