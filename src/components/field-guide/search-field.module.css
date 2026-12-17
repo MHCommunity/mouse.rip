@@ -1,0 +1,33 @@
+.field {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.75rem;
+  min-width: 0;
+  padding-inline: 0.75rem;
+  border: 1px solid var(--field-edge);
+  border-radius: var(--radius-control);
+  background: var(--field);
+  color: var(--muted);
+}
+.field input {
+  min-width: 0;
+  width: 100%;
+  padding-block: 0.5rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--ink);
+  text-overflow: ellipsis;
+  outline: none;
+}
+.field input::placeholder {
+  color: var(--muted);
+}
+.field:hover,
+.field:focus-within {
+  border-color: var(--plum);
+}
+.field:focus-within {
+  outline: 2px solid var(--plum);
+  outline-offset: 2px;
+}
