@@ -1,3 +1,4 @@
+import { PageActions } from './field-guide/page-actions';
 import React from 'react';
 
 import { Icon } from '@/components/icon';
@@ -29,33 +30,45 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
   };
 
   return (
-    <nav aria-label="Breadcrumb" className="mb-6">
-      <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-zinc-500 dark:text-zinc-400">
-        {items.map((crumb, index) => {
-          const isLast = index === items.length - 1;
-          return (
-            <li key={`${crumb.name}-${index}`} className="flex items-center gap-x-1.5">
-              {index > 0 && <Icon name="chevron-right" className="size-4 shrink-0 text-zinc-300 dark:text-zinc-600" />}
-              {crumb.href && !isLast ? (
-                <Link
-                  href={crumb.href}
-                  className="inline-block rounded py-0.5 transition-colors hover:text-zinc-800 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:hover:text-zinc-200"
-                >
-                  {crumb.name}
-                </Link>
-              ) : (
-                <span
-                  aria-current={isLast ? 'page' : undefined}
-                  className="font-medium text-zinc-700 dark:text-zinc-300"
-                >
-                  {crumb.name}
-                </span>
-              )}
-            </li>
-          );
-        })}
-      </ol>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: scriptJson(jsonLd) }} />
-    </nav>
+    <div className="mb-3 flex flex-wrap items-center justify-between gap-2 sm:mb-4">
+      <nav aria-label="Breadcrumb">
+        <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-zinc-500 dark:text-zinc-400">
+          {items.map((crumb, index) => {
+            const isLast = index === items.length - 1;
+            return (
+              <li
+                key={`${crumb.name}-${index}`}
+                className={
+                  isLast && items.length > 2
+                    ? 'flex items-center gap-x-1.5 max-sm:sr-only'
+                    : 'flex items-center gap-x-1.5'
+                }
+              >
+                {index > 0 && (
+                  <Icon name="chevron-right" className="size-4 shrink-0 text-zinc-300 dark:text-zinc-600" />
+                )}
+                {crumb.href && !isLast ? (
+                  <Link
+                    href={crumb.href}
+                    className="inline-block rounded py-0.5 transition-colors hover:text-zinc-800 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:hover:text-zinc-200"
+                  >
+                    {crumb.name}
+                  </Link>
+                ) : (
+                  <span
+                    aria-current={isLast ? 'page' : undefined}
+                    className="font-medium text-zinc-700 dark:text-zinc-300"
+                  >
+                    {crumb.name}
+                  </span>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: scriptJson(jsonLd) }} />
+      </nav>
+      <PageActions name={items.at(-1)?.name ?? ''} />
+    </div>
   );
 }
