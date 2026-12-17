@@ -36,7 +36,7 @@ const ACCENTS: Record<OgCardAccent, { strong: string; bg: string; tile: string }
   orange: { strong: '#c2410c', bg: '#fff7ed', tile: '#ffedd5' },
 };
 
-/** The same icons the tools' page headers use, by the names `ogCard` takes. */
+/** Social card icons by the names `ogCard` takes. */
 const ICONS: Record<OgCardIcon, React.ComponentType<React.SVGProps<SVGSVGElement>>> = {
   scale: ScaleIcon,
   trophy: TrophyIcon,
@@ -157,7 +157,6 @@ export async function GET(request: Request) {
 
   const title = (searchParams.get('title') || 'mouse.rip').slice(0, 90);
   const subtitle = (searchParams.get('subtitle') || '').slice(0, 120);
-  const eyebrow = (searchParams.get('eyebrow') || 'mouse.rip').slice(0, 60);
   const image = safeImage(searchParams.get('image'));
   const banner = safeImage(searchParams.get('banner'));
   // hasOwn, so "constructor" and the like fall back instead of reading off Object.prototype.
@@ -169,14 +168,14 @@ export async function GET(request: Request) {
 
   // Key on the params we actually use, so junk or reordered params share an entry.
   const cacheKey = new URL('/og/card', url.origin);
-  for (const [key, value] of Object.entries({ title, subtitle, eyebrow, image, banner, icon, accent: accentName })) {
+  for (const [key, value] of Object.entries({ title, subtitle, image, banner, icon, accent: accentName })) {
     cacheKey.searchParams.set(key, value);
   }
   const cache = edgeCache();
   const cached = await cache?.match(cacheKey);
   if (cached) return cached;
 
-  const response = renderCard({ title, subtitle, eyebrow, image, banner, icon, accent });
+  const response = renderCard({ title, subtitle, image, banner, icon, accent });
   response.headers.set('Cache-Control', 'public, max-age=86400, s-maxage=604800');
   if (cache) {
     getCloudflareContext().ctx.waitUntil(cache.put(cacheKey, response.clone()));
@@ -187,7 +186,6 @@ export async function GET(request: Request) {
 function renderCard({
   title,
   subtitle,
-  eyebrow,
   image,
   banner,
   icon,
@@ -195,7 +193,6 @@ function renderCard({
 }: {
   title: string;
   subtitle: string;
-  eyebrow: string;
   image: string;
   banner: string;
   icon: OgCardIcon | '';
@@ -212,7 +209,7 @@ function renderCard({
         height: '100%',
         display: 'flex',
         flexDirection: 'column',
-        background: `linear-gradient(135deg, ${accent.bg} 0%, #fcfcfb 60%)`,
+        background: `linear-gradient(135deg, ${accent.bg} 0%, #fcf6e9 60%)`,
         fontFamily: 'sans-serif',
       }}
     >
@@ -256,19 +253,6 @@ function renderCard({
         <div style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
           <div
             style={{
-              fontSize: '26px',
-              fontWeight: 600,
-              letterSpacing: '0.22em',
-              textTransform: 'uppercase',
-              color: '#71717a',
-            }}
-          >
-            {eyebrow}
-          </div>
-
-          <div
-            style={{
-              marginTop: strip ? '20px' : '28px',
               fontSize: `${fontSize}px`,
               fontWeight: 800,
               letterSpacing: '-0.03em',
@@ -285,7 +269,7 @@ function renderCard({
             </div>
           )}
 
-          {/* The star and the wordmark, as in the site's sidebar and on the site-wide card. */}
+          {/* The star and the wordmark, as on the site-wide card. */}
           <div
             style={{
               display: 'flex',
@@ -295,7 +279,7 @@ function renderCard({
               paddingTop: strip ? '28px' : '40px',
               fontSize: '30px',
               fontWeight: 700,
-              color: '#a1a1aa',
+              color: '#705c57',
             }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -321,7 +305,7 @@ function renderCard({
         )}
 
         {Icon && !image && (
-          // The page header's icon tile, at the size the pictures get.
+          // Use the same space as a game portrait.
           <div
             style={{
               display: 'flex',

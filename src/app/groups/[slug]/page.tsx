@@ -30,7 +30,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     path: `/groups/${slug}`,
     image: ogCard({
       title: group.name,
-      eyebrow: 'Mouse group',
       subtitle: formatCount(group.mouse_ids.length, 'mouse', 'mice'),
       banner: mouseGroupImageUrl(group.id),
       accent: 'emerald',

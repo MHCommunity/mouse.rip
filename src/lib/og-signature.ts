@@ -1,9 +1,9 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
-/** What a social card is made of, in the order it's signed. */
+/** Keep the legacy eyebrow field in the signature so older links still verify. */
 export const OG_CARD_FIELDS = ['title', 'subtitle', 'eyebrow', 'image', 'banner', 'icon', 'accent'] as const;
 
-/** The icons a card can draw in place of a picture: the ones the tools' page headers use. */
+/** The icons a card can draw in place of a picture. */
 export type OgCardIcon =
   | 'scale'
   | 'trophy'
@@ -36,17 +36,24 @@ function secret(): string | undefined {
  * site's own pages make, and turning the rest away, keeps the route from rendering strangers' words under the
  * mouse.rip name, and from being made to render endlessly.
  */
-export function signOgCard(values: OgCardValues): string | undefined {
+export function signOgCard(values: OgCardValues, kind: 'card' | 'catch-rate' = 'card'): string | undefined {
   const key = secret();
   if (!key) return undefined;
   // As JSON, so no choice of title and subtitle can add up to the same signed text as another pair.
   const signed = JSON.stringify(OG_CARD_FIELDS.map((field) => values[field] ?? ''));
-  return createHmac('sha256', key).update(signed).digest('hex').slice(0, 32);
+  return createHmac('sha256', key)
+    .update(kind === 'card' ? signed : kind + signed)
+    .digest('hex')
+    .slice(0, 32);
 }
 
 /** Whether `signature` is the one the site would have given this card. */
-export function verifyOgCard(values: OgCardValues, signature: string | null): boolean {
-  const expected = signOgCard(values);
+export function verifyOgCard(
+  values: OgCardValues,
+  signature: string | null,
+  kind: 'card' | 'catch-rate' = 'card',
+): boolean {
+  const expected = signOgCard(values, kind);
   if (!expected || !signature) return false;
   const given = Buffer.from(signature);
   const wanted = Buffer.from(expected);

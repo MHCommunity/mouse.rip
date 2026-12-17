@@ -31,12 +31,11 @@ let warnedUnsigned = false;
 export function ogCard(params: {
   title: string;
   subtitle?: string;
-  eyebrow?: string;
   /** Square art, shown to the right of the text. */
   image?: string;
   /** A location's header art or a mouse group's banner from the game, shown across the top. */
   banner?: string;
-  /** A tool's page-header icon, shown on a tinted tile to the right of the text. */
+  /** A tool icon, shown on a tinted tile to the right of the text. */
   icon?: OgCardIcon;
   accent?: OgCardAccent;
 }): string {
@@ -51,7 +50,6 @@ export function ogCard(params: {
   const search = new URLSearchParams();
   search.set('title', params.title);
   if (params.subtitle) search.set('subtitle', params.subtitle);
-  if (params.eyebrow) search.set('eyebrow', params.eyebrow);
   if (params.image) search.set('image', params.image);
   if (params.banner) search.set('banner', params.banner);
   if (params.icon) search.set('icon', params.icon);

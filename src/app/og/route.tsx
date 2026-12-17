@@ -16,34 +16,20 @@ export function GET() {
         flexDirection: 'column',
         justifyContent: 'center',
         padding: '88px 96px',
-        background: 'linear-gradient(135deg, #fdf2f8 0%, #fcfcfb 45%, #ecfeff 100%)',
+        background: '#fcf6e9',
         fontFamily: 'sans-serif',
       }}
     >
-      {/* Eyebrow */}
-      <div
-        style={{
-          fontSize: '26px',
-          fontWeight: 600,
-          letterSpacing: '0.22em',
-          textTransform: 'uppercase',
-          color: '#71717a',
-        }}
-      >
-        MouseHunt Resources
-      </div>
-
-      {/* The star and the wordmark, side by side as they are in the site's sidebar and on every other card. */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '28px', marginTop: '36px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '28px' }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={STAR} width={136} height={136} alt="" />
-        <div style={{ fontSize: '160px', fontWeight: 800, letterSpacing: '-0.04em', color: '#9d174d', lineHeight: 1 }}>
+        <div style={{ fontSize: '160px', fontWeight: 800, letterSpacing: '-0.04em', color: '#783e70', lineHeight: 1 }}>
           mouse.rip
         </div>
       </div>
 
-      <div style={{ marginTop: '36px', fontSize: '46px', fontWeight: 600, color: '#18181b' }}>
-        MouseHunt guides, tools, and game data.
+      <div style={{ marginTop: '36px', fontSize: '46px', fontWeight: 600, color: '#392b38' }}>
+        MouseHunt Field Guide
       </div>
     </div>,
     { width: 1200, height: 630 },
