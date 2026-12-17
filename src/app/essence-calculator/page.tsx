@@ -12,8 +12,8 @@ import { PageHeader } from '@/components/page-header';
 import { PageLink } from '@/components/page-link';
 
 import { formatNumber } from '@/utils';
-import { HEADLINE_PANEL } from '@/components/panel';
-import { BeakerIcon } from '@heroicons/react/20/solid';
+import styles from '@/components/field-guide/calculator.module.css';
+import { toolArt } from '@/components/field-guide/tools';
 
 const ESSENCES: string[] = ['Aleth', 'Ber', 'Cynd', 'Dol', 'Est', 'Fel', 'Gur', 'Hix', 'Icuri'];
 
@@ -44,39 +44,15 @@ function computeCraftables(base: number[]): number[] {
   return craftable;
 }
 
-function Summary({ finalCounts, crafted }: { finalCounts: number[]; crafted: boolean }) {
-  if (!crafted) {
-    return <>Nothing to craft.</>;
-  }
-
-  const highest = finalCounts
-    .map((val, idx) => ({ idx, val }))
-    .reverse()
-    .find((e) => e.val > 0);
-
-  if (!highest) {
-    return <>Nothing to craft.</>;
-  }
-
-  const highestIdx = highest.idx;
-
-  const remaining = finalCounts
-    .map((val, idx) => ({ val, name: ESSENCES[idx] }))
-    .filter((e, idx) => e.val > 0 && idx !== highestIdx)
-    .reverse();
-
-  const prettyRemaining = new Intl.ListFormat('en', { type: 'conjunction' }).format(
-    remaining.map((e) => `${formatNumber(e.val)} ${e.name}`),
-  );
-
+function EssenceIcon({ name }: { name: string }) {
   return (
-    <>
-      You'll end up with{' '}
-      <strong className="font-semibold text-zinc-950 dark:text-white">
-        {formatNumber(highest.val)} {ESSENCES[highestIdx]}
-      </strong>
-      {remaining.length > 0 && <>, with {prettyRemaining} left over</>}.
-    </>
+    <Image
+      src={`/images/essence/${name.toLowerCase()}.png`}
+      width={32}
+      height={32}
+      alt=""
+      className="size-8 shrink-0"
+    />
   );
 }
 
@@ -124,18 +100,16 @@ export default function EssenceCalculator() {
   const finalCounts = calculateFinalEssences(base);
 
   return (
-    <div className="max-w-3xl">
+    <>
       <Breadcrumbs
         items={[{ name: 'Home', href: '/' }, { name: 'Tools', href: '/tools' }, { name: 'Essence calculator' }]}
       />
       <PageHeader
-        icon={BeakerIcon}
-        iconClassName="bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300"
+        image={toolArt['essence-calculator']}
         title="Essence calculator"
         description={
           <>
-            Enter how many of each essence you have to see what they craft up into. You can also copy your amounts from
-            the{' '}
+            Enter your essence counts, or copy them from the{' '}
             <PageLink href="https://www.mousehuntgame.com/inventory.php?tab=crafting&sub_tab=crafting_table">
               Crafting Table
             </PageLink>{' '}
@@ -144,89 +118,78 @@ export default function EssenceCalculator() {
         }
       />
 
-      <form onSubmit={(e) => e.preventDefault()} aria-label="Essence amounts">
-        <div className="overflow-hidden rounded-2xl bg-white shadow-xs ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">
-          <table className="min-w-full divide-y divide-zinc-200 dark:divide-zinc-800">
-            <thead className="bg-zinc-50 dark:bg-zinc-800/50">
-              <tr>
-                <th
-                  scope="col"
-                  className="py-3 pr-3 pl-4 text-left text-sm font-semibold text-zinc-950 sm:pl-6 dark:text-white"
-                >
-                  Essence
-                </th>
-                <th scope="col" className="px-3 py-3 text-right text-sm font-semibold text-zinc-950 dark:text-white">
-                  You have
-                </th>
-                <th
-                  scope="col"
-                  className="py-3 pr-4 pl-3 text-right text-sm font-semibold text-zinc-950 sm:pr-6 dark:text-white"
-                >
-                  Can craft
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
-              {ESSENCES.map((essence, idx) => (
-                <tr key={essence}>
-                  <td className="py-2.5 pr-3 pl-4 text-sm font-medium whitespace-nowrap text-zinc-950 sm:pl-6 dark:text-white">
-                    <label htmlFor={`essence-${essence}`} className="flex items-center gap-2">
-                      <Image
-                        src={`/images/essence/small/${essence.toLowerCase()}.png`}
-                        alt=""
-                        width={24}
-                        height={24}
-                        className="size-6 shrink-0"
-                        aria-hidden="true"
-                      />
-                      {essence}
-                    </label>
-                  </td>
-                  <td className="px-3 py-2.5 text-right">
-                    <Input
-                      id={`essence-${essence}`}
-                      type="text"
-                      inputMode="numeric"
-                      pattern="[0-9]*"
-                      autoComplete="off"
-                      value={amounts[idx]}
-                      placeholder="0"
-                      onChange={(e: ChangeEvent<HTMLInputElement>) => handleChange(idx, e.target.value)}
-                      className="ml-auto w-24 sm:w-28 [&_input]:text-right"
-                    />
-                  </td>
-                  <td className="py-2.5 pr-4 pl-3 text-right text-sm text-zinc-600 tabular-nums sm:pr-6 dark:text-zinc-400">
-                    {craftableFromLower[idx] > 0 ? formatNumber(craftableFromLower[idx]) : ''}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </form>
-
-      {/* The live region stays mounted so the first summary is announced; the box only appears with input. */}
-      <div
-        className={
-          hasInput ? `mt-6 flex flex-wrap items-center justify-between gap-4 p-5 ${HEADLINE_PANEL}` : undefined
-        }
-      >
-        <p aria-live="polite" aria-atomic="true" className="text-base/7 text-zinc-700 dark:text-zinc-300">
-          {hasInput && <Summary finalCounts={finalCounts} crafted={craftableFromLower.some((n) => n > 0)} />}
-        </p>
-        {hasInput && (
-          <Button
-            outline
-            onClick={() => {
-              setAmounts(Array(ESSENCES.length).fill(''));
-              // The button goes when the amounts do; start again at the first box.
-              document.getElementById(`essence-${ESSENCES[0]}`)?.focus();
-            }}
-          >
-            Clear amounts
-          </Button>
-        )}
+      <div className={styles.split}>
+        <form
+          data-plan={JSON.stringify(amounts)}
+          className={styles.panel}
+          onSubmit={(e) => e.preventDefault()}
+          aria-label="Essence amounts"
+        >
+          <h2 className={styles.subheading}>Your essences</h2>
+          <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
+            {ESSENCES.map((name, index) => (
+              <div key={name}>
+                <label htmlFor={`essence-${name}`} className="mb-2 flex items-center gap-2 text-sm font-semibold">
+                  <EssenceIcon name={name} />
+                  {name}
+                </label>
+                <Input
+                  id={`essence-${name}`}
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  autoComplete="off"
+                  value={amounts[index]}
+                  placeholder="0"
+                  aria-describedby={`craft-${name}`}
+                  onChange={(e: ChangeEvent<HTMLInputElement>) => handleChange(index, e.target.value)}
+                />
+                <p id={`craft-${name}`} className="mt-1 min-h-5 text-xs text-(--muted)">
+                  {craftableFromLower[index] > 0 && <>Can craft {formatNumber(craftableFromLower[index])} more</>}
+                </p>
+              </div>
+            ))}
+          </div>
+          {hasInput && (
+            <Button
+              outline
+              onClick={() => {
+                setAmounts(Array(ESSENCES.length).fill(''));
+                document.getElementById(`essence-${ESSENCES[0]}`)?.focus();
+              }}
+            >
+              Clear amounts
+            </Button>
+          )}
+        </form>
+        <section id="results" className={`${styles.panel} ${styles.result}`} aria-labelledby="crafted-heading">
+          <h2 id="crafted-heading" className={styles.subheading}>
+            After crafting
+          </h2>
+          <div aria-live="polite" aria-atomic="true" className="mt-3 text-sm/6">
+            {!craftableFromLower.some((n) => n > 0) && (
+              <p>{hasInput && <>Nothing to craft. </>}Three of one essence make one of the next tier, up to Icuri.</p>
+            )}
+            <ul className="divide-y divide-(--line)">
+              {finalCounts
+                .map(
+                  (count, index) =>
+                    count > 0 && (
+                      <li
+                        key={ESSENCES[index]}
+                        className="flex items-center gap-2 py-2 first:font-bold first:text-(--plum)"
+                      >
+                        <EssenceIcon name={ESSENCES[index]} />
+                        {ESSENCES[index]}
+                        <span className="ml-auto text-lg">{formatNumber(count)}</span>
+                      </li>
+                    ),
+                )
+                .reverse()}
+            </ul>
+          </div>
+        </section>
       </div>
-    </div>
+    </>
   );
 }
