@@ -202,12 +202,26 @@ export function requirePotions(rows) {
   }
 }
 
+// The feed can return every recipe but omit the ingredient data for all of them.
+// A recipe with an unknown formula explicitly sets both fields to null.
+export function requireRecipeIngredients(rows) {
+  let known = 0;
+  for (const { type, ingredients, ingredient_source } of rows) {
+    if (ingredients === null && ingredient_source === null) continue;
+    if (!Array.isArray(ingredients) || !ingredients.length || !ingredient_source) {
+      throw new Error(`Missing ingredient data for ${type}`);
+    }
+    known++;
+  }
+  if (!known) throw new Error('No recipes have known ingredients');
+}
+
 const updateDataFiles = async () => {
   const files = [
     { file: 'store', shape: 'array', validateCoverage: true, optional: true },
     { file: 'potions', shape: 'array', validateCoverage: true, optional: true, validate: requirePotions },
     { file: 'shops', shape: 'array', validateCoverage: true, optional: true },
-    { file: 'recipes', shape: 'array', validateCoverage: true, optional: true },
+    { file: 'recipes', shape: 'array', validateCoverage: true, optional: true, validate: requireRecipeIngredients },
     { file: 'environments-events', shape: 'array', validateCoverage: false },
     { file: 'environments', shape: 'array', validateCoverage: true },
     { file: 'mice', shape: 'array', validateCoverage: true },

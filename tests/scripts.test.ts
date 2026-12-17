@@ -19,6 +19,7 @@ import {
   fetchPerEntity,
   isLocationLoot,
   requireArray,
+  requireRecipeIngredients,
   requireTrapEffects,
   selectPreferredItemsByName,
   trapArtSlugs,
@@ -43,6 +44,14 @@ test('the offline generator covers every item icon the site requests', () => {
 });
 
 describe('update-data guards', () => {
+  test('recipes can have unknown formulas but must include the ingredient data', () => {
+    const known = { type: 'bait', ingredients: [{ type: 'salt', quantity: 1 }], ingredient_source: 'game' };
+    const unknown = { type: 'trap', ingredients: null, ingredient_source: null };
+    expect(() => requireRecipeIngredients([known, unknown])).not.toThrow();
+    expect(() => requireRecipeIngredients([{ type: 'bait' }])).toThrow('Missing ingredient data for bait');
+    expect(() => requireRecipeIngredients([unknown])).toThrow('No recipes have known ingredients');
+  });
+
   test('requireArray', () => {
     expect(requireArray([1], 'x')).toEqual([1]);
     expect(() => requireArray(null, 'mice')).toThrow('mice returned null; expected an array');
