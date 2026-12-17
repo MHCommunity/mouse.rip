@@ -1,0 +1,377 @@
+.workspace,
+.split {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 1.5rem;
+  scroll-margin-top: 1rem;
+}
+.workspace.long {
+  grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr);
+  gap: 1.25rem;
+}
+.fields,
+.split > * {
+  min-width: 0;
+}
+.panel,
+.result {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--lift);
+  min-width: 0;
+}
+.panel,
+.body {
+  padding: clamp(1rem, 1.7vw, 1.4rem);
+}
+.result {
+  scroll-margin-top: 1rem;
+  overflow-wrap: anywhere;
+}
+.map {
+  width: 100%;
+  height: clamp(6rem, 9vw, 8.5rem);
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+  object-fit: cover;
+  border-bottom: 1px solid var(--line);
+}
+.body {
+  font-size: 0.94rem;
+  line-height: 1.55;
+}
+.body h2,
+.breakdown h2,
+.subheading {
+  color: var(--ink);
+  font:
+    900 1.4rem/1.2 var(--field-type),
+    sans-serif;
+  letter-spacing: -0.015em;
+}
+.subheading {
+  font-size: 1.2rem;
+}
+.breakdown h2 {
+  font-size: var(--size-heading);
+}
+.body h2 {
+  margin-bottom: 0.85rem;
+}
+.body p + p {
+  margin-top: 0.6rem;
+}
+.workspace a.jump,
+.actions a,
+.breakdown a,
+.inlineAction {
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--plum);
+  font-size: 0.9rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.2rem;
+  padding-block: 0.3rem;
+}
+.actions,
+.breakdown {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+}
+.breakdown {
+  margin-top: 2.25rem;
+  scroll-margin-top: 1rem;
+}
+.actions a,
+.breakdown a {
+  display: inline-flex;
+}
+.actions:has(a:not(.jump)) {
+  margin-top: 0.75rem;
+}
+.jumpBar,
+.workspace a.jump {
+  display: none;
+}
+.metrics {
+  display: flex;
+  flex-wrap: wrap;
+  background: var(--wash);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  padding-block: 1rem;
+  color: var(--ink);
+}
+.metrics > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  align-items: center;
+  flex: 1 1 0;
+  min-width: 0;
+  padding-inline: 0.45rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.metrics > div + div {
+  border-left: 1px solid var(--line);
+}
+.metrics dt {
+  font-size: 0.88rem;
+  font-weight: 550;
+  line-height: 1.35;
+  margin-top: 0.2rem;
+}
+.metrics dd {
+  font:
+    900 clamp(1.55rem, 3vw, 2.15rem)/1.15 var(--field-type),
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.metrics > div:first-child dd {
+  color: var(--plum);
+}
+.body .metrics {
+  margin-block: 0.9rem;
+  padding-block: 0.8rem;
+}
+.body .metrics dd {
+  font-size: 1.65rem;
+}
+.body .metrics dt {
+  font-size: 0.82rem;
+}
+@media (min-height: 42rem) {
+  .result {
+    position: sticky;
+    top: 1rem;
+  }
+}
+@media (max-width: 69rem) {
+  .workspace.long {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.9rem;
+  }
+  .long .jumpBar {
+    display: flex;
+    justify-content: center;
+    position: sticky;
+    bottom: 0;
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    background: linear-gradient(transparent, var(--paper) 45%);
+    z-index: 2;
+    pointer-events: none;
+  }
+  /* A closed picker can keep focus after selection. Only yield to an open list or active text entry. */
+  .long
+    .fields:has(
+      input[aria-expanded='true'],
+      input:not([role='combobox'], [type='checkbox'], [type='radio']):focus,
+      textarea:focus
+    )
+    .jumpBar {
+    position: static;
+  }
+  .long .jumpBar a {
+    text-align: center;
+    pointer-events: auto;
+  }
+  .long .fields :is(input, select, button, summary) {
+    scroll-margin-bottom: 5.5rem;
+  }
+  .long a.jump {
+    display: inline-flex;
+    justify-self: start;
+  }
+  .long .actions a:not(.jump),
+  .long + .breakdown a {
+    display: none;
+  }
+  .long .actions {
+    margin-top: 0.75rem;
+  }
+}
+@media (max-width: 50rem) {
+  .workspace,
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+  .jumpBar {
+    display: flex;
+    justify-content: center;
+  }
+  .workspace a.jump {
+    display: inline-flex;
+    justify-self: start;
+  }
+  .actions a:not(.jump),
+  .breakdown a {
+    display: none;
+  }
+  .actions {
+    margin-top: 0.75rem;
+  }
+  .metrics dt {
+    font-size: 0.8rem;
+  }
+}
+.legend {
+  float: left;
+  width: 100%;
+  font:
+    900 1.2rem/1.2 var(--field-type),
+    sans-serif;
+  margin-bottom: 0.85rem;
+}
+.legend + * {
+  clear: both;
+}
+.progress {
+  display: block;
+  appearance: none;
+  width: 100%;
+  height: 0.65rem;
+  background: var(--shade);
+  margin: 1rem 0 0.75rem;
+  border: 0;
+  border-radius: 1rem;
+  overflow: hidden;
+}
+.progress::-webkit-progress-bar {
+  background: var(--shade);
+}
+.progress::-webkit-progress-value {
+  background: var(--plum);
+}
+.progress::-moz-progress-bar {
+  background: var(--plum);
+}
+.step {
+  color: var(--plum);
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--field-edge);
+  border-radius: var(--radius-control);
+  background: var(--wash);
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+}
+.step:enabled:hover {
+  background: var(--blush);
+  border-color: var(--plum);
+}
+.step:disabled {
+  opacity: 0.45;
+}
+.badge {
+  display: inline-flex;
+  padding: 0.18rem 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-radius: var(--radius-control);
+}
+.positive {
+  background: var(--positive-bg);
+  color: var(--positive);
+}
+.caution {
+  background: var(--caution-bg);
+  color: var(--caution);
+}
+.negative {
+  background: var(--negative-bg);
+  color: var(--negative);
+}
+
+.table {
+  max-width: 100%;
+  overflow-x: auto;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  scroll-padding-inline-start: 9rem;
+}
+.table:focus-visible {
+  outline: 2px solid var(--plum);
+  outline-offset: 2px;
+}
+.table tbody tr:hover {
+  background-color: var(--blush);
+}
+@media (max-width: 50rem) {
+  .table :is(th, td) {
+    padding: 0.65rem;
+    font-size: 0.83rem;
+  }
+  .table thead th {
+    white-space: nowrap;
+  }
+  /* Keep the row's subject in view when a hunter scrolls to the last column. */
+  .table table:not(.rows) th:first-child:not([colspan]) {
+    position: sticky;
+    left: 0;
+    max-width: 8.5rem;
+    white-space: normal;
+    background: var(--wash);
+    box-shadow: 1px 0 var(--line);
+    overflow-wrap: break-word;
+  }
+  .table table:not(.rows) td:not([colspan]) {
+    min-width: 5rem;
+  }
+}
+
+/* On phones, read each step as a group. Keep the original headers for assistive technology. */
+@media (width < 40rem) {
+  .rows,
+  .rows tbody {
+    display: block;
+  }
+  .rows thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .rows tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem 1rem;
+    padding: 0.9rem 1rem;
+  }
+  .rows tbody :is(th, td) {
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    padding: 0;
+    font-size: 0.95rem;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+  .rows th,
+  .rows [colspan],
+  .rows [data-wide] {
+    grid-column: 1 / -1;
+  }
+  .rows tbody th {
+    font-weight: 750;
+    color: var(--plum);
+  }
+  .rows td[data-label]::before {
+    content: attr(data-label) / '';
+    display: block;
+    color: var(--muted);
+    font-weight: 450;
+    font-size: 0.8rem;
+  }
+}
