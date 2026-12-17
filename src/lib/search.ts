@@ -1,5 +1,8 @@
+import { references, powerPages } from './reference';
+import { huntToolList } from './hunt-tools';
+import { normalizeSearchText } from './normalize-search-text';
 import { getResources, getLocations, getTitles, getEnvironments } from '@/lib/site-data';
-import { classificationName } from '@/lib/item-classifications';
+import { itemDisplayName, classificationName } from '@/lib/item-classifications';
 import miceGroups from '@/data/generated/mice-groups.json';
 import { itemAbbreviations } from '@/lib/item-abbreviations';
 import { loadItemIndex, loadMouseIndex, type IndexedItem, type IndexedMouse } from '@/lib/client-index';
@@ -27,7 +30,7 @@ export type SearchKind =
 /** The numbers a hunter usually wants from a mouse, so search can answer without a page load. */
 export interface MouseAnswer {
   /** Lowest minlucks first, each with the power types that share it. */
-  minlucks: { value: number; label: string }[];
+  minlucks: { value: number; label: string; types: string[] }[];
   weakTo: string[];
   best?: IndexedMouse['best'];
 }
@@ -77,6 +80,12 @@ export const GROUP_ORDER: SearchGroup[] = [
 ];
 
 const PAGE_RECORDS: SearchRecord[] = [
+  ...[...references, ...powerPages].map((item) => [
+    item.href,
+    item.name,
+    item.description,
+    item.slug.replaceAll('-', ' '),
+  ]),
   ['/', 'Home', 'Guides, tools, and resources', 'home start overview'],
   [
     '/mice',
@@ -90,22 +99,28 @@ const PAGE_RECORDS: SearchRecord[] = [
     'By points, gold, or wisdom',
     'mice rankings ranked most points gold wisdom best highest',
   ],
-  ['/items', 'Items', 'Browse every item', 'items weapons bases charms cheese collectibles'],
+  ['/items', 'Items', 'Stats, drop rates, and contents', 'items weapons bases charms cheese collectibles'],
+  ['/locations', 'Locations', 'Find a hunting area by region, mouse or drop', 'locations regions places hunting areas'],
   ['/guides', 'Guides', 'Walkthroughs and strategy', 'guides walkthrough strategy how to'],
   ['/extensions', 'Extensions', 'Browser add-ons', 'extensions browser add-ons addons'],
   ['/tools', 'Tools', 'Calculators and lookups', 'tools calculators simulators lookups'],
   ['/spreadsheets', 'Spreadsheets', 'Community sheets', 'spreadsheets sheets google docs'],
   ['/userscripts', 'Userscripts', 'Scripts for the game UI', 'userscripts scripts tampermonkey'],
-  ['/minlucks', 'Minlucks', 'Minimum luck to guarantee a catch', 'minluck minlucks luck catch rate power type mouse'],
+  [
+    '/minlucks',
+    'Minlucks',
+    'Minimum luck to guarantee a catch if the mouse takes the bait',
+    'minluck minlucks luck catch rate power type mouse',
+  ],
   ['/titles', 'Titles and ranks', 'Ranks and wisdom requirements', 'titles ranks wisdom novice fabled'],
   ['/relic-hunter', 'Relic Hunter', "Where she's hiding and her riddles", 'relic hunter riddle hint'],
   [
     '/trap-special-effects',
     'Trap and base special effects',
-    'Location-specific trap and base effects',
+    'Bonuses by location',
     'trap base special effects bonus location',
   ],
-  ['/valour-rift-floors', 'Valour Rift floors', 'Floor-by-floor reference', 'valour rift floors tower eclipse'],
+  ['/valour-rift-floors', 'Valour Rift floors', 'Which floor comes next', 'valour rift floors tower eclipse'],
   [
     '/essence-calculator',
     'Essence calculator',
@@ -121,10 +136,16 @@ const PAGE_RECORDS: SearchRecord[] = [
   [
     '/best-setup',
     'Best setup',
-    'The best trap for where you hunt',
+    'Rank traps by catches, points, or gold',
     'best setup trap weapon base charm optimal which trap most gold points profit',
   ],
-  ['/map-planner', 'Treasure map planner', 'Where to hunt for your map', 'treasure map planner plan mice solver route'],
+  ...huntToolList.map((tool) => ['/' + tool.slug, tool.title, tool.description, `mhct ${tool.alias}`]),
+  [
+    '/map-planner',
+    'Treasure map planner',
+    'Where to hunt for your map',
+    'treasure map planner plan mice solver route mhct map helper',
+  ],
   [
     '/rank-up-calculator',
     'Rank-up calculator',
@@ -171,7 +192,7 @@ const PAGE_RECORDS: SearchRecord[] = [
   [
     '/#timers-heading',
     'Location timers',
-    "What's on now at the rotating locations, and what's next",
+    'Stage changes and daily reset',
     'timers timer countdown right now tide season open closed forbidden grove balack cove seasonal garden toxic spill',
   ],
   ['/about', 'About', "What's on the site and how to get involved", 'about contact info'],
@@ -194,7 +215,7 @@ function mouseAnswer(mouse: IndexedMouse): MouseAnswer {
   }
   const minlucks = [...byValue.entries()]
     .sort(([a], [b]) => a - b)
-    .map(([value, types]) => ({ value, label: powerTypeSetLabel(types) }));
+    .map(([value, types]) => ({ value, label: powerTypeSetLabel(types), types }));
   return { minlucks, weakTo: bestPowerTypes(mouse.eff), best: mouse.best };
 }
 
@@ -395,7 +416,7 @@ function toGameItemRecord(item: IndexedItem, words: Set<string> = new Set()): Se
     id: `gameitem-${item.id}`,
     group: 'Items',
     kind: 'item',
-    title: item.name,
+    title: itemDisplayName(item),
     subtitle: classificationName(item.classification),
     // The abbreviation beside the full name is the definition, for anyone who searched the short form.
     badge: badge?.toUpperCase(),
@@ -404,7 +425,7 @@ function toGameItemRecord(item: IndexedItem, words: Set<string> = new Set()): Se
     keywords:
       // Listed terms are matched like words in the name. Initials only count typed whole, through the weights:
       // as text, "relc" would be inside some item's initials and stop "relc hunter" being read as a typo.
-      `${item.name} ${listed ? terms.join(' ') : ''} ${item.classification} ${CLASSIFICATION_TERMS[item.classification] ?? ''} ${(item.tags ?? []).join(' ')} item`.toLowerCase(),
+      `${itemDisplayName(item)} ${listed ? terms.join(' ') : ''} ${item.classification} ${CLASSIFICATION_TERMS[item.classification] ?? ''} ${(item.tags ?? []).join(' ')} item`.toLowerCase(),
     weighting: Object.keys(weights).length > 0 ? { terms: weights } : undefined,
   };
 }
@@ -436,16 +457,7 @@ export function loadMouseRecords(): Promise<SearchRecord[]> {
   return loadMouseIndex().then((mice) => mice.map(toMouseRecord));
 }
 
-/** Treat punctuation and accents as word separators so game typography remains searchable. */
-export function normalizeSearchText(value: string): string {
-  return value
-    .normalize('NFKD')
-    .replace(/\p{M}/gu, '')
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, ' ')
-    .trim()
-    .replace(/\s+/g, ' ');
-}
+export { normalizeSearchText };
 
 // Records never change once built, so normalize each one once rather than on
 // every keystroke across thousands of records.

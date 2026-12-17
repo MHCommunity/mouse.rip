@@ -1,5 +1,7 @@
 'use client';
 
+import { useNotes } from '@/lib/field-notes';
+import { PowerTypeName, PowerTypeSet } from '@/components/power-type';
 import {
   Combobox,
   ComboboxInput,
@@ -12,6 +14,7 @@ import {
 import {
   AcademicCapIcon,
   ArrowUpRightIcon,
+  ArrowRightIcon,
   BoltIcon,
   CubeIcon,
   DocumentTextIcon,
@@ -25,13 +28,17 @@ import {
   XMarkIcon,
 } from '@heroicons/react/20/solid';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
+import { fieldFont } from '@/components/field-guide/font';
+import { fieldTools } from '@/components/field-guide/tools';
+import theme from '@/components/field-guide/theme.module.css';
+import styles from './search-dialog.module.css';
 import { ColorScaleBadge } from '@/components/color-scale-badge';
 import { formatAttractionRate } from '@/lib/attraction';
 import { GameImage } from '@/components/game-image';
-import { POWER_TYPES, POWER_TYPE_CHIP, powerTypeLabel, powerTypeSetLabel } from '@/lib/power-types';
+import { POWER_TYPES, POWER_TYPE_CHIP, powerTypeSetLabel } from '@/lib/power-types';
 import {
   getStaticSearchRecords,
   loadGameItemRecords,
@@ -41,20 +48,6 @@ import {
   type SearchKind,
   type SearchRecord,
 } from '@/lib/search';
-
-/** Shown before anything is typed: the same lookups as the sidebar, in the same order. */
-const QUICK_LINKS = [
-  '/minlucks',
-  '/relic-hunter',
-  '/valour-rift-floors',
-  '/essence-calculator',
-  '/queso-pump-calculator',
-  '/moussu-picchu-calculator',
-  '/floating-islands-calculator',
-  '/bristle-woods-sand-calculator',
-  '/fort-rox-calculator',
-  '/furoma-rift-calculator',
-];
 
 /** Records without game art get the same icon the sidebar uses for their section. */
 const KIND_ICONS: Partial<Record<SearchKind, React.ComponentType<React.SVGProps<SVGSVGElement>>>> = {
@@ -74,7 +67,7 @@ const KIND_ICONS: Partial<Record<SearchKind, React.ComponentType<React.SVGProps<
 
 function KindIcon({ kind }: { kind: SearchKind }) {
   return (
-    <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-pink-50 text-pink-700 dark:bg-pink-950/40 dark:text-pink-300">
+    <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-[var(--wash)] text-[var(--plum)]">
       {React.createElement(KIND_ICONS[kind] ?? MagnifyingGlassIcon, { className: 'size-4', 'aria-hidden': true })}
     </span>
   );
@@ -108,10 +101,10 @@ function exactMatch(records: SearchRecord[], query: string): SearchRecord | unde
   return title === wanted || title === `${wanted} mouse` ? top : undefined;
 }
 
-/** Where the best-attraction figure comes from: MHCT rows carry a sample, MH-Tools rows don't. */
+/** The search index stores hunt counts but not the source of each row. */
 function rateSource(hunts?: number | null): string {
-  if (!hunts) return 'From MH-Tools';
-  return `From ${new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(hunts)} MHCT hunts`;
+  if (!hunts) return 'Hunt count unavailable';
+  return `From ${new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(hunts)} hunts`;
 }
 
 function useDebouncedValue<T>(value: T, delay: number) {
@@ -194,7 +187,34 @@ export function SearchDialog({
     if (open) setQuery(initialQuery);
   }
 
-  const records = useMemo(() => [...getStaticSearchRecords(), ...lazyRecords], [lazyRecords]);
+  const notes = useNotes();
+  const pathname = usePathname();
+  const shortcuts = useMemo(() => {
+    const recent = notes.recent
+      .filter((page) => page.href !== pathname)
+      .filter((page) => !notes.favorites.some((f) => f.href === page.href))
+      .slice(0, 5);
+    return [
+      { group: 'Favorites', links: notes.favorites },
+      { group: 'Saved setups', links: notes.setups },
+      { group: 'Recent pages', links: recent },
+    ].map(({ group, links }) => ({
+      group,
+      items: links.map((page, index): SearchRecord => ({
+        id: group + index,
+        title: page.name,
+        kind: 'page',
+        group: 'Pages',
+        href: page.href,
+        subtitle: 'location' in page ? String(page.location) : undefined,
+        keywords: page.name,
+      })),
+    }));
+  }, [notes, pathname]);
+  const records = useMemo(
+    () => [...getStaticSearchRecords(), ...lazyRecords, ...shortcuts[1].items],
+    [lazyRecords, shortcuts],
+  );
 
   const results = useMemo(() => searchRecords(records, debouncedQuery), [records, debouncedQuery]);
 
@@ -214,13 +234,13 @@ export function SearchDialog({
     return [...byGroup.entries()].sort(([a], [b]) => Number(b === answer?.group) - Number(a === answer?.group));
   }, [results, answer]);
 
-  const quickLinks = useMemo(
-    () =>
-      QUICK_LINKS.map((href) => getStaticSearchRecords().find((record) => record.href === href)).filter(
-        (record): record is SearchRecord => Boolean(record),
-      ),
-    [],
-  );
+  const quickLinks = useMemo(() => {
+    const pages = getStaticSearchRecords();
+    return fieldTools.flatMap((tool) => {
+      const record = pages.find((entry) => entry.href === tool.href);
+      return record ? [{ ...record, title: tool.name, image: tool.art, subtitle: tool.detail }] : [];
+    });
+  }, []);
 
   // Dismissing hands the text back to the field it came from; choosing a result spends it.
   const dismiss = () => onClose(query);
@@ -229,7 +249,10 @@ export function SearchDialog({
   function handleSelect(record: SearchRecord | null) {
     if (!record) return;
     finish();
-    if (record.external) {
+    if (record.href.startsWith('/catch-rate-estimator?') && window.location.pathname === '/catch-rate-estimator') {
+      // This calculator reads its initial conditions on mount and then edits its own URL.
+      window.location.assign(record.href);
+    } else if (record.external) {
       window.open(record.href, '_blank', 'noopener,noreferrer');
     } else {
       router.push(record.href);
@@ -239,25 +262,30 @@ export function SearchDialog({
   const trimmed = debouncedQuery.trim();
 
   return (
-    <Dialog open={open} onClose={dismiss} aria-label="Search" className="relative z-50">
+    <Dialog
+      open={open}
+      onClose={dismiss}
+      aria-label="Search"
+      className={`relative z-50 ${fieldFont.variable} ${theme.theme}`}
+    >
       <DialogBackdrop
         transition
-        className="fixed inset-0 bg-zinc-950/40 backdrop-blur-sm transition-opacity data-closed:opacity-0 data-enter:duration-200 data-enter:ease-out data-leave:duration-150 data-leave:ease-in dark:bg-black/60"
+        className="fixed inset-0 bg-[#0b211b]/55 backdrop-blur-xs transition-opacity data-closed:opacity-0 data-enter:duration-200 data-enter:ease-out data-leave:duration-150 data-leave:ease-in dark:bg-black/60"
       />
 
-      <div className="fixed inset-0 overflow-y-auto p-4 pt-[12vh] sm:pt-[16vh]">
+      <div className={styles.viewport}>
         <DialogPanel
           transition
-          className="mx-auto max-w-xl transform overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-zinc-950/5 transition-all data-closed:scale-95 data-closed:opacity-0 data-enter:duration-200 data-enter:ease-out data-leave:duration-150 data-leave:ease-in dark:bg-zinc-900 dark:ring-white/10"
+          className={`${styles.panel} transition data-closed:scale-95 data-closed:opacity-0 data-enter:duration-200 data-leave:duration-150`}
         >
           <Combobox<SearchRecord> immediate onChange={handleSelect}>
-            <div className="flex items-center gap-3 border-b border-zinc-200 px-4 dark:border-zinc-800">
+            <div className={styles.field}>
               <MagnifyingGlassIcon className="size-5 shrink-0 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />
               <ComboboxInput
                 ref={inputRef}
                 autoFocus
                 aria-label="Search mice, items, locations, guides, and tools"
-                className="w-full border-0 bg-transparent py-4 text-base text-zinc-900 placeholder:text-zinc-500 focus:ring-0 focus:outline-hidden dark:text-white dark:placeholder:text-zinc-400"
+                className="min-w-0 flex-1 bg-transparent text-base outline-none"
                 placeholder="Search mice, items, locations, guides…"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
@@ -306,8 +334,7 @@ export function SearchDialog({
                 role="alert"
                 className="border-b border-zinc-200 px-4 py-2 text-xs text-zinc-700 dark:border-zinc-800 dark:text-zinc-300"
               >
-                The list of mice and items didn't load, so they're missing from these results. Check your connection and
-                reload the page.
+                Mice and items didn’t load. Reload the page to include them in search.
               </p>
             )}
 
@@ -362,28 +389,21 @@ export function SearchDialog({
                 static
                 // The dialog already traps focus; a modal list would also make the close button inert.
                 modal={false}
-                className="max-h-[60vh] overflow-y-auto overscroll-contain p-2"
+                className={styles.list}
               >
                 {answer?.mouse && (
-                  <ComboboxOption
-                    value={answer}
-                    className="group mb-2 block cursor-pointer rounded-2xl p-3 ring-1 ring-zinc-200 data-focus:bg-pink-50/60 data-focus:ring-pink-300 data-focus:outline-2 data-focus:-outline-offset-2 data-focus:outline-pink-600 dark:ring-zinc-800 dark:data-focus:bg-pink-950/30 dark:data-focus:ring-pink-800 dark:data-focus:outline-pink-400"
-                  >
+                  <ComboboxOption value={answer} className={styles.answer}>
                     <div className="flex items-start gap-3">
                       {answer.image && (
                         <GameImage
-                          src={answer.image}
-                          className="size-12 shrink-0 object-cover ring-1 ring-zinc-950/5 dark:ring-white/10"
+                          src={answer.image.replace('/thumbnail/', '/square/')}
+                          className="size-14 shrink-0 rounded-md bg-white object-contain"
                         />
                       )}
                       <div className="min-w-0 flex-1">
                         <div className="flex items-baseline justify-between gap-2">
-                          <span className="min-w-0 font-semibold text-pretty text-zinc-900 dark:text-white">
-                            {answer.title}
-                          </span>
-                          <span className="shrink-0 text-xs font-medium text-pink-700 dark:text-pink-300">
-                            Open page
-                          </span>
+                          <span className={styles.answerTitle}>{answer.title}</span>
+                          <ArrowRightIcon width={20} className="shrink-0" />
                         </div>
                         {answer.subtitle && (
                           <div className="truncate text-xs text-zinc-600 dark:text-zinc-400">{answer.subtitle}</div>
@@ -401,7 +421,9 @@ export function SearchDialog({
                             answer.mouse.minlucks.slice(0, 3).map((row) => (
                               <div key={row.value} className="flex items-center gap-2">
                                 <ColorScaleBadge value={row.value} />
-                                <span className="text-zinc-800 dark:text-zinc-200">{row.label}</span>
+                                <span className="text-zinc-800 dark:text-zinc-200">
+                                  <PowerTypeSet types={row.types} />
+                                </span>
                               </div>
                             ))
                           )}
@@ -440,7 +462,7 @@ export function SearchDialog({
                               key={type}
                               className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${POWER_TYPE_CHIP[type] ?? ''}`}
                             >
-                              {powerTypeLabel(type)}
+                              <PowerTypeName type={type} />
                             </span>
                           ))}
                       </div>
@@ -449,13 +471,9 @@ export function SearchDialog({
                 )}
                 {grouped.map(([group, items]) => (
                   <div key={group} className="mb-1">
-                    <div className="px-2 py-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-300">{group}</div>
+                    <div className={styles.group}>{group}</div>
                     {items.map((record) => (
-                      <ComboboxOption
-                        key={record.id}
-                        value={record}
-                        className="group flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 data-focus:bg-pink-50 data-focus:outline-2 data-focus:-outline-offset-2 data-focus:outline-pink-600 dark:data-focus:bg-pink-950/40 dark:data-focus:outline-pink-400"
-                      >
+                      <ComboboxOption key={record.id} value={record} className={styles.row}>
                         {record.image ? (
                           <GameImage
                             src={record.image}
@@ -499,26 +517,47 @@ export function SearchDialog({
             )}
 
             {trimmed.length === 0 && (
-              <ComboboxOptions static modal={false} className="p-2">
-                <div className="px-2 pt-1.5 pb-1 text-xs text-zinc-600 dark:text-zinc-400">
-                  Try "zombie" or "beginner guide".
-                </div>
-                <div className="px-2 pt-2 pb-1 text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                  Quick lookups
-                </div>
+              <ComboboxOptions static modal={false} className={styles.list}>
+                {shortcuts.map(
+                  ({ group, items }) =>
+                    items.length > 0 && (
+                      <div key={group}>
+                        <div className={styles.group}>{group}</div>
+                        {items.map((record) => (
+                          <ComboboxOption key={record.id} value={record} className={styles.row}>
+                            <strong className="flex-1 text-sm font-semibold">{record.title}</strong>
+                            <span className="text-xs text-(--muted)">{record.subtitle}</span>
+                            <ArrowRightIcon width={16} />
+                          </ComboboxOption>
+                        ))}
+                      </div>
+                    ),
+                )}
+                {shortcuts.some((section) => section.items.length > 0) && <div className={styles.group}>Tools</div>}
                 {quickLinks.map((record) => (
-                  <ComboboxOption
-                    key={record.id}
-                    value={record}
-                    className="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-2 py-2 text-sm data-focus:bg-pink-50 data-focus:outline-2 data-focus:-outline-offset-2 data-focus:outline-pink-600 dark:data-focus:bg-pink-950/40 dark:data-focus:outline-pink-400"
-                  >
-                    <span className="font-medium text-zinc-900 dark:text-zinc-100">{record.title}</span>
-                    <span className="truncate text-xs text-zinc-600 dark:text-zinc-400">{record.subtitle}</span>
+                  <ComboboxOption key={record.id} value={record} className={styles.row}>
+                    <GameImage src={record.image} width={40} height={40} className="size-10 shrink-0 object-contain" />
+                    <span className="flex-1 text-sm">
+                      <strong className="font-semibold">{record.title}</strong>
+                      <span className="block text-[var(--muted)]">{record.subtitle}</span>
+                    </span>
+                    <ArrowRightIcon width={18} />
                   </ComboboxOption>
                 ))}
               </ComboboxOptions>
             )}
           </Combobox>
+          <div className={styles.shortcuts} aria-hidden="true">
+            <span>
+              <kbd>↑</kbd> <kbd>↓</kbd> Move
+            </span>
+            <span>
+              <kbd>Enter</kbd> Open
+            </span>
+            <span>
+              <kbd>Esc</kbd> Close
+            </span>
+          </div>
         </DialogPanel>
       </div>
     </Dialog>

@@ -25,14 +25,15 @@ test('search copes with typos and everyday words', async ({ page }) => {
   }
 });
 
-test('searching from the phone menu leaves the new page clear', async ({ page }) => {
+test('searching from the phone header closes the open navigation menu', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/about');
   await page.getByRole('button', { name: 'Open navigation' }).click();
   await page
-    .getByRole('dialog')
+    .getByRole('banner')
     .getByRole('button', { name: /Search/ })
     .click();
+  await expect(page.getByRole('button', { name: 'Open navigation' })).toBeVisible();
   const box = page.getByRole('combobox');
   await expect(box).toBeFocused();
   await box.fill('glazy');

@@ -60,7 +60,7 @@ export function SearchBar({ className }: { className?: string }) {
         placeholder="Search mice, items, guides…"
         onFocus={preload}
         onClick={() => {
-          if (value) open(value);
+          open(value);
         }}
         onChange={(event) => {
           setValue(event.target.value);
