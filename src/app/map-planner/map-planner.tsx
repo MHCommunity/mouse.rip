@@ -11,6 +11,7 @@ import { SectionHeading } from '@/components/section-heading';
 import { loadMouseIndex, loadPlannerData, type IndexedMouse } from '@/lib/client-index';
 import { mouseImageUrl } from '@/lib/image-urls';
 import {
+  GUARANTEED_RATE,
   MIN_HUNTS,
   RATE_FLOOR,
   SORTS,
@@ -140,7 +141,7 @@ export function MapPlanner({
           Mice on your map
         </label>
         <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
-          One per line, or separated by commas. "Mouse" at the end is optional.
+          Separate names with commas or line breaks. You can leave off “Mouse”.
         </p>
         <textarea
           ref={textRef}
@@ -201,7 +202,7 @@ export function MapPlanner({
                 <span className="text-zinc-900 dark:text-zinc-100">{name}</span>
               </React.Fragment>
             ))}
-            . Check the spelling against the mouse's page.
+            . Check the spelling on your map.
           </p>
         )}
       </section>
@@ -210,7 +211,7 @@ export function MapPlanner({
         <>
           {plan.guaranteed.length > 0 && (
             <section aria-labelledby="guaranteed-heading">
-              <SectionHeading id="guaranteed-heading">Guaranteed attractions</SectionHeading>
+              <SectionHeading id="guaranteed-heading">{GUARANTEED_RATE}% to 100% attraction</SectionHeading>
               <ul className="mt-3 divide-y divide-zinc-100 rounded-2xl bg-white shadow-xs ring-1 ring-zinc-200 dark:divide-zinc-800 dark:bg-zinc-900 dark:ring-zinc-800">
                 {plan.guaranteed.map((entry) => (
                   <li key={entry.mouse.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 text-sm">
@@ -231,16 +232,16 @@ export function MapPlanner({
                 <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
                   {ranked.length > 0
                     ? `${formatNumber(ranked.length)} ${ranked.length === 1 ? 'setup attracts' : 'setups attract'} at least one of your mice at ${RATE_FLOOR}% or more.`
-                    : `No setup attracts any of these mice at ${RATE_FLOOR}% or more.`}
+                    : `No setups to rank. This list covers mice whose best attraction rate is at least ${RATE_FLOOR}% but below ${GUARANTEED_RATE}%.`}
                 </p>
                 {ranked.length > 0 && (
                   <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
                     <span className="rounded border border-pink-300 bg-pink-50 px-1 text-pink-900 dark:border-pink-800 dark:bg-pink-950/40 dark:text-pink-100">
                       only here
                     </span>{' '}
-                    marks a mouse that no other location attracts. A rate with an asterisk comes from fewer than{' '}
-                    {formatNumber(MIN_HUNTS)} hunts. "Per hunt" is the chance a hunt attracts one of the mice listed,
-                    and the hunts figure is how many it takes on average to attract them all, not counting misses.
+                    marks the only location in this plan for that mouse. An asterisk means MHCT recorded fewer than{' '}
+                    {formatNumber(MIN_HUNTS)} hunts. “Per hunt” gives the odds of attracting any mouse listed for that
+                    setup. The hunt estimate counts each mouse’s first visit, even if it escapes.
                   </p>
                 )}
               </div>
@@ -278,13 +279,13 @@ export function MapPlanner({
 
           {(plan.hard.length > 0 || plan.noData.length > 0) && (
             <section aria-labelledby="leftover-heading">
-              <SectionHeading id="leftover-heading">Harder to plan</SectionHeading>
+              <SectionHeading id="leftover-heading">Low attraction or missing data</SectionHeading>
               <ul className="mt-3 divide-y divide-zinc-100 rounded-2xl bg-white shadow-xs ring-1 ring-zinc-200 dark:divide-zinc-800 dark:bg-zinc-900 dark:ring-zinc-800">
                 {plan.hard.map((entry) => (
                   <li key={entry.mouse.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 text-sm">
                     <MouseName mouse={entry.mouse} />
                     <span className="text-zinc-600 dark:text-zinc-400">
-                      Best is {formatRate(entry.rate)} at <PlaceName row={entry} places={places} />
+                      Best rate is {formatRate(entry.rate)} at <PlaceName row={entry} places={places} />
                     </span>
                   </li>
                 ))}
@@ -381,12 +382,12 @@ function SetupCard({
             <p className="text-sm text-zinc-600 tabular-nums dark:text-zinc-400">
               <span
                 className="font-semibold text-zinc-950 dark:text-white"
-                title="Chance one hunt attracts one of these mice"
+                title="Chance of attracting any of these mice in one hunt"
               >
                 {formatRate(setup.raw)}
               </span>{' '}
               per hunt, {setup.mice.length} {setup.mice.length === 1 ? 'mouse' : 'mice'},{' '}
-              <span title="Expected hunts to attract every listed mouse at least once, not counting misses">
+              <span title="Average hunts until each of these mice visits at least once, even if it escapes">
                 {formatHunts(setup.hunts)}
               </span>
             </p>
@@ -415,7 +416,7 @@ function SetupCard({
           <li
             key={entry.mouse.id}
             title={[
-              entry.onlyHere ? 'The only location for this mouse' : '',
+              entry.onlyHere ? 'The only location in this plan for this mouse' : '',
               entry.hunts < MIN_HUNTS ? `Only ${formatCount(entry.hunts, 'hunt')} recorded on MHCT` : '',
             ]
               .filter(Boolean)

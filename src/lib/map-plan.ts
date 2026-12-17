@@ -93,7 +93,7 @@ export const RATE_FLOOR = 5;
 /** A mouse adds at most this much to a setup's "best overall" score. */
 const RATE_CAP = 33;
 /** At or above this anywhere, a mouse is a guaranteed attraction rather than something to plan around. */
-const GUARANTEED_RATE = 99;
+export const GUARANTEED_RATE = 99;
 /** MHCT setups with fewer hunts are only used when a mouse has nothing better sampled. */
 export const MIN_HUNTS = 250;
 

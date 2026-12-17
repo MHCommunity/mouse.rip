@@ -1,6 +1,6 @@
 import React, { Suspense } from 'react';
 
-import { MapIcon } from '@heroicons/react/20/solid';
+import { toolArt } from '@/components/field-guide/tools';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { PageHeader } from '@/components/page-header';
 import { PageLink } from '@/components/page-link';
@@ -15,13 +15,13 @@ import { MapPlanner, MapPlannerFromUrl } from './map-planner';
 const tool = {
   title: 'MouseHunt Treasure Map Planner',
   description:
-    'Paste the mice on your MouseHunt treasure map to see which locations and cheeses attract the most of them, from MHCT attraction rates.',
+    'Compare MHCT attraction rates by location, cheese and charm for the mice on your MouseHunt treasure map.',
   path: '/map-planner',
 };
 
 export const metadata = pageMetadata({
   ...tool,
-  image: ogCard({ title: 'Treasure map planner', eyebrow: 'MouseHunt tool', icon: 'map', accent: 'sky' }),
+  image: ogCard({ title: 'Treasure map planner', icon: 'map', accent: 'sky' }),
 });
 
 export default function MapPlannerPage() {
@@ -37,12 +37,11 @@ export default function MapPlannerPage() {
         title="Treasure map planner"
         description={
           <>
-            Paste the mice still on your map to see which locations and cheeses attract the most of them. Attraction
-            rates come from <PageLink href="https://www.mhct.win/">MHCT</PageLink>.
+            Paste the names left on your map to see which mice you can hunt together. Attraction rates come from{' '}
+            <PageLink href="https://www.mhct.win/">MHCT</PageLink>.
           </>
         }
-        icon={MapIcon}
-        iconClassName="bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300"
+        image={toolArt['map-planner']}
       />
       {/* The planner reads ?mice= with useSearchParams, which needs a Suspense boundary to prerender. */}
       <Suspense fallback={<MapPlanner places={places} initialIds={[]} syncUrl={false} />}>
