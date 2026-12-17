@@ -171,6 +171,8 @@ export interface Gear {
   charms: Record<StepKey, string>;
   goldenShield: boolean;
   riftstalker: boolean;
+  bonuses?: string[];
+  dragonsMight?: boolean;
   bonusPower: number;
   bonusLuck: number;
   umbraFloor: number;
@@ -190,9 +192,10 @@ export function gearOdds(catalog: Catalog, gear: Gear): Record<StepKey, StepOdds
     charm: gear.charms[step],
     goldenShield: gear.goldenShield,
     riftstalker: gear.riftstalker,
+    bonuses: gear.bonuses,
     bonusPower: gear.bonusPower,
     bonusLuck: gear.bonusLuck,
-    extras: { umbraFloor: gear.umbraFloor },
+    extras: { umbraFloor: gear.umbraFloor, dragonsMight: gear.dragonsMight },
   });
   const charge = oddsFor(catalog, setupFor('charge'));
   const drain = oddsFor(catalog, setupFor('drain'));

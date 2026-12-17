@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { ClockIcon } from '@heroicons/react/20/solid';
+import { toolArt } from '@/components/field-guide/tools';
 
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { PageHeader } from '@/components/page-header';
@@ -18,7 +18,7 @@ export default function BristleWoodsSandCalculatorPage() {
   const loot = chargingLoot(getSetupLoot(LOCATION));
 
   return (
-    <div className="max-w-4xl">
+    <>
       <Breadcrumbs
         items={[
           { name: 'Home', href: '/' },
@@ -27,20 +27,20 @@ export default function BristleWoodsSandCalculatorPage() {
         ]}
       />
       <PageHeader
-        icon={ClockIcon}
-        iconClassName="bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300"
+        image={toolArt['bristle-woods-sand-calculator']}
         title="Bristle Woods Rift sand calculator"
         description={
           <>
-            Work out how much <PageLink href="/items/rift-hourglass-sand-stat-item">Time Sand</PageLink> it takes to
-            charge the Obelisk, drain the <PageLink href="/mice/rift-acolyte">Absolute Acolyte</PageLink>, and catch him
-            in the <PageLink href="/locations/bristle-woods-rift">Bristle Woods Rift</PageLink> Acolyte Chamber, for one
-            run or all the way to a box tier. Ported from Toast's <PageLink href={SHEET_URL}>Sand Calculator</PageLink>{' '}
-            spreadsheet.
+            Estimate the <PageLink href="/items/rift-hourglass-sand-stat-item">Time Sand</PageLink> needed to catch the{' '}
+            <PageLink href="/mice/rift-acolyte">Absolute Acolyte</PageLink> or reach a box tier.
           </>
         }
       />
       <SandCalculator data={data} loot={loot} />
-    </div>
+      <footer className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-(--muted)">
+        <PageLink href="/locations/bristle-woods-rift">Mice and loot</PageLink>
+        <PageLink href={SHEET_URL}>Toast’s Sand Calculator</PageLink>
+      </footer>
+    </>
   );
 }

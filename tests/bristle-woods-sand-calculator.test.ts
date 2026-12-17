@@ -341,6 +341,14 @@ describe("with the site's catch rates", () => {
     }
   });
 
+  test('regional gear applies auras and the Rift page to each step', () => {
+    const boosted = gearOdds(catalog, { ...gear, bonuses: ['chrome', 'valour'], dragonsMight: true });
+    const manual = gearOdds(catalog, { ...gear, bonusLuck: 5, bonusPower: 30 });
+    expect(boosted).toBeDefined();
+    expect(boosted).toEqual(manual);
+    expect(boosted).not.toEqual(gearOdds(catalog, gear));
+  });
+
   test('the Absolute Acolyte is never caught while he has sand', () => {
     const odds = gearOdds(catalog, gear);
     expect(odds).toBeDefined();

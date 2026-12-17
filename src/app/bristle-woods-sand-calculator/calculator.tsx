@@ -1,18 +1,25 @@
 'use client';
+import {
+  RegionalBonusFields,
+  savedGear,
+  validBonuses,
+  type RegionalBonuses,
+} from '../catch-rate-estimator/regional-bonuses';
+import { GearLoader } from '@/components/field-guide/saved-setups';
 
 import clsx from 'clsx';
 import React, { useMemo } from 'react';
 
 import { ItemPicker, type PickerOption } from '@/components/item-picker';
 import { PageLink } from '@/components/page-link';
-import { HEADLINE_PANEL } from '@/components/panel';
+import { CalculatorWorkspace, Metrics, TableRegion } from '@/components/field-guide/calculator';
+import styles from '@/components/field-guide/calculator.module.css';
 import { buildCatalog, type Catalog, type RawCatchRateData } from '@/lib/catch-rate/data';
-import { PRESTIGE_BASES } from '@/lib/catch-rate/special';
 import { itemImageUrl } from '@/lib/image-urls';
 import { useStoredState } from '@/lib/use-stored-state';
 import { formatNumber } from '@/utils';
 
-import { NumberField, Toggle, cardClasses, fieldClasses, labelClasses } from '../catch-rate-estimator/fields';
+import { NumberField, Toggle, fieldClasses, labelClasses } from '../catch-rate-estimator/fields';
 import {
   ACOLYTE,
   BOXES,
@@ -29,19 +36,14 @@ import {
   type StepKey,
   type StepOdds,
 } from './calc';
-import { CHAMBERS, type Chamber } from './data';
+import { LOCATION, CHAMBERS, type Chamber } from './data';
 
-interface Entries {
+interface Entries extends RegionalBonuses {
   weapon: string;
   base: string;
   chargeCharm: string;
   drainCharm: string;
   catchCharm: string;
-  goldenShield: boolean;
-  riftstalker: boolean;
-  bonusPower: number | undefined;
-  bonusLuck: number | undefined;
-  umbraFloor: number | undefined;
   chamber: Chamber;
   quartz: boolean;
   obelisk: number | undefined;
@@ -59,6 +61,8 @@ const EMPTY: Entries = {
   drainCharm: 'rift_vacuum_trinket',
   catchCharm: 'rift_anti_skele_trinket',
   goldenShield: true,
+  bonuses: [],
+  dragonsMight: false,
   riftstalker: true,
   bonusPower: 0,
   bonusLuck: 0,
@@ -97,19 +101,14 @@ function parseEntries(saved: unknown): Saved | undefined {
   if (!saved || typeof saved !== 'object') return undefined;
   const entries: Entries = { ...EMPTY, ...fromSaved(saved as Saved) };
   const valid =
+    validBonuses(entries) &&
     [entries.weapon, entries.base, entries.chargeCharm, entries.drainCharm, entries.catchCharm].every(
       (value) => typeof value === 'string',
     ) &&
     [entries.goldenShield, entries.riftstalker, entries.quartz].every((value) => typeof value === 'boolean') &&
-    [
-      entries.bonusPower,
-      entries.bonusLuck,
-      entries.umbraFloor,
-      entries.obelisk,
-      entries.acolyteSand,
-      entries.sand,
-      entries.catches,
-    ].every(optionalNumber) &&
+    [entries.bonusPower, entries.bonusLuck, entries.obelisk, entries.acolyteSand, entries.sand, entries.catches].every(
+      optionalNumber,
+    ) &&
     CHAMBERS.some((chamber) => chamber.stage === entries.chamber) &&
     GOALS.some((goal) => goal.value === entries.goal);
   return valid ? toSaved(entries) : undefined;
@@ -125,8 +124,6 @@ const tdClasses = 'whitespace-nowrap px-3 py-3 text-right text-sm tabular-nums t
 const firstTdClasses = 'py-3 pr-3 pl-4 text-sm text-zinc-950 sm:pl-6 dark:text-white';
 /** A row's first cell, marked up as its header. */
 const rowHeaderClasses = `${firstTdClasses} text-left font-normal`;
-const tableWrapClasses =
-  'overflow-x-auto rounded-2xl bg-white shadow-xs ring-1 ring-zinc-200 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:bg-zinc-900 dark:ring-zinc-800';
 const strongClasses = 'font-semibold text-zinc-950 dark:text-white';
 const mutedClasses = 'mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400';
 
@@ -160,10 +157,19 @@ export function SandCalculator({ data, loot }: { data: RawCatchRateData; loot: C
     (value: Entries[K]) =>
       setSaved((current) => toSaved({ ...fromSaved(current), [key]: value }));
 
-  return <Calculator catalog={catalog} loot={loot} entries={entries} set={set} />;
+  return (
+    <Calculator
+      catalog={catalog}
+      loot={loot}
+      entries={entries}
+      set={set}
+      loadGear={(changes) => setSaved((current) => toSaved({ ...fromSaved(current), ...changes }))}
+    />
+  );
 }
 
 function Calculator({
+  loadGear,
   catalog,
   loot,
   entries,
@@ -172,6 +178,7 @@ function Calculator({
   catalog: Catalog;
   loot: ChargingLoot;
   entries: Entries;
+  loadGear: (changes: Partial<Entries>) => void;
   set: <K extends keyof Entries>(key: K) => (value: Entries[K]) => void;
 }) {
   const options = useMemo(() => {
@@ -193,6 +200,8 @@ function Calculator({
     catchCharm,
     goldenShield,
     riftstalker,
+    bonuses,
+    dragonsMight,
     bonusPower,
     bonusLuck,
     umbraFloor,
@@ -206,6 +215,8 @@ function Calculator({
         charms: { charge: chargeCharm, drain: drainCharm, catch: catchCharm },
         goldenShield,
         riftstalker,
+        bonuses,
+        dragonsMight,
         bonusPower: bonusPower ?? 0,
         bonusLuck: bonusLuck ?? 0,
         umbraFloor: umbraFloor ?? 0,
@@ -220,6 +231,8 @@ function Calculator({
       catchCharm,
       goldenShield,
       riftstalker,
+      bonuses,
+      dragonsMight,
       bonusPower,
       bonusLuck,
       umbraFloor,
@@ -249,155 +262,149 @@ function Calculator({
 
   return (
     <>
-      <form className="space-y-5" aria-label="Sand calculator" onSubmit={(e) => e.preventDefault()}>
-        <div className="grid gap-5 lg:grid-cols-2">
-          <div className="space-y-5">
-            <fieldset className={clsx(cardClasses, 'space-y-4')}>
-              <legend className="sr-only">Your trap</legend>
-              <ItemPicker label="Trap" options={options.weapons} value={entries.weapon} onChange={set('weapon')} />
-              <ItemPicker label="Base" options={options.bases} value={entries.base} onChange={set('base')} />
-              {PRESTIGE_BASES.has(entries.base) && (
-                <NumberField
-                  label="Highest Umbra floor"
-                  value={entries.umbraFloor}
-                  min={0}
-                  max={200}
-                  onChange={set('umbraFloor')}
-                />
-              )}
-              <div className="flex flex-wrap gap-x-5 gap-y-2">
-                <Toggle checked={entries.goldenShield} onChange={set('goldenShield')}>
-                  Golden Shield
-                </Toggle>
-                <Toggle checked={entries.riftstalker} onChange={set('riftstalker')}>
-                  Riftstalker Codex
-                </Toggle>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <NumberField
-                  label="Extra power bonus"
-                  hint="%"
-                  value={entries.bonusPower}
-                  min={0}
-                  max={1000}
-                  onChange={set('bonusPower')}
-                />
-                <NumberField
-                  label="Extra luck"
-                  value={entries.bonusLuck}
-                  min={0}
-                  max={200}
-                  onChange={set('bonusLuck')}
-                />
-              </div>
-            </fieldset>
-
-            <fieldset className={clsx(cardClasses, 'space-y-4')}>
-              <legend className="sr-only">Charms</legend>
-              {STEPS.map((step) => (
+      <CalculatorWorkspace
+        location="bristle-woods-rift"
+        title="Your sand estimate"
+        figure={result?.status === 'ok' ? formatNumber(result.totalHunts) + ' hunts' : undefined}
+        longForm
+        breakdown={steps ? 'Hunts by stage' : undefined}
+        summary={
+          <>
+            {result ? <Headline result={result} sand={Math.max(0, Math.floor(sand ?? 0))} /> : null}
+            {!result && <p>Pick a trap and a base to estimate your Time Sand.</p>}
+          </>
+        }
+      >
+        <form
+          data-plan={JSON.stringify(toSaved(entries))}
+          className="space-y-5"
+          aria-label="Sand calculator"
+          onSubmit={(e) => e.preventDefault()}
+        >
+          <GearLoader
+            entries={entries}
+            onChange={loadGear}
+            example={{ weapon: 'multi_crystal_laser_weapon', base: 'clockwork_base' }}
+            accepts={(gear) => catalog.weapons.has(gear.weapon) && catalog.bases.has(gear.base)}
+            fromSetup={(gear) => ({
+              ...savedGear(gear),
+              weapon: gear.weapon,
+            })}
+          />
+          <div className="grid items-start gap-5 md:grid-cols-2">
+            <div className="space-y-5">
+              <fieldset className={clsx(styles.panel, 'space-y-4')}>
+                <legend className={styles.legend}>Your trap</legend>
                 <ItemPicker
-                  key={step}
-                  label={`Charm to ${STEP_NAME[step].charAt(0).toLowerCase()}${STEP_NAME[step].slice(1)}`}
-                  options={options.charms}
-                  value={entries[CHARM_KEY[step]]}
-                  onChange={set(CHARM_KEY[step])}
-                  placeholder="No charm"
-                  clearable
-                  clearLabel="No charm"
+                  powerType="rift"
+                  label="Trap"
+                  options={options.weapons}
+                  value={entries.weapon}
+                  onChange={set('weapon')}
                 />
-              ))}
-              <Toggle checked={entries.quartz} onChange={set('quartz')}>
-                Quantum Quartz on while charging
-              </Toggle>
+                <ItemPicker label="Base" options={options.bases} value={entries.base} onChange={set('base')} />
+                <RegionalBonusFields entries={entries} location={LOCATION} powerTypes={['rift']} onChange={loadGear} />
+              </fieldset>
+
+              <fieldset className={clsx(styles.panel, 'space-y-4')}>
+                <legend className={styles.legend}>Charms</legend>
+                {STEPS.map((step) => (
+                  <ItemPicker
+                    key={step}
+                    label={`Charm to ${STEP_NAME[step].charAt(0).toLowerCase()}${STEP_NAME[step].slice(1)}`}
+                    options={options.charms}
+                    value={entries[CHARM_KEY[step]]}
+                    onChange={set(CHARM_KEY[step])}
+                    placeholder="No charm"
+                    clearable
+                    clearLabel="No charm"
+                  />
+                ))}
+                <Toggle checked={entries.quartz} onChange={set('quartz')}>
+                  Quantum Quartz on while charging
+                </Toggle>
+              </fieldset>
+            </div>
+
+            <fieldset className={clsx(styles.panel, 'space-y-4 self-start')}>
+              <legend className={styles.legend}>Your run</legend>
+              <label className={labelClasses}>
+                Acolyte Chamber
+                <select
+                  className={fieldClasses}
+                  value={entries.chamber}
+                  onChange={(event) => set('chamber')(event.target.value as Chamber)}
+                >
+                  {CHAMBERS.map((option) => (
+                    <option key={option.stage} value={option.stage}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className="grid grid-cols-2 items-end gap-3">
+                <NumberField
+                  label="Obelisk charge"
+                  hint="%"
+                  value={entries.obelisk}
+                  min={0}
+                  max={OBELISK_CHARGE}
+                  onChange={set('obelisk')}
+                />
+                <NumberField
+                  label="Absolute Acolyte's sand"
+                  value={entries.acolyteSand}
+                  min={0}
+                  max={10_000}
+                  onChange={set('acolyteSand')}
+                />
+                <NumberField
+                  label="Your Time Sand"
+                  value={entries.sand}
+                  min={0}
+                  max={1_000_000}
+                  onChange={set('sand')}
+                />
+                <NumberField
+                  label="Absolute Acolyte catches"
+                  value={entries.catches}
+                  min={0}
+                  max={1_000_000}
+                  onChange={set('catches')}
+                />
+              </div>
+              <label className={labelClasses}>
+                Goal
+                <select
+                  className={fieldClasses}
+                  value={entries.goal}
+                  onChange={(event) => set('goal')(Number(event.target.value))}
+                >
+                  {GOALS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
             </fieldset>
           </div>
-
-          <fieldset className={clsx(cardClasses, 'space-y-4 self-start')}>
-            <legend className="sr-only">Your run</legend>
-            <label className={labelClasses}>
-              Acolyte Chamber
-              <select
-                className={fieldClasses}
-                value={entries.chamber}
-                onChange={(event) => set('chamber')(event.target.value as Chamber)}
-              >
-                {CHAMBERS.map((option) => (
-                  <option key={option.stage} value={option.stage}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <div className="grid grid-cols-2 gap-3">
-              <NumberField
-                label="Obelisk charge"
-                hint="%"
-                value={entries.obelisk}
-                min={0}
-                max={OBELISK_CHARGE}
-                onChange={set('obelisk')}
-              />
-              <NumberField
-                label="Absolute Acolyte's sand"
-                value={entries.acolyteSand}
-                min={0}
-                max={10_000}
-                onChange={set('acolyteSand')}
-              />
-              <NumberField label="Your Time Sand" value={entries.sand} min={0} max={1_000_000} onChange={set('sand')} />
-              <NumberField
-                label="Absolute Acolyte catches"
-                value={entries.catches}
-                min={0}
-                max={1_000_000}
-                onChange={set('catches')}
-              />
-            </div>
-            <label className={labelClasses}>
-              Goal
-              <select
-                className={fieldClasses}
-                value={entries.goal}
-                onChange={(event) => set('goal')(Number(event.target.value))}
-              >
-                {GOALS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </fieldset>
-        </div>
-      </form>
-
-      {/* Stays mounted while empty so screen readers announce the first result. */}
-      <div
-        aria-live="polite"
-        aria-atomic="true"
-        className={result ? `mt-6 p-5 text-base/7 text-zinc-700 dark:text-zinc-300 ${HEADLINE_PANEL}` : undefined}
-      >
-        {result ? <Headline result={result} sand={Math.max(0, Math.floor(sand ?? 0))} /> : null}
-      </div>
-
-      {!result && (
-        <p className="mt-6 text-sm/6 text-zinc-600 dark:text-zinc-400">Pick a trap and a base to see your run.</p>
-      )}
+        </form>
+      </CalculatorWorkspace>
 
       {result?.status === 'ok' && <RunTable result={result} charmName={charmName} />}
       {steps && <StepTable steps={steps} charging={charging} />}
 
       <p className="mt-6 text-sm/6 text-zinc-600 dark:text-zinc-400">
-        Every hunt in the chamber costs one{' '}
-        <PageLink href={itemHref('rift_hourglass_sand_stat_item')}>Time Sand</PageLink>, and a{' '}
-        <PageLink href={mouseHref(PALADIN)}>Portal Paladin</PageLink> that gets away steals one more. Time Sand found in
-        the chamber, or on the way back to it, isn't counted. Rift loot per catch comes from the sheet's{' '}
-        <PageLink href="https://www.mhct.win/">MHCT</PageLink> figures for{' '}
-        <PageLink href={itemHref('runic_string_cheese')}>Runic String Cheese</PageLink>, the same for every mouse. Once
-        his sand is gone, the sheet puts the <PageLink href={mouseHref(ACOLYTE)}>Absolute Acolyte</PageLink>'s
-        attraction at 50% with a <PageLink href={itemHref('rift_anti_skele_trinket')}>Rift Antiskele Charm</PageLink>{' '}
-        and 40% without. The <PageLink href="/guides/bristle-woods-rift">Bristle Woods Rift guide</PageLink> explains
-        the chamber.
+        Each hunt costs one <PageLink href={itemHref('rift_hourglass_sand_stat_item')}>Time Sand</PageLink>. A missed{' '}
+        <PageLink href={mouseHref(PALADIN)}>Portal Paladin</PageLink> steals one more. The estimate excludes sand you
+        find in the chamber or on your way back. It uses the same average Rift loot per catch for every mouse, from{' '}
+        <PageLink href="https://www.mhct.win/">MHCT</PageLink> hunts with{' '}
+        <PageLink href={itemHref('runic_string_cheese')}>Runic String Cheese</PageLink>. Once the{' '}
+        <PageLink href={mouseHref(ACOLYTE)}>Absolute Acolyte</PageLink> runs out of sand, the spreadsheet assumes a 50%
+        chance to attract him with a{' '}
+        <PageLink href={itemHref('rift_anti_skele_trinket')}>Rift Antiskele Charm</PageLink> and 40% without. The{' '}
+        <PageLink href="/guides/bristle-woods-rift">Bristle Woods Rift guide</PageLink> explains the chamber.
       </p>
     </>
   );
@@ -420,8 +427,8 @@ function where(shortfall: Shortfall): React.ReactNode {
 }
 
 const STALL: Record<StepKey, string> = {
-  charge: 'This setup never charges the Obelisk: it catches nothing while charging.',
-  drain: 'This setup never drains the Absolute Acolyte: it catches nothing while draining.',
+  charge: 'This setup catches nothing while charging the Obelisk.',
+  drain: 'This setup catches nothing while draining the Absolute Acolyte.',
   catch: "This setup can't catch the Absolute Acolyte.",
 };
 
@@ -430,7 +437,7 @@ function Headline({ result, sand }: { result: Plan; sand: number }) {
     return (
       <p>
         You've caught the Absolute Acolyte <strong className={strongClasses}>{formatNumber(result.catches)}</strong>{' '}
-        times, so you've already reached the {boxFor(result.goal).name} and don't need to hunt.
+        times, enough for the {boxFor(result.goal).name}.
       </p>
     );
   }
@@ -449,23 +456,23 @@ function Headline({ result, sand }: { result: Plan; sand: number }) {
   const tier = result.goal >= BOXES[1].from && result.goal === box.from;
   return (
     <>
-      <p>
-        {tier ? (
-          <>
-            Your {ordinal(result.goal)} catch, the first {box.name}, takes about{' '}
-          </>
-        ) : (
-          <>Finishing this run takes about </>
-        )}
-        <strong className={strongClasses}>{formatNumber(result.totalHunts)}</strong> hunts and{' '}
-        <strong className={strongClasses}>{formatNumber(result.totalSand)}</strong> Time Sand
-        {result.fullRun && result.moreRuns > 0 && (
-          <>
-            : this run and {formatNumber(result.moreRuns)} more of about {formatNumber(result.fullRun.sand)} sand each
-          </>
-        )}
-        .
-      </p>
+      <Metrics
+        items={[
+          ['Estimated hunts', formatNumber(result.totalHunts)],
+          ['Time Sand', formatNumber(result.totalSand)],
+        ]}
+      />
+      {tier && (
+        <p>
+          Your {ordinal(result.goal)} catch earns the first {box.name}.
+        </p>
+      )}
+      {result.fullRun && result.moreRuns > 0 && (
+        <p>
+          After this run, plan on {formatNumber(result.moreRuns)} more at about {formatNumber(result.fullRun.sand)} sand
+          each.
+        </p>
+      )}
       <p className="mt-1">
         {result.short === 0 ? (
           <>
@@ -514,16 +521,8 @@ function RunTable({
   const more = result.moreRuns;
   const full = result.fullRun;
   return (
-    <div
-      // A box that scrolls sideways has to take focus to be scrolled from the keyboard; the lint rule doesn't
-      // know that case.
-      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-      tabIndex={0}
-      role="region"
-      aria-label="Steps"
-      className={clsx('mt-6', tableWrapClasses)}
-    >
-      <table className="min-w-full divide-y divide-zinc-200 dark:divide-zinc-800">
+    <TableRegion label="Steps" className="mt-6">
+      <table className={clsx(styles.rows, 'min-w-full divide-y divide-zinc-200 dark:divide-zinc-800')}>
         <thead className="bg-zinc-50 dark:bg-zinc-800/50">
           <tr>
             <th scope="col" className={firstThClasses}>
@@ -549,9 +548,15 @@ function RunTable({
                   <span className="mr-2 text-zinc-500 tabular-nums dark:text-zinc-400">{index + 1}.</span>
                   {STEP_NAME[row.step]}
                 </th>
-                <td className="px-3 py-3 text-sm text-zinc-600 dark:text-zinc-400">{charm ?? 'None'}</td>
-                <td className={tdClasses}>{formatNumber(row.hunts)}</td>
-                <td className={clsx(tdClasses, 'text-zinc-950 dark:text-white')}>{formatNumber(row.sand)}</td>
+                <td data-label="Charm" data-wide="" className="px-3 py-3 text-sm text-zinc-600 dark:text-zinc-400">
+                  {charm ?? 'None'}
+                </td>
+                <td data-label="Hunts" className={tdClasses}>
+                  {formatNumber(row.hunts)}
+                </td>
+                <td data-label="Time Sand" className={clsx(tdClasses, 'text-zinc-950 dark:text-white')}>
+                  {formatNumber(row.sand)}
+                </td>
               </tr>
             );
           })}
@@ -561,21 +566,31 @@ function RunTable({
                 <span className="mr-2 text-zinc-500 tabular-nums dark:text-zinc-400">{rows.length + 1}.</span>
                 {formatNumber(more)} more {more === 1 ? 'run' : 'runs'} from an empty Obelisk
               </th>
-              <td className="px-3 py-3 text-sm text-zinc-600 dark:text-zinc-400">As above</td>
-              <td className={tdClasses}>{formatNumber(more * full.hunts)}</td>
-              <td className={clsx(tdClasses, 'text-zinc-950 dark:text-white')}>{formatNumber(more * full.sand)}</td>
+              <td data-label="Charm" data-wide="" className="px-3 py-3 text-sm text-zinc-600 dark:text-zinc-400">
+                As above
+              </td>
+              <td data-label="Hunts" className={tdClasses}>
+                {formatNumber(more * full.hunts)}
+              </td>
+              <td data-label="Time Sand" className={clsx(tdClasses, 'text-zinc-950 dark:text-white')}>
+                {formatNumber(more * full.sand)}
+              </td>
             </tr>
           )}
           <tr>
             <th scope="row" colSpan={2} className={clsx(firstTdClasses, 'text-left font-semibold')}>
               Total
             </th>
-            <td className={clsx(tdClasses, strongClasses)}>{formatNumber(result.totalHunts)}</td>
-            <td className={clsx(tdClasses, strongClasses)}>{formatNumber(result.totalSand)}</td>
+            <td data-label="Hunts" className={clsx(tdClasses, strongClasses)}>
+              {formatNumber(result.totalHunts)}
+            </td>
+            <td data-label="Time Sand" className={clsx(tdClasses, strongClasses)}>
+              {formatNumber(result.totalSand)}
+            </td>
           </tr>
         </tbody>
       </table>
-    </div>
+    </TableRegion>
   );
 }
 
@@ -593,13 +608,7 @@ function StepTable({ steps, charging }: { steps: Record<StepKey, StepOdds>; char
       <h2 id="bwr-sand-steps" className="text-base font-semibold text-zinc-950 dark:text-white">
         Your trap in each step
       </h2>
-      <div
-        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-        tabIndex={0}
-        role="region"
-        aria-label="Your trap in each step"
-        className={clsx('mt-4', tableWrapClasses)}
-      >
+      <TableRegion label="Your trap in each step" className="mt-4">
         <table className="min-w-full divide-y divide-zinc-200 dark:divide-zinc-800">
           <thead className="bg-zinc-50 dark:bg-zinc-800/50">
             <tr>
@@ -632,7 +641,7 @@ function StepTable({ steps, charging }: { steps: Record<StepKey, StepOdds>; char
             ))}
           </tbody>
         </table>
-      </div>
+      </TableRegion>
     </section>
   );
 }
