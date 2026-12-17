@@ -4,9 +4,9 @@ const FORT_ROX = '/best-setup?location=fort_rox&stage=Midnight&cheese=crescent_c
 
 test('ranks every weapon and base for a location', async ({ page }) => {
   await page.goto(FORT_ROX);
-  await expect(page.getByText('The setups that catch the most mice per 100 hunts.')).toBeVisible();
+  await expect(page.getByText(/Ranked by chance to catch a mouse per hunt/)).toBeVisible();
   const first = page.locator('#results ol > li').first();
-  await expect(first).toContainText('Shadow power');
+  await expect(first).toContainText(/Shadow.*power/);
   // Each result opens in the estimator with its setup filled in.
   await first.getByRole('link', { name: 'See each mouse' }).click();
   await expect(page).toHaveURL(/\/catch-rate-estimator\?.*weapon=/);
@@ -16,12 +16,11 @@ test('ranks every weapon and base for a location', async ({ page }) => {
 test('aims for one mouse', async ({ page }) => {
   await page.goto(FORT_ROX);
   await page.getByRole('radio', { name: /One mouse/ }).click();
-  // A label around a select takes in its options' text, so find it by the label's first word.
-  await page
-    .locator('label', { hasText: /^Mouse/ })
-    .locator('select')
-    .selectOption({ label: 'Nightmancer Mouse' });
-  await expect(page.getByText('The setups that catch the most Nightmancer Mouse per 100 hunts.')).toBeVisible();
+  await page.getByRole('combobox', { name: 'Mouse', exact: true }).fill('nightmanc');
+  const mouse = page.getByRole('option', { name: 'Nightmancer Mouse' });
+  await expect(mouse.locator('img')).toBeVisible();
+  await mouse.click();
+  await expect(page.getByText(/Ranked by chance to catch the Nightmancer Mouse per hunt/)).toBeVisible();
   await expect(page).toHaveURL(/target=nightmancer/);
 });
 
@@ -72,6 +71,7 @@ test('looking at every item and coming back keeps the ticked items', async ({ pa
 test('clearing every tick at once can be undone', async ({ page }) => {
   await page.goto(`${FORT_ROX}&own_weapons=dark_magic_mirror_weapon,acronym_weapon&own_bases=rift_base`);
   await expect(page.getByText(/Searching your 2 weapons, 1 base,/)).toBeVisible();
+  await page.getByRole('button', { name: 'Edit my items' }).click();
   await page.getByRole('button', { name: 'Untick all', exact: true }).click();
   await expect(page.getByText(/Searching your 0 weapons, 1 base,/)).toBeVisible();
   await page.getByRole('button', { name: 'Undo', exact: true }).click();
@@ -97,15 +97,16 @@ test('a link that only names a location keeps the charm, shield and bonuses', as
   await expect(page.getByRole('checkbox', { name: 'Golden Shield' })).not.toBeChecked();
   // What a location page's "Best setup here" opens.
   await page.goto('/best-setup?location=meadow');
-  await expect(page.getByLabel('Location')).toHaveValue('meadow');
+  await expect(page.getByLabel('Location')).toHaveValue('Meadow');
   await expect(page.getByRole('checkbox', { name: 'Golden Shield' })).not.toBeChecked();
+  await page.getByText(/^Other bonuses/).click();
   await expect(page.getByLabel('Extra luck')).toHaveValue('5');
   await expect(page.getByRole('combobox', { name: 'Charm' })).toHaveValue('Ultimate Ancient Charm');
 });
 
 test('setups that tie at the top say so', async ({ page }) => {
   await page.goto('/best-setup?location=meadow&cheese=cheddar_cheese');
-  await expect(page.getByText(/catch the same, so you can use any of them\./)).toBeVisible();
+  await expect(page.getByText(/(All listed setups|The top \d+) tie\./)).toBeVisible();
 });
 
 test('the choices work with the arrow keys, as radios do', async ({ page }) => {
@@ -116,4 +117,152 @@ test('the choices work with the arrow keys, as radios do', async ({ page }) => {
   await expect(page.getByRole('radio', { name: /One mouse/ })).toBeFocused();
   await page.keyboard.press('ArrowLeft');
   await expect(page.getByRole('radio', { name: /Most catches/ })).toBeChecked();
+});
+
+test('on a phone a sample opens its rankings and Edit setup takes you back to the form', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/best-setup');
+  await page.getByRole('button', { name: /Fort Rox.*Crescent/ }).click();
+  const edit = page.getByRole('link', { name: 'Edit setup' });
+  await expect(edit).toBeInViewport();
+  await expect(page.locator('#results ol > li').first()).toBeInViewport();
+  await edit.click();
+  await expect(page.getByLabel('Location')).toBeInViewport();
+  await expect(page.getByLabel('Location')).toHaveValue('Fort Rox');
+});
+
+test('compare only owned charms and jump to the chosen pair on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto(
+    FORT_ROX +
+      '&own_weapons=dark_magic_mirror_weapon&own_bases=clockwork_base&own_charms=power_trinket,luck_trinket&try_charms=1',
+  );
+  const first = page.locator('#results ol > li').first();
+  await first.getByRole('button', { name: 'Compare charms' }).click();
+  await expect(first.locator('ul > li')).toHaveCount(3);
+  await expect(first.getByRole('link', { name: 'No charm' })).toBeVisible();
+  await expect(first.getByRole('link', { name: 'Power Charm', exact: true })).toHaveAttribute(
+    'href',
+    /charm=power_trinket/,
+  );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  await first.getByRole('link', { name: 'Luck Charm', exact: true }).click();
+  await expect(page).toHaveURL(
+    /catch-rate-estimator.*charm=luck_trinket.*weapon=dark_magic_mirror_weapon.*base=clockwork_base/,
+  );
+});
+
+test('preview pasted gear, merge, undo and keep only the chosen setup in a share link', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto(FORT_ROX);
+  const paste = page.getByText(/Paste a gear list/);
+  await paste.click();
+  const names = page.getByLabel('Gear list', { exact: true });
+  await names.fill('DMM, Clockwork Base, Power Charm, Not a trap');
+  await expect(page.getByText('3 new items. Skipped Not a trap.')).toBeVisible();
+  await expect(page.getByRole('radio', { name: 'Every item' })).toBeChecked();
+  const add = page.getByRole('button', { name: 'Add to Only mine' });
+  await add.click();
+  await expect(page.locator('#results ol > li')).toHaveCount(1);
+  await paste.click();
+  await names.fill('Rift Base, Clockwork Base');
+  await add.click();
+  await expect(page.locator('#results ol > li')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  await expect(page.locator('#results ol > li')).toHaveCount(1);
+  await page.reload();
+  await expect(page.getByText(/Searching your 1 weapon, 1 base, and 1 charm/)).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  await page.getByRole('button', { name: 'Copy top setup link' }).click();
+  await expect(page.getByText('Link copied')).toBeVisible();
+  const url = new URL(await page.evaluate(() => navigator.clipboard.readText()));
+  expect(url.pathname).toBe('/catch-rate-estimator');
+  expect(url.searchParams.get('weapon')).toBe('dark_magic_mirror_weapon');
+  expect(url.searchParams.get('base')).toBe('clockwork_base');
+  expect(url.search).not.toMatch(/own_|power_trinket/);
+});
+
+test('reuses an estimate, with optional gear and editable auras and codexes', async ({ page }) => {
+  await page.goto(
+    '/catch-rate-estimator?location=fort_rox&stage=Midnight&cheese=crescent_cheese&weapon=dark_magic_mirror_weapon&base=clockwork_base&bonuses=chrome,sugar&gs=0',
+  );
+  await expect(page.getByText('Overall catch rate')).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: 'Sugar Rush' })).toHaveCount(0);
+  await page.goto('/best-setup');
+  await page.getByLabel('Use estimator setup').fill('fort');
+  await page.getByRole('option', { name: 'Last estimate (Fort Rox)' }).click();
+  await expect(page.getByLabel('Stage')).toHaveValue('Midnight');
+  await expect(page.getByLabel('Cheese')).toHaveValue('Crescent Cheese');
+  await expect(page.getByRole('checkbox', { name: 'Chrome', exact: true })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'Sugar Rush' })).toHaveCount(0);
+  const shield = page.getByRole('group', { name: 'Auras' }).getByRole('checkbox').first();
+  await expect(shield).toHaveAccessibleName('Lucky Golden Shield (LGS)');
+  await expect(shield).not.toBeChecked();
+  await shield.check();
+  await page.getByRole('checkbox', { name: 'Lucky Codex' }).check();
+  await page.getByText(/Paste a gear list/).click();
+  await page.getByLabel('Include gear from the estimator').check();
+  await page.getByRole('button', { name: 'Add to Only mine' }).click();
+  await expect(page.locator('#results ol > li')).toHaveCount(1);
+  const link = page.getByRole('link', { name: 'See each mouse' });
+  await expect(link).toHaveAttribute('href', /bonuses=chrome%2Clucky/);
+  await expect(link).not.toHaveAttribute('href', /gs=0/);
+});
+
+test('best in slot ranks each viable type without losing the personal inventory', async ({ page }) => {
+  await page.goto(FORT_ROX + '&own_weapons=dark_magic_mirror_weapon&own_bases=clockwork_base');
+  const rows = page.locator('#results ol > li');
+  await expect(rows).toHaveCount(1);
+  await page.getByRole('radio', { name: 'Best in slot' }).click();
+  await expect(rows).toHaveCount(2);
+  await expect(rows.first()).toContainText('Infinite Dark Magic Mirrors Trap');
+  await expect(rows.last()).toContainText('Chrome Circlet of Pursuing Trap');
+  await expect(page).toHaveURL(/bis=1/);
+  await page.reload();
+  await expect(page.getByRole('radio', { name: 'Best in slot' })).toBeChecked();
+  await expect(rows).toHaveCount(2);
+  await page.getByRole('radio', { name: 'Only mine' }).click();
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toContainText('Clockwork Base');
+  await expect(page).not.toHaveURL(/bis=1/);
+  await page.getByRole('button', { name: 'Select all codexes and pages' }).click();
+  await expect(page.getByRole('checkbox', { name: 'Riftstalker Codex' })).toBeChecked();
+  await expect(page).toHaveURL(/bonuses=.*magic/);
+  await page.getByRole('button', { name: 'Clear all codexes and pages' }).click();
+  await expect(page).not.toHaveURL(/bonuses=|codex=/);
+});
+
+test('estimator picks the top pair, a particular power type or an individual slot', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto(FORT_ROX.replace('/best-setup', '/catch-rate-estimator') + '&charm=power_trinket&bonuses=chrome');
+  const weapon = page.getByRole('combobox', { name: 'Weapon', exact: true });
+  const base = page.getByRole('combobox', { name: 'Base', exact: true });
+  const menu = page.getByRole('button', { name: 'More best in slot options' });
+  await page.getByRole('button', { name: 'Best in slot', exact: true }).click();
+  await expect(weapon).toHaveValue('Infinite Dark Magic Mirrors Trap');
+  await expect(base).toHaveValue('Signature Series Denture Base');
+  await expect(page.getByRole('combobox', { name: 'Charm', exact: true })).toHaveValue('Power Charm');
+  await expect(page.getByRole('checkbox', { name: 'Chrome', exact: true })).toBeChecked();
+  await page.getByRole('button', { name: 'Undo gear change' }).click();
+  await expect(weapon).toHaveValue('');
+  await expect(base).toHaveValue('');
+  await menu.click();
+  await page.getByRole('button', { name: /Arcane.*%/ }).click();
+  await expect(weapon).toHaveValue('Chrome Circlet of Pursuing Trap');
+  await page.getByRole('button', { name: 'Select all codexes and pages' }).click();
+  await page.getByText('Codex of Valour', { exact: false }).first().click();
+  await expect(page.getByRole('checkbox', { name: 'Noble Page' })).toBeChecked();
+  await page.getByRole('button', { name: 'Clear all codexes and pages' }).click();
+  await expect(page.getByRole('checkbox', { name: 'Chrome', exact: true })).toBeChecked();
+  const fixedBase = await base.inputValue();
+  await menu.click();
+  await page.getByRole('button', { name: 'Best weapon', exact: true }).click();
+  await expect(weapon).toHaveValue('Infinite Dark Magic Mirrors Trap');
+  await expect(base).toHaveValue(fixedBase);
+  await menu.click();
+  await page.getByRole('button', { name: 'Best charm', exact: true }).click();
+  await expect(page.getByRole('combobox', { name: 'Charm', exact: true })).not.toHaveValue('Power Charm');
+  await expect(page).toHaveURL(/weapon=infinite_dark_magic_mirror_weapon/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
