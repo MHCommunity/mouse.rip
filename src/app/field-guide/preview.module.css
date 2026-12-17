@@ -1,0 +1,560 @@
+.preview {
+  max-width: var(--page-width);
+  outline: none;
+  overflow-wrap: anywhere;
+}
+.preview h1 {
+  font:
+    900 var(--size-title)/1.12 var(--field-type),
+    sans-serif;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.preview h2 {
+  color: var(--ink);
+  font-size: var(--size-heading);
+}
+.preview section {
+  scroll-margin-top: 1.5rem;
+}
+.preview :is(a, button):hover {
+  text-underline-offset: 0.2rem;
+  text-decoration: underline;
+}
+.preview a:not([class]),
+.examples a,
+.more {
+  color: var(--plum);
+  font-weight: 650;
+}
+.examples,
+.examples a,
+.identity,
+.power,
+.card h2 a,
+.drop,
+.table a,
+.filters,
+.plan li,
+.goal,
+.calendar span {
+  display: flex;
+  align-items: center;
+}
+.examples {
+  margin: 0 0 2.6rem;
+  gap: 0.7rem 1.1rem;
+  font-size: 0.91rem;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+}
+.examples a {
+  gap: 0.4rem;
+  padding: 1.15rem 0;
+  color: var(--muted);
+}
+.examples a[aria-current] {
+  color: var(--ink);
+  box-shadow: inset 0 -3px var(--plum);
+}
+.examples select {
+  display: none;
+}
+.examples a:last-child {
+  margin-left: auto;
+}
+.split,
+.shop,
+.sources,
+.garden,
+.planner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(21rem, 1fr);
+  gap: var(--column-gap);
+  align-items: start;
+}
+.identity {
+  gap: clamp(1rem, 2.2vw, 2rem);
+}
+.art,
+.card,
+.calendar,
+.plan,
+.inputs,
+.table,
+.product {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--lift);
+  overflow: hidden;
+}
+.art {
+  width: 34%;
+  aspect-ratio: 4/5;
+  object-fit: contain;
+  background: white;
+  padding: 0.55rem;
+}
+.identity a,
+.product > a:not([class]) {
+  display: inline-block;
+  margin-top: 0.5rem;
+}
+.power {
+  margin-top: 1.45rem;
+  gap: 0.55rem;
+  font-size: 0.96rem;
+  font-weight: 600;
+}
+.power + .power {
+  margin-top: 0.5rem;
+}
+.rewards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-block: 2rem 1.55rem;
+  padding: 1rem 0;
+  border-block: 1px solid var(--line);
+}
+.rewards div + div {
+  border-left: 1px dashed var(--line);
+  padding-left: clamp(0.8rem, 2vw, 2.25rem);
+}
+.rewards dt {
+  font-size: 0.9rem;
+  color: var(--muted);
+  text-transform: capitalize;
+}
+.rewards dd a {
+  font-size: 1.4rem;
+}
+.rewards small,
+.drop small,
+.note {
+  display: block;
+  color: var(--muted);
+  font-size: var(--size-note);
+}
+.story p,
+.garden p,
+.product p {
+  color: var(--muted);
+  line-height: 1.66;
+  margin-top: 1rem;
+}
+.banner {
+  width: 100%;
+  height: auto;
+}
+.pad {
+  padding: 1.25rem 1.4rem 1.45rem;
+  font-size: 0.92rem;
+}
+.preview .card h2 a {
+  font-weight: 900;
+  justify-content: space-between;
+  color: var(--ink);
+}
+.shop {
+  grid-template-columns: minmax(16rem, 0.9fr) minmax(0, 2fr);
+}
+.product {
+  padding: 1.65rem;
+  text-align: center;
+}
+@media (prefers-color-scheme: dark) {
+  .product img {
+    padding: 0.5rem;
+    background: var(--ink);
+  }
+}
+.product img {
+  margin: 0 auto 1rem;
+  border-radius: 0.6rem;
+  object-fit: contain;
+  aspect-ratio: 1;
+}
+.product h1 {
+  font-size: clamp(1.8rem, 2.65vw, 2.55rem);
+}
+.shop > section {
+  margin-top: 0;
+  min-width: 0;
+}
+.shop > section > div {
+  background: var(--panel);
+}
+.sources {
+  margin-top: 3rem;
+  grid-template-columns: minmax(0, 1.6fr) minmax(19rem, 1fr);
+}
+.filters {
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+.filters input {
+  flex: 1;
+  min-width: 0;
+}
+.filters :is(input, select),
+.inputs :is(input, select):not([type='range']) {
+  background: var(--panel);
+  border: 1px solid var(--muted);
+  color: var(--ink);
+  padding: 0.65rem;
+  font-size: 1rem;
+  border-radius: var(--radius-control);
+}
+.filters input::placeholder,
+.inputs input::placeholder {
+  color: var(--muted);
+}
+.table {
+  width: 100%;
+  font-size: 0.91rem;
+  text-align: right;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.table :is(td, th) {
+  padding: 0.6rem 0.8rem;
+}
+.table :is(td, th):first-child {
+  text-align: left;
+}
+.table td {
+  border-top: 1px solid var(--line);
+}
+.table th {
+  background: var(--wash);
+}
+.table a {
+  gap: 0.75rem;
+}
+.table img,
+.drop img {
+  flex: none;
+  border-radius: 0.25rem;
+}
+.more {
+  display: inline-block;
+  margin-top: 0.95rem;
+  padding-block: 0.45rem;
+}
+.drop {
+  gap: 1rem;
+  padding: 1.25rem 0;
+  border-bottom: 1px dashed var(--line);
+  font-size: 0.92rem;
+}
+.drop a {
+  font-size: 1.04rem;
+}
+.note {
+  margin-top: 1.1rem;
+}
+.garden {
+  grid-template-columns: 1fr 1.4fr;
+  align-items: center;
+}
+.garden img {
+  border-radius: 0.55rem;
+  width: 100%;
+}
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: 2.25rem;
+}
+.calendar > button {
+  padding: 1.2rem 1.55rem;
+}
+.calendar > button + button {
+  border-left: 1px dashed var(--line);
+}
+.calendar strong {
+  display: block;
+  font:
+    900 1.35rem/1.25 var(--field-type),
+    sans-serif;
+}
+.calendar span {
+  gap: 0.45rem;
+  font-weight: 650;
+  margin: 0.55rem 0;
+}
+.calendar time {
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+.calendar button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+}
+.calendar button:focus-visible {
+  outline-offset: -4px;
+}
+.calendar button[aria-pressed='true'] {
+  background: var(--wash);
+  box-shadow: inset 0 -5px var(--plum);
+}
+.seasonHead,
+.encounters li {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.seasonHead {
+  justify-content: space-between;
+  margin: 2.3rem 0 1rem;
+  flex-wrap: wrap;
+}
+.seasonHead [role='group'] {
+  margin: 0;
+  font-size: 0.9rem;
+}
+.seasonHead button {
+  flex: 1 0 auto;
+  white-space: nowrap;
+  padding-inline: 1rem;
+}
+.encounters {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  column-gap: 3rem;
+}
+.encounters li {
+  border-bottom: 1px dashed var(--line);
+  padding: 0.9rem 0;
+}
+.encounters img {
+  border-radius: var(--radius-control);
+  flex: none;
+}
+.encounters strong,
+.encounters button {
+  margin: 0 0 0 auto;
+  text-align: right;
+  flex: none;
+}
+.encounters button {
+  max-width: 6.5rem;
+  line-height: 1.3;
+  text-decoration: underline;
+  text-underline-offset: 0.2rem;
+}
+.encounters p,
+.encounters small {
+  display: block;
+  font-size: 0.86rem;
+  color: var(--muted);
+  font-weight: 400;
+}
+@media (max-width: 56rem) {
+  .encounters {
+    grid-template-columns: 100%;
+  }
+}
+@media (max-width: 42rem) {
+  .encounters li {
+    gap: 0.65rem;
+    font-size: 0.9rem;
+  }
+  .encounters img {
+    width: 2.75rem;
+  }
+  .encounters button {
+    flex: 0 0 5.6rem;
+  }
+  .encounters p,
+  .encounters small {
+    font-size: 0.76rem;
+  }
+  .seasonHead button {
+    padding-inline: 0.4rem;
+  }
+  .seasonHead [role='group'] {
+    width: 100%;
+  }
+}
+.planner {
+  margin-top: 2rem;
+  grid-template-columns: 1fr 1.4fr;
+}
+.inputs {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.55rem;
+}
+.inputs label {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 600;
+}
+.inputs :is(input, select) {
+  min-width: 0;
+  width: 100%;
+  font-weight: 450;
+}
+.inputs :disabled {
+  opacity: 0.6;
+}
+.inputs input[type='range'] {
+  accent-color: var(--plum);
+  height: 2rem;
+}
+.plan {
+  padding: 0 1.6rem 1rem;
+}
+.goal {
+  padding: 1.6rem;
+  gap: 1.2rem;
+  background: var(--wash);
+  margin-inline: -1.6rem;
+}
+.goal h2 {
+  font-size: clamp(1.8rem, 3.5vw, 2.85rem);
+}
+.goal p {
+  color: var(--muted);
+  font-size: 0.92rem;
+  margin-top: 0.5rem;
+}
+.plan li {
+  gap: 1rem;
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--line);
+}
+.plan li span {
+  text-align: right;
+  margin-left: auto;
+  color: var(--muted);
+}
+@media (max-width: 56rem) {
+  .examples {
+    gap: 0 1rem;
+    margin-bottom: 1.8rem;
+  }
+  .examples a {
+    padding: 0.8rem 0;
+  }
+  .split,
+  .shop,
+  .sources,
+  .garden,
+  .planner {
+    grid-template-columns: 100%;
+    gap: 2rem;
+  }
+  .art {
+    max-width: 12rem;
+  }
+  .product img {
+    width: 8rem;
+  }
+  .calendar {
+    grid-template-columns: 1fr 1fr;
+  }
+  .calendar > button:nth-child(n + 3) {
+    border-top: 1px dashed var(--line);
+  }
+}
+@media (max-width: 42rem) {
+  .goal h2 {
+    font-size: clamp(1.35rem, 6vw, 2rem);
+  }
+  .power {
+    font-size: 0.86rem;
+    margin-top: 0.7rem;
+  }
+  .power img {
+    width: 1.4rem;
+  }
+  .rewards dd a {
+    font-size: 1.15rem;
+  }
+  .rewards small {
+    font-size: 0.74rem;
+  }
+  .rewards > div + div {
+    padding-left: 0.62rem;
+  }
+  .pad,
+  .inputs,
+  .product {
+    padding: 1rem;
+  }
+  .calendar > button {
+    padding: 0.9rem;
+  }
+  .table {
+    font-size: 0.8rem;
+  }
+  .table :is(td, th) {
+    padding: 0.55rem 0.45rem;
+  }
+  .table :is(td, th):not(:first-child) {
+    white-space: nowrap;
+  }
+  .table img {
+    display: none;
+  }
+  .filters {
+    display: grid;
+  }
+  .plan {
+    padding: 0 0.95rem 0.9rem;
+  }
+  .plan li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.1rem 0.75rem;
+    font-size: 0.9rem;
+  }
+  .plan li img {
+    grid-row: span 2;
+  }
+  .plan li span {
+    margin: 0;
+    text-align: left;
+  }
+  .goal {
+    margin-inline: -0.95rem;
+    padding: 1rem;
+    gap: 0.8rem;
+  }
+  .goal img {
+    width: 3.5rem;
+  }
+}
+
+@media (max-width: 73rem) {
+  .examples {
+    flex-wrap: nowrap;
+    font-size: var(--size-note);
+    gap: 0.5rem;
+    padding-block: 0.6rem;
+    margin-bottom: 1.6rem;
+  }
+  .examples a:not(:last-child) {
+    display: none;
+  }
+  .examples a:last-child {
+    flex: none;
+    padding: 0.5rem 0;
+  }
+  .examples select {
+    display: block;
+    min-width: 0;
+    font-weight: 600;
+    border: 1px solid var(--line);
+    padding: 0.55rem 0.35rem;
+    border-radius: 0.25rem;
+    background: var(--panel);
+    color: var(--ink);
+    text-overflow: ellipsis;
+  }
+}

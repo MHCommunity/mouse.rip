@@ -1,0 +1,51 @@
+export const previews = [
+  {
+    slug: 'bark',
+    name: 'Bark Mouse',
+    path: '/mice/bark',
+    section: 'mice',
+    detail: 'Compare bait over one hunt or twenty.',
+  },
+  {
+    slug: 'super-brie',
+    name: 'SUPER|brie+',
+    path: '/items/super-brie-cheese',
+    section: 'items',
+    detail: 'Pair market history with searchable container drops.',
+  },
+  {
+    slug: 'seasonal-garden',
+    name: 'Seasonal Garden',
+    path: '/locations/seasonal-garden',
+    section: 'locations',
+    detail: 'Try a different season without losing the live clock.',
+  },
+  {
+    slug: 'rank-up',
+    name: 'Rank-up calculator',
+    path: '/rank-up-calculator',
+    section: 'tools',
+    detail: 'Show the titles between a hunter and their goal.',
+  },
+  {
+    slug: 'gnawnia',
+    name: 'Gnawnia',
+    path: '/regions/gnawnia',
+    section: 'locations',
+    detail: 'Start with a mouse or a place on the travel map.',
+  },
+  {
+    slug: 'rankings',
+    name: 'Mouse rankings',
+    path: '/mice/rankings',
+    section: 'mice',
+    detail: 'Give a long table a two-mouse guessing game.',
+  },
+  {
+    slug: 'minlucks',
+    name: 'Minlucks',
+    path: '/minlucks',
+    section: 'tools',
+    detail: 'Look up a mouse or see what five more luck buys you.',
+  },
+] as const;

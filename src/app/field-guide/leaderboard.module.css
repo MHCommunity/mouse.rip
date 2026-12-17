@@ -1,0 +1,268 @@
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(22rem, 1fr);
+  align-items: start;
+  gap: clamp(2rem, 4vw, 4rem);
+  margin-top: 2rem;
+}
+.columns select {
+  min-width: 0;
+  max-width: 49%;
+  text-overflow: ellipsis;
+}
+.tools,
+.sort,
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.sort {
+  gap: 1.7rem;
+}
+.sort button {
+  font-weight: 650;
+  border-bottom: 3px solid transparent;
+  font-size: 1.1rem;
+  padding-bottom: 0.4rem;
+}
+.sort button[aria-pressed='true'] {
+  color: var(--plum);
+  border-color: var(--plum);
+}
+.meta,
+.ledger small,
+.ledger th {
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 400;
+}
+.ledger {
+  width: 100%;
+  text-align: left;
+  margin-top: 1rem;
+}
+.ledger th {
+  border-bottom: 1px solid var(--muted);
+  padding-bottom: 0.5rem;
+  white-space: nowrap;
+}
+.ledger td {
+  padding-block: 0.65rem;
+  border-bottom: 1px dashed var(--line);
+}
+.ledger :is(td, th):first-child {
+  text-align: right;
+  padding-right: 1.1rem;
+}
+.ledger td:first-child {
+  font:
+    900 1.15rem/1.25 var(--field-type),
+    sans-serif;
+}
+.ledger td:nth-child(2) {
+  width: 100%;
+  padding-right: 0.6rem;
+}
+.ledger a {
+  display: flex;
+  gap: 0.85rem;
+  align-items: center;
+}
+.ledger img {
+  flex: none;
+  border-radius: 0.25rem;
+}
+.ledger small {
+  display: block;
+  margin-top: 0.15rem;
+}
+.ledger :is(td, th):last-child {
+  text-align: right;
+}
+.ledger td:last-child {
+  font-weight: 650;
+}
+.ledger td:last-child span {
+  display: block;
+  margin-top: 0.35rem;
+  background: var(--shade);
+}
+.ledger i {
+  height: 4px;
+  display: block;
+  margin-left: auto;
+  background: var(--plum);
+}
+.side {
+  position: sticky;
+  top: 1rem;
+  scroll-margin-top: 1.5rem;
+}
+.jump {
+  display: none;
+}
+.quiz {
+  background: var(--wash);
+  text-align: center;
+  padding: 1.6rem 1.5rem 1.3rem;
+  border-block: 4px double var(--muted);
+}
+.quiz h2 {
+  text-wrap: balance;
+}
+.duel {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  align-items: start;
+  margin: 1.65rem 0 1.15rem;
+}
+.duel button {
+  font-size: 1rem;
+  font-weight: 700;
+}
+.duel button[aria-disabled='true'] {
+  cursor: default;
+  text-decoration: none;
+  color: inherit;
+}
+.duel img {
+  aspect-ratio: 1 / 1.13;
+  width: 100%;
+  object-fit: contain;
+  background: white;
+  border: 5px solid white;
+  outline: 1px solid #d2caba;
+  box-shadow: 0 3px 4px #2c241c29;
+  margin-bottom: 1rem;
+  transform: rotate(-3deg);
+  transition: transform 0.15s;
+}
+.duel button + button img {
+  transform: rotate(3deg);
+}
+.duel button[data-correct] img {
+  outline: 3px solid var(--plum);
+}
+.duel button[aria-disabled='false']:is(:hover, :focus-visible) img {
+  transform: translateY(-3px);
+}
+.actions {
+  border-top: 1px dashed var(--muted);
+  padding-top: 1rem;
+  font-size: 0.93rem;
+}
+.actions button {
+  margin-top: 0;
+}
+.draw {
+  border: 1px solid var(--plum);
+  padding: 0.45rem 1rem;
+  color: var(--plum);
+  font-weight: 650;
+  border-radius: 0.35rem;
+}
+.answer {
+  font-size: 0.92rem;
+}
+.answer strong {
+  color: var(--plum);
+}
+.answer dl {
+  margin-block: 1rem;
+}
+.answer dl div {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding-block: 0.2rem;
+}
+.answer dt {
+  grid-column: 2;
+  font-size: 0.84rem;
+}
+.answer dd:first-of-type {
+  grid-area: 1/1;
+}
+.answer [data-question] {
+  font-weight: 700;
+  color: var(--plum);
+}
+@media (max-height: 44rem) {
+  .side {
+    position: static;
+  }
+}
+@media (max-width: 59rem) {
+  .columns {
+    grid-template-columns: 100%;
+    gap: 1rem;
+    margin-top: 1.2rem;
+  }
+  .side {
+    position: static;
+    width: min(100%, 28rem);
+    margin: auto;
+  }
+  .jump {
+    display: inline-block;
+    color: var(--plum);
+    text-decoration: underline;
+    text-underline-offset: 0.25rem;
+    font-size: 0.9rem;
+    padding-block: 0.65rem;
+  }
+}
+@media (max-width: 42rem) {
+  .columns select {
+    width: 100%;
+    max-width: none;
+  }
+  .sort {
+    gap: 0.9rem;
+  }
+  .sort button,
+  .duel button {
+    font-size: 0.9rem;
+  }
+  .ledger :is(td, th):first-child {
+    padding-right: 0.6rem;
+  }
+  .ledger td:first-child {
+    font: inherit;
+  }
+  .ledger th,
+  .ledger small,
+  .jump {
+    font-size: 0.77rem;
+  }
+  .ledger {
+    font-size: 0.9rem;
+  }
+  .ledger a {
+    gap: 0.45rem;
+  }
+  .ledger img {
+    width: 2.4rem;
+  }
+  .quiz {
+    padding: 1.4rem 0.85rem 1rem;
+  }
+  .duel {
+    gap: 0.75rem;
+  }
+}
+@media (max-width: 24rem) {
+  .ledger img {
+    display: none;
+  }
+  .sort {
+    gap: 0.65rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .duel img {
+    transition: none;
+  }
+}
