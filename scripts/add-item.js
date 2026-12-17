@@ -4,14 +4,14 @@ import { cancel, group, intro, isCancel, outro, multiselect, confirm, select, te
 import locations from '../src/data/locations.json' assert { type: 'json' };
 
 async function addItem() {
-  intro('Add new item');
+  intro('Add item');
 
   try {
     const item = await group(
       {
         title: () =>
           text({
-            message: 'What is the title of the item?',
+            message: 'Title',
             required: true,
             validate: (value) => {
               if (!value || value.trim() === '') {
@@ -21,12 +21,12 @@ async function addItem() {
           }),
         url: () =>
           text({
-            message: 'What is the URL of the item?',
+            message: 'URL',
             placeholder: 'https://example.com',
           }),
         description: () =>
           text({
-            message: 'Enter a description (optional):',
+            message: 'Description (optional)',
           }),
         source: ({ results }) => {
           let initialValue = '';
@@ -43,14 +43,14 @@ async function addItem() {
           }
 
           return text({
-            message: 'What is the source of this item?',
+            message: 'Source',
             placeholder: 'Google Sheets, Reddit, etc.',
             initialValue,
           });
         },
         category: () =>
           select({
-            message: 'What category is this item?',
+            message: 'Category',
             options: [
               { value: 'tool', label: 'Tool' },
               { value: 'guide', label: 'Guide' },
@@ -62,7 +62,7 @@ async function addItem() {
           }),
         regions: () =>
           multiselect({
-            message: 'Select regions for this item (optional):',
+            message: 'Regions (optional)',
             options: locations.map((location) => ({
               value: location.id,
               label: location.name,
@@ -93,7 +93,7 @@ async function addItem() {
           ];
 
           const selectedRegionLocations = await multiselect({
-            message: `Select locations in ${region.name} (optional):`,
+            message: `Locations in ${region.name} (optional)`,
             options: locationOptions,
           });
 
@@ -119,7 +119,7 @@ async function addItem() {
     let tags = [];
     if ('userscript' === item.category) {
       const tagsInput = await text({
-        message: 'Enter tags (comma-separated, optional):',
+        message: 'Tags (optional, separated by commas)',
         placeholder: 'tag1, tag2, tag3',
         initialValue: '',
       });

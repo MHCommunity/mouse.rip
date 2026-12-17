@@ -6,15 +6,17 @@
 
 - [Guides](https://mouse.rip/guides): Progression, locations, traps, and hunting strategies.
 - [Mouse database](https://mouse.rip/mice): Mouse stats, attraction rates, minimum luck, and drops.
-- [Item database](https://mouse.rip/items): Equipment, bait, charms, drop sources, and Marketplace prices where available.
-- [Regions and locations](https://mouse.rip/#browse-heading): Hunting areas grouped by region.
+- [Item database](https://mouse.rip/items): Equipment, bait, charms, recipes, shops, drops, and Marketplace prices where available.
+- [Regions and locations](https://mouse.rip/locations): Hunting areas by region, mouse or drop.
+- [Crafting](https://mouse.rip/reference/crafting): Recipes and material quantities.
+- [Data sources](https://mouse.rip/reference/data): Sources, sample sizes and estimates.
 
 ## Tools and add-ons
 
 - [Tools](https://mouse.rip/tools): Calculators, simulators, and planners.
 - [Catch rate estimator](https://mouse.rip/catch-rate-estimator): Estimate catch rates for a location, bait, and trap setup.
 - [Best setup](https://mouse.rip/best-setup): Compare trap setups for a hunting location.
-- [Minlucks](https://mouse.rip/minlucks): Find the luck needed to guarantee a catch for each power type.
+- [Minlucks](https://mouse.rip/minlucks): Find the luck needed to guarantee a catch once the mouse is attracted.
 - [Userscripts](https://mouse.rip/userscripts): Browser scripts for the game, grouped by tag.
 
 ## About

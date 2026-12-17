@@ -2,7 +2,7 @@
   {
     "id": "mousehunt-improved",
     "name": "MouseHunt Improved",
-    "description": "Dozens of optional in-game improvements, including a better journal, Marketplace, and maps, and minluck and catch rate estimates on the Camp page.",
+    "description": "Adds minlucks and catch rates to Camp. Choose which journal, Marketplace and map features to turn on.",
     "url": "https://github.com/MHCommunity/mousehunt-improved",
     "source": "GitHub",
     "category": "extension",
@@ -98,7 +98,7 @@
   {
     "id": "minimum-luck-values",
     "name": "Minimum Luck Values List",
-    "description": "The luck that guarantees a catch, for every mouse.",
+    "description": "Luck needed to catch each mouse once it takes the bait.",
     "url": "https://docs.google.com/spreadsheets/d/13hKjNDFTFR3rTkmQzyi3d4ZDOlQJUvTfWPDQemmFW_Y/edit#gid=824520716",
     "source": "Google Sheets",
     "category": "spreadsheet"
@@ -122,7 +122,7 @@
   {
     "id": "location-specific-trap-effects",
     "name": "Location Trap Effects",
-    "description": "Which traps and bases do something extra in specific locations.",
+    "description": "Location bonuses for traps and bases.",
     "url": "https://docs.google.com/spreadsheets/d/e/2PACX-1vRg_s_It1mDCefWgwc-7Gexr5Hc7lKBztFue9kYZidI76iodSUan3BoGsagLCI1M26U_zG7uVMe9kgK/pubhtml?gid=0&single=true",
     "source": "Google Sheets",
     "category": "spreadsheet"
@@ -338,7 +338,7 @@
   {
     "id": "fort-rox-calculator",
     "name": "Fort Rox calculator",
-    "description": "How far a night gets before the wall falls, the Howlite and Bloodstone you collect, and the nights an upgrade plan takes.",
+    "description": "Estimate wall damage and nights to upgrade.",
     "url": "/fort-rox-calculator",
     "category": "tool",
     "tags": [
@@ -352,7 +352,7 @@
   {
     "id": "furoma-rift-calculator",
     "name": "Furoma Rift calculator",
-    "description": "The hunts, cheese, Battery Fragments, and Enerchi a Pagoda cycle takes, and the Training Grounds hunts to cover what it's short.",
+    "description": "Estimate hunts, cheese and Battery Fragments for a Pagoda cycle. Check how many Training Grounds hunts will cover an Enerchi shortage.",
     "url": "/furoma-rift-calculator",
     "category": "tool",
     "tags": [
@@ -366,7 +366,7 @@
   {
     "id": "catch-rates",
     "name": "Catch rate estimator",
-    "description": "Pick a location and trap to see the attraction rate, catch rate, and minluck for every mouse there.",
+    "description": "Check catch rates and minlucks for your trap.",
     "url": "/catch-rate-estimator",
     "category": "tool",
     "tags": [
@@ -377,7 +377,7 @@
   {
     "id": "best-setup",
     "name": "Best setup",
-    "description": "Rank every weapon and base you own by how many mice they'd catch at a location, or aim for one mouse, points, or gold.",
+    "description": "Rank traps by catches, points or gold.",
     "url": "/best-setup",
     "category": "tool",
     "tags": [
@@ -386,9 +386,16 @@
     ]
   },
   {
+    "id": "location-timers",
+    "name": "Location timers",
+    "description": "Check the next tide, season, stage change and daily reset.",
+    "url": "/#timers-heading",
+    "category": "tool"
+  },
+  {
     "id": "map-planner",
     "name": "Treasure map planner",
-    "description": "Paste your map's mice to see which locations and cheeses attract the most of them.",
+    "description": "Find hunting spots for the mice on your map.",
     "url": "/map-planner",
     "category": "tool",
     "tags": [
@@ -399,7 +406,7 @@
   {
     "id": "rank-up-calculator",
     "name": "Rank-up calculator",
-    "description": "How much wisdom you need for your next title, and how many catches that takes.",
+    "description": "Estimate hunts to your next title.",
     "url": "/rank-up-calculator",
     "category": "tool",
     "tags": [
@@ -409,7 +416,7 @@
   {
     "id": "titles",
     "name": "Titles and ranks",
-    "description": "Every MouseHunt rank in order, with what it unlocks and the wisdom it takes.",
+    "description": "See what each title unlocks and how much wisdom it takes.",
     "url": "/titles",
     "category": "tool",
     "tags": [
@@ -419,7 +426,7 @@
   {
     "id": "trap-special-effects",
     "name": "Trap and base special effects",
-    "description": "Traps, bases, and charms with special effects in specific locations, such as bonus loot, instacatches, and attraction rate changes.",
+    "description": "Check where your equipment gives you bonuses.",
     "url": "/trap-special-effects",
     "category": "tool",
     "tags": [
@@ -430,7 +437,7 @@
   {
     "id": "relic-hunter",
     "name": "Relic Hunter",
-    "description": "Where the Relic Hunter is right now, plus the riddle hints for every location she hides in.",
+    "description": "The Relic Hunter’s last reported location and the clues for each hiding place.",
     "url": "/relic-hunter",
     "category": "tool",
     "tags": [
@@ -534,7 +541,7 @@
   {
     "id": "valour-rift-strategy-guides",
     "name": "Valour Rift Advanced Strategy & Prestige Push",
-    "description": "Deeper Valour Rift strategy: judging a climb, when to retreat, collecting Ultimate Charms, and the UC Prestige push.",
+    "description": "When to retreat, how to collect Ultimate Charms and how to plan a UC Prestige push.",
     "url": "/guides/valour-rift-prestige-push",
     "authors": [
       "Dajka"
@@ -552,7 +559,7 @@
   {
     "id": "kings-gauntlet-guide",
     "name": "King's Gauntlet Guide",
-    "description": "Level-by-level reference: mice, points, gold, drop rates, cheese conversions, and clear estimates for all 8 Gauntlet levels.",
+    "description": "Compare rewards, potion drops, cheese conversions and estimated catches across all eight tiers.",
     "url": "/guides/kings-gauntlet",
     "updated": "2026-11-26",
     "category": "guide",
@@ -682,7 +689,7 @@
   {
     "id": "reddit-area-guides",
     "name": "Community Area Guides",
-    "description": "Hunters' guides to each area on the r/mousehunt wiki, kept current, with both Limited Edition and standard trap options.",
+    "description": "Area guides from the r/mousehunt wiki with Limited Edition and standard trap options.",
     "url": "https://www.reddit.com/r/mousehunt/wiki/guide",
     "source": "Reddit",
     "category": "guide",
@@ -691,7 +698,7 @@
   {
     "id": "mapping-superguide",
     "name": "Superguide to Maps and Map Terms",
-    "description": "Treasure map terms and the mapping economy, explained.",
+    "description": "Treasure map terms and how hunters trade map spots.",
     "url": "https://www.reddit.com/r/mousehunt/comments/5fcmpt/superguide_to_maps_and_map_terms/",
     "source": "Reddit",
     "category": "guide",
@@ -703,7 +710,7 @@
   {
     "id": "minlucks",
     "name": "Minlucks",
-    "description": "The luck that guarantees a catch for every mouse, with each power type.",
+    "description": "Compare the luck you need by power type.",
     "url": "/minlucks",
     "category": "tool",
     "locations": [
