@@ -1,0 +1,456 @@
+.guide {
+  --rule: 1px solid var(--line);
+  padding-top: var(--space-12);
+}
+.masthead,
+.masthead > div,
+.masthead a,
+.bar,
+.buttons,
+.swatches li,
+.copyHint,
+.scale li,
+.swatches button {
+  display: flex;
+  align-items: center;
+}
+.masthead,
+.bar,
+.copyHint {
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.masthead {
+  padding-bottom: var(--space-8);
+  border-bottom: 3px double var(--muted);
+}
+.masthead > div,
+.buttons {
+  gap: var(--space-6);
+  font-size: 0.92rem;
+  flex-wrap: wrap;
+}
+.masthead a,
+.buttons a {
+  margin-top: 0;
+  gap: var(--space-2);
+}
+.book {
+  display: grid;
+  grid-template-columns: minmax(10rem, 1fr) minmax(0, 4.5fr);
+  gap: var(--column-gap);
+  margin-top: var(--space-8);
+}
+.book nav {
+  align-self: start;
+  position: sticky;
+  top: var(--space-6);
+}
+.book nav a {
+  display: block;
+  padding: 0.65rem 0;
+  border-bottom: 1px dashed var(--line);
+  font-size: 0.92rem;
+}
+.book nav a:first-child {
+  padding-top: 0.25rem;
+}
+.book nav a:last-child {
+  border: 0;
+}
+.book article > section + section {
+  border-top: var(--rule);
+  margin-top: var(--space-12);
+  padding-top: var(--space-8);
+}
+.book h2 {
+  font-size: clamp(1.55rem, 2.7vw, 2.2rem);
+}
+.book h3 {
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+.book p {
+  line-height: 1.65;
+  max-width: 68ch;
+}
+.book :is(h2, h3, p) + p {
+  margin-top: 0.7rem;
+}
+.rule {
+  display: grid;
+  grid-template-columns: 5.6rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4);
+  padding-block: var(--space-4);
+  border-bottom: 1px dashed var(--line);
+}
+.rule:last-child {
+  padding-bottom: 0;
+  border: 0;
+}
+.rule img {
+  justify-self: center;
+  border-radius: var(--radius-control);
+}
+.rule:last-child img {
+  height: 4rem;
+  object-fit: cover;
+}
+.rule p {
+  max-width: 70ch;
+  font-size: 0.96rem;
+}
+.bar [role='group'] {
+  width: 11rem;
+  margin: 0;
+  font-size: 0.9rem;
+}
+.sample {
+  margin-top: var(--space-6);
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--lift);
+  overflow: hidden;
+}
+.landscape {
+  --mark-size: clamp(1.55rem, 4.2vw, 3.5rem);
+  background:
+    linear-gradient(90deg, var(--wash) 38%, transparent 70%),
+    url('/images/field-guide/gnawnia-map.webp') right center / 65% auto no-repeat,
+    var(--wash);
+  aspect-ratio: 3.9;
+  display: flex;
+  align-items: center;
+  padding-left: 4%;
+}
+.sample[data-mode='dark'] .landscape {
+  background-blend-mode: normal, soft-light;
+}
+.sampleBody {
+  display: grid;
+  align-items: center;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  gap: var(--space-4);
+  padding: var(--space-4);
+}
+.sampleField,
+.badges {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  align-items: center;
+}
+.sampleField {
+  margin-top: 0.65rem;
+  font-size: 0.9rem;
+}
+.sampleField select {
+  flex: 1;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--field-edge);
+  background: var(--field);
+  color: var(--ink);
+  padding: 0.5rem;
+}
+.sampleField select:focus-visible {
+  outline-color: var(--plum);
+}
+.badges {
+  padding: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+.copyHint,
+.book code,
+.swatches small,
+.values small {
+  color: var(--muted);
+  font-size: var(--size-note);
+}
+.copyHint {
+  margin-top: var(--space-8);
+  margin-bottom: 0.4rem;
+  gap: 0.2rem;
+}
+.copyHint [role='status'] {
+  color: var(--plum);
+  font-weight: 600;
+}
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--space-8);
+}
+.swatches li {
+  border-bottom: var(--rule);
+  padding: 0.65rem 0;
+  gap: var(--space-3);
+}
+.swatches li > span {
+  width: 2.8rem;
+  height: 2.8rem;
+  flex: none;
+  outline: 1px solid #7775;
+  outline-offset: -1px;
+  border-radius: var(--radius-control);
+}
+.swatches button,
+.scale,
+.book code,
+.values {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.83rem;
+}
+.swatches button {
+  overflow-wrap: anywhere;
+  min-height: 1.6rem;
+  font-weight: 650;
+}
+.swatches li > button {
+  flex: none;
+  margin-left: auto;
+  color: var(--plum);
+  gap: 0.35rem;
+  font-weight: 500;
+  min-height: 2.5rem;
+}
+.type,
+.copy,
+.index,
+.scale,
+.values {
+  margin-top: var(--space-6);
+}
+.type > div,
+.copy > div,
+.values > div,
+.index a {
+  display: grid;
+  grid-template-columns: minmax(10rem, 1fr) minmax(0, 2.5fr);
+  align-items: center;
+  gap: var(--space-4);
+  padding: 1.1rem 0;
+  border-top: 1px dashed var(--line);
+  font-size: 0.95rem;
+}
+.type dt,
+.copy dt {
+  font-weight: 650;
+}
+.type dd {
+  line-height: 1.25;
+}
+.type > div:nth-child(-n + 2) dd {
+  font-family: var(--field-type), sans-serif;
+  font-weight: 900;
+  line-height: 1.15;
+}
+.type > div:last-child dd {
+  color: var(--muted);
+}
+.type code,
+.values small,
+.demo code {
+  display: block;
+  font-weight: 400;
+  margin-top: 0.3rem;
+}
+.scale {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-8);
+  margin-bottom: var(--space-6);
+}
+.scale li {
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.scale li span {
+  height: 1.5rem;
+  background: var(--plum);
+}
+.book details {
+  margin-top: var(--space-4);
+}
+.book summary {
+  color: var(--plum);
+  font-weight: 650;
+  padding-block: 0.6rem;
+}
+.values > div {
+  font-size: 0.86rem;
+  padding: 0.6rem 0;
+}
+.demo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: start;
+  gap: var(--column-gap);
+  padding-block: var(--space-6);
+  font-size: 0.95rem;
+}
+.demo + .demo {
+  border-top: 1px dashed var(--line);
+  align-items: center;
+}
+.demo:last-child {
+  padding-bottom: 0;
+}
+.demo code {
+  margin-top: var(--space-4);
+  font-size: 0.77rem;
+}
+.odds {
+  padding: var(--space-6);
+  border: var(--rule);
+  background: var(--panel);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--lift);
+  font-size: 0.88rem;
+}
+.odds h3 {
+  font:
+    900 1.35rem/1.25 var(--field-type),
+    sans-serif;
+}
+.search.search {
+  color: var(--muted);
+  gap: 0.8rem;
+}
+.search button {
+  color: var(--plum);
+  background: transparent;
+  border: none;
+  text-decoration: underline;
+  text-underline-offset: 0.2rem;
+  font-weight: 650;
+  padding: 0;
+  min-height: 2.7rem;
+}
+.search button:hover {
+  color: var(--ink);
+  background: transparent;
+}
+.index a {
+  grid-template-columns: minmax(9rem, 1fr) minmax(0, 2.5fr) auto;
+}
+.index span {
+  color: var(--muted);
+  font-weight: 400;
+}
+@media (max-width: 62rem) {
+  .book {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+    margin-top: var(--space-4);
+  }
+  .book nav {
+    position: static;
+    display: flex;
+    gap: 0 var(--space-4);
+    flex-wrap: wrap;
+  }
+  .book nav a[href] {
+    border: none;
+    padding: 0.45rem 0;
+    font-size: 0.87rem;
+    text-decoration: underline;
+    text-underline-offset: 0.2rem;
+  }
+}
+@media (max-width: 46rem) {
+  .guide {
+    padding-top: var(--space-6);
+  }
+  .masthead {
+    padding-bottom: var(--space-6);
+  }
+  .masthead > div {
+    font-size: 0.85rem;
+    gap: var(--space-4);
+  }
+  .masthead a[class] {
+    font-size: 0.85rem;
+  }
+  .rule {
+    grid-template-columns: 3.3rem minmax(0, 1fr);
+    align-items: start;
+    gap: 0.85rem;
+  }
+  .rule p {
+    font-size: 0.92rem;
+  }
+  .rule img {
+    margin-top: 0.25rem;
+  }
+  .landscape {
+    --mark-size: clamp(1.3rem, 5.2vw, 2.45rem);
+    aspect-ratio: 3.25;
+  }
+  .swatches,
+  .demo {
+    grid-template-columns: 100%;
+  }
+  .bar [role='group'] {
+    width: 9.5rem;
+  }
+  .type > div,
+  .copy > div,
+  .values > div,
+  .index a {
+    grid-template-columns: 100%;
+    gap: 0.6rem;
+  }
+  .type code {
+    display: inline;
+    margin-left: 0.7rem;
+    font-size: 0.76rem;
+  }
+
+  .scale {
+    column-gap: var(--space-4);
+  }
+  .odds {
+    padding: var(--space-3);
+  }
+  .index a {
+    grid-template-columns: 1fr auto;
+  }
+  .index a span {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .book article > section + section {
+    margin-top: var(--space-8);
+    padding-top: var(--space-6);
+  }
+}
+@media print {
+  .guide {
+    padding-top: 0;
+  }
+  .book {
+    display: block;
+  }
+  .book nav,
+  .masthead > div,
+  .copyHint,
+  .bar [role='group'] {
+    display: none;
+  }
+  .demo,
+  .rule,
+  .type > div,
+  .swatches li,
+  .sample {
+    break-inside: avoid;
+  }
+  .sample,
+  .swatches,
+  .scale {
+    print-color-adjust: exact;
+  }
+}
