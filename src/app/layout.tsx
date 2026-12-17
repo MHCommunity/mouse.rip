@@ -24,7 +24,7 @@ import type { Metadata, Viewport } from 'next';
 import { scriptJson } from '@/components/json-ld';
 
 const SITE_DESCRIPTION =
-  'A community-built MouseHunt hub: every mouse and item with minlucks, drops, and prices, plus guides, calculators, extensions, userscripts, and spreadsheets.';
+  'Look up MouseHunt minlucks, drops and item prices. Compare traps and bait, check location timers and find guides from other hunters.';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://mouse.rip'),
@@ -76,8 +76,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   colorScheme: 'light dark',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#fbfaf8' },
-    { media: '(prefers-color-scheme: dark)', color: '#0c0a09' },
+    { media: '(prefers-color-scheme: light)', color: '#fcf6e9' },
+    { media: '(prefers-color-scheme: dark)', color: '#1c1722' },
   ],
 };
 

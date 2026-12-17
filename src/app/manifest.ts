@@ -6,11 +6,11 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'mouse.rip: MouseHunt Resources',
     short_name: 'mouse.rip',
-    description: 'Community-built MouseHunt guides, extensions, tools, spreadsheets, and userscripts.',
+    description: 'MouseHunt guides, calculators, mice and items.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#fbfaf8',
-    theme_color: '#fbfaf8',
+    background_color: '#fcf6e9',
+    theme_color: '#fcf6e9',
     icons: [
       { src: '/android-chrome-192x192.png', sizes: '192x192', type: 'image/png' },
       { src: '/android-chrome-512x512.png', sizes: '512x512', type: 'image/png' },

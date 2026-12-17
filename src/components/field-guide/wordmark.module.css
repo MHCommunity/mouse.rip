@@ -1,0 +1,15 @@
+.mark {
+  display: inline-flex;
+  vertical-align: middle;
+  align-items: center;
+  gap: 0.2em;
+  font:
+    900 var(--mark-size, 1.8rem)/1 var(--field-type),
+    sans-serif;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+.mark img {
+  width: 1.25em;
+  height: auto;
+}

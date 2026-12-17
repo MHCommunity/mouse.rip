@@ -96,6 +96,14 @@ body {
   }
 }
 
+@utility section-title {
+  font:
+    900 var(--size-heading)/1.25 var(--field-type),
+    sans-serif;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+
 /* Tabular figures for the site's many stat/data tables and numbers. */
 table,
 .tabular-nums {
@@ -177,7 +185,13 @@ table,
 }
 
 @utility tool-card {
-  @apply flex h-full items-start gap-4 rounded-2xl bg-white p-4 shadow-xs ring-1 ring-zinc-200 transition hover:-translate-y-0.5 hover:shadow-md hover:ring-pink-200 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:bg-zinc-900 dark:ring-zinc-800 dark:hover:ring-pink-900;
+  @apply flex h-full items-center gap-4 rounded-(--radius-panel) border border-(--line) bg-(--panel) p-3.5 shadow-(--lift) transition-colors hover:border-(--plum) sm:p-4;
+  & :is(h2, h3, h4) {
+    font:
+      900 1.1rem/1.25 var(--field-type),
+      sans-serif;
+    letter-spacing: -0.015em;
+  }
 }
 
 /* Rounded chips: a pill without colour or behaviour, and the usual linked one. */
@@ -215,6 +229,10 @@ table,
 /* Under a cell's main figure on phones: what a column hidden there would have said. */
 @utility cell-note {
   @apply block text-xs font-normal text-zinc-600 sm:hidden dark:text-zinc-400;
+}
+
+@utility source-link {
+  @apply font-semibold text-(--plum) underline decoration-current/35 underline-offset-4 hover:decoration-current;
 }
 
 /* A mouse, item or location named in a table row. */
