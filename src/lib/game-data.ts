@@ -1,4 +1,5 @@
 import 'server-only';
+import { packIndex } from './item-records';
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -181,12 +182,23 @@ export function getMapRelationsForItem(itemId: number): MapRelation[] {
 
 const getFoundIn = lazy(() => readJson<Record<string, Omit<FoundInConvertible, 'slug'>[]>>('item-found-in.json'));
 
+const getPacks = lazy(() => packIndex(getItems(), getFoundIn()));
+export function getPackRewards(id: number) {
+  const { fixed, recorded } = getPacks();
+  return (fixed.get(id) ?? recorded.get(id) ?? []).map((reward) => ({ ...reward, slug: itemSlugForId(reward.id) }));
+}
+
 /** The convertibles (chests, gift baskets…) that an item can come out of. */
 export function getConvertiblesContaining(itemId: number): FoundInConvertible[] {
-  return (getFoundIn()[String(itemId)] ?? []).map((source) => ({
-    ...source,
-    slug: source.id ? itemSlugForId(source.id) : undefined,
-  }));
+  const { fixed, sources } = getPacks();
+  // Put guaranteed sources before the long list of possible rewards.
+  return [...(sources.get(itemId) ?? []), ...(getFoundIn()[String(itemId)] ?? [])]
+    .sort((a, b) => Number(fixed.has(b.id ?? -1)) - Number(fixed.has(a.id ?? -1)))
+    .map((source) => ({
+      id: source.id,
+      name: source.name,
+      slug: source.id ? itemSlugForId(source.id) : undefined,
+    }));
 }
 
 const getContents = lazy(() => readJson<Record<string, ConvertibleRow[]>>('convertible-contents.json'));

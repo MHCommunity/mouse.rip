@@ -8,6 +8,7 @@ export const ITEM_PAGE_DATA = [
   'item-found-in.json',
   'convertible-contents.json',
   'item-drops.json',
+  'catch-rate.json',
 ] as const;
 
 export const MOUSE_PAGE_DATA = [

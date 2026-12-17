@@ -15,16 +15,16 @@ export const CLASSIFICATION_ORDER = [
 
 export const CLASSIFICATION_DESCRIPTIONS: Record<string, string> = {
   weapon: "Traps that determine your setup's power and power type.",
-  base: 'Bases that sit under your trap and add power, luck, and other bonuses.',
+  base: 'Add power, luck, and other bonuses to your trap.',
   bait: 'Cheese and other bait used to attract mice.',
   trinket: 'Charms that add bonuses to your setup while armed.',
   potion: 'Potions that convert items into cheese and other goods.',
-  crafting_item: 'Ingredients and materials used in crafting recipes.',
-  convertible: 'Chests, gifts, and other openables with rewards inside.',
-  collectible: 'Trophies, keepsakes, and other collectibles.',
-  stat: 'Currencies, resources, codices, and other items you hold rather than arm.',
+  crafting_item: 'Recipe ingredients, trap parts, and blueprints.',
+  convertible: 'Chests, gifts, and other items you can open for rewards.',
+  collectible: 'Trophies, keepsakes, and journal themes.',
+  stat: 'Currencies, resources, codices, and other items you can’t arm.',
   map_piece: 'Keys, maps, and passes that unlock travel to new locations.',
-  skin: 'Cosmetic skins that change how a trap looks.',
+  skin: 'Change how your trap looks.',
 };
 
 /** The game's internal names for charms ("trinket") and special items ("stat") aren't the ones players use. */
@@ -125,4 +125,13 @@ export function orderClassifications(present: Iterable<string>): string[] {
     ...CLASSIFICATION_ORDER.filter((key) => set.has(key)),
     ...[...set].filter((key) => !CLASSIFICATION_ORDER.includes(key)).sort(),
   ];
+}
+
+// The game calls all six pieces "Lost Puzzle Piece". Their type keys identify
+// the pieces, but their numeric IDs are not in puzzle order.
+const puzzleParts = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth'];
+export function itemDisplayName(item: { name: string; type: string }) {
+  const piece = /^lost_chest_piece_(.+)_stat_item$/.exec(item.type)?.[1];
+  const index = piece ? puzzleParts.indexOf(piece) : -1;
+  return index < 0 ? item.name : `${item.name} (${index + 1} of ${puzzleParts.length})`;
 }
