@@ -1,0 +1,948 @@
+{
+  "catch_acolyte_adv": {
+    "areas": [
+      "bazaar",
+      "catacombs",
+      "forbidden_grove",
+      "acolyte_realm"
+    ],
+    "mice": [
+      {
+        "type": "acolyte",
+        "name": "Acolyte Mouse"
+      }
+    ]
+  },
+  "catch_archer_adv": {
+    "areas": [
+      "training_grounds"
+    ],
+    "mice": [
+      {
+        "type": "archer",
+        "name": "Archer Mouse"
+      }
+    ]
+  },
+  "catch_balack_the_banished_adv": {
+    "areas": [
+      "dracano",
+      "cape_clawed",
+      "jungle_of_dread",
+      "balacks_cove"
+    ],
+    "mice": [
+      {
+        "type": "balack_the_banished",
+        "name": "Balack the Banished"
+      }
+    ]
+  },
+  "catch_captain_croissant_adv": {
+    "areas": [
+      "windmill"
+    ],
+    "mice": [
+      {
+        "type": "captain_croissant",
+        "name": "Captain Croissant Mouse"
+      }
+    ]
+  },
+  "catch_chieftains_adv": {
+    "areas": [
+      "cape_clawed",
+      "nerg_plains",
+      "elub_shore",
+      "derr_dunes"
+    ],
+    "mice": [
+      {
+        "type": "nerg_chieftain",
+        "name": "Nerg Chieftain Mouse"
+      },
+      {
+        "type": "elub_chieftain",
+        "name": "Elub Chieftain Mouse"
+      },
+      {
+        "type": "derr_chieftain",
+        "name": "Derr Chieftain Mouse"
+      }
+    ]
+  },
+  "catch_crystal_behemoth_adv": {
+    "areas": [
+      "fungal_cavern"
+    ],
+    "mice": [
+      {
+        "type": "crystal_behemoth",
+        "name": "Crystal Behemoth Mouse"
+      }
+    ]
+  },
+  "catch_cyclops_adv": {
+    "areas": [
+      "calm_clearing"
+    ],
+    "mice": [
+      {
+        "type": "cyclops",
+        "name": "Cyclops Mouse"
+      }
+    ]
+  },
+  "catch_dragon_adv": {
+    "areas": [
+      "cape_clawed",
+      "elub_shore",
+      "nerg_plains",
+      "derr_dunes",
+      "jungle_of_dread",
+      "dracano"
+    ],
+    "mice": [
+      {
+        "type": "dragon",
+        "name": "Dragon Mouse"
+      }
+    ]
+  },
+  "catch_dwarf_adv": {
+    "areas": [
+      "laboratory"
+    ]
+  },
+  "catch_eclipse_adv": {
+    "areas": [
+      "bazaar",
+      "kings_gauntlet"
+    ],
+    "mice": [
+      {
+        "type": "eclipse",
+        "name": "Eclipse Mouse"
+      }
+    ]
+  },
+  "catch_fairy_adv": {
+    "areas": [
+      "great_gnarled_tree"
+    ],
+    "mice": [
+      {
+        "type": "fairy",
+        "name": "Fairy Mouse"
+      }
+    ]
+  },
+  "catch_granite_adv": {
+    "areas": [
+      "harbour"
+    ]
+  },
+  "catch_icewing_adv": {
+    "areas": [
+      "slushy_shoreline",
+      "iceberg"
+    ],
+    "mice": [
+      {
+        "type": "icewing",
+        "name": "Icewing"
+      }
+    ]
+  },
+  "catch_jungle_of_dread_mice_adv": {
+    "areas": [
+      "cape_clawed",
+      "nerg_plains",
+      "elub_shore",
+      "derr_dunes",
+      "jungle_of_dread"
+    ]
+  },
+  "catch_kings_adv": {
+    "areas": [
+      "seasonal_garden",
+      "zugzwang_tower"
+    ],
+    "mice": [
+      {
+        "type": "mystic_king",
+        "name": "Mystic King Mouse"
+      },
+      {
+        "type": "tech_king",
+        "name": "Technic King Mouse"
+      }
+    ]
+  },
+  "catch_library_boss_adv": {
+    "areas": [
+      "zugzwang_tower",
+      "zugzwang_library"
+    ],
+    "mice": [
+      {
+        "type": "library_boss",
+        "name": "Zurreal the Eternal"
+      }
+    ]
+  },
+  "catch_living_garden_mice_adv": {
+    "areas": [
+      "desert_oasis",
+      "lost_city",
+      "sand_dunes"
+    ],
+    "mice": [
+      {
+        "type": "twisted_carmine",
+        "name": "Twisted Carmine"
+      }
+    ]
+  },
+  "catch_lycan_adv": {
+    "areas": [
+      "laboratory",
+      "mousoleum"
+    ],
+    "mice": [
+      {
+        "type": "hween_2011_boss",
+        "name": "Mousevina von Vermin"
+      }
+    ]
+  },
+  "catch_master_of_the_dojo_adv": {
+    "areas": [
+      "bazaar",
+      "dojo",
+      "meditation_room",
+      "pinnacle_chamber"
+    ],
+    "mice": [
+      {
+        "type": "master_of_the_dojo",
+        "name": "Master of the Dojo"
+      }
+    ]
+  },
+  "catch_ninja_adv": {
+    "areas": [
+      "mountain"
+    ],
+    "mice": [
+      {
+        "type": "abominable_snow",
+        "name": "Abominable Snow Mouse"
+      }
+    ]
+  },
+  "catch_rift_black_widow_adv": {
+    "areas": [
+      "rift_whisker_woods"
+    ],
+    "mice": [
+      {
+        "type": "rift_black_widow",
+        "name": "Monstrous Black Widow Mouse"
+      }
+    ]
+  },
+  "catch_rift_field_adv": {
+    "areas": [
+      "rift_gnawnia"
+    ],
+    "mice": [
+      {
+        "type": "rift_field",
+        "name": "Goliath Field Mouse"
+      }
+    ]
+  },
+  "catch_rift_menace_adv": {
+    "areas": [
+      "rift_burroughs"
+    ],
+    "mice": [
+      {
+        "type": "rift_menace",
+        "name": "Menace of the Rift Mouse"
+      }
+    ]
+  },
+  "catch_tritus_adv": {
+    "areas": [
+      "sunken_city"
+    ],
+    "mice": [
+      {
+        "type": "tritus",
+        "name": "Tritus Mouse"
+      }
+    ]
+  },
+  "catch_warmonger_adv": {
+    "areas": [
+      "desert_warpath"
+    ],
+    "mice": [
+      {
+        "type": "desert_boss",
+        "name": "Warmonger Mouse"
+      }
+    ]
+  },
+  "catch_zombie_adv": {
+    "areas": [
+      "town_of_digby"
+    ]
+  },
+  "complete_claw_shot_wanted_poster_adv": {
+    "areas": [
+      "claw_shot_city"
+    ]
+  },
+  "complete_gnawnian_express_run_adv": {
+    "areas": [
+      "train_station"
+    ]
+  },
+  "complete_muridae_market_adv": {
+    "areas": [
+      "desert_city"
+    ]
+  },
+  "complete_town_of_gnawnia_bounties_adv": {
+    "areas": [
+      "town_of_gnawnia"
+    ]
+  },
+  "craft_ocean_navigation_kit_adv": {
+    "areas": [
+      "ss_huntington_ii"
+    ]
+  },
+  "craft_ss_huntington_adv": {
+    "areas": [
+      "lagoon",
+      "great_gnarled_tree"
+    ],
+    "mice": [
+      {
+        "type": "hydra",
+        "name": "Hydra Mouse"
+      }
+    ]
+  },
+  "get_rift_detector_adv": {
+    "areas": [
+      "desert_oasis"
+    ]
+  },
+  "catch_retired_minotaur_adv": {
+    "areas": [
+      "labyrinth",
+      "ancient_city"
+    ],
+    "mice": [
+      {
+        "type": "retired_minotaur",
+        "name": "Retired Minotaur Mouse"
+      }
+    ]
+  },
+  "catch_hween_2015_boss_adv": {
+    "areas": [
+      "special_event_location"
+    ]
+  },
+  "catch_xmas_2015_boss_adv": {
+    "areas": [
+      "special_event_location"
+    ]
+  },
+  "catch_lny_2015_boss_adv": {
+    "areas": [
+      "special_event_location"
+    ]
+  },
+  "complete_birthday_2016_adv": {
+    "areas": [
+      "special_event_location"
+    ]
+  },
+  "catch_rift_master_of_the_dojo_adv": {
+    "areas": [
+      "rift_furoma"
+    ],
+    "mice": [
+      {
+        "type": "rift_dojo_master",
+        "name": "Grand Master of the Dojo Mouse"
+      }
+    ]
+  },
+  "catch_hween_2016_boss_adv": {
+    "areas": [
+      "special_event_location"
+    ]
+  },
+  "complete_fort_rox_adv": {
+    "areas": [
+      "fort_rox"
+    ],
+    "mice": [
+      {
+        "type": "monster_of_the_meteor",
+        "name": "Monster of the Meteor"
+      }
+    ]
+  },
+  "catch_xmas_2016_boss_adv": {
+    "areas": [
+      "special_event_location"
+    ]
+  },
+  "catch_lny_2017_boss_adv": {
+    "areas": [
+      "town_of_gnawnia",
+      "great_gnarled_tree",
+      "dojo",
+      "ss_huntington_ii",
+      "kings_gauntlet",
+      "claw_shot_city",
+      "desert_city",
+      "rift_gnawnia",
+      "fungal_cavern"
+    ]
+  },
+  "complete_birthday_2017_adv": {
+    "areas": [
+      "special_event_location"
+    ]
+  },
+  "catch_rift_acolyte_adv": {
+    "areas": [
+      "rift_bristle_woods"
+    ],
+    "mice": [
+      {
+        "type": "rift_acolyte",
+        "name": "Absolute Acolyte Mouse"
+      }
+    ]
+  },
+  "complete_pollution_outbreak_adv": {
+    "areas": [
+      "pollution_outbreak"
+    ]
+  },
+  "catch_ful_mina_adv": {
+    "areas": [
+      "moussu_picchu"
+    ],
+    "mice": [
+      {
+        "type": "ful_mina_mountain_queen",
+        "name": "Ful'Mina the Mountain Queen"
+      }
+    ]
+  },
+  "catch_hween_2017_boss_adv": {
+    "areas": [
+      "town_of_gnawnia",
+      "mountain",
+      "dojo",
+      "slushy_shoreline",
+      "sunken_city",
+      "desert_warpath",
+      "desert_city",
+      "fungal_cavern",
+      "moussu_picchu",
+      "rift_gnawnia"
+    ]
+  },
+  "catch_xmas_2017_boss_adv": {
+    "areas": [
+      "special_event_location"
+    ]
+  },
+  "catch_lny_2018_boss_adv": {
+    "areas": [
+      "town_of_gnawnia",
+      "great_gnarled_tree",
+      "dojo",
+      "ss_huntington_ii",
+      "kings_gauntlet",
+      "claw_shot_city",
+      "desert_city",
+      "rift_gnawnia",
+      "fungal_cavern",
+      "moussu_picchu"
+    ]
+  },
+  "complete_birthday_2018_adv": {
+    "areas": [
+      "special_event_location"
+    ]
+  },
+  "complete_queso_river": {
+    "areas": [
+      "queso_river",
+      "queso_plains",
+      "queso_quarry"
+    ],
+    "mice": [
+      {
+        "type": "spice_sorcerer",
+        "name": "Inferna the Engulfed"
+      }
+    ]
+  },
+  "catch_hween_2018_boss_adv": {
+    "areas": [
+      "town_of_gnawnia",
+      "mountain",
+      "laboratory",
+      "mousoleum",
+      "dojo",
+      "slushy_shoreline",
+      "sunken_city",
+      "desert_warpath",
+      "desert_city",
+      "queso_river",
+      "fungal_cavern",
+      "moussu_picchu",
+      "rift_gnawnia"
+    ]
+  },
+  "catch_xmas_2018_boss_adv": {
+    "areas": [
+      "special_event_location"
+    ]
+  },
+  "catch_lny_2019_boss_adv": {
+    "areas": [
+      "town_of_gnawnia",
+      "laboratory",
+      "great_gnarled_tree",
+      "dojo",
+      "ss_huntington_ii",
+      "kings_gauntlet",
+      "claw_shot_city",
+      "desert_city",
+      "rift_gnawnia",
+      "fungal_cavern",
+      "moussu_picchu",
+      "queso_river"
+    ]
+  },
+  "complete_birthday_2019_adv": {
+    "areas": [
+      "super_brie_factory"
+    ]
+  },
+  "complete_queso_geyser_adv": {
+    "areas": [
+      "queso_geyser",
+      "queso_river",
+      "queso_plains",
+      "queso_quarry"
+    ],
+    "mice": [
+      {
+        "type": "geyser_eruption_dragon_wildfire",
+        "name": "Kalor'ignis of the Geyser"
+      }
+    ]
+  },
+  "catch_rift_eclipse_adv": {
+    "areas": [
+      "rift_valour"
+    ],
+    "mice": [
+      {
+        "type": "rift_gaunt_final_eclipse",
+        "name": "The Total Eclipse"
+      }
+    ]
+  },
+  "complete_hween_2019_adv": {
+    "areas": [
+      "town_of_gnawnia",
+      "mountain",
+      "laboratory",
+      "dojo",
+      "slushy_shoreline",
+      "sunken_city",
+      "desert_warpath",
+      "desert_city",
+      "queso_river",
+      "fungal_cavern",
+      "moussu_picchu",
+      "rift_gnawnia",
+      "rift_valour"
+    ]
+  },
+  "catch_xmas_2019_boss_adv": {
+    "areas": [
+      "special_event_location"
+    ]
+  },
+  "catch_lny_2020_boss_adv": {
+    "areas": [
+      "town_of_gnawnia",
+      "laboratory",
+      "great_gnarled_tree",
+      "dojo",
+      "ss_huntington_ii",
+      "kings_gauntlet",
+      "claw_shot_city",
+      "desert_city",
+      "rift_gnawnia",
+      "fungal_cavern",
+      "moussu_picchu",
+      "queso_river"
+    ]
+  },
+  "complete_birthday_2020_adv": {
+    "areas": [
+      "super_brie_factory"
+    ]
+  },
+  "complete_floating_islands_adv": {
+    "areas": [
+      "moussu_picchu",
+      "floating_islands"
+    ]
+  },
+  "complete_hween_2020_adv": {
+    "areas": [
+      "town_of_gnawnia",
+      "mountain",
+      "laboratory",
+      "dojo",
+      "slushy_shoreline",
+      "sunken_city",
+      "desert_warpath",
+      "desert_city",
+      "queso_river",
+      "fungal_cavern",
+      "moussu_picchu",
+      "rift_gnawnia",
+      "rift_valour",
+      "floating_islands"
+    ]
+  },
+  "catch_xmas_2020_boss_adv": {
+    "areas": [
+      "special_event_location"
+    ]
+  },
+  "catch_lny_2021_boss_adv": {
+    "areas": [
+      "town_of_gnawnia",
+      "laboratory",
+      "great_gnarled_tree",
+      "dojo",
+      "ss_huntington_ii",
+      "claw_shot_city",
+      "desert_city",
+      "rift_gnawnia",
+      "fungal_cavern",
+      "moussu_picchu",
+      "queso_river",
+      "floating_islands"
+    ]
+  },
+  "complete_birthday_2021_adv": {
+    "areas": [
+      "super_brie_factory"
+    ]
+  },
+  "complete_sky_palace_adv": {
+    "areas": [
+      "floating_islands"
+    ],
+    "mice": [
+      {
+        "type": "empyrean_treasure_guardian",
+        "name": "Empyrean Empress"
+      }
+    ]
+  },
+  "complete_hween_2021_adv": {
+    "areas": [
+      "halloween_event_location"
+    ]
+  },
+  "catch_xmas_2021_boss_adv": {
+    "areas": [
+      "special_event_location"
+    ]
+  },
+  "complete_lny_lantern_2022_adv": {
+    "areas": [
+      "town_of_gnawnia",
+      "laboratory",
+      "great_gnarled_tree",
+      "dojo",
+      "ss_huntington_ii",
+      "claw_shot_city",
+      "desert_city",
+      "rift_gnawnia",
+      "fungal_cavern",
+      "moussu_picchu",
+      "queso_river",
+      "floating_islands"
+    ]
+  },
+  "complete_birthday_2022_adv": {
+    "areas": [
+      "super_brie_factory"
+    ]
+  },
+  "complete_folklore_forest_adv": {
+    "areas": [
+      "floating_islands",
+      "foreword_farm",
+      "prologue_pond",
+      "table_of_contents"
+    ],
+    "mice": [
+      {
+        "type": "mythweaver",
+        "name": "Mythweaver"
+      }
+    ]
+  },
+  "complete_hween_2022_adv": {
+    "areas": [
+      "halloween_event_location"
+    ]
+  },
+  "catch_xmas_2022_boss_adv": {
+    "areas": [
+      "winter_hunt_grove",
+      "winter_hunt_workshop",
+      "winter_hunt_fortress"
+    ]
+  },
+  "complete_lny_lantern_2023_adv": {
+    "areas": [
+      "town_of_gnawnia",
+      "laboratory",
+      "great_gnarled_tree",
+      "dojo",
+      "ss_huntington_ii",
+      "claw_shot_city",
+      "desert_city",
+      "rift_gnawnia",
+      "fungal_cavern",
+      "moussu_picchu",
+      "queso_river",
+      "floating_islands",
+      "foreword_farm"
+    ]
+  },
+  "complete_birthday_2023_adv": {
+    "areas": [
+      "super_brie_factory"
+    ]
+  },
+  "complete_bountiful_beanstalk_adv": {
+    "areas": [
+      "table_of_contents",
+      "bountiful_beanstalk"
+    ],
+    "mice": [
+      {
+        "type": "mythical_giant_king",
+        "name": "Mythical Giant King"
+      }
+    ]
+  },
+  "complete_hween_2023_adv": {
+    "areas": [
+      "halloween_event_location"
+    ]
+  },
+  "catch_xmas_2023_boss_adv": {
+    "areas": [
+      "winter_hunt_grove",
+      "winter_hunt_workshop",
+      "winter_hunt_fortress"
+    ]
+  },
+  "complete_lny_lantern_2024_adv": {
+    "areas": [
+      "town_of_gnawnia",
+      "laboratory",
+      "great_gnarled_tree",
+      "dojo",
+      "ss_huntington_ii",
+      "claw_shot_city",
+      "desert_city",
+      "rift_gnawnia",
+      "fungal_cavern",
+      "moussu_picchu",
+      "queso_river",
+      "floating_islands",
+      "foreword_farm",
+      "bountiful_beanstalk"
+    ]
+  },
+  "complete_birthday_2024_adv": {
+    "areas": [
+      "super_brie_factory"
+    ]
+  },
+  "complete_school_of_sorcery_adv": {
+    "areas": [
+      "bountiful_beanstalk",
+      "school_of_sorcery"
+    ],
+    "mice": [
+      {
+        "type": "mythical_master_sorcerer",
+        "name": "Mythical Master Sorcerer"
+      }
+    ]
+  },
+  "complete_draconic_depths_prerelease_adv": {
+    "areas": [
+      "ronzas_traveling_shoppe"
+    ]
+  },
+  "complete_draconic_depths_adv": {
+    "areas": [
+      "school_of_sorcery",
+      "draconic_depths"
+    ],
+    "mice": [
+      {
+        "type": "mythical_dragon_emperor",
+        "name": "Mythical Dragon Emperor"
+      }
+    ]
+  },
+  "complete_hween_2024_adv": {
+    "areas": [
+      "halloween_event_location"
+    ]
+  },
+  "catch_xmas_2024_boss_adv": {
+    "areas": [
+      "winter_hunt_grove",
+      "winter_hunt_workshop",
+      "winter_hunt_fortress"
+    ]
+  },
+  "complete_lny_lantern_2025_adv": {
+    "areas": [
+      "town_of_gnawnia",
+      "laboratory",
+      "great_gnarled_tree",
+      "dojo",
+      "ss_huntington_ii",
+      "claw_shot_city",
+      "rift_gnawnia",
+      "fungal_cavern",
+      "moussu_picchu",
+      "queso_river",
+      "floating_islands",
+      "foreword_farm",
+      "bountiful_beanstalk"
+    ]
+  },
+  "complete_birthday_2025_adv": {
+    "areas": [
+      "super_brie_factory"
+    ]
+  },
+  "complete_afterword_acres_adv": {
+    "areas": [
+      "draconic_depths",
+      "afterword_acres",
+      "epilogue_falls"
+    ]
+  },
+  "complete_epilogue_falls_adv": {
+    "areas": [
+      "epilogue_falls"
+    ],
+    "mice": [
+      {
+        "type": "falls_guardian",
+        "name": "Nyagarha the Falls Guardian"
+      }
+    ]
+  },
+  "complete_hween_2025_adv": {
+    "areas": [
+      "halloween_event_location"
+    ]
+  },
+  "catch_xmas_2025_boss_adv": {
+    "areas": [
+      "winter_hunt_grove",
+      "winter_hunt_workshop",
+      "winter_hunt_fortress"
+    ]
+  },
+  "complete_conclusion_cliffs_adv": {
+    "areas": [
+      "conclusion_cliffs"
+    ],
+    "mice": [
+      {
+        "type": "ultimate_mythweaver",
+        "name": "Ultimate Mythweaver"
+      }
+    ]
+  },
+  "complete_lny_lantern_2026_adv": {
+    "areas": [
+      "town_of_gnawnia",
+      "laboratory",
+      "great_gnarled_tree",
+      "dojo",
+      "ss_huntington_ii",
+      "claw_shot_city",
+      "rift_gnawnia",
+      "fungal_cavern",
+      "moussu_picchu",
+      "queso_river",
+      "floating_islands",
+      "foreword_farm",
+      "bountiful_beanstalk",
+      "conclusion_cliffs"
+    ]
+  },
+  "complete_birthday_2026_adv": {
+    "areas": [
+      "super_brie_factory"
+    ]
+  },
+  "complete_cerulean_skyport_adv": {
+    "areas": [
+      "floating_islands",
+      "cerulean_skyport"
+    ],
+    "mice": [
+      {
+        "type": "captain_crook",
+        "name": "Captain Crook"
+      }
+    ]
+  },
+  "complete_hween_2026_adv": {
+    "areas": [
+      "halloween_event_location"
+    ]
+  }
+}
