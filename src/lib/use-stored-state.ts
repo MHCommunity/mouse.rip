@@ -1,5 +1,6 @@
 'use client';
 
+import { planFromLink } from './result-export';
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 
 const noSubscribe = () => () => {};
@@ -24,13 +25,14 @@ export function useStoredState<T>(
 ): [T, (next: T | ((current: T) => T)) => void] {
   const stored = useSyncExternalStore(
     noSubscribe,
-    () => read(key),
+    () => window.location.search + '#' + (read(key) ?? ''),
     () => null,
   );
   const saved = useMemo(() => {
     if (!stored) return undefined;
     try {
-      return parse(JSON.parse(stored));
+      const split = stored.indexOf('#');
+      return planFromLink(stored.slice(0, split), parse) ?? parse(JSON.parse(stored.slice(split + 1)));
     } catch {
       // Something other than our JSON is stored under the key.
       return undefined;

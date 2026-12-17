@@ -74,9 +74,7 @@ export function descriptionToParagraphs(description?: string): string[] {
 /**
  * A short label for a set of power types that share a value.
  *
- * "Any" only when every type is present, "All but Rift" when one or two are missing, and a plain
- * list otherwise. Saying "Any" for a mouse one type can't catch sends hunters
- * into hunts that can't succeed.
+ * "Any" only when every type is present, "All but Rift" when one or two are missing, and a plain list otherwise.
  */
 export function powerTypeSetLabel(types: readonly string[]): string {
   const present = new Set(types);
