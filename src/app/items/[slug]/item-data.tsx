@@ -2,13 +2,20 @@ import React from 'react';
 
 import { Link } from '@/components/site-link';
 
+import { packListings, openingEffects } from '@/lib/item-records';
+import { researchEnvelopes } from '@/lib/research-assignments';
+import { AssignmentOptions, ResearchSource } from '@/components/research-assignments';
 import { LocationCell } from '@/components/mhct-cells';
 import type { ConvertibleRow, FoundInConvertible, ItemDropper, MapRelation } from '@/types';
 import { formatCompactNumber, formatCount, formatNumber } from '@/utils';
 import { itemImageUrl } from '@/lib/image-urls';
+import { Obtain, ItemUses } from './item-sources';
+import type { getItemSources } from '@/lib/item-sources';
 import { ConvertibleContents } from './convertible-contents';
 import { SectionHeading } from '@/components/section-heading';
 import { ScrollTable } from '@/components/scroll-table';
+import { getGameItemBySlug, itemSlug } from '@/lib/game-data';
+import { archiveSightings, type pastSources } from '@/lib/past-sources';
 import { SourceLink } from '@/components/source-link';
 import { GameImage } from '@/components/game-image';
 
@@ -94,8 +101,13 @@ function DropsTable({ rows }: { rows: ItemDropper[] }) {
  */
 export function ItemData({
   itemId,
+  itemType,
+  sources,
+  canObtain,
   obtainHint,
+  past,
   contents,
+  packRewards,
   isConvertible = false,
   drops,
   foundIn,
@@ -103,8 +115,13 @@ export function ItemData({
   itemSlugs,
 }: {
   itemId: number;
+  itemType: string;
+  sources: ReturnType<typeof getItemSources>;
+  canObtain: boolean;
   obtainHint?: string;
+  past?: ReturnType<typeof pastSources.get>;
   contents: ConvertibleRow[];
+  packRewards: (FoundInConvertible & { quantity?: number })[];
   /** A convertible with no contents on record still says so, rather than leaving out the section. */
   isConvertible?: boolean;
   drops: ItemDropper[];
@@ -113,18 +130,100 @@ export function ItemData({
   /** Slugs for the ids named in `mapRelations`. */
   itemSlugs: Record<number, string>;
 }) {
+  const sighting = archiveSightings.get(itemType);
+  const listing = packListings[itemType];
   return (
     <div className="mt-10 space-y-10">
-      {(obtainHint || drops.length > 0 || foundIn.length > 0) && (
+      {contents.length > 0 && <ConvertibleContents itemId={itemId} rows={contents} />}
+      {isConvertible && contents.length === 0 && !mapRelations.some((row) => row.scrollCase.id === itemId) && (
         <section>
-          <SectionHeading>How to get it</SectionHeading>
-
-          {obtainHint && (
-            <p className="mt-3 rounded-2xl bg-amber-50 px-4 py-3 text-sm font-medium text-amber-950 ring-1 ring-amber-200 dark:bg-amber-950/40 dark:text-amber-100 dark:ring-amber-900">
-              {obtainHint}
+          <SectionHeading id="contents">{openingEffects[itemType] ? 'What it does' : "What's inside"}</SectionHeading>
+          {openingEffects[itemType] ? (
+            <p className="mt-3 max-w-prose text-sm/6">{openingEffects[itemType]}</p>
+          ) : researchEnvelopes.has(itemType) ? (
+            <AssignmentOptions type={itemType} />
+          ) : packRewards.length ? (
+            <>
+              <ul className="mt-3 flex flex-wrap gap-3">
+                {packRewards.map((reward) => (
+                  <li className="flex items-center gap-1 font-semibold" key={reward.id}>
+                    {reward.quantity && <>{formatNumber(reward.quantity)} × </>}
+                    <SourceChip source={reward} />
+                  </li>
+                ))}
+              </ul>
+              {listing?.note && <p className="mt-3 max-w-prose text-sm/6">{listing.note}</p>}
+              {listing?.months && (
+                <p className="mt-2 text-sm/6">
+                  You also get the Lucky Golden Shield for {formatCount(listing.months, 'month')}.
+                </p>
+              )}
+              <p className="mt-2 text-sm text-(--muted)">
+                {packRewards[0].quantity ? (
+                  'Quantities from the in-game listing.'
+                ) : (
+                  <>
+                    <SourceLink source="mhct" /> recorded these rewards in bulk openings. Individual drop rates are
+                    unknown.
+                  </>
+                )}
+              </p>
+            </>
+          ) : past?.rewards?.length && past.source ? (
+            <>
+              <PastItems types={past.rewards} />
+              <p className="mt-2 max-w-prose text-sm/6 text-(--muted)">
+                A{' '}
+                <a className="source-link" href={past.source}>
+                  hunter’s guide
+                </a>{' '}
+                lists these possible rewards. The odds are unknown.
+              </p>
+            </>
+          ) : (
+            <p className="mt-2 text-sm text-(--muted)">
+              <SourceLink source="mhct" /> has no record of the contents yet.
             </p>
           )}
+        </section>
+      )}
 
+      {canObtain && (
+        <section>
+          <SectionHeading id="obtain">How to get it</SectionHeading>
+
+          {obtainHint && <p className="mt-3 max-w-prose text-sm/6 text-(--ink)">{obtainHint}</p>}
+
+          <ResearchSource type={itemType} />
+          {past && (
+            <p className="mt-3 max-w-prose text-sm/6 text-(--ink)">
+              {past.hint}
+              {past.source && (
+                <>
+                  {' '}
+                  <a className="source-link" href={past.source}>
+                    {past.source.startsWith('https://www.mousehuntgame.com/')
+                      ? 'Game announcement'
+                      : past.source.includes('dbgames.info')
+                        ? 'Shop listing'
+                        : 'Hunter’s guide'}
+                  </a>
+                </>
+              )}
+            </p>
+          )}
+          {past?.related?.length && <PastItems types={past.related} />}
+          {sighting && (
+            <p className="mt-3 max-w-prose text-sm/6 text-(--ink)">
+              In {sighting.year}, <SourceLink source="mhct" /> recorded this item on{' '}
+              {sighting.catches.toLocaleString('en-US')} catches of{' '}
+              <Link className="source-link" href={'/mice/' + sighting.mouse.replaceAll('_', '-')}>
+                {sighting.name}
+              </Link>
+              . Hunt bonuses can also add loot.
+            </p>
+          )}
+          <Obtain sources={sources} />
           {drops.length > 0 && (
             <div className="mt-5">
               <h3 className="text-sm font-semibold text-zinc-900 dark:text-white">Hunting drops</h3>
@@ -169,15 +268,7 @@ export function ItemData({
         </section>
       )}
 
-      {contents.length > 0 && <ConvertibleContents itemId={itemId} rows={contents} />}
-      {isConvertible && contents.length === 0 && (
-        <section>
-          <SectionHeading>What's inside</SectionHeading>
-          <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
-            <SourceLink source="mhct" /> has no record of what this one holds yet.
-          </p>
-        </section>
-      )}
+      <ItemUses sources={sources} type={itemType} />
 
       {mapRelations.length > 0 && <MapRelations itemId={itemId} relations={mapRelations} itemSlugs={itemSlugs} />}
     </div>
@@ -201,7 +292,7 @@ function MapRelations({
 
   return (
     <section>
-      <SectionHeading>{isScrollCase ? 'Maps it opens' : 'Which map awards it'}</SectionHeading>
+      <SectionHeading id="item-maps">{isScrollCase ? 'Maps it opens' : 'Which map awards it'}</SectionHeading>
       <div className="mt-4 space-y-3">
         {relations.map((relation) => (
           <div
@@ -266,6 +357,24 @@ function ItemChipLink({
 }
 
 /** A chest or other openable this item comes out of, as a pill with its picture. */
+function PastItems({ types }: { types: string[] }) {
+  return (
+    <ul className="mt-3 flex flex-wrap gap-2">
+      {types.map((type) => {
+        const slug = itemSlug(type);
+        const item = getGameItemBySlug(slug);
+        return (
+          item && (
+            <li key={type}>
+              <SourceChip source={{ name: item.name, slug }} />
+            </li>
+          )
+        );
+      })}
+    </ul>
+  );
+}
+
 function SourceChip({ source }: { source: { name: string; slug?: string } }) {
   return source.slug ? (
     <Link href={`/items/${source.slug}`} className="pill-link min-h-9">

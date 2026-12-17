@@ -75,6 +75,8 @@ test('Show all is still on after a visit to an item and Back, at the same place 
 
   const link = page.locator(results).nth(700);
   await link.scrollIntoViewIfNeeded();
+  await expect(link.locator('img')).toBeVisible();
+  expect(await page.locator(results).locator('img').count()).toBeLessThan(await page.locator(results).count());
   const before = await page.evaluate(() => window.scrollY);
   await link.click();
   await expect(page).toHaveURL(/\/items\/[a-z0-9-]+$/);
@@ -82,4 +84,37 @@ test('Show all is still on after a visit to an item and Back, at the same place 
   await expect(page).toHaveURL(/\/items\?tradable=1$/);
   await expect.poll(() => page.locator(results).count()).toBeGreaterThan(700);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before - 400);
+});
+
+test('slow artwork leaves room for item navigation and resumes after Back', async ({ page }) => {
+  await page.goto('/items');
+  const artwork = Promise.withResolvers<void>();
+  await page.route('**/images/items/icons/**', async (route) => {
+    await artwork.promise;
+    await route.fallback();
+  });
+
+  const results = page.locator('main ul a[href^="/items/"]');
+  const link = results.nth(700);
+  try {
+    await page.getByText('Tradable only').click();
+    await expect(results).toHaveCount(400);
+    await expect(page).toHaveURL(/\/items\?tradable=1$/);
+    await expect(results.locator('img').first()).toBeVisible();
+    await page.getByRole('button', { name: 'Show all' }).click();
+    await link.scrollIntoViewIfNeeded();
+    // With every thumbnail stalled, even a jump into a new section should
+    // leave only one small batch in flight. The text link still works.
+    expect(await results.locator('img').count()).toBeLessThanOrEqual(16);
+    await link.click();
+    await expect(page).toHaveURL(/\/items\/[a-z0-9-]+$/);
+  } finally {
+    artwork.resolve();
+  }
+
+  await page.goBack();
+  await expect(page).toHaveURL(/\/items\?tradable=1$/);
+  await expect(link).toBeInViewport();
+  await expect(link.locator('img')).toBeVisible();
+  await expect.poll(() => link.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
 });

@@ -32,7 +32,7 @@ describe('mouse pages', () => {
     expect(glazy).toBeDefined();
     if (!glazy) return;
     const { description } = mouseSeo(glazy, getMouseAttraction(glazy.id));
-    expect(description).toMatch(/^Best caught in .+ with .+, at a \d+\.\d+% attraction rate\./);
+    expect(description).toMatch(/^.+ has a \d+\.\d+% attraction rate in .+ with .+\./);
   });
 
   test('a long description is cut at a word, with an ellipsis', () => {
@@ -53,6 +53,21 @@ describe('mouse pages', () => {
 });
 
 describe('item pages', () => {
+  test('identically named items have distinct search results', () => {
+    const titles = new Set<string>();
+    const descriptions = new Set<string>();
+    for (const item of getAllGameItems()) {
+      const { title, description } = itemSeo(item, {
+        contents: getConvertibleContents(item.id),
+        drops: getItemDrops(item.id),
+      });
+      titles.add(title);
+      descriptions.add(description);
+    }
+    expect(titles.size).toBe(getAllGameItems().length);
+    expect(descriptions.size).toBe(getAllGameItems().length);
+  });
+
   test('every title and description reads cleanly and fits a search result', () => {
     const problems: string[] = [];
     for (const item of getAllGameItems()) {

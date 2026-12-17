@@ -1,10 +1,16 @@
-import clsx from 'clsx';
+import { StatIcon, type Stat } from '@/components/trap-stat';
+import { LocationCell } from '@/components/mhct-cells';
+import { SourceLink } from '@/components/source-link';
+import { adventure, titleAchievement } from '@/lib/adventures';
+import { AdventureDetails, RankRequirement } from '@/components/adventure-book';
+import { PowerTypeName } from '@/components/power-type';
 import { notFound } from 'next/navigation';
 import React from 'react';
 
+import { SectionLinks } from '@/components/field-guide/section-links';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { ExternalRefs } from '@/components/external-refs';
-import { Heading } from '@/components/heading';
+import { Profile } from '@/components/field-guide/profile';
 import { Link } from '@/components/site-link';
 
 import { getLocations, getTitles } from '@/lib/site-data';
@@ -12,12 +18,14 @@ import {
   estimatorParamFor,
   getAllGameItems,
   getConvertibleContents,
+  getPackRewards,
   getConvertiblesContaining,
   getGameItemBySlug,
   getItemDrops,
   getMapRelationsForItem,
   itemSlug,
   itemSlugForId,
+  mouseSlug,
   prepareGameData,
 } from '@/lib/game-data';
 import { ITEM_PAGE_DATA } from '@/lib/game-data-files';
@@ -28,7 +36,16 @@ import { itemJsonLd, itemSeo } from '@/lib/entity-seo';
 import { itemImageUrl } from '@/lib/image-urls';
 import { ogCard, pageMetadata } from '@/seo';
 import { formatNumber, titleCase } from '@/utils';
-import { classificationLabel, classificationName } from '@/lib/item-classifications';
+import { itemDisplayName, classificationLabel, classificationName } from '@/lib/item-classifications';
+import { baitNotes } from '@/lib/bait-notes';
+import { cheeseHunts } from '@/lib/cheese-hunts';
+import { researchEnvelopes, researchQuests } from '@/lib/research-assignments';
+import { availabilityLabels, itemAvailability } from '@/lib/item-availability';
+import { HuntHistory } from './hunt-history';
+import { archiveSightings, pastBaitHunts, pastSources } from '@/lib/past-sources';
+import { springEggs } from '@/lib/spring-eggs';
+import { historicalSources, openingEffects, pastMapSource } from '@/lib/item-records';
+import { getItemSources } from '@/lib/item-sources';
 import { ItemData } from './item-data';
 import { MarketPrice } from './market-price';
 import { SectionHeading } from '@/components/section-heading';
@@ -70,8 +87,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     description,
     path: `/items/${slug}`,
     image: ogCard({
-      title: item.name,
-      eyebrow: classificationName(item.classification),
+      title: itemDisplayName(item),
       subtitle: cardSubtitle || undefined,
       image: cardImage,
       accent: 'blue',
@@ -93,10 +109,6 @@ function slugsForRelations(relations: MapRelation[]): Record<number, string> {
     }
   }
   return slugs;
-}
-
-function pickImage(item: ReturnType<typeof getGameItemBySlug>): string | undefined {
-  return item?.images ? itemImageUrl(item.type, 'large') : undefined;
 }
 
 let itemsByClassification: Map<string, GameItem[]> | null = null;
@@ -221,46 +233,58 @@ function relatedItems(item: GameItem): GameItem[] {
     .map(({ peer }) => peer);
 }
 
-function StatRow({ label, value }: { label: string; value: React.ReactNode }) {
+function ItemStat({ label, value, stat }: { stat?: Stat; label: string; value: React.ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-4 px-4 py-2.5">
-      <span className="shrink-0 text-sm text-zinc-600 dark:text-zinc-400">{label}</span>
-      <span className="min-w-0 text-right text-sm font-medium break-words text-zinc-900 tabular-nums dark:text-white">
-        {value}
-      </span>
+    <div className="min-w-0">
+      <dt className="flex items-center gap-1 text-xs text-(--muted)">
+        {stat && <StatIcon stat={stat} />}
+        {label}
+      </dt>
+      <dd className="mt-1 text-sm font-semibold wrap-anywhere tabular-nums sm:text-base">{value}</dd>
     </div>
   );
 }
 
-function StatsTable({ stats }: { stats: GameItemStats }) {
+function ItemStats({ stats }: { stats: GameItemStats }) {
   const rows: React.ReactNode[] = [];
 
   if (stats.power_type) {
     rows.push(
-      <StatRow
+      <ItemStat
         key="power_type"
         label="Power type"
         value={
           <span
             className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${POWER_TYPE_CHIP[stats.power_type] ?? ''}`}
           >
-            {powerTypeLabel(stats.power_type)}
+            <PowerTypeName type={stats.power_type} />
           </span>
         }
       />,
     );
   }
-  if (stats.has_power) rows.push(<StatRow key="power" label="Power" value={stats.power_formatted ?? stats.power} />);
+  if (stats.has_power)
+    rows.push(<ItemStat key="power" stat="power" label="Power" value={stats.power_formatted ?? stats.power} />);
   if (stats.has_power_bonus && stats.power_bonus)
-    rows.push(<StatRow key="power_bonus" label="Power bonus" value={stats.power_bonus_formatted} />);
+    rows.push(
+      <ItemStat key="power_bonus" stat="power_bonus" label="Power bonus" value={stats.power_bonus_formatted} />,
+    );
   if (stats.has_attraction_bonus && stats.attraction_bonus)
-    rows.push(<StatRow key="attraction_bonus" label="Attraction bonus" value={stats.attraction_bonus_formatted} />);
+    rows.push(
+      <ItemStat
+        key="attraction_bonus"
+        stat="attraction_bonus"
+        label="Attraction bonus"
+        value={stats.attraction_bonus_formatted}
+      />,
+    );
   if (stats.has_luck && stats.luck)
-    rows.push(<StatRow key="luck" label="Luck" value={stats.luck_formatted ?? stats.luck} />);
+    rows.push(<ItemStat key="luck" stat="luck" label="Luck" value={stats.luck_formatted ?? stats.luck} />);
   if (stats.has_cheese_effect && stats.cheese_effect)
     rows.push(
-      <StatRow
+      <ItemStat
         key="cheese_effect"
+        stat="cheese_effect"
         label="Cheese effect"
         value={
           <span
@@ -277,9 +301,11 @@ function StatsTable({ stats }: { stats: GameItemStats }) {
         }
       />,
     );
+  if (stats.min_points)
+    rows.push(<ItemStat key="min_points" label="Minimum points" value={formatNumber(stats.min_points)} />);
   if (stats.has_min_title && stats.min_title)
     rows.push(
-      <StatRow
+      <ItemStat
         key="min_title"
         label="Minimum title"
         value={
@@ -297,12 +323,9 @@ function StatsTable({ stats }: { stats: GameItemStats }) {
   if (rows.length === 0) return null;
 
   return (
-    <section className="mt-6">
-      <SectionHeading>Stats</SectionHeading>
-      <div className="mt-2 divide-y divide-zinc-100 overflow-hidden rounded-2xl bg-white/80 ring-1 ring-zinc-200/80 dark:divide-zinc-800 dark:bg-white/5 dark:ring-zinc-700/60">
-        {rows}
-      </div>
-    </section>
+    <dl aria-label="Stats" className="mt-5 grid grid-cols-2 gap-4 border-t border-(--line) pt-4 sm:grid-cols-3">
+      {rows}
+    </dl>
   );
 }
 
@@ -313,8 +336,10 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
   if (!item) notFound();
   await prepareGameData(ITEM_PAGE_DATA);
 
-  const paragraphs = descriptionToParagraphs(item.description);
-  const image = pickImage(item);
+  const entry = adventure(item);
+  const achievement = titleAchievement(item);
+  const paragraphs = achievement ? [] : descriptionToParagraphs(item.description);
+  const image = item.images ? itemImageUrl(item.type, 'large') : undefined;
   const stats = item.has_stats && typeof item.has_stats === 'object' ? item.has_stats : null;
 
   // `is_convertible` is false on every item in the catalog, so the classification
@@ -326,7 +351,9 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
   const flags: { label: string; limit?: boolean }[] = [
     item.is_tradable ? { label: 'Tradable' } : null,
     item.is_givable ? { label: 'Givable' } : null,
-    item.is_limited_edition ? { label: 'Limited edition', limit: true } : null,
+    ...itemAvailability(item.id)
+      .filter((key) => key !== 'unknown')
+      .map((key) => ({ label: availabilityLabels[key], limit: key === 'limited' || key === 'retired' })),
     item.is_quantity_limited
       ? {
           label:
@@ -341,11 +368,36 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
   ].filter(Boolean) as { label: string; limit?: boolean }[];
 
   const ranks = stats ? rankNote(item, stats) : null;
-  const estimatorParam = estimatorParamFor(item.type);
-  const environments = itemEnvironments(item);
+  const estimatorParam = ['weapon', 'base', 'trinket'].includes(item.classification)
+    ? estimatorParamFor(item.type)
+    : undefined;
+  const hunts = item.classification === 'bait' ? cheeseHunts(item.type) : [];
+  const environments = entry ? [] : itemEnvironments(item);
   const mapRelations = getMapRelationsForItem(item.id);
   const contents = isConvertible ? getConvertibleContents(item.id) : [];
   const drops = getItemDrops(item.id);
+  const opensMap = mapRelations.some((row) => row.scrollCase.id === item.id);
+  const foundIn = getConvertiblesContaining(item.id);
+  const sources = getItemSources(item.type);
+  const past = pastSources.get(item.type);
+  const obtainHint =
+    item.obtain_hint || historicalSources[item.type] || (!mapRelations.length ? pastMapSource(item) : undefined);
+  const egg = springEggs.get(item.type);
+  const canObtain = Boolean(
+    past ||
+    archiveSightings.has(item.type) ||
+    obtainHint ||
+    item.type === 'library_point_collectible' ||
+    researchQuests.has(item.type) ||
+    researchEnvelopes.get(item.type)?.points !== undefined ||
+    drops.length ||
+    foundIn.length ||
+    sources.shops.length ||
+    sources.recipes.length ||
+    sources.store.length ||
+    sources.madeWithPotion.length ||
+    sources.smashedFrom.length,
+  );
   const related = relatedItems(item);
   const skinFor = skinTarget(item);
   const skins = (stats?.has_skins && stats.skins ? stats.skins : [])
@@ -356,21 +408,18 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
     <div>
       <JsonLd data={itemJsonLd(item, { contents, drops }, slug, image)} />
 
-      <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Items', href: '/items' }, { name: item.name }]} />
+      <Breadcrumbs
+        items={[{ name: 'Home', href: '/' }, { name: 'Items', href: '/items' }, { name: itemDisplayName(item) }]}
+      />
 
-      <header className="rounded-3xl bg-linear-to-br from-pink-50 via-white to-amber-50 p-4 ring-1 ring-pink-100/80 sm:gap-6 sm:p-6 dark:from-pink-950/30 dark:via-zinc-900 dark:to-amber-950/20 dark:ring-zinc-800">
-        <div className="flex items-start gap-4 sm:gap-6">
-          {image && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={image}
-              alt=""
-              className="size-20 shrink-0 rounded-2xl bg-white object-contain p-2 shadow-sm ring-1 ring-zinc-950/5 sm:size-40 dark:ring-white/10"
-            />
-          )}
-          <div className="min-w-0">
-            <Heading>{item.name}</Heading>
-            <div className="mt-3 flex flex-wrap items-center gap-2">
+      <Profile
+        itemArt
+        name={itemDisplayName(item)}
+        compact={!stats}
+        image={item.images ? itemImageUrl(item.type, 'portrait') : undefined}
+        summary={
+          <>
+            <div className="flex flex-wrap items-center gap-2">
               <Link
                 href={`/items/type/${item.classification}`}
                 title={`All ${classificationLabel(item.classification).toLowerCase()}`}
@@ -391,6 +440,68 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
                 </span>
               ))}
             </div>
+            {entry && (
+              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+                <Link className="source-link" href={'/titles#' + entry.rank.id}>
+                  {entry.rank.name} or higher
+                </Link>
+                <Link
+                  className="source-link"
+                  href={'/items/type/adventure#' + (entry.archived ? 'past-adventures' : entry.rank.id)}
+                >
+                  {entry.archived
+                    ? entry.year
+                      ? 'Past adventure (' + entry.year + ')'
+                      : 'Past adventure'
+                    : 'Adventures at this rank'}
+                </Link>
+              </div>
+            )}
+            {item.classification === 'bait' && !hunts.length && (
+              <p className="mt-3 text-sm text-(--muted)">
+                {baitNotes[item.type] ? (
+                  <>
+                    {baitNotes[item.type]}{' '}
+                    {item.type === 'fusion_fondue_cheese' && (
+                      <Link className="source-link" href="/mice/m400">
+                        How to find M400
+                      </Link>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    {!canObtain && !item.is_tradable && 'No verified source for this cheese. '}The catch rate estimator
+                    has no hunting records for it.
+                  </>
+                )}
+              </p>
+            )}
+            {hunts.length > 0 && (
+              <div className="mt-3 text-sm">
+                <p className="font-semibold">Check catch rates with {item.name}</p>
+                <div className="mt-1 flex flex-wrap gap-x-4">
+                  {hunts.slice(0, 4).map((hunt) => (
+                    <Link key={hunt.href} className="py-1 source-link" href={hunt.href}>
+                      {hunt.name}
+                    </Link>
+                  ))}
+                </div>
+                {hunts.length > 4 && (
+                  <details className="mt-1">
+                    <summary className="cursor-pointer font-semibold text-(--plum)">
+                      Show {hunts.length - 4} more locations
+                    </summary>
+                    <div className="mt-2 flex flex-wrap gap-x-4">
+                      {hunts.slice(4).map((hunt) => (
+                        <Link key={hunt.href} className="py-1 source-link" href={hunt.href}>
+                          {hunt.name}
+                        </Link>
+                      ))}
+                    </div>
+                  </details>
+                )}
+              </div>
+            )}
             {skinFor && (
               <p className="mt-3 text-sm text-zinc-600 dark:text-zinc-400">
                 A skin for the{' '}
@@ -403,12 +514,12 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
                 .
               </p>
             )}
-          </div>
-        </div>
-        {/* Under the picture on a phone, where beside it would squeeze the table; under the title from sm up. */}
+          </>
+        }
+      >
         {(stats || ranks || estimatorParam) && (
-          <div className={clsx('max-w-md', image && 'sm:ml-46')}>
-            {stats && <StatsTable stats={stats} />}
+          <div className="max-w-lg">
+            {stats && <ItemStats stats={stats} />}
             {ranks && <p className="mt-2 text-xs text-zinc-600 tabular-nums dark:text-zinc-400">{ranks}</p>}
             {estimatorParam && (
               <p className="mt-3 text-sm">
@@ -422,24 +533,101 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
             )}
           </div>
         )}
-      </header>
+      </Profile>
 
-      {item.is_tradable && <MarketPrice itemId={item.id} />}
+      <SectionLinks
+        sections={[
+          entry && ['adventure', 'Hunting locations'],
+          achievement && ['rank', 'How to earn this title'],
+          !hunts.length && pastBaitHunts.has(item.type) && ['past-hunts', 'Past hunts'],
+          egg && ['spring-hunt', 'Spring Egg Hunt'],
+          isConvertible &&
+            (!opensMap || contents.length > 0) && [
+              'contents',
+              openingEffects[item.type] && !contents.length ? 'What it does' : "What's inside",
+            ],
+          canObtain && ['obtain', 'How to get it'],
+          Boolean(
+            sources.trades.length ||
+            sources.ingredientFor.length ||
+            sources.potionUses.length ||
+            sources.parts.length ||
+            sources.discards,
+          ) && ['uses', 'Uses'],
+          mapRelations.length > 0 && [
+            'item-maps',
+            opensMap ? 'Maps it opens' : canObtain ? 'Which map awards it' : 'How to get it',
+          ],
+          item.is_tradable && ['marketplace', 'Marketplace price'],
+          environments.length > 0 && ['environments', 'Locations'],
+          skins.length > 0 && ['skins', 'Skins'],
+          paragraphs.length > 0 && ['about-item', entry ? 'Adventure Book' : 'About'],
+        ]}
+      />
 
+      {entry && <AdventureDetails entry={entry} />}
+      {achievement && <RankRequirement {...achievement} />}
+      {!hunts.length && <HuntHistory type={item.type} />}
+      {egg && (
+        <section className="mt-8">
+          <SectionHeading id="spring-hunt">Spring Egg Hunt</SectionHeading>
+          <p className="mt-3 text-sm/6">
+            {egg.instruction}
+            {egg.mouse && (
+              <>
+                {egg.year ? 'Hunters found this egg while catching the ' : 'Catch '}
+                <Link href={'/mice/' + mouseSlug(egg.mouse.type)} className="source-link">
+                  {egg.mouse.name}
+                </Link>
+                {egg.areas.length ? ' in ' : '.'}
+              </>
+            )}
+            {egg.year && (
+              <>
+                {!egg.mouse && 'Hunters found this egg in '}
+                {egg.areas.map((area, i, list) => (
+                  <React.Fragment key={area}>
+                    {i > 0 && (i === list.length - 1 ? ' and ' : ', ')}
+                    <LocationCell location={area} />
+                  </React.Fragment>
+                ))}{' '}
+                during the {egg.year} event.
+              </>
+            )}
+          </p>
+          <p className="mt-1 text-sm text-(--muted)">
+            {egg.year && (
+              <>
+                Hunt records from <SourceLink source="mhct" />.{' '}
+              </>
+            )}
+            <Link href="/reference/spring-egg-hunt" className="source-link">
+              Find other eggs
+            </Link>
+          </p>
+        </section>
+      )}
       <ItemData
         itemId={item.id}
-        obtainHint={item.obtain_hint}
+        obtainHint={obtainHint}
+        past={past}
+        packRewards={isConvertible && !contents.length && !opensMap ? getPackRewards(item.id) : []}
         contents={contents}
         isConvertible={isConvertible}
         drops={drops}
-        foundIn={getConvertiblesContaining(item.id)}
+        foundIn={foundIn}
+        itemType={item.type}
+        sources={sources}
+        canObtain={canObtain}
         mapRelations={mapRelations}
         itemSlugs={slugsForRelations(mapRelations)}
       />
 
+      {item.is_tradable && <MarketPrice itemId={item.id} />}
+
       {environments.length > 0 && (
         <section className="mt-8">
-          <SectionHeading>Where you can use it</SectionHeading>
+          <SectionHeading id="environments">Where you can use it</SectionHeading>
           <div className="mt-3 flex flex-wrap gap-2">
             {environments.map((environment) =>
               environment.id ? (
@@ -465,7 +653,7 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
 
       {skins.length > 0 && (
         <section className="mt-8">
-          <SectionHeading>Skins</SectionHeading>
+          <SectionHeading id="skins">Skins</SectionHeading>
           <div className="mt-3 flex flex-wrap gap-2">
             {skins.map((skin) => (
               <Link key={skin.id} href={`/items/${itemSlug(skin.type)}`} className="pill-link">
@@ -481,7 +669,7 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
 
       {paragraphs.length > 0 && (
         <section className="mt-10">
-          <SectionHeading>About this item</SectionHeading>
+          <SectionHeading id="about-item">{entry ? 'From the Adventure Book' : 'About this item'}</SectionHeading>
           <div className="mt-3 max-w-3xl space-y-3 text-base/7 text-pretty text-zinc-600 dark:text-zinc-300">
             {paragraphs.map((paragraph, index) => (
               <p key={index}>{paragraph}</p>
@@ -500,7 +688,7 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
                   {peer.images?.thumbnail && (
                     <GameImage src={itemImageUrl(peer.type)} className="size-6 shrink-0 rounded" />
                   )}
-                  {peer.name}
+                  {itemDisplayName(peer)}
                 </Link>
               </li>
             ))}

@@ -6,6 +6,7 @@ import { Link } from '@/components/site-link';
 
 import type { ConvertibleRow } from '@/types';
 import { formatGold, formatNumber } from '@/utils';
+import { GameImage } from '@/components/game-image';
 import { itemImageUrl } from '@/lib/image-urls';
 import { SectionHeading } from '@/components/section-heading';
 import { SourceLink } from '@/components/source-link';
@@ -117,7 +118,7 @@ export function ConvertibleContents({ itemId, rows }: { itemId: number; rows: Co
 
   return (
     <section>
-      <SectionHeading>What's inside</SectionHeading>
+      <SectionHeading id="contents">What's inside</SectionHeading>
       <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
         From <SourceLink source="mhct" />.
       </p>
@@ -141,16 +142,7 @@ export function ConvertibleContents({ itemId, rows }: { itemId: number; rows: Co
                       href={`/items/${row.slug}`}
                       className="inline-flex items-center gap-2 transition hover:text-blue-700 dark:hover:text-blue-300"
                     >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={itemImageUrl(row.slug)}
-                        alt=""
-                        loading="lazy"
-                        className="size-6 shrink-0 rounded"
-                        onError={(event) => {
-                          event.currentTarget.style.visibility = 'hidden';
-                        }}
-                      />
+                      <GameImage src={itemImageUrl(row.slug)} className="size-6 shrink-0 rounded" />
                       {row.name}
                     </Link>
                   ) : (

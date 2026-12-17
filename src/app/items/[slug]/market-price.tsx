@@ -259,12 +259,15 @@ export function MarketPrice({ itemId }: { itemId: number }) {
     };
   }, [itemId, attempt]);
 
-  // Items with no marketplace history get no section at all.
-  if (state.status === 'empty') return null;
-
+  if (state.status === 'empty')
+    return (
+      <p id="marketplace" className="mt-8 text-sm text-(--muted)">
+        No price history available from Markethunt.
+      </p>
+    );
   return (
     <section className="mt-10">
-      <SectionHeading>Marketplace price</SectionHeading>
+      <SectionHeading id="marketplace">Marketplace price</SectionHeading>
 
       {state.status === 'loading' && attempt === 0 && (
         <div className="mt-4 h-64 animate-pulse rounded-lg bg-zinc-100 dark:bg-zinc-800" />

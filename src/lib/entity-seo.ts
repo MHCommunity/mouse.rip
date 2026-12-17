@@ -1,6 +1,9 @@
 import 'server-only';
 
 import type { AttractionRow, ConvertibleRow, GameItem, ItemDropper, Mouse } from '@/types';
+import { adventure, titleAchievement } from './adventures';
+import { itemDisplayName, classificationName } from '@/lib/item-classifications';
+import { getItemSources } from '@/lib/item-sources';
 import { POWER_TYPES, powerTypeLabel } from '@/lib/power-types';
 import { cleanDescription, formatNumber } from '@/utils';
 import { mouseImageUrl } from '@/lib/image-urls';
@@ -18,6 +21,12 @@ import { bestAttractionRow, formatAttractionRate } from '@/lib/attraction';
 
 /** Google truncates around 160; leave room rather than getting cut mid-word. */
 const MAX_DESCRIPTION = 158;
+
+// Keep the full in-game name when adding a suffix would crowd it out.
+function pageTitle(name: string, detail: string) {
+  const title = name + ': ' + detail;
+  return title.length <= 63 ? title : name;
+}
 
 function trim(text: string): string {
   if (text.length <= MAX_DESCRIPTION) return text;
@@ -51,7 +60,7 @@ export function mouseSeo(mouse: Mouse, attraction: AttractionRow[]) {
   const minluck = bestMinluck(mouse);
 
   const where = best
-    ? `Best caught in ${best.location}${best.stage ? ` (${best.stage})` : ''} with ${best.cheese}${best.charm ? ` and ${best.charm}` : ''}, at a ${formatAttractionRate(best.rate)} attraction rate.`
+    ? `${mouse.name} has a ${formatAttractionRate(best.rate)} attraction rate in ${best.location}${best.stage ? ` (${best.stage})` : ''} with ${best.cheese}${best.charm ? ` and ${best.charm}` : ''}.`
     : null;
 
   const luck = minluck ? `Minluck ${formatNumber(minluck.value)} ${powerTypeLabel(minluck.type)}.` : null;
@@ -65,11 +74,11 @@ export function mouseSeo(mouse: Mouse, attraction: AttractionRow[]) {
   const fallback = cleanDescription(mouse.description ?? '');
 
   return {
-    title: `${mouse.name}: How to Catch, Minluck & Attraction Rates`,
+    title: pageTitle(mouse.name, best ? 'Minluck & Attraction Rates' : 'Minluck & Stats'),
     description:
-      sentences(where, luck, worth) ||
+      sentences(where ?? (luck || worth ? mouse.name + '.' : null), luck, worth) ||
       trim(fallback) ||
-      `Stats, minlucks, and attraction rates for the ${mouse.name} in MouseHunt.`,
+      `${mouse.name} in MouseHunt.`,
   };
 }
 
@@ -92,7 +101,41 @@ interface ItemStats {
  */
 export function itemSeo(item: GameItem, { contents, drops }: { contents: ConvertibleRow[]; drops: ItemDropper[] }) {
   const stats = (item.has_stats && typeof item.has_stats === 'object' ? item.has_stats : null) as ItemStats | null;
-  const fallback = cleanDescription(item.description ?? '');
+  const name = itemDisplayName(item);
+  const entry = adventure(item);
+  if (entry) {
+    const areas = new Intl.ListFormat('en').format(entry.places.map((p) => p.name));
+    const text = entry.archived
+      ? `Past ${entry.rank.name} adventure${entry.year ? ' from ' + entry.year : ''}.`
+      : `Requires the rank of ${entry.rank.name} or higher.`;
+    return {
+      title: pageTitle(name, 'Adventure'),
+      description: trim(`${name}. ${text} Hunting locations include ${areas}.`),
+    };
+  }
+  const achievement = titleAchievement(item);
+  if (achievement)
+    return {
+      title: pageTitle(name, 'Wisdom Required'),
+      description: `Reach ${formatNumber(achievement.wisdom)} wisdom to earn the ${achievement.rank.name} title. Calculate how many hunts you need and see what this rank unlocks.`,
+    };
+  const fallback = cleanDescription(item.obtain_hint || item.description || '');
+  const { shops, recipes, smashedFrom } = getItemSources(item.type);
+  const source = recipes.length
+    ? `Craft ${recipes[0].quantity} with ${new Intl.ListFormat('en').format(recipes[0].ingredients.map((part) => formatNumber(part.quantity) + ' × ' + part.name))}.`
+    : shops.length
+      ? `Listed at ${shops[0].shop} for ${shops[0].price}${shops[0].requirement}.`
+      : null;
+
+  if (!source && !contents.length && !drops.length && !stats && smashedFrom.length) {
+    const parent = smashedFrom[0];
+    return {
+      title: pageTitle(name, 'How to Get It'),
+      description: sentences(
+        `Use the Hunter’s Hammer on ${parent.name} to get ${formatNumber(parent.quantity)} × ${name}. Smashing consumes the original item.`,
+      ),
+    };
+  }
 
   // A chest: what's in it, and how likely.
   if (contents.length > 0) {
@@ -103,19 +146,19 @@ export function itemSeo(item: GameItem, { contents, drops }: { contents: Convert
     const rest = contents.length - 2;
     const yields =
       rest > 0
-        ? `Can contain ${top}, plus ${formatNumber(rest)} other ${rest === 1 ? 'reward' : 'rewards'}.`
-        : `Can contain ${top}.`;
+        ? `${name} can contain ${top}, plus ${formatNumber(rest)} other ${rest === 1 ? 'reward' : 'rewards'}.`
+        : `${name} can contain ${top}.`;
 
     return {
-      title: `${item.name}: What's Inside & Drop Odds`,
-      description: sentences(yields, 'Full contents with the odds for each, plus where to get one.'),
+      title: pageTitle(name, "What's Inside & Drop Odds"),
+      description: sentences(yields, source),
     };
   }
 
   // A trap, base, or charm: its numbers are the reason anyone looks it up.
   if (stats?.has_power && stats.power) {
     const parts = [
-      `${formatNumber(stats.power)} ${stats.power_type ? powerTypeLabel(stats.power_type).toLowerCase() : ''} power`.trim(),
+      `${formatNumber(stats.power)} ${stats.power_type ? powerTypeLabel(stats.power_type).toLowerCase() + ' ' : ''}power`,
       stats.has_luck && stats.luck ? `${formatNumber(stats.luck)} luck` : null,
       stats.has_attraction_bonus && stats.attraction_bonus
         ? `${Math.round(stats.attraction_bonus * 100)}% attraction bonus`
@@ -123,11 +166,11 @@ export function itemSeo(item: GameItem, { contents, drops }: { contents: Convert
     ].filter(Boolean);
 
     return {
-      title: `${item.name}: Power, Luck & Stats`,
+      title: pageTitle(name, stats.has_luck && stats.luck ? 'Power, Luck & Stats' : 'Power & Stats'),
       description: sentences(
-        `${item.name}: ${parts.join(', ')}.`,
+        `${name}: ${parts.join(', ')}.`,
         stats.has_cheese_effect && stats.cheese_effect ? `${stats.cheese_effect}.` : null,
-        'Full stats and where to get it.',
+        source,
       ),
     };
   }
@@ -136,17 +179,24 @@ export function itemSeo(item: GameItem, { contents, drops }: { contents: Convert
   const bestDrop = drops[0];
   if (bestDrop) {
     return {
-      title: `${item.name}: Where It Drops & Drop Rates`,
+      title: pageTitle(name, 'Drop Rates & Locations'),
       description: sentences(
-        `${item.name} drops from ${bestDrop.mouse_name} in ${bestDrop.locations[0]}, at a ${bestDrop.drop_likelihood}% drop rate.`,
+        `${name} drops from ${bestDrop.mouse_name} in ${bestDrop.locations[0]}, at a ${bestDrop.drop_likelihood}% drop rate.`,
         drops.length > 1 ? `Dropped by ${formatNumber(drops.length)} mice.` : null,
       ),
     };
   }
 
   return {
-    title: `${item.name}: MouseHunt Item`,
-    description: trim(fallback) || `Stats, drop rates, and where to find the ${item.name} in MouseHunt.`,
+    title: pageTitle(
+      name,
+      recipes.length
+        ? 'Crafting Recipes'
+        : shops.length
+          ? 'Shop Prices'
+          : 'MouseHunt ' + classificationName(item.classification),
+    ),
+    description: sentences(`${name} in MouseHunt.`, source ?? fallback),
   };
 }
 
@@ -174,9 +224,9 @@ export function mouseJsonLd(mouse: Mouse, attraction: AttractionRow[], slug: str
     property('Gold', mouse.gold),
     mouse.group ? property('Group', mouse.group) : null,
     minluck ? property(`Minluck (${powerTypeLabel(minluck.type)})`, minluck.value) : null,
-    best ? property('Best cheese', best.cheese) : null,
-    best?.charm ? property('Best charm', best.charm) : null,
-    best ? property('Best location', best.location) : null,
+    best ? property('Cheese for attraction rate', best.cheese) : null,
+    best?.charm ? property('Charm for attraction rate', best.charm) : null,
+    best ? property('Location for attraction rate', best.location) : null,
     best ? property('Attraction rate', `${(best.rate / 100).toFixed(2)}%`) : null,
   ].filter(Boolean);
 
@@ -218,7 +268,7 @@ export function itemJsonLd(
   return {
     '@context': 'https://schema.org',
     '@type': 'Thing',
-    name: item.name,
+    name: itemDisplayName(item),
     description,
     url: `${SITE}/items/${slug}`,
     ...(image ? { image } : {}),
