@@ -7,6 +7,14 @@ import { PAGES } from './pages';
 /** Pages with their tools filled in, so the results get checked as well as the empty form. */
 const FILLED: { name: string; path: string; fill?: (page: Page) => Promise<void> }[] = [
   {
+    name: 'field-guide mouse lookup with no matches',
+    path: '/field-guide/minlucks',
+    fill: async (page) => {
+      await page.getByRole('combobox', { name: 'Search for a mouse' }).fill('zyxqqq');
+      await expect(page.getByText(/No matching mice/)).toBeVisible();
+    },
+  },
+  {
     name: 'map planner with a plan',
     path: '/map-planner',
     fill: async (page) => {
@@ -26,14 +34,17 @@ const FILLED: { name: string; path: string; fill?: (page: Page) => Promise<void>
     path: '/catch-rate-estimator?location=meadow&cheese=cheddar_cheese&weapon=floating_law_upgraded_weapon&base=rainbow_diamond_refractor_base&charm=ultimate_ancient_trinket',
     fill: async (page) => {
       await expect(page.getByText('Overall catch rate')).toBeVisible();
-      await page.getByText('Auras and other bonuses').click();
+      await page.getByText('Other bonuses').click();
     },
   },
   {
     name: 'best setup with results and my items',
     path: '/best-setup?location=fort_rox&stage=Midnight&cheese=crescent_cheese&own_weapons=dark_magic_mirror_weapon,acronym_weapon&own_bases=rift_base',
     fill: async (page) => {
-      await expect(page.getByText('The setups that catch the most mice per 100 hunts.')).toBeVisible();
+      await expect(page.locator('#results ol > li')).toHaveCount(2);
+      await page.getByRole('button', { name: 'Edit my items' }).click();
+      await page.getByText('Paste a gear list').click();
+      await page.getByLabel('Gear list', { exact: true }).fill('Clockwork Base, Power Charm');
     },
   },
   { name: 'rankings, focused on a mouse', path: '/mice/rankings?by=gold&mouse=glazed' },

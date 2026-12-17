@@ -6,6 +6,10 @@ import { describe, expect, test } from 'bun:test';
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { references, powerPages } from '@/lib/reference';
+import { POWER_TYPES } from '@/lib/power-types';
+import { guideBook, toolArt } from '@/components/field-guide/tools';
+import { previews } from '@/app/field-guide/previews';
 import sitemap from '@/app/sitemap';
 import miceGroups from '@/data/generated/mice-groups.json';
 import itemIndex from '@/data/generated/game-items-search.json';
@@ -41,6 +45,7 @@ function resolves(href: string): boolean {
   const url = new URL(href, 'https://mouse.rip');
   const pathname = decodeURIComponent(url.pathname).replace(/\/$/, '') || '/';
   if (staticPages.has(pathname)) return true;
+  if (pathname.startsWith('/reference/')) return [...references, ...powerPages].some((page) => page.href === pathname);
   if (fs.existsSync(path.join(ROOT, 'public', pathname)) && path.extname(pathname)) return true;
 
   const [, section, slug, extra] = pathname.split('/');
@@ -48,6 +53,8 @@ function resolves(href: string): boolean {
     return false;
   }
   switch (section) {
+    case 'field-guide':
+      return previews.some((example) => example.slug === slug);
     case 'mice':
       return Boolean(getMouseBySlug(slug));
     case 'items':
@@ -71,12 +78,17 @@ const broken = (hrefs: Iterable<string>) => [...new Set(hrefs)].filter((href) =>
 
 describe('the link checker', () => {
   test('knows a good link from a bad one', () => {
+    expect(resolves('/reference/power-types/law')).toBe(true);
+    expect(resolves('/reference/power-types/unknown')).toBe(false);
+    expect(resolves('/reference/cheese')).toBe(true);
     expect(resolves('/mice/glazed')).toBe(true);
     expect(resolves('/mice/rankings?by=gold&mouse=glazed')).toBe(true);
     expect(resolves('/items/type/stat')).toBe(true);
     expect(resolves('/locations/meadow')).toBe(true);
     expect(resolves('/images/stats/luck.png')).toBe(true);
     expect(resolves('/mice/not-a-mouse')).toBe(false);
+    expect(resolves('/field-guide/bark')).toBe(true);
+    expect(resolves('/field-guide/not-a-preview')).toBe(false);
     expect(resolves('/nowhere')).toBe(false);
     expect(resolves('/items/type/nothing')).toBe(false);
   });
@@ -150,6 +162,22 @@ describe('fetched data is safe to build pages from', () => {
 describe('art kept in this repo', () => {
   const exists = (url: string) => fs.existsSync(path.join(ROOT, 'public', url));
 
+  test('the field guide has local art for its shortcuts, map and timers', () => {
+    const art = [
+      ...Object.values(toolArt).filter((url) => url.startsWith('/')),
+      guideBook,
+      '/images/field-guide/gnawnia-map.webp',
+      ...['forbidden-grove', 'balacks-cove', 'seasonal-garden', 'toxic-spill'].map(
+        (slug) => `/images/locations/${slug}.png`,
+      ),
+    ];
+    expect(art.filter((url) => !exists(url))).toEqual([]);
+  });
+
+  test('every power type has its game icon', () => {
+    for (const type of [...POWER_TYPES, 'parental']) expect(exists(`/images/power-types/${type}.png`)).toBe(true);
+  });
+
   test('every title has its icon', () => {
     const missing = (titles as { id: string }[]).map((title) => titleImageUrl(title.id)).filter((url) => !exists(url));
     expect(missing).toEqual([]);
@@ -164,9 +192,20 @@ describe('art kept in this repo', () => {
     expect(positioned.map((id) => locationMapImageUrl(id)).filter((url) => !url || !exists(url))).toEqual([]);
   });
 
-  test('item pictures come from the CDN, which the social card can fetch', () => {
+  test('small icons use the same art as full-size item pages and social cards', () => {
     expect(itemImageUrl('sb_supply_pack', 'large')).toBe('https://i.mouse.rip/images/items/large/sb-supply-pack.png');
-    expect(itemImageUrl('sb_supply_pack')).toBe('https://i.mouse.rip/images/items/thumbnail/sb-supply-pack.png');
+    expect(itemImageUrl('sb_supply_pack')).toBe('https://i.mouse.rip/images/items/icons/large/sb-supply-pack.webp');
+    for (const type of ['acronym_weapon', 'denture_base', 'jet_black_acronym_skin', 'temporal_turbine']) {
+      const slug = type.replaceAll('_', '-');
+      expect(itemImageUrl(type, 'large')).toBe('https://i.mouse.rip/images/items/trap/' + slug + '.png');
+      expect(itemImageUrl(slug)).toBe('https://i.mouse.rip/images/items/icons/trap/' + slug + '.webp');
+      expect(itemImageUrl(type, 'portrait')).toBe(itemImageUrl(slug));
+    }
+    expect(itemImageUrl('wooden_base')).toEndWith('/images/items/icons/large/wooden-base.webp');
+    expect(itemImageUrl('wooden_base', 'portrait')).toBe(itemImageUrl('wooden_base', 'large'));
+    expect(itemImageUrl('clock_winter_past_skin')).toEndWith('/images/items/icons/large/clock-winter-past-skin.webp');
+    expect(itemImageUrl('snow_golem_trap_weapon')).toBe(itemImageUrl('snow_golem_trap_hydro_skin'));
+    expect(itemImageUrl('snow_golem_trap_weapon', 'trap')).toEndWith('/images/items/trap/snow-golem-trap-weapon.png');
   });
 });
 
@@ -200,9 +239,17 @@ describe('links', () => {
     for (const entry of entries) expect(entry.url.startsWith('https://mouse.rip')).toBe(true);
   });
 
-  test('the sitemap lists every page that has no parameters', () => {
+  test('the sitemap lists every public static page and leaves the design experiments out', () => {
     const listed = new Set(sitemap().map((entry) => new URL(entry.url).pathname.replace(/\/$/, '') || '/'));
-    expect([...staticPages].filter((page) => !listed.has(page) && !redirects.has(page))).toEqual([]);
+    expect([...staticPages].filter((page) => !listed.has(page) && !redirects.has(page)).sort()).toEqual([
+      '/field-guide/cabinet',
+      '/field-guide/experiments',
+      '/field-guide/gazette',
+      '/field-guide/observatory',
+      '/field-guide/style-guide',
+    ]);
+    expect([...listed].filter((page) => page.startsWith('/field-guide/'))).toEqual([]);
+    expect(broken(previews.map((example) => example.path))).toEqual([]);
   });
 
   test('links written into the pages and components', () => {

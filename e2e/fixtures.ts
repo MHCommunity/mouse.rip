@@ -54,7 +54,48 @@ export function marketHistory(itemId: number, endedDaysAgo = 0) {
 }
 
 /** Serve the site's outside requests from here, so a slow or changed service can't fail a test. */
-async function stubOutsideServices(page: Page) {
+export async function stubOutsideServices(page: Page) {
+  await page.route('**/hunt-data/records?*', (route) => {
+    const params = new URL(route.request().url()).searchParams;
+    const kind = params.get('kind');
+    if (kind === 'event') return route.fulfill({ json: { name: 'Season ends', timestamp: Date.now() + 86400000 } });
+    if (kind === 'history' || kind === 'stats')
+      return route.fulfill({
+        json: [
+          {
+            title: kind === 'history' ? 'Daily sightings' : 'Submission totals',
+            columns: ['Record', 'Count'],
+            rows: [['Meadow', 10]],
+          },
+        ],
+      });
+    if (kind === 'periods')
+      return route.fulfill({
+        json: [
+          { value: 'all_time', name: 'All Time' },
+          { value: '3_days', name: 'Last 3 Days' },
+        ],
+      });
+    if (!params.has('id'))
+      return route.fulfill({
+        json: [
+          { value: '246', name: 'Scrap Metal' },
+          { value: '3', name: 'Radioactive Sludge' },
+        ],
+      });
+    const row = {
+      location: 'Catacombs',
+      stage: '',
+      cheese: 'Gouda',
+      total_hunts: 100,
+      total_catches: 50,
+      total_drops: 25,
+      min_amt: 1,
+      max_amt: 1,
+      drop_pct: 50,
+    };
+    return route.fulfill({ json: params.get('time') === '3_days' ? [] : [row] });
+  });
   await page.route('https://i.mouse.rip/**', (route) =>
     route.fulfill({ status: 200, contentType: 'image/png', body: PIXEL }),
   );
