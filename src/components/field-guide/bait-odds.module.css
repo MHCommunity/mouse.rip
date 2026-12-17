@@ -1,0 +1,71 @@
+.hunts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.3rem;
+  margin-bottom: 0.95rem;
+}
+.hunts legend {
+  margin-bottom: 0.45rem;
+  font-weight: 600;
+}
+.hunts button {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  padding: 0.4rem 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.hunts button:hover {
+  border-color: var(--plum);
+}
+.hunts button[aria-pressed='true'] {
+  background: var(--plum);
+  color: var(--paper);
+  border-color: var(--plum);
+}
+.legend,
+.bar {
+  display: grid;
+  grid-template-columns: 1fr 4.5rem 4.4rem;
+  text-align: right;
+  row-gap: 0.3rem;
+}
+:is(.legend, .bar) span:first-child {
+  text-align: left;
+  font-weight: 600;
+}
+.bar {
+  margin-top: 0.55rem;
+}
+.legend,
+.sampleNote {
+  color: var(--muted);
+  font-size: 0.77rem;
+}
+.bar meter {
+  width: 100%;
+  height: 5px;
+  grid-column: 1/-1;
+  background: var(--shade);
+  border: none;
+  border-radius: 1px;
+  appearance: none;
+}
+.bar meter::-webkit-meter-bar {
+  border: none;
+  height: 5px;
+  background: none;
+}
+.bar meter::-webkit-meter-optimum-value {
+  background: var(--plum);
+}
+.bar meter::-moz-meter-bar {
+  background: var(--plum);
+}
+.sampleNote {
+  display: block;
+  margin-top: 0.9rem;
+}
+.sampleNote a {
+  text-decoration: underline;
+}

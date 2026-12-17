@@ -25,6 +25,6 @@ test('a timers response that has changed shape counts as unavailable, not a cras
 test('the home page writes out when each stage ends and when the day resets', async ({ page }) => {
   await page.goto('/');
   const card = page.getByRole('link', { name: /Forbidden Grove/ });
-  await expect(card).toContainText(/ends in 2h 0m\s*\w{3} \d{1,2}:\d{2}/);
-  await expect(page.getByText(/Daily reset in 10h 0m · \w{3} \d{1,2}:\d{2}/)).toBeVisible();
+  await expect(card).toContainText(/ends in 2h 0m\s*\(\w{3} \d{1,2}:\d{2}/);
+  await expect(page.getByText(/Daily reset in 10h 0m \(\w{3} \d{1,2}:\d{2}/)).toBeVisible();
 });
