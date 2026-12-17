@@ -1,11 +1,19 @@
 'use client';
+import {
+  RegionalBonusFields,
+  savedGear,
+  validBonuses,
+  type RegionalBonuses,
+} from '../catch-rate-estimator/regional-bonuses';
+import { GearLoader } from '@/components/field-guide/saved-setups';
 
 import clsx from 'clsx';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import { ItemPicker, type PickerOption } from '@/components/item-picker';
 import { PageLink } from '@/components/page-link';
-import { HEADLINE_PANEL } from '@/components/panel';
+import { CalculatorWorkspace, Metrics, TableRegion } from '@/components/field-guide/calculator';
+import styles from '@/components/field-guide/calculator.module.css';
 import { buildCatalog, type Catalog, type RawCatchRateData } from '@/lib/catch-rate/data';
 import type { Setup } from '@/lib/catch-rate/engine';
 import { EMPTY_SETUP } from '@/lib/catch-rate/options';
@@ -17,7 +25,6 @@ import {
   LevelSelect,
   NumberField,
   Toggle,
-  cardClasses,
   fieldClasses,
   hintClasses,
   labelClasses,
@@ -27,7 +34,6 @@ import {
   CHEESE_NAME,
   MAX_LEVEL,
   MIN_LEVEL,
-  NIGHT_LENGTH,
   PARTS,
   PART_NAME,
   SHIELDING_CHARM,
@@ -59,15 +65,39 @@ import { LOCATION } from './data';
 type Trap = 'shadow' | 'arcane';
 const TRAPS: readonly Trap[] = ['shadow', 'arcane'];
 
-interface Entries {
+function CheeseSelect({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: Cheese | '';
+  onChange: (type: Cheese) => void;
+}) {
+  return (
+    <label className={labelClasses}>
+      {label}
+      <select className={fieldClasses} value={value} onChange={(event) => onChange(event.target.value as Cheese)}>
+        {!value && (
+          <option value="" disabled>
+            Mixed
+          </option>
+        )}
+        {CHEESES.map((type) => (
+          <option value={type} key={type}>
+            {CHEESE_NAME[type]}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+interface Entries extends RegionalBonuses {
   shadow: string;
   arcane: string;
   base: string;
   charm: string;
-  goldenShield: boolean;
-  riftstalker: boolean;
-  bonusPower: number | undefined;
-  bonusLuck: number | undefined;
   cheese: Record<Stage, Cheese>;
   fort: Fort;
   /** Wall health now; undefined for full. */
@@ -98,9 +128,12 @@ const EMPTY: Entries = {
   base: '',
   charm: '',
   goldenShield: true,
+  bonuses: [],
+  dragonsMight: false,
   riftstalker: false,
   bonusPower: 0,
   bonusLuck: 0,
+  umbraFloor: 0,
   cheese: {
     Twilight: 'crescent_cheese',
     Midnight: 'crescent_cheese',
@@ -141,6 +174,7 @@ function parseEntries(saved: unknown): Saved | undefined {
     order: Array.isArray(partial.order) ? partial.order : EMPTY.order,
   };
   const valid =
+    validBonuses(entries) &&
     [entries.shadow, entries.arcane, entries.base, entries.charm].every((value) => typeof value === 'string') &&
     [entries.goldenShield, entries.riftstalker].every((value) => typeof value === 'boolean') &&
     [entries.bonusPower, entries.bonusLuck, entries.health, entries.howlite, entries.bloodstone].every(
@@ -164,8 +198,6 @@ const firstTdClasses = 'py-3 pr-3 pl-4 text-sm text-zinc-950 sm:pl-6 dark:text-w
 /** A row's first cell, marked up as its header. */
 const rowHeaderClasses = `${firstTdClasses} text-left font-normal`;
 const totalRowClasses = 'border-t-2 border-zinc-300 font-semibold dark:border-zinc-700';
-const tableWrapClasses =
-  'overflow-x-auto rounded-2xl bg-white shadow-xs ring-1 ring-zinc-200 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:bg-zinc-900 dark:ring-zinc-800';
 const strongClasses = 'font-semibold text-zinc-950 dark:text-white';
 const mutedClasses = 'text-sm/6 text-zinc-600 dark:text-zinc-400';
 const smallButtonClasses =
@@ -175,10 +207,7 @@ const whole = (value: number) => formatNumber(shown(value));
 const percent = (value: number) => `${(value * 100).toFixed(1)}%`;
 
 /** The entries that change catch rates. */
-type Equipment = Pick<
-  Entries,
-  'shadow' | 'arcane' | 'base' | 'charm' | 'goldenShield' | 'riftstalker' | 'bonusPower' | 'bonusLuck' | 'cheese'
->;
+type Equipment = Pick<Entries, 'shadow' | 'arcane' | 'base' | 'charm' | keyof RegionalBonuses | 'cheese'>;
 
 /** Odds for each trap in each phase, by Ballista and Cannon level. Keyed `${ballista}-${cannon}`. */
 type OddsTable = Map<string, Record<Stage, Partial<Record<Trap, Odds>>>>;
@@ -192,6 +221,8 @@ function oddsTableFor(catalog: Catalog, entries: Equipment, loot: LootPerMouse):
     charm: entries.charm,
     goldenShield: entries.goldenShield,
     riftstalker: entries.riftstalker,
+    bonuses: entries.bonuses,
+    extras: { dragonsMight: entries.dragonsMight, umbraFloor: entries.umbraFloor },
     bonusPower: entries.bonusPower ?? 0,
     bonusLuck: entries.bonusLuck ?? 0,
   };
@@ -210,7 +241,7 @@ function oddsTableFor(catalog: Catalog, entries: Equipment, loot: LootPerMouse):
               weapon: entries[trap],
               stage,
               cheese: entries.cheese[stage],
-              extras: { ballista, cannon },
+              extras: { ...base.extras, ballista, cannon },
             },
             loot,
           );
@@ -266,11 +297,20 @@ export function FortRoxCalculator({ data, loot }: { data: RawCatchRateData; loot
     setEntries((current) => ({ ...current, cheese: { ...current.cheese, [stage]: value } }));
 
   return (
-    <Calculator catalog={catalog} loot={loot} entries={entries} set={set} setFort={setFort} setCheese={setCheese} />
+    <Calculator
+      catalog={catalog}
+      loot={loot}
+      entries={entries}
+      set={set}
+      loadGear={(changes) => setSaved((current) => toSaved({ ...fromSaved(current), ...changes }))}
+      setFort={setFort}
+      setCheese={setCheese}
+    />
   );
 }
 
 function Calculator({
+  loadGear,
   catalog,
   loot,
   entries,
@@ -281,6 +321,7 @@ function Calculator({
   catalog: Catalog;
   loot: LootPerMouse;
   entries: Entries;
+  loadGear: (changes: Partial<Entries>) => void;
   set: <K extends keyof Entries>(key: K) => (value: Entries[K]) => void;
   setFort: (part: Part) => (value: number) => void;
   setCheese: (stage: Stage) => (value: Cheese) => void;
@@ -313,18 +354,60 @@ function Calculator({
 
   // 160 estimates (every Ballista and Cannon level, phase, and trap), so they only rerun when the gear changes, not
   // the fort, the inventory, or the upgrade list.
-  const { shadow, arcane, base, charm, goldenShield, riftstalker, bonusPower, bonusLuck, cheese } = entries;
+  const {
+    shadow,
+    arcane,
+    base,
+    charm,
+    goldenShield,
+    riftstalker,
+    bonuses,
+    dragonsMight,
+    bonusPower,
+    umbraFloor,
+    bonusLuck,
+    cheese,
+  } = entries;
   const oddsTable = useMemo(
     () =>
       oddsTableFor(
         catalog,
-        { shadow, arcane, base, charm, goldenShield, riftstalker, bonusPower, bonusLuck, cheese },
+        {
+          shadow,
+          arcane,
+          base,
+          charm,
+          goldenShield,
+          riftstalker,
+          bonuses,
+          dragonsMight,
+          bonusPower,
+          umbraFloor,
+          bonusLuck,
+          cheese,
+        },
         loot,
       ),
-    [catalog, shadow, arcane, base, charm, goldenShield, riftstalker, bonusPower, bonusLuck, cheese, loot],
+    [
+      catalog,
+      shadow,
+      arcane,
+      base,
+      charm,
+      goldenShield,
+      riftstalker,
+      bonuses,
+      dragonsMight,
+      bonusPower,
+      umbraFloor,
+      bonusLuck,
+      cheese,
+      loot,
+    ],
   );
 
   const { fort, health, howlite, bloodstone, order } = entries;
+  const allCheese = STAGES.every((stage) => cheese[stage] === cheese.Twilight) ? cheese.Twilight : '';
   const shielding = charm === SHIELDING_CHARM;
   const tonight = useMemo(() => {
     if (!oddsTable) return undefined;
@@ -353,132 +436,148 @@ function Calculator({
 
   return (
     <>
-      <form className="space-y-5" aria-label="Fort Rox calculator" onSubmit={(e) => e.preventDefault()}>
-        <div className="grid gap-5 lg:grid-cols-2">
-          <fieldset className={clsx(cardClasses, 'space-y-4')}>
-            <legend className="sr-only">Your traps</legend>
-            <ItemPicker label="Shadow trap" options={weapons.shadow} value={entries.shadow} onChange={set('shadow')} />
-            <ItemPicker label="Arcane trap" options={weapons.arcane} value={entries.arcane} onChange={set('arcane')} />
-            <ItemPicker label="Base" options={bases} value={entries.base} onChange={set('base')} />
-            <ItemPicker
-              label="Charm"
-              options={charms}
-              value={entries.charm}
-              onChange={set('charm')}
-              placeholder="No charm"
-              clearable
-              clearLabel="No charm"
-            />
-            <div className="flex flex-wrap gap-x-5 gap-y-2">
-              <Toggle checked={entries.goldenShield} onChange={set('goldenShield')}>
-                Golden Shield
-              </Toggle>
-              <Toggle checked={entries.riftstalker} onChange={set('riftstalker')}>
-                Riftstalker Codex
-              </Toggle>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <NumberField
-                label="Extra power bonus"
-                hint="%"
-                value={entries.bonusPower}
-                min={0}
-                max={1000}
-                onChange={set('bonusPower')}
-              />
-              <NumberField label="Extra luck" value={entries.bonusLuck} min={0} max={200} onChange={set('bonusLuck')} />
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              {STAGES.map((stage) => (
-                <label key={stage} className={labelClasses}>
-                  {stage} cheese
-                  <select
-                    className={fieldClasses}
-                    value={entries.cheese[stage]}
-                    onChange={(event) => setCheese(stage)(event.target.value as Cheese)}
-                  >
-                    {CHEESES.map((type) => (
-                      <option key={type} value={type}>
-                        {CHEESE_NAME[type]}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-
-          <div className="space-y-5">
-            <fieldset className={cardClasses}>
-              <legend className="sr-only">Your fort</legend>
-              <p className="mb-3 text-sm font-medium text-zinc-950 dark:text-white">Your fort</p>
-              <div className="grid grid-cols-2 gap-3">
-                <label className={labelClasses}>
-                  Wall
-                  <select
-                    className={fieldClasses}
-                    value={entries.fort.wall}
-                    onChange={(event) => setFort('wall')(Number(event.target.value))}
-                  >
-                    {[1, 2, 3, 4].map((level) => (
-                      <option key={level} value={level}>
-                        Level {level} ({WALL_HEALTH[level]} health)
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <NumberField
-                  label="Wall health now"
-                  hint="blank for full"
-                  value={entries.health}
-                  min={0}
-                  max={WALL_HEALTH[entries.fort.wall]}
-                  onChange={set('health')}
-                />
-                <LevelSelect label="Ballista" value={entries.fort.ballista} max={3} onChange={setFort('ballista')} />
-                <LevelSelect label="Cannon" value={entries.fort.cannon} max={3} onChange={setFort('cannon')} />
-                <LevelSelect label="Moat" value={entries.fort.moat} max={3} onChange={setFort('moat')} />
-              </div>
-            </fieldset>
-
-            <fieldset className={cardClasses}>
-              <legend className="sr-only">In your inventory</legend>
-              <p className="mb-3 text-sm font-medium text-zinc-950 dark:text-white">In your inventory</p>
-              <div className="grid grid-cols-2 gap-3">
-                <NumberField
-                  label="Howlite"
-                  value={entries.howlite}
-                  min={0}
-                  max={1_000_000}
-                  onChange={set('howlite')}
-                />
-                <NumberField
-                  label="Bloodstone"
-                  value={entries.bloodstone}
-                  min={0}
-                  max={1_000_000}
-                  onChange={set('bloodstone')}
-                />
-              </div>
-            </fieldset>
-
-            <UpgradeList entries={entries} set={set} />
-          </div>
-        </div>
-      </form>
-
-      {/* Stays mounted while empty so screen readers announce the first result. */}
-      <div
-        aria-live="polite"
-        aria-atomic="true"
-        className={tonight ? `mt-6 p-5 text-base/7 text-zinc-700 dark:text-zinc-300 ${HEADLINE_PANEL}` : undefined}
+      <CalculatorWorkspace
+        location="fort-rox"
+        title="Tonight’s estimate"
+        figure={
+          tonight && tonight.start > 0 && tonight.night.stall !== 'stuck'
+            ? whole(tonight.night.howlite) + ' Howlite'
+            : undefined
+        }
+        longForm
+        breakdown={tonight ? 'Breakdown' : undefined}
+        summary={
+          <>
+            {tonight ? <Headline night={tonight.night} start={tonight.start} result={result} /> : null}
+            {!tonight && <p>Pick a trap and a base.</p>}
+          </>
+        }
       >
-        {tonight ? <Headline night={tonight.night} start={tonight.start} result={result} /> : null}
-      </div>
+        <form
+          data-plan={JSON.stringify(toSaved(entries))}
+          className="space-y-5"
+          aria-label="Fort Rox calculator"
+          onSubmit={(e) => e.preventDefault()}
+        >
+          <GearLoader
+            entries={entries}
+            onChange={loadGear}
+            example={{ shadow: 'dark_magic_mirror_weapon', arcane: 'event_horizon_weapon', base: 'clockwork_base' }}
+            accepts={(gear) => catalog.weapons.has(gear.weapon) && catalog.bases.has(gear.base)}
+            fromSetup={(gear) => ({
+              ...savedGear(gear),
+              [catalog.weapons.get(gear.weapon)!.powerType]: gear.weapon,
+              charm: gear.charm,
+            })}
+          />
+          <div className="grid items-start gap-5 md:grid-cols-2">
+            <fieldset className={clsx(styles.panel, 'space-y-4')}>
+              <legend className={styles.legend}>Traps</legend>
+              <ItemPicker
+                powerType="shadow"
+                label="Shadow trap"
+                options={weapons.shadow}
+                value={entries.shadow}
+                onChange={set('shadow')}
+              />
+              <ItemPicker
+                powerType="arcane"
+                label="Arcane trap"
+                options={weapons.arcane}
+                value={entries.arcane}
+                onChange={set('arcane')}
+              />
+              <ItemPicker label="Base" options={bases} value={entries.base} onChange={set('base')} />
+              <ItemPicker
+                label="Charm"
+                options={charms}
+                value={entries.charm}
+                onChange={set('charm')}
+                placeholder="No charm"
+                clearable
+                clearLabel="No charm"
+              />
 
-      {!tonight && (
-        <p className={clsx('mt-6', mutedClasses)}>Pick a Shadow or Arcane trap and a base to see your night.</p>
-      )}
+              <CheeseSelect
+                label="Cheese"
+                value={allCheese}
+                onChange={(type) =>
+                  set('cheese')(Object.fromEntries(STAGES.map((stage) => [stage, type])) as Entries['cheese'])
+                }
+              />
+              <details className="text-sm">
+                <summary className="cursor-pointer font-semibold text-(--plum)">Change by phase</summary>
+                <div className="mt-3 grid gap-3">
+                  {STAGES.map((stage) => (
+                    <CheeseSelect
+                      key={stage}
+                      label={stage + ' cheese'}
+                      value={entries.cheese[stage]}
+                      onChange={setCheese(stage)}
+                    />
+                  ))}
+                </div>
+              </details>
+              <RegionalBonusFields entries={entries} location={LOCATION} powerTypes={TRAPS} onChange={loadGear} />
+            </fieldset>
+
+            <div className="space-y-5">
+              <fieldset className={styles.panel}>
+                <legend className={styles.legend}>Fort</legend>
+                <div className="grid grid-cols-2 items-end gap-3">
+                  <label className={labelClasses}>
+                    Wall
+                    <select
+                      className={fieldClasses}
+                      value={entries.fort.wall}
+                      onChange={(event) => setFort('wall')(Number(event.target.value))}
+                    >
+                      {[1, 2, 3, 4].map((level) => (
+                        <option key={level} value={level}>
+                          Level {level}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <NumberField
+                    label="Wall health now"
+                    placeholder={`${WALL_HEALTH[entries.fort.wall]} (full)`}
+                    value={entries.health}
+                    min={0}
+                    max={WALL_HEALTH[entries.fort.wall]}
+                    onChange={set('health')}
+                  />
+                  <LevelSelect label="Ballista" value={entries.fort.ballista} max={3} onChange={setFort('ballista')} />
+                  <LevelSelect label="Cannon" value={entries.fort.cannon} max={3} onChange={setFort('cannon')} />
+                  <LevelSelect label="Moat" value={entries.fort.moat} max={3} onChange={setFort('moat')} />
+                </div>
+              </fieldset>
+
+              <fieldset className={styles.panel}>
+                <legend className={styles.legend}>Inventory</legend>
+                <div className="grid grid-cols-2 items-end gap-3">
+                  <NumberField
+                    label="Howlite"
+                    value={entries.howlite}
+                    min={0}
+                    max={1_000_000}
+                    onChange={set('howlite')}
+                  />
+                  <NumberField
+                    label="Bloodstone"
+                    value={entries.bloodstone}
+                    min={0}
+                    max={1_000_000}
+                    onChange={set('bloodstone')}
+                  />
+                </div>
+              </fieldset>
+
+              <UpgradeList entries={entries} set={set} />
+            </div>
+          </div>
+        </form>
+      </CalculatorWorkspace>
 
       {tonight && <NightTable night={tonight.night} choices={tonight.choices} trapName={trapName} />}
       {result && <PlanSection result={result} />}
@@ -582,9 +681,8 @@ function UpgradeList({
   };
 
   return (
-    <fieldset className={cardClasses}>
-      <legend className="sr-only">Upgrades to buy</legend>
-      <p className="text-sm font-medium text-zinc-950 dark:text-white">Upgrades to buy, in order</p>
+    <details className={styles.panel}>
+      <summary className={clsx(styles.subheading, 'cursor-pointer')}>Upgrade order ({upgrades.length})</summary>
       {entries.order.length > 0 ? (
         <ol className="mt-3 space-y-2">
           {entries.order.map((part, index) => {
@@ -602,9 +700,7 @@ function UpgradeList({
                       </span>
                     </>
                   ) : (
-                    <span className="text-zinc-500 dark:text-zinc-400">
-                      {PART_NAME[part]} is already at its top level
-                    </span>
+                    <span className="text-zinc-500 dark:text-zinc-400">{PART_NAME[part]} at max level</span>
                   )}
                 </span>
                 <button
@@ -641,7 +737,7 @@ function UpgradeList({
           })}
         </ol>
       ) : (
-        <p className={clsx('mt-2', mutedClasses)}>Add the upgrades you want, in the order you'll buy them.</p>
+        <p className={clsx('mt-2', mutedClasses)}>Add upgrades in purchase order.</p>
       )}
       <div className="mt-3 flex flex-wrap gap-2">
         {PARTS.map((part) => (
@@ -661,49 +757,52 @@ function UpgradeList({
           </button>
         )}
       </div>
-    </fieldset>
+    </details>
   );
 }
 
-const PUSHBACK_NOTE = 'a missed Nightmancer sends the night back faster than it moves forward';
-
 function nightSummary(night: Night) {
-  const hunts = <strong className={strongClasses}>{whole(night.hunts)}</strong>;
-  if (night.stall === 'stuck') {
-    return <>The night never gets past {night.endedIn}: no hunt moves it forward, and the wall takes no damage.</>;
-  }
+  if (night.stall === 'stuck') return <>No progress or wall damage in {night.endedIn}.</>;
+  const hunts = (
+    <strong className={strongClasses}>
+      {whole(night.hunts)} {Math.round(night.hunts) === 1 ? 'hunt' : 'hunts'}
+    </strong>
+  );
   if (night.reachedDawn) {
     return (
       <>
-        You reach <strong className={strongClasses}>Dawn</strong> after about {hunts} hunts, with about{' '}
-        {whole(night.wallLeft)} wall health left.
-      </>
-    );
-  }
-  if (night.stall === 'pushed-back') {
-    return (
-      <>
-        The night stalls in <strong className={strongClasses}>{night.endedIn}</strong>: {PUSHBACK_NOTE}. The wall falls
-        after about {hunts} hunts, and you don't reach Dawn.
+        Dawn in {hunts} with {whole(night.wallLeft)} HP left.
       </>
     );
   }
   return (
     <>
-      The wall falls in <strong className={strongClasses}>{night.endedIn}</strong> after about {hunts} hunts, with the
-      night {whole(night.progress)} of its {NIGHT_LENGTH} hunts along. You don't reach Dawn.
+      Wall falls in <strong className={strongClasses}>{night.endedIn}</strong> after {hunts}.
+      {night.stall === 'pushed-back' && ' Missed Nightmancers stop progress.'}
     </>
   );
 }
 
 function Headline({ night, start, result }: { night: Night; start: number; result: Plan | undefined }) {
   if (start <= 0) {
-    return <p>Your wall has no health left. Repair it before you head into the night.</p>;
+    return <p>Your wall has no health left. Repair it first.</p>;
   }
   return (
     <>
-      <p>{nightSummary(night)}</p>
-      {result && <p className="mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400">{planSummary(result)}</p>}
+      {night.stall !== 'stuck' && (
+        <Metrics
+          items={[
+            ['Howlite', whole(night.howlite)],
+            ['Bloodstone', whole(night.bloodstone)],
+          ]}
+        />
+      )}
+      <p data-export-note>{nightSummary(night)}</p>
+      {result && result.upgrades.length > 0 && (
+        <p data-export-note className="mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400">
+          {planSummary(result)}
+        </p>
+      )}
     </>
   );
 }
@@ -711,15 +810,15 @@ function Headline({ night, start, result }: { night: Night; start: number; resul
 const nights = (count: number) => `${formatNumber(count)} ${count === 1 ? 'night' : 'nights'}`;
 
 function planSummary(result: Plan) {
-  if (result.upgrades.length === 0) return 'Add upgrades to the list to plan the nights they take.';
-  if (result.complete) {
-    return "Your Howlite and Bloodstone already pay for every upgrade on the list, so you don't need to hunt.";
-  }
-  if (result.stall) {
-    return `The plan stalls at the ${result.stall.upgrade.name}${result.nights.length > 0 ? ` after ${nights(result.nights.length)}` : ''}.`;
-  }
-  const totals = nightTotals(result.nights);
-  return `Buying every upgrade on the list takes ${nights(result.nights.length)} and about ${formatNumber(totals.hunts)} hunts.`;
+  if (result.complete) return 'You have the materials for every upgrade.';
+  if (result.stall) return `Plan stalls at ${result.stall.upgrade.name}.`;
+  const first = result.upgrades[0];
+  const firstNight = result.nights.find((night) => night.bought.length);
+  if (!result.boughtNow.length && !firstNight) return 'No estimate for the next upgrade.';
+  const when = !result.boughtNow.length && firstNight ? 'in ' + nights(firstNight.index) : 'now';
+  return (
+    `${first.name} ${when}.` + (result.upgrades.length > 1 ? ` All upgrades in ${nights(result.nights.length)}.` : '')
+  );
 }
 
 function NightTable({
@@ -736,18 +835,10 @@ function NightTable({
   return (
     <section className="mt-8" aria-labelledby="frox-tonight">
       <h2 id="frox-tonight" className="text-base font-semibold text-zinc-950 dark:text-white">
-        Tonight, phase by phase
+        Night phases
       </h2>
-      <div
-        // A box that scrolls sideways has to take focus to be scrolled from the keyboard; the lint rule doesn't
-        // know that case.
-        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-        tabIndex={0}
-        role="region"
-        aria-label="Tonight, phase by phase"
-        className={clsx('mt-4', tableWrapClasses)}
-      >
-        <table className="min-w-full divide-y divide-zinc-200 dark:divide-zinc-800">
+      <TableRegion label="Night phases" className="mt-4">
+        <table className={clsx(styles.rows, 'min-w-full divide-y divide-zinc-200 dark:divide-zinc-800')}>
           <thead className="bg-zinc-50 dark:bg-zinc-800/50">
             <tr>
               <th scope="col" className={firstThClasses}>
@@ -785,15 +876,29 @@ function NightTable({
                   <th scope="row" className={clsx(rowHeaderClasses, 'whitespace-nowrap')}>
                     {stage}
                   </th>
-                  <td className="px-3 py-3 text-sm text-zinc-600 dark:text-zinc-400">{trapName(trap)}</td>
-                  <td className={tdClasses}>{percent(step.catchRate)}</td>
-                  <td className={tdClasses}>{step.damage.toFixed(2)}</td>
+                  <td data-label="Trap" data-wide="" className="px-3 py-3 text-sm text-zinc-600 dark:text-zinc-400">
+                    {trapName(trap)}
+                  </td>
+                  <td data-label="Catch rate" className={tdClasses}>
+                    {percent(step.catchRate)}
+                  </td>
+                  <td data-label="Wall lost per hunt" className={tdClasses}>
+                    {step.damage.toFixed(2)}
+                  </td>
                   {run && Number.isFinite(run.hunts) ? (
                     <>
-                      <td className={clsx(tdClasses, 'text-zinc-950 dark:text-white')}>{whole(run.hunts)}</td>
-                      <td className={tdClasses}>{whole(run.damage)}</td>
-                      <td className={tdClasses}>{whole(run.howlite)}</td>
-                      <td className={tdClasses}>{whole(run.bloodstone)}</td>
+                      <td data-label="Hunts" className={clsx(tdClasses, 'text-zinc-950 dark:text-white')}>
+                        {whole(run.hunts)}
+                      </td>
+                      <td data-label="Wall lost" className={tdClasses}>
+                        {whole(run.damage)}
+                      </td>
+                      <td data-label="Howlite" className={tdClasses}>
+                        {whole(run.howlite)}
+                      </td>
+                      <td data-label="Bloodstone" className={tdClasses}>
+                        {whole(run.bloodstone)}
+                      </td>
                     </>
                   ) : (
                     <td colSpan={4} className={leftTdClasses}>
@@ -816,24 +921,44 @@ function NightTable({
                 <th scope="row" className={clsx(firstTdClasses, 'text-left font-semibold')} colSpan={4}>
                   Total
                 </th>
-                <td className={clsx(tdClasses, 'text-zinc-950 dark:text-white')}>{formatNumber(totals.hunts)}</td>
-                <td className={tdClasses}>{formatNumber(totals.damage)}</td>
-                <td className={tdClasses}>{formatNumber(totals.howlite)}</td>
-                <td className={tdClasses}>{formatNumber(totals.bloodstone)}</td>
+                <td data-label="Hunts" className={clsx(tdClasses, 'text-zinc-950 dark:text-white')}>
+                  {formatNumber(totals.hunts)}
+                </td>
+                <td data-label="Wall lost" className={tdClasses}>
+                  {formatNumber(totals.damage)}
+                </td>
+                <td data-label="Howlite" className={tdClasses}>
+                  {formatNumber(totals.howlite)}
+                </td>
+                <td data-label="Bloodstone" className={tdClasses}>
+                  {formatNumber(totals.bloodstone)}
+                </td>
               </tr>
             )}
           </tbody>
         </table>
-      </div>
-      <p className={clsx('mt-3', mutedClasses)}>
-        Each phase uses whichever trap loses the least wall for each step forward. A hunt that attracts nothing costs 5
-        wall, a missed <PageLink href={mouseHref('nightfire_wallbreak')}>Nightfire</PageLink> 10, and any other miss 3,
-        or 5 if it steals from you. The <PageLink href={itemHref(SHIELDING_CHARM)}>Shielding Charm</PageLink> stops the
-        stealing, the <PageLink href={mouseHref('battering_ram_night')}>Battering Ram</PageLink> hits for 15 caught or
-        not, and the Moat takes its level off every hit. A missed{' '}
-        <PageLink href={mouseHref('nightmancer')}>Nightmancer</PageLink> sends the night back 3 hunts. Attraction and
-        drop rates come from <PageLink href="https://www.mhct.win/">MHCT</PageLink>.
-      </p>
+      </TableRegion>
+      <details className={clsx('mt-3', mutedClasses)}>
+        <summary className="cursor-pointer font-semibold text-(--plum)">Trap choice and wall damage</summary>
+        <p className="mt-2">
+          Each phase uses the trap that costs the least HP per step. Rates come from{' '}
+          <PageLink href="https://www.mhct.win/">MHCT</PageLink>.
+        </p>
+        <ul className="mt-1 space-y-1">
+          <li>
+            A miss costs 3 HP. Theft or no attraction costs 5. A{' '}
+            <PageLink href={itemHref(SHIELDING_CHARM)}>Shielding Charm</PageLink> prevents theft.
+          </li>
+          <li>
+            A missed <PageLink href={mouseHref('nightfire_wallbreak')}>Nightfire</PageLink> costs 10 HP. A{' '}
+            <PageLink href={mouseHref('battering_ram_night')}>Battering Ram</PageLink> costs 15, even on a catch.
+          </li>
+          <li>Each Moat level saves 1 HP per hit.</li>
+          <li>
+            A missed <PageLink href={mouseHref('nightmancer')}>Nightmancer</PageLink> sets you back 3 hunts.
+          </li>
+        </ul>
+      </details>
     </section>
   );
 }
@@ -853,39 +978,33 @@ function PlanSection({ result }: { result: Plan }) {
   return (
     <section className="mt-8" aria-labelledby="frox-plan">
       <h2 id="frox-plan" className="text-base font-semibold text-zinc-950 dark:text-white">
-        Your upgrade plan
+        Upgrades
       </h2>
       {result.complete ? (
         <p className={clsx('mt-1', mutedClasses)}>
-          Once it's all bought, you'll have {formatNumber(Math.floor(result.left.howlite))} Howlite and{' '}
+          After upgrades, you’ll have {formatNumber(Math.floor(result.left.howlite))} Howlite and{' '}
           {formatNumber(Math.floor(result.left.bloodstone))} Bloodstone left.
         </p>
       ) : (
         <>
           <p className={clsx('mt-1', mutedClasses)}>
-            Beyond what you have, the list needs {formatNumber(Math.ceil(result.short.howlite - 1e-9))} more Howlite and{' '}
+            You need {formatNumber(Math.ceil(result.short.howlite - 1e-9))} more Howlite and{' '}
             {formatNumber(Math.ceil(result.short.bloodstone - 1e-9))} more Bloodstone.
           </p>
           {result.boughtNow.length > 0 && (
-            <p className={clsx('mt-1', mutedClasses)}>Buy now with what you have: {upgradeNames(result.boughtNow)}.</p>
+            <p className={clsx('mt-1', mutedClasses)}>You can buy {upgradeNames(result.boughtNow)} now.</p>
           )}
           {stall && (
             <p className={clsx('mt-1 text-sm/6 text-rose-700 dark:text-rose-400')}>
               {stall.short.length > 0
-                ? `The ${stall.upgrade.name} needs ${stall.short.map((item) => (item === 'howlite' ? 'Howlite' : 'Bloodstone')).join(' and ')}, and your nights bring home none: ${stall.night.endedIn ? `they end in ${stall.night.endedIn}` : 'they never get far enough'}. A stronger trap for the early phases, or a Moat, gets you further.`
+                ? `No ${stall.short.map((item) => (item === 'howlite' ? 'Howlite' : 'Bloodstone')).join(' or ')} drops before the wall falls. Try a stronger trap or a Moat.`
                 : stall.night.stall === 'stuck'
-                  ? `With the fort as it is before the ${stall.upgrade.name}, the night never ends.`
-                  : `The ${stall.upgrade.name} takes more than ${nights(result.nights.length)}, so the plan stops there.`}
+                  ? `The night stalls before ${stall.upgrade.name}.`
+                  : `${stall.upgrade.name} takes more than ${nights(result.nights.length)}.`}
             </p>
           )}
           {result.nights.length > 0 && (
-            <div
-              // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-              tabIndex={0}
-              role="region"
-              aria-label="Nights"
-              className={clsx('mt-4', tableWrapClasses)}
-            >
+            <TableRegion label="Nights" className="mt-4">
               <table className="min-w-full divide-y divide-zinc-200 dark:divide-zinc-800">
                 <thead className="bg-zinc-50 dark:bg-zinc-800/50">
                   <tr>
@@ -951,7 +1070,7 @@ function PlanSection({ result }: { result: Plan }) {
                   </tr>
                 </tbody>
               </table>
-            </div>
+            </TableRegion>
           )}
           {groups.length < result.nights.length || everyNight ? (
             <div className="mt-3">
@@ -962,27 +1081,23 @@ function PlanSection({ result }: { result: Plan }) {
           ) : null}
           {result.nights.length > 0 && (
             <p className={clsx('mt-3', mutedClasses)}>
-              Each night starts with the wall repaired to full, at one{' '}
-              <PageLink href={itemHref('meteorite_piece_craft_item')}>Meteorite Piece</PageLink> per point of health. A
-              night that reaches Dawn ends there.
+              Full repairs cost 1 <PageLink href={itemHref('meteorite_piece_craft_item')}>Meteorite Piece</PageLink> per
+              HP. Each night ends at Dawn or when the wall falls.
             </p>
           )}
         </>
       )}
-      <CostTable result={result} />
+      <details className="mt-4">
+        <summary className="cursor-pointer text-sm font-semibold text-(--plum)">Upgrade costs</summary>
+        <CostTable result={result} />
+      </details>
     </section>
   );
 }
 
 function CostTable({ result }: { result: Plan }) {
   return (
-    <div
-      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-      tabIndex={0}
-      role="region"
-      aria-label="What the upgrades cost"
-      className={clsx('mt-6', tableWrapClasses)}
-    >
+    <TableRegion label="What the upgrades cost" className="mt-6">
       <table className="min-w-full divide-y divide-zinc-200 dark:divide-zinc-800">
         <thead className="bg-zinc-50 dark:bg-zinc-800/50">
           <tr>
@@ -990,10 +1105,10 @@ function CostTable({ result }: { result: Plan }) {
               Upgrade
             </th>
             <th scope="col" className={thClasses}>
-              Howlite
+              <PageLink href="/items/howlite-stat-item">Howlite</PageLink>
             </th>
             <th scope="col" className={thClasses}>
-              Bloodstone
+              <PageLink href="/items/blood-stone-stat-item">Bloodstone</PageLink>
             </th>
             <th scope="col" className={thClasses}>
               Gold
@@ -1024,6 +1139,6 @@ function CostTable({ result }: { result: Plan }) {
           </tr>
         </tbody>
       </table>
-    </div>
+    </TableRegion>
   );
 }

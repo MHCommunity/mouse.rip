@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { MoonIcon } from '@heroicons/react/20/solid';
+import { toolArt } from '@/components/field-guide/tools';
 
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { PageHeader } from '@/components/page-header';
@@ -18,25 +18,21 @@ export default function FortRoxCalculatorPage() {
   const loot = fortRoxLoot(getItemDrops);
 
   return (
-    <div className="max-w-4xl">
+    <>
       <Breadcrumbs
         items={[{ name: 'Home', href: '/' }, { name: 'Tools', href: '/tools' }, { name: 'Fort Rox calculator' }]}
       />
       <PageHeader
-        icon={MoonIcon}
-        iconClassName="bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300"
+        image={toolArt['fort-rox-calculator']}
         title="Fort Rox calculator"
-        description={
-          <>
-            See how far a night in <PageLink href="/locations/fort-rox">Fort Rox</PageLink> gets before the wall falls,
-            how much <PageLink href="/items/howlite-stat-item">Howlite</PageLink> and{' '}
-            <PageLink href="/items/blood-stone-stat-item">Bloodstone</PageLink> you collect, and how many nights your
-            next upgrades take. Ported from Toast's <PageLink href={SHEET_URL}>Fort Rox Calculator</PageLink>{' '}
-            spreadsheet. New to the area? Start with the <PageLink href="/guides/fort-rox">Fort Rox guide</PageLink>.
-          </>
-        }
+        description="Estimate how long your wall will last and plan your next upgrades."
       />
       <FortRoxCalculator data={data} loot={loot} />
-    </div>
+      <footer className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+        <PageLink href="/guides/fort-rox">Fort Rox guide</PageLink>
+        <PageLink href="/locations/fort-rox">Mice and loot</PageLink>
+        <PageLink href={SHEET_URL}>Toast’s spreadsheet</PageLink>
+      </footer>
+    </>
   );
 }

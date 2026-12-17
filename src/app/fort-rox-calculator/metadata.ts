@@ -3,8 +3,7 @@ import { ogCard, pageMetadata } from '@/seo';
 
 export const tool = {
   title: 'MouseHunt Fort Rox Calculator',
-  description:
-    'See how far a Fort Rox night gets before the wall falls, the Howlite and Bloodstone you collect, and how many nights it takes to buy your next Wall, Ballista, Cannon, and Moat upgrades.',
+  description: 'Estimate wall damage, Howlite and Bloodstone drops, and nights to upgrade Fort Rox.',
   path: '/fort-rox-calculator',
 };
 
@@ -12,7 +11,6 @@ export const metadata = pageMetadata({
   ...tool,
   image: ogCard({
     title: 'Fort Rox calculator',
-    eyebrow: 'MouseHunt tool',
     image: itemImageUrl('howlite_stat_item', 'large'),
     accent: 'violet',
   }),
