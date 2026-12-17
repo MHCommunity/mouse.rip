@@ -3,9 +3,11 @@ import { expect, test } from './fixtures';
 const result = (page: import('@playwright/test').Page) => page.getByRole('region', { name: 'Result' });
 
 async function fillBaronToCount(page: import('@playwright/test').Page) {
-  await page.getByLabel('Current title').selectOption({ label: 'Baron/Baroness' });
+  await page.getByLabel('Current title').fill('Baron');
+  await page.getByRole('option', { name: 'Baron/Baroness', exact: true }).click();
   await page.getByLabel('Progress to the next title (%)').fill('42.5');
-  await page.getByLabel('Target title').selectOption({ label: 'Count/Countess' });
+  await page.getByLabel('Target title').fill('Count');
+  await page.getByRole('option', { name: 'Count/Countess', exact: true }).click();
 }
 
 test('works out the wisdom and catches needed', async ({ page }) => {
@@ -30,7 +32,7 @@ test('a return visit picks up where it left off', async ({ page }) => {
   await expect(result(page)).toContainText('4,900,621');
   await page.goto('/rank-up-calculator');
   await expect(result(page)).toContainText('4,900,621');
-  await expect(page.getByLabel('Current title')).toHaveValue(/\d+/);
+  await expect(page.getByLabel('Current title')).toHaveValue('Baron/Baroness');
 });
 
 test('exact wisdom replaces the title and progress', async ({ page }) => {
@@ -40,7 +42,9 @@ test('exact wisdom replaces the title and progress', async ({ page }) => {
   await expect(page.getByLabel('Progress to the next title (%)')).toBeDisabled();
   // On a first visit the target is Recruit; the wisdom is past that, so the target moves on from where it is.
   await expect(result(page)).toContainText('Wisdom needed for Count/Countess');
-  await expect(page.getByLabel('Target title').locator('option').first()).toHaveText('Count/Countess');
+  await expect(page.getByLabel('Current title')).toBeDisabled();
+  await page.getByLabel('Target title').click();
+  await expect(page.getByRole('option').first()).toHaveText('Count/Countess');
 });
 
 test('the mouse list only loads when it is wanted', async ({ page }) => {
@@ -64,7 +68,7 @@ test('entries from the last visit go into the address, and Start over clears the
   await expect(page.getByLabel('Progress to the next title (%)')).toHaveValue('');
   await expect(page).toHaveURL(/\/rank-up-calculator$/);
   await page.reload();
-  await expect(page.getByLabel('Current title').locator('option:checked')).toHaveText('Novice');
+  await expect(page.getByLabel('Current title')).toHaveValue('Novice');
 });
 
 test('wisdom per hunt from the estimator goes on top of the saved entries', async ({ page }) => {

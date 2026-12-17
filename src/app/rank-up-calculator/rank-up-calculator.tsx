@@ -10,7 +10,8 @@ import { Link } from '@/components/link';
 import { loadMouseIndex, type IndexedMouse } from '@/lib/client-index';
 import { cleanNumber, findMouseByName, rankUp, type RankTitle } from '@/lib/rank-up';
 import { formatCount, formatNumber } from '@/utils';
-import { HEADLINE_PANEL } from '@/components/panel';
+import { labelClasses } from '@/components/field-guide/calculator';
+import styles from '@/components/field-guide/calculator.module.css';
 import { ItemPicker } from '@/components/item-picker';
 import { mouseImageUrl } from '@/lib/image-urls';
 
@@ -95,10 +96,7 @@ export function RankUpCalculatorFromUrl({ titles }: { titles: RankTitle[] }) {
   );
 }
 
-const labelClasses = 'flex flex-col gap-1.5 text-sm font-medium text-zinc-950 dark:text-white';
 const hintClasses = 'text-xs font-normal text-zinc-600 dark:text-zinc-400';
-const selectClasses =
-  'w-full rounded-lg border border-zinc-950/45 bg-white px-3 py-2.5 text-base/6 text-zinc-950 shadow-sm hover:border-zinc-950/60 focus:border-pink-500 focus:outline-hidden focus:ring-2 focus:ring-pink-500 sm:py-1.5 sm:text-sm/6 dark:border-white/35 dark:bg-white/5 dark:text-white dark:scheme-dark dark:hover:border-white/45';
 
 export function RankUpCalculator({
   titles,
@@ -213,6 +211,7 @@ export function RankUpCalculator({
     exactWisdom,
   });
   const mouse = findMouseByName(mice, mouseName);
+  const titleOptions = titles.map(({ id, name, image }) => ({ value: id, name, image }));
   const mouseOptions = useMemo(
     () => (mice ?? []).map((m) => ({ value: m.name, name: m.name, image: mouseImageUrl(m.type) })),
     [mice],
@@ -220,181 +219,187 @@ export function RankUpCalculator({
 
   return (
     <div className="space-y-8">
-      <form className="space-y-5" aria-label="Your title and wisdom" onSubmit={(e) => e.preventDefault()}>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <label className={labelClasses}>
-            Current title
-            <select
-              className={selectClasses}
-              value={currentIndex}
-              onChange={(e) => change({ title: titles[Number(e.target.value)].id })}
-            >
-              {titles.map((title, index) => (
-                <option key={title.id} value={index}>
-                  {title.name}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className={labelClasses}>
-            Progress to the next title (%)
-            <Input
-              type="text"
-              inputMode="decimal"
-              autoComplete="off"
-              placeholder="e.g. 42.5"
-              value={progress}
-              disabled={Boolean(exactWisdom) || !next}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                change({ progress: cleanNumber(e.target.value, true) })
-              }
+      <div className={styles.split}>
+        <form
+          className={`${styles.panel} space-y-5`}
+          aria-label="Your title and wisdom"
+          onSubmit={(e) => e.preventDefault()}
+        >
+          <div className="grid gap-4">
+            <h2 className={styles.subheading}>Your title</h2>
+            <ItemPicker
+              label="Current title"
+              options={titleOptions}
+              value={current.id}
+              disabled={Boolean(exactWisdom)}
+              required
+              onChange={(title) => change({ title })}
             />
-          </label>
 
-          <label className={labelClasses}>
-            <span>
-              Exact wisdom <span className={hintClasses}>(optional, replaces the title and progress)</span>
-            </span>
-            <Input
-              type="text"
-              inputMode="numeric"
-              autoComplete="off"
-              placeholder="e.g. 7,500,000"
-              value={exactWisdom ? formatNumber(Number(exactWisdom)) : ''}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) => change({ wisdom: cleanNumber(e.target.value) })}
-            />
-          </label>
+            <label className={labelClasses}>
+              Progress to the next title (%)
+              <Input
+                type="text"
+                inputMode="decimal"
+                autoComplete="off"
+                placeholder="e.g. 42.5"
+                value={progress}
+                disabled={Boolean(exactWisdom) || !next}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                  change({ progress: cleanNumber(e.target.value, true) })
+                }
+              />
+            </label>
 
-          <label className={labelClasses}>
-            Target title
-            <select
-              className={selectClasses}
-              value={target ? titles.indexOf(target) : ''}
+            <label className={labelClasses}>
+              <span>
+                Exact wisdom <span className={hintClasses}>(optional, replaces the title and progress)</span>
+              </span>
+              <Input
+                type="text"
+                inputMode="numeric"
+                autoComplete="off"
+                placeholder="e.g. 7,500,000"
+                value={exactWisdom ? formatNumber(Number(exactWisdom)) : ''}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => change({ wisdom: cleanNumber(e.target.value) })}
+              />
+            </label>
+
+            <ItemPicker
+              label="Target title"
+              placeholder={next ? 'Type to search' : 'Top title reached'}
+              options={titleOptions.slice(fromIndex + 1)}
+              value={target?.id ?? ''}
               disabled={!next}
-              onChange={(e) => change({ target: titles[Number(e.target.value)].id })}
+              required
+              onChange={(target) => change({ target })}
+            />
+          </div>
+          {started && (
+            <button
+              type="button"
+              onClick={startOver}
+              className="text-sm font-medium text-zinc-600 underline decoration-zinc-300 underline-offset-2 hover:text-zinc-950 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:text-zinc-400 dark:decoration-zinc-600 dark:hover:text-white"
             >
-              {titles.slice(fromIndex + 1).map((title) => (
-                <option key={title.id} value={titles.indexOf(title)}>
-                  {title.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-        {started && (
-          <button
-            type="button"
-            onClick={startOver}
-            className="text-sm font-medium text-zinc-600 underline decoration-zinc-300 underline-offset-2 hover:text-zinc-950 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:text-zinc-400 dark:decoration-zinc-600 dark:hover:text-white"
-          >
-            Start over
-          </button>
-        )}
-      </form>
+              Start over
+            </button>
+          )}
+        </form>
 
-      <Announce>
-        {!target
-          ? `${current.name} is the top title.`
-          : needed === 0
-            ? `You've already reached ${target.name}.`
-            : `${formatNumber(needed)} wisdom needed for ${target.name}.${
-                mouse
-                  ? ` ${formatCount(Math.ceil(needed / (mouse.wisdom ?? 1)), 'catch', 'catches')} of ${mouse.name}.`
-                  : ''
-              }${perHunt > 0 ? ` About ${formatCount(Math.ceil(needed / perHunt), 'hunt')}.` : ''}`}
-      </Announce>
-      <section aria-label="Result" className={`p-5 ${HEADLINE_PANEL}`}>
-        {!target ? (
-          <p className="text-sm text-zinc-700 dark:text-zinc-300">{current.name} is the top title.</p>
-        ) : needed === 0 ? (
-          <p className="text-sm text-zinc-700 dark:text-zinc-300">
-            With {formatNumber(Math.floor(wisdom))} wisdom you've already reached{' '}
-            <strong className="font-semibold text-zinc-950 dark:text-white">{target.name}</strong>.
-          </p>
-        ) : (
-          <>
-            <p className="text-sm text-zinc-600 dark:text-zinc-400">Wisdom needed for {target.name}</p>
-            <p className="mt-1 text-3xl font-semibold tracking-tight text-zinc-950 tabular-nums dark:text-white">
-              {formatNumber(needed)}
+        <Announce>
+          {!target
+            ? `${current.name} is the top title.`
+            : needed === 0
+              ? `You've already reached ${target.name}.`
+              : `${formatNumber(needed)} wisdom needed for ${target.name}.${
+                  mouse
+                    ? ` ${formatCount(Math.ceil(needed / (mouse.wisdom ?? 1)), 'catch', 'catches')} of ${mouse.name}.`
+                    : ''
+                }${perHunt > 0 ? ` About ${formatCount(Math.ceil(needed / perHunt), 'hunt')}.` : ''}`}
+        </Announce>
+        <section aria-label="Result" id="results" className={styles.panel}>
+          {!target ? (
+            <p className="text-sm text-zinc-700 dark:text-zinc-300">{current.name} is the top title.</p>
+          ) : needed === 0 ? (
+            <p className="text-sm text-zinc-700 dark:text-zinc-300">
+              With {formatNumber(Math.floor(wisdom))} wisdom you've already reached{' '}
+              <strong className="font-semibold text-zinc-950 dark:text-white">{target.name}</strong>.
             </p>
-            <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-              You have {formatNumber(Math.floor(wisdom))} of the {formatNumber(target.wisdom)} it takes.
-            </p>
-
-            <div className="mt-5 border-t border-zinc-200 pt-5 dark:border-zinc-800">
-              <div className="max-w-sm">
-                <ItemPicker
-                  label="In catches of (optional)"
-                  options={mouseOptions}
-                  value={mouse?.name ?? ''}
-                  onChange={(name) => change({ mouse: name })}
-                  onUse={() => {
-                    setWantsMice(true);
-                    if (miceFailed) setTries(tries + 1);
-                  }}
-                  loading={!mice && !miceFailed}
-                  failed={!mice && miceFailed}
-                  placeholder="Type a mouse, e.g. Glazy"
-                  clearable
-                  clearLabel="No mouse"
-                />
+          ) : (
+            <>
+              <div className="flex items-center gap-3">
+                <GameImage src={target.image} width={54} height={54} className="shrink-0" />
+                <div>
+                  <h2 className={styles.subheading}>Wisdom needed for {target.name}</h2>
+                  <p className="mt-1 text-3xl font-bold tracking-tight text-(--plum) tabular-nums">
+                    {formatNumber(needed)}
+                  </p>
+                </div>
               </div>
-              {mouse && (
-                <p className="mt-3 text-sm text-zinc-700 dark:text-zinc-300">
-                  <strong className="font-semibold text-zinc-950 dark:text-white">
-                    {formatNumber(Math.ceil(needed / (mouse.wisdom ?? 1)))}
-                  </strong>{' '}
-                  {Math.ceil(needed / (mouse.wisdom ?? 1)) === 1 ? 'catch' : 'catches'} of{' '}
-                  <Link
-                    href={`/mice/${mouse.type.replaceAll('_', '-')}`}
-                    className="font-medium text-pink-700 underline decoration-pink-700/30 underline-offset-2 hover:text-pink-900 hover:decoration-current dark:text-pink-300 dark:decoration-pink-300/40"
-                  >
-                    {mouse.name}
-                  </Link>
-                  , at {formatNumber(mouse.wisdom ?? 0)} wisdom each.
-                </p>
-              )}
+              <progress
+                aria-label={`Progress from ${current.name} to ${target.name}`}
+                className={styles.progress}
+                max={target.wisdom - current.wisdom}
+                value={wisdom - current.wisdom}
+              />
+              <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+                You have {formatNumber(Math.floor(wisdom))} of {formatNumber(target.wisdom)} wisdom.
+              </p>
 
-              <label className={`${labelClasses} mt-5 max-w-sm`}>
-                <span>
-                  Wisdom per hunt <span className={hintClasses}>(optional)</span>
-                </span>
-                <Input
-                  type="text"
-                  inputMode="decimal"
-                  autoComplete="off"
-                  placeholder="e.g. 450"
-                  value={entries.perhunt}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                    change({ perhunt: cleanNumber(e.target.value, true) })
-                  }
-                />
-              </label>
-              {perHunt > 0 ? (
-                <p className="mt-3 text-sm text-zinc-700 dark:text-zinc-300">
-                  About{' '}
-                  <strong className="font-semibold text-zinc-950 dark:text-white">
-                    {formatNumber(Math.ceil(needed / perHunt))}
-                  </strong>{' '}
-                  {Math.ceil(needed / perHunt) === 1 ? 'hunt' : 'hunts'} at {formatNumber(perHunt)} wisdom per hunt.
-                </p>
-              ) : (
-                <p className="mt-2 text-xs text-zinc-600 dark:text-zinc-400">
-                  The{' '}
-                  <Link
-                    href="/catch-rate-estimator"
-                    className="font-medium text-pink-700 underline decoration-pink-700/30 underline-offset-2 hover:text-pink-900 dark:text-pink-300 dark:decoration-pink-300/40 dark:hover:text-pink-200"
-                  >
-                    catch rate estimator
-                  </Link>{' '}
-                  shows what your setup earns per hunt.
-                </p>
-              )}
-            </div>
-          </>
-        )}
-      </section>
+              <div className="mt-5 border-t border-zinc-200 pt-5 dark:border-zinc-800">
+                <div className="max-w-sm">
+                  <ItemPicker
+                    label="In catches of (optional)"
+                    options={mouseOptions}
+                    value={mouse?.name ?? ''}
+                    onChange={(name) => change({ mouse: name })}
+                    onUse={() => {
+                      setWantsMice(true);
+                      if (miceFailed) setTries(tries + 1);
+                    }}
+                    loading={!mice && !miceFailed}
+                    failed={!mice && miceFailed}
+                    placeholder="Type a mouse, e.g. Glazy"
+                    clearable
+                    clearLabel="No mouse"
+                  />
+                </div>
+                {mouse && (
+                  <p className="mt-3 text-sm text-zinc-700 dark:text-zinc-300">
+                    <strong className="font-semibold text-zinc-950 dark:text-white">
+                      {formatNumber(Math.ceil(needed / (mouse.wisdom ?? 1)))}
+                    </strong>{' '}
+                    {Math.ceil(needed / (mouse.wisdom ?? 1)) === 1 ? 'catch' : 'catches'} of{' '}
+                    <Link
+                      href={`/mice/${mouse.type.replaceAll('_', '-')}`}
+                      className="font-medium text-pink-700 underline decoration-pink-700/30 underline-offset-2 hover:text-pink-900 hover:decoration-current dark:text-pink-300 dark:decoration-pink-300/40"
+                    >
+                      {mouse.name}
+                    </Link>
+                    , at {formatNumber(mouse.wisdom ?? 0)} wisdom each.
+                  </p>
+                )}
+
+                <label className={`${labelClasses} mt-5 max-w-sm`}>
+                  <span>
+                    Wisdom per hunt <span className={hintClasses}>(optional)</span>
+                  </span>
+                  <Input
+                    type="text"
+                    inputMode="decimal"
+                    autoComplete="off"
+                    placeholder="e.g. 450"
+                    value={entries.perhunt}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                      change({ perhunt: cleanNumber(e.target.value, true) })
+                    }
+                  />
+                </label>
+                {perHunt > 0 ? (
+                  <p className="mt-3 text-sm text-zinc-700 dark:text-zinc-300">
+                    About{' '}
+                    <strong className="font-semibold text-zinc-950 dark:text-white">
+                      {formatNumber(Math.ceil(needed / perHunt))}
+                    </strong>{' '}
+                    {Math.ceil(needed / perHunt) === 1 ? 'hunt' : 'hunts'} at {formatNumber(perHunt)} wisdom per hunt.
+                  </p>
+                ) : (
+                  <p className="mt-2 text-xs text-zinc-600 dark:text-zinc-400">
+                    Open a setup in the{' '}
+                    <Link
+                      href="/catch-rate-estimator"
+                      className="font-medium text-pink-700 underline decoration-pink-700/30 underline-offset-2 hover:text-pink-900 dark:text-pink-300 dark:decoration-pink-300/40 dark:hover:text-pink-200"
+                    >
+                      catch rate estimator
+                    </Link>{' '}
+                    and choose “Hunts to your next title at this pace” to use its estimate.
+                  </p>
+                )}
+              </div>
+            </>
+          )}
+        </section>
+      </div>
 
       {target && needed > 0 && steps.length > 1 && (
         <section aria-labelledby="rank-steps-heading">

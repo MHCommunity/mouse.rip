@@ -1,6 +1,6 @@
 import React, { Suspense } from 'react';
 
-import { ArrowTrendingUpIcon } from '@heroicons/react/20/solid';
+import { toolArt } from '@/components/field-guide/tools';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { PageHeader } from '@/components/page-header';
 import { PageLink } from '@/components/page-link';
@@ -14,14 +14,13 @@ import { RankUpCalculator, RankUpCalculatorFromUrl, type RankTitle } from './ran
 
 const tool = {
   title: 'MouseHunt Rank-Up Calculator',
-  description:
-    'How much wisdom you need to reach your next MouseHunt title, or any title after it, and how many catches of a mouse that takes.',
+  description: 'Choose a MouseHunt title to see how much wisdom you need and how many hunts or catches it could take.',
   path: '/rank-up-calculator',
 };
 
 export const metadata = pageMetadata({
   ...tool,
-  image: ogCard({ title: 'Rank-up calculator', eyebrow: 'MouseHunt tool', icon: 'trending-up', accent: 'amber' }),
+  image: ogCard({ title: 'Rank-up calculator', icon: 'trending-up', accent: 'amber' }),
 });
 
 export default function RankUpCalculatorPage() {
@@ -36,7 +35,7 @@ export default function RankUpCalculatorPage() {
     }));
 
   return (
-    <div className="max-w-3xl">
+    <>
       <ToolJsonLd name={tool.title} description={tool.description} path={tool.path} />
       <Breadcrumbs
         items={[{ name: 'Home', href: '/' }, { name: 'Tools', href: '/tools' }, { name: 'Rank-up calculator' }]}
@@ -45,18 +44,17 @@ export default function RankUpCalculatorPage() {
         title="Rank-up calculator"
         description={
           <>
-            How much more wisdom you need for your next title, or any title after it. Your exact wisdom is the{' '}
+            Use your title and progress, or check the{' '}
             <PageLink href="https://www.mousehuntgame.com/item.php?item_type=wisdom_stat_item">Wisdom</PageLink> item in
-            your inventory.
+            your inventory for the exact amount.
           </>
         }
-        icon={ArrowTrendingUpIcon}
-        iconClassName="bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300"
+        image={toolArt['rank-up-calculator']}
       />
       {/* The calculator reads a shared link's entries with useSearchParams, which needs a Suspense boundary to prerender. */}
       <Suspense fallback={<RankUpCalculator titles={titles} syncUrl={false} />}>
         <RankUpCalculatorFromUrl titles={titles} />
       </Suspense>
-    </div>
+    </>
   );
 }
