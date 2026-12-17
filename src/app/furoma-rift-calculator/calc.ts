@@ -118,7 +118,7 @@ export const PAGODA_ENERCHI: Record<string, number> = {
  * Enerchi per catch in the Training Grounds with each cheese, and the share of catches that drop some, without the
  * Enerchi Charms (see trainingGroundsEnerchi). A cheese without data isn't listed.
  */
-export type TrainingGroundsEnerchi = Record<string, { perCatch: number; dropChance: number }>;
+export type TrainingGroundsEnerchi = Record<string, { perCatch: number; dropChance: number; catches?: number }>;
 
 export const INDUCTION_BASE = 'furoma_rift_energy_base';
 export const ATTUNED_INDUCTION_BASE = 'furoma_rift_energy_upgraded_base';
@@ -407,25 +407,26 @@ export function cycleBalance(cycle: Cycle, entry: number, exit: number, smash: b
   return enerchiBalance(entry, exit, enerchi, branches, smash);
 }
 
-/** Enerchi a hunt in the Training Grounds brings in, or 0 when the cheese has no Enerchi data. */
+/** Enerchi a hunt in the Training Grounds brings in, or undefined for an unrecorded cheese. */
 export function trainingGroundsEnerchiPerHunt(
   enerchi: TrainingGroundsEnerchi,
   catchRate: number,
   cheese: string,
   base: string,
   charm: string,
-): number {
+): number | undefined {
   const drops = enerchi[cheese];
-  if (!drops) return 0;
+  if (!drops) return undefined;
   const bonus = enerchiBonus(base, charm);
   return catchRate * (drops.perCatch + bonus.perDrop * (bonus.everyCatch ? 1 : drops.dropChance));
 }
 
-export type Farming = { hunts: number; stalled: false } | { hunts: undefined; stalled: true };
+export type Farming = { hunts: number; stalled: false } | { hunts: undefined; stalled: true; missing?: true };
 
 /** Whole Training Grounds hunts to collect `needed` Enerchi. None if nothing's needed; stalled if a hunt brings none. */
-export function farmEnerchi(needed: number, perHunt: number): Farming {
+export function farmEnerchi(needed: number, perHunt: number | undefined): Farming {
   if (needed <= 0) return { hunts: 0, stalled: false };
+  if (perHunt === undefined) return { hunts: undefined, stalled: true, missing: true };
   if (!(perHunt > 0)) return { hunts: undefined, stalled: true };
   return { hunts: Math.ceil(needed / perHunt - 1e-9), stalled: false };
 }

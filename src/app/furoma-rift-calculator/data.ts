@@ -59,7 +59,7 @@ export function trainingGroundsEnerchi(setups: readonly SetupLoot[]): TrainingGr
       new Set([ENERCHI_CHARM, SUPER_ENERCHI_CHARM]),
     );
     const drops = pooled.loot[ENERCHI];
-    if (drops) enerchi[cheese] = { perCatch: drops.per_catch, dropChance: drops.chance };
+    if (drops) enerchi[cheese] = { perCatch: drops.per_catch, dropChance: drops.chance, catches: pooled.catches };
   }
   return enerchi;
 }

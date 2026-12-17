@@ -208,7 +208,7 @@ describe('loot', () => {
       0.5 * 5.43,
       9,
     );
-    expect(trainingGroundsEnerchiPerHunt(toast, 0.5, 'unknown_cheese', '', '')).toBe(0);
+    expect(trainingGroundsEnerchiPerHunt(toast, 0.5, 'unknown_cheese', '', '')).toBeUndefined();
   });
 
   test("MHCT's current Training Grounds Enerchi is close to Toast's for each cheese", () => {
@@ -365,6 +365,8 @@ describe('Enerchi balance', () => {
 
   test('farming rounds up to whole hunts, and stalls when a hunt brings in nothing', () => {
     expect(farmEnerchi(100, 4.39598713)).toEqual({ hunts: 23, stalled: false });
+    expect(farmEnerchi(100, undefined)).toEqual({ hunts: undefined, stalled: true, missing: true });
+    expect(farmEnerchi(0, undefined)).toEqual({ hunts: 0, stalled: false });
     expect(farmEnerchi(100, 0)).toEqual({ hunts: undefined, stalled: true });
   });
 });

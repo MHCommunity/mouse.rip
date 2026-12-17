@@ -1,11 +1,19 @@
 'use client';
+import {
+  RegionalBonusFields,
+  savedGear,
+  validBonuses,
+  type RegionalBonuses,
+} from '../catch-rate-estimator/regional-bonuses';
+import { GearLoader } from '@/components/field-guide/saved-setups';
 
 import clsx from 'clsx';
 import React, { useMemo } from 'react';
 
 import { ItemPicker, type PickerOption } from '@/components/item-picker';
 import { PageLink } from '@/components/page-link';
-import { HEADLINE_PANEL } from '@/components/panel';
+import { CalculatorWorkspace, Metrics, TableRegion } from '@/components/field-guide/calculator';
+import styles from '@/components/field-guide/calculator.module.css';
 import { buildCatalog, type Catalog, type RawCatchRateData } from '@/lib/catch-rate/data';
 import { estimate, type Setup } from '@/lib/catch-rate/engine';
 import { EMPTY_SETUP, cheesesFor } from '@/lib/catch-rate/options';
@@ -13,14 +21,7 @@ import { itemImageUrl } from '@/lib/image-urls';
 import { useStoredState } from '@/lib/use-stored-state';
 import { formatNumber } from '@/utils';
 
-import {
-  NumberField,
-  Toggle,
-  cardClasses,
-  fieldClasses,
-  hintClasses,
-  labelClasses,
-} from '../catch-rate-estimator/fields';
+import { NumberField, Toggle, fieldClasses, hintClasses, labelClasses } from '../catch-rate-estimator/fields';
 import {
   ATTUNED_INDUCTION_BASE,
   ENERCHI_PER_BRANCH,
@@ -49,20 +50,17 @@ import { LOCATION, PAGODA, TRAINING_GROUNDS, TOAST_SHEET, ULVER_SHEET } from './
 
 const LEVELS = Array.from({ length: MAX_BATTERY }, (_, i) => i + 1);
 
-interface Entries {
+interface Entries extends RegionalBonuses {
   weapon: string;
   base: string;
   charm: string;
-  goldenShield: boolean;
-  riftstalker: boolean;
-  bonusPower: number | undefined;
-  bonusLuck: number | undefined;
   highest: number;
   entry: number;
   exit: number;
   /** Cheese type for each battery level, keyed by level. */
   cheese: Record<string, string>;
   outsideCheese: string;
+  measured: string;
   enerchi: number | undefined;
   smash: boolean;
   target: number;
@@ -74,14 +72,18 @@ const EMPTY: Entries = {
   base: '',
   charm: '',
   goldenShield: true,
+  bonuses: [],
+  dragonsMight: false,
   riftstalker: false,
   bonusPower: 0,
   bonusLuck: 0,
+  umbraFloor: 0,
   highest: MAX_BATTERY,
   entry: MAX_BATTERY,
   exit: 1,
   cheese: Object.fromEntries(LEVELS.map((n) => [String(n), SUGGESTED_CHEESE[n]])),
   outsideCheese: 'brie_string_cheese',
+  measured: '',
   enerchi: 0,
   smash: true,
   target: MAX_BATTERY,
@@ -106,11 +108,17 @@ const fromSaved = (saved: Saved) => swap(saved, undefined) as Entries;
 const EMPTY_SAVED = toSaved(EMPTY);
 
 /** Entries saved on an earlier visit, if they still make sense. */
+function validRate(rate: string) {
+  return typeof rate === 'string' && (rate === '' || /^(?:\d{1,7}\.?\d{0,6}|\.\d{1,6})$/.test(rate));
+}
+
 function parseEntries(saved: unknown): Saved | undefined {
   if (!saved || typeof saved !== 'object') return undefined;
   const partial: Partial<Entries> = fromSaved(saved as Saved);
   const entries: Entries = { ...EMPTY, ...partial, cheese: { ...EMPTY.cheese, ...partial.cheese } };
   const valid =
+    validBonuses(entries) &&
+    validRate(entries.measured) &&
     [entries.weapon, entries.base, entries.charm, entries.outsideCheese, ...Object.values(entries.cheese)].every(
       (value) => typeof value === 'string',
     ) &&
@@ -133,8 +141,6 @@ const firstTdClasses = 'whitespace-nowrap py-3 pr-3 pl-4 text-sm text-zinc-950 s
 const rowHeaderClasses = `${firstTdClasses} text-left font-normal`;
 const totalTdClasses =
   'whitespace-nowrap px-3 py-3 text-right text-sm font-semibold tabular-nums text-zinc-950 dark:text-white';
-const tableWrapClasses =
-  'overflow-x-auto rounded-2xl bg-white shadow-xs ring-1 ring-zinc-200 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:bg-zinc-900 dark:ring-zinc-800';
 const strongClasses = 'font-semibold text-zinc-950 dark:text-white';
 const headingClasses = 'text-base font-semibold text-zinc-950 dark:text-white';
 const noteClasses = 'mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400';
@@ -146,7 +152,7 @@ const wholeNet = (net: number) => (net >= 0 ? Math.floor(net) : -Math.max(1, Mat
 const signed = (value: number) => `${value > 0 ? '+' : value < 0 ? '−' : ''}${formatNumber(Math.abs(value))}`;
 
 /** The entries that change catch rates. */
-type Gear = Pick<Entries, 'weapon' | 'base' | 'charm' | 'goldenShield' | 'riftstalker' | 'bonusPower' | 'bonusLuck'>;
+type Gear = Pick<Entries, 'weapon' | 'base' | 'charm' | keyof RegionalBonuses>;
 
 function setupFor(gear: Gear, stage: string, cheese: string, level: number): Setup {
   return {
@@ -159,9 +165,10 @@ function setupFor(gear: Gear, stage: string, cheese: string, level: number): Set
     charm: gear.charm,
     goldenShield: gear.goldenShield,
     riftstalker: gear.riftstalker,
+    bonuses: gear.bonuses,
     bonusPower: gear.bonusPower ?? 0,
     bonusLuck: gear.bonusLuck ?? 0,
-    extras: { battery: level },
+    extras: { battery: level, dragonsMight: gear.dragonsMight, umbraFloor: gear.umbraFloor },
   };
 }
 
@@ -194,7 +201,7 @@ interface Result {
   perCycle: Farming;
   /** Training Grounds hunts before the first charge. */
   firstCharge: Farming & { short: number };
-  outsidePerHunt: number;
+
   repair: Repair | undefined;
 }
 
@@ -211,7 +218,24 @@ export function FuromaRiftCalculator({
   const [saved, setSaved] = useStoredState('mouse.rip:furoma-rift-calculator', EMPTY_SAVED, parseEntries);
   const entries = useMemo(() => fromSaved(saved), [saved]);
   const setEntries = (update: (current: Entries) => Entries) =>
-    setSaved((current) => toSaved(update(fromSaved(current))));
+    setSaved((current) => {
+      const previous = fromSaved(current);
+      const next = update(previous);
+      const affectsRate: (keyof Gear | 'outsideCheese')[] = [
+        'weapon',
+        'base',
+        'charm',
+        'goldenShield',
+        'riftstalker',
+        'bonuses',
+        'dragonsMight',
+        'bonusPower',
+        'bonusLuck',
+        'umbraFloor',
+        'outsideCheese',
+      ];
+      return toSaved(affectsRate.some((key) => previous[key] !== next[key]) ? { ...next, measured: '' } : next);
+    });
   const set =
     <K extends keyof Entries>(key: K) =>
     (value: Entries[K]) =>
@@ -235,6 +259,11 @@ export function FuromaRiftCalculator({
       trainingEnerchi={enerchi}
       entries={entries}
       set={set}
+      loadGear={(changes) => {
+        // A load or undo carries its own measured rate. Ordinary trap edits invalidate it.
+        if ('measured' in changes) setSaved((current) => toSaved({ ...fromSaved(current), ...changes }));
+        else setEntries((current) => ({ ...current, ...changes }));
+      }}
       setCheese={setCheese}
       setLevels={setLevels}
     />
@@ -242,6 +271,7 @@ export function FuromaRiftCalculator({
 }
 
 function Calculator({
+  loadGear,
   catalog,
   loot,
   trainingEnerchi,
@@ -254,6 +284,7 @@ function Calculator({
   loot: PagodaLoot;
   trainingEnerchi: TrainingGroundsEnerchi;
   entries: Entries;
+  loadGear: (changes: Partial<Entries>) => void;
   set: <K extends keyof Entries>(key: K) => (value: Entries[K]) => void;
   setCheese: (level: number) => (value: string) => void;
   setLevels: (changes: Partial<Pick<Entries, 'highest' | 'entry' | 'exit' | 'target'>>) => void;
@@ -265,29 +296,79 @@ function Calculator({
       weapons: picker(catalog.weapons.values()),
       bases: picker(catalog.bases.values()),
       charms: picker(catalog.charms.values()),
-      pagodaCheese: cheesesFor(catalog, LOCATION, PAGODA),
-      outsideCheese: cheesesFor(catalog, LOCATION, TRAINING_GROUNDS).filter((cheese) => cheese.type in trainingEnerchi),
+      pagodaCheese: picker(cheesesFor(catalog, LOCATION, PAGODA)),
+      outsideCheese: cheesesFor(catalog, LOCATION, TRAINING_GROUNDS),
     };
-  }, [catalog, trainingEnerchi]);
+  }, [catalog]);
 
   // Ten estimates, so they only rerun when the gear or a level's cheese changes, not the cycle or the goal.
-  const { weapon, base, charm, goldenShield, riftstalker, bonusPower, bonusLuck, cheese, outsideCheese } = entries;
+  const {
+    weapon,
+    base,
+    charm,
+    goldenShield,
+    riftstalker,
+    bonuses,
+    dragonsMight,
+    bonusPower,
+    umbraFloor,
+    bonusLuck,
+    cheese,
+    outsideCheese,
+  } = entries;
   const cheeseKey = JSON.stringify(cheese);
   const levels = useMemo(
     () =>
       levelOdds(
         catalog,
-        { weapon, base, charm, goldenShield, riftstalker, bonusPower, bonusLuck },
+        { weapon, base, charm, goldenShield, riftstalker, bonuses, dragonsMight, bonusPower, umbraFloor, bonusLuck },
         JSON.parse(cheeseKey) as Record<string, string>,
       ),
-    [catalog, weapon, base, charm, goldenShield, riftstalker, bonusPower, bonusLuck, cheeseKey],
+    [
+      catalog,
+      weapon,
+      base,
+      charm,
+      goldenShield,
+      riftstalker,
+      bonuses,
+      dragonsMight,
+      bonusPower,
+      umbraFloor,
+      bonusLuck,
+      cheeseKey,
+    ],
   );
   const outside = useMemo(
     () =>
-      outsideOdds(catalog, { weapon, base, charm, goldenShield, riftstalker, bonusPower, bonusLuck }, outsideCheese),
-    [catalog, weapon, base, charm, goldenShield, riftstalker, bonusPower, bonusLuck, outsideCheese],
+      outsideOdds(
+        catalog,
+        { weapon, base, charm, goldenShield, riftstalker, bonuses, dragonsMight, bonusPower, umbraFloor, bonusLuck },
+        outsideCheese,
+      ),
+    [
+      catalog,
+      weapon,
+      base,
+      charm,
+      goldenShield,
+      riftstalker,
+      bonuses,
+      dragonsMight,
+      bonusPower,
+      umbraFloor,
+      bonusLuck,
+      outsideCheese,
+    ],
   );
 
+  const sample = trainingEnerchi[outsideCheese];
+  const estimate = outside
+    ? trainingGroundsEnerchiPerHunt(trainingEnerchi, outside.catch, outsideCheese, base, charm)
+    : undefined;
+  const { measured } = entries;
+  const valid = validRate(measured);
+  const outsidePerHunt = measured === '' ? estimate : valid ? Number(measured) : undefined;
   const { entry, exit, highest, target, enerchi, smash, fragments } = entries;
   const missing = useMemo(
     () => (levels ? levelsHunted(entry, exit).filter((n) => !levels[n]?.odds) : []),
@@ -299,200 +380,233 @@ function Calculator({
     if (cycle.missing.length > 0) return undefined;
     const whole = wholeCycle(cycle);
     const balance = cycleBalance(cycle, entry, exit, smash);
-    const outsidePerHunt = outside
-      ? trainingGroundsEnerchiPerHunt(trainingEnerchi, outside.catch, outsideCheese, base, charm)
-      : 0;
+
     const firstShort = Math.max(0, balance.charge - Math.max(0, enerchi ?? 0));
     return {
       cycle: whole,
       balance,
       perCycle: farmEnerchi(-balance.net, outsidePerHunt),
       firstCharge: { ...farmEnerchi(firstShort, outsidePerHunt), short: firstShort },
-      outsidePerHunt,
+
       repair:
         highest < MAX_BATTERY
           ? repairPlan(highest, target, Math.max(0, fragments ?? 0), whole.exact.fragments)
           : undefined,
     };
-  }, [
-    levels,
-    outside,
-    entry,
-    exit,
-    base,
-    charm,
-    loot,
-    smash,
-    outsideCheese,
-    trainingEnerchi,
-    enerchi,
-    highest,
-    target,
-    fragments,
-  ]);
+  }, [levels, outsidePerHunt, entry, exit, base, charm, loot, smash, enerchi, highest, target, fragments]);
 
   const cheeseName = (type: string) => catalog.cheeseName.get(type) ?? type;
   const hunted = levelsHunted(entry, exit);
 
   return (
     <>
-      <form className="space-y-5" aria-label="Furoma Rift calculator" onSubmit={(e) => e.preventDefault()}>
-        <div className="grid gap-5 lg:grid-cols-2">
-          <fieldset className={clsx(cardClasses, 'space-y-4')}>
-            <legend className="sr-only">Your trap</legend>
-            <ItemPicker label="Weapon" options={options.weapons} value={entries.weapon} onChange={set('weapon')} />
-            <ItemPicker label="Base" options={options.bases} value={entries.base} onChange={set('base')} />
-            <ItemPicker
-              label="Charm"
-              options={options.charms}
-              value={entries.charm}
-              onChange={set('charm')}
-              placeholder="No charm"
-              clearable
-              clearLabel="No charm"
-            />
-            <div className="flex flex-wrap gap-x-5 gap-y-2">
-              <Toggle checked={entries.goldenShield} onChange={set('goldenShield')}>
-                Golden Shield
-              </Toggle>
-              <Toggle checked={entries.riftstalker} onChange={set('riftstalker')}>
-                Riftstalker Codex
-              </Toggle>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <NumberField
-                label="Extra power bonus"
-                hint="%"
-                value={entries.bonusPower}
-                min={0}
-                max={1000}
-                onChange={set('bonusPower')}
+      <CalculatorWorkspace
+        location="furoma-rift"
+        title="Your battery cycle"
+        figure={result && formatNumber(result.cycle.totals.hunts) + ' hunts'}
+        longForm
+        breakdown={result ? 'Battery levels and costs' : undefined}
+        summary={
+          <>
+            {levels && (
+              <Headline
+                result={result}
+                missing={missing.map((n) => ({ level: n, cheese: cheeseName(entries.cheese[String(n)] ?? '') }))}
+                entry={entry}
+                exit={exit}
+                outsideCheese={cheeseName(outsideCheese)}
               />
-              <NumberField label="Extra luck" value={entries.bonusLuck} min={0} max={200} onChange={set('bonusLuck')} />
-            </div>
-            {entries.base && entries.base !== ATTUNED_INDUCTION_BASE && (
-              <p className={hintClasses}>
-                The <PageLink href={itemHref(ATTUNED_INDUCTION_BASE)}>Attuned Enerchi Induction Base</PageLink> adds 3
-                Enerchi and a Battery Fragment to every catch that drops some.
-              </p>
             )}
-          </fieldset>
-
-          <fieldset className={clsx(cardClasses, 'space-y-4')}>
-            <legend className="sr-only">Your cycle</legend>
-            <div className="grid grid-cols-3 gap-3">
-              <LevelPicker
-                label="Repaired to"
-                value={highest}
-                from={1}
-                to={MAX_BATTERY}
-                onChange={(value) => setLevels({ highest: value })}
-              />
-              <LevelPicker
-                label="Enter at"
-                value={entry}
-                from={1}
-                to={highest}
-                onChange={(value) => setLevels({ entry: value })}
-              />
-              <LevelPicker
-                label="Retreat after"
-                value={exit}
-                from={1}
-                to={entry}
-                onChange={(value) => setLevels({ exit: value })}
-              />
-            </div>
-            <div>
-              <p className="mb-2 text-sm font-medium text-zinc-950 dark:text-white">Cheese at each battery level</p>
-              <div className="grid grid-cols-2 gap-3">
-                {hunted.map((n) => (
-                  <label key={n} className={labelClasses}>
-                    Battery {n}
-                    <select
-                      className={fieldClasses}
-                      value={entries.cheese[String(n)] ?? ''}
-                      onChange={(event) => setCheese(n)(event.target.value)}
-                    >
-                      {options.pagodaCheese.map((option) => (
-                        <option key={option.type} value={option.type}>
-                          {option.name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                ))}
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <NumberField
-                label="Enerchi you have"
-                value={entries.enerchi}
-                min={0}
-                max={1_000_000}
-                onChange={set('enerchi')}
-              />
-              <label className={labelClasses}>
-                Training Grounds cheese
-                <select
-                  className={fieldClasses}
-                  value={entries.outsideCheese}
-                  onChange={(event) => set('outsideCheese')(event.target.value)}
-                >
-                  {options.outsideCheese.map((option) => (
-                    <option key={option.type} value={option.type}>
-                      {option.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-            <Toggle checked={entries.smash} onChange={set('smash')}>
-              Smash Rift Blossom Branches when Enerchi runs short{' '}
-              <span className={hintClasses}>({ENERCHI_PER_BRANCH} Enerchi each)</span>
-            </Toggle>
-            {highest < MAX_BATTERY && (
-              <div className="grid grid-cols-2 gap-3">
-                <LevelPicker
-                  label="Repair up to"
-                  value={Math.max(target, highest + 1)}
-                  from={highest + 1}
-                  to={MAX_BATTERY}
-                  onChange={(value) => setLevels({ target: value })}
-                />
-                <NumberField
-                  label="Battery Fragments you have"
-                  value={entries.fragments}
-                  min={0}
-                  max={1_000_000}
-                  onChange={set('fragments')}
-                />
-              </div>
-            )}
-          </fieldset>
-        </div>
-      </form>
-
-      {/* Stays mounted while empty so screen readers announce the first result. */}
-      <div
-        aria-live="polite"
-        aria-atomic="true"
-        className={levels ? `mt-6 p-5 text-base/7 text-zinc-700 dark:text-zinc-300 ${HEADLINE_PANEL}` : undefined}
+            {!levels && <p>Pick a weapon and a base to estimate your hunts and Enerchi.</p>}
+          </>
+        }
       >
-        {levels && (
-          <Headline
-            result={result}
-            missing={missing.map((n) => ({ level: n, cheese: cheeseName(entries.cheese[String(n)] ?? '') }))}
-            entry={entry}
-            exit={exit}
-            outsideCheese={cheeseName(outsideCheese)}
+        <form
+          data-plan={JSON.stringify(toSaved(entries))}
+          className="space-y-5"
+          aria-label="Furoma Rift calculator"
+          onSubmit={(e) => e.preventDefault()}
+        >
+          <GearLoader
+            key={outsideCheese}
+            entries={entries}
+            onChange={loadGear}
+            example={{ weapon: 'multi_crystal_laser_weapon', base: 'clockwork_base', measured: '' }}
+            accepts={(gear) => catalog.weapons.has(gear.weapon) && catalog.bases.has(gear.base)}
+            fromSetup={(gear) => ({
+              ...savedGear(gear),
+              weapon: gear.weapon,
+              charm: gear.charm,
+              measured: '',
+            })}
           />
-        )}
-      </div>
+          <div className="grid items-start gap-5 md:grid-cols-2">
+            <div className="space-y-5">
+              <fieldset className={clsx(styles.panel, 'space-y-4')}>
+                <legend className={styles.legend}>Your trap</legend>
+                <ItemPicker
+                  powerType="rift"
+                  label="Weapon"
+                  options={options.weapons}
+                  value={entries.weapon}
+                  onChange={set('weapon')}
+                />
+                <ItemPicker label="Base" options={options.bases} value={entries.base} onChange={set('base')} />
+                <ItemPicker
+                  label="Charm"
+                  options={options.charms}
+                  value={entries.charm}
+                  onChange={set('charm')}
+                  placeholder="No charm"
+                  clearable
+                  clearLabel="No charm"
+                />
+                <RegionalBonusFields entries={entries} location={LOCATION} powerTypes={['rift']} onChange={loadGear} />
+                {entries.base && entries.base !== ATTUNED_INDUCTION_BASE && (
+                  <p className={hintClasses}>
+                    The <PageLink href={itemHref(ATTUNED_INDUCTION_BASE)}>Attuned Enerchi Induction Base</PageLink> adds
+                    3 Enerchi and a Battery Fragment to every catch that drops some.
+                  </p>
+                )}
+              </fieldset>
 
-      {!levels && (
-        <p className="mt-6 text-sm/6 text-zinc-600 dark:text-zinc-400">Pick a weapon and a base to see your cycle.</p>
-      )}
+              <fieldset className={clsx(styles.panel, 'space-y-4')}>
+                <legend className={styles.legend}>Enerchi and repairs</legend>
+                <div className="grid gap-3">
+                  <NumberField
+                    label="Enerchi you have"
+                    value={entries.enerchi}
+                    min={0}
+                    max={1_000_000}
+                    onChange={set('enerchi')}
+                  />
+                </div>
+                <Toggle checked={entries.smash} onChange={set('smash')}>
+                  Smash Rift Blossom Branches when Enerchi runs short{' '}
+                  <span className={hintClasses}>({ENERCHI_PER_BRANCH} Enerchi each)</span>
+                </Toggle>
+                {highest < MAX_BATTERY && (
+                  <div className="grid grid-cols-2 items-end gap-3">
+                    <LevelPicker
+                      label="Repair up to"
+                      value={Math.max(target, highest + 1)}
+                      from={highest + 1}
+                      to={MAX_BATTERY}
+                      onChange={(value) => setLevels({ target: value })}
+                    />
+                    <NumberField
+                      label="Battery Fragments you have"
+                      value={entries.fragments}
+                      min={0}
+                      max={1_000_000}
+                      onChange={set('fragments')}
+                    />
+                  </div>
+                )}
+              </fieldset>
+            </div>
+            <div className="space-y-5">
+              {' '}
+              <fieldset className={clsx(styles.panel, 'space-y-4')}>
+                <legend className={styles.legend}>Battery levels</legend>
+                <div className="grid grid-cols-3 items-end gap-3">
+                  <LevelPicker
+                    label="Repaired to"
+                    value={highest}
+                    from={1}
+                    to={MAX_BATTERY}
+                    onChange={(value) => setLevels({ highest: value })}
+                  />
+                  <LevelPicker
+                    label="Enter at"
+                    value={entry}
+                    from={1}
+                    to={highest}
+                    onChange={(value) => setLevels({ entry: value })}
+                  />
+                  <LevelPicker
+                    label="Retreat after"
+                    value={exit}
+                    from={1}
+                    to={entry}
+                    onChange={(value) => setLevels({ exit: value })}
+                  />
+                </div>
+                <div>
+                  <p className="mb-2 text-sm font-medium text-zinc-950 dark:text-white">Cheese at each battery level</p>
+                  <div className="grid gap-2">
+                    {hunted.map((n) => (
+                      <ItemPicker
+                        key={n}
+                        inlineLabel
+                        label={'Battery ' + n}
+                        options={options.pagodaCheese}
+                        value={entries.cheese[String(n)] ?? ''}
+                        required
+                        onChange={setCheese(n)}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </fieldset>
+              <fieldset className={clsx(styles.panel, 'space-y-4')}>
+                <legend className={styles.legend}>Training Grounds</legend>{' '}
+                <label className={labelClasses}>
+                  Training Grounds cheese
+                  <select
+                    className={fieldClasses}
+                    value={outsideCheese}
+                    onChange={(e) => set('outsideCheese')(e.target.value)}
+                  >
+                    {options.outsideCheese.map(({ type, name }) => (
+                      <option key={type} value={type}>
+                        {name}
+                        {!trainingEnerchi[type] && ' (No sample)'}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <div className="grid gap-1.5">
+                  <label className={labelClasses}>
+                    Enerchi per hunt
+                    <input
+                      className={fieldClasses}
+                      type="text"
+                      inputMode="decimal"
+                      value={measured}
+                      aria-invalid={!valid}
+                      aria-describedby="rate-source"
+                      placeholder={estimate === undefined ? 'Your average' : estimate.toFixed(2)}
+                      onChange={(e) => set('measured')(e.target.value)}
+                    />
+                  </label>
+                  <span className={hintClasses} id="rate-source">
+                    {!valid ? (
+                      'Enter a nonnegative rate with up to six decimal places.'
+                    ) : measured !== '' ? (
+                      <>
+                        Using your average, including bonuses and misses.{' '}
+                        <button type="button" className="source-link" onClick={() => set('measured')('')}>
+                          Clear
+                        </button>
+                      </>
+                    ) : !sample ? (
+                      'No Enerchi sample for this cheese. Enter your average, including misses.'
+                    ) : estimate === undefined ? (
+                      'Pick a trap for an estimate or enter your average.'
+                    ) : (
+                      <>
+                        Estimated from {formatNumber(sample.catches ?? 0)} catches. Enter your own average to replace
+                        it.
+                      </>
+                    )}
+                  </span>
+                </div>
+              </fieldset>
+            </div>
+          </div>
+        </form>
+      </CalculatorWorkspace>
 
       {result && (
         <>
@@ -529,7 +643,7 @@ function LevelPicker({
       <select className={fieldClasses} value={value} onChange={(event) => onChange(Number(event.target.value))}>
         {Array.from({ length: to - from + 1 }, (_, i) => to - i).map((n) => (
           <option key={n} value={n}>
-            Battery {n}
+            {n}
           </option>
         ))}
       </select>
@@ -555,8 +669,8 @@ function Headline({
       <>
         {missing.map((row) => (
           <p key={row.level}>
-            <strong className={strongClasses}>Battery {row.level}</strong>: there's no attraction data for{' '}
-            {row.cheese || 'that cheese'} in the Pagoda.
+            No Pagoda attraction data for {row.cheese || 'that cheese'} at{' '}
+            <strong className={strongClasses}>battery {row.level}</strong>.
           </p>
         ))}
         <p className="mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400">
@@ -567,76 +681,72 @@ function Headline({
   }
 
   const { cycle, balance, perCycle, firstCharge } = result;
-  const span = entry === exit ? `battery ${entry}` : `battery ${entry} down to ${exit}`;
+
   return (
     <>
+      <Metrics
+        items={[
+          ['Estimated hunts', formatNumber(cycle.totals.hunts)],
+          [
+            'Battery Fragments',
+            cycle.totals.fragments === 0 && cycle.exact.fragments > 0 ? '<1' : formatNumber(cycle.totals.fragments),
+          ],
+        ]}
+      />
       <p>
-        Hunting {span} takes about <strong className={strongClasses}>{formatNumber(cycle.totals.hunts)}</strong> hunts
-        and brings in{' '}
-        {cycle.totals.fragments === 0 && cycle.exact.fragments > 0 ? (
-          // Every row rounds to none, yet the repair forecast counts the fractions, so say there's a little.
+        {entry === exit ? `Hunt at battery ${entry}.` : `Enter at battery ${entry} and retreat after battery ${exit}.`}
+      </p>
+      <p className="mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400">
+        <strong className={strongClasses}>First charge</strong>{' '}
+        {firstCharge.short > 0 ? (
           <>
-            <strong className={strongClasses}>less than one</strong> Battery Fragment.
+            You need {formatNumber(firstCharge.short)} more Enerchi
+            {!firstCharge.stalled && (
+              <>
+                , about {formatNumber(firstCharge.hunts)} hunts with {outsideCheese}
+              </>
+            )}
+            .
           </>
         ) : (
-          <>
-            about <strong className={strongClasses}>{formatNumber(cycle.totals.fragments)}</strong> Battery Fragments.
-          </>
+          <>You have the {formatNumber(balance.charge)} Enerchi you need.</>
         )}
       </p>
       <p className="mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400">
+        <strong className={strongClasses}>Next charge</strong>{' '}
         {balance.net >= 0 ? (
-          <>The cycle brings back {formatNumber(wholeNet(balance.net))} Enerchi more than the next charge costs.</>
-        ) : perCycle.stalled ? (
           <>
-            The cycle comes back {formatNumber(-wholeNet(balance.net))} Enerchi short, and your trap brings in no
-            Enerchi in the Training Grounds with {outsideCheese}, so hunting there won't cover the shortfall.
+            This cycle pays for the next charge
+            {wholeNet(balance.net) > 0 && <> with {formatNumber(wholeNet(balance.net))} Enerchi to spare</>}.
           </>
         ) : (
           <>
-            The cycle comes back {formatNumber(-wholeNet(balance.net))} Enerchi short of the next charge: about{' '}
-            {formatNumber(perCycle.hunts)} hunts in the Training Grounds with {outsideCheese}.
+            You’ll need {formatNumber(-wholeNet(balance.net))} more Enerchi
+            {!perCycle.stalled && (
+              <>
+                , about {formatNumber(perCycle.hunts)} hunts with {outsideCheese}
+              </>
+            )}
+            .
           </>
-        )}{' '}
-        {firstCharge.short > 0 &&
-          (firstCharge.stalled ? (
-            <>
-              Charging to battery {entry} takes {formatNumber(balance.charge)} Enerchi,{' '}
-              {formatNumber(firstCharge.short)} more than you have, and the Training Grounds bring in none with this
-              setup.
-            </>
-          ) : (
-            <>
-              Charging to battery {entry} takes {formatNumber(balance.charge)} Enerchi: you're{' '}
-              {formatNumber(firstCharge.short)} short, about {formatNumber(firstCharge.hunts)} hunts in the Training
-              Grounds first.
-            </>
-          ))}
+        )}
+        {(firstCharge.stalled || perCycle.stalled) && (
+          <>
+            {' '}
+            {(firstCharge.stalled && firstCharge.missing) || (perCycle.stalled && perCycle.missing)
+              ? 'Enter your Enerchi per hunt to estimate time in the Training Grounds.'
+              : 'At zero Enerchi per hunt, you can’t charge the battery in the Training Grounds.'}
+          </>
+        )}
       </p>
     </>
-  );
-}
-
-function TableRegion({ label, className, children }: { label: string; className?: string; children: React.ReactNode }) {
-  return (
-    <div
-      // A box that scrolls sideways has to take focus to be scrolled from the keyboard; the lint rule doesn't
-      // know that case.
-      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-      tabIndex={0}
-      role="region"
-      aria-label={label}
-      className={clsx(className, tableWrapClasses)}
-    >
-      {children}
-    </div>
   );
 }
 
 function LevelTable({ cycle, cheeseName }: { cycle: WholeCycle; cheeseName: (type: string) => string }) {
   return (
     <TableRegion label="Battery levels" className="mt-6">
-      <table className="min-w-full divide-y divide-zinc-200 dark:divide-zinc-800">
+      <table className={clsx(styles.rows, 'min-w-full divide-y divide-zinc-200 dark:divide-zinc-800')}>
         <thead className="bg-zinc-50 dark:bg-zinc-800/50">
           <tr>
             <th scope="col" className={firstThClasses}>
@@ -666,26 +776,49 @@ function LevelTable({ cycle, cheeseName }: { cycle: WholeCycle; cheeseName: (typ
           {cycle.rows.map((row) => (
             <tr key={row.level}>
               <th scope="row" className={rowHeaderClasses}>
+                <span className="sm:hidden">Battery </span>
                 {row.level}
               </th>
-              <td className="px-3 py-3 text-sm whitespace-nowrap text-zinc-600 dark:text-zinc-400">
+              <td
+                data-label="Cheese"
+                data-wide=""
+                className="px-3 py-3 text-sm whitespace-nowrap text-zinc-600 dark:text-zinc-400"
+              >
                 <PageLink href={itemHref(row.cheese)}>{cheeseName(row.cheese)}</PageLink>
               </td>
-              <td className={tdClasses}>{percent(row.catchRate)}</td>
-              <td className={tdClasses}>{formatNumber(row.hunts)}</td>
-              <td className={tdClasses}>{formatNumber(row.pieces)}</td>
-              <td className={tdClasses}>{formatNumber(row.fragments)}</td>
-              <td className={tdClasses}>{formatNumber(row.enerchi)}</td>
+              <td data-label="Catches" className={tdClasses}>
+                {percent(row.catchRate)}
+              </td>
+              <td data-label="Hunts" className={tdClasses}>
+                {formatNumber(row.hunts)}
+              </td>
+              <td data-label="Pieces" className={tdClasses}>
+                {formatNumber(row.pieces)}
+              </td>
+              <td data-label="Battery Fragments" className={tdClasses}>
+                {formatNumber(row.fragments)}
+              </td>
+              <td data-label="Enerchi" className={tdClasses}>
+                {formatNumber(row.enerchi)}
+              </td>
             </tr>
           ))}
           <tr>
             <th scope="row" colSpan={3} className={clsx(firstTdClasses, 'text-left font-semibold')}>
               Total
             </th>
-            <td className={totalTdClasses}>{formatNumber(cycle.totals.hunts)}</td>
-            <td className={totalTdClasses}>{formatNumber(cycle.totals.pieces)}</td>
-            <td className={totalTdClasses}>{formatNumber(cycle.totals.fragments)}</td>
-            <td className={totalTdClasses}>{formatNumber(cycle.totals.enerchi)}</td>
+            <td data-label="Hunts" className={totalTdClasses}>
+              {formatNumber(cycle.totals.hunts)}
+            </td>
+            <td data-label="Pieces" className={totalTdClasses}>
+              {formatNumber(cycle.totals.pieces)}
+            </td>
+            <td data-label="Battery Fragments" className={totalTdClasses}>
+              {formatNumber(cycle.totals.fragments)}
+            </td>
+            <td data-label="Enerchi" className={totalTdClasses}>
+              {formatNumber(cycle.totals.enerchi)}
+            </td>
           </tr>
         </tbody>
       </table>
@@ -779,16 +912,13 @@ function RepairTable({ repair, highest, target }: { repair: Repair; highest: num
       </h2>
       <p className={noteClasses}>
         {repair.cycles === 0 ? (
-          <>You have the {formatNumber(repair.totals.fragments)} Battery Fragments these repairs take.</>
+          <>You have enough for the repairs ({formatNumber(repair.totals.fragments)} Battery Fragments).</>
         ) : repair.cycles === undefined ? (
-          <>
-            You're {formatNumber(repair.fragmentsShort)} Battery Fragments short, and this cycle brings in none, so
-            repeating it won't cover them.
-          </>
+          <>You need {formatNumber(repair.fragmentsShort)} more Battery Fragments. This cycle earns none.</>
         ) : (
           <>
-            You're {formatNumber(repair.fragmentsShort)} Battery Fragments short: {formatNumber(repair.cycles)}{' '}
-            {repair.cycles === 1 ? 'cycle' : 'cycles'} like this one.
+            You need {formatNumber(repair.fragmentsShort)} more Battery Fragments. Allow {formatNumber(repair.cycles)}{' '}
+            {repair.cycles === 1 ? 'cycle' : 'cycles'} at this rate.
           </>
         )}
       </p>
@@ -846,15 +976,15 @@ function Notes() {
         How a cycle works
       </h2>
       <p className={noteClasses}>
-        Each battery level holds a set amount of Enerchi, and every hunt drains some. At battery 10 a catch takes{' '}
-        {top.catch}, a miss {top.miss}, and a failed catch where the mouse pillages {top.pillage}; a quarter of failed
-        catches pillage, none with a <PageLink href={itemHref('shielding_trinket')}>Shielding Charm</PageLink>. When a
-        level runs out the battery drops to the next one down. Retreating gives back half of what's left. The{' '}
-        <PageLink href={itemHref('rift_furoma_energy_trinket')}>Enerchi Charm</PageLink> adds 2 Enerchi to every catch,
-        the <PageLink href={itemHref('rift_super_furoma_energy_trinket')}>Super Enerchi Charm</PageLink> 5, and the{' '}
-        <PageLink href={itemHref('furoma_rift_energy_base')}>Enerchi Induction Base</PageLink> 2 on catches that drop
-        some. <PageLink href={itemHref('unstable_broom_convertible')}>Unstable Brooms</PageLink> hold 25 to 300 Enerchi,
-        so they aren't counted.
+        At battery level 10, a catch costs {top.catch} Enerchi, a miss costs {top.miss}, and a pillage costs{' '}
+        {top.pillage}. The estimate assumes mice pillage on a quarter of misses. A{' '}
+        <PageLink href={itemHref('shielding_trinket')}>Shielding Charm</PageLink> prevents pillaging. The battery drops
+        a level when that level’s Enerchi runs out. Retreating returns half the remaining Enerchi. The{' '}
+        <PageLink href={itemHref('rift_furoma_energy_trinket')}>Enerchi Charm</PageLink> adds 2 Enerchi per catch. The{' '}
+        <PageLink href={itemHref('rift_super_furoma_energy_trinket')}>Super Enerchi Charm</PageLink> adds 5. The{' '}
+        <PageLink href={itemHref('furoma_rift_energy_base')}>Enerchi Induction Base</PageLink> adds 2 when a mouse drops
+        Enerchi. <PageLink href={itemHref('unstable_broom_convertible')}>Unstable Brooms</PageLink> hold 25 to 300
+        Enerchi, so they aren't counted.
       </p>
       <p className={noteClasses}>
         Attraction and drop rates come from <PageLink href="https://www.mhct.win/">MHCT</PageLink>. The battery table,
