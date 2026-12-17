@@ -1,0 +1,176 @@
+[
+  {
+    "type": "library_intro_research_assignment_convertible",
+    "name": "Catalog Library Mice",
+    "points": 0,
+    "reward": 20,
+    "assignments": [
+      {
+        "type": "library_catalog_quest_item",
+        "name": "Catalog Library Assignment"
+      }
+    ]
+  },
+  {
+    "type": "library_research_assignment_convertible",
+    "name": "Library Research",
+    "points": 20,
+    "reward": 30,
+    "assignments": [
+      {
+        "type": "library_mice_research_quest_item",
+        "name": "Library Mice Assignment"
+      },
+      {
+        "type": "library_power_type_research_quest_item",
+        "name": "Library Power Type Assignment"
+      }
+    ]
+  },
+  {
+    "type": "zugzwang_research_assignment_convertible",
+    "name": "Zugzwang Research",
+    "points": 50,
+    "reward": 80,
+    "assignments": [
+      {
+        "type": "seasonalgardenresearch_quest_item",
+        "name": "Seasonal Garden Assignment"
+      },
+      {
+        "type": "mystickingresearch_quest_item",
+        "name": "Mystic King Assignment"
+      },
+      {
+        "type": "techkingresearch_quest_item",
+        "name": "Technic King Assignment"
+      }
+    ]
+  },
+  {
+    "type": "furoma_research_assignment_convertible",
+    "name": "Furoma Research",
+    "points": 130,
+    "reward": 90,
+    "assignments": [
+      {
+        "type": "furoma_research_quest_item",
+        "name": "Furoma Assignment"
+      },
+      {
+        "type": "pagoda_research_quest_item",
+        "name": "Pagoda Assignment"
+      },
+      {
+        "type": "pagoda_advanced_research_quest_item",
+        "name": "Dojo Sensei Assignment"
+      }
+    ]
+  },
+  {
+    "type": "adv_zugzwang_research_assignment_convertible",
+    "name": "Advanced Zugzwang Research",
+    "points": 150,
+    "reward": 150,
+    "assignments": [
+      {
+        "type": "mystic_advanced_research_quest_item",
+        "name": "Mystic Amplifier Assignment"
+      },
+      {
+        "type": "tech_advanced_research_quest_item",
+        "name": "Technic Amplifier Assignment"
+      },
+      {
+        "type": "double_run_advanced_research_quest",
+        "name": "Advanced Amplifier Assignment"
+      }
+    ]
+  },
+  {
+    "type": "zurreal_trap_research_convertible",
+    "name": "Zurreal Trap Research",
+    "points": 900,
+    "reward": 400,
+    "assignments": [
+      {
+        "type": "zurreal_trap_research_quest_item",
+        "name": "Zurreal Trap Research Assignment"
+      }
+    ]
+  },
+  {
+    "type": "library_m400_bait_assignment_convertible",
+    "name": "M400 Bait Research Assignment",
+    "points": 1500,
+    "reward": 200,
+    "assignments": [
+      {
+        "type": "library_m400_bait_research_quest_item",
+        "name": "M400 Bait Research Assignment"
+      }
+    ]
+  },
+  {
+    "type": "library_m400_assignment_convertible",
+    "name": "M400 Hunting Research Assignment",
+    "points": 1900,
+    "reward": 300,
+    "assignments": [
+      {
+        "type": "library_m400_research_quest_item",
+        "name": "M400 Hunting Research Assignment"
+      }
+    ]
+  },
+  {
+    "type": "hg_letter_research_convertible",
+    "name": "Acrostic Research Assignment",
+    "assignments": [
+      {
+        "type": "hg_letter_research_quest_item",
+        "name": "Acrostic Research Assignment"
+      }
+    ]
+  },
+  {
+    "type": "library_hween2013_assignment_convertible",
+    "name": "Catalog Halloween Mice",
+    "assignments": [
+      {
+        "type": "library_hween2013_research_quest_item",
+        "name": "Halloween Assignment"
+      }
+    ]
+  },
+  {
+    "type": "library_adv_hween2013_assignment_convertible",
+    "name": "Advanced Terrortories Research",
+    "assignments": [
+      {
+        "type": "library_adv_hween2013_research_quest_item",
+        "name": "Haunted Halloween Assignment"
+      }
+    ]
+  },
+  {
+    "type": "charming_study_hween2014_assignment_convertible",
+    "name": "Charming Study Research Assignment",
+    "assignments": [
+      {
+        "type": "charming_study_hween2014_assignment_quest_item",
+        "name": "Charming Study Research Assignment"
+      }
+    ]
+  },
+  {
+    "type": "extra_spooky_hween2014_assignment_convertible",
+    "name": "Extra Spooky Research Assignment",
+    "assignments": [
+      {
+        "type": "extra_spooky_hween2014_assignment_quest_item",
+        "name": "Extra Spooky Research Assignment"
+      }
+    ]
+  }
+]
