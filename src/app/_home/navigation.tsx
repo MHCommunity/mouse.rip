@@ -1,0 +1,204 @@
+'use client';
+
+import { Wordmark } from '@/components/field-guide/wordmark';
+import { useState } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { Popover, PopoverButton, PopoverPanel } from '@headlessui/react';
+import { Bars3Icon, ChevronDownIcon, XMarkIcon } from '@heroicons/react/20/solid';
+import { SearchButton } from '@/components/search/search-button';
+import { Icon } from '@/components/icon';
+import { Link } from '@/components/site-link';
+import { loadMouseIndex } from '@/lib/client-index';
+import { TOOL_PATHS } from '@/lib/tool-paths';
+import regions from '@/data/locations.json';
+import styles from './home.module.css';
+
+const more = [
+  ['/extensions', 'Extensions'],
+  ['/userscripts', 'Userscripts'],
+  ['/spreadsheets', 'Spreadsheets'],
+  ['/titles', 'Hunter titles'],
+  ['/trap-special-effects', 'Trap effects'],
+  ['/mice/rankings', 'Mouse rankings'],
+  ['/about', 'About'],
+  ...(process.env.NODE_ENV === 'development'
+    ? [
+        ['/field-guide/experiments', 'Homepage experiments'],
+        ['/field-guide/bark', 'Design previews'],
+        ['/field-guide/style-guide', 'Style guide'],
+      ]
+    : []),
+];
+
+function Locations() {
+  const pathname = usePathname();
+  return (
+    <div className={styles.locations}>
+      <Link
+        href="/locations"
+        aria-current={pathname === '/locations' ? 'page' : undefined}
+        className="mb-2 [column-span:all]"
+      >
+        All locations
+      </Link>
+      {regions.map((region) => (
+        <div key={region.id}>
+          <Link href={`/regions/${region.id}`} aria-current={pathname === `/regions/${region.id}` ? 'page' : undefined}>
+            {region.name}
+          </Link>
+          {region.locations.map((location) => (
+            <Link
+              key={location.id}
+              href={`/locations/${location.id}`}
+              aria-current={pathname === `/locations/${location.id}` ? 'page' : undefined}
+            >
+              {location.name}
+            </Link>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function RandomMouse() {
+  const router = useRouter();
+  const [status, setStatus] = useState<'idle' | 'loading' | 'failed'>('idle');
+  async function roll() {
+    setStatus('loading');
+    try {
+      const mice = await loadMouseIndex();
+      const mouse = mice[Math.floor(Math.random() * mice.length)];
+      router.push(`/mice/${mouse.type.replaceAll('_', '-')}`);
+      setStatus('idle');
+    } catch {
+      setStatus('failed');
+    }
+  }
+  return (
+    <button className={styles.dice} type="button" disabled={status === 'loading'} onClick={roll}>
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <path
+          fillRule="evenodd"
+          d="M3 1h14v2h2v14h-2v2H3v-2H1V3h2zm0 2v14h14V3zM5 5h3v3H5zm7 0h3v3h-3zM9 9h2v2H9zm-4 3h3v3H5zm7 0h3v3h-3z"
+        />
+      </svg>
+      <span aria-live="polite">
+        {status === 'loading' ? 'Rolling…' : status === 'failed' ? 'Retry' : 'Random mouse'}
+      </span>
+    </button>
+  );
+}
+
+function currentSection(pathname: string) {
+  if (pathname === '/') return 'home';
+  if (TOOL_PATHS.includes(pathname)) return 'tools';
+  const root = pathname.split('/')[1];
+  if (['reference', 'titles'].includes(root)) return 'guides';
+  if (root === 'regions') return 'locations';
+  if (root === 'groups') return 'mice';
+  if (['mice', 'items', 'locations', 'tools', 'guides'].includes(root)) return root;
+  return 'more';
+}
+
+export function Navigation({ section: preview }: { section?: 'items' | 'mice' | 'locations' | 'tools' | 'guide' }) {
+  const pathname = usePathname();
+  const section = preview ?? currentSection(pathname);
+  const current = (name: string) => (section === name ? (pathname === `/${name}` ? 'page' : 'location') : undefined);
+  return (
+    <header className={styles.header}>
+      <div className={styles.wrap}>
+        <Link href="/" aria-label="mouse.rip home" className={styles.brand}>
+          <Wordmark />
+        </Link>
+        <nav aria-label="Main" className={styles.desktop}>
+          <Link href="/" aria-current={section === 'home' ? 'page' : undefined}>
+            Home
+          </Link>
+          <Link href="/mice" aria-current={current('mice')}>
+            Mice
+          </Link>
+          <Link href="/items" aria-current={current('items')}>
+            Items
+          </Link>
+          <Popover>
+            <PopoverButton aria-current={current('locations')}>
+              Locations <ChevronDownIcon width={16} />
+            </PopoverButton>
+            <PopoverPanel className={styles.atlas}>
+              <Locations />
+            </PopoverPanel>
+          </Popover>
+          <Link href="/tools" aria-current={current('tools')}>
+            Tools
+          </Link>
+          <Link href="/guides" aria-current={current('guides')}>
+            Guides
+          </Link>
+          <Popover>
+            <PopoverButton aria-current={current('more')}>
+              More <ChevronDownIcon width={16} />
+            </PopoverButton>
+            <PopoverPanel className={styles.dropdown}>
+              {more.map(([url, name]) => (
+                <Link key={url} href={url} aria-current={pathname === url ? 'page' : undefined}>
+                  {name}
+                </Link>
+              ))}
+            </PopoverPanel>
+          </Popover>
+        </nav>
+        {section === 'home' ? (
+          <>
+            <div className={styles.social}>
+              <a href="https://discord.gg/mousehunt" aria-label="Discord">
+                <Icon name="discord" />
+              </a>
+              <a href="https://github.com/MHCommunity" aria-label="GitHub">
+                <Icon name="github" />
+              </a>
+            </div>
+            <RandomMouse />
+          </>
+        ) : (
+          <SearchButton className={styles.lookup} />
+        )}
+        <Popover as="nav" aria-label="Mobile" className={styles.mobile}>
+          {({ open }) => (
+            <>
+              <PopoverButton aria-label={open ? 'Close navigation' : 'Open navigation'}>
+                {open ? <XMarkIcon width={26} /> : <Bars3Icon width={26} />}
+              </PopoverButton>
+              <PopoverPanel className={styles.dropdown}>
+                <Link href="/" aria-current={section === 'home' ? 'page' : undefined}>
+                  Home
+                </Link>
+                <Link href="/mice" aria-current={current('mice')}>
+                  Mice
+                </Link>
+                <Link href="/items" aria-current={current('items')}>
+                  Items
+                </Link>
+                <details>
+                  <summary>Locations</summary>
+                  <Locations />
+                </details>
+                <Link href="/tools" aria-current={current('tools')}>
+                  Tools
+                </Link>
+                <Link href="/guides" aria-current={current('guides')}>
+                  Guides
+                </Link>
+                {more.map(([url, name]) => (
+                  <Link key={url} href={url} aria-current={pathname === url ? 'page' : undefined}>
+                    {name}
+                  </Link>
+                ))}
+              </PopoverPanel>
+            </>
+          )}
+        </Popover>
+      </div>
+    </header>
+  );
+}

@@ -1,13 +1,15 @@
 import React from 'react';
 
+import { Wordmark } from '@/components/field-guide/wordmark';
 import { Link } from '@/components/site-link';
 
 const browse = [
-  { href: '/guides', label: 'Guides' },
   { href: '/mice', label: 'Mice' },
   { href: '/items', label: 'Items' },
-  { href: '/minlucks', label: 'Minlucks' },
+  { href: '/locations', label: 'Locations' },
   { href: '/tools', label: 'Tools' },
+  { href: '/guides', label: 'Guides' },
+  { href: '/minlucks', label: 'Minlucks' },
 ];
 
 export function Footer() {
@@ -15,10 +17,9 @@ export function Footer() {
     <footer className="mt-16 border-t border-zinc-200 pt-8 text-sm dark:border-zinc-800">
       <div className="flex flex-col gap-8 sm:flex-row sm:justify-between">
         <div className="max-w-sm">
-          <div className="text-base font-semibold text-pink-800 dark:text-pink-200">mouse.rip</div>
-          <p className="mt-2 text-zinc-500 dark:text-zinc-400">
-            A community-built collection of MouseHunt guides, tools, and data.
-          </p>
+          <Link href="/" aria-label="mouse.rip home">
+            <Wordmark />
+          </Link>
         </div>
 
         <div className="grid grid-cols-2 gap-8">
@@ -95,7 +96,7 @@ export function Footer() {
         >
           MH-Tools
         </a>
-        , Marketplace prices from{' '}
+        . Marketplace prices from{' '}
         <a
           href="https://markethunt.win"
           target="_blank"
@@ -104,7 +105,7 @@ export function Footer() {
         >
           Markethunt
         </a>
-        . MouseHunt is a trademark of HitGrab Inc.
+        . MouseHunt and its artwork belong to HitGrab Inc.
       </div>
     </footer>
   );

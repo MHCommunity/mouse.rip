@@ -1,3 +1,4 @@
+import { huntToolList } from './hunt-tools';
 import environments from '@/data/generated/environments.json';
 import titles from '@/data/generated/titles.json';
 import relicHunterHints from '@/data/generated/relic-hunter-hints.json';
@@ -8,8 +9,17 @@ import userscripts from '@/data/userscripts.json';
 
 import { Environment, LocationRegion, Resource, RelicHunterHints, Title, TrapEffectLocation } from '@/types';
 
+const huntResources: Resource[] = huntToolList.map(({ slug, title, description, alias }) => ({
+  id: slug,
+  name: title,
+  description,
+  url: '/' + slug,
+  category: 'tool',
+  tags: ['mhct', alias],
+}));
+
 export function getResources(): Resource[] {
-  return [...resources, ...userscripts];
+  return [...resources, ...huntResources, ...userscripts];
 }
 
 export function getLocation(id: string): Environment | undefined {
