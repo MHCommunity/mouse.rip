@@ -1,4 +1,5 @@
 import { Subheading } from '@/components/heading';
+import { Breadcrumbs } from '@/components/breadcrumbs';
 import { PageHeader } from '@/components/page-header';
 import { PageLink } from '@/components/page-link';
 import { pageMetadata } from '@/seo';
@@ -8,23 +9,27 @@ import React from 'react';
 export const metadata = pageMetadata({
   title: 'About mouse.rip',
   description:
-    'mouse.rip is a community-built MouseHunt site with guides, a mouse and item database, minlucks, calculators, and links to community tools.',
+    'MouseHunt players share guides, calculators and hunting records on mouse.rip. Look up mice, minlucks, item drops and Marketplace prices.',
   path: '/about',
 });
 
 const features: { href: string; name: string; description: string }[] = [
-  { href: '/guides', name: 'Guides', description: 'strategy and how-tos from other hunters.' },
+  { href: '/guides', name: 'Guides', description: 'hunting strategies, game mechanics and crafting recipes.' },
   {
     href: '/mice',
     name: 'Mice',
-    description: 'every mouse, with stats, minlucks, attraction rates, and where to catch it.',
+    description: 'where to hunt each mouse, which cheese attracts it and how much luck you need.',
   },
-  { href: '/items', name: 'Items', description: 'every item, with drop sources and Marketplace prices.' },
-  { href: '/minlucks', name: 'Minlucks', description: 'the luck you need to guarantee a catch with each power type.' },
+  { href: '/items', name: 'Items', description: 'where items drop, plus Marketplace prices for tradable items.' },
+  {
+    href: '/minlucks',
+    name: 'Minlucks',
+    description: 'the luck needed to catch an attracted mouse every time, by power type.',
+  },
   {
     href: '/essence-calculator',
     name: 'Essence calculator',
-    description: 'what your essences craft into.',
+    description: 'how many higher-tier essences you can craft.',
   },
   {
     href: '/queso-pump-calculator',
@@ -34,38 +39,38 @@ const features: { href: string; name: string; description: string }[] = [
   {
     href: '/moussu-picchu-calculator',
     name: 'Moussu Picchu calculator',
-    description: 'the hunts and cheese a Dragon Scale run takes.',
+    description: 'how many hunts and how much cheese you need for a Dragon Scale run.',
   },
   {
     href: '/floating-islands-calculator',
     name: 'Floating Islands calculator',
-    description: 'hunts to the warden and the loot from your board.',
+    description: 'hunts to reach the Warden or Paragon and expected loot from your board.',
   },
   {
     href: '/bristle-woods-sand-calculator',
     name: 'Bristle Woods Rift sand calculator',
-    description: 'the Time Sand an Acolyte Chamber run takes.',
+    description: 'how much Time Sand to bring into the Acolyte Chamber.',
   },
   {
     href: '/fort-rox-calculator',
     name: 'Fort Rox calculator',
-    description: 'how far a night gets and the nights your next upgrades take.',
+    description: 'how long your wall will hold and how many nights your next upgrades will take.',
   },
   {
     href: '/furoma-rift-calculator',
     name: 'Furoma Rift calculator',
-    description: 'the hunts, Battery Fragments, and Enerchi a Pagoda cycle comes to.',
+    description: 'how long a Pagoda cycle takes, how many Battery Fragments you collect, and your Enerchi balance.',
   },
   { href: '/valour-rift-floors', name: 'Valour Rift floors', description: 'which floor types come next.' },
   {
     href: '/catch-rate-estimator',
     name: 'Catch rate estimator',
-    description: 'your catch rate for every mouse with your setup.',
+    description: 'your chance of attracting and catching each mouse.',
   },
   {
     href: '/best-setup',
     name: 'Best setup',
-    description: 'the trap that catches the most where you hunt.',
+    description: 'trap combinations ranked by catches, gold or points.',
   },
   {
     href: '/map-planner',
@@ -75,35 +80,33 @@ const features: { href: string; name: string; description: string }[] = [
   {
     href: '/rank-up-calculator',
     name: 'Rank-up calculator',
-    description: 'the wisdom you need for your next title.',
+    description: 'how much wisdom you need to reach your target rank.',
   },
-  { href: '/relic-hunter', name: 'Relic Hunter', description: 'where she is today, and every riddle she leaves.' },
+  { href: '/relic-hunter', name: 'Relic Hunter', description: 'her last reported location and a riddle lookup.' },
   { href: '/titles', name: 'Titles and ranks', description: 'what each title unlocks and the wisdom it takes.' },
   {
     href: '/trap-special-effects',
     name: 'Trap and base special effects',
-    description: 'gear that does something extra in certain locations.',
+    description: 'which bonuses apply where you hunt.',
   },
-  { href: '/tools', name: 'Tools', description: 'community calculators, simulators, and planners.' },
+  { href: '/tools', name: 'Tools', description: 'calculators, hunt records and map planners.' },
   { href: '/extensions', name: 'Extensions', description: 'browser add-ons for the game.' },
   { href: '/userscripts', name: 'Userscripts', description: 'small scripts that tweak the game page.' },
-  { href: '/spreadsheets', name: 'Spreadsheets', description: 'trackers and number-crunching sheets.' },
+  {
+    href: '/spreadsheets',
+    name: 'Spreadsheets',
+    description: 'crown trackers and sheets for wisdom, minluck and trap effects.',
+  },
 ];
 
 export default async function About() {
   return (
     <div className="max-w-2xl">
+      <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'About' }]} />
       <PageHeader
         title="About mouse.rip"
-        description="mouse.rip collects MouseHunt guides, game data, and community tools in one place."
+        description="MouseHunt players share their guides and tools on mouse.rip. Mouse and item pages link to MHWiki and MHCT. For tradable items, you can also check prices on Markethunt."
       />
-
-      <div className="space-y-4 text-base/7 text-zinc-700 dark:text-zinc-300">
-        <p>
-          Use it to learn the game or to look something up mid-hunt, then follow the links out to MHWiki, MHCT, and
-          Markethunt when you want more detail.
-        </p>
-      </div>
 
       <Subheading className="mt-10">What's here</Subheading>
 
@@ -121,8 +124,8 @@ export default async function About() {
       <Subheading className="mt-10">Get involved</Subheading>
 
       <p className="mt-3 text-base/7 text-zinc-700 dark:text-zinc-300">
-        Come say hi on the <PageLink href="https://discord.gg/mousehunt">MouseHunt Community Discord</PageLink> to ask
-        questions, suggest something, or share a tool you've made. The code is on{' '}
+        Ask a question, suggest a change or share a tool on the{' '}
+        <PageLink href="https://discord.gg/mousehunt">MouseHunt Community Discord</PageLink>. The code is on{' '}
         <PageLink href="https://github.com/MHCommunity">GitHub</PageLink>, and pull requests are welcome.
       </p>
 

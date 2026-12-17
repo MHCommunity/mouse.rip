@@ -1,4 +1,4 @@
-import { ArrowUpRightIcon, BoltIcon } from '@heroicons/react/20/solid';
+import { ArrowUpRightIcon } from '@heroicons/react/20/solid';
 import clsx from 'clsx';
 import React from 'react';
 
@@ -32,14 +32,7 @@ export default async function Extensions() {
   return (
     <>
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Extensions' }]} />
-      <PageHeader
-        title="MouseHunt browser extensions"
-        description="Browser add-ons for in-game improvements and hunt logging."
-        count={items.length}
-        countLabel="extensions"
-        icon={BoltIcon}
-        iconClassName="bg-cyan-100 text-cyan-700 dark:bg-cyan-950 dark:text-cyan-300"
-      />
+      <PageHeader title="MouseHunt browser extensions" count={items.length} countLabel="extensions" />
       <ul className="space-y-4">
         {items.map((item) => (
           <li
