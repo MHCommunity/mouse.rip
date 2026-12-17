@@ -78,8 +78,7 @@ export default async function UserscriptPage({ params }: { params: Promise<{ id:
 
       {item.mhImproved && (
         <p className="mt-6 text-sm/6 text-zinc-600 dark:text-zinc-400">
-          <PageLink href="/extensions">MouseHunt Improved</PageLink> has this feature built in, so you don't need this
-          script if you use it.
+          <PageLink href="/extensions">MouseHunt Improved</PageLink> already includes this feature.
         </p>
       )}
 
@@ -102,19 +101,15 @@ export default async function UserscriptPage({ params }: { params: Promise<{ id:
         className="mt-10 rounded-2xl bg-white p-5 text-sm/6 text-zinc-700 shadow-xs ring-1 ring-zinc-200 sm:p-6 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800"
       >
         <h2 id="how-to-heading" className="text-lg font-semibold text-zinc-950 dark:text-white">
-          How to use MouseHunt userscripts
+          How to install this script
         </h2>
-        <p className="mt-3">
-          Userscripts are small pieces of code you install in your browser to change how a website behaves. To use this
-          one:
-        </p>
         <ol className="mt-3 list-inside list-decimal space-y-2">
           <li>
-            Install a userscript manager for your browser:
+            Install a userscript manager for your browser.
             <ul className="mt-1 ml-5 list-inside list-disc space-y-1">
               <li>
                 Chrome or Edge: <PageLink href="https://www.tampermonkey.net/">Tampermonkey</PageLink>. Then open its
-                Details page in your browser's extension settings and turn on Allow User Scripts, or scripts won't run.
+                Details page in your browser's extension settings and turn on Allow User Scripts.
               </li>
               <li>
                 Firefox: <PageLink href="https://violentmonkey.github.io/">Violentmonkey</PageLink> or Tampermonkey
@@ -132,7 +127,7 @@ export default async function UserscriptPage({ params }: { params: Promise<{ id:
           <li>
             Click the <strong className="font-semibold text-zinc-950 dark:text-white">install</strong> button above.
           </li>
-          <li>Reload the MouseHunt page to see the changes.</li>
+          <li>Reload MouseHunt.</li>
         </ol>
       </section>
     </div>

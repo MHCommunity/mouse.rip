@@ -20,23 +20,22 @@ const TAG_NAMES: Record<string, string> = {
 
 /** One line on what a tag's scripts do, shown at the top of its page. */
 const TAG_DESCRIPTIONS: Record<string, string> = {
-  ui: "Scripts that change how the game's pages look or behave, like extra buttons and shortcuts.",
-  location:
-    'Scripts built for one area, like calculators and add-ons for its display. Each location page lists its own.',
-  stats: 'Scripts that track and show numbers about your hunting, like catches and wisdom.',
-  event: 'Helpers for seasonal events.',
-  calculator: 'Scripts that work something out for you, like a floor estimate or the best next move.',
-  seh: 'Helpers for the Spring Egg Hunt.',
-  gwh: 'Helpers for the Great Winter Hunt.',
-  maps: 'Scripts for treasure maps, like color-coding the mice by group.',
-  hunting: 'Scripts that help with the hunt itself, like catch rates at your current setup.',
-  items: 'Scripts about items, like Marketplace price charts.',
-  marketplace: 'Scripts for buying and selling on the Marketplace.',
-  wisdom: 'Scripts for tracking wisdom and how far you are from your next rank.',
-  travel: 'Scripts that make getting around or preparing for an area easier.',
-  halloween: 'Helpers for the Halloween event.',
-  journal: 'Scripts that change your hunter journal.',
-  fun: 'Scripts that change how things look, just for fun.',
+  ui: 'Add shortcuts for travel, gifts, and trading.',
+  location: 'Find calculators and display changes for a specific area. Its location page lists them too.',
+  stats: 'Track your catches, crowns, and wisdom.',
+  event: 'Get help with seasonal puzzles or count your event loot.',
+  calculator: 'Compare islands, track Warpath waves, or simulate a Valour Rift run.',
+  seh: 'Get help with Eggsweeper and count the loot in your hunting log.',
+  gwh: 'Get help with Snowball Showdown boards.',
+  maps: 'Color-code mice by group or return tradable rewards from a chest.',
+  hunting: 'Check minlucks and catch rates from Camp.',
+  items: 'See price charts for items on the Marketplace.',
+  marketplace: 'Check price history before buying or selling.',
+  wisdom: 'Track your wisdom and estimate when you’ll rank up.',
+  travel: 'Jump between hunting locations in the Living Garden.',
+  halloween: 'Brew Evil Extract instantly.',
+  journal: 'Blur names in journal entries before sharing a screenshot.',
+  fun: 'Give your trap the look of another trap or skin you own.',
 };
 
 export function userscriptTagDescription(tag: string): string | undefined {

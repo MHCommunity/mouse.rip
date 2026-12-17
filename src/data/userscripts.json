@@ -114,7 +114,7 @@
   {
     "id": "tournament-time-helper",
     "name": "Tournament Time Helper",
-    "description": "Shows when tournaments begin in your local time, and adds their end time.",
+    "description": "Shows tournament starts in local time and adds end times.",
     "url": "https://greasyfork.org/en/scripts/37146-mousehunt-tournament-time-helper",
     "category": "userscript",
     "tags": [
@@ -150,7 +150,7 @@
   {
     "id": "send-supplies-search-bar",
     "name": "Send Supplies Search Bar",
-    "description": "Adds a search bar to make sending supplies easier.",
+    "description": "Search for items when sending supplies.",
     "url": "https://greasyfork.org/en/scripts/396714-mousehunt-send-supplies-search-bar",
     "category": "userscript",
     "tags": [
@@ -251,7 +251,7 @@
   {
     "id": "living-garden-hud-enhancer",
     "name": "Living Garden HUD Enhancer",
-    "description": "Quick travel buttons for the Living Garden area locations.",
+    "description": "Travel buttons for the Living Garden area.",
     "url": "https://greasyfork.org/en/scripts/407059-mh-living-garden-hud-enhancer",
     "category": "userscript",
     "tags": [
@@ -315,7 +315,7 @@
   {
     "id": "deep-run-assistant",
     "name": "Deep Run Assistant",
-    "description": "Helps you check if you have failed a Deep Run.",
+    "description": "Check whether your Deep Run has failed.",
     "url": "https://greasyfork.org/en/scripts/380861-mousehunt-deep-run-assistant",
     "category": "userscript",
     "tags": [

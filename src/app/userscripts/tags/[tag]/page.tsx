@@ -2,7 +2,6 @@ import { notFound } from 'next/navigation';
 
 import React from 'react';
 
-import { SwatchIcon } from '@heroicons/react/20/solid';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { PageHeader } from '@/components/page-header';
 import { ItemList } from '@/components/item-list';
@@ -60,8 +59,6 @@ export default async function UserscriptTagPage({ params }: { params: Promise<{ 
         description={userscriptTagDescription(decoded)}
         count={items.length}
         countLabel={items.length === 1 ? 'userscript' : 'userscripts'}
-        icon={SwatchIcon}
-        iconClassName="bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300"
       />
 
       <UserscriptTagBar scripts={getResourcesByCategory('userscript')} current={decoded} />
