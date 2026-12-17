@@ -40,7 +40,8 @@ test('sorting keeps the choice in the URL', async ({ page }) => {
   await page.getByRole('button', { name: 'Wisdom' }).click();
   await expect(page).toHaveURL(/by=wisdom/);
   await expect(page.getByRole('button', { name: 'Wisdom' })).toHaveAttribute('aria-pressed', 'true');
-  await page.getByLabel('Group').selectOption('Event Mice');
+  await page.getByRole('combobox', { name: 'Group', exact: true }).fill('Event Mice');
+  await page.getByRole('option', { name: 'Event Mice', exact: true }).click();
   await expect(page).toHaveURL(/group=Event\+Mice/);
 });
 

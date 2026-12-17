@@ -5,7 +5,8 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
 import { GameImage } from '@/components/game-image';
-import { Input } from '@/components/input';
+import { ItemPicker } from '@/components/item-picker';
+import { SearchField } from '@/components/field-guide/search-field';
 import { Link } from '@/components/link';
 import { mouseImageUrl } from '@/lib/image-urls';
 import { rankMice, type RankBy, type RankedMouse } from '@/lib/rankings';
@@ -23,19 +24,18 @@ const COLUMNS: { key: RankBy; label: string }[] = [
 /** Rows rendered at a time. All 1,300 at once is a heavy page on a phone, and slow to re-sort. */
 const PAGE_SIZE = 100;
 
-const selectClasses =
-  'rounded-lg border border-zinc-950/45 bg-white px-3 py-1.5 text-sm/6 text-zinc-950 shadow-sm hover:border-zinc-950/60 focus:border-pink-500 focus:outline-hidden focus:ring-2 focus:ring-pink-500 dark:border-white/35 dark:bg-white/5 dark:text-white dark:scheme-dark dark:hover:border-white/45';
+type RankingsData = { mice: RankedMouse[]; groupImages: Record<string, string> };
 
 function isRankBy(value: string | null): value is RankBy {
   return value === 'points' || value === 'gold' || value === 'wisdom';
 }
 
-export function RankingsTableFromUrl({ mice }: { mice: RankedMouse[] }) {
+export function RankingsTableFromUrl(data: RankingsData) {
   const params = useSearchParams();
   const by = params.get('by');
   return (
     <RankingsTable
-      mice={mice}
+      {...data}
       initialBy={isRankBy(by) ? by : 'points'}
       initialGroup={params.get('group') ?? ''}
       initialQuery={params.get('q') ?? ''}
@@ -47,13 +47,13 @@ export function RankingsTableFromUrl({ mice }: { mice: RankedMouse[] }) {
 
 export function RankingsTable({
   mice,
+  groupImages,
   initialBy,
   initialGroup,
   initialQuery = '',
   focus,
   syncUrl,
-}: {
-  mice: RankedMouse[];
+}: RankingsData & {
   initialBy: RankBy;
   initialGroup: string;
   /** The name filter from a shared link. */
@@ -91,7 +91,13 @@ export function RankingsTable({
     return () => clearTimeout(timer);
   }, [query, syncUrl]);
 
-  const groups = useMemo(() => [...new Set(mice.map((mouse) => mouse.group))].sort(), [mice]);
+  const groups = useMemo(
+    () =>
+      [...new Set(mice.map((mouse) => mouse.group))]
+        .sort()
+        .map((name) => ({ value: name, name, image: groupImages[name] })),
+    [mice, groupImages],
+  );
 
   // Ranks are over every mouse, so filtering by group keeps each mouse's overall rank.
   const ranked = useMemo(() => rankMice(mice, by), [mice, by]);
@@ -170,7 +176,7 @@ export function RankingsTable({
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <div ref={searchRef} className="w-full sm:w-56">
-            <Input
+            <SearchField
               type="search"
               aria-label="Find a mouse"
               placeholder="Find a mouse"
@@ -182,17 +188,18 @@ export function RankingsTable({
               }}
             />
           </div>
-          <label className="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
-            Group
-            <select className={selectClasses} value={group} onChange={(event) => update(by, event.target.value)}>
-              <option value="">All groups</option>
-              {groups.map((name) => (
-                <option key={name} value={name}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="w-full sm:w-72">
+            <ItemPicker
+              label="Group"
+              hideLabel
+              options={groups}
+              value={group}
+              onChange={(value) => update(by, value)}
+              placeholder="All groups"
+              clearable
+              clearLabel="All groups"
+            />
+          </div>
         </div>
       </div>
 

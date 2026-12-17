@@ -1,6 +1,6 @@
 import React, { Suspense } from 'react';
 
-import { MouseIcon } from '@/components/game-icons';
+import { mouseImageUrl } from '@/lib/image-urls';
 import { PageHeader } from '@/components/page-header';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Link } from '@/components/link';
@@ -11,8 +11,7 @@ import { MiceBrowser, MiceBrowserFromUrl, type SlimGroup } from './mice-browser'
 
 export const metadata = pageMetadata({
   title: 'MouseHunt Mice & Groups',
-  description:
-    'Every mouse in MouseHunt. Browse by group, or search and filter by power-type weakness to find stats, minlucks, and attraction rates.',
+  description: 'Look up MouseHunt stats, minlucks, and attraction rates by mouse name, group, or power type.',
   path: '/mice',
 });
 
@@ -34,22 +33,16 @@ export default function MiceIndexPage() {
       <PageHeader
         title="Mice"
         description={
-          <>
-            Every mouse in MouseHunt, with stats, minlucks, and the best cheese and location to catch each one. You can
-            also{' '}
-            <Link
-              href="/mice/rankings"
-              className="font-medium text-pink-700 hover:text-pink-900 dark:text-pink-300 dark:hover:text-pink-200"
-            >
-              rank them by points, gold, or wisdom
-            </Link>
-            .
-          </>
+          <Link
+            href="/mice/rankings"
+            className="font-medium text-pink-700 hover:text-pink-900 dark:text-pink-300 dark:hover:text-pink-200"
+          >
+            Rank mice by points, gold, or wisdom
+          </Link>
         }
         count={mice.length}
         countLabel="mice"
-        icon={MouseIcon}
-        iconClassName="bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
+        image={mouseImageUrl('white', 'square')}
       />
 
       {/* The browser reads its filters off the URL with useSearchParams, which would opt this page into dynamic

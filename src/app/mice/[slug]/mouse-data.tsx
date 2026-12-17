@@ -1,3 +1,8 @@
+import lookup from '@/data/generated/name-lookup.json';
+import { eggsByMouse } from '@/lib/spring-eggs';
+import { itemPath } from '@/lib/crafting';
+import { itemImageUrl } from '@/lib/image-urls';
+import { GameImage } from '@/components/game-image';
 import clsx from 'clsx';
 import React from 'react';
 
@@ -137,16 +142,11 @@ function AttractionTable({
                 <span className="cell-note whitespace-nowrap">
                   {row.total_hunts
                     ? `${formatCompactNumber(row.total_hunts)} ${row.total_hunts === 1 ? 'hunt' : 'hunts'}`
-                    : 'MH-Tools'}
+                    : 'No count'}
                 </span>
               </td>
               <td className="cell-extra">
-                {/* MH-Tools rows come without a hunt count. */}
-                {row.total_hunts ? (
-                  formatNumber(row.total_hunts)
-                ) : (
-                  <span title="MH-Tools rates don't say how many hunts they come from">—</span>
-                )}
+                {row.total_hunts ? formatNumber(row.total_hunts) : <span title="Hunt count unavailable">—</span>}
               </td>
             </tr>
           ))}
@@ -257,18 +257,84 @@ function DropsTable({ rows, showLocation }: { rows: MouseDrop[]; showLocation: b
  * scripts/update-data.js), so this renders on the server — no fetch, no
  * skeleton, and the tables are in the HTML for crawlers.
  */
+// Bonus hunts do not share a denominator with ordinary attraction. The Shiny Seekers
+// below all had uncharmed sightings with Gilded Cheese in the 2026 MHCT archive.
+function SpecialHunt({ type, subgroup }: { type: string; subgroup?: string }) {
+  if (type === 'relic_hunter')
+    return (
+      <Link className="source-link" href="/relic-hunter">
+        Check the latest Relic Hunter sighting
+      </Link>
+    );
+  if (type === 'm400')
+    return (
+      <>
+        Start the{' '}
+        <Link className="source-link" href="/items/library-m400-assignment-convertible">
+          M400 Hunting Research Assignment
+        </Link>{' '}
+        at the <LocationCell location="Crystal Library" />. Collect nine pieces of intel, then travel to the location on
+        your assignment and arm <CheeseCell cheese="Fusion Fondue" />.
+      </>
+    );
+  if (subgroup === 'Spring Egg Hunt')
+    return (
+      <>
+        During the{' '}
+        <Link className="source-link" href="/reference/spring-egg-hunt">
+          Spring Egg Hunt
+        </Link>
+        , this mouse can appear on a bonus hunt while you hunt elsewhere in the Kingdom.{' '}
+        <a className="source-link" href="https://www.mousehuntgame.com/newspost.php?news_post_id=828">
+          How bonus hunts work
+        </a>
+      </>
+    );
+  if (subgroup === 'Prize')
+    return (
+      <>
+        During the{' '}
+        <a className="source-link" href="https://www.mousehuntgame.com/newspost.php?news_post_id=1037">
+          King’s Giveaway
+        </a>
+        , attracting a mouse can trigger a bonus hunt for a prize mouse. You can keep hunting in your usual location.
+      </>
+    );
+  if (['romeno', 'romeo', 'juliyes'].includes(type))
+    return (
+      <>
+        Try <CheeseCell cheese="Gilded Cheese" /> in the <LocationCell location="Town of Gnawnia" />.{' '}
+        <SourceLink source="mhct" /> recorded sightings there in 2026 with no charm armed.
+      </>
+    );
+  return (
+    <>
+      No attraction sample for this mouse.{' '}
+      <Link className="source-link" href="/mouse-attraction">
+        Check recent hunting records
+      </Link>
+    </>
+  );
+}
+
 export function MouseData({
+  mouseType,
+  subgroup,
   attraction,
   drops,
   maps,
 }: {
+  mouseType: string;
+  subgroup?: string;
   attraction: AttractionRow[];
   drops: MouseDrop[];
   maps: MouseMapRow[];
 }) {
+  const egg = eggsByMouse.get(mouseType);
   const attractionRows = attraction.slice(0, ATTRACTION_LIMIT);
   const locations = new Set(attractionRows.map((row) => row.location));
   const onlyLocation = locations.size === 1 ? attractionRows[0].location : null;
+  const lootArea = onlyLocation && (lookup.location as Record<string, string>)[onlyLocation.toLowerCase()];
   // A stage rides beside the cheese, so the cheese column only folds away without one.
   const cheeses = new Set(attractionRows.map((row) => row.cheese));
   const onlyCheese = cheeses.size === 1 && attractionRows.every((row) => !row.stage) ? attractionRows[0].cheese : null;
@@ -281,49 +347,113 @@ export function MouseData({
 
   return (
     <div className="mt-10 space-y-10">
-      <section>
-        <SectionHeading>Where to find it</SectionHeading>
-        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-          {onlyLocation && (
-            <>
-              Only in <LocationCell location={onlyLocation} />
-              {onlyCheese && (
+      {/* A single attraction record already appears in full under How to catch it. */}
+      {attraction.length !== 1 && (
+        <section>
+          <SectionHeading id="attraction">Where to find it</SectionHeading>
+          {attraction.length > 0 && (
+            <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+              {onlyLocation && (
                 <>
-                  {' '}
-                  with <CheeseCell cheese={onlyCheese} />
+                  Recorded in <LocationCell location={onlyLocation} />
+                  {onlyCheese && (
+                    <>
+                      {' '}
+                      with <CheeseCell cheese={onlyCheese} />
+                    </>
+                  )}
+                  .{' '}
                 </>
               )}
-              .{' '}
-            </>
+              {!onlyLocation && onlyCheese && (
+                <>
+                  Recorded with <CheeseCell cheese={onlyCheese} />.{' '}
+                </>
+              )}
+              {attractionRows.length === ATTRACTION_LIMIT && 'Showing the 50 highest attraction rates. '}
+              From <SourceLink source="mhct" /> and <SourceLink source="mh-tools" />.
+              {attractionRows.some((row) => row.charm) && attractionRows.some((row) => !row.charm) && (
+                <> If a charm is listed, the attraction rate assumes you have it armed.</>
+              )}
+            </p>
           )}
-          {!onlyLocation && onlyCheese && (
+
+          {attraction.length === 0 ? (
+            <p className="mt-2 text-sm text-(--muted)">
+              <SpecialHunt type={mouseType} subgroup={subgroup} />
+            </p>
+          ) : (
             <>
-              Only with <CheeseCell cheese={onlyCheese} />.{' '}
+              <div className="mt-4">
+                <AttractionTable rows={attractionRows} showLocation={!onlyLocation} showCheese={!onlyCheese} />
+              </div>
+              <TopOf shown={attractionRows.length} total={attraction.length} />
             </>
           )}
-          From <SourceLink source="mhct" /> and <SourceLink source="mh-tools" />.
-          {attractionRows.some((row) => row.charm) && attractionRows.some((row) => !row.charm) && (
-            <> A row that names a charm is the rate with that charm armed, which attracts this mouse more often.</>
-          )}
-        </p>
+        </section>
+      )}
 
-        {attraction.length === 0 ? (
-          <p className="mt-4 text-sm text-zinc-600 dark:text-zinc-400">
-            No attraction data recorded for this mouse yet.
-          </p>
-        ) : (
-          <>
-            <div className="mt-4">
-              <AttractionTable rows={attractionRows} showLocation={!onlyLocation} showCheese={!onlyCheese} />
-            </div>
-            <TopOf shown={attractionRows.length} total={attraction.length} />
-          </>
-        )}
-      </section>
-
-      {drops.length > 0 && (
+      {drops.length === 0 ? (
         <section>
-          <SectionHeading>What it drops</SectionHeading>
+          <SectionHeading id="drops">What it drops</SectionHeading>
+          <div className="mt-2 text-sm text-(--muted)">
+            {mouseType === 'm400' ? (
+              <>
+                <p>
+                  Hunters reported 368 M400 catches to <SourceLink source="mhct" /> from January 1 to December 15, 2026.
+                </p>
+                <ul className="mt-2 max-w-lg divide-y divide-(--line)">
+                  {[
+                    { type: 'm400_monstrobot_skin', name: 'M400 Sandstorm MonstroBot Skin', count: 72 },
+                    { type: 'm400_upgraded_monstrobot_skin', name: 'M400 Chrome MonstroBot Skin', count: 19 },
+                  ].map(({ type, name, count }) => (
+                    <li key={type} className="flex items-center justify-between gap-3 py-2">
+                      <Link
+                        className="flex items-center gap-2 font-bold text-(--plum) hover:underline"
+                        href={itemPath(type)}
+                      >
+                        <GameImage className="shrink-0" width={36} height={36} src={itemImageUrl(type)} />
+                        {name}
+                      </Link>
+                      <span className="shrink-0 text-(--ink) tabular-nums">{count} catches</span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : ['high_roller', 'snooty', 'treasurer'].includes(mouseType) ? (
+              <>
+                Catching this prize mouse earns you{' '}
+                <Link className="source-link" href="/items/prize-credit-stat-item">
+                  King’s Credits
+                </Link>
+                .
+              </>
+            ) : mouseType === 'mobster' ? (
+              <>
+                Catching the Mobster earns you a{' '}
+                <Link className="source-link" href="/items/super-brie-cheese">
+                  SUPER|brie+
+                </Link>{' '}
+                prize.
+              </>
+            ) : (
+              <>
+                No mouse-specific loot recorded in the current sample.
+                {lootArea && (
+                  <>
+                    {' '}
+                    <Link className="source-link" href={'/locations/' + lootArea + '#local-loot'}>
+                      See loot in {onlyLocation}
+                    </Link>
+                  </>
+                )}
+              </>
+            )}
+          </div>
+        </section>
+      ) : (
+        <section>
+          <SectionHeading id="drops">What it drops</SectionHeading>
           <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
             {onlyDropLocation && (
               <>
@@ -338,9 +468,21 @@ export function MouseData({
         </section>
       )}
 
+      {egg && (
+        <section>
+          <SectionHeading id="spring-hunt">Spring Egg Hunt</SectionHeading>
+          <p className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+            <Link className="inline-flex items-center gap-2 source-link" href={itemPath(egg.type)}>
+              <GameImage src={itemImageUrl(egg.type)} className="size-8" />
+              {egg.name}
+            </Link>
+            {egg.year && <span className="text-(--muted)">Recorded in {egg.year}</span>}
+          </p>
+        </section>
+      )}
       {maps.length > 0 && (
         <section>
-          <SectionHeading>{pastMapsOnly ? 'Found on past maps' : 'Found on maps'}</SectionHeading>
+          <SectionHeading id="maps">{pastMapsOnly ? 'Found on past maps' : 'Found on maps'}</SectionHeading>
           <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
             The share of each map type that included this mouse, from <SourceLink source="mhct" />.
           </p>

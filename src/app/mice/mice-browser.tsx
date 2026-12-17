@@ -1,10 +1,11 @@
 'use client';
 
+import { PowerTypeName } from '@/components/power-type';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import { Link } from '@/components/site-link';
 import { useSearchParams } from 'next/navigation';
-import { MagnifyingGlassIcon } from '@heroicons/react/20/solid';
+import { SearchField } from '@/components/field-guide/search-field';
 
 import { loadMouseIndex, type IndexedMouse } from '@/lib/client-index';
 import { POWER_TYPES, POWER_TYPE_CHIP, bestPowerTypes, powerTypeLabel } from '@/lib/power-types';
@@ -133,22 +134,19 @@ export function MiceBrowser({
 
   return (
     <div>
-      <div className="flex items-center gap-2 rounded-xl border border-zinc-950/45 bg-white px-4 shadow-sm focus-within:border-pink-600 focus-within:ring-2 focus-within:ring-pink-500 dark:border-white/35 dark:bg-zinc-900 dark:focus-within:border-pink-400">
-        <MagnifyingGlassIcon className="size-5 shrink-0 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />
-        <input
-          ref={searchRef}
-          type="text"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search mice by name…"
-          aria-label="Search mice by name"
-          className="w-full border-0 bg-transparent py-3 text-base text-zinc-900 placeholder:text-zinc-500 focus:outline-hidden dark:text-white dark:placeholder:text-zinc-400"
-        />
+      <SearchField
+        ref={searchRef}
+        type="text"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        placeholder="Search mice by name…"
+        aria-label="Search mice by name"
+      >
         {/* Always there, so a screen reader hears the count change as the filters do. */}
         <span role="status" className="shrink-0 text-xs text-zinc-600 tabular-nums dark:text-zinc-400">
           {filtering && mice && `${formatNumber(results.length)} ${results.length === 1 ? 'mouse' : 'mice'}`}
         </span>
-      </div>
+      </SearchField>
 
       <div role="group" aria-labelledby="weak-to-label" className="mt-4 flex flex-wrap items-center gap-1.5">
         <span id="weak-to-label" className="mr-1 text-sm text-zinc-600 dark:text-zinc-400">
@@ -168,7 +166,7 @@ export function MiceBrowser({
                 POWER_TYPE_CHIP[type]
               } ${active ? 'ring-2 ring-zinc-900 dark:ring-white' : ''}`}
             >
-              {powerTypeLabel(type)}
+              <PowerTypeName type={type} />
             </button>
           );
         })}
