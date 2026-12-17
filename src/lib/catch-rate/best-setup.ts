@@ -2,7 +2,7 @@
  * Best Setup: every weapon and base a hunter owns, ranked against a location's mice.
  *
  * Every weapon and base pair is tried with the chosen charm (or none). Trying every charm too would be millions
- * of setups, so, like MH-Tools, charms are only tried on the strongest pairs.
+ * of setups, so large searches try them on a shortlist. Any one pair can be compared in full.
  */
 
 import type { Catalog, Population } from './data';
@@ -37,8 +37,12 @@ export interface RankedSetup {
   target?: { catches: number; catchRate: number };
 }
 
-/** How many of the strongest pairs get each charm tried on them. */
-const CHARM_TRIALS = 50;
+// Keep about the same work as the original 50-pair search over the full charm catalogue.
+// A smaller collection can afford every combination, even well beyond 50 pairs.
+export function charmTrialCount({ weapons, bases, charms }: Candidates) {
+  if (!charms.length) return 0;
+  return Math.min(weapons.length * bases.length, Math.max(50, Math.floor(20000 / charms.length)));
+}
 
 /** The figure a goal ranks setups on. */
 export function score(result: RankedSetup, goal: Goal): number {
@@ -106,13 +110,41 @@ function evaluate(setup: Setup, catalog: Catalog, population: Population, goal: 
   };
 }
 
+function byGoal(setup: Setup, goal: Goal) {
+  const tenths = (value: number) => Math.round(value * 10);
+  return (a: RankedSetup, b: RankedSetup) =>
+    shownScore(b, goal) - shownScore(a, goal) ||
+    // Level on what's shown. The hunter's own charm (or none) comes before one the search added,
+    Number(a.charm !== setup.charm) - Number(b.charm !== setup.charm) ||
+    // then, aiming for one mouse, whichever catches more of everything else,
+    (goal.kind === 'mouse' ? tenths(b.catches) - tenths(a.catches) : 0) ||
+    // then the one with more to spare: its hardest mouse, its luck, its power.
+    b.weakest - a.weakest ||
+    b.trap.luck - a.trap.luck ||
+    b.trap.power - a.trap.power;
+}
+
+/** One pair, including ties and downgrades that the main ranking intentionally omits. */
+export function compareCharms(setup: Setup, catalog: Catalog, charms: string[], goal: Goal) {
+  const stage = resolveStage(catalog, setup.location, setup.stage, setup.base);
+  const rows: RankedSetup[] = [];
+  for (const charm of new Set(['', setup.charm, ...charms])) {
+    if (charm && !catalog.charms.has(charm)) continue;
+    const next = { ...setup, stage, charm };
+    const population = findPopulation(next, catalog);
+    const row = population && evaluate(next, catalog, population, goal);
+    if (row) rows.push(row);
+  }
+  return rows.sort(byGoal(setup, goal));
+}
+
 /** The best setups for a location, stage and cheese, best first. */
 export function bestSetups(
   setup: Setup,
   catalog: Catalog,
   candidates: Candidates,
   goal: Goal,
-  limit = 100,
+  limit: number | 'perType' = 100,
 ): RankedSetup[] {
   // The population can depend on the charm, and on Iceberg on the base too (its Magnet and Hearthstone stages).
   const populations = new Map<string, Population | undefined>();
@@ -123,18 +155,18 @@ export function bestSetups(
     return { stage, population: populations.get(key) };
   };
 
-  const tenths = (value: number) => Math.round(value * 10);
-  const rank = (a: RankedSetup, b: RankedSetup) =>
-    shownScore(b, goal) - shownScore(a, goal) ||
-    // Level on what's shown. The hunter's own charm (or none) comes before one the search added,
-    Number(a.charm !== setup.charm) - Number(b.charm !== setup.charm) ||
-    // then, aiming for one mouse, whichever catches more of everything else,
-    (goal.kind === 'mouse' ? tenths(b.catches) - tenths(a.catches) : 0) ||
-    // then the one with more to spare: its hardest mouse, its luck, its power.
-    b.weakest - a.weakest ||
-    b.trap.luck - a.trap.luck ||
-    b.trap.power - a.trap.power;
+  const rank = byGoal(setup, goal);
   const results = new Map<string, RankedSetup>();
+  const winners = new Map<string, RankedSetup>();
+  const record = (result: RankedSetup) => {
+    if (limit === 'perType') {
+      const type = result.trap.powerType;
+      const previous = winners.get(type);
+      if (!previous || rank(result, previous) < 0) winners.set(type, result);
+      if (!candidates.charms.length || result.charm !== setup.charm) return;
+    }
+    results.set(`${result.weapon}|${result.base}|${result.charm}`, result);
+  };
   const tryOne = (weapon: string, base: string, charm: string) => {
     const { stage, population } = resolve(base, charm);
     if (!population) return undefined;
@@ -144,11 +176,17 @@ export function bestSetups(
   for (const weapon of candidates.weapons) {
     for (const base of candidates.bases) {
       const result = tryOne(weapon, base, setup.charm);
-      if (result) results.set(`${weapon}|${base}|${setup.charm}`, result);
+      if (result) record(result);
     }
   }
   if (candidates.charms.length > 0) {
-    const strongest = [...results.values()].sort(rank).slice(0, CHARM_TRIALS);
+    const count = charmTrialCount(candidates);
+    const pairs = [...results.values()].sort(rank);
+    // Reserve a spot for each type so one strong weapon can't take the entire charm shortlist.
+    const strongest =
+      limit === 'perType'
+        ? [...new Set([...winners.values(), ...pairs.slice(0, count)])].slice(0, count)
+        : pairs.slice(0, count);
     for (const pair of strongest) {
       // Each trap is listed once more at most, with the charm that does most for it. A charm earns that place by
       // showing a better number than the same trap without it.
@@ -156,12 +194,29 @@ export function bestSetups(
       for (const charm of candidates.charms) {
         if (charm === setup.charm) continue;
         const result = tryOne(pair.weapon, pair.base, charm);
-        if (!result || shownScore(result, goal) <= shownScore(pair, goal)) continue;
+        if (!result) continue;
+        if (limit === 'perType') {
+          // A charm may change the effective type. Compare it with that type's winner.
+          record(result);
+          continue;
+        }
+        if (shownScore(result, goal) <= shownScore(pair, goal)) continue;
         if (!best || rank(result, best) < 0) best = result;
       }
-      if (best) results.set(`${best.weapon}|${best.base}|${best.charm}`, best);
+      if (best) record(best);
     }
   }
 
+  if (limit === 'perType') return [...winners.values()].filter((result) => score(result, goal) > 0).sort(rank);
   return [...results.values()].sort(rank).slice(0, limit);
+}
+
+/** One winner per effective power type, including types outside the first page of results. */
+export function bestInSlot(setup: Setup, catalog: Catalog, goal: Goal, candidates?: Candidates) {
+  const gear = candidates ?? {
+    weapons: [...catalog.weapons.keys()],
+    bases: [...catalog.bases.keys()],
+    charms: [],
+  };
+  return bestSetups(setup, catalog, gear, goal, 'perType');
 }

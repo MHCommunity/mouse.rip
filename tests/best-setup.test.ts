@@ -1,9 +1,17 @@
 import { describe, expect, test } from 'bun:test';
 
 import raw from '@/data/generated/catch-rate.json';
-import { bestSetups, shownScore, tiedForBest } from '@/lib/catch-rate/best-setup';
+import {
+  bestInSlot,
+  bestSetups,
+  charmTrialCount,
+  compareCharms,
+  shownScore,
+  tiedForBest,
+} from '@/lib/catch-rate/best-setup';
 import { buildCatalog, type RawCatchRateData } from '@/lib/catch-rate/data';
 import { estimate, type Setup } from '@/lib/catch-rate/engine';
+import { parseGearList } from '@/lib/catch-rate/gear-list';
 import { EMPTY_SETUP } from '@/lib/catch-rate/options';
 
 const catalog = buildCatalog(raw as unknown as RawCatchRateData);
@@ -121,5 +129,104 @@ describe('bestSetups', () => {
       kind: 'catches',
     });
     expect(performance.now() - start).toBeLessThan(1000);
+  });
+});
+
+test('a small charm shortlist covers more than 50 pairs, with a bound for a full catalogue', () => {
+  const pairList = {
+    weapons: everything.weapons.slice(0, 10),
+    bases: everything.bases.slice(0, 10),
+    charms: ['ultimate_trinket'],
+  };
+  expect(charmTrialCount(pairList)).toBe(100);
+  expect(charmTrialCount(everything)).toBe(0);
+  const large = { ...everything, charms: [...catalog.charms.keys()] };
+  expect(charmTrialCount(large)).toBeLessThan(large.weapons.length * large.bases.length);
+  const fort = where({ location: 'fort_rox', stage: 'Midnight', cheese: 'crescent_cheese' });
+  const ranked = bestSetups(fort, catalog, pairList, { kind: 'catches' }, 200);
+  expect(ranked.filter((r) => r.charm === 'ultimate_trinket').length).toBeGreaterThan(50);
+});
+test('one pair can compare all charms and the uncharmed baseline against the estimator', () => {
+  const setup = where({
+    location: 'fort_rox',
+    stage: 'Midnight',
+    cheese: 'crescent_cheese',
+    weapon: 'dark_magic_mirror_weapon',
+    base: 'clockwork_base',
+    charm: 'power_trinket',
+  });
+  const rows = compareCharms(setup, catalog, ['luck_trinket', 'luck_trinket', 'power_trinket', 'bad'], {
+    kind: 'gold',
+  });
+  expect(rows.map((r) => r.charm).sort()).toEqual(['', 'luck_trinket', 'power_trinket']);
+  for (const row of rows)
+    expect(row.gold).toBeCloseTo(estimate({ ...setup, charm: row.charm }, catalog)!.perHunt.gold, 6);
+});
+
+describe('pasted gear', () => {
+  const existing = { weapons: ['acronym_weapon'], bases: [], charms: [] };
+  test('merges exact names and types, ignores duplicate counts and reports unknowns', () => {
+    const result = parseGearList(
+      'Weapons:\n• Dark Magic Mirrors Trap, acronym_weapon\nBase: Clockwork Base\tclockwork_base\n1,500 × Power Charm; Power Charm (12)\nDark Magic',
+      catalog,
+      existing,
+    );
+    expect(result.items).toEqual({
+      weapons: ['acronym_weapon', 'dark_magic_mirror_weapon'],
+      bases: ['clockwork_base'],
+      charms: ['power_trinket'],
+    });
+    expect(result.unknown).toEqual(['Dark Magic']);
+    expect(result.added.map((item) => item.name)).toEqual(['Dark Magic Mirrors Trap', 'Clockwork Base', 'Power Charm']);
+    expect(existing.weapons).toEqual(['acronym_weapon']);
+  });
+  test('recognizes unique shortcuts and skips ambiguous ones', () => {
+    const result = parseGearList('DMM, SSDB, UAC', catalog, existing);
+    expect(result.added.map((item) => item.name)).toEqual(['Dark Magic Mirrors Trap', 'Signature Series Denture Base']);
+    expect(result.unknown).toEqual(['UAC']);
+  });
+  test('keeps numbers in item names and matches typographic punctuation', () => {
+    const result = parseGearList('2010 Blastoff Trap, 2026 New Year’s Base, 2014 Charm', catalog, existing);
+    expect(result.added.map((item) => item.name)).toEqual(['2010 Blastoff Trap', "2026 New Year's Base", '2014 Charm']);
+    expect(parseGearList('2010 Blastoff Trap', catalog, result.items).added).toEqual([]);
+  });
+});
+
+describe('best in slot', () => {
+  const fort = where({ location: 'fort_rox', stage: 'Midnight', cheese: 'crescent_cheese' });
+  test('keeps the charm and finds each viable type, even beyond the top 100 pairs', () => {
+    const setup = { ...fort, charm: 'ultimate_ancient_trinket', bonuses: ['chrome', 'magic'] };
+    const goal = { kind: 'catches' } as const;
+    const results = bestInSlot(setup, catalog, goal);
+    expect(results.map((result) => result.trap.powerType).sort()).toEqual(['arcane', 'shadow']);
+    expect(results.every((result) => result.charm === setup.charm)).toBe(true);
+    expect(results[0]).toEqual(bestSetups(setup, catalog, everything, goal, 1)[0]);
+    for (const result of results) {
+      const check = estimate({ ...setup, weapon: result.weapon, base: result.base }, catalog)!;
+      expect(result.catchRate).toBeCloseTo(check.overall.catchRate, 6);
+    }
+  });
+  test('a power-changing charm competes under its effective type', () => {
+    const results = bestInSlot(
+      fort,
+      catalog,
+      { kind: 'catches' },
+      {
+        weapons: ['chrome_floating_arcane_upgraded_weapon'],
+        bases: ['clockwork_base'],
+        charms: ['shadow_trinket'],
+      },
+    );
+    expect(results.map((row) => [row.trap.powerType, row.charm])).toEqual([
+      ['shadow', 'shadow_trinket'],
+      ['arcane', ''],
+    ]);
+  });
+  test('can keep one slot fixed and returns no winner for an ineffective weapon', () => {
+    const goal = { kind: 'catches' } as const;
+    expect(bestInSlot(fort, catalog, goal, { ...everything, weapons: ['floating_law_upgraded_weapon'] })).toEqual([]);
+    const matches = bestInSlot(fort, catalog, goal, { ...everything, bases: ['clockwork_base'] });
+    expect(matches.length).toBeGreaterThan(0);
+    expect(matches.every((r) => r.base === 'clockwork_base')).toBe(true);
   });
 });
