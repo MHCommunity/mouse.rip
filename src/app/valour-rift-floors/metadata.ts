@@ -1,9 +1,9 @@
 import { ogCard, pageMetadata } from '@/seo';
 
 export const metadata = pageMetadata({
-  title: 'Valour Rift Floor Order',
+  title: 'MouseHunt Valour Rift Floor Order',
   description:
-    'See which Valour Rift tower floors are coming up next. Enter your current floor to reorder the floor-type list.',
+    'Find your next Eclipse floor and see when each floor type repeats in the Valour Rift’s eight-floor cycle.',
   path: '/valour-rift-floors',
-  image: ogCard({ title: 'Valour Rift floors', eyebrow: 'MouseHunt tool', icon: 'building', accent: 'sky' }),
+  image: ogCard({ title: 'Valour Rift floors', icon: 'building', accent: 'sky' }),
 });

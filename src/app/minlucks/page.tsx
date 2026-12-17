@@ -1,5 +1,6 @@
 'use client';
 
+import { PowerTypeName, PowerTypeSet } from '@/components/power-type';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from '@/components/site-link';
@@ -7,18 +8,18 @@ import clsx from 'clsx';
 
 import { ColorScaleBadge, MinluckLegend } from '@/components/color-scale-badge';
 import { Breadcrumbs } from '@/components/breadcrumbs';
-import { SparklesIcon } from '@heroicons/react/20/solid';
+import { toolArt } from '@/components/field-guide/tools';
 import { PageHeader } from '@/components/page-header';
 import { useRememberedCount } from '@/lib/use-remembered-count';
 import { formatNumber } from '@/utils';
 import { GameImage } from '@/components/game-image';
-import { Input, InputGroup } from '@/components/input';
+import { SearchField } from '@/components/field-guide/search-field';
 
 import { SlimMouse } from '@/types';
 
 import { loadMouseIndex } from '@/lib/client-index';
 import { mouseImageUrl } from '@/lib/image-urls';
-import { POWER_TYPES, POWER_TYPE_CHIP, powerTypeLabel, powerTypeSetLabel } from '@/lib/power-types';
+import { POWER_TYPES, POWER_TYPE_CHIP, powerTypeLabel } from '@/lib/power-types';
 
 type MinluckKey = keyof NonNullable<SlimMouse['minlucks']>;
 
@@ -77,7 +78,7 @@ function MouseRow({ mouse, power }: { mouse: SlimMouse; power: string | null }) 
           rows.map((row) => (
             <div key={row.value} className="flex items-center gap-2">
               <dt className="text-right text-sm text-pretty text-zinc-700 dark:text-zinc-300">
-                {powerTypeSetLabel(row.types)}
+                <PowerTypeSet types={row.types} />
               </dt>
               <dd>
                 <ColorScaleBadge value={row.value} />
@@ -98,9 +99,8 @@ export default function MinLucksPage() {
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Tools', href: '/tools' }, { name: 'Minlucks' }]} />
       <PageHeader
         title="Minlucks"
-        description="The minimum luck that guarantees a catch with each power type."
-        icon={SparklesIcon}
-        iconClassName="bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300"
+        description="Minluck is the least luck you need to guarantee a catch if you attract the mouse. It varies by power type."
+        image={toolArt['minlucks']}
       />
       {/* Until the link's filters are readable, show the page unfiltered rather than nothing. */}
       <Suspense fallback={<MinLucks initialQuery="" initialPower={null} syncUrl={false} />}>
@@ -221,17 +221,15 @@ function MinLucks({
   return (
     <div>
       <div className="space-y-4">
-        <InputGroup>
-          <Input
-            id="minluck-search"
-            type="search"
-            placeholder="Search mice or groups…"
-            ref={inputRef}
-            onChange={(e) => setFilter(e.target.value)}
-            value={filter}
-            aria-label="Search mice or groups"
-          />
-        </InputGroup>
+        <SearchField
+          id="minluck-search"
+          type="search"
+          placeholder="Search mice or groups…"
+          ref={inputRef}
+          onChange={(e) => setFilter(e.target.value)}
+          value={filter}
+          aria-label="Search mice or groups"
+        />
 
         <fieldset>
           <legend className="sr-only">Show minlucks for one power type</legend>
@@ -261,7 +259,7 @@ function MinLucks({
                   power === type ? 'ring-2 ring-zinc-900 dark:ring-white' : 'hover:brightness-95',
                 )}
               >
-                {powerTypeLabel(type)}
+                <PowerTypeName type={type} />
               </button>
             ))}
           </div>
