@@ -2,16 +2,31 @@
 
 /** The form pieces the catch rate estimator and Best Setup share. */
 
+import events from '@/data/generated/environments-events.json';
+import { LOCATION_ALIASES } from '@/lib/map-plan';
+import { Link } from '@/components/site-link';
+import { PowerTypeName } from '@/components/power-type';
+import controls from '@/components/field-guide/controls.module.css';
 import clsx from 'clsx';
 import React, { useEffect, useMemo, useState } from 'react';
 
-import type { PickerOption } from '@/components/item-picker';
+import { ItemPicker, type PickerOption } from '@/components/item-picker';
+import { itemAbbreviations } from '@/lib/item-abbreviations';
 import { loadCatchRateData } from '@/lib/client-index';
-import { buildCatalog, group, type Catalog } from '@/lib/catch-rate/data';
-import { findPopulation, type Extras, type Setup } from '@/lib/catch-rate/engine';
-import { applyChanges, cheesesFor, specialCharmsFor, stagesFor } from '@/lib/catch-rate/options';
-import { EMPOWERABLE_CHEESES, GOLEM_GUARDIAN, ISLE_IDOL, PRESTIGE_BASES } from '@/lib/catch-rate/special';
-import { itemImageUrl } from '@/lib/image-urls';
+import { buildCatalog, type Catalog } from '@/lib/catch-rate/data';
+import type { Extras, Setup } from '@/lib/catch-rate/engine';
+import {
+  applyChanges,
+  cheeseChoices,
+  cheeseType,
+  pickerStage,
+  specialCharmsFor,
+  stagesFor,
+} from '@/lib/catch-rate/options';
+import { GOLEM_GUARDIAN, ISLE_IDOL, PRESTIGE_BASES } from '@/lib/catch-rate/special';
+import { GameImage } from '@/components/game-image';
+import { StatIcon, type Stat } from '@/components/trap-stat';
+import { itemImageUrl, locationImageUrl, mouseImageUrl } from '@/lib/image-urls';
 import { powerTypeLabel } from '@/lib/power-types';
 
 export const cardClasses =
@@ -68,7 +83,8 @@ export function useItemOptions(catalog: Catalog, setup: Setup) {
         value: item.type,
         name: item.name,
         image: itemImageUrl(item.type),
-        hint: item.powerType ? powerTypeLabel(item.powerType) : undefined,
+        aliases: itemAbbreviations(item.type, item.name).terms.join(' '),
+        hint: item.powerType ? <PowerTypeName type={item.powerType} size={16} /> : undefined,
       })),
     [catalog],
   );
@@ -78,6 +94,7 @@ export function useItemOptions(catalog: Catalog, setup: Setup) {
         value: item.type,
         name: item.name,
         image: itemImageUrl(item.type),
+        aliases: itemAbbreviations(item.type, item.name).terms.join(' '),
       })),
     [catalog],
   );
@@ -87,11 +104,38 @@ export function useItemOptions(catalog: Catalog, setup: Setup) {
         value: item.type,
         name: item.name,
         image: itemImageUrl(item.type),
+        aliases: itemAbbreviations(item.type, item.name).terms.join(' '),
         hint: specialCharms.has(item.type) ? 'Own attraction data' : undefined,
       })),
     [catalog, specialCharms],
   );
   return { weapons, bases, charms };
+}
+
+function placeImage({ id, name }: { id: string; name: string }) {
+  if (events.some((e) => e.id === id)) return '/images/locations/events/' + id + '.jpg';
+  return locationImageUrl(LOCATION_ALIASES[name]?.toLowerCase().replaceAll(' ', '-') ?? id);
+}
+
+// Stages aren't game items. Use a common mouse from the largest sample for each stage.
+function stageOptions(catalog: Catalog, location: string) {
+  const samples = new Map<string, Catalog['populations'][number]>();
+  for (const pop of catalog.populations) {
+    if (pop.location !== location) continue;
+    const key = pickerStage(pop.stage);
+    if (pop.sample > (samples.get(key)?.sample ?? -1)) samples.set(key, pop);
+  }
+  const used = new Set<string>();
+  return stagesFor(catalog, location).map((value) => {
+    const mice = samples.get(value)?.mice.toSorted((a, b) => b.rate - a.rate) ?? [];
+    const mouse = mice.find((m) => !used.has(m.type)) ?? mice[0];
+    if (mouse) used.add(mouse.type);
+    return { value, name: value === '-' ? 'Any stage' : value, image: mouse && mouseImageUrl(mouse.type) };
+  });
+}
+
+export function typeOption(value: string) {
+  return { value, name: powerTypeLabel(value), image: '/images/power-types/' + value + '.png' };
 }
 
 /** Location, stage and cheese, kept valid as each changes. */
@@ -104,10 +148,32 @@ export function WhereFields({
   setup: Setup;
   onChange: (setup: Setup) => void;
 }) {
-  const locations = useMemo(() => [...catalog.locations].sort((a, b) => a.name.localeCompare(b.name)), [catalog]);
-  const stages = useMemo(() => (setup.location ? stagesFor(catalog, setup.location) : []), [catalog, setup.location]);
+  const selected = catalog.locationName.get(setup.location);
+  const parent = selected && LOCATION_ALIASES[selected];
+  const event = events.find((area) => area.id === setup.location);
+  const locations = useMemo(
+    () =>
+      catalog.locations
+        .map((place) => ({
+          value: place.id,
+          name: place.name,
+          image: placeImage(place),
+          aliases: place.name.includes('SUPER|brie+') ? 'SB factory' : undefined,
+        }))
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    [catalog],
+  );
+  const stages = useMemo(
+    () => (setup.location ? stageOptions(catalog, setup.location) : []),
+    [catalog, setup.location],
+  );
   const cheeses = useMemo(
-    () => (setup.location ? cheesesFor(catalog, setup.location, setup.stage) : []),
+    () =>
+      cheeseChoices(catalog, setup.location, setup.stage).map((choice) => ({
+        ...choice,
+        image: itemImageUrl(choice.value),
+        aliases: choice.name.replace('SUPER|brie+', 'SB'),
+      })),
     [catalog, setup.location, setup.stage],
   );
   const choose = (changes: Partial<Setup>) => onChange(applyChanges(catalog, setup, changes));
@@ -115,57 +181,44 @@ export function WhereFields({
   return (
     <fieldset className={clsx(cardClasses, 'space-y-4')}>
       <legend className="sr-only">Where you're hunting</legend>
-      <label className={labelClasses}>
-        Location
-        <select
-          className={fieldClasses}
-          value={setup.location}
-          onChange={(event) => choose({ location: event.target.value })}
-        >
-          <option value="">Pick a location</option>
-          {locations.map((location) => (
-            <option key={location.id} value={location.id}>
-              {location.name}
-            </option>
-          ))}
-        </select>
-      </label>
+      <ItemPicker
+        label="Location"
+        options={locations}
+        value={setup.location}
+        onChange={(location) => choose({ location })}
+        placeholder="Pick a location"
+      />
+      {parent && (
+        <p className={hintClasses}>
+          {selected} is the twisted version of{' '}
+          <Link className="source-link" href={'/locations/' + parent.toLowerCase().replaceAll(' ', '-')}>
+            {parent}
+          </Link>
+          .
+        </p>
+      )}
+      {event && <p className={hintClasses}>{event.name} is an event location. Records include past events.</p>}
+
       {stages.length > 1 && (
-        <label className={labelClasses}>
-          Stage
-          <select
-            className={fieldClasses}
-            value={setup.stage}
-            onChange={(event) => choose({ stage: event.target.value })}
-          >
-            {stages.map((stage) => (
-              <option key={stage} value={stage}>
-                {stage}
-              </option>
-            ))}
-          </select>
-        </label>
+        <ItemPicker
+          required
+          label="Stage"
+          options={stages}
+          value={setup.stage}
+          onChange={(stage) => choose({ stage })}
+        />
       )}
       {setup.location && (
-        <label className={labelClasses}>
-          Cheese
-          <select
-            className={fieldClasses}
-            value={setup.cheese}
-            onChange={(event) => choose({ cheese: event.target.value })}
-          >
-            {cheeses.map((cheese) => (
-              <option key={cheese.type} value={cheese.type}>
-                {cheese.name}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
-      {EMPOWERABLE_CHEESES.has(setup.cheese) && (
-        <Toggle checked={Boolean(setup.empowered)} onChange={(empowered) => onChange({ ...setup, empowered })}>
-          Empowered <span className={hintClasses}>(20% power bonus)</span>
-        </Toggle>
+        <ItemPicker
+          required
+          label="Cheese"
+          options={cheeses}
+          value={cheeseType(setup)}
+          onChange={(value) => {
+            const selected = cheeses.find((option) => option.value === value);
+            if (selected) choose({ cheese: selected.cheese, empowered: selected.empowered });
+          }}
+        />
       )}
     </fieldset>
   );
@@ -195,14 +248,18 @@ export function Toggle({
 
 export function NumberField({
   label,
+  stat,
   hint,
+  placeholder,
   value,
   onChange,
   min,
   max,
 }: {
   label: string;
+  stat?: Stat;
   hint?: string;
+  placeholder?: string;
   value: number | undefined;
   onChange: (value: number | undefined) => void;
   min: number;
@@ -214,10 +271,11 @@ export function NumberField({
   return (
     <label className={labelClasses}>
       <span>
-        {label} {hint && <span className={hintClasses}>({hint})</span>}
+        {stat && <StatIcon stat={stat} />} {label} {hint && <span className={hintClasses}>({hint})</span>}
       </span>
       <input
         type="number"
+        placeholder={placeholder}
         // A decimal keypad on a phone. Fields that take a negative leave it to the browser, whose number keyboard
         // has a minus sign.
         inputMode={min < 0 ? undefined : 'decimal'}
@@ -252,8 +310,8 @@ export function LevelSelect({
       {label}
       <select className={fieldClasses} value={value ?? 0} onChange={(event) => onChange(Number(event.target.value))}>
         {Array.from({ length: max + 1 }, (_, level) => (
-          <option key={level} value={level}>
-            {level === 0 ? 'None' : `Level ${level}`}
+          <option value={level} key={level}>
+            {level ? 'Level ' + level : 'None'}
           </option>
         ))}
       </select>
@@ -263,25 +321,21 @@ export function LevelSelect({
 
 /** The location and item states that change the numbers, shown only when they apply. */
 export function ExtrasCard({
-  catalog,
   setup,
   onExtra,
   items,
 }: {
-  catalog: Catalog;
   setup: Setup;
   onExtra: <K extends keyof Extras>(key: K, value: Extras[K]) => void;
   /** For Best Setup: the weapons and bases being tried, in place of the setup's own. */
   items?: { weapons: Set<string>; bases: Set<string> };
 }) {
   const { location, stage, extras } = setup;
-  const dragons = group(catalog, 'dragon');
-  const population = findPopulation(setup, catalog);
   const hasWeapon = (type: string) => (items ? items.weapons.has(type) : setup.weapon === type);
   const hasBase = (type: string) => (items ? items.bases.has(type) : setup.base === type);
   const fields: React.ReactNode[] = [];
 
-  if (location === 'rift_furoma') {
+  if (!setup.manual && location === 'rift_furoma') {
     fields.push(
       <LevelSelect
         key="battery"
@@ -313,7 +367,7 @@ export function ExtrasCard({
       );
     }
   }
-  if (location === 'zugzwang_tower') {
+  if (!setup.manual && location === 'zugzwang_tower') {
     fields.push(
       <NumberField
         key="amp"
@@ -389,20 +443,13 @@ export function ExtrasCard({
   if (hasWeapon(GOLEM_GUARDIAN)) {
     fields.push(
       <div key="golem" className="grid grid-cols-2 gap-3">
-        <label className={labelClasses}>
-          Golem Guardian skin
-          <select
-            className={fieldClasses}
-            value={extras.golemType ?? 'arcane'}
-            onChange={(event) => onExtra('golemType', event.target.value)}
-          >
-            {['arcane', 'forgotten', 'hydro', 'physical', 'tactical'].map((type) => (
-              <option key={type} value={type}>
-                {powerTypeLabel(type)}
-              </option>
-            ))}
-          </select>
-        </label>
+        <ItemPicker
+          required
+          label="Golem Guardian skin"
+          value={extras.golemType ?? 'arcane'}
+          options={['arcane', 'forgotten', 'hydro', 'physical', 'tactical'].map(typeOption)}
+          onChange={(v) => onExtra('golemType', v)}
+        />
         <NumberField
           label="Golem Guardian charge"
           hint="%"
@@ -416,18 +463,18 @@ export function ExtrasCard({
   }
   if (hasWeapon(ISLE_IDOL)) {
     fields.push(
-      <label key="idol" className={labelClasses}>
-        Isle Idol skin
-        <select
-          className={fieldClasses}
-          value={extras.isleIdolSkin ?? ''}
-          onChange={(event) => onExtra('isleIdolSkin', event.target.value)}
-        >
-          <option value="">No skin</option>
-          <option value="hydroplane">Hydroplane</option>
-          <option value="stakeshooter">Stakeshooter</option>
-        </select>
-      </label>,
+      <ItemPicker
+        key="idol"
+        required
+        label="Isle Idol skin"
+        value={extras.isleIdolSkin ?? ''}
+        onChange={(v) => onExtra('isleIdolSkin', v)}
+        options={[
+          { value: '', name: 'No skin', image: itemImageUrl(ISLE_IDOL) },
+          { ...typeOption('hydro'), value: 'hydroplane', name: 'Hydroplane' },
+          { ...typeOption('tactical'), value: 'stakeshooter', name: 'Stakeshooter' },
+        ]}
+      />,
     );
   }
   if (hasBase('denture_base') || hasBase('upgraded_denture_base')) {
@@ -450,21 +497,29 @@ export function ExtrasCard({
       />,
     );
   }
-  if (population?.mice.some((mouse) => dragons.has(mouse.type))) {
-    fields.push(
-      <Toggle key="might" checked={Boolean(extras.dragonsMight)} onChange={(v) => onExtra('dragonsMight', v)}>
-        Dragon's Might aura <span className={hintClasses}>(300% against dragons)</span>
-      </Toggle>,
-    );
-  }
-
   if (fields.length === 0) return null;
   return (
     <fieldset className={clsx(cardClasses, 'space-y-4')}>
       <legend className="sr-only">Location and item details</legend>
-      <p className="text-sm font-medium text-zinc-950 dark:text-white">A few more details</p>
       {fields}
     </fieldset>
+  );
+}
+
+export function EditSetup({ catalog, setup }: { catalog: Catalog; setup: Setup }) {
+  const place = catalog.locations.find((entry) => entry.id === setup.location);
+  if (!place) return null;
+  return (
+    <div className="mb-4 flex items-center justify-between gap-3 text-sm lg:hidden">
+      <span className="flex items-center gap-2 font-semibold">
+        <GameImage key={place.id} src={placeImage(place)} width={32} height={32} className="rounded-md" />
+        {place.name}
+        {setup.stage && setup.stage !== '-' ? ', ' + setup.stage : ''}
+      </span>
+      <a href="#setup" className="shrink-0 font-semibold text-(--plum) underline underline-offset-4">
+        Edit setup
+      </a>
+    </div>
   );
 }
 
@@ -472,14 +527,11 @@ export function ExtrasCard({
  * On a phone the results sit under a long form. This rides at the bottom of the screen while the form is in view
  * and jumps down to them.
  */
-export function JumpToResults({ target }: { target: string }) {
+export function JumpToResults({ target, rate }: { target: string; rate?: string }) {
   return (
     <div className="sticky bottom-3 z-10 flex justify-center lg:hidden">
-      <a
-        href={`#${target}`}
-        className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-pink-600 px-5 text-sm font-semibold text-white shadow-lg transition-colors hover:bg-pink-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-900"
-      >
-        See results
+      <a href={`#${target}`} className={controls.cta}>
+        {rate && <span>{rate} catch rate · </span>}See results
         <span aria-hidden="true">↓</span>
       </a>
     </div>

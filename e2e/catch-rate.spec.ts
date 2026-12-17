@@ -3,26 +3,26 @@ import { expect, test } from './fixtures';
 const STINGER =
   '/catch-rate-estimator?location=meadow&cheese=cheddar_cheese&weapon=floating_law_upgraded_weapon&base=rainbow_diamond_refractor_base&charm=ultimate_ancient_trinket';
 
-const stat = (page: import('@playwright/test').Page, label: string) =>
-  page
-    .locator('dl > div')
-    .filter({ has: page.getByText(label, { exact: true }) })
-    .locator('dd');
-
-test('a shared link opens with its setup and results', async ({ page }) => {
-  await page.goto(STINGER);
+const expectStinger = async (page: import('@playwright/test').Page) => {
+  await expect(page.getByRole('combobox', { name: 'Weapon' })).toHaveValue('S.T.I.N.G.E.R. Trap');
+  await expect(page.getByRole('combobox', { name: 'Base' })).toHaveValue('Rainbow Diamond Refractor Base');
   await expect(page.getByText('Overall catch rate')).toBeVisible();
-  await expect(stat(page, 'Power')).toHaveText('16,027');
-  await expect(stat(page, 'Luck')).toHaveText('77');
-  await expect(stat(page, 'Attraction bonus')).toHaveText('73%');
-  await expect(page.getByRole('table')).toContainText('Mouse');
+};
+
+test('the rates and trap stats lead into the sortable mouse list', async ({ page }) => {
+  await page.goto(STINGER);
+  await expectStinger(page);
+  const results = page.locator('#results');
+  await expect(results.getByText('Attraction rate', { exact: true })).toBeVisible();
+  await expect(results.getByText(/attraction bonus/)).toBeVisible();
+  await expect(results.getByText(/per 100|Each hunt earns/)).toHaveCount(0);
+  await expect(results.getByRole('table')).toContainText('Mouse');
+  await expect(results.locator('dl dd')).toHaveText([/^[\d.]+%$/, /^[\d.]+%$/]);
+  await expect(results.getByRole('heading', { name: 'Catch rates by mouse' })).toContainText('Catch rates by mouse');
 });
 
-test('what a hunt earns, with a way to see how long a rank-up takes', async ({ page }) => {
+test('the rank calculator still uses the wisdom per hunt from the setup', async ({ page }) => {
   await page.goto(STINGER);
-  await expect(page.getByText('Each hunt earns, on average')).toBeVisible();
-  await expect(stat(page, 'Points')).toHaveText(/^[\d,]+$/);
-  await expect(stat(page, 'Gold')).toHaveText(/^[\d,]+$/);
   await page.getByRole('link', { name: 'Hunts to your next title at this pace' }).click();
   await expect(page).toHaveURL(/\/rank-up-calculator\?.*perhunt=\d+/);
   await expect(page.getByLabel(/Wisdom per hunt/)).not.toHaveValue('');
@@ -31,7 +31,8 @@ test('what a hunt earns, with a way to see how long a rank-up takes', async ({ p
 test('picking a setup by hand fills in the results and the link', async ({ page }) => {
   await page.goto('/catch-rate-estimator');
   await expect(page.getByText('Pick a location, weapon, and base')).toBeVisible();
-  await page.getByLabel('Location').selectOption({ label: 'Meadow' });
+  await page.getByRole('combobox', { name: 'Location' }).fill('Mead');
+  await page.getByRole('option', { name: 'Meadow' }).click();
   await page.getByRole('combobox', { name: 'Weapon' }).fill('S.T.I.N');
   await page.getByRole('option', { name: /S\.T\.I\.N\.G\.E\.R\. Trap/ }).click();
   await page.getByRole('combobox', { name: 'Base' }).fill('Rainbow Diamond');
@@ -43,36 +44,37 @@ test('picking a setup by hand fills in the results and the link', async ({ page 
 
 test('matching the camp works out the aura bonuses', async ({ page }) => {
   await page.goto(STINGER);
-  await page.getByText('Auras and other bonuses').click();
+  await page.getByText('Other bonuses').click();
   await page.getByLabel('Power shown').fill('20741');
   await page.getByLabel('Luck shown').fill('83');
   await page.getByRole('button', { name: 'Use +45% power and +6 luck' }).click();
-  await expect(stat(page, 'Power')).toHaveText('20,741');
-  await expect(stat(page, 'Luck')).toHaveText('83');
+  await expect(page.getByLabel('Extra power bonus')).toHaveValue('45');
+  await expect(page.getByLabel('Extra luck')).toHaveValue('6');
   await expect(page).toHaveURL(/bonus_power=45/);
 });
 
-test("a mouse the power type can't catch says so", async ({ page }) => {
+test('a setup with no minlucks shows the estimated rates without claiming immunity', async ({ page }) => {
   await page.goto(
     '/catch-rate-estimator?location=fort_rox&stage=Midnight&cheese=crescent_cheese&weapon=chrome_monstrobot_weapon&base=rainbow_diamond_refractor_base',
   );
-  await expect(page.getByText(/None of these mice can be caught with Physical power/)).toBeVisible();
-  await expect(page.getByText('Immune').first()).toBeVisible();
+  await expect(page.getByText(/no listed minlucks|None of these mice/)).toHaveCount(0);
+  await expect(page.getByText('Immune')).toHaveCount(0);
+  await expect(page.getByRole('table').getByText('0.00%', { exact: true }).first()).toBeVisible();
 });
 
 test('a return visit picks up the last setup', async ({ page }) => {
   await page.goto(STINGER);
-  await expect(stat(page, 'Power')).toHaveText('16,027');
+  await expectStinger(page);
   await page.goto('/catch-rate-estimator');
-  await expect(stat(page, 'Power')).toHaveText('16,027');
+  await expectStinger(page);
 });
 
 test('a location page link keeps the trap from the last visit', async ({ page }) => {
   await page.goto(`${STINGER}&gs=0`);
-  await expect(stat(page, 'Power')).toHaveText(/\d/);
+  await expectStinger(page);
   // What "Catch rates here" on a location page opens.
   await page.goto('/catch-rate-estimator?location=harbour');
-  await expect(page.getByLabel('Location')).toHaveValue('harbour');
+  await expect(page.getByLabel('Location')).toHaveValue('Harbour');
   await expect(page.getByRole('combobox', { name: 'Weapon' })).toHaveValue('S.T.I.N.G.E.R. Trap');
   await expect(page.getByRole('combobox', { name: 'Base' })).toHaveValue('Rainbow Diamond Refractor Base');
   await expect(page.getByRole('checkbox', { name: 'Golden Shield' })).not.toBeChecked();
@@ -121,9 +123,9 @@ test('clearing a bonus leaves the bonuses panel open', async ({ page }) => {
 
 test('a setup picked up from the last visit goes into the address, and Start over clears both', async ({ page }) => {
   await page.goto(STINGER);
-  await expect(stat(page, 'Power')).toHaveText('16,027');
+  await expectStinger(page);
   await page.goto('/catch-rate-estimator');
-  await expect(stat(page, 'Power')).toHaveText('16,027');
+  await expectStinger(page);
   await expect(page).toHaveURL(/weapon=floating_law_upgraded_weapon/);
 
   await page.getByRole('button', { name: 'Start over' }).click();
@@ -135,24 +137,114 @@ test('a setup picked up from the last visit goes into the address, and Start ove
 
 test('a location opens on the cheese most hunted there', async ({ page }) => {
   await page.goto('/catch-rate-estimator?location=mountain&weapon=floating_law_upgraded_weapon&base=rift_base');
-  await expect(page.getByLabel('Cheese')).not.toHaveValue('abominable_asiago_cheese');
+  await expect(page.getByLabel('Cheese')).not.toHaveValue('Abominable Asiago Cheese');
   await expect(page.getByText('Overall catch rate')).toBeVisible();
 });
 
 test("an item page's link swaps that item into the saved setup", async ({ page }) => {
   await page.goto(STINGER);
-  await expect(stat(page, 'Power')).toHaveText('16,027');
+  await expectStinger(page);
   await page.goto('/items/acronym-weapon');
   await page.getByRole('link', { name: 'Try it in the catch rate estimator' }).click();
   await expect(page).toHaveURL(/location=meadow.*weapon=acronym_weapon.*base=rainbow_diamond_refractor_base/);
-  await expect(stat(page, 'Power type')).toHaveText('Arcane');
+  await expect(page.getByRole('combobox', { name: 'Weapon' })).toHaveValue(
+    'Arcane Capturing Rod Of Never Yielding Mystery',
+  );
 });
 
 test("a mouse page's link opens its best place with the saved trap", async ({ page }) => {
   await page.goto(STINGER);
-  await expect(stat(page, 'Power')).toHaveText('16,027');
+  await expectStinger(page);
   await page.goto('/mice/glazed');
   await page.getByRole('link', { name: 'Your catch rate there' }).click();
   await expect(page).toHaveURL(/location=winter_hunt_fortress.*weapon=floating_law_upgraded_weapon/);
   await expect(page.getByRole('table')).toContainText('Glazy Mouse');
+});
+
+test('a sample hunt can be sorted, compared and opened again with the same hunting conditions', async ({ page }) => {
+  await page.goto('/catch-rate-estimator');
+  await page.getByRole('button', { name: /Fort Rox.*Crescent/ }).click();
+  await expect(page.getByText('Overall catch rate')).toBeVisible();
+  await page.getByRole('combobox', { name: 'Sort by' }).fill('name');
+  await page.getByRole('option', { name: 'Mouse name' }).click();
+  const names = await page.locator('#results tbody a').allTextContents();
+  expect(names.length).toBeGreaterThan(1);
+  expect(names).toEqual(names.toSorted((a, b) => a.localeCompare(b)));
+  await page.getByRole('checkbox', { name: 'Golden Shield' }).uncheck();
+  await page.getByRole('link', { name: 'Compare setups here' }).click();
+  await expect(page).toHaveURL(/\/best-setup\?location=fort_rox&stage=Midnight&cheese=crescent_cheese&gs=0/);
+  await expect(page.getByRole('checkbox', { name: 'Golden Shield' })).not.toBeChecked();
+  await page.getByRole('link', { name: 'See each mouse' }).first().click();
+  await expect(page.getByText('Overall catch rate')).toBeVisible();
+  await expect(page.getByLabel('Stage', { exact: false }).first()).toHaveValue('Midnight');
+  await expect(page.getByRole('checkbox', { name: 'Golden Shield' })).not.toBeChecked();
+});
+
+test('searchable hunt fields show art and offer both forms of SB without a toggle', async ({ page }) => {
+  await page.goto(STINGER);
+  const pick = async (label: string, query: string, name: string) => {
+    const input = page.getByRole('combobox', { name: label, exact: true });
+    await input.fill(query);
+    const option = page.getByRole('option', { name, exact: true });
+    await expect(option.locator('img')).toBeVisible();
+    await option.click();
+    await expect(input).toHaveValue(name);
+  };
+  await pick('Location', 'fort', 'Fort Rox');
+  await pick('Stage', 'midn', 'Midnight');
+  await pick('Stage', 'day', 'Day');
+  await pick('Cheese', 'sb', 'Empowered SUPER|brie+');
+  await expect(page).toHaveURL(/empowered=1/);
+  await expect(page.getByRole('checkbox', { name: /Empowered/ })).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole('combobox', { name: 'Cheese' })).toHaveValue('Empowered SUPER|brie+');
+  await pick('Cheese', 'superbrie', 'SUPER|brie+');
+  await expect(page).not.toHaveURL(/empowered/);
+});
+
+test('manual totals, including zero luck, survive sharing and ignore the previous gear', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto(STINGER);
+  await page.getByRole('button', { name: 'Enter stats' }).click();
+  await page.getByRole('combobox', { name: 'Power type' }).fill('Phys');
+  await page.getByRole('option', { name: 'Physical' }).click();
+  await page.getByLabel('Power', { exact: true }).fill('1,250');
+  await page.getByLabel('Luck', { exact: true }).fill('0');
+  await page.getByLabel('Attraction bonus (%)').fill('20');
+  await expect(page.locator('#results')).toContainText('1,250 power');
+  const rate = await page.locator('#results dd').first().innerText();
+  await page.getByRole('button', { name: 'Copy setup link' }).click();
+  await expect(page.getByText('Link copied')).toBeVisible();
+  const link = await page.evaluate(() => navigator.clipboard.readText());
+  expect(link).not.toContain('weapon=');
+  await page.goto(STINGER);
+  await expectStinger(page);
+  await page.goto(link);
+  await expect(page.getByLabel('Luck', { exact: true })).toHaveValue('0');
+  await expect(page.locator('#results dd').first()).toHaveText(rate);
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+    'content',
+    new RegExp(rate + ' catch rate in Meadow'),
+  );
+  await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://mouse.rip/catch-rate-estimator');
+  expect(await page.evaluate(() => document.body.scrollWidth)).toBe(320);
+});
+
+test('aura and codex selections affect stats and restore from a complete link', async ({ page }) => {
+  await page.goto(STINGER);
+  await expect(page.getByRole('group', { name: 'Auras' }).getByRole('checkbox').first()).toHaveAccessibleName(
+    /Golden Shield/,
+  );
+  await page.getByRole('checkbox', { name: 'Slayer' }).click();
+  await page.getByRole('checkbox', { name: 'Lucky Codex' }).click();
+  await expect(page.locator('#results')).toContainText('83 luck');
+  const link = page.url();
+  await page.goto('/catch-rate-estimator?location=meadow&weapon=acronym_weapon&base=rift_base&gs=0');
+  await expect(page.getByText('Overall catch rate')).toBeVisible();
+  await page.goto(link);
+  await expect(page.getByRole('checkbox', { name: 'Slayer' })).toBeChecked();
+  await expect(page.locator('#results')).toContainText('83 luck');
+  await page.getByRole('checkbox', { name: 'Slayer' }).click();
+  await expect(page.locator('#results')).toContainText('78 luck');
 });

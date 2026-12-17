@@ -1,33 +1,48 @@
 'use client';
 
+import { ChoiceGroup } from '@/components/field-guide/choice-group';
+import { StatIcon, TrapStats } from '@/components/trap-stat';
+import { BestInSlot } from './best-in-slot';
+import { Bonuses } from './bonuses';
+import { ManualTrap } from './manual';
+import { CampImport } from '@/components/field-guide/camp-import';
+import { SetupLibrary } from '@/components/field-guide/saved-setups';
+import { Compare, Change } from './compare';
+import { Examples } from './examples';
+import { Metrics, CatchRateBadge } from '@/components/field-guide/calculator';
+import styles from './setup.module.css';
+import { SectionHeading } from '@/components/section-heading';
 import clsx from 'clsx';
 import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 
 import { Announce } from '@/components/announce';
 import { GameImage } from '@/components/game-image';
 import { ItemPicker } from '@/components/item-picker';
 import { Link } from '@/components/link';
 import type { Catalog } from '@/lib/catch-rate/data';
-import { estimate, matchShownTotals, type Extras, type Setup } from '@/lib/catch-rate/engine';
+import { estimate, trapStats, matchShownTotals, type Extras, type Setup } from '@/lib/catch-rate/engine';
 import {
   EMPTY_SETUP,
   applyChanges,
+  hasTrap,
+  cheeseType,
+  ESTIMATOR_STORAGE_KEY,
   overlayOnSaved,
   resolveStage,
   setupFromParams,
   setupToParams,
 } from '@/lib/catch-rate/options';
+import { percent } from '@/lib/catch-rate/share';
 import { mouseImageUrl } from '@/lib/image-urls';
-import { powerTypeLabel } from '@/lib/power-types';
 import { formatCount, formatNumber } from '@/utils';
 
 import {
   CatalogStatus,
   ExtrasCard,
   NumberField,
-  Toggle,
   WhereFields,
+  EditSetup,
   cardClasses,
   fieldClasses,
   hintClasses,
@@ -39,23 +54,17 @@ import {
   startOverClasses,
 } from './fields';
 
-const STORAGE_KEY = 'mouse.rip:catch-rate-estimator';
 const ON_SERVER = 'server';
 
 function readStorage(): string {
   try {
-    return window.localStorage.getItem(STORAGE_KEY) ?? '';
+    return window.localStorage.getItem(ESTIMATOR_STORAGE_KEY) ?? '';
   } catch {
     // Storage is blocked (private browsing, say); start fresh.
     return '';
   }
 }
 const noSubscribe = () => () => {};
-
-/** "86.4%", but a whole 100% without the ".0". */
-function percent(value: number, digits = 1): string {
-  return value >= 100 - 0.5 * 10 ** -digits ? '100%' : `${value.toFixed(digits)}%`;
-}
 
 /** "+6" or "−7", for a bonus that can go either way. */
 function signed(value: number): string {
@@ -67,11 +76,12 @@ export function CatchRateEstimatorFromUrl() {
   const params = useSearchParams();
   const stored = useSyncExternalStore(noSubscribe, readStorage, () => ON_SERVER);
   const link = new URLSearchParams(params.toString());
-  const linked = ['location', 'weapon', 'base', 'charm'].some((param) => link.has(param));
+  const linked = ['location', 'weapon', 'base', 'charm', 'type'].some((param) => link.has(param));
   // A link with no trap in it (a location page's "Catch rates here") keeps the hunter's own trap, and one with no
   // place in it (an item page's "Try it") keeps their own place. Either waits for the saved setup like a visit
   // with no link does.
-  const keepsSaved = linked && ((!link.has('weapon') && !link.has('base')) || !link.has('location'));
+  const keepsSaved =
+    linked && ((!link.has('weapon') && !link.has('base') && !link.has('type')) || !link.has('location'));
   const ready = (linked && !keepsSaved) || stored !== ON_SERVER;
   const initial = !ready
     ? EMPTY_SETUP
@@ -86,7 +96,6 @@ export function CatchRateEstimatorFromUrl() {
 }
 
 export function CatchRateEstimator({ initial = EMPTY_SETUP, syncUrl }: { initial?: Setup; syncUrl: boolean }) {
-  const router = useRouter();
   const pathname = usePathname();
   const { catalog, failed } = useCatchRateCatalog();
   const [setup, setSetup] = useState<Setup>(initial);
@@ -95,7 +104,7 @@ export function CatchRateEstimator({ initial = EMPTY_SETUP, syncUrl }: { initial
   useEffect(() => {
     if (!syncUrl) return;
     try {
-      window.localStorage.setItem(STORAGE_KEY, setupToParams(setup).toString());
+      window.localStorage.setItem(ESTIMATOR_STORAGE_KEY, setupToParams(setup).toString());
     } catch {
       // Blocked storage only means the next visit starts fresh.
     }
@@ -105,7 +114,8 @@ export function CatchRateEstimator({ initial = EMPTY_SETUP, syncUrl }: { initial
     setSetup(next);
     if (!syncUrl) return;
     const query = setupToParams(next).toString();
-    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+    // A form edit only changes client state. Recompute server metadata when someone opens the link.
+    window.history.replaceState(null, '', query ? `${pathname}?${query}` : pathname);
   };
 
   // A setup picked up from the last visit, or filled out from a link that only named a location, isn't in the
@@ -144,74 +154,167 @@ function EstimatorForm({
   // The data has Iceberg stages for each special base; the base picks which one.
   const resolved = { ...setup, stage: resolveStage(catalog, setup.location, setup.stage, setup.base) };
   const result = estimate(resolved, catalog);
+  const powerType = result?.trap.powerType ?? catalog.weapons.get(setup.weapon)?.powerType;
+  const empty = !setup.manual && !setup.location && !setup.weapon && !setup.base && !setup.charm;
+  const gear = useRef<Setup>(EMPTY_SETUP);
+  const totals = useRef<Setup['manual']>(undefined);
+  const changeMode = (mode: string) => {
+    if ((mode === 'manual') === !!setup.manual) return;
+    const { location, stage, cheese, empowered } = setup;
+    if (mode === 'manual') {
+      gear.current = setup;
+      const trap = result?.trap ?? trapStats(resolved, catalog);
+      const manual =
+        totals.current ??
+        (trap
+          ? { powerType: trap.powerType, power: trap.power, luck: trap.luck, attraction: trap.attraction }
+          : { powerType: '' });
+      const { ballista, cannon, meteorWidth, salt, zokorWidth, zokorBossDefeated, warpathGuards, acolyteSand } =
+        setup.extras;
+      onChange({
+        ...EMPTY_SETUP,
+        location,
+        stage,
+        cheese,
+        empowered,
+        manual,
+        extras: { ballista, cannon, meteorWidth, salt, zokorWidth, zokorBossDefeated, warpathGuards, acolyteSand },
+      });
+    } else {
+      totals.current = setup.manual;
+      onChange({
+        ...gear.current,
+        location,
+        stage,
+        cheese,
+        empowered,
+        extras: { ...gear.current.extras, ...setup.extras },
+      });
+    }
+  };
+  const loadSetup = (next: Setup) => {
+    gear.current = EMPTY_SETUP;
+    totals.current = undefined;
+    onChange(next);
+  };
+  const compare = '/best-setup?' + setupToParams({ ...setup, manual: undefined, weapon: '', base: '' });
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]">
-      <form className="min-w-0 space-y-4" aria-label="Your setup" onSubmit={(event) => event.preventDefault()}>
+    <div className={styles.layout}>
+      <form
+        id="setup"
+        tabIndex={-1}
+        className="min-w-0 scroll-mt-4 space-y-4"
+        aria-label="Your setup"
+        onSubmit={(event) => event.preventDefault()}
+      >
+        <CampImport catalog={catalog} onApply={loadSetup} />
         <WhereFields catalog={catalog} setup={setup} onChange={onChange} />
 
         <fieldset className={clsx(cardClasses, 'space-y-4')}>
           <legend className="sr-only">Your trap</legend>
-          <ItemPicker
-            label="Weapon"
-            options={options.weapons}
-            value={setup.weapon}
-            onChange={(weapon) => choose({ weapon })}
+          <ChoiceGroup
+            label="Trap input"
+            options={[
+              { value: 'gear', label: 'Choose gear' },
+              { value: 'manual', label: 'Enter stats' },
+            ]}
+            value={setup.manual ? 'manual' : 'gear'}
+            onChange={changeMode}
           />
-          <ItemPicker label="Base" options={options.bases} value={setup.base} onChange={(base) => choose({ base })} />
-          <ItemPicker
-            label="Charm"
-            options={options.charms}
-            value={setup.charm}
-            onChange={(charm) => choose({ charm })}
-            placeholder="No charm"
-            clearable
-            clearLabel="No charm"
-          />
-          <div className="flex flex-wrap gap-x-5 gap-y-2">
-            <Toggle checked={setup.goldenShield} onChange={(goldenShield) => onChange({ ...setup, goldenShield })}>
-              Golden Shield
-            </Toggle>
-            <Toggle checked={setup.riftstalker} onChange={(riftstalker) => onChange({ ...setup, riftstalker })}>
-              Riftstalker Codex
-            </Toggle>
-          </div>
+          {setup.manual ? (
+            <ManualTrap totals={setup.manual} onChange={(manual) => onChange({ ...setup, manual })} />
+          ) : (
+            <>
+              {setup.location && setup.cheese && (
+                <BestInSlot
+                  key={[setup.location, setup.stage, setup.cheese].join('|')}
+                  catalog={catalog}
+                  setup={setup}
+                  onChange={choose}
+                />
+              )}
+              <ItemPicker
+                label="Weapon"
+                options={options.weapons}
+                value={setup.weapon}
+                onChange={(weapon) => choose({ weapon })}
+              />
+              <ItemPicker
+                label="Base"
+                options={options.bases}
+                value={setup.base}
+                onChange={(base) => choose({ base })}
+              />
+              <ItemPicker
+                label="Charm"
+                options={options.charms}
+                value={setup.charm}
+                onChange={(charm) => choose({ charm })}
+                placeholder="No charm"
+                clearable
+                clearLabel="No charm"
+              />
+            </>
+          )}
         </fieldset>
-
-        <ExtrasCard catalog={catalog} setup={resolved} onExtra={setExtra} />
-
-        <BonusCard catalog={catalog} setup={setup} onChange={onChange} />
-        {(setup.location || setup.weapon || setup.base) && (
-          <button type="button" onClick={() => onChange({ ...EMPTY_SETUP })} className={startOverClasses}>
+        <ExtrasCard setup={resolved} onExtra={setExtra} />
+        {!setup.manual && (
+          <>
+            <div className={cardClasses}>
+              <Bonuses setup={setup} onChange={onChange} powerTypes={powerType ? [powerType] : undefined} />
+            </div>
+            <BonusCard catalog={catalog} setup={setup} onChange={onChange} />
+          </>
+        )}
+        <SetupLibrary setup={setup} location={catalog.locationName.get(setup.location) ?? ''} onPick={loadSetup} />
+        {!empty && (
+          <button type="button" onClick={() => loadSetup(EMPTY_SETUP)} className={startOverClasses}>
             Start over
           </button>
         )}
-        <JumpToResults target="results" />
+        {setup.location && hasTrap(setup) && (
+          <JumpToResults target="results" rate={result && percent(result.overall.catchRate * 100)} />
+        )}
       </form>
 
-      <section id="results" aria-labelledby="results-heading" className="min-w-0 scroll-mt-4">
+      <section
+        id="results"
+        tabIndex={-1}
+        aria-labelledby="results-heading"
+        className={clsx('min-w-0 scroll-mt-4', empty && 'max-lg:-order-1')}
+      >
         <h2 id="results-heading" className="sr-only">
           Catch rates
         </h2>
+        <EditSetup catalog={catalog} setup={setup} />
         <Announce>
           {result
             ? `Catch rate ${percent(result.overall.catchRate * 100)} overall, across ${formatCount(result.mice.length, 'mouse', 'mice')}.`
-            : setup.location && setup.weapon && setup.base
+            : setup.location && hasTrap(setup)
               ? 'No attraction data for this setup.'
               : ''}
         </Announce>
-        <Results
-          setup={resolved}
-          result={result}
-          cheese={catalog.cheeseName.get(setup.cheese) ?? 'This cheese'}
-          charmsWithData={options.charms.filter((charm) => charm.hint).map((charm) => charm.name)}
-        />
+        {empty ? (
+          <Examples catalog={catalog} setup={setup} rank={false} onChange={onChange} />
+        ) : (
+          <Results
+            key={JSON.stringify([setup.location, setup.stage, setup.cheese])}
+            catalog={catalog}
+            onChange={onChange}
+            compare={compare}
+            setup={setup}
+            result={result}
+            cheese={catalog.cheeseName.get(cheeseType(setup)) ?? 'This cheese'}
+            charmsWithData={options.charms.filter((charm) => charm.hint).map((charm) => charm.name)}
+          />
+        )}
       </section>
     </div>
   );
 }
 
-/** Bonuses the estimator can't see, such as auras, with a helper that works them out from the camp. */
+/** Additional event and location bonuses that are missing from the selected gear. */
 function BonusCard({ catalog, setup, onChange }: { catalog: Catalog; setup: Setup; onChange: (setup: Setup) => void }) {
   const [shownPower, setShownPower] = useState('');
   const [shownLuck, setShownLuck] = useState('');
@@ -226,7 +329,7 @@ function BonusCard({ catalog, setup, onChange }: { catalog: Catalog; setup: Setu
   return (
     <details className={clsx(cardClasses, 'group')} open={open} onToggle={(event) => setOpen(event.currentTarget.open)}>
       <summary className="cursor-pointer text-sm font-medium text-zinc-950 marker:text-zinc-400 dark:text-white">
-        Auras and other bonuses
+        Other bonuses
         {(setup.bonusPower !== 0 || setup.bonusLuck !== 0) && (
           <span className="ml-2 text-xs font-normal text-pink-700 dark:text-pink-300">
             {signed(setup.bonusPower)}% power, {signed(setup.bonusLuck)} luck
@@ -234,12 +337,9 @@ function BonusCard({ catalog, setup, onChange }: { catalog: Catalog; setup: Setu
         )}
       </summary>
       <div className="mt-4 space-y-4">
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          Auras, events, and some location effects add power and luck that aren't on the items. Add them here, or type
-          in the power and luck your camp shows and the estimator calculates them.
-        </p>
         <div className="grid grid-cols-2 gap-3">
           <NumberField
+            stat="power_bonus"
             label="Extra power bonus"
             hint="%"
             value={setup.bonusPower || undefined}
@@ -248,6 +348,7 @@ function BonusCard({ catalog, setup, onChange }: { catalog: Catalog; setup: Setu
             onChange={(v) => onChange({ ...setup, bonusPower: v ?? 0 })}
           />
           <NumberField
+            stat="luck"
             label="Extra luck"
             value={setup.bonusLuck || undefined}
             min={-100}
@@ -259,7 +360,9 @@ function BonusCard({ catalog, setup, onChange }: { catalog: Catalog; setup: Setu
           <p className="text-sm font-medium text-zinc-950 dark:text-white">Match my camp</p>
           <div className="mt-2 grid grid-cols-2 gap-3">
             <label className={labelClasses}>
-              <span className={hintClasses}>Power shown</span>
+              <span className={hintClasses}>
+                <StatIcon stat="power" /> Power shown
+              </span>
               {/* Text, not number: the camp shows "20,741", and a number field throws a pasted comma away. */}
               <input
                 type="text"
@@ -271,7 +374,9 @@ function BonusCard({ catalog, setup, onChange }: { catalog: Catalog; setup: Setu
               />
             </label>
             <label className={labelClasses}>
-              <span className={hintClasses}>Luck shown</span>
+              <span className={hintClasses}>
+                <StatIcon stat="luck" /> Luck shown
+              </span>
               <input
                 type="text"
                 inputMode="numeric"
@@ -306,24 +411,59 @@ function BonusCard({ catalog, setup, onChange }: { catalog: Catalog; setup: Setu
 }
 
 function Results({
+  catalog,
+  onChange,
+  compare,
   setup,
   result,
   cheese,
   charmsWithData,
 }: {
   setup: Setup;
+  compare: string;
+  catalog: Catalog;
+  onChange: (setup: Setup) => void;
   result: ReturnType<typeof estimate>;
   cheese: string;
   /** Charms that have their own attraction data for this location and cheese. */
   charmsWithData: string[];
 }) {
-  if (!setup.location || !setup.weapon || !setup.base) {
+  const [reference, setReference] = useState<Setup>();
+  const original =
+    reference &&
+    estimate(
+      { ...reference, stage: resolveStage(catalog, reference.location, reference.stage, reference.base) },
+      catalog,
+    );
+  const pinned = reference && original ? { setup: reference, result: original } : undefined;
+  const previous = new Map(original?.mice.map((mouse) => [mouse.type, mouse.catchRate]));
+  const difference = (mouse: NonNullable<typeof result>['mice'][number]) =>
+    (mouse.catchRate - (previous.get(mouse.type) ?? mouse.catchRate)) * 100;
+  const [order, setOrder] = useState('attraction');
+  if (setup.manual && (!setup.location || !hasTrap(setup))) {
+    return (
+      <p className="rounded-xl border border-dashed border-(--field-edge) p-6 text-center text-sm">
+        Pick a location and enter your power type, power and luck.
+      </p>
+    );
+  }
+  if (!setup.location || !hasTrap(setup)) {
     return (
       <div className="rounded-2xl border border-dashed border-zinc-300 p-8 text-center dark:border-zinc-700">
-        <p className="text-base font-medium text-zinc-900 dark:text-white">Pick a location, weapon, and base</p>
-        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-          The catch rate for every mouse there shows up here as you go.
+        <p className="text-base font-medium text-zinc-900 dark:text-white">
+          Pick{' '}
+          {new Intl.ListFormat('en').format(
+            [!setup.location ? 'a location' : '', !setup.weapon ? 'a weapon' : '', !setup.base ? 'a base' : ''].filter(
+              Boolean,
+            ),
+          )}{' '}
+          to see catch rates.
         </p>
+        {setup.location && (
+          <Link className={styles.compare} href={compare}>
+            Compare setups here
+          </Link>
+        )}
       </div>
     );
   }
@@ -332,89 +472,82 @@ function Results({
       <div className="rounded-2xl border border-dashed border-zinc-300 p-8 text-center dark:border-zinc-700">
         <p className="text-base font-medium text-zinc-900 dark:text-white">No attraction data for this setup</p>
         <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-          <NoDataHint cheese={cheese} charmsWithData={charmsWithData} />
+          {setup.manual && charmsWithData.length ? (
+            'Choose gear to select a charm for this cheese.'
+          ) : (
+            <NoDataHint cheese={cheese} charmsWithData={charmsWithData} />
+          )}
         </p>
       </div>
     );
   }
 
-  const { trap, overall } = result;
-  const stats: [string, string][] = [
-    ['Power', formatNumber(trap.power)],
-    ['Luck', formatNumber(trap.luck)],
-    ['Attraction bonus', percent(trap.attraction, 0)],
-    ['Power type', powerTypeLabel(trap.powerType)],
-  ];
-  const perHunt: [string, string][] = [
-    ['Points', formatNumber(Math.round(result.perHunt.points))],
-    ['Gold', formatNumber(Math.round(result.perHunt.gold))],
-    ['Wisdom', formatNumber(Math.round(result.perHunt.wisdom))],
-  ];
-
+  const { overall } = result;
+  const mice =
+    order === 'attraction'
+      ? result.mice
+      : result.mice.toSorted((a, b) => {
+          if (order === 'change' && pinned) return Math.abs(difference(b)) - Math.abs(difference(a));
+          if (order === 'highest') return b.catchRate - a.catchRate;
+          if (order === 'difficulty') return a.catchRate - b.catchRate;
+          if (order === 'name') return a.name.localeCompare(b.name);
+          return (b.minluck ?? -1) - (a.minluck ?? -1);
+        });
   return (
-    <div className="space-y-4">
-      <div className="rounded-3xl bg-linear-to-br from-pink-50 via-white to-amber-50 p-4 ring-1 ring-pink-100/80 sm:p-5 dark:from-pink-950/30 dark:via-zinc-900 dark:to-amber-950/20 dark:ring-zinc-800">
-        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-          <p>
-            <span className="block text-sm text-zinc-700 dark:text-zinc-300">Overall catch rate</span>
-            <span className="block text-4xl font-semibold tracking-tight text-zinc-950 tabular-nums dark:text-white">
-              {percent(overall.catchRate * 100)}
-            </span>
-          </p>
-          <p className="text-sm text-zinc-700 sm:text-right dark:text-zinc-300">
-            {percent(overall.attraction)} of hunts attract a mouse.
-            {overall.minluck !== undefined && overall.minluck > 0 && (
-              <span className="block">{formatNumber(overall.minluck)} luck catches every mouse here.</span>
-            )}
-            {result.population.source === 'mhct' && result.population.sample > 0 && (
-              <span className="block text-xs text-zinc-600 dark:text-zinc-400">
-                Attraction rates from {formatNumber(result.population.sample)} hunts on MHCT.
-              </span>
-            )}
-          </p>
-        </div>
-        <dl className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {stats.map(([label, value]) => (
-            <div
-              key={label}
-              className="rounded-2xl bg-white/80 px-3 py-2 ring-1 ring-zinc-200/80 dark:bg-white/5 dark:ring-zinc-700/60"
-            >
-              <dt className="text-xs text-zinc-600 dark:text-zinc-400">{label}</dt>
-              <dd className="mt-0.5 text-sm font-semibold text-zinc-900 tabular-nums dark:text-white">{value}</dd>
-            </div>
-          ))}
-        </dl>
-        <div className="mt-4">
-          <h3 className="text-xs font-medium text-zinc-700 dark:text-zinc-300">Each hunt earns, on average</h3>
-          <dl className="mt-2 grid grid-cols-3 gap-2">
-            {perHunt.map(([label, value]) => (
-              <div
-                key={label}
-                className="rounded-2xl bg-white/80 px-3 py-2 ring-1 ring-zinc-200/80 dark:bg-white/5 dark:ring-zinc-700/60"
-              >
-                <dt className="text-xs text-zinc-600 dark:text-zinc-400">{label}</dt>
-                <dd className="mt-0.5 text-sm font-semibold text-zinc-900 tabular-nums dark:text-white">{value}</dd>
-              </div>
-            ))}
-          </dl>
-          {result.perHunt.wisdom >= 1 && (
-            <Link
-              href={`/rank-up-calculator?perhunt=${Math.round(result.perHunt.wisdom)}`}
-              className="mt-2 inline-block text-sm font-medium text-pink-700 underline decoration-pink-700/30 underline-offset-2 hover:text-pink-900 hover:decoration-current dark:text-pink-300 dark:decoration-pink-300/40 dark:hover:text-pink-200"
-            >
-              Hunts to your next title at this pace
-            </Link>
-          )}
+    <div
+      className="space-y-4"
+      data-export-context={[
+        catalog.locationName.get(setup.location),
+        setup.stage === '-' ? undefined : setup.stage,
+        cheese,
+        setup.manual
+          ? result.trap.powerType + ' · ' + formatNumber(result.trap.power) + ' power · ' + result.trap.luck + ' luck'
+          : catalog.weapons.get(setup.weapon)?.name,
+        catalog.bases.get(setup.base)?.name,
+        catalog.charms.get(setup.charm)?.name,
+      ]
+        .filter(Boolean)
+        .join(', ')}
+    >
+      <div className={styles.summary}>
+        <Metrics
+          items={[
+            ['Overall catch rate', percent(overall.catchRate * 100)],
+            ['Attraction rate', percent(overall.attraction)],
+          ]}
+        />
+        <TrapStats trap={result.trap} />
+      </div>
+      <Compare
+        catalog={catalog}
+        pinned={pinned}
+        onPin={(value) => {
+          setReference(value);
+          if (!value && order === 'change') setOrder('attraction');
+        }}
+        setup={setup}
+        result={result}
+        onChange={onChange}
+      />
+      <div className={styles.resultHeader}>
+        <SectionHeading>Catch rates by mouse</SectionHeading>
+        <div className="w-52">
+          <ItemPicker
+            required
+            label="Sort by"
+            value={order}
+            onChange={setOrder}
+            options={[
+              { value: 'attraction', name: 'Highest attraction', image: '/images/stats/attraction_bonus.png' },
+              { value: 'difficulty', name: 'Lowest catch rate' },
+              { value: 'highest', name: 'Highest catch rate' },
+              ...(pinned ? [{ value: 'change', name: 'Biggest change' }] : []),
+              { value: 'minluck', name: 'Highest minluck', image: '/images/stats/luck.png' },
+              { value: 'name', name: 'Mouse name' },
+            ]}
+          />
         </div>
       </div>
-
-      {result.mice.every((mouse) => mouse.minluck === undefined) && (
-        <p className="rounded-2xl bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200 dark:bg-amber-950/40 dark:text-amber-100 dark:ring-amber-900">
-          None of these mice can be caught with {powerTypeLabel(trap.powerType)} power. Try a weapon of another power
-          type; each mouse's page lists what it's weak to.
-        </p>
-      )}
-
       <div className="overflow-x-auto rounded-2xl bg-white shadow-xs ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">
         <table className="w-full text-sm">
           <caption className="sr-only">Catch rate for each mouse</caption>
@@ -422,15 +555,19 @@ function Results({
             <tr className="border-b border-zinc-200 dark:border-zinc-800">
               <th className="px-3 py-2.5 font-medium sm:px-4">Mouse</th>
               <th className="hidden px-3 py-2.5 text-right font-medium sm:table-cell">Attraction</th>
-              <th className="px-3 py-2.5 text-right font-medium">Catch rate</th>
-              <th className="px-3 py-2.5 text-right font-medium">
-                Catches <span className="hidden sm:inline">per 100 hunts</span>
+              <th
+                data-export-extra={pinned ? 'Catch rate change (percentage points)' : undefined}
+                className="px-3 py-2.5 text-right font-medium whitespace-nowrap"
+              >
+                Catch rate
               </th>
-              <th className="hidden px-3 py-2.5 text-right font-medium sm:table-cell sm:px-4">Minluck</th>
+              <th className="hidden px-3 py-2.5 text-right font-medium sm:table-cell sm:px-4">
+                <StatIcon stat="luck" /> Minluck
+              </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
-            {result.mice.map((mouse) => (
+            {mice.map((mouse) => (
               <tr key={mouse.type}>
                 <td className="px-3 py-2 sm:px-4">
                   <Link
@@ -446,7 +583,10 @@ function Results({
                     {mouse.name}
                   </Link>
                   {/* On a phone the attraction and minluck columns fold into a line under the name. */}
-                  <span className="mt-0.5 block pl-9 text-xs text-zinc-600 tabular-nums sm:hidden dark:text-zinc-400">
+                  <span
+                    data-export-ignore
+                    className="mt-0.5 block pl-9 text-xs text-zinc-600 tabular-nums sm:hidden dark:text-zinc-400"
+                  >
                     {percent(mouse.attraction, 2)} attraction
                     {mouse.minluck !== undefined && mouse.minluck > 0 ? `, minluck ${formatNumber(mouse.minluck)}` : ''}
                   </span>
@@ -454,15 +594,22 @@ function Results({
                 <td className="hidden px-3 py-2 text-right text-zinc-700 tabular-nums sm:table-cell dark:text-zinc-300">
                   {percent(mouse.attraction, 2)}
                 </td>
-                <td className="px-3 py-2 text-right">
-                  <CatchRateCell rate={mouse.catchRate} immune={mouse.minluck === undefined} />
-                </td>
-                <td className="px-3 py-2 text-right font-semibold text-zinc-900 tabular-nums dark:text-white">
-                  {mouse.catches.toFixed(2)}
+                <td
+                  className="px-3 py-2 text-right"
+                  data-export-extra={
+                    pinned ? (previous.has(mouse.type) ? difference(mouse).toFixed(2) : 'New') : undefined
+                  }
+                >
+                  <CatchRateBadge rate={mouse.catchRate} />
+                  {pinned && (
+                    <span data-export-ignore className="block text-xs">
+                      {previous.has(mouse.type) ? <Change amount={difference(mouse)} /> : 'New'}
+                    </span>
+                  )}
                 </td>
                 <td className="hidden px-3 py-2 text-right text-zinc-700 tabular-nums sm:table-cell sm:px-4 dark:text-zinc-300">
                   {mouse.minluck === undefined ? (
-                    <span title="This power type can't catch it">—</span>
+                    <span title="No minluck for this setup">—</span>
                   ) : (
                     formatNumber(mouse.minluck)
                   )}
@@ -472,30 +619,31 @@ function Results({
           </tbody>
         </table>
       </div>
+      {((overall.minluck ?? 0) > 0 || result.population.sample > 0 || result.population.source === 'mh-tools') && (
+        <p className="text-sm text-(--muted)">
+          {overall.minluck !== undefined && overall.minluck > 0 && (
+            <span>{formatNumber(overall.minluck)} luck guarantees a catch for any mouse this setup attracts. </span>
+          )}
+          {result.population.sample > 0 ? (
+            <span>
+              Attraction rates from {formatNumber(result.population.sample)} hunts on{' '}
+              {result.population.source === 'mhct' ? 'MHCT' : 'MH-Tools'}.
+            </span>
+          ) : (
+            result.population.source === 'mh-tools' && <span>MH-Tools does not list a hunt count for this setup.</span>
+          )}
+        </p>
+      )}
+      <div className="flex flex-wrap justify-between gap-x-5 gap-y-2">
+        <Link className={styles.compare} href={compare}>
+          Compare setups here
+        </Link>
+        {result.perHunt.wisdom >= 1 && (
+          <Link className={styles.compare} href={`/rank-up-calculator?perhunt=${Math.round(result.perHunt.wisdom)}`}>
+            Hunts to your next title at this pace
+          </Link>
+        )}
+      </div>
     </div>
-  );
-}
-
-function CatchRateCell({ rate, immune }: { rate: number; immune: boolean }) {
-  if (immune) {
-    return (
-      <span className="inline-flex rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-700 ring-1 ring-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:ring-zinc-700">
-        Immune
-      </span>
-    );
-  }
-  const value = rate * 100;
-  const tone =
-    value >= 80
-      ? 'bg-emerald-50 text-emerald-800 ring-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-200 dark:ring-emerald-900'
-      : value >= 40
-        ? 'bg-amber-50 text-amber-900 ring-amber-200 dark:bg-amber-950/40 dark:text-amber-200 dark:ring-amber-900'
-        : 'bg-rose-50 text-rose-800 ring-rose-200 dark:bg-rose-950/50 dark:text-rose-200 dark:ring-rose-900';
-  // Rounded down, so a catch that can still fail never reads as 100%.
-  const shown = value >= 100 ? '100' : value < 10 ? value.toFixed(2) : (Math.floor(value * 10) / 10).toFixed(1);
-  return (
-    <span className={clsx('inline-flex rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums ring-1', tone)}>
-      {shown}%
-    </span>
   );
 }
