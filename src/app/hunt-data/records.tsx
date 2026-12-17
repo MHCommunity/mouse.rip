@@ -1,0 +1,166 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { ItemPicker } from '@/components/item-picker';
+import { SectionHeading } from '@/components/section-heading';
+import {
+  type View,
+  lookups,
+  lootTable,
+  type Choice,
+  type DataSet,
+  type Deadline,
+  type Drop,
+  type Lookup,
+} from '@/lib/hunt-data';
+import { Results, action } from './results';
+import { LookupExamples } from './lookup-examples';
+import { Scavenger } from './scavenger';
+
+function Load<T>({
+  query,
+  children,
+  fallback,
+}: {
+  query: string;
+  children: (data: T) => React.ReactNode;
+  fallback?: T;
+}) {
+  const [attempt, retry] = useState(0);
+  const key = query + '#' + attempt;
+  const [state, setState] = useState<{ key: string; data: T } | { key: string; failed: true }>();
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetch('/hunt-data/records?kind=' + query, { signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error();
+        const data: T = await response.json();
+        if (!controller.signal.aborted) setState({ key, data });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setState({ key, failed: true });
+      });
+    return () => controller.abort();
+  }, [query, key]);
+  if (state?.key !== key) return <p role="status">Loading records…</p>;
+  if ('failed' in state)
+    return (
+      <>
+        <p role="alert">
+          {fallback
+            ? 'Only all-time results are available until MHCT loads the time periods.'
+            : 'Couldn’t load records from MHCT.'}{' '}
+          <button className={action} onClick={() => retry(attempt + 1)}>
+            Try again
+          </button>
+        </p>
+        {fallback && children(fallback)}
+      </>
+    );
+  return children(state.data);
+}
+
+function EventTimer({ event }: { event: Deadline | null }) {
+  const [now, setNow] = useState(() => Date.now());
+  const end = event?.timestamp ?? 0;
+  const active = end > now;
+  useEffect(() => {
+    if (!active) return;
+    const interval = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(interval);
+  }, [active]);
+  if (!event) return <p>MHCT hasn’t posted the next event time yet.</p>;
+  const seconds = Math.max(0, Math.floor((end - now) / 1000));
+  return (
+    <section className="space-y-3">
+      <SectionHeading>{event.name}</SectionHeading>
+      <time dateTime={new Date(end).toISOString()}>
+        {new Date(end).toLocaleString(undefined, { dateStyle: 'full', timeStyle: 'long' })}
+      </time>
+      {active ? (
+        <>
+          <p role="timer" className="mt-4 text-3xl font-bold tabular-nums">
+            {Math.floor(seconds / 86400)}d {Math.floor(seconds / 3600) % 24}h {Math.floor(seconds / 60) % 60}m{' '}
+            {seconds % 60}s
+          </p>
+          <p>
+            {Math.floor(seconds / 900)} {Math.floor(seconds / 900) === 1 ? 'horn call' : 'horn calls'} left at 15-minute
+            intervals.
+          </p>
+        </>
+      ) : (
+        <p>This countdown has ended.</p>
+      )}
+    </section>
+  );
+}
+
+function LookupForm({ kind, options, periods }: { kind: Lookup; options: Choice[]; periods?: Choice[] }) {
+  const params = useSearchParams();
+  const id = params.get('id') ?? '';
+  const time = params.get('time') ?? 'all_time';
+  const validTime = !periods || time === 'all_time' || periods.some((p) => p.value === time);
+  const valid = options.some((o) => o.value === id);
+  function update(name: string, value: string) {
+    const url = new URL(window.location.href);
+    if (value) url.searchParams.set(name, value);
+    else url.searchParams.delete(name);
+    window.history.replaceState(null, '', url);
+  }
+  const query = kind + '&id=' + encodeURIComponent(id) + (periods ? '&time=' + encodeURIComponent(time) : '');
+  return (
+    <>
+      <div className="grid max-w-3xl gap-4 sm:grid-cols-2">
+        <ItemPicker
+          label={lookups[kind]}
+          options={options}
+          value={valid ? id : ''}
+          onChange={(value) => update('id', value)}
+          clearable
+          clearLabel="Clear selection"
+        />
+        {periods && (
+          <ItemPicker
+            label="Time period"
+            options={periods}
+            value={time}
+            required
+            placeholder="Choose a valid period"
+            onChange={(value) => update('time', value)}
+          />
+        )}
+      </div>
+      {!id && <LookupExamples kind={kind} options={options} choose={(value) => update('id', value)} />}
+      {id && !valid && <p role="alert">MHCT has no match for this link. Try another search.</p>}
+      {!validTime && <p role="alert">Choose an available time period to see records.</p>}
+      {valid &&
+        validTime &&
+        (kind === 'loot' ? (
+          <Load<Drop[]> query={query}>{(rows) => <Results data={lootTable(rows)} rates="loot" />}</Load>
+        ) : (
+          <Load<DataSet> query={query}>
+            {(data) => <Results data={data} rates={kind === 'mouse' ? kind : undefined} />}
+          </Load>
+        ))}
+    </>
+  );
+}
+
+export function Records({ kind }: { kind: View }) {
+  if (kind === 'event') return <Load<Deadline | null> query="event">{(event) => <EventTimer event={event} />}</Load>;
+  if (kind === 'history' || kind === 'stats')
+    return <Load<DataSet[]> query={kind}>{(sets) => sets.map((set) => <Results key={set.title} data={set} />)}</Load>;
+  if (kind === 'scavenger') return <Load<Choice[]> query="loot">{(options) => <Scavenger options={options} />}</Load>;
+  if (kind === 'mouse' || kind === 'loot')
+    return (
+      <Load<Choice[]> query={kind}>
+        {(options) => (
+          <Load<Choice[]> query="periods" fallback={[{ value: 'all_time', name: 'All Time' }]}>
+            {(periods) => <LookupForm kind={kind} options={options} periods={periods} />}
+          </Load>
+        )}
+      </Load>
+    );
+  return <Load<Choice[]> query={kind}>{(options) => <LookupForm kind={kind} options={options} />}</Load>;
+}
