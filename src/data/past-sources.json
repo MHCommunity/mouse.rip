@@ -1,0 +1,1543 @@
+[
+  {
+    "items": [
+      "ancient_spear_launcher_blueprints_craft_item",
+      "ancient_torn_blueprint_piece_craft_item",
+      "rhinobot_blueprints_craft_item",
+      "thorned_mouse_trap_plans_craft_item"
+    ],
+    "hint": "The Cape Clawed General Store sold this item.",
+    "source": "https://www.mousehuntguide.com/mh-tribal.php"
+  },
+  {
+    "items": [
+      "ancient_box_trap_blueprints_craft_item"
+    ],
+    "hint": "Hunters combined the Ancient Torn Blueprint Piece from Cape Clawed with the three tribal blueprint pieces.",
+    "source": "https://www.mousehuntguide.com/mh-tribal.php"
+  },
+  {
+    "items": [
+      "blackstone_pass_blueprints_crafting_item",
+      "obvious_ambush_blueprints_crafting_item"
+    ],
+    "hint": "The Seasonal Garden General Store sold these blueprints.",
+    "source": "https://themousehunter.wordpress.com/ranks/hunters-guide-by-rank/advanced-ranks-and-beyond/lordlady/"
+  },
+  {
+    "items": [
+      "hearthstone_base_blueprints_crafting_item",
+      "magnet_base_blueprints_crafting_item",
+      "remote_detonator_base_blueprints_crafting_item",
+      "spiked_base_blueprints_crafting_item"
+    ],
+    "hint": "The Slushy Shoreline General Store sold these blueprints.",
+    "source": "https://www.mousehuntguide.com/mh-slushy.php"
+  },
+  {
+    "items": [
+      "endless_labyrinth_blueprints_craft_item",
+      "event_horizon_trap_blueprints_crafting_item",
+      "minotaur_base_blueprints_crafting_item",
+      "temporal_turbine_trap_blueprints_crafting_item"
+    ],
+    "hint": "The Zokor General Store sold these blueprints.",
+    "source": "https://dbgames.info/mousehunt/shops/Zokor_General_Store"
+  },
+  {
+    "items": [
+      "oasis_water_node_blueprint_crafting_item",
+      "sphynx_weapon_blueprint_crafting_item"
+    ],
+    "hint": "Hunters could buy these blueprints at the Fiery Warpath General Store after one Warpath victory.",
+    "source": "https://www.mousehuntguide.com/mh-warpath.php"
+  },
+  {
+    "items": [
+      "sandstormbot_weapon_blueprint_crafting_item"
+    ],
+    "hint": "The Fiery Warpath General Store required three Warpath victories to buy these blueprints.",
+    "source": "https://www.mousehuntguide.com/mh-warpath.php"
+  },
+  {
+    "items": [
+      "arcane_crystal_crafting_item"
+    ],
+    "hint": "The general stores in the Lost City and Cursed City sold this crystal.",
+    "source": "https://www.mousehuntguide.com/mh-garden.php"
+  },
+  {
+    "items": [
+      "phantasmic_essence_crafting_item"
+    ],
+    "hint": "The Living Garden and Twisted Garden general stores sold this essence.",
+    "source": "https://www.mousehuntguide.com/mh-garden.php"
+  },
+  {
+    "items": [
+      "umbral_capacitor_crafting_item"
+    ],
+    "hint": "Hunters bought capacitors at the Sand Dunes and Sand Crypts general stores.",
+    "source": "https://www.mousehuntguide.com/mh-garden.php"
+  },
+  {
+    "items": [
+      "rift_base_blueprints_crafting_item"
+    ],
+    "hint": "The general store in the Living Garden region sold these blueprints for 7,500,000 gold.",
+    "source": "https://www.mousehuntguide.com/mh-garden.php"
+  },
+  {
+    "items": [
+      "soiled_base_blueprints_crafting_item"
+    ],
+    "hint": "The original Living Garden recipe used Fel, Gur and Hix essences, one of each.",
+    "source": "https://www.mousehuntguide.com/mh-garden.php"
+  },
+  {
+    "items": [
+      "phantasmic_oasis_blueprints_crafting_item"
+    ],
+    "hint": "The original Living Garden recipe used Est, Fel and Icuri essences, one of each.",
+    "source": "https://www.mousehuntguide.com/mh-garden.php"
+  },
+  {
+    "items": [
+      "clockwork_portal_blueprints_crafting_item"
+    ],
+    "hint": "The original Living Garden recipe used Fel and Icuri essences, one of each.",
+    "source": "https://www.mousehuntguide.com/mh-garden.php"
+  },
+  {
+    "items": [
+      "grand_arcanum_blueprints_crafting_item"
+    ],
+    "hint": "The original Living Garden recipe used Gur and Icuri essences, one of each.",
+    "source": "https://www.mousehuntguide.com/mh-garden.php"
+  },
+  {
+    "items": [
+      "tiki_base_blueprints_crafting_item"
+    ],
+    "hint": "Ronza sold these blueprints during her 2018 visit.",
+    "source": "https://www.mousehuntgame.com/newspost.php?news_post_id=340"
+  },
+  {
+    "items": [
+      "gingerbread_base_blueprints_craft_item"
+    ],
+    "hint": "Ornament and Christmas Tree mice dropped these blueprints during the 2010 Great Winter Hunt.",
+    "source": "https://www.mousehuntguide.com/mh-christmas10.php",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "gingerbread_house_plans_craft_item"
+    ],
+    "hint": "The Elf Mouse dropped this during the 2010 Great Winter Hunt.",
+    "source": "https://www.mousehuntguide.com/mh-christmas10.php",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "ski_sign_crafting_item"
+    ],
+    "hint": "The Gladiator Mouse dropped this during the 2010 Great Winter Hunt.",
+    "source": "https://www.mousehuntguide.com/mh-christmas10.php",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "climbing_pitons_crafting_item"
+    ],
+    "hint": "The Stealth Mouse dropped this during the 2010 Great Winter Hunt.",
+    "source": "https://www.mousehuntguide.com/mh-christmas10.php",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "lava_bucket_crafting_item"
+    ],
+    "hint": "Hunters found this on the Mouse of Winter Past during the 2010 Great Winter Hunt.",
+    "source": "https://www.mousehuntguide.com/mh-christmas10.php",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "mine_crafting_item"
+    ],
+    "hint": "Hunters found this on the Mouse of Winter Present during the 2010 Great Winter Hunt.",
+    "source": "https://www.mousehuntguide.com/mh-christmas10.php",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "misplaced_missile_crafting_item"
+    ],
+    "hint": "Hunters found this on the Mouse of Winter Future during the 2010 Great Winter Hunt.",
+    "source": "https://www.mousehuntguide.com/mh-christmas10.php",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "nanny_bolts_craft_item"
+    ],
+    "hint": "The Birthday Mouse dropped this part during MouseHunt’s second birthday in 2010.",
+    "source": "https://www.mousehuntguide.com/mh-nannybot.php",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "intimidating_pincher_craft_item"
+    ],
+    "hint": "The Rockstar Mouse dropped this part during MouseHunt’s second birthday in 2010.",
+    "source": "https://www.mousehuntguide.com/mh-nannybot.php",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "timeout_hour_glass_craft_item"
+    ],
+    "hint": "The Present Mouse dropped this part during MouseHunt’s second birthday in 2010.",
+    "source": "https://www.mousehuntguide.com/mh-nannybot.php",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "evil_pumpkin_seed_crafting_item"
+    ],
+    "hint": "The Gourdborg Mouse dropped this seed during the Halloween hunt in the Haunted Terrortories.",
+    "source": "https://www.mousehuntguide.com/mh-trickntreat.php",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "pumpkin_pummeler_blueprints_crafting_item"
+    ],
+    "hint": "Hunters needed an Evil Pumpkin Seed to buy these plans at the Haunted Terrortories General Store.",
+    "source": "https://www.mousehuntguide.com/mh-trickntreat.php",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "biomolecular_reatomizer_weapon",
+      "chrome_acronym_weapon",
+      "law_laser_weapon",
+      "zugzwang_ultimate_move_weapon",
+      "ultimate_iceberg_base",
+      "chrome_grand_arcanum_weapon",
+      "rocket_propelled_gavel_weapon",
+      "paradise_falls_weapon",
+      "wise_well_of_wisdom_weapon",
+      "well_of_souls_well_of_wisdom_skin",
+      "aurora_base",
+      "battering_ram_buster_weapon",
+      "carousel_charger_weapon",
+      "cloaking_droid_weapon",
+      "mist_meter_regulator_base",
+      "cheese_seeking_lighthouse_weapon",
+      "nautilus_weapon",
+      "lawful_lifeguard_weapon"
+    ],
+    "hint": "Ronza sold this at the Trapsmith in her Traveling Shoppe. Her stock changes with each visit.",
+    "source": "https://dbgames.info/mousehunt/shops/Ronzas_Shoppe_Trapsmith"
+  },
+  {
+    "items": [
+      "dog_droid_archmagus_skin",
+      "lny_pig_timesplit_dissonance_skin",
+      "lny_rat_geyser_tactical_skin",
+      "ox_chrome_monstrobot_skin",
+      "chrome_school_of_tiger_sharks_skin",
+      "lny_rabbit_chrome_thought_obliterator_skin"
+    ],
+    "hint": "Hunters could buy this skin at the Trapsmith after completing the 2024 Lunar New Year adventure.",
+    "source": "https://dbgames.info/mousehunt/shops/Gloomy_Greenwood_Trapsmith",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "crystal_mineral_crusher_weapon"
+    ],
+    "hint": "Season 4 Relic Hunter treasure chests had a chance to contain this trap.",
+    "source": "https://www.mousehuntgame.com/newspost.php?news_post_id=251"
+  },
+  {
+    "items": [
+      "tenth_birthday_2018_cake_base"
+    ],
+    "hint": "Hunters earned this base during MouseHunt’s tenth birthday celebration.",
+    "source": "https://www.mousehuntgame.com/newspost.php?news_post_id=323",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "surprise_party_weapon",
+      "wacky_inflatable_party_people_weapon"
+    ],
+    "hint": "During MouseHunt’s eleventh birthday, hunters traded Golden Punch Tickets at the Trapsmith for this trap.",
+    "source": "https://www.mousehuntgame.com/newspost.php?news_post_id=363",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "birthday_banana_cake_base"
+    ],
+    "hint": "Hunters earned this base by restoring the SUPER|brie+ Factory during MouseHunt’s eleventh birthday.",
+    "source": "https://www.mousehuntgame.com/newspost.php?news_post_id=363",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "new_years_2026_base"
+    ],
+    "hint": "The Trapsmith in the Great Winter Taiga sold this base during the 2026 New Year celebration.",
+    "source": "https://www.mousehuntgame.com/newspost.php?news_post_id=986",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "hailstone_singularity_base",
+      "polar_vortex_weapon"
+    ],
+    "hint": "Hunters claimed this reward on the 2025 Great Winter Hunt reward track.",
+    "source": "https://www.mousehuntgame.com/newspost.php?news_post_id=980",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "queso_cannonstorm_base"
+    ],
+    "hint": "Hunters traded three Frost Globes for this base during the 2022 Great Winter Hunt.",
+    "source": "https://www.mousehuntgame.com/newspost.php?news_post_id=705",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "dragon_jade_base"
+    ],
+    "hint": "During the Year of the Dragon Festival, hunters needed a Dragon Seal from the Costumed Dragon Mouse for this base.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "snake_jade_base"
+    ],
+    "hint": "In 2013, hunters finished a full cruise with Calamity Carl and spent Cruise Bux to have a Jade Base carved.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "horse_jade_base"
+    ],
+    "hint": "In 2014, hunters finished a full cruise with Calamity Carl and spent Cruise Bux to have a Jade Base carved.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "sheep_jade_base"
+    ],
+    "hint": "In 2015, hunters finished a full cruise with Calamity Carl and spent Cruise Bux to have a Jade Base carved.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "monkey_jade_base"
+    ],
+    "hint": "In 2016, hunters finished a full cruise with Calamity Carl and spent Cruise Bux to have a Jade Base carved.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "rooster_jade_base"
+    ],
+    "hint": "Hunters earned this base by completing the 2017 Lunar New Year adventure.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "dog_jade_base"
+    ],
+    "hint": "Hunters earned this base by completing the 2018 Lunar New Year adventure.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "pig_jade_base"
+    ],
+    "hint": "Hunters earned this base by completing the 2019 Lunar New Year adventure.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "rat_jade_base"
+    ],
+    "hint": "Hunters earned this base by completing the 2020 Lunar New Year adventure.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "ox_jade_base"
+    ],
+    "hint": "Hunters earned this base by completing the 2021 Lunar New Year adventure.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "tiger_jade_base"
+    ],
+    "hint": "Hunters earned this base by completing the 2022 Lunar New Year adventure.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "rabbit_jade_base"
+    ],
+    "hint": "Hunters earned this base by completing the 2023 Lunar New Year adventure.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "huawei_welcome_pack_convertible"
+    ],
+    "hint": "Hunters received this pack for downloading MouseHunt from the Huawei AppGallery."
+  },
+  {
+    "items": [
+      "desert_warpath_victory_stat_item"
+    ],
+    "hint": "Defeat the Warmonger Mouse in the Fiery Warpath to earn a victory token."
+  },
+  {
+    "items": [
+      "map_clue_stat_item"
+    ],
+    "hint": "Catch a mouse on your active treasure map to collect its clue."
+  },
+  {
+    "items": [
+      "scavenger_hunt_hint_stat_item"
+    ],
+    "hint": "Find one of the items on your Scavenger Hunt list to collect a hint."
+  },
+  {
+    "items": [
+      "fulminas_gift_convertible"
+    ],
+    "hint": "A Lightning Aura gives you a chance to find this gift on a hunt."
+  },
+  {
+    "items": [
+      "spooky_mask_collectible"
+    ],
+    "hint": "Mice in the Spooky Sandcastle occasionally dropped this mask.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "cash50_stat_item"
+    ],
+    "hint": "Hunters could win this prize by catching a prize mouse carrying it."
+  },
+  {
+    "items": [
+      "bounty_reward_convertible"
+    ],
+    "hint": "Hunters earned this reward by completing a Wanted Poster with a partner in Season 1."
+  },
+  {
+    "items": [
+      "rare_bounty_reward_convertible"
+    ],
+    "hint": "Hunters earned this reward by completing a Rare Wanted Poster with a partner in Season 1."
+  },
+  {
+    "items": [
+      "acolyte_realm_souvenir_collectible"
+    ],
+    "hint": "Hunters could buy this aboard the ship or find it on mice during the Acolyte Realm leg of the cruise.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "digby_lab_souvenir_collectible"
+    ],
+    "hint": "Hunters could buy this aboard the ship or find it on mice during the Digby & Lab leg of the cruise.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "gnawnian_shoreline_souvenir_collectible"
+    ],
+    "hint": "Hunters could buy this aboard the ship or find it on mice during the Gnawnian Shoreline leg of the cruise.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "harbour_souvenir_collectible"
+    ],
+    "hint": "Hunters could buy this aboard the ship or find it on mice during the Harbour leg of the cruise.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "iceberg_souvenir_collectible"
+    ],
+    "hint": "Hunters could buy this aboard the ship or find it on mice during the Iceberg leg of the cruise.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "ss_huntington_iii_souvenir_collectible"
+    ],
+    "hint": "Hunters could buy this aboard the ship or find it on mice during the S. S. Huntington III leg of the cruise.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "tribal_isles_souvenir_collectible"
+    ],
+    "hint": "Hunters could buy this aboard the ship or find it on mice during the Tribal Isles leg of the cruise.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "zugzwang_island_souvenir_collectible"
+    ],
+    "hint": "Hunters could buy this aboard the ship or find it on mice during the Zugzwang Island leg of the cruise.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "acolyte_realm_miniature_collectible"
+    ],
+    "hint": "Hunters could buy this aboard the ship or find it on mice during the Acolyte Realm leg of the cruise.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "digby_lab_miniature_collectible"
+    ],
+    "hint": "Hunters could buy this aboard the ship or find it on mice during the Digby & Lab leg of the cruise.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "gnawnian_express_miniature_collectible"
+    ],
+    "hint": "Hunters could buy this aboard the ship or find it on mice during the Daredevil Canyon leg of the cruise.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "gnawnian_shoreline_miniature_collectible"
+    ],
+    "hint": "Hunters could buy this aboard the ship or find it on mice during the Gnawnian Shoreline leg of the cruise.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "harbour_miniature_collectible"
+    ],
+    "hint": "Hunters could buy this aboard the ship or find it on mice during the Harbour leg of the cruise.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "iceberg_miniature_collectible"
+    ],
+    "hint": "Hunters could buy this aboard the ship or find it on mice during the Iceberg leg of the cruise.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "ss_huntington_iii_miniature_collectible"
+    ],
+    "hint": "Hunters could buy this aboard the ship or find it on mice during the S.S. Huntington III leg of the cruise.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "tribal_isles_miniature_collectible"
+    ],
+    "hint": "Hunters could buy this aboard the ship or find it on mice during the Tribal Isles leg of the cruise.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "zugzwang_island_miniature_collectible"
+    ],
+    "hint": "Hunters could buy this aboard the ship or find it on mice during the Zugzwang Island leg of the cruise.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "sunken_city_miniature_collectible"
+    ],
+    "hint": "Hunters could buy this aboard the ship or find it on mice during the Sunken City leg of the cruise.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "hollow_heights_miniature_collectible"
+    ],
+    "hint": "Hunters could buy this aboard the ship or find it on mice during the Hollow Heights leg of the cruise.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "license_to_party_collectible"
+    ],
+    "hint": "Hunters earned this trophy by finishing the Dance Hall during MouseHunt’s sixth birthday.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "bronze_footlocker_convertible"
+    ],
+    "hint": "Hunters scored on the Bronze Net in Larry’s Football Challenge to earn this footlocker."
+  },
+  {
+    "items": [
+      "gold_footlocker_convertible"
+    ],
+    "hint": "Hunters scored on the Gold Net in Larry’s Football Challenge to earn this footlocker."
+  },
+  {
+    "items": [
+      "silver_footlocker_convertible"
+    ],
+    "hint": "Hunters scored on the Silver Net in Larry’s Football Challenge to earn this footlocker."
+  },
+  {
+    "items": [
+      "football_footlocker_convertible"
+    ],
+    "hint": "Hunters earned this footlocker by catching mice during Larry’s Football Challenge."
+  },
+  {
+    "items": [
+      "pillowcase_theme_scrap_2_crafting_item",
+      "pillowcase_theme_scrap_3_crafting_item"
+    ],
+    "hint": "During Halloween 2016, hunters could find this scrap on mice while the Sugar Rush Aura was active.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "winter_hunt_2016_journal_theme_collectible"
+    ],
+    "hint": "Hunters earned this theme by spreading joy during the 2016 Great Winter Hunt.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "wh2016_decoration_tier_one_stat_item",
+      "wh2016_decoration_tier_two_stat_item"
+    ],
+    "hint": "Hunters found these gifts in the Decorative Oasis and Tinsel Forest during the 2016 Great Winter Hunt.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "wh2016_ski_slope_tier_one_stat_item",
+      "wh2016_ski_slope_tier_two_stat_item"
+    ],
+    "hint": "Hunters found these gifts in the Bunny Hills and Frosty Mountains during the 2016 Great Winter Hunt.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "wh2016_toy_factory_tier_one_stat_item",
+      "wh2016_toy_factory_tier_two_stat_item"
+    ],
+    "hint": "Hunters found these gifts in the Toy Lot and Toy Emporium during the 2016 Great Winter Hunt.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "pig_lny_journal_theme_collectible",
+      "rat_lny_journal_theme_collectible",
+      "ox_lny_journal_theme_collectible",
+      "tiger_lny_journal_theme_collectible",
+      "rabbit_lny_journal_theme_collectible",
+      "dragon_lny_journal_theme_collectible",
+      "snake_lny_journal_theme_collectible",
+      "horse_lny_journal_theme_collectible"
+    ],
+    "hint": "Hunters earned this theme by raising their lantern during Lunar New Year.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "halloween_2026_journal_theme_collectible"
+    ],
+    "hint": "Hunters earned this journal theme by brewing Evil Extract during Halloween 2026.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "bead_of_slumber_craft_item",
+      "mysterious_blueprints_craft_item",
+      "obelisk_of_incineration_blueprints_craft_item"
+    ],
+    "hint": "The Catacombs General Store sold this item.",
+    "source": "https://mhfaq.wordpress.com/crafting-guide/"
+  },
+  {
+    "items": [
+      "droid_parts_craft_item"
+    ],
+    "hint": "Hunters could buy Droid Parts at the Bazaar General Store.",
+    "source": "https://mhfaq.wordpress.com/crafting-guide/"
+  },
+  {
+    "items": [
+      "2010_blastoff_trap_weapon",
+      "chrome_drillbot_weapon",
+      "deathbot_chrome_edition_weapon",
+      "giant_speaker_weapon",
+      "hitgrab_rockin_horse_weapon",
+      "kraken_chaos_weapon",
+      "snow_barrage_weapon",
+      "snowglobe_trap_weapon",
+      "firecracker_base",
+      "magma_base",
+      "polar_base"
+    ],
+    "hint": "Ronza brought this limited edition to Gnawnia in her Traveling Shoppe.",
+    "source": "https://mousehuntguide.blogspot.com/2009/03/"
+  },
+  {
+    "items": [
+      "bacon_base",
+      "runic_base",
+      "seasonal_base"
+    ],
+    "hint": "Ronza sold this base at her Traveling Shoppe.",
+    "source": "https://mousehuntfaq.wordpress.com/trap-analysis-bases/"
+  },
+  {
+    "items": [
+      "pneumatic_tube_weapon",
+      "rewers_repost_weapon"
+    ],
+    "hint": "Ronza sold this trap during her January 2011 visit.",
+    "source": "https://hotandspicylife.blogspot.com/2011/01/mousehunt-ronza-returns-with-moustachio.html"
+  },
+  {
+    "items": [
+      "dragon_lance_weapon",
+      "law_draw_weapon",
+      "veiled_vine_weapon"
+    ],
+    "hint": "Hunters bought this trap at Ronza’s Traveling Shoppe in 2014.",
+    "source": "https://forums.hardwarezone.com.sg/threads/official-edmw-mousehunt-facebook-thread-part-26.4589969/page-148"
+  },
+  {
+    "items": [
+      "chrome_tacky_glue_weapon",
+      "warpath_thrasher_weapon"
+    ],
+    "hint": "Ronza sold this trap in 2012.",
+    "source": "https://mousehuntfaq.wordpress.com/trap-analysis-physical-traps/"
+  },
+  {
+    "items": [
+      "bday_2012_weapon"
+    ],
+    "hint": "Hunters earned this trap during MouseHunt’s fourth birthday in 2012.",
+    "source": "https://mousehuntfaq.wordpress.com/trap-analysis-physical-traps/",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "ultra_megamouser_mechabot_weapon"
+    ],
+    "hint": "Hunters collected spare parts to build this trap during MouseHunt’s fifth birthday.",
+    "source": "https://mousehuntfaq.wordpress.com/trap-analysis-physical-traps/",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "festive_gauntlet_crusher_weapon"
+    ],
+    "hint": "Hunters earned this trap by completing the 2014 Great Winter Hunt.",
+    "source": "https://mousehuntfaq.wordpress.com/trap-analysis-physical-traps/",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "warden_slayer_weapon"
+    ],
+    "hint": "Hunters had a chance to find this trap in a chest after completing a Season 3 Relic Hunter map.",
+    "source": "https://mousehuntfaq.wordpress.com/trap-analysis-physical-traps/"
+  },
+  {
+    "items": [
+      "chrome_onyx_mallet_weapon"
+    ],
+    "hint": "Ronza sold this trap during her 2015 visit.",
+    "source": "https://mousehuntfaq.wordpress.com/trap-analysis-physical-traps/"
+  },
+  {
+    "items": [
+      "dehydration_base_blueprints_craft_item"
+    ],
+    "hint": "Hunters could get these blueprints at the Harbour.",
+    "source": "https://mousehuntguide.com/mh-training.php"
+  },
+  {
+    "items": [
+      "airship_theme_scrap_2_crafting_item"
+    ],
+    "hint": "The Rockstar Mouse dropped this scrap.",
+    "source": "https://dbgames.info/mousehunt/items/Airship_Theme_Scrap_II"
+  },
+  {
+    "items": [
+      "airship_theme_scrap_3_crafting_item"
+    ],
+    "hint": "The Moussile Mouse dropped this scrap.",
+    "source": "https://dbgames.info/mousehunt/items/Airship_Theme_Scrap_III"
+  },
+  {
+    "items": [
+      "iceball_brawl_theme_scrap_1_crafting_item"
+    ],
+    "hint": "The Borean Commander Mouse dropped this scrap.",
+    "source": "https://dbgames.info/mousehunt/items/Iceball_Brawl_Theme_Scrap_I"
+  },
+  {
+    "items": [
+      "zugzwangs_first_move_crafting_item"
+    ],
+    "hint": "The Seasonal Garden General Store sold these blueprints.",
+    "source": "https://dbgames.info/mousehunt/items/Zugzwangs_First_Move_Blueprints"
+  },
+  {
+    "items": [
+      "spellbook_base_blueprints_crafting_item"
+    ],
+    "hint": "The Seasonal Garden General Store sold these blueprints.",
+    "source": "https://dbgames.info/mousehunt/items/Spellbook_Base_Blueprints"
+  },
+  {
+    "items": [
+      "refined_pollutinum_base_blueprints_crafting_item"
+    ],
+    "hint": "The Toxic Spill General Store sold these blueprints.",
+    "source": "https://dbgames.info/mousehunt/items/Refined_Pollutinum_Base_Blueprints"
+  },
+  {
+    "items": [
+      "candies_craft_item",
+      "icing_sugar_craft_item",
+      "plank_of_gingerbread_craft_item"
+    ],
+    "hint": "During the 2009 Great Winter Hunt, a friend could send you this ingredient from the Festive Gift Shoppe.",
+    "source": "https://mousehuntguide.blogspot.com/2009/",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "rice_paper_craft_item"
+    ],
+    "hint": "The Training Grounds General Store sold Rice Paper.",
+    "source": "https://mousehuntguide.blogspot.com/2008/12/"
+  },
+  {
+    "items": [
+      "monolithic_slab_crafting_item"
+    ],
+    "hint": "Hunters bought this rock at the General Store in Zugzwang’s Tower.",
+    "source": "https://dbgames.info/mousehunt/shops/Zugzwangs_Tower_General_Store"
+  },
+  {
+    "items": [
+      "winter_hunt_2011_blueprints_crafting_item"
+    ],
+    "hint": "Hunters earned the Nutcracker plans by collecting 500 Toy Receipts during the 2011 Great Winter Hunt.",
+    "source": "https://www.mousehuntguide.com/mh-christmas11.php",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "winter_hunt_2011_boss_loot_crafting_item"
+    ],
+    "hint": "The Squeaker Claws Mouse dropped this shard during the 2011 Great Winter Hunt.",
+    "source": "https://www.mousehuntguide.com/mh-christmas11.php",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "2012_big_boom_weapon"
+    ],
+    "hint": "The Festive Comet Trapsmith offered this trap for 100 Firecracker Charms and 600,000 gold to ring in 2012.",
+    "source": "https://www.mousehuntguide.com/mh-christmas11.php",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "halloween_theme_scrap_1_crafting_item",
+      "terrifying_spider_weapon"
+    ],
+    "hint": "Hunters found this on the Swamp Thang Mouse during Halloween 2012.",
+    "source": "https://amhuguide.wordpress.com/2012/10/19/2012-halloween-event/",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "halloween_theme_scrap_3_crafting_item"
+    ],
+    "hint": "Hunters could trade five Cobwebs for this scrap at the General Store during Halloween 2012.",
+    "source": "https://amhuguide.wordpress.com/2012/10/19/2012-halloween-event/",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "halloween_undead_theme_scrap_1_crafting_item"
+    ],
+    "hint": "The Titanic Brain-Taker dropped this scrap during Halloween 2013.",
+    "source": "https://amhuguide.wordpress.com/2013/10/21/2013-mousehunt-halloween-event-guide/",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "halloween_undead_theme_scrap_3_crafting_item"
+    ],
+    "hint": "The Haunted Terrortories General Store sold this scrap during Halloween 2013.",
+    "source": "https://amhuguide.wordpress.com/2013/10/21/2013-mousehunt-halloween-event-guide/",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "new_years_2019_base"
+    ],
+    "hint": "Hunters could buy this base during the 2019 New Year celebration.",
+    "source": "https://dbgames.info/mousehunt/guide/great-winter-hunt-2018-event-guide",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "snow_golem_base"
+    ],
+    "hint": "Hunters collected cookie ingredients to buy this base during the 2018 Great Winter Hunt.",
+    "source": "https://dbgames.info/mousehunt/guide/great-winter-hunt-2018-event-guide",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "anniversary_ambush_weapon"
+    ],
+    "hint": "Hunters unlocked this trap for purchase during MouseHunt’s tenth birthday.",
+    "source": "https://mousehuntfaq.wordpress.com/tactical-traps/",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "birthday_gift_convertible"
+    ],
+    "hint": "The Birthday Mouse dropped this gift alongside a Fancy Birthday Gift in March 2009.",
+    "source": "https://mousehuntguide.blogspot.com/2009/03/",
+    "seasonal": true,
+    "related": [
+      "fancy_birthday_gift_convertible"
+    ]
+  },
+  {
+    "items": [
+      "fancy_birthday_gift_convertible"
+    ],
+    "hint": "The Birthday Mouse dropped this and a regular Birthday Gift during MouseHunt’s first birthday in 2009.",
+    "source": "https://mousehuntguide.blogspot.com/2009/03/",
+    "seasonal": true,
+    "related": [
+      "birthday_gift_convertible"
+    ],
+    "rewards": [
+      "hitgrab_horsey_weapon",
+      "birthday_cake_base"
+    ]
+  },
+  {
+    "items": [
+      "party_hat_craft_item"
+    ],
+    "hint": "The Party Hat was a gift from the Birthday Mouse in 2009. Ronza later sold it in her shop.",
+    "source": "https://mousehuntguide.blogspot.com/2009/03/",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "tournament_token_craft_item"
+    ],
+    "hint": "Champions of the original MouseHunt tournaments earned these tokens."
+  },
+  {
+    "items": [
+      "desert_city_cartographer_stat_item"
+    ],
+    "hint": "Rebuild the Cartographer in Muridae Market. This marks your progress in the Baron or Baroness adventure.",
+    "related": [
+      "complete_muridae_market_adv"
+    ]
+  },
+  {
+    "items": [
+      "desert_city_charm_shoppe_stat_item"
+    ],
+    "hint": "Rebuild the Charm Shoppe in Muridae Market. This marks your progress in the Baron or Baroness adventure.",
+    "related": [
+      "complete_muridae_market_adv"
+    ]
+  },
+  {
+    "items": [
+      "desert_city_cheese_shoppe_stat_item"
+    ],
+    "hint": "Rebuild the Cheese Shoppe in Muridae Market. This marks your progress in the Baron or Baroness adventure.",
+    "related": [
+      "complete_muridae_market_adv"
+    ]
+  },
+  {
+    "items": [
+      "desert_city_gen_store_stat_item"
+    ],
+    "hint": "Rebuild the General Store in Muridae Market. This marks your progress in the Baron or Baroness adventure.",
+    "related": [
+      "complete_muridae_market_adv"
+    ]
+  },
+  {
+    "items": [
+      "desert_city_trapsmith_stat_item"
+    ],
+    "hint": "Rebuild the Trapsmith in Muridae Market. This marks your progress in the Baron or Baroness adventure.",
+    "related": [
+      "complete_muridae_market_adv"
+    ]
+  },
+  {
+    "items": [
+      "winter_hunt_2011_toys_built_collectible"
+    ],
+    "hint": "Hunters earned receipts by building toys at the Festive Comet. More advanced toys earned more receipts.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "egg_paint_1_stat_item",
+      "egg_paint_2_stat_item",
+      "egg_paint_3_stat_item",
+      "egg_paint_4_stat_item",
+      "egg_paint_5_stat_item",
+      "egg_paint_6_stat_item",
+      "egg_paint_7_stat_item",
+      "egg_paint_8_stat_item",
+      "egg_paint_9_stat_item"
+    ],
+    "hint": "During the 2012 Spring Egg Hunt, hunters used Marshmallow Monterey to catch mice carrying paint at the Chocolate Factory.",
+    "source": "https://www.mousehuntguide.com/mh-easter2012.php",
+    "seasonal": true,
+    "related": [
+      "egg_paint_10_stat_item"
+    ]
+  },
+  {
+    "items": [
+      "egg_paint_10_stat_item"
+    ],
+    "hint": "In the 2012 Spring Egg Hunt, mice at the Chocolate Factory only dropped Golden Paint after you’d painted the other nine eggs.",
+    "source": "https://www.mousehuntguide.com/mh-easter2012.php",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "winter_hunt_2012_letter_1_stat_item"
+    ],
+    "hint": "The Confused Courier Mouse dropped this letter in the 2012 Great Winter Hunt. It opened the route to MegaBuy Mart.",
+    "source": "https://amhuguide.wordpress.com/2012/12/11/2012-great-winter-hunt-guide/",
+    "seasonal": true,
+    "related": [
+      "winter_hunt_2012_letter_2_stat_item"
+    ]
+  },
+  {
+    "items": [
+      "winter_hunt_2012_letter_8_stat_item"
+    ],
+    "hint": "Hunters caught Greedy Al with the Wrapped Gift Trap to get this letter in the 2012 Great Winter Hunt.",
+    "source": "https://amhuguide.wordpress.com/2012/12/11/2012-great-winter-hunt-guide/",
+    "seasonal": true,
+    "related": [
+      "winter_hunt_2012_weapon"
+    ]
+  },
+  {
+    "items": [
+      "winter_hunt_2012_weapon"
+    ],
+    "hint": "The MegaBuy Mart Trapsmith sold this trap during the 2012 Great Winter Hunt. It cost 150,000 gold, 100 Ice Coins and all six toys.",
+    "source": "https://amhuguide.wordpress.com/2012/12/11/2012-great-winter-hunt-guide/",
+    "seasonal": true,
+    "related": [
+      "wh2012_toy_1_stat_item",
+      "wh2012_toy_2_stat_item",
+      "wh2012_toy_3_stat_item",
+      "wh2012_toy_4_stat_item",
+      "wh2012_toy_5_stat_item",
+      "wh2012_toy_6_stat_item"
+    ]
+  },
+  {
+    "items": [
+      "winter_hunt_2012_letter_2_stat_item"
+    ],
+    "hint": "The Confused Courier Mouse dropped this letter during the 2012 Great Winter Hunt. It unlocked the hunt for Moon Mobile Parts.",
+    "source": "https://amhuguide.wordpress.com/2012/12/11/2012-great-winter-hunt-guide/",
+    "seasonal": true,
+    "related": [
+      "wh2012_part_1_moon_stat_item",
+      "wh2012_toy_1_stat_item"
+    ]
+  },
+  {
+    "items": [
+      "wh2012_part_1_moon_stat_item"
+    ],
+    "hint": "In the 2012 Great Winter Hunt, hunters needed Albert’s letter from age 6 before they could collect these parts from the Triple Lutz Mouse.",
+    "source": "https://amhuguide.wordpress.com/2012/12/11/2012-great-winter-hunt-guide/",
+    "seasonal": true,
+    "related": [
+      "winter_hunt_2012_letter_2_stat_item",
+      "wh2012_toy_1_stat_item"
+    ]
+  },
+  {
+    "items": [
+      "wh2012_toy_1_stat_item"
+    ],
+    "hint": "Hunters built this toy with 10 Moon Mobile Parts from the Triple Lutz Mouse during the 2012 Great Winter Hunt.",
+    "source": "https://amhuguide.wordpress.com/2012/12/11/2012-great-winter-hunt-guide/",
+    "seasonal": true,
+    "related": [
+      "wh2012_part_1_moon_stat_item",
+      "winter_hunt_2012_weapon"
+    ]
+  },
+  {
+    "items": [
+      "winter_hunt_2012_letter_3_stat_item"
+    ],
+    "hint": "The Confused Courier Mouse dropped this letter during the 2012 Great Winter Hunt. It unlocked the hunt for Raygun Parts.",
+    "source": "https://amhuguide.wordpress.com/2012/12/11/2012-great-winter-hunt-guide/",
+    "seasonal": true,
+    "related": [
+      "wh2012_part_2_raygun_stat_item",
+      "wh2012_toy_2_stat_item"
+    ]
+  },
+  {
+    "items": [
+      "wh2012_part_2_raygun_stat_item"
+    ],
+    "hint": "In the 2012 Great Winter Hunt, hunters needed Albert’s letter from age 7 before they could collect these parts from the Ribbon Mouse.",
+    "source": "https://amhuguide.wordpress.com/2012/12/11/2012-great-winter-hunt-guide/",
+    "seasonal": true,
+    "related": [
+      "winter_hunt_2012_letter_3_stat_item",
+      "wh2012_toy_2_stat_item"
+    ]
+  },
+  {
+    "items": [
+      "wh2012_toy_2_stat_item"
+    ],
+    "hint": "Hunters built this toy with 10 Raygun Parts from the Ribbon Mouse during the 2012 Great Winter Hunt.",
+    "source": "https://amhuguide.wordpress.com/2012/12/11/2012-great-winter-hunt-guide/",
+    "seasonal": true,
+    "related": [
+      "wh2012_part_2_raygun_stat_item",
+      "winter_hunt_2012_weapon"
+    ]
+  },
+  {
+    "items": [
+      "winter_hunt_2012_letter_4_stat_item"
+    ],
+    "hint": "The Confused Courier Mouse dropped this letter during the 2012 Great Winter Hunt. It unlocked the hunt for Robot Parts.",
+    "source": "https://amhuguide.wordpress.com/2012/12/11/2012-great-winter-hunt-guide/",
+    "seasonal": true,
+    "related": [
+      "wh2012_part_3_robot_stat_item",
+      "wh2012_toy_3_stat_item"
+    ]
+  },
+  {
+    "items": [
+      "wh2012_part_3_robot_stat_item"
+    ],
+    "hint": "In the 2012 Great Winter Hunt, hunters needed Albert’s letter from age 8 before they could collect these parts from the Snowglobe Mouse.",
+    "source": "https://amhuguide.wordpress.com/2012/12/11/2012-great-winter-hunt-guide/",
+    "seasonal": true,
+    "related": [
+      "winter_hunt_2012_letter_4_stat_item",
+      "wh2012_toy_3_stat_item"
+    ]
+  },
+  {
+    "items": [
+      "wh2012_toy_3_stat_item"
+    ],
+    "hint": "Hunters built this toy with 10 Robot Parts from the Snowglobe Mouse during the 2012 Great Winter Hunt.",
+    "source": "https://amhuguide.wordpress.com/2012/12/11/2012-great-winter-hunt-guide/",
+    "seasonal": true,
+    "related": [
+      "wh2012_part_3_robot_stat_item",
+      "winter_hunt_2012_weapon"
+    ]
+  },
+  {
+    "items": [
+      "winter_hunt_2012_letter_5_stat_item"
+    ],
+    "hint": "The Confused Courier Mouse dropped this letter during the 2012 Great Winter Hunt. It unlocked the hunt for Toy Dragon Parts.",
+    "source": "https://amhuguide.wordpress.com/2012/12/11/2012-great-winter-hunt-guide/",
+    "seasonal": true,
+    "related": [
+      "wh2012_part_4_dragon_stat_item",
+      "wh2012_toy_4_stat_item"
+    ]
+  },
+  {
+    "items": [
+      "wh2012_part_4_dragon_stat_item"
+    ],
+    "hint": "In the 2012 Great Winter Hunt, hunters needed Albert’s letter from age 9 before they could collect these parts from the Gingerbread Mouse.",
+    "source": "https://amhuguide.wordpress.com/2012/12/11/2012-great-winter-hunt-guide/",
+    "seasonal": true,
+    "related": [
+      "winter_hunt_2012_letter_5_stat_item",
+      "wh2012_toy_4_stat_item"
+    ]
+  },
+  {
+    "items": [
+      "wh2012_toy_4_stat_item"
+    ],
+    "hint": "Hunters built this toy with 10 Toy Dragon Parts from the Gingerbread Mouse during the 2012 Great Winter Hunt.",
+    "source": "https://amhuguide.wordpress.com/2012/12/11/2012-great-winter-hunt-guide/",
+    "seasonal": true,
+    "related": [
+      "wh2012_part_4_dragon_stat_item",
+      "winter_hunt_2012_weapon"
+    ]
+  },
+  {
+    "items": [
+      "winter_hunt_2012_letter_6_stat_item"
+    ],
+    "hint": "The Confused Courier Mouse dropped this letter during the 2012 Great Winter Hunt. It unlocked the hunt for Ball and Cup Parts.",
+    "source": "https://amhuguide.wordpress.com/2012/12/11/2012-great-winter-hunt-guide/",
+    "seasonal": true,
+    "related": [
+      "wh2012_part_5_bnc_stat_item",
+      "wh2012_toy_5_stat_item"
+    ]
+  },
+  {
+    "items": [
+      "wh2012_part_5_bnc_stat_item"
+    ],
+    "hint": "In the 2012 Great Winter Hunt, hunters needed Albert’s letter from age 10 before they could collect these parts from the Ridiculous Sweater Mouse.",
+    "source": "https://amhuguide.wordpress.com/2012/12/11/2012-great-winter-hunt-guide/",
+    "seasonal": true,
+    "related": [
+      "winter_hunt_2012_letter_6_stat_item",
+      "wh2012_toy_5_stat_item"
+    ]
+  },
+  {
+    "items": [
+      "wh2012_toy_5_stat_item"
+    ],
+    "hint": "Hunters built this toy with 10 Ball and Cup Parts from the Ridiculous Sweater Mouse during the 2012 Great Winter Hunt.",
+    "source": "https://amhuguide.wordpress.com/2012/12/11/2012-great-winter-hunt-guide/",
+    "seasonal": true,
+    "related": [
+      "wh2012_part_5_bnc_stat_item",
+      "winter_hunt_2012_weapon"
+    ]
+  },
+  {
+    "items": [
+      "winter_hunt_2012_letter_7_stat_item"
+    ],
+    "hint": "The Confused Courier Mouse dropped this letter during the 2012 Great Winter Hunt. It unlocked the hunt for Scarf Parts.",
+    "source": "https://amhuguide.wordpress.com/2012/12/11/2012-great-winter-hunt-guide/",
+    "seasonal": true,
+    "related": [
+      "wh2012_part_6_scarf_stat_item",
+      "wh2012_toy_6_stat_item"
+    ]
+  },
+  {
+    "items": [
+      "wh2012_part_6_scarf_stat_item"
+    ],
+    "hint": "In the 2012 Great Winter Hunt, hunters needed Albert’s letter from age 11 before they could collect these parts from the Snowblower Mouse.",
+    "source": "https://amhuguide.wordpress.com/2012/12/11/2012-great-winter-hunt-guide/",
+    "seasonal": true,
+    "related": [
+      "winter_hunt_2012_letter_7_stat_item",
+      "wh2012_toy_6_stat_item"
+    ]
+  },
+  {
+    "items": [
+      "wh2012_toy_6_stat_item"
+    ],
+    "hint": "Hunters built this toy with 10 Scarf Parts from the Snowblower Mouse during the 2012 Great Winter Hunt.",
+    "source": "https://amhuguide.wordpress.com/2012/12/11/2012-great-winter-hunt-guide/",
+    "seasonal": true,
+    "related": [
+      "wh2012_part_6_scarf_stat_item",
+      "winter_hunt_2012_weapon"
+    ]
+  },
+  {
+    "items": [
+      "captains_hat_collectible"
+    ],
+    "hint": "Hunters earned this by completing a full trip on Calamity Carl’s Cruise in 2013. It gave them access to the ship’s shops.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "captains_cavalry_sword_collectible"
+    ],
+    "hint": "Hunters earned this by completing a full trip on Calamity Carl’s Cruise in 2014. It gave them access to the ship’s shops.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "captains_trousers_collectible"
+    ],
+    "hint": "Hunters earned this by completing a full trip on Calamity Carl’s Cruise in 2016. It gave them access to the ship’s shops.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "cruise_bux_stat_item"
+    ],
+    "hint": "Hunters earned Cruise Bux when the ship reached new areas of Gnawnia. Mice on board dropped them too.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "halloween_undead_scroll_case_convertible"
+    ],
+    "hint": "This scroll case dropped during Halloween 2013. It opened an Undead treasure map.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "snowball_theme_collectible",
+      "snowfort_snowglobe_collectible"
+    ],
+    "hint": "Hunters had to finish the entire Snow Fort during the 2013 Great Winter Snowball Fight, including its expansions and upgrades.",
+    "seasonal": true,
+    "related": [
+      "snow_block_stat_item"
+    ]
+  },
+  {
+    "items": [
+      "snow_block_stat_item"
+    ],
+    "hint": "Mice dropped these blocks when hunters used Snowball Bocconcini during the 2013 Great Winter Snowball Fight.",
+    "seasonal": true,
+    "related": [
+      "snowball_theme_collectible",
+      "snowfort_snowglobe_collectible"
+    ]
+  },
+  {
+    "items": [
+      "drained_rocket_pack_collectible"
+    ],
+    "hint": "Hunters found this rocket pack in the Meadow during MouseHunt’s sixth birthday.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "borean_commander_caught_stat_item"
+    ],
+    "hint": "Catching the Borean Commander during the 2014 Great Winter Hunt unlocked items in the event shop.",
+    "seasonal": true,
+    "related": [
+      "ice_fortress_completed_stat_item"
+    ]
+  },
+  {
+    "items": [
+      "ice_fortress_completed_stat_item"
+    ],
+    "hint": "Hunters unlocked more shop items by finishing the Ice Fortress during the 2014 Great Winter Hunt.",
+    "seasonal": true,
+    "related": [
+      "borean_commander_caught_stat_item",
+      "tower_brick_stat_item"
+    ]
+  },
+  {
+    "items": [
+      "tower_brick_stat_item"
+    ],
+    "hint": "Mice at the Ice Fortress dropped these slabs each week. Hunters used them to build the Ice Tower.",
+    "seasonal": true,
+    "related": [
+      "ice_fortress_completed_stat_item"
+    ]
+  },
+  {
+    "items": [
+      "6_cupcakes_blue_red_convertible"
+    ],
+    "hint": "Hunters traded 12 Yellow Birthday Cupcakes for this assortment during the birthday event.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "6_cupcakes_red_yellow_convertible"
+    ],
+    "hint": "Hunters traded 12 Blue Birthday Cupcakes for this assortment during the birthday event.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "6_cupcakes_yellow_blue_convertible"
+    ],
+    "hint": "Hunters traded 12 Red Birthday Cupcakes for this assortment during the birthday event.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "6_cupcakes_blue_red_yellow_convertible"
+    ],
+    "hint": "Hunters traded 12 Green Birthday Cupcakes for this assortment during the birthday event.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "2015_toboggan_trophy_collectible"
+    ],
+    "hint": "Hunters won this trophy by finishing the Extreme Toboggan Challenge during the 2015 Great Winter Hunt.",
+    "seasonal": true,
+    "related": [
+      "winter_hunt_2015_journal_theme_collectible"
+    ]
+  },
+  {
+    "items": [
+      "winter_hunt_2015_journal_theme_collectible"
+    ],
+    "hint": "Hunters earned this theme by fully upgrading their toboggan in the 2015 Great Winter Hunt.",
+    "seasonal": true,
+    "related": [
+      "2015_toboggan_trophy_collectible"
+    ]
+  },
+  {
+    "items": [
+      "new_years_2015_victory_stat_item"
+    ],
+    "hint": "Hunters earned this by beating their rival on the New Year’s Toboggan course at the start of 2016.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "gilded_scroll_case_convertible"
+    ],
+    "hint": "The Premium Shop sold this scroll case for a limited time at the start of Relic Hunter Season 4.",
+    "source": "https://www.mousehuntgame.com/newspost.php?news_post_id=251"
+  },
+  {
+    "items": [
+      "new_years_voucher_stat_item"
+    ],
+    "hint": "Hunters received this voucher during the New Year’s celebration at the end of the 2018 Great Winter Hunt. The Festive Comet General Store accepted it for a decoration.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "spooky_supplies_stat_item"
+    ],
+    "hint": "Hunters blasted these parts off the Grand Ghostship during Halloween.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "airship_rocket_fuel_crate_convertible"
+    ],
+    "hint": "Ronza gave this crate to hunters as a gift."
+  },
+  {
+    "items": [
+      "duke_grandduke_eggsweeper_convertible"
+    ],
+    "hint": "Hunters found this egg while playing Eggsweeper in the 2019 Spring Egg Hunt.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "dusted_duke_grandduke_eggsweeper_convertible"
+    ],
+    "hint": "Hunters found this egg while playing the deluxe version of Eggsweeper in the 2019 Spring Egg Hunt.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "viceroy_eggsweeper_convertible"
+    ],
+    "hint": "Hunters found this egg while playing Eggsweeper for Viceroy rewards.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "dusted_viceroy_eggsweeper_convertible"
+    ],
+    "hint": "Hunters found this egg while playing the deluxe version of Eggsweeper for Viceroy rewards.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "egg_hunt_easy_convertible"
+    ],
+    "hint": "The Spring Egg Hunt offered this scroll case for purchase at the rank of Knight or higher.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "egg_hunt_eggstreme_convertible"
+    ],
+    "hint": "The Spring Egg Hunt offered this scroll case for purchase at the rank of Viceroy or higher.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "egg_hunt_hard_convertible"
+    ],
+    "hint": "The Spring Egg Hunt offered this scroll case for purchase at the rank of Archduke or Archduchess or higher.",
+    "seasonal": true
+  },
+  {
+    "items": [
+      "egg_hunt_medium_convertible"
+    ],
+    "hint": "The Spring Egg Hunt offered this scroll case for purchase at the rank of Count or Countess or higher.",
+    "seasonal": true
+  }
+]

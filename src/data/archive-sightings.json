@@ -1,0 +1,104 @@
+{
+  "ancient_dive_crate_convertible": {
+    "mouse": "ancient_of_the_deep",
+    "name": "Ancient of the Deep",
+    "year": 2018,
+    "catches": 306
+  },
+  "moussu_picchu_theme_scrap_3_crafting_item": {
+    "mouse": "ful_mina_mountain_queen",
+    "name": "Ful'Mina the Mountain Queen",
+    "year": 2026,
+    "catches": 17
+  },
+  "snow_golem_theme_scrap_1_crafting_item": {
+    "mouse": "winter_boss_2017",
+    "name": "Naughty Nougat Mouse",
+    "year": 2018,
+    "catches": 8
+  },
+  "nugget_of_nougat_stat_item": {
+    "mouse": "winter_boss_2017",
+    "name": "Naughty Nougat Mouse",
+    "year": 2018,
+    "catches": 2273
+  },
+  "bow_and_arrow_collectible": {
+    "mouse": "cupid",
+    "name": "Cupid Mouse",
+    "year": 2026,
+    "catches": 15
+  },
+  "decoration_voucher_stat_item": {
+    "mouse": "winter_boss_2018",
+    "name": "Iceberg Sculptor Mouse",
+    "year": 2019,
+    "catches": 6076
+  },
+  "fireworks_festive_decoration_stat_item": {
+    "mouse": "winter_boss_2018",
+    "name": "Iceberg Sculptor Mouse",
+    "year": 2019,
+    "catches": 10
+  },
+  "cinnahearts_collectible": {
+    "mouse": "romeno",
+    "name": "Romeno Mouse",
+    "year": 2026,
+    "catches": 5
+  },
+  "festive_fireworks_shorts_stat_item": {
+    "mouse": "winter_boss_2019",
+    "name": "Shorts-All-Year Mouse",
+    "year": 2020,
+    "catches": 6
+  },
+  "valentine_restraining_order_collectible": {
+    "mouse": "totally_not_bitter",
+    "name": "Totally Not Tax Fraud Mouse",
+    "year": 2026,
+    "catches": 4
+  },
+  "lab_research_500_bonus_loot": {
+    "mouse": "m400",
+    "name": "M400",
+    "year": 2020,
+    "catches": 34
+  },
+  "lab_research_750_bonus_loot": {
+    "mouse": "m400",
+    "name": "M400",
+    "year": 2020,
+    "catches": 30
+  },
+  "mysterious_mythical_scroll_case_convertible": {
+    "mouse": "mythweaver",
+    "name": "Mythweaver",
+    "year": 2023,
+    "catches": 201
+  },
+  "cackle_trinket": {
+    "mouse": "gordborg",
+    "name": "Gourdborg",
+    "year": 2021,
+    "catches": 2171
+  },
+  "sad_pamphlet_collectible": {
+    "mouse": "forever_alone",
+    "name": "Melancholy Merchant Mouse",
+    "year": 2026,
+    "catches": 13
+  },
+  "deep_thought_25000_bonus_loot": {
+    "mouse": "deep",
+    "name": "Deep Mouse",
+    "year": 2020,
+    "catches": 209
+  },
+  "candy_apple_collectible": {
+    "mouse": "candy_cat",
+    "name": "Candy Cat Mouse",
+    "year": 2026,
+    "catches": 6
+  }
+}

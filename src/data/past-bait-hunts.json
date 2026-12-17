@@ -1,0 +1,163 @@
+{
+  "seasoned_gouda_cheese": {
+    "year": 2017,
+    "area": "S.S. Huntington IV",
+    "hunts": 52,
+    "attracted": 33,
+    "mice": [
+      {
+        "type": "pirate",
+        "name": "Pirate Mouse",
+        "seen": 6
+      },
+      {
+        "type": "buccaneer",
+        "name": "Buccaneer Mouse",
+        "seen": 5
+      },
+      {
+        "type": "pinchy",
+        "name": "Pinchy Mouse",
+        "seen": 4
+      }
+    ]
+  },
+  "cupcake_cheese": {
+    "year": 2022,
+    "area": "SUPER|brie+ Factory",
+    "hunts": 63,
+    "attracted": 54,
+    "mice": [
+      {
+        "type": "dinosuit",
+        "name": "Dinosuit Mouse",
+        "seen": 19
+      },
+      {
+        "type": "birthday",
+        "name": "Birthday Mouse",
+        "seen": 10
+      },
+      {
+        "type": "terrible_twos",
+        "name": "Terrible Twos Mouse",
+        "seen": 7
+      }
+    ]
+  },
+  "marshmallow_monterey_cheese": {
+    "year": 2020,
+    "area": "Queso River",
+    "hunts": 2833,
+    "attracted": 2807,
+    "mice": [
+      {
+        "type": "spring_mouse_2",
+        "name": "Egg Painter Mouse",
+        "seen": 627
+      },
+      {
+        "type": "spring_mouse_1",
+        "name": "Coco Commander Mouse",
+        "seen": 283
+      },
+      {
+        "type": "chcolate_overload",
+        "name": "Chocolate Overload Mouse",
+        "seen": 262
+      }
+    ]
+  },
+  "ghastly_galleon_cheese": {
+    "year": 2025,
+    "area": "Gloomy Greenwood",
+    "hunts": 140,
+    "attracted": 140,
+    "mice": [
+      {
+        "type": "shortcut",
+        "name": "Shortcut Mouse",
+        "seen": 27
+      },
+      {
+        "type": "tricky_witch",
+        "name": "Tricky Witch Mouse",
+        "seen": 22
+      },
+      {
+        "type": "zombot_unipire",
+        "name": "Zombot Unipire Mouse",
+        "seen": 17
+      }
+    ]
+  },
+  "lockbox_limburger_cheese": {
+    "year": 2023,
+    "area": "Gloomy Greenwood",
+    "hunts": 52,
+    "attracted": 47,
+    "mice": [
+      {
+        "type": "shortcut",
+        "name": "Shortcut Mouse",
+        "seen": 11
+      },
+      {
+        "type": "tricky_witch",
+        "name": "Tricky Witch Mouse",
+        "seen": 10
+      },
+      {
+        "type": "candy_cat",
+        "name": "Candy Cat Mouse",
+        "seen": 7
+      }
+    ]
+  },
+  "rewind_raclette_cheese": {
+    "year": 2023,
+    "area": "SUPER|brie+ Factory",
+    "hunts": 55,
+    "attracted": 49,
+    "mice": [
+      {
+        "type": "dinosuit",
+        "name": "Dinosuit Mouse",
+        "seen": 10
+      },
+      {
+        "type": "birthday",
+        "name": "Birthday Mouse",
+        "seen": 8
+      },
+      {
+        "type": "cheesy_party",
+        "name": "Cheesy Party Mouse",
+        "seen": 7
+      }
+    ]
+  },
+  "drilling_dorblu_cheese": {
+    "year": 2026,
+    "area": "Iceberg",
+    "hunts": 99,
+    "attracted": 99,
+    "mice": [
+      {
+        "type": "lord_splodington",
+        "name": "Lord Splodington",
+        "seen": 26
+      },
+      {
+        "type": "lady_coldsnap",
+        "name": "Lady Coldsnap",
+        "seen": 23
+      },
+      {
+        "type": "princess_fist",
+        "name": "Princess Fist",
+        "seen": 19
+      }
+    ]
+  }
+}
