@@ -166,6 +166,33 @@ function sources(id: number) {
     }));
   return [...drops, ...contents];
 }
+/** One line on the usual way to get an item: "Sold in 42 shops for 600 gold", "Crafted from …", "Dropped by 3 mice". */
+function obtainSummary(type: string, id?: number): string | undefined {
+  const { shops, recipes, madeWithPotion, smashedFrom, store } = getItemSources(type);
+  if (shops.length) {
+    const prices = new Map<string, number>();
+    for (const row of shops) prices.set(row.price, (prices.get(row.price) ?? 0) + 1);
+    const [common] = [...prices.entries()].sort((a, b) => b[1] - a[1]);
+    if (shops.length === 1) return 'Sold in ' + shops[0].shop + ' for ' + shops[0].price;
+    return (
+      'Sold in ' +
+      formatCount(shops.length, 'shop') +
+      (prices.size === 1 ? ' for ' + common[0] : ', most for ' + common[0])
+    );
+  }
+  if (recipes.length) return 'Crafted from ' + partText(recipes[0].ingredients);
+  const drops = id === undefined ? [] : getItemDrops(id);
+  if (drops.length) return 'Dropped by ' + formatCount(drops.length, 'mouse', 'mice');
+  const chests = id === undefined ? [] : getConvertiblesContaining(id);
+  if (chests.length)
+    return chests.length === 1
+      ? 'Found in ' + chests[0].name
+      : 'Found in ' + formatCount(chests.length, 'chest or pack', 'chests and packs');
+  if (madeWithPotion.length) return 'Made with ' + madeWithPotion[0].potion.name;
+  if (smashedFrom.length) return 'Smash ' + smashedFrom[0].name;
+  if (store.length) return 'MouseHunt Store (paid)';
+}
+
 export function Traps({ power }: { power?: string }) {
   const titles = getTitles();
   const byTitle = new Map(titles.map((title) => [title.id, title]));
@@ -317,22 +344,23 @@ export function Currencies() {
         name: part.name,
         href: item ? itemPath(part.type) : undefined,
         image: item ? itemImageUrl(part.type) : undefined,
-        text: earn.length
-          ? earn[0].name
-          : item?.obtain_hint
-            ? cleanDescription(item.obtain_hint)
-            : 'No recorded source.',
+        text:
+          (item && obtainSummary(part.type, item.id)) ??
+          (item?.obtain_hint ? cleanDescription(item.obtain_hint) : earn.length ? earn[0].name : 'No recorded source.'),
         detail:
           'Spend in ' +
           shops.slice(0, 2).join(' or ') +
           (shops.length > 2 ? ' and ' + formatCount(shops.length - 2, 'more location') : ''),
         more: 'Sources and trades (' + trades.length + ')',
-        links: [
-          ...earn,
-          ...trades.map((row) => ({
-            name: row.shop + ' — ' + row.name + ' for ' + row.price + row.requirement,
-            href: itemSlugForId(row.id) ? itemPath(row.type) : undefined,
-          })),
+        sections: [
+          { title: 'Where to get it', links: earn },
+          {
+            title: 'What it buys',
+            links: trades.map((row) => ({
+              name: row.shop + ' — ' + row.name + ' for ' + row.price + row.requirement,
+              href: itemSlugForId(row.id) ? itemPath(row.type) : undefined,
+            })),
+          },
         ],
         count: trades.length,
       };
@@ -355,14 +383,17 @@ export function Cheese() {
         href: itemPath(item.type),
         image: itemImageUrl(item.type),
         text:
-          obtain[0]?.name ??
+          obtainSummary(item.type, item.id) ??
           (item.obtain_hint ? cleanDescription(item.obtain_hint) : historicalSources[item.type]) ??
           'No shop, recipe or drop recorded.',
         detail: hunts.length
           ? 'Hunted in ' + formatCount(hunts.length, 'location')
           : (baitNotes[item.type] ?? 'No attraction sample.'),
         more: 'Sources and mice',
-        links: [...obtain, ...hunts],
+        sections: [
+          { title: 'Where to get it', links: obtain },
+          { title: 'Where to hunt with it', links: hunts },
+        ],
         count: hunts.length,
       };
     })

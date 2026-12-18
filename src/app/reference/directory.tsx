@@ -24,6 +24,8 @@ export type Entry = {
   type?: string;
   group?: string;
   links?: { name: string; href?: string }[];
+  /** The details split under headings, in place of one list of links. */
+  sections?: { title: string; links: { name: string; href?: string }[] }[];
   more?: string;
   search?: string;
 };
@@ -79,6 +81,7 @@ export function Directory({
         item.detail,
         item.search,
         ...(item.links ?? []).map((link) => link.name),
+        ...(item.sections ?? []).flatMap((section) => section.links.map((link) => link.name)),
       ].join(' '),
     );
     return terms.every((term) => text.includes(term));
@@ -139,10 +142,13 @@ export function Directory({
                 value={group}
                 clearable
                 clearLabel={'All ' + by}
-                placeholder={'All ' + by}
+                // With ranks, the pick is the hunter's own rank, which "Available at my rank" then reads.
+                placeholder={ranks ? 'My rank' : 'All ' + by}
                 options={options.map((name) => ({ value: name, name, image: groupImages?.[name] }))}
                 onChange={(value) => {
                   setGroup(value);
+                  // The checkbox goes away with the rank, so it mustn't keep filtering out of sight.
+                  if (!value) setUpToRank(true);
                   setLimit(24);
                 }}
               />
@@ -188,17 +194,19 @@ export function Directory({
                 <option value="luck">Highest luck</option>
               </select>
             </label>
-            <label className="flex min-h-8 items-center gap-2">
-              <input
-                type="checkbox"
-                checked={upToRank}
-                onChange={(e) => {
-                  setUpToRank(e.target.checked);
-                  setLimit(24);
-                }}
-              />
-              Available at my rank
-            </label>
+            {rank && (
+              <label className="flex min-h-8 items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={upToRank}
+                  onChange={(e) => {
+                    setUpToRank(e.target.checked);
+                    setLimit(24);
+                  }}
+                />
+                Available at my rank
+              </label>
+            )}
             <label className="flex min-h-8 items-center gap-2">
               <input
                 type="checkbox"
@@ -294,6 +302,23 @@ export function Directory({
                   </div>
                 ))}
               {item.detail && <small>{item.detail}</small>}
+              {!inlineLinks && item.sections?.some((section) => section.links.length) && (
+                <details>
+                  <summary>{item.more ?? 'Details'}</summary>
+                  {item.sections
+                    .filter((section) => section.links.length)
+                    .map((section) => (
+                      <div key={section.title}>
+                        <p className="mt-2 text-sm font-semibold">{section.title}</p>
+                        <ul>
+                          {section.links.map((link, i) => (
+                            <li key={i}>{link.href ? <Link href={link.href}>{link.name}</Link> : link.name}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                </details>
+              )}
               {!inlineLinks && item.links && item.links.length > 0 && (
                 <details>
                   <summary>{item.more ?? 'Details'}</summary>

@@ -14,7 +14,8 @@ export const references = [
     slug: 'trap-progression',
     name: 'Trap progression',
     description: 'Compare weapons and bases by rank, power, luck and cost.',
-    image: toolArt['best-setup'],
+    // Not Best Setup's clockwork base, which /tools already shows on that card.
+    image: itemImageUrl('mouse_deathbot_weapon', 'large'),
   },
   {
     slug: 'cheese',
@@ -60,7 +61,7 @@ export const references = [
   },
   {
     slug: 'events',
-    name: 'Event archive',
+    name: 'Past events',
     description: 'Look up past MouseHunt event dates, mice and rewards.',
     image: itemImageUrl('snow_golem_trap_weapon', 'large'),
   },
