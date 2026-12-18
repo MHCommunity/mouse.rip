@@ -286,7 +286,7 @@ export function SearchDialog({
                 autoFocus
                 aria-label="Search mice, items, locations, guides, and tools"
                 className="min-w-0 flex-1 bg-transparent text-base outline-none"
-                placeholder="Search mouse.rip"
+                placeholder="Search mice, items, guides…"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 onKeyDown={(event) => {

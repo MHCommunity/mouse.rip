@@ -177,10 +177,10 @@ export function Navigation({ section: preview }: { section?: 'items' | 'mice' | 
                 <Link href="/items" aria-current={current('items')}>
                   Items
                 </Link>
-                <details>
-                  <summary>Locations</summary>
-                  <Locations />
-                </details>
+                {/* Every location is about 3,500px tall on a phone, so the menu links to the directory instead. */}
+                <Link href="/locations" aria-current={current('locations')}>
+                  Locations
+                </Link>
                 <Link href="/tools" aria-current={current('tools')}>
                   Tools
                 </Link>

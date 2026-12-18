@@ -16,7 +16,8 @@
   cursor: pointer;
 }
 .content {
-  width: min(91%, var(--page-width));
+  /* The same share of the screen as the header's .wrap, here and below 75rem, so their left edges line up. */
+  width: min(88%, var(--page-width));
   margin: clamp(0.875rem, 2vw, 1.75rem) auto 0;
   min-width: 0;
 }
@@ -173,10 +174,12 @@
   min-width: 13rem;
 }
 .atlas {
+  /* As wide as the header, so six columns fit every region without scrolling at 1280×800. */
   left: 0;
+  max-height: calc(100dvh - 6rem);
 }
 .locations {
-  columns: 5 11rem;
+  columns: 6 9rem;
   font-size: 0.875rem;
   padding: 0.6rem;
   font-weight: 450;
@@ -626,6 +629,9 @@
 @media (max-width: 75rem) {
   .wrap {
     width: 91%;
+  }
+  .content {
+    width: min(91%, var(--page-width));
   }
   .place {
     gap: 0.5rem;

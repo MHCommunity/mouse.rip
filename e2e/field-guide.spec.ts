@@ -26,26 +26,29 @@ test('the field guide opens a random mouse from the search index', async ({ page
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Abominable Snow');
 });
 
-for (const width of [320, 1280]) {
-  test(`locations can be browsed by region at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 800 });
-    await page.goto('/');
-    if (width === 320) await page.getByRole('button', { name: 'Open navigation' }).click();
-    const header = page.getByRole('navigation', { name: width === 320 ? 'Mobile' : 'Main', exact: true });
-    await header.getByText('Locations', { exact: true }).click();
-    await expect(header.getByRole('link', { name: 'Gnawnia', exact: true })).toHaveAttribute(
-      'href',
-      '/regions/gnawnia',
-    );
-    await expect(header.getByRole('link', { name: 'Meadow', exact: true })).toHaveAttribute(
-      'href',
-      '/locations/meadow',
-    );
-    await page.keyboard.press('Escape');
-    await expect(header.getByRole('link', { name: 'Meadow', exact: true })).toBeHidden();
-    expect(await page.evaluate(() => document.body.scrollWidth)).toBe(width);
-  });
-}
+test('locations can be browsed by region from the desktop menu', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  const header = page.getByRole('navigation', { name: 'Main', exact: true });
+  await header.getByText('Locations', { exact: true }).click();
+  await expect(header.getByRole('link', { name: 'Gnawnia', exact: true })).toHaveAttribute('href', '/regions/gnawnia');
+  await expect(header.getByRole('link', { name: 'Meadow', exact: true })).toHaveAttribute('href', '/locations/meadow');
+  await page.keyboard.press('Escape');
+  await expect(header.getByRole('link', { name: 'Meadow', exact: true })).toBeHidden();
+  expect(await page.evaluate(() => document.body.scrollWidth)).toBe(1280);
+});
+
+test('locations can be browsed by region from the phone menu', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Open navigation' }).click();
+  await page.getByRole('navigation', { name: 'Mobile', exact: true }).getByRole('link', { name: 'Locations' }).click();
+  await expect(page).toHaveURL(/\/locations$/);
+  const main = page.getByRole('main');
+  await expect(main.getByRole('link', { name: 'Gnawnia', exact: true })).toHaveAttribute('href', '/regions/gnawnia');
+  await expect(main.getByRole('link', { name: /^Meadow/ })).toHaveAttribute('href', '/locations/meadow');
+  expect(await page.evaluate(() => document.body.scrollWidth)).toBe(320);
+});
 
 test('a hunter can see the last reported Relic Hunter location before opening the tracker', async ({ page }) => {
   await page.goto('/');
@@ -369,4 +372,24 @@ test('profile titles have the full row on narrow phones', async ({ page }) => {
     expect(title!.y + title!.height).toBeLessThanOrEqual(art!.y);
     expect(await page.evaluate(() => document.body.scrollWidth)).toBe(320);
   }
+});
+
+test('the Locations menu fits a laptop screen and is one link on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/mice');
+  const nav = page.getByRole('navigation', { name: 'Main', exact: true });
+  await nav.getByRole('button', { name: 'Locations' }).click();
+  const links = nav.locator('a[href^="/locations/"]');
+  await expect(links.last()).toBeInViewport();
+  const panel = await links.last().evaluate((link) => {
+    const scroller = link.closest('[id^="headlessui-popover-panel"]') as HTMLElement;
+    return { scroll: scroller.scrollHeight, client: scroller.clientHeight };
+  });
+  expect(panel.scroll).toBeLessThanOrEqual(panel.client);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Open navigation' }).click();
+  const mobile = page.getByRole('navigation', { name: 'Mobile', exact: true });
+  await expect(mobile.getByRole('link', { name: 'Locations', exact: true })).toHaveAttribute('href', '/locations');
+  await expect(mobile.locator('a[href^="/locations/"]')).toHaveCount(0);
 });
