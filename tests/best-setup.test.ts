@@ -189,7 +189,8 @@ describe('pasted gear', () => {
   test('recognizes unique shortcuts and skips ambiguous ones', () => {
     const result = parseGearList('DMM, SSDB, UAC', catalog, existing);
     expect(result.added.map((item) => item.name)).toEqual(['Dark Magic Mirrors Trap', 'Signature Series Denture Base']);
-    expect(result.unknown).toEqual(['UAC']);
+    expect(result.unknown).toEqual([]);
+    expect(result.ambiguous).toEqual(['UAC']);
   });
   test('keeps numbers in item names and matches typographic punctuation', () => {
     const result = parseGearList('2010 Blastoff Trap, 2026 New Year’s Base, 2014 Charm', catalog, existing);

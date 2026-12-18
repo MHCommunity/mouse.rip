@@ -62,6 +62,11 @@ export function AddGear({
                 ' Skipped ' +
                   preview.unknown.slice(0, 3).join(', ') +
                   (preview.unknown.length > 3 ? ' and ' + (preview.unknown.length - 3) + ' more.' : '.')}
+              {preview.ambiguous.length > 0 &&
+                ' ' +
+                  preview.ambiguous.join(', ') +
+                  (preview.ambiguous.length === 1 ? ' matches' : ' match') +
+                  ' more than one item, so use the full name.'}
             </p>
             {preview.added.length > 0 && (
               <>
@@ -85,7 +90,7 @@ export function AddGear({
                     details.querySelector('summary')?.focus();
                   }}
                 >
-                  Add to Only mine
+                  Add to my items
                 </button>
               </>
             )}

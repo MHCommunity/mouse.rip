@@ -28,6 +28,7 @@ export function parseGearList(raw: string, catalog: Catalog, existing: OwnedItem
   };
   const added = [];
   const unknown = new Set<string>();
+  const ambiguous = new Set<string>();
   for (const part of raw.replaceAll(/(\d),(?=\d{3}\b)/g, '$1').split(/[\r\n\t,;]+/)) {
     const text = part.trim();
     if (!text || /^(?:weapons?|traps?|bases?|charms?):?$/i.test(text)) continue;
@@ -37,11 +38,11 @@ export function parseGearList(raw: string, catalog: Catalog, existing: OwnedItem
       .replace(/\s+(?:[x×]\s*\d+|\(\d+\)|\d+\s*[x×])$/i, '');
     const hit = lookup.get(key(text)) ?? lookup.get(key(name)) ?? aliases.get(key(name));
     if (!hit) {
-      unknown.add(text);
+      (aliases.get(key(name)) === null ? ambiguous : unknown).add(text);
     } else if (!items[hit.kind].includes(hit.type)) {
       items[hit.kind].push(hit.type);
       added.push(catalog[hit.kind].get(hit.type)!);
     }
   }
-  return { items, added, unknown: [...unknown] };
+  return { items, added, unknown: [...unknown], ambiguous: [...ambiguous] };
 }
