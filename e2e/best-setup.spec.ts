@@ -259,13 +259,14 @@ test('estimator picks the top pair, a particular power type or an individual slo
   await page.goto(FORT_ROX.replace('/best-setup', '/catch-rate-estimator') + '&charm=power_trinket&bonuses=chrome');
   const weapon = page.getByRole('combobox', { name: 'Weapon', exact: true });
   const base = page.getByRole('combobox', { name: 'Base', exact: true });
-  const menu = page.getByRole('button', { name: 'More best in slot options' });
-  await page.getByRole('button', { name: 'Best in slot', exact: true }).click();
+  const menu = page.getByRole('button', { name: 'More best gear options' });
+  await page.getByRole('button', { name: 'Use the best weapon and base', exact: true }).click();
+  await expect(page.getByText('Changed to the best weapon and base in the game.')).toBeVisible();
   await expect(weapon).toHaveValue('Infinite Dark Magic Mirrors Trap');
   await expect(base).toHaveValue('Signature Series Denture Base');
   await expect(page.getByRole('combobox', { name: 'Charm', exact: true })).toHaveValue('Power Charm');
   await expect(page.getByRole('checkbox', { name: 'Chrome', exact: true })).toBeChecked();
-  await page.getByRole('button', { name: 'Undo gear change' }).click();
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
   await expect(weapon).toHaveValue('');
   await expect(base).toHaveValue('');
   await menu.click();

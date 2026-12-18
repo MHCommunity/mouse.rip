@@ -154,6 +154,14 @@ function EstimatorForm({
   // The data has Iceberg stages for each special base; the base picks which one.
   const resolved = { ...setup, stage: resolveStage(catalog, setup.location, setup.stage, setup.base) };
   const result = estimate(resolved, catalog);
+  // The server titles a shared link by its catch rate. Keep the tab in step as the setup changes.
+  const rate = result ? percent(result.overall.catchRate * 100) : '';
+  const place = catalog.locationName.get(setup.location);
+  useEffect(() => {
+    document.title =
+      (rate && place ? `${rate} catch rate in ${place} | MouseHunt CRE` : 'MouseHunt Catch Rate Estimator (CRE)') +
+      ' | mouse.rip';
+  }, [rate, place]);
   const powerType = result?.trap.powerType ?? catalog.weapons.get(setup.weapon)?.powerType;
   const empty = !setup.manual && !setup.location && !setup.weapon && !setup.base && !setup.charm;
   const gear = useRef<Setup>(EMPTY_SETUP);
@@ -209,6 +217,7 @@ function EstimatorForm({
         onSubmit={(event) => event.preventDefault()}
       >
         <CampImport catalog={catalog} onApply={loadSetup} />
+        <SetupLibrary setup={setup} location={catalog.locationName.get(setup.location) ?? ''} onPick={loadSetup} />
         <WhereFields catalog={catalog} setup={setup} onChange={onChange} />
 
         <fieldset className={clsx(cardClasses, 'space-y-4')}>
@@ -267,7 +276,6 @@ function EstimatorForm({
             <BonusCard catalog={catalog} setup={setup} onChange={onChange} />
           </>
         )}
-        <SetupLibrary setup={setup} location={catalog.locationName.get(setup.location) ?? ''} onPick={loadSetup} />
         {!empty && (
           <button type="button" onClick={() => loadSetup(EMPTY_SETUP)} className={startOverClasses}>
             Start over
@@ -387,6 +395,13 @@ function BonusCard({ catalog, setup, onChange }: { catalog: Catalog; setup: Setu
               />
             </label>
           </div>
+          <p className={clsx(hintClasses, 'mt-2')}>
+            {matched
+              ? `Adds ${signed(matched.bonusPower)}% power and ${signed(matched.bonusLuck)} luck.`
+              : !setup.weapon || !setup.base
+                ? 'Pick a weapon and base first.'
+                : 'Type the power and luck your camp shows.'}
+          </p>
           <button
             type="button"
             disabled={!matched}
@@ -396,13 +411,9 @@ function BonusCard({ catalog, setup, onChange }: { catalog: Catalog; setup: Setu
               setShownPower('');
               setShownLuck('');
             }}
-            className="mt-3 rounded-lg bg-pink-600 px-3 py-1.5 text-sm font-medium text-white shadow-xs hover:bg-pink-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:focus-visible:ring-offset-zinc-900"
+            className="mt-2 rounded-lg px-3 py-1.5 text-sm font-semibold text-(--plum) ring-1 ring-(--field-edge) hover:bg-(--blush) focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {matched
-              ? `Use ${signed(matched.bonusPower)}% power and ${signed(matched.bonusLuck)} luck`
-              : !setup.weapon || !setup.base
-                ? 'Pick a weapon and base first'
-                : 'Type the power and luck your camp shows'}
+            Match
           </button>
         </div>
       </div>

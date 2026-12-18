@@ -47,7 +47,8 @@ test('matching the camp works out the aura bonuses', async ({ page }) => {
   await page.getByText('Other bonuses').click();
   await page.getByLabel('Power shown').fill('20741');
   await page.getByLabel('Luck shown').fill('83');
-  await page.getByRole('button', { name: 'Use +45% power and +6 luck' }).click();
+  await expect(page.getByText('Adds +45% power and +6 luck.')).toBeVisible();
+  await page.getByRole('button', { name: 'Match', exact: true }).click();
   await expect(page.getByLabel('Extra power bonus')).toHaveValue('45');
   await expect(page.getByLabel('Extra luck')).toHaveValue('6');
   await expect(page).toHaveURL(/bonus_power=45/);

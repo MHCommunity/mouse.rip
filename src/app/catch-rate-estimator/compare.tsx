@@ -6,6 +6,7 @@ import { resolveStage, setupToParams } from '@/lib/catch-rate/options';
 import { estimate, type Setup, type Estimate } from '@/lib/catch-rate/engine';
 import { GameImage } from '@/components/game-image';
 import { itemImageUrl } from '@/lib/image-urls';
+import { percent } from '@/lib/catch-rate/share';
 import styles from '@/components/field-guide/actions.module.css';
 
 export function Change({ amount }: { amount: number }) {
@@ -22,7 +23,7 @@ function Gear({ catalog, setup, result, label }: { catalog: Catalog; setup: Setu
   return (
     <div>
       <b>{label}</b>
-      <strong>{(result.overall.catchRate * 100).toFixed(2)}%</strong>
+      <strong>{percent(result.overall.catchRate * 100)}</strong>
       <TrapStats trap={result.trap} />
       {[catalog.weapons.get(setup.weapon), catalog.bases.get(setup.base), catalog.charms.get(setup.charm)].map(
         (item) =>
@@ -58,6 +59,7 @@ export function Compare({
     .filter((m) => m.minluck !== undefined && m.minluck > result.trap.luck)
     .sort((a, b) => a.minluck! - b.minluck!);
   const next = above[0]?.minluck;
+  const samePin = pinned && setupToParams(pinned.setup).toString() === query;
   const missing = pinned?.result.mice.filter((m) => !result.mice.some((row) => row.type === m.type));
   return (
     <div className="space-y-2">
@@ -67,10 +69,11 @@ export function Compare({
           {pinned ? 'Stop comparing' : 'Pin for comparison'}
         </button>
         <button type="button" aria-expanded={luck} aria-pressed={luck} onClick={() => setLuck(!luck)}>
-          Luck breakpoints
+          What more luck gets me
         </button>
       </div>
-      {pinned && (
+      {samePin && <p className="text-sm text-(--muted)">Pinned. Change the gear to compare.</p>}
+      {pinned && !samePin && (
         <div className={styles.box}>
           <div className="flex flex-wrap items-baseline justify-between gap-1">
             <b>Catch rate</b>
@@ -119,7 +122,10 @@ export function Compare({
                     className="flex flex-wrap items-center justify-between gap-1 border-t border-(--line) pt-2"
                   >
                     <span className="min-w-36 flex-1">
-                      <b>+{amount} luck</b> {reached.length ? reached.map((m) => m.name).join(', ') : 'No new minlucks'}
+                      <b>+{amount} luck:</b>{' '}
+                      {reached.length
+                        ? 'guarantees ' + reached.map((m) => m.name).join(', ')
+                        : 'no new guaranteed catches'}
                     </span>
                     <span>
                       <Change amount={(preview.overall.catchRate - result.overall.catchRate) * 100} />

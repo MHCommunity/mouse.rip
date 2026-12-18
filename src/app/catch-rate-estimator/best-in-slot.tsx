@@ -35,7 +35,9 @@ export function BestInSlot({
       return;
     }
     const gear = { weapon: result.weapon, base: result.base, charm: result.charm };
-    setFeedback({ gear, previous: current });
+    const changed = (['weapon', 'base', 'charm'] as const).filter((slot) => gear[slot] !== current[slot]);
+    const slots = changed.length > 1 ? changed.slice(0, -1).join(', ') + ' and ' + changed.at(-1) : changed[0];
+    setFeedback({ gear, previous: current, message: `Changed to the best ${slots} in the game.` });
     onChange(gear);
   };
   return (
@@ -44,11 +46,11 @@ export function BestInSlot({
         <button
           type="button"
           onClick={() => choose(bestInSlot(setup, catalog, catches)[0])}
-          title="Choose the best weapon and base for this hunt"
+          title="Choose the best weapon and base in the game for this hunt"
         >
-          <TrophyIcon width={18} aria-hidden /> Best in slot
+          <TrophyIcon width={18} aria-hidden /> Use the best weapon and base
         </button>
-        <PopoverButton aria-label="More best in slot options">
+        <PopoverButton aria-label="More best gear options">
           <ChevronDownIcon width={18} aria-hidden />
         </PopoverButton>
         <PopoverPanel className={styles.slotOptions}>
@@ -75,7 +77,7 @@ export function BestInSlot({
               setFeedback(undefined);
             }}
           >
-            Undo gear change
+            Undo
           </button>
         )}
       </div>

@@ -51,11 +51,12 @@ test('a named setup survives a visit to a regional planner and opens from search
 test('the comparison restores the pinned equipment and exports per-mouse changes', async ({ page }) => {
   await page.goto(url);
   await page.getByRole('button', { name: 'Pin for comparison' }).click();
+  await expect(page.getByText('Pinned. Change the gear to compare.')).toBeVisible();
   const base = page.getByRole('combobox', { name: 'Base', exact: true });
   await base.fill('Minotaur');
   await page.getByRole('option', { name: /Minotaur Base/ }).click();
   await expect(page.getByText(/vs. pinned/)).toContainText('+1.37');
-  await page.getByRole('button', { name: 'Luck breakpoints' }).click();
+  await page.getByRole('button', { name: 'What more luck gets me' }).click();
   await expect(page.getByText(/Next minluck at 60/)).toBeVisible();
   await page.getByRole('button', { name: 'Share', exact: true }).click();
   const download = page.waitForEvent('download');
