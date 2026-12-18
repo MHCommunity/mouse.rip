@@ -211,7 +211,10 @@ export function MapPlanner({
         <>
           {plan.guaranteed.length > 0 && (
             <section aria-labelledby="guaranteed-heading">
-              <SectionHeading id="guaranteed-heading">{GUARANTEED_RATE}% to 100% attraction</SectionHeading>
+              <SectionHeading id="guaranteed-heading">Always attracted with this cheese</SectionHeading>
+              <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+                These mice show up on at least {GUARANTEED_RATE}% of hunts at the place and cheese listed.
+              </p>
               <ul className="mt-3 divide-y divide-zinc-100 rounded-2xl bg-white shadow-xs ring-1 ring-zinc-200 dark:divide-zinc-800 dark:bg-zinc-900 dark:ring-zinc-800">
                 {plan.guaranteed.map((entry) => (
                   <li key={entry.mouse.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 text-sm">
@@ -235,14 +238,22 @@ export function MapPlanner({
                     : `No setups to rank. This list covers mice whose best attraction rate is at least ${RATE_FLOOR}% but below ${GUARANTEED_RATE}%.`}
                 </p>
                 {ranked.length > 0 && (
-                  <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
-                    <span className="rounded border border-pink-300 bg-pink-50 px-1 text-pink-900 dark:border-pink-800 dark:bg-pink-950/40 dark:text-pink-100">
-                      only here
-                    </span>{' '}
-                    marks the only location in this plan for that mouse. An asterisk means MHCT recorded fewer than{' '}
-                    {formatNumber(MIN_HUNTS)} hunts. “Per hunt” gives the odds of attracting any mouse listed for that
-                    setup. The hunt estimate counts each mouse’s first visit, even if it escapes.
-                  </p>
+                  <details className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
+                    <summary className="cursor-pointer text-sm text-zinc-700 hover:text-pink-700 dark:text-zinc-300 dark:hover:text-pink-300">
+                      How to read this
+                    </summary>
+                    <ul className="mt-2 list-disc space-y-1 pl-5">
+                      <li>
+                        <span className="rounded border border-pink-300 bg-pink-50 px-1 text-pink-900 dark:border-pink-800 dark:bg-pink-950/40 dark:text-pink-100">
+                          only here
+                        </span>{' '}
+                        marks the only place in this plan for that mouse.
+                      </li>
+                      <li>An asterisk means MHCT recorded fewer than {formatNumber(MIN_HUNTS)} hunts.</li>
+                      <li>“Per hunt” is the chance of attracting any of the mice listed for that setup.</li>
+                      <li>The hunt estimate counts each mouse’s first visit, even if it escapes.</li>
+                    </ul>
+                  </details>
                 )}
               </div>
               {ranked.length > 1 && (
