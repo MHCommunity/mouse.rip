@@ -98,7 +98,7 @@ describe('searchRecords', () => {
     // Community shorthand.
     ['sb', 'SUPER|brie+'],
     ['frox', 'Fort Rox'],
-    ['tse', 'Trap and base special effects'],
+    ['tse', 'Trap effects'],
     ['ml', 'Minlucks'],
     ['rh', 'Relic Hunter'],
     // Typos, on longer words.
@@ -112,13 +112,13 @@ describe('searchRecords', () => {
     ['brei', 'Brie Cheese'],
     // The site's own pages.
     ['minluck', 'Minlucks'],
-    ['map planner', 'Treasure map planner'],
+    ['map planner', 'Map planner'],
     ['catch rate estimator', 'Catch rate estimator'],
     ['best setup', 'Best setup'],
     // The Blazing Ember Spear Trap's abbreviation is a word in this page's title.
     ['best', 'Best setup'],
     ['rank up', 'Rank-up calculator'],
-    ['rankings', 'Mice ranked'],
+    ['rankings', 'Mouse rankings'],
     ['spreadsheets', 'Spreadsheets'],
     ['relic hunter', 'Relic Hunter'],
     // Saying you're new finds the beginner's guide, not the Beginner's Luck item.

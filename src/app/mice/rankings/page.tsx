@@ -28,9 +28,9 @@ export default function MouseRankingsPage() {
 
   return (
     <div>
-      <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Mice', href: '/mice' }, { name: 'Rankings' }]} />
+      <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Mice', href: '/mice' }, { name: 'Mouse rankings' }]} />
       <PageHeader
-        title="Mice ranked"
+        title="Mouse rankings"
         image={mouseImageUrl('white', 'square')}
         description="Mice with the same reward share a rank. Filters keep each mouse’s overall rank."
         count={mice.length}

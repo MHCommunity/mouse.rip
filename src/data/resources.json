@@ -156,7 +156,7 @@
   {
     "id": "catch-rate-estimator",
     "name": "MH-Tools Catch Rate Estimator",
-    "description": "The original that mouse.rip's estimator is built on. It also shows gold, points, and tournament points, and fills in your setup from the game with a bookmarklet.",
+    "description": "The original that mouse.rip's estimator is built on. It also shows gold, points and tournament points, and fills in your setup from the game with a bookmarklet.",
     "url": "https://tsitu.github.io/MH-Tools/cre.html",
     "source": "tsitu.github.io",
     "category": "tool",
@@ -197,7 +197,7 @@
   {
     "id": "markethunt",
     "name": "Markethunt",
-    "description": "Price history for tradable Marketplace items. The prices on item pages here come from it.",
+    "description": "Check price history for tradable Marketplace items. The prices on item pages here come from it.",
     "url": "https://markethunt.win/",
     "source": "markethunt.win",
     "category": "tool",
@@ -206,7 +206,7 @@
   {
     "id": "mousehunt-api",
     "name": "MouseHunt API",
-    "description": "Mouse, item, and location data as an unofficial JSON API.",
+    "description": "Mouse, item and location data as an unofficial JSON API.",
     "url": "https://api.mouse.rip/",
     "source": "api.mouse.rip",
     "category": "tool"
@@ -214,7 +214,7 @@
   {
     "id": "mouse-and-item-drops",
     "name": "Mouse & Item Drops",
-    "description": "What each mouse drops, how often, and how many.",
+    "description": "See what each mouse drops, how often and how many.",
     "url": "https://public.tableau.com/app/profile/alex.claxton/viz/MH-by-mouse-ID2/MouseDroppingsandItemDroppers",
     "category": "tool",
     "source": "Tableau"
@@ -279,7 +279,7 @@
   {
     "id": "queso-pump-calculator",
     "name": "Queso pump calculator",
-    "description": "The fastest Queso cheese for collecting the Nachore that upgrades the Queso River pump.",
+    "description": "Find the fastest Queso cheese for collecting the Nachore that upgrades the Queso River pump.",
     "url": "/queso-pump-calculator",
     "category": "tool",
     "tags": [
@@ -296,7 +296,7 @@
   {
     "id": "moussu-picchu-calculator",
     "name": "Moussu Picchu calculator",
-    "description": "The hunts, potions, vines, and Dragonvine Cheese it takes to reach Storm max and collect Dragon Scales.",
+    "description": "Count the hunts, potions, vines and Dragonvine Cheese it takes to reach Storm max and collect Dragon Scales.",
     "url": "/moussu-picchu-calculator",
     "category": "tool",
     "tags": [
@@ -310,7 +310,7 @@
   {
     "id": "floating-islands-calculator",
     "name": "Floating Islands calculator",
-    "description": "Hunts to the warden, and the Sky Glass, Sky Ore, and curds you collect for each retreat.",
+    "description": "Estimate hunts to the warden and the Sky Glass, Sky Ore and curds you collect on each retreat.",
     "url": "/floating-islands-calculator",
     "category": "tool",
     "tags": [
@@ -324,7 +324,7 @@
   {
     "id": "bristle-woods-sand-calculator",
     "name": "Bristle Woods Rift sand calculator",
-    "description": "The hunts and Time Sand it takes to charge the Obelisk, drain the Absolute Acolyte, and catch him.",
+    "description": "Work out the hunts and Time Sand it takes to charge the Obelisk, drain the Absolute Acolyte and catch him.",
     "url": "/bristle-woods-sand-calculator",
     "category": "tool",
     "tags": [
@@ -394,7 +394,7 @@
   },
   {
     "id": "map-planner",
-    "name": "Treasure map planner",
+    "name": "Map planner",
     "description": "Find hunting spots for the mice on your map.",
     "url": "/map-planner",
     "category": "tool",
@@ -425,8 +425,8 @@
   },
   {
     "id": "trap-special-effects",
-    "name": "Trap and base special effects",
-    "description": "Check where your equipment gives you bonuses.",
+    "name": "Trap effects",
+    "description": "Check where your weapon, base or charm gives a bonus.",
     "url": "/trap-special-effects",
     "category": "tool",
     "tags": [
@@ -437,7 +437,7 @@
   {
     "id": "relic-hunter",
     "name": "Relic Hunter",
-    "description": "The Relic Hunter’s last reported location and the clues for each hiding place.",
+    "description": "See the Relic Hunter’s last reported location and the clues for each hiding place.",
     "url": "/relic-hunter",
     "category": "tool",
     "tags": [

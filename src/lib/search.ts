@@ -95,8 +95,8 @@ const PAGE_RECORDS: SearchRecord[] = [
   ],
   [
     '/mice/rankings',
-    'Mice ranked',
-    'By points, gold, or wisdom',
+    'Mouse rankings',
+    'Rank every mouse by the points, gold or wisdom it gives.',
     'mice rankings ranked most points gold wisdom best highest',
   ],
   ['/items', 'Items', 'Stats, drop rates, and contents', 'items weapons bases charms cheese collectibles'],
@@ -112,12 +112,12 @@ const PAGE_RECORDS: SearchRecord[] = [
     'Minimum luck to guarantee a catch if the mouse takes the bait',
     'minluck minlucks luck catch rate power type mouse',
   ],
-  ['/titles', 'Titles and ranks', 'Ranks and wisdom requirements', 'titles ranks wisdom novice fabled'],
+  ['/titles', 'Titles and ranks', 'See what each title unlocks and how much wisdom it takes.', 'titles ranks wisdom novice fabled'],
   ['/relic-hunter', 'Relic Hunter', "Where she's hiding and her riddles", 'relic hunter riddle hint'],
   [
     '/trap-special-effects',
-    'Trap and base special effects',
-    'Bonuses by location',
+    'Trap effects',
+    'Check where your weapon, base or charm gives a bonus.',
     'trap base special effects bonus location',
   ],
   ['/valour-rift-floors', 'Valour Rift floors', 'Which floor comes next', 'valour rift floors tower eclipse'],
@@ -142,8 +142,8 @@ const PAGE_RECORDS: SearchRecord[] = [
   ...huntToolList.map((tool) => ['/' + tool.slug, tool.title, tool.description, `mhct ${tool.alias}`]),
   [
     '/map-planner',
-    'Treasure map planner',
-    'Where to hunt for your map',
+    'Map planner',
+    'Find hunting spots for the mice on your map.',
     'treasure map planner plan mice solver route mhct map helper',
   ],
   [
@@ -235,7 +235,7 @@ function toMouseRecord(mouse: IndexedMouse): SearchRecord {
     href: `/mice/${mouse.type.replaceAll('_', '-')}`,
     image: mouseImageUrl(mouse.type),
     keywords:
-      `${mouse.name} ${mouse.abbreviated_name ?? ''} ${mouse.group} ${mouse.subgroup ?? ''} mouse minluck`.toLowerCase(),
+      `${mouse.name} ${mouse.abbreviated_name ?? ''} ${mouse.group} ${mouse.subgroup ?? ''} mouse`.toLowerCase(),
   };
 }
 
@@ -484,6 +484,9 @@ function normalizedRecord(record: SearchRecord) {
 const KIND_WORDS: Record<string, SearchKind[]> = {
   mouse: ['mouse'],
   mice: ['mouse'],
+  // "glazy minluck" asks for the mouse, whose result shows its minluck. "minluck" alone finds the Minlucks page.
+  minluck: ['mouse'],
+  minlucks: ['mouse'],
   item: ['item'],
   items: ['item'],
   guide: ['guide'],
@@ -537,7 +540,7 @@ const SYNONYMS: Record<string, string[]> = {
   bwr: ['bristle woods rift'],
   frox: ['fort rox'],
   zt: ['zugzwang'],
-  // The page is "Trap and base special effects".
+  // The Trap effects page lists weapon, base and charm special effects.
   tse: ['trap special effects', 'special effects'],
   rh: ['relic hunter'],
   uu: ['ultimate umbra'],

@@ -21,7 +21,7 @@ const tool = {
 
 export const metadata = pageMetadata({
   ...tool,
-  image: ogCard({ title: 'Treasure map planner', icon: 'map', accent: 'sky' }),
+  image: ogCard({ title: 'Map planner', icon: 'map', accent: 'sky' }),
 });
 
 export default function MapPlannerPage() {
@@ -31,10 +31,10 @@ export default function MapPlannerPage() {
     <div>
       <ToolJsonLd name={tool.title} description={tool.description} path={tool.path} />
       <Breadcrumbs
-        items={[{ name: 'Home', href: '/' }, { name: 'Tools', href: '/tools' }, { name: 'Treasure map planner' }]}
+        items={[{ name: 'Home', href: '/' }, { name: 'Tools', href: '/tools' }, { name: 'Map planner' }]}
       />
       <PageHeader
-        title="Treasure map planner"
+        title="Map planner"
         description={
           <>
             Paste the names left on your map to see which mice you can hunt together. Attraction rates come from{' '}

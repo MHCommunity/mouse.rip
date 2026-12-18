@@ -83,9 +83,9 @@ test('going to a mouse and Back returns to the same place in a long list', async
   await link.scrollIntoViewIfNeeded();
   const before = await page.evaluate(() => window.scrollY);
   await link.click();
-  await expect(page.getByRole('heading', { level: 1 })).not.toHaveText('Mice ranked');
+  await expect(page.getByRole('heading', { level: 1 })).not.toHaveText('Mouse rankings');
   await page.goBack();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mice ranked');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mouse rankings');
   expect(await page.locator(rows).count()).toBeGreaterThanOrEqual(300);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before - 400);
 });

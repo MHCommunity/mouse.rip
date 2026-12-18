@@ -18,7 +18,7 @@ test('search copes with typos and everyday words', async ({ page }) => {
   for (const [query, first] of [
     ['relc hunter', 'Relic Hunter'],
     ["i'm new", 'MouseHunt Essentials Guide'],
-    ['tse', 'Trap and base special effects'],
+    ['tse', 'Trap effects'],
   ]) {
     await box.fill(query);
     await expect(page.getByRole('option').first()).toContainText(first);

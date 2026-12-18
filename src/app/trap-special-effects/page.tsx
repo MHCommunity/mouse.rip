@@ -18,7 +18,7 @@ export const metadata = pageMetadata({
     'Look up traps, bases and charms by MouseHunt location. Check where they grant bonus loot, trigger instacatches or change attraction rates.',
   path: '/trap-special-effects',
   image: ogCard({
-    title: 'Trap and base special effects',
+    title: 'Trap effects',
     icon: 'sparkles',
     accent: 'green',
   }),
@@ -86,11 +86,11 @@ export default function TrapSpecialEffectsPage() {
         items={[
           { name: 'Home', href: '/' },
           { name: 'Tools', href: '/tools' },
-          { name: 'Trap and base special effects' },
+          { name: 'Trap effects' },
         ]}
       />
       <PageHeader
-        title="Trap and base special effects"
+        title="Trap effects"
         description="Find where your trap, base or charm grants extra loot, triggers instacatches or changes attraction rates."
         image={toolArt['trap-special-effects']}
       />

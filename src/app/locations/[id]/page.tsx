@@ -305,7 +305,7 @@ export default async function Location({ params }: { params: Promise<{ id: strin
 
       {trapEffects.length > 0 && (
         <section id="local-effects" className="mt-10">
-          <SectionHeading>Trap and base special effects</SectionHeading>
+          <SectionHeading>Trap effects</SectionHeading>
           <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
             <Link href="/trap-special-effects" className={linkClass}>
               Compare effects across locations
