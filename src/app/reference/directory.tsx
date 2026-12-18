@@ -36,9 +36,15 @@ export function Directory({
   ranks,
   types = false,
   inlineLinks = false,
+  noun,
+  hideGroups = false,
 }: {
   entries: Entry[];
   label: string;
+  /** What the count counts: "218 of 383 weapons and bases". */
+  noun?: string;
+  /** Leave each entry's group off when the filter already says it. */
+  hideGroups?: boolean;
   by?: string;
   ranks?: { name: string; order: number }[];
   groupImages?: Record<string, string>;
@@ -207,7 +213,10 @@ export function Directory({
           </div>
         )}
         <span aria-live="polite" className="text-sm text-(--muted)">
-          {filtered.length.toLocaleString('en-US')} of {entries.length.toLocaleString('en-US')}
+          {filtered.length === entries.length
+            ? entries.length.toLocaleString('en-US')
+            : filtered.length.toLocaleString('en-US') + ' of ' + entries.length.toLocaleString('en-US')}
+          {noun && ' ' + noun}
         </span>
         {(query || power || group || limited || !upToRank || sort !== 'rank') && (
           <button type="button" className="min-h-9 text-sm text-(--plum) underline" onClick={reset}>
@@ -244,7 +253,7 @@ export function Directory({
           <li className={styles.entry} key={item.href ?? item.name}>
             {item.image && <GameImage src={item.image} width={46} height={46} />}
             <div className="min-w-0">
-              {!inlineLinks && item.group && (
+              {!inlineLinks && !hideGroups && item.group && (
                 <small>
                   {item.group}
                   {item.limited && item.detail !== 'Limited edition' && ' · Limited edition'}

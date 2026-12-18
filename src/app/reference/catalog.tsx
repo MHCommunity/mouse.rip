@@ -217,6 +217,7 @@ export function Traps({ power }: { power?: string }) {
     <Directory
       entries={entries}
       label={power ? 'traps' : 'weapons and bases'}
+      noun={power ? 'traps' : 'weapons and bases'}
       by="ranks"
       ranks={titles.map(({ name, order }) => ({ name, order }))}
       groupImages={Object.fromEntries(titles.map(({ id, name }) => [name, titleImageUrl(id)]))}
@@ -411,5 +412,6 @@ export function Glossary() {
         group: 'Item nicknames',
       });
   }
-  return <Directory label="terms and abbreviations" by="categories" entries={entries} />;
+  entries.sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
+  return <Directory label="terms and abbreviations" noun="terms" by="categories" entries={entries} hideGroups />;
 }
