@@ -14,6 +14,7 @@ import {
   type Drop,
   type Lookup,
 } from '@/lib/hunt-data';
+import { huntTools } from '@/lib/hunt-tools';
 import { Results, action } from './results';
 import { LookupExamples } from './lookup-examples';
 import { Scavenger } from './scavenger';
@@ -59,6 +60,39 @@ function Load<T>({
       </>
     );
   return children(state.data);
+}
+
+/** Each lookup's results name what the paired lookup searches for: a map's clues are the mice "Maps by clue" takes. */
+const PAIRED: Partial<Record<Lookup, Lookup>> = {
+  map: 'mousemaps',
+  mousemaps: 'map',
+  convertible: 'itemconvertibles',
+  itemconvertibles: 'convertible',
+};
+
+/**
+ * Links each result name to the paired lookup. The choices load in the background, so the results don't wait for
+ * them, and a failed load leaves the names as plain text.
+ */
+function usePairedLinks(kind: Lookup) {
+  const other = PAIRED[kind];
+  const [ids, setIds] = useState<Map<string, string>>();
+  useEffect(() => {
+    if (!other) return;
+    const controller = new AbortController();
+    void fetch('/hunt-data/records?kind=' + other, { signal: controller.signal })
+      .then((response) => (response.ok ? (response.json() as Promise<Choice[]>) : []))
+      .then((choices) => {
+        if (!controller.signal.aborted) setIds(new Map(choices.map((choice) => [choice.name, choice.value])));
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [other]);
+  if (!other || !ids) return undefined;
+  return (name: string) => {
+    const id = ids.get(name);
+    return id ? '/' + huntTools[other].slug + '?id=' + encodeURIComponent(id) : undefined;
+  };
 }
 
 function EventTimer({ event }: { event: Deadline | null }) {
@@ -110,6 +144,7 @@ function LookupForm({ kind, options, periods }: { kind: Lookup; options: Choice[
   }
   const query = kind + '&id=' + encodeURIComponent(id) + (periods ? '&time=' + encodeURIComponent(time) : '');
   const showAllTime = periods && time !== 'all_time' ? () => update('time', '') : undefined;
+  const linkFor = usePairedLinks(kind);
   return (
     <>
       <div className="grid max-w-3xl gap-4 sm:grid-cols-2">
@@ -152,7 +187,14 @@ function LookupForm({ kind, options, periods }: { kind: Lookup; options: Choice[
           </Load>
         ) : (
           <Load<DataSet> query={query}>
-            {(data) => <Results data={data} rates={kind === 'mouse' ? kind : undefined} showAllTime={showAllTime} />}
+            {(data) => (
+              <Results
+                data={data}
+                rates={kind === 'mouse' ? kind : undefined}
+                showAllTime={showAllTime}
+                linkFor={linkFor}
+              />
+            )}
           </Load>
         ))}
     </>

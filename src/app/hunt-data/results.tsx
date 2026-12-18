@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { normalizeSearchText } from '@/lib/normalize-search-text';
 import { formatCount } from '@/utils';
 import { SearchField } from '@/components/field-guide/search-field';
+import { Link } from '@/components/site-link';
 import { Place } from './place';
 import { SectionHeading } from '@/components/section-heading';
 import type { Cell, DataSet } from '@/lib/hunt-data';
@@ -63,10 +64,13 @@ export function Results({
   data,
   rates,
   showAllTime,
+  linkFor,
 }: {
   data: DataSet;
   rates?: 'mouse' | 'loot';
   showAllTime?: () => void;
+  /** Where the name in the first column leads, if anywhere. */
+  linkFor?: (name: string) => string | undefined;
 }) {
   const search = useRef<HTMLInputElement>(null);
   const [filter, setFilter] = useState('');
@@ -74,6 +78,16 @@ export function Results({
   const [sort, setSort] = useState({ column: -1, direction: 1 });
   const { title, note, columns, rows } = data;
   const stacked = columns.length >= 4;
+  const name = (cell: Cell) => {
+    const href = typeof cell === 'string' ? linkFor?.(cell) : undefined;
+    return href ? (
+      <Link href={href} className={action}>
+        {cell}
+      </Link>
+    ) : (
+      display(cell, false)
+    );
+  };
   function orderBy(column: number) {
     const numeric = rows.some((row) => typeof row[column] === 'number');
     setSort({ column, direction: sort.column === column ? -sort.direction : numeric ? -1 : 1 });
@@ -169,7 +183,7 @@ export function Results({
                   <ul aria-label={title} className="mt-4 divide-y divide-zinc-200 dark:divide-zinc-700">
                     {matches.slice(0, limit).map((row, i) => (
                       <li key={i} className="py-4">
-                        <p className="font-semibold">{row[0]}</p>
+                        <p className="font-semibold">{name(row[0])}</p>
                         <dl className="mt-2 grid grid-cols-2 gap-x-5 gap-y-2 text-sm tabular-nums sm:grid-cols-3">
                           {columns.slice(1).map(
                             (label, j) =>
@@ -223,7 +237,7 @@ export function Results({
                       <tr key={i} className="border-t border-zinc-200 dark:border-zinc-700">
                         {row.map((cell, j) => (
                           <td className="px-3 py-2 whitespace-nowrap" key={columns[j]}>
-                            {display(cell, columns[j].endsWith('%'))}
+                            {j === 0 ? name(cell) : display(cell, columns[j].endsWith('%'))}
                           </td>
                         ))}
                       </tr>

@@ -91,3 +91,28 @@ test('narrow screens show rates alongside the location without horizontal scroll
   await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Tools' }).click();
   await expect(page).toHaveURL(/\/tools$/);
 });
+
+test('a map found by its clue links to that map’s clues', async ({ page }) => {
+  const choices = { mousemaps: [{ value: '5', name: 'Glazy' }], map: [{ value: '77', name: 'Glazy Map' }] };
+  const table = (first: string, name: string) => ({
+    title: 'Results',
+    columns: [first, 'Frequency %', 'Maps with clue', 'Maps sampled'],
+    rows: [[name, 50, 5, 10]],
+  });
+  await page.route('**/hunt-data/records?*', (route) => {
+    const params = new URL(route.request().url()).searchParams;
+    const kind = params.get('kind') as keyof typeof choices;
+    if (!params.has('id')) return route.fulfill({ json: choices[kind] });
+    return route.fulfill({ json: kind === 'map' ? table('Mouse or item', 'Glazy') : table('Map', 'Glazy Map') });
+  });
+  await page.goto('/maps-by-clue');
+  await page.getByRole('button', { name: 'Glazy' }).click();
+  const map = page.locator('main table').getByRole('link', { name: 'Glazy Map' });
+  await expect(map).toHaveAttribute('href', '/map-clues?id=77');
+  await map.click();
+  await expect(page).toHaveURL(/\/map-clues\?id=77$/);
+  await expect(page.locator('main table').getByRole('link', { name: 'Glazy' })).toHaveAttribute(
+    'href',
+    '/maps-by-clue?id=5',
+  );
+});
