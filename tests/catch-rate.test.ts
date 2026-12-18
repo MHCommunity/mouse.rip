@@ -508,6 +508,15 @@ describe('catch rate inputs and previews', () => {
     expect(trap({ bonuses: ['maze'] }).luck).toBe(trap().luck);
     expect(trap({ location: 'labyrinth', bonuses: ['maze'] }).luck).toBe(trap().luck + 5);
   });
+  test('Motif-Index volumes follow the candidate power type and stack with Valour pages', () => {
+    const bonuses = ['motif-law-power', 'motif-law-luck', 'motif-shadow-luck', 'magic'];
+    expect(trap({ bonuses }).powerBonus).toBe(trap().powerBonus + 20);
+    expect(trap({ bonuses }).luck).toBe(trap().luck + 5);
+    const weapon = 'dark_magic_mirror_weapon';
+    expect(trap({ bonuses, weapon }).powerBonus).toBe(trap({ weapon }).powerBonus + 5);
+    expect(trap({ bonuses, weapon }).luck).toBe(trap({ weapon }).luck + 5);
+  });
+
   test('manual power and luck already include the shield, equipment bonuses and cheese', () => {
     const manual = { power: 13200, luck: 55, powerType: 'shadow', attraction: 15 };
     const totals = setup({

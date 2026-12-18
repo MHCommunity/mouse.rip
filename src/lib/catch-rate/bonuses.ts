@@ -21,6 +21,25 @@ export const AURAS: Bonus[] = [
 
 // The book grants the Rift bonus. The remaining bonuses come from individually recovered pages.
 export const CODEXES: Bonus[] = [
+  ...['arcane', 'draconic', 'forgotten', 'hydro', 'law', 'physical', 'shadow', 'tactical'].flatMap((type) => {
+    const name = 'Folklore Motif-Index: ' + type[0].toUpperCase() + type.slice(1);
+    return [
+      {
+        id: 'motif-' + type + '-power',
+        name: name + ' Power',
+        icon: 'folklore_motif_index_' + type + '_power_stat_item',
+        type,
+        power: 20,
+      },
+      {
+        id: 'motif-' + type + '-luck',
+        name: name + ' Luck',
+        icon: 'folklore_motif_index_' + type + '_luck_stat_item',
+        type,
+        luck: 5,
+      },
+    ];
+  }),
   { id: 'lucky', name: 'Lucky Codex', icon: '2026_lucky_codex_stat_item', luck: 1 },
   { id: 'valour', name: 'Codex of Valour', icon: 'codex_of_valour_stat_item', type: 'rift', power: 5 },
   { id: 'nobility', name: 'Noble Page', icon: 'codex_of_valor_nobility_page_stat_item', type: 'arcane', power: 5 },
