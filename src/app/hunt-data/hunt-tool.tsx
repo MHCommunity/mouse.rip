@@ -14,13 +14,13 @@ export function huntMetadata(kind: View) {
   return pageMetadata({ title: 'MouseHunt ' + title, description, path: '/' + slug });
 }
 
-const related: Partial<Record<View, View>> = {
-  map: 'mousemaps',
-  mousemaps: 'map',
-  convertible: 'itemconvertibles',
-  itemconvertibles: 'convertible',
-  scavenger: 'loot',
-  loot: 'scavenger',
+const related: Partial<Record<View, { view: View; lead: string }>> = {
+  map: { view: 'mousemaps', lead: 'Looking for one mouse or item? Use' },
+  mousemaps: { view: 'map', lead: 'Have a map already? See its clues in' },
+  convertible: { view: 'itemconvertibles', lead: 'Looking for one item? Use' },
+  itemconvertibles: { view: 'convertible', lead: 'Have a convertible already? See what it holds in' },
+  scavenger: { view: 'loot', lead: 'Looking for one item? Use' },
+  loot: { view: 'scavenger', lead: 'Have several items to find? Use the' },
 };
 
 export function HuntTool({ kind }: { kind: View }) {
@@ -35,8 +35,18 @@ export function HuntTool({ kind }: { kind: View }) {
         image={toolArt[slug]}
         description={
           <>
-            {description} {kind === 'history' && <PageLink href="/relic-hunter">Latest sighting and riddles</PageLink>}
-            {other && <PageLink href={'/' + huntTools[other].slug}>{huntTools[other].title}</PageLink>}
+            {description}{' '}
+            {kind === 'history' && (
+              <>
+                Her latest sighting and the riddles are on the{' '}
+                <PageLink href="/relic-hunter">Relic Hunter page</PageLink>.
+              </>
+            )}
+            {other && (
+              <>
+                {other.lead} <PageLink href={'/' + huntTools[other.view].slug}>{huntTools[other.view].title}</PageLink>.
+              </>
+            )}
           </>
         }
       />

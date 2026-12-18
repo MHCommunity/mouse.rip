@@ -14,7 +14,7 @@ const suggestions: Record<Lookup, string[][]> = {
     ['Living Garden Map', locationImageUrl('living-garden')],
     ['Moussu Picchu Map', locationImageUrl('moussu-picchu')],
   ],
-  mousemaps: [bark, scrap, ['Black Widow', mouseImageUrl('black-widow', 'square')]],
+  mousemaps: [bark, scrap, ['Glazy', mouseImageUrl('glazed', 'square')]],
   convertible: [
     ['Unstable Curd', itemImageUrl('unstable-curd-convertible', 'large')],
     ['Arduous Treasure Chest', itemImageUrl('arduous-treasure-chest-convertible', 'large')],
