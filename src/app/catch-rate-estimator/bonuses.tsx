@@ -76,12 +76,14 @@ export function Bonuses({
   const auras = [...AURAS, dragon].filter((b) => !b.locations || b.locations.includes(setup.location) || active(b.id));
   const visible = CODEXES.filter((book) => !book.type || !powerTypes || powerTypes.includes(book.type));
   const books = visible.filter((b) => !b.type);
-  const allBooks = setup.riftstalker && visible.every((book) => active(book.id));
+  // The Riftstalker Codex only doubles the Rift set bonus, so it's offered only where a Rift trap can be used.
+  const rift = !powerTypes || powerTypes.includes('rift') || setup.riftstalker;
+  const allBooks = (!rift || setup.riftstalker) && visible.every((book) => active(book.id));
   const toggleBooks = () => {
     const other = selected.filter((id) => !visible.some((book) => book.id === id));
     onChange({
       ...setup,
-      riftstalker: !allBooks,
+      riftstalker: rift && !allBooks,
       bonuses: allBooks ? other : [...other, ...visible.map((book) => book.id)],
     });
   };
@@ -105,7 +107,7 @@ export function Bonuses({
             {allBooks ? 'Clear all' : 'Select all'}
           </button>
         </div>
-        <div className={styles.bonuses}>{(compact ? books : [riftstalker, ...books]).map(option)}</div>
+        <div className={styles.bonuses}>{(compact || !rift ? books : [riftstalker, ...books]).map(option)}</div>
         {pages.length > 0 && (
           <details className="mt-2 text-sm">
             <summary className="cursor-pointer font-medium text-(--plum)">
@@ -124,7 +126,7 @@ export function Bonuses({
     <div className="space-y-3">
       <div className={styles.bonuses}>
         {option(shield)}
-        {option(riftstalker)}
+        {rift && option(riftstalker)}
       </div>
       <details>
         <summary className="cursor-pointer text-sm font-semibold text-(--plum)">

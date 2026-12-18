@@ -13,7 +13,8 @@ export function PageActions({ name }: { name: string }) {
   const [temporary, setTemporary] = useState(false);
   const starred = notes.favorites.some((page) => page.href === href);
   const calculator =
-    href.endsWith('-calculator') || ['/catch-rate-estimator', '/best-setup', '/valour-rift-floors'].includes(href);
+    href.endsWith('-calculator') ||
+    ['/catch-rate-estimator', '/best-setup', '/valour-rift-floors', '/map-planner', '/minlucks'].includes(href);
   useEffect(() => {
     if (!name || !notes.remember) return;
     changeNotes((current) => ({
@@ -26,7 +27,6 @@ export function PageActions({ name }: { name: string }) {
       <button
         type="button"
         title={starred ? 'Remove from favorites' : 'Add to favorites'}
-        aria-pressed={starred}
         onClick={() =>
           setTemporary(
             !changeNotes((n) => ({
@@ -37,7 +37,7 @@ export function PageActions({ name }: { name: string }) {
         }
       >
         <StarIcon width={18} stroke="currentColor" strokeWidth={1.5} fill={starred ? 'currentColor' : 'none'} />
-        <span className="max-sm:sr-only">Favorite</span>
+        <span className="max-sm:sr-only">{starred ? 'Favorited' : 'Favorite'}</span>
       </button>
       {calculator && <Share />}
       <Popover className="relative">
@@ -69,7 +69,7 @@ export function PageActions({ name }: { name: string }) {
           >
             Clear recent pages
           </button>
-          <p>Open search with / to find favorites, saved setups and recent pages.</p>
+          <p>Favorites, saved setups and recent pages show when you open search.</p>
         </PopoverPanel>
       </Popover>
       {temporary && <span role="status">Only saved for this tab</span>}

@@ -33,10 +33,13 @@ test('a named setup survives a visit to a regional planner and opens from search
     .first()
     .click();
   await expect(page.getByRole('checkbox', { name: 'Magic Page' })).toBeChecked();
+  // Fort Rox takes no Rift traps, so the Riftstalker Codex isn't offered.
+  await expect(page.getByRole('checkbox', { name: 'Riftstalker Codex' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Select all codexes and pages' }).click();
-  await expect(page.getByRole('checkbox', { name: 'Riftstalker Codex' })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'Lucky Codex' })).toBeChecked();
   await page.reload({ waitUntil: 'networkidle' });
-  await expect(page.getByRole('checkbox', { name: 'Riftstalker Codex' })).toBeChecked();
+  await page.getByText(/More auras and codexes/).click();
+  await expect(page.getByRole('checkbox', { name: 'Lucky Codex' })).toBeChecked();
   await page.keyboard.press('ControlOrMeta+k');
   await page
     .getByRole('dialog')
@@ -67,6 +70,7 @@ test('the comparison restores the pinned equipment and exports per-mouse changes
 test('favorites, compact view and recent pages work together', async ({ page }) => {
   await page.goto('/reference/cheese');
   await page.getByRole('button', { name: 'Favorite', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Favorited', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Page preferences' }).click();
   await page.getByLabel('Compact view').check();
   await page.goto('/guides');
