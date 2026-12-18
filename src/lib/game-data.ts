@@ -1,5 +1,6 @@
 import 'server-only';
 import { packIndex } from './item-records';
+import { preferYearRound } from './event-locations';
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -214,8 +215,10 @@ export function getConvertibleContents(itemId: number): ConvertibleRow[] {
 const getDrops = lazy(() => readJson<Record<string, ItemDropper[]>>('item-drops.json'));
 
 /** The mice that drop a given item (from MHCT), one row each, best first. */
+/** The mice that drop an item, leaving out event areas when it drops anywhere else. */
 export function getItemDrops(itemId: number): ItemDropper[] {
-  return getDrops()[String(itemId)] ?? [];
+  const rows = preferYearRound(getDrops()[String(itemId)] ?? [], (row) => row.locations);
+  return rows.map((row) => ({ ...row, locations: preferYearRound(row.locations, (name) => name) }));
 }
 
 const getSetupLootFile = lazy(() =>
@@ -251,8 +254,9 @@ export function getItemsForEnvironment(environmentId: string): GameItem[] {
 const getAttraction = lazy(() => readJson<Record<string, AttractionRow[]>>('mice-attraction.json'));
 
 /** Where a mouse is attracted and how often, best rate first (from MHCT and MH-Tools), naming a charm only where it changes attraction. */
+/** Where a mouse is attracted, leaving out event areas when it lives anywhere else. */
 export function getMouseAttraction(mouseId: number): AttractionRow[] {
-  return withoutIrrelevantCharms(getAttraction()[String(mouseId)] ?? []);
+  return preferYearRound(withoutIrrelevantCharms(getAttraction()[String(mouseId)] ?? []), (row) => row.location);
 }
 
 const getMouseMapRows = lazy(() => readJson<Record<string, MouseMapRow[]>>('mouse-maps.json'));
@@ -265,8 +269,12 @@ export function getMouseMaps(mouseId: number): MouseMapRow[] {
 const getMouseDropRows = lazy(() => readJson<Record<string, MouseDrop[]>>('mouse-drops.json'));
 
 /** What a mouse drops (from MHCT), one row per item, most likely first. */
+/** What a mouse drops, each with its year-round locations when it has any. */
 export function getMouseDrops(mouseId: number): MouseDrop[] {
-  return getMouseDropRows()[String(mouseId)] ?? [];
+  return (getMouseDropRows()[String(mouseId)] ?? []).map((row) => ({
+    ...row,
+    locations: preferYearRound(row.locations, (name) => name),
+  }));
 }
 
 const getCatchRate = lazy(() => readJson<RawCatchRateData>('catch-rate.json'));

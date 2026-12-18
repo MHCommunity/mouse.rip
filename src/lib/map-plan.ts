@@ -7,6 +7,9 @@
  */
 
 import { locationImageUrl } from '@/lib/image-urls';
+import { LOCATION_ALIASES } from '@/lib/event-locations';
+
+export { LOCATION_ALIASES };
 
 /** map-planner.json: name tables, and per mouse id, rows of [location, stage, cheese, rate, hunts, charm?]. */
 export interface PlannerData {
@@ -96,13 +99,6 @@ const RATE_CAP = 33;
 export const GUARANTEED_RATE = 99;
 /** MHCT setups with fewer hunts are only used when a mouse has nothing better sampled. */
 export const MIN_HUNTS = 250;
-
-/** MHCT logs these areas under their own names; they share a location page here. */
-export const LOCATION_ALIASES: Record<string, string> = {
-  'Twisted Garden': 'Living Garden',
-  'Cursed City': 'Lost City',
-  'Sand Crypts': 'Sand Dunes',
-};
 
 /** Each location the planner can suggest, resolved to its page. Anything without one is an event area. */
 export function plannerPlaces(

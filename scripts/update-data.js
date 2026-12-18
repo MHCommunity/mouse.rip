@@ -4,6 +4,7 @@ import path from 'node:path';
 import chestAliases from '../src/data/chest-aliases.json' with { type: 'json' };
 import { availabilityIndex } from './item-availability.js';
 import { buildCatchRateData } from './catch-rate-data.js';
+import { preferYearRound } from '../src/lib/event-locations.ts';
 
 const DATA_DIR = path.join(__dirname, '../src/data/generated');
 // Override to update from a local `wrangler dev` of the API.
@@ -737,7 +738,9 @@ export const withoutGlobalLoot = (lootByLocation) => {
  * part of the answer, so it's kept. Keep in step with bestAttractionRow() in
  * src/lib/attraction.ts.
  */
-export const bestSpot = (rows) => {
+export const bestSpot = (all) => {
+  // As on the mouse page: an event area only when the mouse lives nowhere else.
+  const rows = preferYearRound(all, (row) => row.location);
   const plain = rows.filter((row) => !row.charm);
   const pool = plain.length > 0 ? plain : rows;
   const trusted = pool.filter((row) => null === row.total_hunts || row.total_hunts >= 100);

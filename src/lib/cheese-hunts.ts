@@ -1,8 +1,10 @@
 import 'server-only';
 import { getCatchRateData } from '@/lib/game-data';
 import { pickerStage } from '@/lib/catch-rate/options';
+import { preferYearRound } from '@/lib/event-locations';
 
-/** One estimator link per location. Prefer an ordinary hunt, then the largest sample.
+/** One estimator link per location, leaving out event areas when the cheese works anywhere else. Prefer an
+ * ordinary hunt, then the largest sample.
  * The mouse list in the cheese guide covers all stages and charms at this location. */
 export function cheeseHunts(type: string) {
   const raw = getCatchRateData();
@@ -18,7 +20,7 @@ export function cheeseHunts(type: string) {
     for (let i = 6; i < row.length; i += 2) place.mice.add(String(raw.mice[row[i]][1]));
     places.set(row[0], place);
   }
-  return [...places]
+  return preferYearRound([...places], ([index]) => raw.locations[index].name)
     .map(([index, { mice, row }]) => {
       const { id, name } = raw.locations[index];
       const stage = pickerStage(raw.stages[row[1]]);

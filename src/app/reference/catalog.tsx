@@ -27,6 +27,7 @@ import { itemImageUrl, mouseImageUrl, locationImageUrl, titleImageUrl, mouseGrou
 import { formatCount, formatNumber, cleanDescription } from '@/utils';
 import { isWeakTo, type PowerType } from '@/lib/power-types';
 import { powerPages } from '@/lib/reference';
+import { isEventLocation } from '@/lib/event-locations';
 import { GameImage } from '@/components/game-image';
 import { Link } from '@/components/site-link';
 import { Directory, type Entry } from './directory';
@@ -169,7 +170,10 @@ function sources(id: number) {
 /** One line on the usual way to get an item: "Sold in 42 shops for 600 gold", "Crafted from …", "Dropped by 3 mice". */
 function obtainSummary(type: string, id?: number): string | undefined {
   const { shops, recipes, madeWithPotion, smashedFrom, store } = getItemSources(type);
-  if (shops.length) {
+  // getItemSources keeps event shops only when no year-round shop sells it. Even then, a recipe or a drop is
+  // the better answer, so an event shop is the last resort.
+  const eventOnly = shops.length > 0 && shops.every((row) => isEventLocation(row.shop));
+  if (shops.length && !eventOnly) {
     const prices = new Map<string, number>();
     for (const row of shops) prices.set(row.price, (prices.get(row.price) ?? 0) + 1);
     const [common] = [...prices.entries()].sort((a, b) => b[1] - a[1]);
@@ -191,6 +195,7 @@ function obtainSummary(type: string, id?: number): string | undefined {
   if (madeWithPotion.length) return 'Made with ' + madeWithPotion[0].potion.name;
   if (smashedFrom.length) return 'Smash ' + smashedFrom[0].name;
   if (store.length) return 'MouseHunt Store (paid)';
+  if (eventOnly) return 'Sold in ' + shops[0].shop + ' during its event';
 }
 
 export function Traps({ power }: { power?: string }) {
