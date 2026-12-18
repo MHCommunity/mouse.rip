@@ -28,10 +28,12 @@ export default function FortRoxCalculatorPage() {
         description="Estimate how long your wall will last and plan your next upgrades."
       />
       <FortRoxCalculator data={data} loot={loot} />
-      <footer className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+      <footer className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-(--muted)">
         <PageLink href="/guides/fort-rox">Fort Rox guide</PageLink>
         <PageLink href="/locations/fort-rox">Mice and loot</PageLink>
-        <PageLink href={SHEET_URL}>Toast’s spreadsheet</PageLink>
+        <span>
+          Based on Toast’s <PageLink href={SHEET_URL}>Fort Rox spreadsheet</PageLink>
+        </span>
       </footer>
     </>
   );

@@ -158,7 +158,7 @@ export default function EssenceCalculator() {
                 document.getElementById(`essence-${ESSENCES[0]}`)?.focus();
               }}
             >
-              Clear amounts
+              Start over
             </Button>
           )}
         </form>

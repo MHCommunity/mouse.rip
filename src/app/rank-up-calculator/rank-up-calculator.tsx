@@ -13,6 +13,7 @@ import { formatCount, formatNumber } from '@/utils';
 import { labelClasses } from '@/components/field-guide/calculator';
 import styles from '@/components/field-guide/calculator.module.css';
 import { ItemPicker } from '@/components/item-picker';
+import { startOverClasses } from '../catch-rate-estimator/fields';
 import { mouseImageUrl } from '@/lib/image-urls';
 
 export type { RankTitle } from '@/lib/rank-up';
@@ -276,11 +277,7 @@ export function RankUpCalculator({
             />
           </div>
           {started && (
-            <button
-              type="button"
-              onClick={startOver}
-              className="text-sm font-medium text-zinc-600 underline decoration-zinc-300 underline-offset-2 hover:text-zinc-950 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:text-zinc-400 dark:decoration-zinc-600 dark:hover:text-white"
-            >
+            <button type="button" onClick={startOver} className={startOverClasses}>
               Start over
             </button>
           )}

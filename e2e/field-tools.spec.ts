@@ -21,7 +21,7 @@ test('a named setup survives a visit to a regional planner and opens from search
   await page.goto('/fort-rox-calculator');
   await page.getByLabel('Load saved gear').fill('Midnight');
   await page.getByRole('option', { name: /Midnight run/ }).click();
-  await expect(page.getByRole('combobox', { name: /Shadow trap/ })).toHaveValue(/Dark Magic/);
+  await expect(page.getByRole('combobox', { name: /Shadow weapon/ })).toHaveValue(/Dark Magic/);
   const toggles = page.getByRole('form', { name: 'Fort Rox calculator' }).getByRole('checkbox');
   await expect(toggles.first()).toHaveAccessibleName('Lucky Golden Shield (LGS)');
   await expect(toggles.first()).not.toBeChecked();

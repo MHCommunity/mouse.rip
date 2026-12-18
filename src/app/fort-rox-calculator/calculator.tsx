@@ -28,6 +28,7 @@ import {
   fieldClasses,
   hintClasses,
   labelClasses,
+  startOverClasses,
 } from '../catch-rate-estimator/fields';
 import {
   CHEESES,
@@ -38,6 +39,7 @@ import {
   PART_NAME,
   SHIELDING_CHARM,
   STAGES,
+  UPGRADE_COST,
   WALL_HEALTH,
   betterStep,
   groupNights,
@@ -445,11 +447,11 @@ function Calculator({
             : undefined
         }
         longForm
-        breakdown={tonight ? 'Breakdown' : undefined}
+        breakdown={tonight ? 'Night phases and upgrades' : undefined}
         summary={
           <>
             {tonight ? <Headline night={tonight.night} start={tonight.start} result={result} /> : null}
-            {!tonight && <GearPrompt required={{ 'a Shadow or Arcane trap': shadow || arcane, 'a base': base }} />}
+            {!tonight && <GearPrompt required={{ 'a Shadow or Arcane weapon': shadow || arcane, 'a base': base }} />}
           </>
         }
       >
@@ -475,14 +477,14 @@ function Calculator({
               <legend className={styles.legend}>Traps</legend>
               <ItemPicker
                 powerType="shadow"
-                label="Shadow trap"
+                label="Shadow weapon"
                 options={weapons.shadow}
                 value={entries.shadow}
                 onChange={set('shadow')}
               />
               <ItemPicker
                 powerType="arcane"
-                label="Arcane trap"
+                label="Arcane weapon"
                 options={weapons.arcane}
                 value={entries.arcane}
                 onChange={set('arcane')}
@@ -535,6 +537,7 @@ function Calculator({
                       {[1, 2, 3, 4].map((level) => (
                         <option key={level} value={level}>
                           Level {level}
+                          {UPGRADE_COST.wall[level] && ` (${UPGRADE_COST.wall[level].name})`}
                         </option>
                       ))}
                     </select>
@@ -547,9 +550,27 @@ function Calculator({
                     max={WALL_HEALTH[entries.fort.wall]}
                     onChange={set('health')}
                   />
-                  <LevelSelect label="Ballista" value={entries.fort.ballista} max={3} onChange={setFort('ballista')} />
-                  <LevelSelect label="Cannon" value={entries.fort.cannon} max={3} onChange={setFort('cannon')} />
-                  <LevelSelect label="Moat" value={entries.fort.moat} max={3} onChange={setFort('moat')} />
+                  <LevelSelect
+                    label="Ballista"
+                    value={entries.fort.ballista}
+                    max={3}
+                    names={UPGRADE_COST.ballista}
+                    onChange={setFort('ballista')}
+                  />
+                  <LevelSelect
+                    label="Cannon"
+                    value={entries.fort.cannon}
+                    max={3}
+                    names={UPGRADE_COST.cannon}
+                    onChange={setFort('cannon')}
+                  />
+                  <LevelSelect
+                    label="Moat"
+                    value={entries.fort.moat}
+                    max={3}
+                    names={UPGRADE_COST.moat}
+                    onChange={setFort('moat')}
+                  />
                 </div>
               </fieldset>
 
@@ -576,6 +597,11 @@ function Calculator({
               <UpgradeList entries={entries} set={set} />
             </div>
           </div>
+          {JSON.stringify(toSaved(entries)) !== JSON.stringify(EMPTY_SAVED) && (
+            <button type="button" className={startOverClasses} onClick={() => loadGear(EMPTY)}>
+              Start over
+            </button>
+          )}
         </form>
       </CalculatorWorkspace>
 
@@ -845,7 +871,7 @@ function NightTable({
                 Phase
               </th>
               <th scope="col" className={leftThClasses}>
-                Trap
+                Weapon
               </th>
               <th scope="col" className={thClasses}>
                 Catch rate
@@ -876,7 +902,7 @@ function NightTable({
                   <th scope="row" className={clsx(rowHeaderClasses, 'whitespace-nowrap')}>
                     {stage}
                   </th>
-                  <td data-label="Trap" data-wide="" className="px-3 py-3 text-sm text-zinc-600 dark:text-zinc-400">
+                  <td data-label="Weapon" data-wide="" className="px-3 py-3 text-sm text-zinc-600 dark:text-zinc-400">
                     {trapName(trap)}
                   </td>
                   <td data-label="Catch rate" className={tdClasses}>

@@ -19,7 +19,7 @@ import { itemImageUrl } from '@/lib/image-urls';
 import { useStoredState } from '@/lib/use-stored-state';
 import { formatNumber } from '@/utils';
 
-import { NumberField, Toggle, fieldClasses, labelClasses } from '../catch-rate-estimator/fields';
+import { NumberField, Toggle, fieldClasses, labelClasses, startOverClasses } from '../catch-rate-estimator/fields';
 import {
   ACOLYTE,
   BOXES,
@@ -267,7 +267,7 @@ function Calculator({
         title="Your sand estimate"
         figure={result?.status === 'ok' ? formatNumber(result.totalHunts) + ' hunts' : undefined}
         longForm
-        breakdown={steps ? 'Hunts by stage' : undefined}
+        breakdown={steps ? 'Hunts by step' : undefined}
         summary={
           <>
             {result ? <Headline result={result} sand={Math.max(0, Math.floor(sand ?? 0))} /> : null}
@@ -297,7 +297,7 @@ function Calculator({
                 <legend className={styles.legend}>Your trap</legend>
                 <ItemPicker
                   powerType="rift"
-                  label="Trap"
+                  label="Weapon"
                   options={options.weapons}
                   value={entries.weapon}
                   onChange={set('weapon')}
@@ -389,6 +389,11 @@ function Calculator({
               </label>
             </fieldset>
           </div>
+          {JSON.stringify(toSaved(entries)) !== JSON.stringify(EMPTY_SAVED) && (
+            <button type="button" className={startOverClasses} onClick={() => loadGear(EMPTY)}>
+              Start over
+            </button>
+          )}
         </form>
       </CalculatorWorkspace>
 
@@ -620,7 +625,7 @@ function StepTable({ steps, charging }: { steps: Record<StepKey, StepOdds>; char
                 Step
               </th>
               <th scope="col" className={thClasses}>
-                Catches per hunt
+                Catch rate
               </th>
               <th scope="col" className={thClasses}>
                 Progress per hunt

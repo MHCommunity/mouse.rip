@@ -21,7 +21,14 @@ import { itemImageUrl } from '@/lib/image-urls';
 import { useStoredState } from '@/lib/use-stored-state';
 import { formatNumber } from '@/utils';
 
-import { NumberField, Toggle, fieldClasses, hintClasses, labelClasses } from '../catch-rate-estimator/fields';
+import {
+  NumberField,
+  Toggle,
+  fieldClasses,
+  hintClasses,
+  labelClasses,
+  startOverClasses,
+} from '../catch-rate-estimator/fields';
 import {
   BOSS,
   CONDENSER_BASE,
@@ -350,7 +357,7 @@ function Calculator({
             : undefined
         }
         longForm
-        breakdown={phases ? 'Hunts by phase' : undefined}
+        breakdown={phases ? 'Hunts by step' : undefined}
         summary={
           <>
             {result && condenser && !result.complete ? (
@@ -387,9 +394,9 @@ function Calculator({
             {!result && (
               <GearPrompt
                 required={{
-                  'an Arcane trap': entries.arcane,
-                  'a Shadow trap': entries.shadow,
-                  'a Draconic trap': entries.draconic,
+                  'an Arcane weapon': entries.arcane,
+                  'a Shadow weapon': entries.shadow,
+                  'a Draconic weapon': entries.draconic,
                   'a base': entries.base,
                 }}
               />
@@ -424,21 +431,21 @@ function Calculator({
               <legend className={styles.legend}>Your traps</legend>
               <ItemPicker
                 powerType="arcane"
-                label="Arcane trap (Windy Cheese)"
+                label="Arcane weapon (Windy Cheese)"
                 options={weapons.arcane}
                 value={entries.arcane}
                 onChange={set('arcane')}
               />
               <ItemPicker
                 powerType="shadow"
-                label="Shadow trap (Rainy Cheese)"
+                label="Shadow weapon (Rainy Cheese)"
                 options={weapons.shadow}
                 value={entries.shadow}
                 onChange={set('shadow')}
               />
               <ItemPicker
                 powerType="draconic"
-                label="Draconic trap (Dragonvine Cheese)"
+                label="Draconic weapon (Dragonvine Cheese)"
                 options={weapons.draconic}
                 value={entries.draconic}
                 onChange={set('draconic')}
@@ -536,6 +543,11 @@ function Calculator({
               </fieldset>
             </div>
           </div>
+          {JSON.stringify(toSaved(entries)) !== JSON.stringify(EMPTY_SAVED) && (
+            <button type="button" className={startOverClasses} onClick={() => loadGear(EMPTY)}>
+              Start over
+            </button>
+          )}
         </form>
       </CalculatorWorkspace>
 
@@ -838,7 +850,7 @@ function PhaseTable({ phases, condenser }: { phases: Phases; condenser: boolean 
                 Phase
               </th>
               <th scope="col" className={thClasses}>
-                Catches
+                Catch rate
               </th>
               <th scope="col" className={thClasses}>
                 Intensity per hunt

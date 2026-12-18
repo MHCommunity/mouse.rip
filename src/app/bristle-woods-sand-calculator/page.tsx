@@ -39,7 +39,9 @@ export default function BristleWoodsSandCalculatorPage() {
       <SandCalculator data={data} loot={loot} />
       <footer className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-(--muted)">
         <PageLink href="/locations/bristle-woods-rift">Mice and loot</PageLink>
-        <PageLink href={SHEET_URL}>Toast’s Sand Calculator</PageLink>
+        <span>
+          Based on Toast’s <PageLink href={SHEET_URL}>Sand Calculator</PageLink>
+        </span>
       </footer>
     </>
   );

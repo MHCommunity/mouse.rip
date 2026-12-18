@@ -50,7 +50,7 @@ test('the essence summary counts leftovers once and clearing returns focus to Al
   await aleth.fill('10');
   const result = page.getByRole('region', { name: 'After crafting' });
   await expect(result.getByRole('listitem')).toHaveText([/Cynd\s*1/, /Aleth\s*1/]);
-  await page.getByRole('button', { name: 'Clear amounts' }).click();
+  await page.getByRole('button', { name: 'Start over' }).click();
   await expect(aleth).toBeFocused();
   await expect(result.getByRole('listitem')).toHaveCount(0);
 });
@@ -78,8 +78,8 @@ async function pick(page: Page, label: string, text: string) {
 test('a phone can jump between the trap and a live night estimate', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/fort-rox-calculator', { waitUntil: 'networkidle' });
-  await expect(page.locator('#results')).toContainText('Choose a Shadow or Arcane trap and a base.');
-  await pick(page, 'Shadow trap', 'Dark Magic Mirror');
+  await expect(page.locator('#results')).toContainText('Choose a Shadow or Arcane weapon and a base.');
+  await pick(page, 'Shadow weapon', 'Dark Magic Mirror');
   await expect(page.locator('#results')).toContainText('Choose a base.');
   await pick(page, 'Base', 'Clockwork');
   const results = page.locator('#results');
@@ -112,7 +112,7 @@ test('the islands summary and table follow the selected board', async ({ page })
 
 test('a sand shortfall updates while the hunt estimate stays in place', async ({ page }) => {
   await page.goto('/bristle-woods-sand-calculator', { waitUntil: 'networkidle' });
-  await pick(page, 'Trap', 'Timesplit');
+  await pick(page, 'Weapon', 'Timesplit');
   await pick(page, 'Base', 'Clockwork');
   const result = page.locator('#results');
   const sand = page.getByLabel('Your Time Sand');
@@ -146,9 +146,9 @@ test('the Furoma Rift cheese choices follow the battery range', async ({ page })
 
 test('Moussu Picchu keeps phase odds but drops the climb estimate with a Storm Condenser', async ({ page }) => {
   await page.goto('/moussu-picchu-calculator', { waitUntil: 'networkidle' });
-  await pick(page, 'Arcane trap (Windy Cheese)', 'Event Horizon');
-  await pick(page, 'Shadow trap (Rainy Cheese)', 'Dark Magic Mirror');
-  await pick(page, 'Draconic trap (Dragonvine Cheese)', 'Dragon Slayer');
+  await pick(page, 'Arcane weapon (Windy Cheese)', 'Event Horizon');
+  await pick(page, 'Shadow weapon (Rainy Cheese)', 'Dark Magic Mirror');
+  await pick(page, 'Draconic weapon (Dragonvine Cheese)', 'Dragon Slayer');
   await pick(page, 'Base', 'Forecaster');
   await expect(page.locator('#results dd')).toHaveCount(2);
   const hunts = page.locator('#results dd').first();
@@ -166,7 +166,7 @@ test('long trap names wrap in the picker on a narrow phone', async ({ page }) =>
   await page.setViewportSize({ width: 320, height: 760 });
   await page.goto('/moussu-picchu-calculator', { waitUntil: 'networkidle' });
   const name = 'Chrome Dragon Slayer Cannon';
-  const trap = page.getByRole('combobox', { name: /Draconic trap/ });
+  const trap = page.getByRole('combobox', { name: /Draconic weapon/ });
   await trap.fill('Dragon Slayer');
   const choice = page.getByRole('option', { name, exact: true });
   const text = choice.getByText(name, { exact: true });
@@ -194,7 +194,7 @@ test('a saved Prestige setup restores its floor, keeps Bristle Woods charms and 
   await expect(rate).toHaveValue('');
   const floor = page.getByLabel('Highest Umbra floor');
   await expect(floor).toHaveValue('100');
-  const catches = page.locator('td[data-label="Catches"]').last();
+  const catches = page.locator('td[data-label="Catch rate"]').last();
   // The table includes the 85% attraction rate for Brie String Cheese.
   await expect(catches).toHaveText('57.6%');
   await page.getByRole('button', { name: 'Undo', exact: true }).click();
@@ -250,7 +250,7 @@ test.describe('touch input', () => {
     const jump = page.getByRole('link', { name: /See results/ });
     await expect(jump).toHaveCount(0);
     for (const [label, text] of [
-      ['Shadow trap', 'Dark Magic Mirror'],
+      ['Shadow weapon', 'Dark Magic Mirror'],
       ['Base', 'Clockwork'],
     ]) {
       const picker = page.getByRole('combobox', { name: label, exact: true });

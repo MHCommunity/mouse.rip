@@ -8,7 +8,8 @@ import { Link } from '@/components/site-link';
 import { PowerTypeName } from '@/components/power-type';
 import controls from '@/components/field-guide/controls.module.css';
 import clsx from 'clsx';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useId, useMemo, useState } from 'react';
+import { formatNumber } from '@/utils';
 
 import { ItemPicker, type PickerOption } from '@/components/item-picker';
 import { itemAbbreviations } from '@/lib/item-abbreviations';
@@ -268,6 +269,10 @@ export function NumberField({
   // What's being typed, kept apart from the number while the field has focus. Without it an emptied field refills
   // with its default under the cursor, and a number over the maximum is rewritten before it's finished.
   const [typing, setTyping] = useState<string | null>(null);
+  // The number is held to the range as it's typed; say so rather than change it without a word.
+  const typed = typing === null || typing === '' ? undefined : Number(typing);
+  const outOfRange = typed !== undefined && Number.isFinite(typed) && (typed < min || typed > max);
+  const messageId = useId();
   return (
     <label className={labelClasses}>
       <span>
@@ -282,6 +287,8 @@ export function NumberField({
         min={min}
         max={max}
         className={fieldClasses}
+        aria-invalid={outOfRange || undefined}
+        aria-describedby={outOfRange ? messageId : undefined}
         value={typing ?? value ?? ''}
         onChange={(event) => {
           setTyping(event.target.value);
@@ -290,6 +297,11 @@ export function NumberField({
         }}
         onBlur={() => setTyping(null)}
       />
+      {outOfRange && (
+        <span id={messageId} className="text-xs font-normal text-rose-700 dark:text-rose-400">
+          Enter a number from {formatNumber(min)} to {formatNumber(max)}.
+        </span>
+      )}
     </label>
   );
 }
@@ -299,11 +311,14 @@ export function LevelSelect({
   value,
   max,
   onChange,
+  names,
 }: {
   label: string;
   value: number | undefined;
   max: number;
   onChange: (value: number) => void;
+  /** What the game calls each level, shown after it: "Level 2 (Silver Ballista)". */
+  names?: Record<number, { name: string }>;
 }) {
   return (
     <label className={labelClasses}>
@@ -311,7 +326,7 @@ export function LevelSelect({
       <select className={fieldClasses} value={value ?? 0} onChange={(event) => onChange(Number(event.target.value))}>
         {Array.from({ length: max + 1 }, (_, level) => (
           <option value={level} key={level}>
-            {level ? 'Level ' + level : 'None'}
+            {level ? 'Level ' + level + (names?.[level] ? ` (${names[level].name})` : '') : 'None'}
           </option>
         ))}
       </select>

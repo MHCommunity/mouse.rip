@@ -21,7 +21,14 @@ import { itemImageUrl } from '@/lib/image-urls';
 import { useStoredState } from '@/lib/use-stored-state';
 import { formatNumber } from '@/utils';
 
-import { NumberField, Toggle, fieldClasses, hintClasses, labelClasses } from '../catch-rate-estimator/fields';
+import {
+  NumberField,
+  Toggle,
+  fieldClasses,
+  hintClasses,
+  labelClasses,
+  startOverClasses,
+} from '../catch-rate-estimator/fields';
 import {
   ATTUNED_INDUCTION_BASE,
   ENERCHI_PER_BRANCH,
@@ -605,6 +612,11 @@ function Calculator({
               </fieldset>
             </div>
           </div>
+          {JSON.stringify(toSaved(entries)) !== JSON.stringify(EMPTY_SAVED) && (
+            <button type="button" className={startOverClasses} onClick={() => loadGear(EMPTY)}>
+              Start over
+            </button>
+          )}
         </form>
       </CalculatorWorkspace>
 
@@ -756,13 +768,13 @@ function LevelTable({ cycle, cheeseName }: { cycle: WholeCycle; cheeseName: (typ
               Cheese
             </th>
             <th scope="col" className={thClasses}>
-              Catches
+              Catch rate
             </th>
             <th scope="col" className={thClasses}>
               Hunts
             </th>
             <th scope="col" className={thClasses}>
-              Pieces
+              Cheese used
             </th>
             <th scope="col" className={thClasses}>
               Battery Fragments
@@ -786,13 +798,13 @@ function LevelTable({ cycle, cheeseName }: { cycle: WholeCycle; cheeseName: (typ
               >
                 <PageLink href={itemHref(row.cheese)}>{cheeseName(row.cheese)}</PageLink>
               </td>
-              <td data-label="Catches" className={tdClasses}>
+              <td data-label="Catch rate" className={tdClasses}>
                 {percent(row.catchRate)}
               </td>
               <td data-label="Hunts" className={tdClasses}>
                 {formatNumber(row.hunts)}
               </td>
-              <td data-label="Pieces" className={tdClasses}>
+              <td data-label="Cheese used" className={tdClasses}>
                 {formatNumber(row.pieces)}
               </td>
               <td data-label="Battery Fragments" className={tdClasses}>
@@ -810,7 +822,7 @@ function LevelTable({ cycle, cheeseName }: { cycle: WholeCycle; cheeseName: (typ
             <td data-label="Hunts" className={totalTdClasses}>
               {formatNumber(cycle.totals.hunts)}
             </td>
-            <td data-label="Pieces" className={totalTdClasses}>
+            <td data-label="Cheese used" className={totalTdClasses}>
               {formatNumber(cycle.totals.pieces)}
             </td>
             <td data-label="Battery Fragments" className={totalTdClasses}>

@@ -22,6 +22,7 @@ import {
   TableRegion,
 } from '@/components/field-guide/calculator';
 import styles from '@/components/field-guide/calculator.module.css';
+import { startOverClasses } from '../catch-rate-estimator/fields';
 import {
   CHEESE_NAMES,
   bestStrategy,
@@ -127,7 +128,7 @@ export default function QuesoPumpCalculator() {
       plains: overrides.slice(0, 4).map((v) => Number(v || plains || 100)),
       quarry: overrides.slice(4).map((v) => Number(v || quarry || 100)),
     },
-    nachore: parseInt(nachore || '0', 10),
+    nachore: /^\d+$/.test(nachore) ? parseInt(nachore, 10) : 0,
     pumpLevel,
     useMagicEssence,
     useOesb,
@@ -153,8 +154,7 @@ export default function QuesoPumpCalculator() {
         description={
           <>
             Compare cheeses for mining Nachore in <PageLink href="/locations/cantera-quarry">Cantera Quarry</PageLink>{' '}
-            for your next <PageLink href="/locations/queso-river">Queso River</PageLink> pump upgrade. Based on fysh's
-            Queso Canyon Resource Calculator.
+            for your next <PageLink href="/locations/queso-river">Queso River</PageLink> pump upgrade.
           </>
         }
       />
@@ -174,9 +174,15 @@ export default function QuesoPumpCalculator() {
                 ]}
               />
               <p>
-                {formatNumber(best.pumping)} hunts pumping, {formatNumber(best.farming)} farming leaves and{' '}
-                {formatNumber(best.mining)} mining {formatNumber(options.nachore)} Nachore.
+                {formatNumber(best.pumping)} hunts pumping
+                {best.farming > 0 && <>, {formatNumber(best.farming)} hunts farming leaves</>} and{' '}
+                {formatNumber(best.mining)} hunts mining for {formatNumber(options.nachore)} Nachore.
               </p>
+              {!custom && (
+                <p className="mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400">
+                  Assumes you catch every mouse. Enter your catch rates for a closer estimate.
+                </p>
+              )}
               {perfect && (
                 <p>
                   At 100% catch rates, {best.name} takes {formatNumber(perfect.hunts)} hunts.
@@ -200,6 +206,8 @@ export default function QuesoPumpCalculator() {
                 </p>
               )}
             </>
+          ) : !/^\d*$/.test(nachore) ? (
+            <p role="alert">Enter a whole number of Nachore, such as 1000.</p>
           ) : !valid ? (
             <p role="alert">Enter catch rates from 0 to 100%.</p>
           ) : options.nachore > 0 ? (
@@ -239,7 +247,8 @@ export default function QuesoPumpCalculator() {
                 autoComplete="off"
                 placeholder="e.g. 1000"
                 value={nachore}
-                onChange={(e: ChangeEvent<HTMLInputElement>) => setNachore(e.target.value.replace(/[^0-9]/g, ''))}
+                aria-invalid={!/^\d*$/.test(nachore)}
+                onChange={(e: ChangeEvent<HTMLInputElement>) => setNachore(e.target.value.trim())}
               />
             </label>
           </div>
@@ -329,6 +338,11 @@ export default function QuesoPumpCalculator() {
               Queso Pump Charms (×2 pump)
             </label>
           </fieldset>
+          {JSON.stringify(entries) !== JSON.stringify(EMPTY) && (
+            <button type="button" className={startOverClasses} onClick={() => setEntries(EMPTY)}>
+              Start over
+            </button>
+          )}
         </form>
       </CalculatorWorkspace>
 
@@ -401,6 +415,10 @@ export default function QuesoPumpCalculator() {
           </table>
         </TableRegion>
       )}
+      <footer className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-(--muted)">
+        <PageLink href="/locations/cantera-quarry">Mice and loot</PageLink>
+        <span>Based on fysh’s Queso Canyon Resource Calculator</span>
+      </footer>
     </>
   );
 }

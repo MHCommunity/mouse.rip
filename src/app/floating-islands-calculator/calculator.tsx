@@ -8,6 +8,7 @@ import clsx from 'clsx';
 import React, { type ChangeEvent } from 'react';
 
 import { useStoredState } from '@/lib/use-stored-state';
+import { startOverClasses } from '../catch-rate-estimator/fields';
 
 import { StatIcon } from '@/components/trap-stat';
 import { ItemPicker } from '@/components/item-picker';
@@ -312,7 +313,7 @@ export function FloatingIslandsCalculator({ islands }: { islands: Island[] }) {
       >
         <form
           data-plan={JSON.stringify(entries)}
-          className={clsx(styles.panel, 'space-y-5')}
+          className="space-y-5"
           aria-label="Floating Islands calculator"
           onSubmit={(e) => e.preventDefault()}
         >
@@ -333,122 +334,130 @@ export function FloatingIslandsCalculator({ islands }: { islands: Island[] }) {
               return { powerType: trap.powerType, power: String(trap.power), luck: String(trap.luck), wardenRate: '' };
             }}
           />
-          <div className="grid gap-4 sm:grid-cols-2">
-            <ItemPicker
-              label="Island type"
-              required
-              value={island?.powerType ?? ''}
-              onChange={set('powerType')}
-              options={islands.map(({ powerType, label }) => ({
-                value: powerType,
-                name: label,
-                image: `/images/power-types/${powerType}.png`,
-              }))}
-            />
+          <div className="grid items-start gap-5 md:grid-cols-2">
+            <fieldset className={clsx(styles.panel, 'space-y-4')}>
+              <legend className={styles.legend}>Your trap</legend>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <ItemPicker
+                  label="Island type"
+                  required
+                  value={island?.powerType ?? ''}
+                  onChange={set('powerType')}
+                  options={islands.map(({ powerType, label }) => ({
+                    value: powerType,
+                    name: label,
+                    image: `/images/power-types/${powerType}.png`,
+                  }))}
+                />
 
-            <label className={labelClasses}>
-              Altitude
-              <select
-                className={selectClasses}
-                value={highAltitude ? 'high' : 'low'}
-                onChange={(e) => set('highAltitude')(e.target.value === 'high')}
-              >
-                <option value="low">Low altitude</option>
-                <option value="high">High altitude (double loot)</option>
-              </select>
-            </label>
-
-            <label className={labelClasses}>
-              <span>
-                <StatIcon stat="power" /> Trap power
-              </span>
-              <Input
-                type="text"
-                inputMode="numeric"
-                autoComplete="off"
-                placeholder="e.g. 17631"
-                value={power}
-                onChange={(e: ChangeEvent<HTMLInputElement>) => set('power')(e.target.value.replace(/[^0-9]/g, ''))}
-              />
-            </label>
-
-            <label className={labelClasses}>
-              <span>
-                <StatIcon stat="luck" /> Trap luck
-              </span>
-              <Input
-                type="text"
-                inputMode="numeric"
-                autoComplete="off"
-                placeholder="e.g. 82"
-                value={luck}
-                onChange={(e: ChangeEvent<HTMLInputElement>) => set('luck')(e.target.value.replace(/[^0-9]/g, ''))}
-              />
-            </label>
-          </div>
-
-          <fieldset>
-            <legend className="text-sm font-medium text-zinc-950 dark:text-white">Board, first tile to last</legend>
-            <div className="mt-1.5 grid grid-cols-2 gap-4">
-              {tiles.map((tile, index) => (
-                <label key={index} className={clsx(labelClasses, 'font-normal text-zinc-600 dark:text-zinc-400')}>
-                  Tile {index + 1}
+                <label className={labelClasses}>
+                  Altitude
                   <select
                     className={selectClasses}
-                    value={tile}
-                    onChange={(e) => setTile(index, e.target.value as Tile)}
+                    value={highAltitude ? 'high' : 'low'}
+                    onChange={(e) => set('highAltitude')(e.target.value === 'high')}
                   >
-                    {TILES.map((t) => (
-                      <option key={t} value={t}>
-                        {TILE_LABELS[t]}
-                      </option>
-                    ))}
+                    <option value="low">Low altitude</option>
+                    <option value="high">High altitude (double loot)</option>
                   </select>
                 </label>
-              ))}
-            </div>
-          </fieldset>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <fieldset className="flex flex-col gap-y-2">
-              <legend className="mb-1.5 text-sm font-medium text-zinc-950 dark:text-white">
-                <PageLink href="/items/bottled-wind-stat-item">Bottled Wind</PageLink>
-              </legend>
-              <label className={checkboxLabelClasses}>
-                <input
-                  type="checkbox"
-                  checked={windBefore}
-                  onChange={(e) => set('windBefore')(e.target.checked)}
-                  className={checkboxClasses}
+                <label className={labelClasses}>
+                  <span>
+                    <StatIcon stat="power" /> Trap power
+                  </span>
+                  <Input
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    placeholder="e.g. 17631"
+                    value={power}
+                    onChange={(e: ChangeEvent<HTMLInputElement>) => set('power')(e.target.value.replace(/[^0-9]/g, ''))}
+                  />
+                </label>
+
+                <label className={labelClasses}>
+                  <span>
+                    <StatIcon stat="luck" /> Trap luck
+                  </span>
+                  <Input
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    placeholder="e.g. 82"
+                    value={luck}
+                    onChange={(e: ChangeEvent<HTMLInputElement>) => set('luck')(e.target.value.replace(/[^0-9]/g, ''))}
+                  />
+                </label>
+              </div>
+              <label className={labelClasses}>
+                {bossName} catch rate (%)
+                <Input
+                  type="text"
+                  inputMode="decimal"
+                  autoComplete="off"
+                  placeholder={computedWarden !== undefined ? (computedWarden * 100).toFixed(1) : 'e.g. 50'}
+                  value={wardenRate}
+                  onChange={(e: ChangeEvent<HTMLInputElement>) => set('wardenRate')(decimalInput(e.target.value))}
                 />
-                Before the treasure
-              </label>
-              <label className={checkboxLabelClasses}>
-                <input
-                  type="checkbox"
-                  checked={windAfter}
-                  onChange={(e) => set('windAfter')(e.target.checked)}
-                  className={checkboxClasses}
-                />
-                At the treasure
+                <span className="text-xs font-normal text-zinc-500 dark:text-zinc-400">
+                  Leave blank to calculate it from your power and luck.
+                </span>
               </label>
             </fieldset>
-
-            <label className={labelClasses}>
-              {bossName} catch rate (%)
-              <Input
-                type="text"
-                inputMode="decimal"
-                autoComplete="off"
-                placeholder={computedWarden !== undefined ? (computedWarden * 100).toFixed(1) : 'e.g. 50'}
-                value={wardenRate}
-                onChange={(e: ChangeEvent<HTMLInputElement>) => set('wardenRate')(decimalInput(e.target.value))}
-              />
-              <span className="text-xs font-normal text-zinc-500 dark:text-zinc-400">
-                Leave blank to calculate it from your power and luck.
-              </span>
-            </label>
+            <fieldset className={clsx(styles.panel, 'space-y-4')}>
+              <legend className={styles.legend}>Your run</legend>
+              <fieldset>
+                <legend className="text-sm font-medium text-zinc-950 dark:text-white">Board, first tile to last</legend>
+                <div className="mt-1.5 grid grid-cols-2 gap-4">
+                  {tiles.map((tile, index) => (
+                    <label key={index} className={clsx(labelClasses, 'font-normal text-zinc-600 dark:text-zinc-400')}>
+                      Tile {index + 1}
+                      <select
+                        className={selectClasses}
+                        value={tile}
+                        onChange={(e) => setTile(index, e.target.value as Tile)}
+                      >
+                        {TILES.map((t) => (
+                          <option key={t} value={t}>
+                            {TILE_LABELS[t]}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              <fieldset className="flex flex-col gap-y-2">
+                <legend className="mb-1.5 text-sm font-medium text-zinc-950 dark:text-white">
+                  <PageLink href="/items/bottled-wind-stat-item">Bottled Wind</PageLink>
+                </legend>
+                <label className={checkboxLabelClasses}>
+                  <input
+                    type="checkbox"
+                    checked={windBefore}
+                    onChange={(e) => set('windBefore')(e.target.checked)}
+                    className={checkboxClasses}
+                  />
+                  Before the treasure
+                </label>
+                <label className={checkboxLabelClasses}>
+                  <input
+                    type="checkbox"
+                    checked={windAfter}
+                    onChange={(e) => set('windAfter')(e.target.checked)}
+                    className={checkboxClasses}
+                  />
+                  At the treasure
+                </label>
+              </fieldset>
+            </fieldset>
           </div>
+          {JSON.stringify(entries) !== JSON.stringify(EMPTY) && (
+            <button type="button" className={startOverClasses} onClick={() => setEntries(EMPTY)}>
+              Start over
+            </button>
+          )}
         </form>
       </CalculatorWorkspace>
 
@@ -582,7 +591,8 @@ export function FloatingIslandsCalculator({ islands }: { islands: Island[] }) {
         <SectionHeading id="fi-rerolls-heading">Board reroll odds</SectionHeading>
         <p className="mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400">
           Choose your <PageLink href="/items/oculus-stat-item">Skyfarer's Oculus</PageLink> level. “Boards needed”
-          includes the first board, so subtract one for rerolls. The spreadsheet simulated 15,000 boards per setup.
+          includes the first board, so subtract one for rerolls. The Floating Islands Sim this is based on simulated
+          15,000 boards per setup.
         </p>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <label className={labelClasses}>

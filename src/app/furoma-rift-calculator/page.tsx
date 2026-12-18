@@ -8,7 +8,7 @@ import { PageLink } from '@/components/page-link';
 import { getCatchRateData, getItemDrops, getSetupLoot } from '@/lib/game-data';
 
 import { FuromaRiftCalculator } from './calculator';
-import { LOCATION, furomaRiftData, pagodaLoot, trainingGroundsEnerchi } from './data';
+import { LOCATION, TOAST_SHEET, ULVER_SHEET, furomaRiftData, pagodaLoot, trainingGroundsEnerchi } from './data';
 
 export default function FuromaRiftCalculatorPage() {
   // Read at build time; only the Furoma Rift's populations, the Rift weapons, and the Pagoda's drops reach the browser.
@@ -34,6 +34,10 @@ export default function FuromaRiftCalculatorPage() {
       <FuromaRiftCalculator data={data} loot={loot} enerchi={enerchi} />
       <footer className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-(--muted)">
         <PageLink href="/locations/furoma-rift">Mice and loot</PageLink>
+        <span>
+          Based on Toast’s <PageLink href={TOAST_SHEET}>Furoma Rift Battery Calculator</PageLink> and Ulver’s{' '}
+          <PageLink href={ULVER_SHEET}>Furoma Rift Cycle Calculator</PageLink>
+        </span>
       </footer>
     </>
   );
