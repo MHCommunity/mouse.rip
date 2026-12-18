@@ -448,7 +448,9 @@ function Calculator({
                   <Toggle checked={entries.scaleBonus} onChange={set('scaleBonus')}>
                     Add one Dragon Scale per drop
                   </Toggle>
-                  <p className={hintClasses}>MHCT combines traps, so some catches may already include this bonus.</p>
+                  <p className={hintClasses}>
+                    MHCT drop rates mix hunts with and without this weapon, so this can count the bonus twice.
+                  </p>
                 </div>
               )}
               <ItemPicker label="Base" options={bases} value={entries.base} onChange={set('base')} />

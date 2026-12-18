@@ -295,11 +295,15 @@ export function FloatingIslandsCalculator({ islands }: { islands: Island[] }) {
                     <> Expect {amount(headline.total.corsairsCurd)} Corsair's Curd.</>
                   )}
                 </p>
-                <p className="mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400">
-                  Catch rate {percent(rates.catchRate)}, resource mice caught {percent(rates.resourceCatchRate)} of
-                  hunts, {boss ? <BossNames boss={boss} /> : bossLower} {percent(wardenCatchRate ?? 0)}
-                  {entered && ' (entered)'}.
-                </p>
+                <ul className="mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400">
+                  <li>Catch rate: {percent(rates.catchRate)}</li>
+                  <li>Resource mice caught: {percent(rates.resourceCatchRate)} of hunts</li>
+                  <li>
+                    {boss ? <BossNames boss={boss} /> : bossLower[0].toUpperCase() + bossLower.slice(1)} catch rate:{' '}
+                    {percent(wardenCatchRate ?? 0)}
+                    {entered && ' (entered)'}
+                  </li>
+                </ul>
               </>
             ) : null}
             {!result && <p>Enter your trap power to see the loot estimate. Leave luck blank for zero.</p>}

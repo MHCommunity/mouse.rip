@@ -15,7 +15,7 @@ Plant two seeds to grow peppers for the [Jungle of Dread](/locations/jungle-of-d
 
 </div>
 
-## A few things to keep in mind
+## Notes
 
 - Shadow is effective against all six mice.
 - Check your setup in the [catch rate estimator](/catch-rate-estimator) or compare power types on the [minlucks](/minlucks) page.

@@ -329,7 +329,7 @@ export function RankUpCalculator({
               <div className="mt-5 border-t border-zinc-200 pt-5 dark:border-zinc-800">
                 <div className="max-w-sm">
                   <ItemPicker
-                    label="In catches of (optional)"
+                    label="Mouse to count catches for (optional)"
                     options={mouseOptions}
                     value={mouse?.name ?? ''}
                     onChange={(name) => change({ mouse: name })}
