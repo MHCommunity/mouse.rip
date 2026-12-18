@@ -123,7 +123,6 @@ export function Share({ results = false }: { results?: boolean }) {
             Download CSV
           </button>
         </ResultOptions>
-        <p>Links include what you entered. Saved setups and your item list stay on this device.</p>
         <span role="status">{status}</span>
         {manual && (
           <textarea
