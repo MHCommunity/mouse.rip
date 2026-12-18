@@ -99,6 +99,48 @@ function PotionRows({ rows, type }: { rows: Sources['potionUses']; type?: string
   );
 }
 
+type ShopRow = Sources['shops'][number];
+
+/** Shops that sell an item at the same price and terms, so Gouda's 42 identical listings read as one row. */
+function shopGroups(rows: ShopRow[]) {
+  const groups = new Map<string, ShopRow[]>();
+  for (const row of rows) {
+    const key = JSON.stringify([row.gold_cost, row.item_costs, row.requirements]);
+    groups.set(key, [...(groups.get(key) ?? []), row]);
+  }
+  return [...groups.values()]
+    .map((shops) => ({ shops: shops.toSorted((a, b) => a.shop.localeCompare(b.shop)) }))
+    .sort((a, b) => b.shops.length - a.shops.length || a.shops[0].gold_cost - b.shops[0].gold_cost);
+}
+
+function ShopName({ row }: { row: ShopRow }) {
+  const href = shopLink(row.shop);
+  // Native fragment navigation, so the browser scrolls to the listing on the location page.
+  return href ? (
+    <a className="source-link" href={href + '#shop-' + row.type}>
+      {row.shop}
+    </a>
+  ) : (
+    <>{row.shop}</>
+  );
+}
+
+function ShopPrice({ row }: { row: ShopRow }) {
+  return (
+    <>
+      {row.gold_cost > 0 && formatNumber(row.gold_cost) + ' gold'}
+      {row.gold_cost > 0 && row.item_costs.length > 0 && ' + '}
+      <Parts parts={row.item_costs} />
+      {!row.gold_cost && !row.item_costs.length && 'No listed cost'}
+      {row.requirements.length > 0 && (
+        <span className="block text-(--muted)">
+          Requires <Parts parts={row.requirements} />
+        </span>
+      )}
+    </>
+  );
+}
+
 export function Obtain({ sources }: { sources: Sources }) {
   return (
     <>
@@ -134,35 +176,37 @@ export function Obtain({ sources }: { sources: Sources }) {
       />
       <SourceList
         title="Recorded shop prices"
-        rows={sources.shops}
-        render={(row) => {
-          const href = shopLink(row.shop);
-          return (
-            <>
-              <span>
-                {href ? (
-                  // Native fragment navigation opens the enclosing shop disclosure.
-                  <a className="source-link" href={href + '#shop-' + row.type}>
-                    {row.shop}
-                  </a>
-                ) : (
-                  row.shop
-                )}
-              </span>
-              <span>
-                {row.gold_cost > 0 && formatNumber(row.gold_cost) + ' gold'}
-                {row.gold_cost > 0 && row.item_costs.length > 0 && ' + '}
-                <Parts parts={row.item_costs} />
-                {!row.gold_cost && !row.item_costs.length && 'No listed cost'}
-                {row.requirements.length > 0 && (
-                  <span className="block text-(--muted)">
-                    Requires <Parts parts={row.requirements} />
-                  </span>
-                )}
-              </span>
-            </>
-          );
-        }}
+        rows={shopGroups(sources.shops)}
+        render={(group) => (
+          <>
+            <span>
+              {group.shops.length <= 3 ? (
+                group.shops.map((row, i) => (
+                  <React.Fragment key={row.shop}>
+                    {i > 0 && ', '}
+                    <ShopName row={row} />
+                  </React.Fragment>
+                ))
+              ) : (
+                <details>
+                  <summary className="cursor-pointer font-semibold text-(--plum)">
+                    {formatNumber(group.shops.length)} shops
+                  </summary>
+                  <ul className="mt-1 space-y-1">
+                    {group.shops.map((row) => (
+                      <li key={row.shop}>
+                        <ShopName row={row} />
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
+            </span>
+            <span>
+              <ShopPrice row={group.shops[0]} />
+            </span>
+          </>
+        )}
       />
       {sources.shops.length > 0 && (
         <p className="mt-2 text-sm text-(--muted)">Stock and prices can change during events.</p>
@@ -199,9 +243,7 @@ export function ItemUses({ sources, type }: { sources: Sources; type: string }) 
     return null;
   return (
     <section>
-      <SectionHeading id="uses">
-        {sources.parts.length || sources.discards ? 'Uses' : 'What you can make or buy'}
-      </SectionHeading>
+      <SectionHeading id="uses">Uses</SectionHeading>
       {sources.discards && (
         <p className="mt-3 text-sm">The Hunter’s Hammer discards this item without giving you any parts.</p>
       )}

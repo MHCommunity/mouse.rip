@@ -9,7 +9,7 @@ import React from 'react';
 
 import { SectionLinks } from '@/components/field-guide/section-links';
 import { Breadcrumbs } from '@/components/breadcrumbs';
-import { ExternalRefs } from '@/components/external-refs';
+import { ExternalRefs, wikiUrl } from '@/components/external-refs';
 import { Profile } from '@/components/field-guide/profile';
 import { Link } from '@/components/site-link';
 
@@ -206,12 +206,35 @@ function tagCountsFor(classification: string): Map<string, number> {
   return counts;
 }
 
+function statsOf(item: GameItem) {
+  return item.has_stats && typeof item.has_stats === 'object' ? item.has_stats : null;
+}
+
+/** "Other Tactical weapons" for a weapon, "Related bases" for the rest. */
+function relatedTitle(item: GameItem): string {
+  const type = statsOf(item)?.power_type;
+  return item.classification === 'weapon' && type
+    ? `Other ${powerTypeLabel(type)} weapons`
+    : `Related ${classificationLabel(item.classification).toLowerCase()}`;
+}
+
 /**
  * Items of the same classification that share the most telling tags with this one. A tag on more than a quarter of
  * them ("convertibles", "treasure_chests") says nothing; rarer shared tags count for more.
  */
 function relatedItems(item: GameItem): GameItem[] {
   const peers = itemsWithClassification(item.classification);
+  // A weapon's nearest match is another of its power type at about the same power.
+  const stats = statsOf(item);
+  if (item.classification === 'weapon' && stats?.power_type && stats.power) {
+    const power = stats.power;
+    return peers
+      .filter((peer) => peer.id !== item.id && !peer.is_skin && statsOf(peer)?.power_type === stats.power_type)
+      .map((peer) => ({ peer, gap: Math.abs((statsOf(peer)?.power ?? 0) - power) }))
+      .sort((a, b) => a.gap - b.gap || a.peer.name.localeCompare(b.peer.name))
+      .slice(0, 8)
+      .map(({ peer }) => peer);
+  }
   const counts = tagCountsFor(item.classification);
   const weights = new Map<string, number>();
   for (const tag of new Set(item.tags ?? [])) {
@@ -398,6 +421,9 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
     sources.madeWithPotion.length ||
     sources.smashedFrom.length,
   );
+  // Bait without a source already says so beside its picture; adventure, title and egg items explain themselves.
+  const noSource =
+    !canObtain && !mapRelations.length && !entry && !achievement && !egg && item.classification !== 'bait';
   const related = relatedItems(item);
   const skinFor = skinTarget(item);
   const skins = (stats?.has_skins && stats.skins ? stats.skins : [])
@@ -545,7 +571,7 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
               'contents',
               openingEffects[item.type] && !contents.length ? 'What it does' : "What's inside",
             ],
-          canObtain && ['obtain', 'How to get it'],
+          (canObtain || noSource) && ['obtain', 'How to get it'],
           Boolean(
             sources.trades.length ||
             sources.ingredientFor.length ||
@@ -553,15 +579,12 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
             sources.parts.length ||
             sources.discards,
           ) && ['uses', 'Uses'],
-          mapRelations.length > 0 && [
-            'item-maps',
-            opensMap ? 'Maps it opens' : canObtain ? 'Which map awards it' : 'How to get it',
-          ],
+          mapRelations.length > 0 && ['item-maps', opensMap ? 'Maps it opens' : 'Which map awards it'],
           !hunts.length && pastBaitHunts.has(item.type) && ['past-hunts', 'Past hunts'],
           item.is_tradable && ['marketplace', 'Marketplace price'],
-          environments.length > 0 && ['environments', 'Locations'],
+          environments.length > 0 && ['environments', 'Where to use it'],
           skins.length > 0 && ['skins', 'Skins'],
-          paragraphs.length > 0 && ['about-item', entry ? 'Adventure Book' : 'About'],
+          paragraphs.length > 0 && ['about-item', entry ? 'From the Adventure Book' : 'From the game'],
         ]}
       />
 
@@ -621,13 +644,25 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
         mapRelations={mapRelations}
         itemSlugs={slugsForRelations(mapRelations)}
       />
+      {noSource && (
+        <section className="mt-8">
+          <SectionHeading id="obtain">How to get it</SectionHeading>
+          <p className="mt-3 text-sm/6">
+            No source recorded.{' '}
+            <a className="source-link" href={wikiUrl(item.name)} target="_blank" rel="noopener noreferrer">
+              Check MHWiki
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </p>
+        </section>
+      )}
       {!hunts.length && <HuntHistory type={item.type} />}
 
       {item.is_tradable && <MarketPrice itemId={item.id} />}
 
       {environments.length > 0 && (
         <section className="mt-8">
-          <SectionHeading id="environments">Where you can use it</SectionHeading>
+          <SectionHeading id="environments">Where to use it</SectionHeading>
           <div className="mt-3 flex flex-wrap gap-2">
             {environments.map((environment) =>
               environment.id ? (
@@ -669,7 +704,7 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
 
       {paragraphs.length > 0 && (
         <section className="mt-10">
-          <SectionHeading id="about-item">{entry ? 'From the Adventure Book' : 'About this item'}</SectionHeading>
+          <SectionHeading id="about-item">{entry ? 'From the Adventure Book' : 'From the game'}</SectionHeading>
           <div className="mt-3 max-w-3xl space-y-3 text-base/7 text-pretty text-zinc-600 dark:text-zinc-300">
             {paragraphs.map((paragraph, index) => (
               <p key={index}>{paragraph}</p>
@@ -680,7 +715,7 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
 
       {related.length > 0 && (
         <section className="mt-10">
-          <SectionHeading>Related {classificationLabel(item.classification).toLowerCase()}</SectionHeading>
+          <SectionHeading>{relatedTitle(item)}</SectionHeading>
           <ul className="mt-4 flex flex-wrap gap-2">
             {related.map((peer) => (
               <li key={peer.id}>

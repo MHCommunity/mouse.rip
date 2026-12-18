@@ -9,7 +9,7 @@ import { compactSearchText } from '@/lib/normalize-search-text';
 import { SearchField } from '@/components/field-guide/search-field';
 
 import { loadMouseIndex, type IndexedMouse } from '@/lib/client-index';
-import { POWER_TYPES, POWER_TYPE_CHIP, bestPowerTypes, powerTypeLabel } from '@/lib/power-types';
+import { POWER_TYPES, POWER_TYPE_CHIP, isWeakTo, powerTypeLabel } from '@/lib/power-types';
 import { mouseGroupImageUrl, mouseImageUrl } from '@/lib/image-urls';
 import { GameImage } from '@/components/game-image';
 import { SectionHeading } from '@/components/section-heading';
@@ -112,7 +112,7 @@ export function MiceBrowser({
     const q = compactSearchText(query);
     return mice
       .filter((mouse) => {
-        if (activePower && !bestPowerTypes(mouse.eff).includes(activePower)) return false;
+        if (activePower && !isWeakTo(mouse.eff, activePower)) return false;
         if (q ? !compactSearchText(mouse.name).includes(q) : !mouse.name.includes(query.trim())) return false;
         return true;
       })
@@ -204,35 +204,42 @@ export function MiceBrowser({
             {activePower && <> weak to {powerTypeLabel(activePower)}</>}.
           </p>
         ) : (
-          <ul className="mt-8 flex flex-wrap gap-2">
-            {results.slice(0, cap).map((mouse) => {
-              const slug = mouse.type.replaceAll('_', '-');
-              return (
-                <li key={mouse.id}>
-                  <Link
-                    href={`/mice/${slug}`}
-                    className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-sm text-zinc-700 shadow-xs ring-1 ring-zinc-200 transition hover:text-pink-700 hover:ring-pink-300 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:text-pink-300 dark:hover:ring-pink-800"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={mouseImageUrl(slug)} alt="" loading="lazy" className="size-6 shrink-0" />
-                    {mouse.name}
-                  </Link>
-                </li>
-              );
-            })}
-            {results.length > cap && (
-              <li className="w-full pt-2 text-sm text-zinc-600 dark:text-zinc-400">
-                Showing the first {formatNumber(cap)} of {formatNumber(results.length)}.{' '}
-                <button
-                  type="button"
-                  onClick={() => setCap(results.length)}
-                  className="font-medium text-pink-700 underline underline-offset-2 hover:text-pink-900 dark:text-pink-300 dark:hover:text-pink-200"
-                >
-                  Show all {formatNumber(results.length)}
-                </button>
-              </li>
+          <>
+            {activePower && (
+              <p className="mt-6 text-sm text-zinc-600 dark:text-zinc-400">
+                Mice that every power type works on equally, such as Brown Mouse, aren’t listed.
+              </p>
             )}
-          </ul>
+            <ul className={activePower ? 'mt-4 flex flex-wrap gap-2' : 'mt-8 flex flex-wrap gap-2'}>
+              {results.slice(0, cap).map((mouse) => {
+                const slug = mouse.type.replaceAll('_', '-');
+                return (
+                  <li key={mouse.id}>
+                    <Link
+                      href={`/mice/${slug}`}
+                      className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-sm text-zinc-700 shadow-xs ring-1 ring-zinc-200 transition hover:text-pink-700 hover:ring-pink-300 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:text-pink-300 dark:hover:ring-pink-800"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={mouseImageUrl(slug)} alt="" loading="lazy" className="size-6 shrink-0" />
+                      {mouse.name}
+                    </Link>
+                  </li>
+                );
+              })}
+              {results.length > cap && (
+                <li className="w-full pt-2 text-sm text-zinc-600 dark:text-zinc-400">
+                  Showing the first {formatNumber(cap)} of {formatNumber(results.length)}.{' '}
+                  <button
+                    type="button"
+                    onClick={() => setCap(results.length)}
+                    className="font-medium text-pink-700 underline underline-offset-2 hover:text-pink-900 dark:text-pink-300 dark:hover:text-pink-200"
+                  >
+                    Show all {formatNumber(results.length)}
+                  </button>
+                </li>
+              )}
+            </ul>
+          </>
         )
       ) : (
         <div className="mt-8">

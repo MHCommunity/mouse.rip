@@ -7,6 +7,11 @@ function wikiName(name: string): string {
   return encodeURIComponent(name.trim().replaceAll(' ', '_'));
 }
 
+/** The MHWiki page for a mouse, item or location, by its name. */
+export function wikiUrl(name: string): string {
+  return `https://mhwiki.hitgrab.com/wiki/index.php/${wikiName(name)}`;
+}
+
 /**
  * Outbound "more info" links to community references. Pass `id` to add an MHCT
  * deep link (via the api.mouse.rip redirect, which maps our ids to MHCT's),
@@ -42,7 +47,7 @@ export function ExternalRefs({
       : []),
     {
       label: 'MHWiki',
-      href: `https://mhwiki.hitgrab.com/wiki/index.php/${wikiName(name)}`,
+      href: wikiUrl(name),
     },
     ...(id != null && kind !== 'locations'
       ? [

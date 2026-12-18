@@ -25,7 +25,7 @@ import { getTitles } from '@/lib/site-data';
 import { type Part, itemPath } from '@/lib/crafting';
 import { itemImageUrl, mouseImageUrl, locationImageUrl, titleImageUrl, mouseGroupImageUrl } from '@/lib/image-urls';
 import { formatCount, formatNumber, cleanDescription } from '@/utils';
-import { bestPowerTypes, type PowerType } from '@/lib/power-types';
+import { isWeakTo, type PowerType } from '@/lib/power-types';
 import { powerPages } from '@/lib/reference';
 import { GameImage } from '@/components/game-image';
 import { Link } from '@/components/site-link';
@@ -231,7 +231,7 @@ export function PowerIndex() {
   return (
     <div className={styles.grid}>
       {powerPages.map((power) => {
-        const count = mice.filter((m) => bestPowerTypes(m.effectivenesses).includes(power.slug)).length;
+        const count = mice.filter((m) => isWeakTo(m.effectivenesses, power.slug)).length;
         return (
           <Link className={styles.tile} href={power.href} key={power.slug}>
             <GameImage src={power.image} width={52} height={52} />
@@ -246,7 +246,7 @@ export function PowerIndex() {
   );
 }
 export function PowerDetails({ type }: { type: PowerType }) {
-  const mice = getAllMice().filter((mouse) => bestPowerTypes(mouse.effectivenesses).includes(type));
+  const mice = getAllMice().filter((mouse) => isWeakTo(mouse.effectivenesses, type));
   const entries = mice
     .map((m) => {
       const min = m.minlucks?.[type];

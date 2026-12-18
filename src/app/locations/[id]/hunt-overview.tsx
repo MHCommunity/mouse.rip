@@ -2,7 +2,7 @@ import { GameImage } from '@/components/game-image';
 import { SectionHeading } from '@/components/section-heading';
 import { Link } from '@/components/site-link';
 import { PowerTypeName } from '@/components/power-type';
-import { POWER_TYPES, bestPowerTypes } from '@/lib/power-types';
+import { POWER_TYPES, isWeakTo } from '@/lib/power-types';
 import { itemImageUrl } from '@/lib/image-urls';
 import { itemPath } from '@/lib/crafting';
 import { listings, partText } from '@/lib/item-sources';
@@ -18,8 +18,10 @@ export function shopCount(id: string) {
 }
 
 export function HuntOverview({ mice }: { mice: Mouse[] }) {
-  const top = mice.map((mouse) => bestPowerTypes(mouse.effectivenesses));
-  const matches = POWER_TYPES.map((type) => ({ type, count: top.filter((set) => set.includes(type)).length }))
+  const matches = POWER_TYPES.map((type) => ({
+    type,
+    count: mice.filter((mouse) => isWeakTo(mouse.effectivenesses, type)).length,
+  }))
     .filter((row) => row.count)
     .sort((a, b) => b.count - a.count);
   if (!matches.length) return null;
@@ -44,7 +46,8 @@ export function HuntOverview({ mice }: { mice: Mouse[] }) {
         ))}
       </div>
       <p className="mt-1.5 text-xs text-(--muted)">
-        A mouse counts for each of its top power types. Bait and stage affect which mice you attract.
+        A mouse counts for each of its top power types, and not at all if every type works on it equally. Bait and stage
+        affect which mice you attract.
       </p>
     </section>
   );

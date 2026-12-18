@@ -28,6 +28,8 @@ test('find a hunting area by mouse or drop and go straight to its records', asyn
 test('a shop price links to the exact listing, including on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto('/items/aqua-base');
+  // Sixteen shops sell it for the same price, so they share one row.
+  await page.getByText('16 shops', { exact: true }).click();
   await page.getByRole('link', { name: "King's Gauntlet", exact: true }).click();
   const row = page.locator('#shop-aqua_base');
   await expect(row).toBeInViewport();

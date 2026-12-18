@@ -36,7 +36,7 @@ import { bestSetupLinkFor } from '@/lib/catch-rate/options';
 import { mouseJsonLd, mouseSeo } from '@/lib/entity-seo';
 import { ogCard, pageMetadata } from '@/seo';
 import { mouseImageUrl } from '@/lib/image-urls';
-import { bestAttractionRow, formatAttractionRate } from '@/lib/attraction';
+import { MIN_SAMPLE, bestAttractionRow, formatAttractionRate } from '@/lib/attraction';
 import { formatCount } from '@/utils';
 
 import { eggsByMouse } from '@/lib/spring-eggs';
@@ -229,6 +229,7 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
               <div className="rounded-2xl border border-(--line) bg-(--panel) p-4 sm:px-5">
                 {bestSpot ? (
                   <>
+                    <h3 className="text-sm font-semibold text-zinc-600 dark:text-zinc-400">Best place to find it</h3>
                     <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                       <p className="text-base text-zinc-900 dark:text-zinc-100">
                         <LocationCell location={bestSpot.location} stage={bestSpot.stage} />
@@ -242,13 +243,17 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
                         )}
                       </p>
                       <p className="rounded-full bg-pink-50 px-3 py-1 text-lg font-semibold text-pink-800 tabular-nums ring-1 ring-pink-100 dark:bg-pink-950/50 dark:text-pink-200 dark:ring-pink-900/60">
-                        {formatAttractionRate(bestSpot.rate)}
+                        {formatAttractionRate(bestSpot.rate)} <span className="text-sm font-medium">attraction</span>
                       </p>
                     </div>
                     <p className="mt-1 text-xs text-zinc-600 tabular-nums dark:text-zinc-400">
                       {bestSpot.total_hunts
                         ? 'Attraction rate from ' + formatCount(bestSpot.total_hunts, 'hunt')
                         : 'Attraction rate without a recorded hunt count'}
+                      {/* bestAttractionRow falls back to a charm or a small sample when that's all there is. */}
+                      {!bestSpot.charm && (bestSpot.total_hunts ?? MIN_SAMPLE) >= MIN_SAMPLE
+                        ? `, leaving out charms and samples under ${formatCount(MIN_SAMPLE, 'hunt')}`
+                        : ''}
                       .{' '}
                       <Link className={accentLink} href="/reference/data">
                         Data sources
