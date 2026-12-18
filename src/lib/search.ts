@@ -112,7 +112,12 @@ const PAGE_RECORDS: SearchRecord[] = [
     'Minimum luck to guarantee a catch if the mouse takes the bait',
     'minluck minlucks luck catch rate power type mouse',
   ],
-  ['/titles', 'Titles and ranks', 'See what each title unlocks and how much wisdom it takes.', 'titles ranks wisdom novice fabled'],
+  [
+    '/titles',
+    'Titles and ranks',
+    'See what each title unlocks and how much wisdom it takes.',
+    'titles ranks wisdom novice fabled',
+  ],
   ['/relic-hunter', 'Relic Hunter', "Where she's hiding and her riddles", 'relic hunter riddle hint'],
   [
     '/trap-special-effects',
