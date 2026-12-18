@@ -13,11 +13,13 @@ export function SavedPicker({
   accepts,
   recent,
   label = 'Load saved setup',
+  placeholder,
 }: {
   onPick: (setup: Setup, name: string) => void;
   recent?: { setup: Setup; location: string };
   accepts?: (setup: Setup) => boolean;
   label?: string;
+  placeholder?: string;
 }) {
   const { setups } = useNotes();
   const options = setups
@@ -28,6 +30,7 @@ export function SavedPicker({
   return (
     <ItemPicker
       label={label}
+      placeholder={placeholder}
       value=""
       options={options.map(({ setup, name, location }, index) => ({
         value: String(index),

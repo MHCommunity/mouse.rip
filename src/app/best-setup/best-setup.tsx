@@ -212,7 +212,7 @@ export function BestSetupFromUrl() {
   return (
     <BestSetup
       key={ready ? 'ready' : 'server'}
-      initial={linkedItems && initial ? { ...initial, bis: false } : initial}
+      initial={initial}
       initialItems={linkedItems ?? saved?.items}
       initialMineOnly={linkedItems ? true : (saved?.mineOnly ?? false)}
       importedItems={Boolean(linkedItems)}
@@ -376,7 +376,7 @@ function BestSetupForm({
 }) {
   const { setup, goal, tryCharms, bis = false } = settings;
   // Null while every item in the game is being searched.
-  const owned = mineOnly && !bis ? items : null;
+  const owned = mineOnly ? items : null;
   const options = useItemOptions(catalog, setup);
   const lastEstimate = useSyncExternalStore(
     noSubscribe,
@@ -441,28 +441,32 @@ function BestSetupForm({
         aria-label="What to search"
         onSubmit={(event) => event.preventDefault()}
       >
-        <CampImport
-          catalog={catalog}
-          rank
-          onApply={(next, owned) => {
-            setSetup({ ...next, weapon: '', base: '' }, owned ? false : bis);
-            if (owned) {
-              onItems(owned, true);
-              onMineOnly(true);
-            }
-          }}
-        />
-        <SavedPicker
-          recent={recent}
-          label="Use estimator setup"
-          onPick={(next) => {
-            // Manual totals describe one trap, so only carry over the hunting spot and bait.
-            const { location, stage, cheese, empowered } = next;
-            setSetup(
-              next.manual ? { ...setup, location, stage, cheese, empowered } : { ...next, weapon: '', base: '' },
-            );
-          }}
-        />
+        <div className="space-y-3">
+          <p className="text-sm font-semibold">Load</p>
+          <CampImport
+            catalog={catalog}
+            rank
+            onApply={(next, owned) => {
+              setSetup({ ...next, weapon: '', base: '' });
+              if (owned) {
+                onItems(owned, true);
+                onMineOnly(true);
+              }
+            }}
+          />
+          <SavedPicker
+            recent={recent}
+            label="Copy location and cheese from a saved setup"
+            placeholder="Choose a setup"
+            onPick={(next) => {
+              // Manual totals describe one trap, so only carry over the hunting spot and bait.
+              const { location, stage, cheese, empowered } = next;
+              setSetup(
+                next.manual ? { ...setup, location, stage, cheese, empowered } : { ...next, weapon: '', base: '' },
+              );
+            }}
+          />
+        </div>
         <WhereFields catalog={catalog} setup={setup} onChange={(next) => setSetup(next)} />
 
         {/* "Only mine" lists every weapon in the game as a checkbox; this is the way past them to the results. */}
@@ -476,11 +480,8 @@ function BestSetupForm({
           catalog={catalog}
           items={items}
           recent={recent?.setup}
-          scope={bis ? 'bis' : mineOnly ? 'mine' : 'all'}
-          onScope={(scope) => {
-            if (scope !== 'bis') onMineOnly(scope === 'mine');
-            if ((scope === 'bis') !== bis) onChange({ ...settings, bis: scope === 'bis' });
-          }}
+          mineOnly={mineOnly}
+          onMineOnly={onMineOnly}
           onItems={onItems}
           imported={imported}
           undo={undo}
@@ -547,6 +548,9 @@ function BestSetupForm({
                 .sort((a, b) => a.name.localeCompare(b.name))}
             />
           )}
+          <Toggle checked={bis} onChange={(next) => onChange({ ...settings, bis: next })}>
+            Show only the best setup for each power type
+          </Toggle>
         </fieldset>
 
         <fieldset className={clsx(cardClasses, 'space-y-4')}>
@@ -670,6 +674,10 @@ function BestSetupForm({
             hasPopulation={Boolean(population)}
             cheese={catalog.cheeseName.get(cheeseType(setup)) ?? 'This cheese'}
             charmsWithData={options.charms.filter((charm) => charm.hint).map((charm) => charm.name)}
+            onCharm={(charm) => {
+              setSetup(applyChanges(catalog, setup, { charm }));
+              document.getElementById('results')?.focus();
+            }}
           />
         )}
       </section>
@@ -677,13 +685,12 @@ function BestSetupForm({
   );
 }
 
-type Scope = 'all' | 'bis' | 'mine';
 function OwnedItemsCard({
   catalog,
   recent,
   items,
-  scope,
-  onScope,
+  mineOnly,
+  onMineOnly,
   onItems,
   imported,
   undo,
@@ -691,8 +698,8 @@ function OwnedItemsCard({
 }: {
   catalog: Catalog;
   items: OwnedItems;
-  scope: Scope;
-  onScope: (scope: Scope) => void;
+  mineOnly: boolean;
+  onMineOnly: (mineOnly: boolean) => void;
   recent?: Setup;
   /** `all` when every tick shown was set or cleared at once, which can be undone. */
   onItems: (items: OwnedItems, all?: boolean) => void;
@@ -700,7 +707,6 @@ function OwnedItemsCard({
   undo: Undo | null;
   onUndo: () => void;
 }) {
-  const mineOnly = scope === 'mine';
   const [kind, setKind] = useState<(typeof KINDS)[number]['key']>('weapons');
   const [query, setQuery] = useState('');
   const [tickedOnly, setTickedOnly] = useState(false);
@@ -734,9 +740,7 @@ function OwnedItemsCard({
             ? 'Tick the weapons and bases you own, or paste a list.'
             : mineOnly
               ? `Searching your ${formatCount(items.weapons.length, 'weapon')}, ${formatCount(items.bases.length, 'base')}, and ${formatCount(items.charms.length, 'charm')}.`
-              : scope === 'bis'
-                ? 'Top setup for each effective power type.'
-                : 'Searching every weapon and base in the game.'}
+              : 'Searching every weapon and base in the game.'}
           {imported && mineOnly ? ' These came from the link you opened.' : ''}
           {undo?.of === 'link' && mineOnly && (
             <>
@@ -749,7 +753,7 @@ function OwnedItemsCard({
         </p>
       </div>
       <div
-        className="grid grid-cols-3 gap-1.5"
+        className="grid grid-cols-2 gap-1.5"
         role="radiogroup"
         aria-label="Which items"
         tabIndex={-1}
@@ -757,24 +761,23 @@ function OwnedItemsCard({
       >
         {(
           [
-            ['all', 'Every item'],
-            ['bis', 'Best in slot'],
-            ['mine', 'Only mine'],
+            [false, 'Every item'],
+            [true, 'Only mine'],
           ] as const
         ).map(([value, label]) => (
           <button
             key={label}
             type="button"
             role="radio"
-            aria-checked={scope === value}
-            tabIndex={scope === value ? 0 : -1}
+            aria-checked={mineOnly === value}
+            tabIndex={mineOnly === value ? 0 : -1}
             onClick={() => {
-              if (value === 'mine' && (!items.weapons.length || !items.bases.length)) setEditing(true);
-              onScope(value);
+              if (value && (!items.weapons.length || !items.bases.length)) setEditing(true);
+              onMineOnly(value);
             }}
             className={clsx(
               'rounded-xl px-1 py-2 text-sm font-medium ring-1 transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500',
-              scope === value
+              mineOnly === value
                 ? 'bg-pink-50 text-pink-900 ring-2 ring-pink-600 dark:bg-pink-950/50 dark:text-pink-100 dark:ring-pink-400'
                 : 'bg-white text-zinc-800 ring-zinc-200 hover:ring-zinc-300 dark:bg-white/5 dark:text-zinc-200 dark:ring-zinc-700',
             )}
@@ -793,7 +796,7 @@ function OwnedItemsCard({
           setEditing(!next.weapons.length || !next.bases.length);
           setQuery('');
           setKind(next.weapons.length && !next.bases.length ? 'bases' : 'weapons');
-          onScope('mine');
+          onMineOnly(true);
         }}
       />
       {mineOnly && (hasTrap || undo?.of === 'all') && (
@@ -935,8 +938,10 @@ function Results({
   hasPopulation,
   cheese,
   charmsWithData,
+  onCharm,
 }: {
   catalog: Catalog;
+  onCharm: (charm: string) => void;
   setup: Setup;
   goal: Goal;
   results: RankedSetup[];
@@ -1063,7 +1068,14 @@ function Results({
                 )}
               </div>
               {compare === key && (
-                <CharmComparison setup={setup} result={result} catalog={catalog} goal={goal} charms={charms} />
+                <CharmComparison
+                  setup={setup}
+                  result={result}
+                  catalog={catalog}
+                  goal={goal}
+                  charms={charms}
+                  onCharm={onCharm}
+                />
               )}
             </li>
           );
@@ -1088,12 +1100,14 @@ function CharmComparison({
   catalog,
   goal,
   charms,
+  onCharm,
 }: {
   setup: Setup;
   result: RankedSetup;
   catalog: Catalog;
   goal: Goal;
   charms: string[];
+  onCharm: (charm: string) => void;
 }) {
   const [query, setQuery] = useState('');
   const [limit, setLimit] = useState(5);
@@ -1121,7 +1135,10 @@ function CharmComparison({
   return (
     <div className="col-span-full min-w-0 border-t border-(--line) pt-3 text-sm">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <p className="font-semibold">{unit}</p>
+        <div>
+          <p className="font-semibold">{unit}</p>
+          {digits > 0 && <p className="text-xs text-(--muted)">Changes are in percentage points.</p>}
+        </div>
         {options.length > 7 && (
           <input
             className={clsx(fieldClasses, 'max-w-56')}
@@ -1140,16 +1157,17 @@ function CharmComparison({
         {rows.map((row) => {
           const amount = shownScore(row, goal);
           const change = plain ? amount - shownScore(plain, goal) : undefined;
-          const params = setupToParams({ ...setup, weapon, base, charm: row.charm });
           return (
             <li key={row.charm} className="flex items-center justify-between gap-3 py-2">
-              <Link
-                className="flex min-w-0 items-center gap-2 source-link"
-                href={'/catch-rate-estimator?' + params.toString()}
+              <button
+                type="button"
+                title={row.charm ? 'Use this charm' : 'Use no charm'}
+                className="flex min-w-0 items-center gap-2 text-left source-link"
+                onClick={() => onCharm(row.charm)}
               >
                 {row.charm && <GameImage src={itemImageUrl(row.charm, 'large')} width={26} height={26} />}
                 <span>{name(row.charm)}</span>
-              </Link>
+              </button>
               <div className={clsx('shrink-0 text-end tabular-nums', !row.charm && 'pr-14')}>
                 <strong>{display(amount)}</strong>
                 {row.charm && change !== undefined && (
@@ -1157,7 +1175,7 @@ function CharmComparison({
                     {change === 0
                       ? 'Tied'
                       : (change > 0 ? '+' : '−') +
-                        (digits ? Math.abs(change).toFixed(digits) + ' pp' : display(Math.abs(change)))}
+                        (digits ? Math.abs(change).toFixed(digits) : display(Math.abs(change)))}
                   </span>
                 )}
               </div>

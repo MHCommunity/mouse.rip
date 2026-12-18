@@ -199,6 +199,10 @@
   .points strong {
     font-size: 1.5rem;
   }
+  /* The figures take the first line, so the links line up in a row of their own on every result. */
+  .points > p {
+    flex-basis: 100%;
+  }
 }
 
 .bonuses {
