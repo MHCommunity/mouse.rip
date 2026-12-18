@@ -150,3 +150,21 @@ test('an ended countdown says when it ended and points to the location timers', 
   await expect(page.getByText(/No countdown is running\. The last one, Animated Snowstorm, ended/)).toBeVisible();
   await expect(page.getByRole('link', { name: 'location timers' })).toHaveAttribute('href', '/#timers-heading');
 });
+
+test('the chosen mouse links to its own page, though MHCT leaves off “Mouse”', async ({ page }) => {
+  await page.route('**/hunt-data/records?*', (route) => {
+    const params = new URL(route.request().url()).searchParams;
+    if (params.get('kind') === 'periods') return route.fulfill({ json: [{ value: 'all_time', name: 'All time' }] });
+    if (!params.has('id')) return route.fulfill({ json: [{ value: '5', name: 'Glazy' }] });
+    return route.fulfill({
+      json: {
+        title: 'Attraction by location',
+        columns: ['Location', 'Stage', 'Cheese', 'Attraction %', 'Margin of error %', 'Hunts'],
+        rows: [],
+        sort: 3,
+      },
+    });
+  });
+  await page.goto('/mouse-attraction?id=5');
+  await expect(page.getByRole('link', { name: 'Go to the Glazy Mouse page' })).toHaveAttribute('href', '/mice/glazed');
+});

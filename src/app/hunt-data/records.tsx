@@ -15,6 +15,7 @@ import {
   type Lookup,
 } from '@/lib/hunt-data';
 import { huntTools } from '@/lib/hunt-tools';
+import { loadItemIndex, loadMouseIndex } from '@/lib/client-index';
 import { Link } from '@/components/site-link';
 import { Results, action } from './results';
 import { LookupExamples } from './lookup-examples';
@@ -96,6 +97,37 @@ function usePairedLinks(kind: Lookup) {
   };
 }
 
+/**
+ * The site's own page for the chosen mouse or item, once the search indexes load. MHCT names mice without the
+ * " Mouse" that the game adds, so "Glazy" is Glazy Mouse. A name with no match gets no link.
+ */
+function useSitePage(kind: Lookup, name: string | undefined) {
+  const [found, setFound] = useState<{ name: string; page?: { href: string; title: string } }>();
+  useEffect(() => {
+    if (!name) return;
+    let alive = true;
+    const mice = kind === 'mouse' || kind === 'mousemaps' ? loadMouseIndex() : Promise.resolve([]);
+    const items = kind === 'mouse' ? Promise.resolve([]) : loadItemIndex();
+    void Promise.all([mice, items])
+      .then(([mouseList, itemList]) => {
+        if (!alive) return;
+        const mouse = mouseList.find((entry) => entry.name === name || entry.name === name + ' Mouse');
+        const item = itemList.find((entry) => entry.name === name);
+        const page = mouse
+          ? { href: '/mice/' + mouse.type.replaceAll('_', '-'), title: mouse.name }
+          : item
+            ? { href: '/items/' + item.type.replaceAll('_', '-'), title: item.name }
+            : undefined;
+        setFound({ name, page });
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [kind, name]);
+  return found && found.name === name ? found.page : undefined;
+}
+
 function EventTimer({ event }: { event: Deadline | null }) {
   const [now, setNow] = useState(() => Date.now());
   const end = event?.timestamp ?? 0;
@@ -159,6 +191,7 @@ function LookupForm({ kind, options, periods }: { kind: Lookup; options: Choice[
   const query = kind + '&id=' + encodeURIComponent(id) + (periods ? '&time=' + encodeURIComponent(time) : '');
   const showAllTime = periods && time !== 'all_time' ? () => update('time', '') : undefined;
   const linkFor = usePairedLinks(kind);
+  const page = useSitePage(kind, valid ? options.find((o) => o.value === id)?.name : undefined);
   return (
     <>
       <div className="grid max-w-3xl gap-4 sm:grid-cols-2">
@@ -181,6 +214,13 @@ function LookupForm({ kind, options, periods }: { kind: Lookup; options: Choice[
           />
         )}
       </div>
+      {page && (
+        <p className="text-sm">
+          <Link href={page.href} className={action}>
+            Go to the {page.title} page
+          </Link>
+        </p>
+      )}
       {!id && <LookupExamples kind={kind} options={options} choose={(value) => update('id', value)} />}
       {id && !valid && (
         <p role="alert">MHCT has no match for this link. Choose another {lookups[kind].toLowerCase()}.</p>
