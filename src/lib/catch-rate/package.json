@@ -1,0 +1,23 @@
+{
+  "name": "mousehunt-catch-rate",
+  "version": "0.1.1",
+  "description": "MouseHunt catch rate estimates and equipment rankings",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./best-setup": "./best-setup.ts",
+    "./bonuses": "./bonuses.ts",
+    "./data": "./data.ts",
+    "./engine": "./engine.ts",
+    "./special": "./special.ts",
+    "./stages": "./stages.ts"
+  },
+  "files": [
+    "best-setup.ts",
+    "bonuses.ts",
+    "data.ts",
+    "engine.ts",
+    "special.ts",
+    "stages.ts"
+  ]
+}

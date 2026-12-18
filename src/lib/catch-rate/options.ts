@@ -6,26 +6,17 @@
  * type ("floating_law_upgraded_weapon"), so a link never depends on how a name is spelled.
  */
 
+import { pickerStage } from './stages';
 import { BONUSES } from './bonuses';
 import { EMPOWERABLE_CHEESES } from './special';
 import { POWER_TYPE_ORDER, type Catalog } from './data';
 import type { Extras, Setup } from './engine';
 
+export { pickerStage, resolveStage } from './stages';
+
 export const ESTIMATOR_STORAGE_KEY = 'mouse.rip:catch-rate-estimator';
 export const MANUAL_TYPES = [...POWER_TYPE_ORDER, 'parental'];
 export const STAT_LIMITS = { power: 99_999_999, luck: 9999, attraction: 100 };
-
-/** Iceberg stages come in a version for each of these bases; the stage picker shows one and the base picks. */
-const BASE_STAGE_SUFFIX: Record<string, string> = {
-  magnet_base: 'Magnet',
-  hearthstone_base: 'Hearthstone',
-  ultimate_iceberg_base: 'Ultimate Iceberg',
-};
-const SUFFIX = new RegExp(` \\((${Object.values(BASE_STAGE_SUFFIX).join('|')})\\)$`);
-
-export function pickerStage(stage: string) {
-  return stage.replace(SUFFIX, '');
-}
 
 /** A location's stages as the picker shows them, in the data's order. '-' means the location has none. */
 export function stagesFor(catalog: Catalog, location: string): string[] {
@@ -34,16 +25,6 @@ export function stagesFor(catalog: Catalog, location: string): string[] {
     if (population.location === location) stages.add(pickerStage(population.stage));
   }
   return [...stages];
-}
-
-/** The stage the data has for the picked stage and base: "Bombing Run (Magnet)" with a Magnet Base. */
-export function resolveStage(catalog: Catalog, location: string, stage: string, base: string): string {
-  const suffix = BASE_STAGE_SUFFIX[base];
-  if (!suffix) return stage;
-  const variant = `${stage} (${suffix})`;
-  return catalog.populations.some((population) => population.location === location && population.stage === variant)
-    ? variant
-    : stage;
 }
 
 /** Cheeses with attraction data at a location and stage, by name. */

@@ -12,7 +12,7 @@ import {
 import { buildCatalog, type RawCatchRateData } from '@/lib/catch-rate/data';
 import { estimate, type Setup } from '@/lib/catch-rate/engine';
 import { parseGearList } from '@/lib/catch-rate/gear-list';
-import { EMPTY_SETUP } from '@/lib/catch-rate/options';
+import { EMPTY_SETUP, pickerStage, resolveStage } from '@/lib/catch-rate/options';
 
 const catalog = buildCatalog(raw as unknown as RawCatchRateData);
 const everything = { weapons: [...catalog.weapons.keys()], bases: [...catalog.bases.keys()], charms: [] };
@@ -115,6 +115,12 @@ describe('bestSetups', () => {
       catalog,
     );
     expect(magnet?.catches).toBeCloseTo(check?.overall.catches ?? -1, 10);
+  });
+
+  test('Iceberg Boiler uses the same stage as Ultimate Iceberg, including after changing bases', () => {
+    const stage = pickerStage('Bombing Run (Magnet)');
+    expect(resolveStage(catalog, 'iceberg', stage, 'iceberg_boiler_base')).toBe('Bombing Run (Ultimate Iceberg)');
+    expect(resolveStage(catalog, 'iceberg', stage, 'rift_base')).toBe('Bombing Run');
   });
 
   test('no population, no results', () => {

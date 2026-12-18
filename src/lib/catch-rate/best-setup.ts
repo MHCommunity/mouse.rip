@@ -7,7 +7,7 @@
 
 import type { Catalog, Population } from './data';
 import { attractionRate, findPopulation, mouseCatch, trapStats, type Setup, type Trap } from './engine';
-import { resolveStage } from './options';
+import { resolveStage } from './stages';
 
 export type Goal = { kind: 'catches' } | { kind: 'points' } | { kind: 'gold' } | { kind: 'mouse'; mouse: string };
 
