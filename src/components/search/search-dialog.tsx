@@ -190,12 +190,8 @@ export function SearchDialog({
   const notes = useNotes();
   const pathname = usePathname();
   const shortcuts = useMemo(() => {
-    const recent = notes.recent
-      .filter((page) => page.href !== pathname)
-      .filter((page) => !notes.favorites.some((f) => f.href === page.href))
-      .slice(0, 5);
+    const recent = notes.recent.filter((page) => page.href !== pathname).slice(0, 5);
     return [
-      { group: 'Favorites', links: notes.favorites },
       { group: 'Saved setups', links: notes.setups },
       { group: 'Recent pages', links: recent },
     ].map(({ group, links }) => ({
@@ -212,7 +208,7 @@ export function SearchDialog({
     }));
   }, [notes, pathname]);
   const records = useMemo(
-    () => [...getStaticSearchRecords(), ...lazyRecords, ...shortcuts[1].items],
+    () => [...getStaticSearchRecords(), ...lazyRecords, ...shortcuts[0].items],
     [lazyRecords, shortcuts],
   );
 

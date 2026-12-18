@@ -68,11 +68,9 @@ test('the comparison restores the pinned equipment and exports per-mouse changes
   await page.getByRole('button', { name: 'Restore pinned setup' }).click();
   await expect(base).toHaveValue('Clockwork Base');
 });
-test('favorites, compact view and recent pages work together', async ({ page }) => {
+test('compact view and recent pages work together', async ({ page }) => {
   await page.goto('/reference/cheese');
-  await page.getByRole('button', { name: 'Favorite', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Favorited', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Page preferences' }).click();
+  await page.getByRole('contentinfo').getByRole('button', { name: 'Display settings' }).click();
   await page.getByLabel('Compact view').check();
   await page.goto('/guides');
   await expect(page.locator('[data-compact=true]')).toHaveCount(1);
@@ -83,13 +81,26 @@ test('favorites, compact view and recent pages work together', async ({ page }) 
   await expect(page.getByRole('option', { name: 'Cheese guide' })).toBeVisible();
   await expect(page.getByRole('option', { name: 'Guides', exact: true })).toBeVisible();
 });
+
+test('Share is on tools and browsers, with Discord and CSV only where there are results', async ({ page }) => {
+  await page.goto('/mice?weakto=rift');
+  await page.getByRole('button', { name: 'Share', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Copy link' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Download CSV' })).toHaveCount(0);
+  await page.goto('/fort-rox-calculator');
+  await page.getByRole('button', { name: 'Share', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Download CSV' })).toBeVisible();
+  await page.goto('/guides');
+  await expect(page.getByRole('button', { name: 'Share', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Favorite/ })).toHaveCount(0);
+});
 test('a shared plan survives fresh storage and a malformed plan falls back', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/queso-pump-calculator');
   await page.getByLabel('Pump level').selectOption('6');
   await page.getByRole('button', { name: /Use level/ }).click();
   await page.getByRole('button', { name: 'Share', exact: true }).click();
-  await page.getByRole('button', { name: 'Copy calculator link' }).click();
+  await page.getByRole('button', { name: 'Copy link' }).click();
   await expect(page.getByText('Link copied')).toBeVisible();
   const link = await page.evaluate(() => navigator.clipboard.readText());
   expect(link).toContain('plan=');

@@ -1,4 +1,5 @@
 'use client';
+import type React from 'react';
 import { useState } from 'react';
 import { Popover, PopoverButton, PopoverPanel } from '@headlessui/react';
 import { ShareIcon } from '@heroicons/react/20/solid';
@@ -60,7 +61,17 @@ function resultRows() {
   return { title, summary, tables };
 }
 
-export function Share() {
+/**
+ * A table or a calculator's results make the Discord and CSV options worth showing. Checked each time the menu
+ * opens, since a lookup's table only appears once its records load.
+ */
+function ResultOptions({ always, children }: { always: boolean; children: React.ReactNode }) {
+  // Mounted only while the menu is open, so the page is there to look at.
+  const [found] = useState(() => always || Boolean(document.querySelector('main table, main #results')));
+  return found ? children : null;
+}
+
+export function Share({ results = false }: { results?: boolean }) {
   const [status, setStatus] = useState('');
   const [manual, setManual] = useState('');
   async function copy(discord: boolean) {
@@ -102,15 +113,17 @@ export function Share() {
       </PopoverButton>
       <PopoverPanel className={styles.menu}>
         <button type="button" onClick={() => copy(false)}>
-          Copy calculator link
+          Copy link
         </button>
-        <button type="button" onClick={() => copy(true)}>
-          Copy for Discord
-        </button>
-        <button type="button" onClick={download}>
-          Download CSV
-        </button>
-        <p>Links include inputs. Saved setups and your item list stay on this device.</p>
+        <ResultOptions always={results}>
+          <button type="button" onClick={() => copy(true)}>
+            Copy for Discord
+          </button>
+          <button type="button" onClick={download}>
+            Download CSV
+          </button>
+        </ResultOptions>
+        <p>Links include what you entered. Saved setups and your item list stay on this device.</p>
         <span role="status">{status}</span>
         {manual && (
           <textarea
