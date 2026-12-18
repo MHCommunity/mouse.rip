@@ -2,6 +2,7 @@ import React from 'react';
 
 import { Wordmark } from '@/components/field-guide/wordmark';
 import { Link } from '@/components/site-link';
+import { DisplaySettings } from '@/components/display-settings';
 
 const browse = [
   { href: '/mice', label: 'Mice' },
@@ -71,6 +72,9 @@ export function Footer() {
                 >
                   About
                 </Link>
+              </li>
+              <li>
+                <DisplaySettings />
               </li>
             </ul>
           </div>
