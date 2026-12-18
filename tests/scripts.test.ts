@@ -1,4 +1,4 @@
-import { preferYearRound } from '@/lib/event-locations';
+import { preferOpen } from '@/lib/event-locations';
 import { describe, expect, test } from 'bun:test';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -174,7 +174,7 @@ describe('best spot', () => {
   test('the search index and the mouse page pick the same place for every mouse', () => {
     const differ: string[] = [];
     for (const [id, rows] of Object.entries(attraction)) {
-      const page = bestAttractionRow(preferYearRound(rows, (row) => row.location));
+      const page = bestAttractionRow(preferOpen(rows, (row) => row.location));
       const index = bestSpot(rows);
       if (page?.rate !== index?.rate || page?.location !== index?.location || page?.cheese !== index?.cheese) {
         differ.push(id);

@@ -27,7 +27,7 @@ import { itemImageUrl, mouseImageUrl, locationImageUrl, titleImageUrl, mouseGrou
 import { formatCount, formatNumber, cleanDescription } from '@/utils';
 import { isWeakTo, type PowerType } from '@/lib/power-types';
 import { powerPages } from '@/lib/reference';
-import { isEventLocation } from '@/lib/event-locations';
+import { isOpenNow } from '@/lib/event-locations';
 import { GameImage } from '@/components/game-image';
 import { Link } from '@/components/site-link';
 import { Directory, type Entry } from './directory';
@@ -170,9 +170,9 @@ function sources(id: number) {
 /** One line on the usual way to get an item: "Sold in 42 shops for 600 gold", "Crafted from …", "Dropped by 3 mice". */
 function obtainSummary(type: string, id?: number): string | undefined {
   const { shops, recipes, madeWithPotion, smashedFrom, store } = getItemSources(type);
-  // getItemSources keeps event shops only when no year-round shop sells it. Even then, a recipe or a drop is
-  // the better answer, so an event shop is the last resort.
-  const eventOnly = shops.length > 0 && shops.every((row) => isEventLocation(row.shop));
+  // getItemSources keeps a closed event shop only when no open shop sells it. Even then, a recipe or a drop is
+  // the better answer, so that shop is the last resort.
+  const eventOnly = shops.length > 0 && shops.every((row) => !isOpenNow(row.shop));
   if (shops.length && !eventOnly) {
     const prices = new Map<string, number>();
     for (const row of shops) prices.set(row.price, (prices.get(row.price) ?? 0) + 1);

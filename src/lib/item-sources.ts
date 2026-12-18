@@ -4,7 +4,7 @@ import store from '@/data/generated/store.json';
 import potions from '@/data/generated/potions.json';
 import { recipeNotes } from './item-records';
 import shops from '@/data/generated/shops.json';
-import { preferYearRound } from '@/lib/event-locations';
+import { preferOpen } from '@/lib/event-locations';
 import rawRecipes from '@/data/generated/recipes.json';
 import type { Recipe, Part } from '@/lib/crafting';
 import { formatNumber } from '@/utils';
@@ -86,9 +86,9 @@ for (const row of listings) {
   entry(row.type).shops.push(row);
   for (const cost of row.item_costs) entry(cost.type).trades.push(row);
 }
-// Ronza's Traveling Shoppe and the event areas sell a lot for a few weeks a year. List them only for items no
-// year-round shop sells.
-for (const value of index.values()) value.shops = preferYearRound(value.shops, (row) => row.shop);
+// Ronza's Traveling Shoppe and the event areas sell a lot for a few weeks a year. While closed, list them only for
+// items no open shop sells.
+for (const value of index.values()) value.shops = preferOpen(value.shops, (row) => row.shop);
 for (const recipe of recipes) {
   entry(recipe.result.type).recipes.push(recipe);
   for (const part of recipe.ingredients) entry(part.type).ingredientFor.push(recipe);

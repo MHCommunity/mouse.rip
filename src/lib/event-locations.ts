@@ -1,4 +1,5 @@
 import regions from '@/data/locations.json';
+import events from '@/data/generated/environments-events.json';
 
 /** MHCT logs these areas under their own names; they share a location page here. */
 export const LOCATION_ALIASES: Record<string, string> = {
@@ -8,6 +9,8 @@ export const LOCATION_ALIASES: Record<string, string> = {
 };
 
 const PAGES = new Set(regions.flatMap((region) => region.locations.map((location) => location.name)));
+/** As of the last data update, which comes from the game weekly. */
+const RUNNING = new Set(events.filter((event) => event.status === 'active').map((event) => event.name));
 
 /**
  * Whether an area is only open during an event: the Great Winter Hunt areas, Gloomy Greenwood, the SUPER|brie+
@@ -17,11 +20,16 @@ export function isEventLocation(name: string): boolean {
   return !PAGES.has(LOCATION_ALIASES[name] ?? name);
 }
 
+/** Whether a hunter can go there now: any location with a page, or an event area while its event runs. */
+export function isOpenNow(name: string): boolean {
+  return !isEventLocation(name) || RUNNING.has(name);
+}
+
 /**
- * Rows at year-round locations, or every row when there are none. An event area is a poor answer to "where do I
- * get this" when somewhere else works all year, but it's the right one for a mouse like Glazy that lives only there.
+ * Rows at locations open now, or every row when there are none. An event that isn't running is a poor answer to
+ * "where do I get this" when somewhere else works, but it's the right one for a mouse that lives only there.
  */
-export function preferYearRound<T>(rows: T[], locations: (row: T) => string | string[]): T[] {
-  const yearRound = (row: T) => [locations(row)].flat().some((name) => !isEventLocation(name));
-  return rows.some(yearRound) ? rows.filter(yearRound) : rows;
+export function preferOpen<T>(rows: T[], locations: (row: T) => string | string[]): T[] {
+  const open = (row: T) => [locations(row)].flat().some(isOpenNow);
+  return rows.some(open) ? rows.filter(open) : rows;
 }

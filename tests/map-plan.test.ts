@@ -35,7 +35,6 @@ function data(mice: PlannerData['mice']): PlannerData {
     mice,
   };
 }
-const testPlaces = { Meadow: { href: '/locations/meadow' }, 'Town of Gnawnia': { href: '/locations/town-of-gnawnia' } };
 const mouse = (id: number, name = `Mouse ${id}`): PlanMouse => ({ id, name, type: `mouse_${id}` });
 
 describe('normalizeMouseName', () => {
@@ -169,7 +168,7 @@ describe('buildPlan', () => {
         [1, 0, 1, 1000, 1000],
       ],
     });
-    const plan = buildPlan([mouse(1), mouse(2)], table, testPlaces);
+    const plan = buildPlan([mouse(1), mouse(2)], table);
     const meadow = plan.setups.find((s) => s.location === 'Meadow');
     expect(meadow?.mice.map((m) => m.mouse.id)).toEqual([1, 2]);
     expect(meadow?.raw).toBe(50);
@@ -189,7 +188,7 @@ describe('buildPlan', () => {
         4: [[0, 0, 0, 1000, 1000, 2]],
       },
     } as PlannerData;
-    const plan = buildPlan([mouse(1), mouse(2), mouse(3), mouse(4)], table, testPlaces);
+    const plan = buildPlan([mouse(1), mouse(2), mouse(3), mouse(4)], table);
     const summary = plan.setups.map((s) => [s.charm, s.mice.map((m) => m.mouse.id), s.raw]);
     expect(summary).toEqual([
       ['', [1], 30],
@@ -201,13 +200,13 @@ describe('buildPlan', () => {
   });
 
   test('caps each mouse in the overall score so one easy mouse does not carry a setup', () => {
-    const plan = buildPlan([mouse(1)], data({ 1: [[0, 0, 0, 9000, 1000]] }), testPlaces);
+    const plan = buildPlan([mouse(1)], data({ 1: [[0, 0, 0, 9000, 1000]] }));
     expect(plan.setups[0].raw).toBe(90);
     expect(plan.setups[0].capped).toBe(33);
   });
 
   test('a mouse attracted every hunt somewhere is guaranteed, not planned', () => {
-    const plan = buildPlan([mouse(1)], data({ 1: [[0, 0, 0, 9950, 1000]] }), testPlaces);
+    const plan = buildPlan([mouse(1)], data({ 1: [[0, 0, 0, 9950, 1000]] }));
     expect(plan.guaranteed.map((g) => g.mouse.id)).toEqual([1]);
     expect(plan.setups).toEqual([]);
   });
@@ -221,7 +220,6 @@ describe('buildPlan', () => {
           [1, 0, 0, 450, 1000],
         ],
       }),
-      testPlaces,
     );
     expect(plan.hard).toHaveLength(1);
     expect(plan.hard[0].location).toBe('Town of Gnawnia');
@@ -229,7 +227,7 @@ describe('buildPlan', () => {
   });
 
   test('a mouse with no rows has no data', () => {
-    const plan = buildPlan([mouse(9)], data({}), testPlaces);
+    const plan = buildPlan([mouse(9)], data({}));
     expect(plan.noData.map((m) => m.id)).toEqual([9]);
   });
 
@@ -240,10 +238,10 @@ describe('buildPlan', () => {
         [0, 0, 0, 1000, 1000],
       ],
     });
-    expect(buildPlan([mouse(1)], both, testPlaces).setups.map((s) => s.location)).toEqual(['Meadow']);
+    expect(buildPlan([mouse(1)], both).setups.map((s) => s.location)).toEqual(['Meadow']);
 
     const eventOnly = data({ 1: [[2, 0, 0, 5000, 1000]] });
-    expect(buildPlan([mouse(1)], eventOnly, testPlaces).setups.map((s) => s.location)).toEqual(['Event Area']);
+    expect(buildPlan([mouse(1)], eventOnly).setups.map((s) => s.location)).toEqual(['Event Area']);
   });
 
   test(`setups from fewer than ${MIN_HUNTS} hunts are used only when nothing better sampled exists`, () => {
@@ -253,10 +251,10 @@ describe('buildPlan', () => {
         [1, 0, 0, 1000, MIN_HUNTS],
       ],
     });
-    expect(buildPlan([mouse(1)], mixed, testPlaces).setups.map((s) => s.location)).toEqual(['Town of Gnawnia']);
+    expect(buildPlan([mouse(1)], mixed).setups.map((s) => s.location)).toEqual(['Town of Gnawnia']);
 
     const thin = data({ 1: [[0, 0, 0, 4000, 10]] });
-    expect(buildPlan([mouse(1)], thin, testPlaces).setups.map((s) => s.location)).toEqual(['Meadow']);
+    expect(buildPlan([mouse(1)], thin).setups.map((s) => s.location)).toEqual(['Meadow']);
   });
 });
 
@@ -274,7 +272,7 @@ describe('rankSetups', () => {
     ],
     3: [[1, 0, 0, 600, 1000]],
   });
-  const plan = buildPlan([mouse(1), mouse(2), mouse(3)], table, testPlaces);
+  const plan = buildPlan([mouse(1), mouse(2), mouse(3)], table);
 
   test('folds other cheeses at the same location that attract the same mice', () => {
     const ranked = rankSetups(plan.setups, 'best');
@@ -354,7 +352,7 @@ describe('the real planner data', () => {
       allMice,
     );
     expect(unmatched).toEqual([]);
-    const plan = buildPlan(matched, planner, places);
+    const plan = buildPlan(matched, planner);
     const planned = new Set(plan.setups.flatMap((s) => s.mice.map((m) => m.mouse.id)));
     // Every mouse lands somewhere: a setup, guaranteed, hard, or no data.
     for (const m of matched) {
@@ -380,7 +378,7 @@ describe('initialSetups', () => {
       ['Glazy', 'Abominable Snow', 'Zombie', 'Burglar', 'Bionic', 'Granite', 'Diamond'].join('\n'),
       allMice,
     );
-    const ranked = rankSetups(buildPlan(matched, planner, places).setups, 'best');
+    const ranked = rankSetups(buildPlan(matched, planner).setups, 'best');
     const shown = initialSetups(ranked, 3);
     const covered = new Set(shown.flatMap((setup) => setup.mice.map((entry) => entry.mouse.id)));
     const planned = new Set(ranked.flatMap((setup) => setup.mice.map((entry) => entry.mouse.id)));

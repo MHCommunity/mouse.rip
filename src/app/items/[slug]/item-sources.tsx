@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from '@/components/site-link';
 import { SectionHeading } from '@/components/section-heading';
 import { getItemSources, shopLink } from '@/lib/item-sources';
-import { isEventLocation } from '@/lib/event-locations';
+import { isEventLocation, isOpenNow } from '@/lib/event-locations';
 import { itemPath, type Part, type Recipe } from '@/lib/crafting';
 import { formatNumber } from '@/utils';
 
@@ -116,8 +116,13 @@ function shopGroups(rows: ShopRow[]) {
 
 function ShopName({ row }: { row: ShopRow }) {
   const href = shopLink(row.shop);
-  // Only listed when no year-round shop sells the item.
-  if (isEventLocation(row.shop)) return <>{row.shop} (event only)</>;
+  // A closed event shop is only listed when no open shop sells the item.
+  if (isEventLocation(row.shop))
+    return (
+      <>
+        {row.shop} ({isOpenNow(row.shop) ? 'event, open now' : 'event only'})
+      </>
+    );
   // Native fragment navigation, so the browser scrolls to the listing on the location page.
   return href ? (
     <a className="source-link" href={href + '#shop-' + row.type}>

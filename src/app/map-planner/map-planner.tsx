@@ -109,10 +109,7 @@ export function MapPlanner({
     window.history.replaceState(null, '', next ? `?${next}` : window.location.pathname);
   }, [matched, mice, syncUrl]);
 
-  const plan = useMemo(
-    () => (data && matched.length > 0 ? buildPlan(matched, data, places) : null),
-    [matched, data, places],
-  );
+  const plan = useMemo(() => (data && matched.length > 0 ? buildPlan(matched, data) : null), [matched, data]);
   const ranked = useMemo(() => (plan ? rankSetups(plan.setups, sort) : []), [plan, sort]);
   // Every mouse appears in the first view, even when its only setups rank low.
   const initial = useMemo(() => initialSetups(ranked, INITIAL_SETUPS), [ranked]);

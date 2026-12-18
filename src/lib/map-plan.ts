@@ -7,7 +7,7 @@
  */
 
 import { locationImageUrl } from '@/lib/image-urls';
-import { LOCATION_ALIASES } from '@/lib/event-locations';
+import { LOCATION_ALIASES, preferOpen } from '@/lib/event-locations';
 
 export { LOCATION_ALIASES };
 
@@ -146,9 +146,7 @@ export function expectedHuntsToClear(rates: number[]): number {
   return (sum * h) / 3;
 }
 
-export function buildPlan(mice: PlanMouse[], data: PlannerData, places: Record<string, Place>): Plan {
-  const isEvent = (location: string) => places[location]?.event ?? !places[location];
-
+export function buildPlan(mice: PlanMouse[], data: PlannerData): Plan {
   const setups = new Map<string, Setup>();
   const guaranteed: Plan['guaranteed'] = [];
   const hard: Plan['hard'] = [];
@@ -158,8 +156,8 @@ export function buildPlan(mice: PlanMouse[], data: PlannerData, places: Record<s
 
   for (const mouse of mice) {
     const all = rowsForMouse(data, mouse.id);
-    const permanent = all.filter((row) => !isEvent(row.location));
-    const rows = permanent.length > 0 ? permanent : all;
+    // An event that isn't running only counts for a mouse with nowhere else to go.
+    const rows = preferOpen(all, (row) => row.location);
     if (rows.length === 0) {
       noData.push(mouse);
       continue;
