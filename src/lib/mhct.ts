@@ -20,7 +20,11 @@ export function periods(html: string) {
   const select = html.match(/<select[^>]*id="timefilter"[^>]*>([\s\S]*?)<\/select>/i)?.[1] ?? '';
   const options = Array.from(select.matchAll(/<option value="(\w+)">([^<]+)<\/option>/g), ([, value, label]) => ({
     value,
-    name: plain(label),
+    // "All Time" and "Last 3 Days" read as "All time" and "Last 3 days", like the rest of the site.
+    name: plain(label).replace(
+      /^(All|Last(?: \d+)?) (\w+)$/,
+      (_, lead: string, unit: string) => lead + ' ' + unit.toLowerCase(),
+    ),
   }));
   if (!options.some((o) => o.value === 'all_time')) throw new Error('Missing MHCT time filters');
   return options;
@@ -44,23 +48,33 @@ export function tracker(html: string, kind: 'history' | 'stats'): DataSet[] {
   const [a, b, c] = tables;
   if (kind === 'history' && a?.[0]?.length === 4 && b?.[0]?.length === 2) {
     return [
+      { title: 'Daily sightings', columns: ['Date', 'Location'], rows: b },
       {
         title: 'Sightings by location',
         columns: ['Location', 'Sightings', 'Share %', 'Last seen'],
         rows: a.map(([location, n, p, date]) => [location, Number(n), parseFloat(p), date]),
+        sort: 1,
       },
-      { title: 'Daily sightings', columns: ['Date', 'Location'], rows: b },
     ];
   }
   if (kind === 'stats' && a?.[0]?.length === 2 && b?.[0]?.length === 2 && c) {
+    // MHCT hides most hunters' names, and a table of ten "(private)" rows says nothing.
+    const named = b.filter(([name]) => !/^\(?private\)?$/i.test(name));
     return [
       {
         title: 'Submission totals',
         columns: ['Record', 'Count'],
         rows: a.map(([label, n]) => [label, parseInt(n, 10)]),
       },
-      { title: 'Top contributors', columns: ['Hunter', 'Hunts'], rows: b.map(([name, n]) => [name, Number(n)]) },
-      { title: 'Untracked mice', columns: ['Mouse'], rows: c.map(([, name]) => [name]) },
+      ...(named.length
+        ? [{ title: 'Top contributors', columns: ['Hunter', 'Hunts'], rows: b.map(([name, n]) => [name, Number(n)]) }]
+        : []),
+      {
+        title: 'Untracked mice',
+        note: 'MHCT doesn’t record attraction rates for these mice.',
+        columns: ['Mouse'],
+        rows: c.map(([, name]) => [name]),
+      },
     ];
   }
   throw new Error('Unexpected MHCT tracker format');
@@ -107,7 +121,8 @@ export function results(kind: Exclude<Lookup, 'loot'>, data: unknown): DataSet {
     return {
       title: 'Attraction by location',
       note: 'Each result covers at least 100 hunts. The margin of error uses a 95% confidence level.',
-      columns: ['Location', 'Stage', 'Cheese', 'Attraction %', 'Margin ± %', 'Hunts'],
+      columns: ['Location', 'Stage', 'Cheese', 'Attraction %', 'Margin of error %', 'Hunts'],
+      sort: 3,
       rows: rows.map((r) => [
         r.location,
         r.stage,
@@ -127,13 +142,22 @@ export function results(kind: Exclude<Lookup, 'loot'>, data: unknown): DataSet {
     return {
       title: kind === 'map' ? 'Clues on this map' : 'Maps with this clue',
       columns: [kind === 'map' ? 'Mouse or item' : 'Map', 'Frequency %', 'Maps with clue', 'Maps sampled'],
+      sort: 1,
       rows: rows.map((r) => ['mouse' in r ? r.mouse : r.map, r.rate / 100, r.seen_maps, r.total_maps]),
     };
   }
   const forward = kind === 'convertible';
   let gold = 0,
     sb = 0;
-  const rows = contents.parse(data).map((r) => {
+  const parsed = contents.parse(data);
+  // A convertible's rows all come from the same opens, so its sample size goes in the note, not on every row.
+  const opens =
+    forward &&
+    parsed.length &&
+    parsed.every((r) => r.total === parsed[0].total && r.single_opens === parsed[0].single_opens)
+      ? parsed[0]
+      : null;
+  const rows = parsed.map((r) => {
     const avg = r.total_items / r.total;
     const range = r.single_opens ? quantity(r.min_item_quantity, r.max_item_quantity) : null;
     const chance = range !== null && r.times_with_any !== null ? (100 * r.times_with_any) / r.single_opens : null;
@@ -141,23 +165,30 @@ export function results(kind: Exclude<Lookup, 'loot'>, data: unknown): DataSet {
     const brie = r.item_sb_value ? avg * r.item_sb_value : null;
     gold += value ?? 0;
     sb += brie ?? 0;
-    return [r.item, avg, chance, range, r.total, r.single_opens, ...(forward ? [value, brie] : [])];
+    return [r.item, avg, chance, range, ...(opens ? [] : [r.total, r.single_opens]), ...(forward ? [value, brie] : [])];
   });
   const format = new Intl.NumberFormat('en-US', { maximumSignificantDigits: 4 });
+  const count = (n: number) => n.toLocaleString('en-US');
   return {
     title: forward ? 'Contents per open' : 'Sources of this item',
+    summary: gold
+      ? `Average value per open: ${format.format(gold)} gold (${format.format(sb)} SUPER|brie+)`
+      : undefined,
     note:
-      (gold ? `Tradeable contents average ${format.format(gold)} gold (${format.format(sb)} SB+) per open. ` : '') +
+      (opens
+        ? `Based on ${count(opens.total)} ${opens.total === 1 ? 'open' : 'opens'}, ${count(opens.single_opens)} of them one at a time. `
+        : '') +
+      (gold ? 'The value counts tradeable items only. ' : '') +
       'Chance and quantity range use single opens. The average includes bulk opens.',
     columns: [
       forward ? 'Item' : 'Convertible',
       'Average per open',
       'Chance %',
       'Quantity',
-      'Total opens',
-      'Single opens',
-      ...(forward ? ['Gold per open', 'SB+ per open'] : []),
+      ...(opens ? [] : ['Total opens', 'Single opens']),
+      ...(forward ? ['Gold per open', 'SUPER|brie+ per open'] : []),
     ],
     rows,
+    sort: 1,
   };
 }

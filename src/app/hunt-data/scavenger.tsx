@@ -4,12 +4,16 @@ import { SectionHeading } from '@/components/section-heading';
 import { groupDrops, matchItems, type Choice, type Drop } from '@/lib/hunt-data';
 import { control, action } from './results';
 
+/** Locations shown before "Show more". Three common items can drop in nearly sixty places. */
+const GROUPS = 10;
+
 type Plan = { groups: ReturnType<typeof groupDrops>; missing: string[]; failed: string[] };
 
 export function Scavenger({ options }: { options: Choice[] }) {
   const [text, setText] = useState('');
   const [plan, setPlan] = useState<Plan>();
   const [pending, setPending] = useState(false);
+  const [shown, setShown] = useState(GROUPS);
   const request = useRef<AbortController | null>(null);
   useEffect(() => () => request.current?.abort(), []);
   const { items, unknown } = matchItems(text, options);
@@ -28,6 +32,7 @@ export function Scavenger({ options }: { options: Choice[] }) {
     const failed: string[] = [];
     setPending(true);
     setPlan(undefined);
+    setShown(GROUPS);
     // Share cached loot results with the item lookup. Never send the pasted text.
     async function worker() {
       while (!controller.signal.aborted) {
@@ -99,7 +104,6 @@ export function Scavenger({ options }: { options: Choice[] }) {
       <div className="space-y-4">
         {!pending && !plan && (
           <>
-            <SectionHeading>Matching hunting spots</SectionHeading>
             <p className="text-(--muted)">
               Locations with the most matches come first. Quantities don’t affect the order.
             </p>
@@ -125,7 +129,7 @@ export function Scavenger({ options }: { options: Choice[] }) {
                 <p className="text-sm">
                   Each percentage shows how often the item dropped when hunters caught a mouse with that cheese.
                 </p>
-                {plan.groups.map(({ location, stage, items: found }, index) => (
+                {plan.groups.slice(0, shown).map(({ location, stage, items: found }, index) => (
                   <details
                     key={JSON.stringify([location, stage])}
                     open={index === 0}
@@ -138,6 +142,15 @@ export function Scavenger({ options }: { options: Choice[] }) {
                           {found.size} of {items.length} items
                         </strong>
                       </span>
+                      {found.size < items.length && (
+                        <span className="mt-1 block pl-5 text-sm text-(--muted)">
+                          Missing{' '}
+                          {items
+                            .filter((item) => !found.has(item.name))
+                            .map((item) => item.name)
+                            .join(', ')}
+                        </span>
+                      )}
                     </summary>
                     {[...found].map(([name, drops]) => {
                       const [best, ...others] = drops.toSorted((a, b) => b.drop_pct - a.drop_pct);
@@ -160,6 +173,11 @@ export function Scavenger({ options }: { options: Choice[] }) {
                     })}
                   </details>
                 ))}
+                {plan.groups.length > shown && (
+                  <button type="button" className={action} onClick={() => setShown(shown + GROUPS)}>
+                    Show more ({shown} of {plan.groups.length} locations)
+                  </button>
+                )}
               </>
             )}
           </>

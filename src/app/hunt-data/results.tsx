@@ -12,7 +12,12 @@ export const control =
 export const action =
   'font-medium text-pink-700 underline underline-offset-2 hover:text-pink-900 dark:text-pink-300 dark:hover:text-pink-200';
 const formatter = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
+const day = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+/** Below this many hunts a rate can swing a long way, so those rows go last when ranked by rate. */
+const SMALL_SAMPLE = 100;
 function display(value: Cell, percent: boolean) {
+  // MHCT sends dates as 2026-12-18. They stay that way in the rows so they sort, and read as Dec 18, 2026.
+  if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) return day.format(new Date(value));
   if (typeof value !== 'number') return value || '—';
   const amount = value > 0 && value < 0.01 ? value.toPrecision(2) : formatter.format(value);
   return percent ? amount + '%' : amount;
@@ -26,11 +31,15 @@ function RateList({ title, rows, loot }: { title: string; rows: Cell[][]; loot: 
       className="divide-y divide-(--line) rounded-xl border border-(--line) bg-(--panel) shadow-(--lift)"
     >
       {rows.map(([location, stage, cheese, rate, margin, ...sample], i) => {
-        const [quantity, perCatch, perHunt, catches, hunts] = loot ? sample : [null, null, null, null, sample[0]];
+        const [quantity, , perHunt, catches, hunts] = loot ? sample : [null, null, null, null, sample[0]];
+        const small = typeof hunts === 'number' && hunts < SMALL_SAMPLE;
         return (
           <li
             key={i}
-            className="grid items-center gap-x-6 gap-y-2 p-4 text-sm sm:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_auto] lg:px-5"
+            className={
+              'grid items-center gap-x-6 gap-y-2 p-4 text-sm sm:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_auto] lg:px-5' +
+              (small ? ' bg-(--paper)' : '')
+            }
           >
             <Place linked name={String(location)} stage={String(stage ?? '')} />
             <div>
@@ -38,6 +47,7 @@ function RateList({ title, rows, loot }: { title: string; rows: Cell[][]; loot: 
               <p className="text-(--muted)">
                 {loot && <>{display(catches, false)} catches in </>}
                 {display(hunts, false)} hunts
+                {small && <> · small sample</>}
               </p>
             </div>
             <div className="flex items-center justify-between gap-2 sm:block sm:min-w-36 sm:text-right">
@@ -49,8 +59,7 @@ function RateList({ title, rows, loot }: { title: string; rows: Cell[][]; loot: 
             </div>
             {loot && (
               <p className="text-xs text-(--muted) sm:col-span-3 sm:pl-14">
-                {display(quantity, false)} per drop. On average, {display(perCatch, false)} per catch and{' '}
-                {display(perHunt, false)} per hunt.
+                {display(quantity, false)} per drop · {display(perHunt, false)} per hunt
               </p>
             )}
           </li>
@@ -75,8 +84,9 @@ export function Results({
   const search = useRef<HTMLInputElement>(null);
   const [filter, setFilter] = useState('');
   const [limit, setLimit] = useState(25);
-  const [sort, setSort] = useState({ column: -1, direction: 1 });
-  const { title, note, columns, rows } = data;
+  const [sort, setSort] = useState({ column: data.sort ?? -1, direction: -1 });
+  const { title, note, summary, columns, rows } = data;
+  const hunts = columns.indexOf('Hunts');
   const stacked = columns.length >= 4;
   const name = (cell: Cell) => {
     const href = typeof cell === 'string' ? linkFor?.(cell) : undefined;
@@ -94,10 +104,14 @@ export function Results({
   }
   const needle = normalizeSearchText(filter);
   const matches = needle ? rows.filter((row) => normalizeSearchText(row.join(' ')).includes(needle)) : [...rows];
+  // Ranked by rate, "2 catches in 5 hunts, 100%" would come first, so small samples go after the rest.
+  const small = (row: Cell[]) =>
+    rates && sort.column === data.sort && hunts >= 0 && Number(row[hunts]) < SMALL_SAMPLE ? 1 : 0;
   if (sort.column >= 0)
     matches.sort((a, b) => {
       const x = a[sort.column],
         y = b[sort.column];
+      if (small(a) !== small(b)) return small(a) - small(b);
       if (x === y) return 0;
       if (x === null || y === null) return x === null ? 1 : -1;
       return (
@@ -121,13 +135,15 @@ export function Results({
         </div>
       ) : (
         <>
+          {summary && <p className="text-lg font-semibold text-(--plum)">{summary}</p>}
           {note && <p className="max-w-3xl text-sm/6 text-(--muted)">{note}</p>}
           <div className="grid gap-3 sm:max-w-3xl sm:grid-cols-2">
             {rows.length > 10 && (
               <label className="block min-w-0 text-sm font-medium">
-                Filter {title.toLowerCase()}
+                Filter
                 <SearchField
                   ref={search}
+                  aria-label={'Filter ' + title.toLowerCase()}
                   className="mt-1.5"
                   value={filter}
                   onChange={(e) => {

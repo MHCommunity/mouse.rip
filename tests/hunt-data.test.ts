@@ -36,8 +36,11 @@ test('bulk opens affect average value but never imply a single-open drop chance'
     max_item_quantity: null,
   };
   const forward = results('convertible', [{ ...item, item_gold_value: 20, item_sb_value: 0.1 }]);
-  expect(forward.rows[0]).toEqual(['Brie', 2, null, null, 100, 0, 40, 0.2]);
-  expect(forward.note).toContain('40 gold');
+  // One convertible's rows share the same opens, so the counts move to the note.
+  expect(forward.rows[0]).toEqual(['Brie', 2, null, null, 40, 0.2]);
+  expect(forward.columns).not.toContain('Total opens');
+  expect(forward.note).toContain('Based on 100 opens, 0 of them one at a time.');
+  expect(forward.summary).toBe('Average value per open: 40 gold (0.2 SUPER|brie+)');
   const reverse = results('itemconvertibles', [
     { ...item, single_opens: 10, times_with_any: 3, min_item_quantity: 1, max_item_quantity: 5 },
   ]);
@@ -62,8 +65,13 @@ test('scavenger coverage counts each item once in each stage across cheeses', ()
 });
 
 test('public pages yield text, numeric shares, and a UTC deadline', () => {
-  expect(periods('<select id="timefilter"><option value="all_time">All Time</option></select>')).toEqual([
-    { value: 'all_time', name: 'All Time' },
+  expect(
+    periods(
+      '<select id="timefilter"><option value="all_time">All Time</option><option value="3_days">Last 3 Days</option></select>',
+    ),
+  ).toEqual([
+    { value: 'all_time', name: 'All time' },
+    { value: '3_days', name: 'Last 3 days' },
   ]);
   expect(
     deadline('<h1 id="eventname">Snow &amp; Ice</h1><input id="countdownDate" value="Dec 16, 2026 16:00:00">'),
@@ -74,10 +82,13 @@ test('public pages yield text, numeric shares, and a UTC deadline', () => {
     table('<b>Grove</b>', '3', '2.4&#37;', '2026-12-11') + table('2026-12-11', 'Grove'),
     'history',
   );
-  expect(history[0].rows[0]).toEqual(['Grove', 3, 2.4, '2026-12-11']);
-  expect(
-    tracker(table('Contributors', '300 - thanks') + table('Hunter', '20') + table('1', 'Mobster'), 'stats')[0].rows[0],
-  ).toEqual(['Contributors', 300]);
+  expect(history[0].title).toBe('Daily sightings');
+  expect(history[1].rows[0]).toEqual(['Grove', 3, 2.4, '2026-12-11']);
+  const stats = (hunter: string) =>
+    tracker(table('Contributors', '300 - thanks') + table(hunter, '20') + table('1', 'Mobster'), 'stats');
+  expect(stats('Hunter')[0].rows[0]).toEqual(['Contributors', 300]);
+  expect(stats('Hunter').map((set) => set.title)).toContain('Top contributors');
+  expect(stats('(private)').map((set) => set.title)).toEqual(['Submission totals', 'Untracked mice']);
   expect(() => tracker('<html></html>', 'stats')).toThrow();
 });
 

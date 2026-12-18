@@ -15,6 +15,7 @@ import {
   type Lookup,
 } from '@/lib/hunt-data';
 import { huntTools } from '@/lib/hunt-tools';
+import { Link } from '@/components/site-link';
 import { Results, action } from './results';
 import { LookupExamples } from './lookup-examples';
 import { Scavenger } from './scavenger';
@@ -104,7 +105,26 @@ function EventTimer({ event }: { event: Deadline | null }) {
     const interval = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(interval);
   }, [active]);
-  if (!event) return <p>MHCT hasn’t posted the next event time yet.</p>;
+  const timers = (
+    <>
+      For location cycles such as the Forbidden Grove gates, see the{' '}
+      <Link href="/#timers-heading" className={action}>
+        location timers
+      </Link>
+      .
+    </>
+  );
+  if (!event) return <p>MHCT hasn’t posted the next event time yet. {timers}</p>;
+  if (!active)
+    return (
+      <p>
+        No countdown is running. The last one, {event.name}, ended{' '}
+        <time dateTime={new Date(end).toISOString()}>
+          {new Date(end).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
+        </time>
+        . {timers}
+      </p>
+    );
   const seconds = Math.max(0, Math.floor((end - now) / 1000));
   return (
     <section className="space-y-3">
@@ -112,20 +132,14 @@ function EventTimer({ event }: { event: Deadline | null }) {
       <time dateTime={new Date(end).toISOString()}>
         {new Date(end).toLocaleString(undefined, { dateStyle: 'full', timeStyle: 'long' })}
       </time>
-      {active ? (
-        <>
-          <p role="timer" className="mt-4 text-3xl font-bold tabular-nums">
-            {Math.floor(seconds / 86400)}d {Math.floor(seconds / 3600) % 24}h {Math.floor(seconds / 60) % 60}m{' '}
-            {seconds % 60}s
-          </p>
-          <p>
-            {Math.floor(seconds / 900)} {Math.floor(seconds / 900) === 1 ? 'horn call' : 'horn calls'} left at 15-minute
-            intervals.
-          </p>
-        </>
-      ) : (
-        <p>This countdown has ended.</p>
-      )}
+      <p role="timer" className="mt-4 text-3xl font-bold tabular-nums">
+        {Math.floor(seconds / 86400)}d {Math.floor(seconds / 3600) % 24}h {Math.floor(seconds / 60) % 60}m{' '}
+        {seconds % 60}s
+      </p>
+      <p>
+        {Math.floor(seconds / 900)} {Math.floor(seconds / 900) === 1 ? 'horn call' : 'horn calls'} left at 15-minute
+        intervals.
+      </p>
     </section>
   );
 }
@@ -210,7 +224,7 @@ export function Records({ kind }: { kind: View }) {
     return (
       <Load<Choice[]> query={kind}>
         {(options) => (
-          <Load<Choice[]> query="periods" fallback={[{ value: 'all_time', name: 'All Time' }]}>
+          <Load<Choice[]> query="periods" fallback={[{ value: 'all_time', name: 'All time' }]}>
             {(periods) => <LookupForm kind={kind} options={options} periods={periods} />}
           </Load>
         )}

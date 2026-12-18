@@ -72,8 +72,8 @@ export async function stubOutsideServices(page: Page) {
     if (kind === 'periods')
       return route.fulfill({
         json: [
-          { value: 'all_time', name: 'All Time' },
-          { value: '3_days', name: 'Last 3 Days' },
+          { value: 'all_time', name: 'All time' },
+          { value: '3_days', name: 'Last 3 days' },
         ],
       });
     if (!params.has('id'))

@@ -63,8 +63,8 @@ test('the tool finder accepts community abbreviations and crafting searches', as
 test('an unavailable period on a saved link can be corrected without losing the item', async ({ page }) => {
   await page.goto('/loot-drops?id=246&time=unavailable');
   await expect(page.getByText('Choose an available time period to see records.')).toBeVisible();
-  await page.getByRole('combobox', { name: 'Time period', exact: true }).fill('All Time');
-  await page.getByRole('option', { name: 'All Time', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Time period', exact: true }).fill('All time');
+  await page.getByRole('option', { name: 'All time', exact: true }).click();
   await expect(page.getByRole('link', { name: 'Catacombs', exact: true })).toHaveAttribute(
     'href',
     '/locations/catacombs',

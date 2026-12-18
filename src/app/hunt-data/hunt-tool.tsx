@@ -56,7 +56,8 @@ export function HuntTool({ kind }: { kind: View }) {
         </Suspense>
       </div>
       <p className="mt-8 text-sm text-zinc-600 dark:text-zinc-300">
-        Data from <PageLink href="https://www.mhct.win/">MHCT</PageLink>.
+        Data from <PageLink href="https://www.mhct.win/">MHCT</PageLink> (MouseHunt Community Tools), which collects the
+        hunts that players record with its browser extension.
       </p>
     </div>
   );

@@ -46,7 +46,7 @@ test('old bookmarks keep the selected item and time period', async ({ page }) =>
   await expect(page).toHaveURL(/\/loot-drops\?id=246&time=3_days$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Loot drops');
   await expect(page.getByRole('combobox', { name: 'Item', exact: true })).toHaveValue('Scrap Metal');
-  await expect(page.getByLabel('Time period')).toHaveValue('Last 3 Days');
+  await expect(page.getByLabel('Time period')).toHaveValue('Last 3 days');
   await page.goto('/hunt-data');
   await expect(page).toHaveURL(/\/tools$/);
 });
@@ -59,8 +59,8 @@ test('loot search survives reload and time changes', async ({ page }) => {
   await expect(page.getByText('50%', { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByText('Catacombs', { exact: true })).toBeVisible();
-  await page.getByRole('combobox', { name: 'Time period', exact: true }).fill('Last 3 Days');
-  await page.getByRole('option', { name: 'Last 3 Days', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Time period', exact: true }).fill('Last 3 days');
+  await page.getByRole('option', { name: 'Last 3 days', exact: true }).click();
   await expect(page.getByText('MHCT has no records for this selection.')).toBeVisible();
   await expect(page).toHaveURL(/time=3_days/);
   await page.getByRole('button', { name: 'Search all time' }).click();
@@ -84,7 +84,8 @@ test('narrow screens show rates alongside the location without horizontal scroll
   const entries = page.getByRole('list', { name: 'Drops by location' });
   await expect(entries).toContainText('Catacombs');
   await expect(entries).toContainText('50%');
-  await page.getByRole('combobox', { name: 'Sort by', exact: true }).selectOption('3');
+  // Results open ranked by drop chance, highest first.
+  await expect(page.getByRole('combobox', { name: 'Sort by', exact: true })).toHaveValue('3');
   await page.getByRole('button', { name: 'Descending ↓' }).click();
   await expect(page.getByRole('button', { name: 'Ascending ↑' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
@@ -115,4 +116,37 @@ test('a map found by its clue links to that map’s clues', async ({ page }) => 
     'href',
     '/maps-by-clue?id=5',
   );
+});
+
+test('loot opens ranked by drop chance, with small samples after the rest', async ({ page }) => {
+  const row = { stage: '', cheese: 'Gouda', min_amt: 1, max_amt: 1 };
+  await page.route('**/hunt-data/records?*', (route) => {
+    const params = new URL(route.request().url()).searchParams;
+    if (params.get('kind') === 'periods') return route.fulfill({ json: [{ value: 'all_time', name: 'All time' }] });
+    if (!params.has('id')) return route.fulfill({ json: [{ value: '246', name: 'Scrap Metal' }] });
+    return route.fulfill({
+      json: [
+        { ...row, location: 'Catacombs', total_hunts: 500, total_catches: 250, total_drops: 50, drop_pct: 20 },
+        { ...row, location: 'Meadow', total_hunts: 5, total_catches: 2, total_drops: 2, drop_pct: 100 },
+        { ...row, location: 'Laboratory', total_hunts: 400, total_catches: 200, total_drops: 80, drop_pct: 40 },
+      ],
+    });
+  });
+  await page.goto('/loot-drops?id=246');
+  const rows = page.getByRole('list', { name: 'Drops by location' }).getByRole('listitem');
+  await expect(rows).toHaveCount(3);
+  await expect(rows.nth(0)).toContainText('Laboratory');
+  await expect(rows.nth(1)).toContainText('Catacombs');
+  await expect(rows.nth(2)).toContainText('Meadow');
+  await expect(rows.nth(2)).toContainText('small sample');
+  await expect(rows.nth(0)).toContainText('1 per drop · 0.2 per hunt');
+});
+
+test('an ended countdown says when it ended and points to the location timers', async ({ page }) => {
+  await page.route('**/hunt-data/records?*', (route) =>
+    route.fulfill({ json: { name: 'Animated Snowstorm', timestamp: Date.now() - 86400000 } }),
+  );
+  await page.goto('/event-countdown');
+  await expect(page.getByText(/No countdown is running\. The last one, Animated Snowstorm, ended/)).toBeVisible();
+  await expect(page.getByRole('link', { name: 'location timers' })).toHaveAttribute('href', '/#timers-heading');
 });

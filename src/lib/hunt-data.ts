@@ -11,7 +11,16 @@ export type View = Lookup | 'scavenger' | 'event' | 'history' | 'stats';
 
 export type Choice = { name: string; value: string };
 export type Cell = string | number | null;
-export type DataSet = { title: string; columns: string[]; rows: Cell[][]; note?: string };
+export type DataSet = {
+  title: string;
+  columns: string[];
+  rows: Cell[][];
+  note?: string;
+  /** A headline figure shown above the rows. */
+  summary?: string;
+  /** The column the rows open sorted by, highest first. */
+  sort?: number;
+};
 export type Deadline = { name: string; timestamp: number };
 export type Drop = {
   location: string;
@@ -28,13 +37,14 @@ export type Drop = {
 export function lootTable(drops: Drop[]): DataSet {
   return {
     title: 'Drops by location',
+    sort: 3,
     note: 'Drop chance counts catches that yielded at least one item. Averages include zero drops. Margins use 95% confidence.',
     columns: [
       'Location',
       'Stage',
       'Cheese',
       'Drop chance %',
-      'Margin ± %',
+      'Margin of error %',
       'Quantity',
       'Per catch',
       'Per hunt',
