@@ -438,7 +438,7 @@ export function MouseData({
               </>
             ) : (
               <>
-                No mouse-specific loot recorded in the current sample.
+                No loot recorded for this mouse.
                 {lootArea && (
                   <>
                     {' '}

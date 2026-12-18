@@ -539,7 +539,6 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
         sections={[
           entry && ['adventure', 'Hunting locations'],
           achievement && ['rank', 'How to earn this title'],
-          !hunts.length && pastBaitHunts.has(item.type) && ['past-hunts', 'Past hunts'],
           egg && ['spring-hunt', 'Spring Egg Hunt'],
           isConvertible &&
             (!opensMap || contents.length > 0) && [
@@ -558,6 +557,7 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
             'item-maps',
             opensMap ? 'Maps it opens' : canObtain ? 'Which map awards it' : 'How to get it',
           ],
+          !hunts.length && pastBaitHunts.has(item.type) && ['past-hunts', 'Past hunts'],
           item.is_tradable && ['marketplace', 'Marketplace price'],
           environments.length > 0 && ['environments', 'Locations'],
           skins.length > 0 && ['skins', 'Skins'],
@@ -567,7 +567,6 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
 
       {entry && <AdventureDetails entry={entry} />}
       {achievement && <RankRequirement {...achievement} />}
-      {!hunts.length && <HuntHistory type={item.type} />}
       {egg && (
         <section className="mt-8">
           <SectionHeading id="spring-hunt">Spring Egg Hunt</SectionHeading>
@@ -622,6 +621,7 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
         mapRelations={mapRelations}
         itemSlugs={slugsForRelations(mapRelations)}
       />
+      {!hunts.length && <HuntHistory type={item.type} />}
 
       {item.is_tradable && <MarketPrice itemId={item.id} />}
 

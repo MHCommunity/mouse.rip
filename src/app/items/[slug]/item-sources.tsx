@@ -11,10 +11,16 @@ function Parts({ parts }: { parts: Part[] }) {
   return parts.map((part, index) => (
     <React.Fragment key={part.type}>
       {index > 0 && ', '}
-      {formatNumber(part.quantity)} ×{' '}
-      <Link className="source-link" href={itemPath(part.type)}>
-        {part.name}
-      </Link>
+      {part.name === 'Gold' ? (
+        <>{formatNumber(part.quantity)} gold</>
+      ) : (
+        <>
+          {formatNumber(part.quantity)} ×{' '}
+          <Link className="source-link" href={itemPath(part.type)}>
+            {part.name}
+          </Link>
+        </>
+      )}
     </React.Fragment>
   ));
 }
@@ -61,7 +67,7 @@ function PotionRows({ rows, type }: { rows: Sources['potionUses']; type?: string
       rows={rows}
       render={(row) => (
         <>
-          <span className="text-(--muted)">From {row.title?.name ?? row.title_required}</span>
+          <span className="text-(--muted)">{row.title?.name ?? row.title_required} and up</span>
           <span>
             {row.potion.type !== type && (
               <>
@@ -214,14 +220,19 @@ export function ItemUses({ sources, type }: { sources: Sources; type: string }) 
       <SourceList
         title="Recipes"
         rows={sources.ingredientFor}
-        render={(recipe) => (
-          <>
-            <span>
-              <RecipeLink recipe={recipe} />
-            </span>
-            <span>{formatNumber(recipe.ingredients.find((part) => part.type === type)!.quantity)} per batch</span>
-          </>
-        )}
+        render={(recipe) => {
+          const part = recipe.ingredients.find((ingredient) => ingredient.type === type)!;
+          return (
+            <>
+              <span>
+                <RecipeLink recipe={recipe} />
+              </span>
+              <span>
+                Uses {formatNumber(part.quantity)} {part.name}
+              </span>
+            </>
+          );
+        }}
       />
       <SourceList
         title="Shop trades"
