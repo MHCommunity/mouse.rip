@@ -1,3 +1,5 @@
+import { compactSearchText } from './normalize-search-text';
+
 export type Part = { type: string; name: string; quantity: number; source?: string };
 export type Recipe = {
   type: string;
@@ -8,6 +10,25 @@ export type Recipe = {
   ingredient_source: string;
 };
 export const itemPath = (type: string) => '/items/' + type.replaceAll('_', '-');
+
+// Keep recipes that make the searched item ahead of those that consume it.
+export function findRecipes(recipes: Recipe[], query: string) {
+  const needle = compactSearchText(query);
+  const matches = (name: string) => (needle ? compactSearchText(name).includes(needle) : name.includes(query.trim()));
+  type Match = { recipe: Recipe; detail?: string };
+  const outputs: Match[] = [];
+  const uses: Match[] = [];
+  for (const recipe of recipes) {
+    if (matches(recipe.name) || matches(recipe.result.name)) {
+      const detail = recipe.name.includes(recipe.result.name) ? undefined : 'Makes ' + recipe.result.name;
+      outputs.push({ recipe, detail });
+    } else {
+      const ingredient = recipe.ingredients.find((part) => matches(part.name));
+      if (ingredient) uses.push({ recipe, detail: 'Uses ' + ingredient.name });
+    }
+  }
+  return [...outputs, ...uses];
+}
 
 export type Branch = {
   part: Part;

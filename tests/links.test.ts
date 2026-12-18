@@ -14,6 +14,7 @@ import sitemap from '@/app/sitemap';
 import miceGroups from '@/data/generated/mice-groups.json';
 import itemIndex from '@/data/generated/game-items-search.json';
 import titles from '@/data/generated/titles.json';
+import events from '@/data/generated/environments-events.json';
 import locationMapPositions from '@/data/location-map-positions.json';
 import { getAllMice, getGameItemBySlug, getMiceGroupBySlug, getMouseBySlug } from '@/lib/game-data';
 import { itemImageUrl, locationMapImageUrl, titleImageUrl } from '@/lib/image-urls';
@@ -181,6 +182,13 @@ describe('art kept in this repo', () => {
   test('every title has its icon', () => {
     const missing = (titles as { id: string }[]).map((title) => titleImageUrl(title.id)).filter((url) => !exists(url));
     expect(missing).toEqual([]);
+  });
+
+  test('each event location has a picker icon', () => {
+    const missing = events.filter(
+      ({ id }) => !fs.existsSync(path.join(ROOT, 'public/images/locations/events', id + '.jpg')),
+    );
+    expect(missing.map(({ id }) => id)).toEqual([]);
   });
 
   test('every travel map position is a location with its crop', () => {

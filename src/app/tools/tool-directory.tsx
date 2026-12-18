@@ -1,11 +1,12 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { SearchField } from '@/components/field-guide/search-field';
 import { SectionHeading } from '@/components/section-heading';
 import { Link } from '@/components/site-link';
 import { ToolCard } from '@/components/tool-card';
 import { normalizeSearchText } from '@/lib/normalize-search-text';
 import type { Resource } from '@/types';
+import { formatCount } from '@/utils';
 import styles from '@/components/field-guide/directory.module.css';
 
 type Entry = Resource & {
@@ -16,23 +17,31 @@ type Entry = Resource & {
 };
 
 export function ToolDirectory({ items, groups }: { items: Entry[]; groups: string[] }) {
+  const search = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('All tools');
   const terms = normalizeSearchText(query).split(' ');
   const options = ['All tools', ...groups];
-  const matches = items.filter((item) => {
-    if (category !== options[0] && category !== item.group) return false;
+  const found = items.filter((item) => {
     const keywords = normalizeSearchText(
       [item.name, item.description, item.group, item.region?.name, item.external, ...(item.tags ?? [])].join(' '),
     );
     return terms.every((word) => keywords.includes(word));
   });
+  const matches = category === options[0] ? found : found.filter((item) => item.group === category);
+  const filtered = !!query || category !== options[0];
+  function showAll(keepQuery: boolean) {
+    if (!keepQuery) setQuery('');
+    setCategory(options[0]);
+    search.current?.focus();
+  }
   return (
     <div className={styles.directory}>
       <SearchField
+        ref={search}
         className={styles.search}
         aria-label="Find a tool"
-        placeholder="Find a tool…"
+        placeholder="Tool name or abbreviation"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
@@ -43,24 +52,25 @@ export function ToolDirectory({ items, groups }: { items: Entry[]; groups: strin
           </button>
         ))}
       </div>
-      <p className="sr-only" role="status">
-        {matches.length} {matches.length === 1 ? 'tool' : 'tools'}
-      </p>
-      {!matches.length && (
-        <p className="mt-8">
-          No matching tools.{' '}
-          <button
-            type="button"
-            className="text-(--plum) underline"
-            onClick={() => {
-              setQuery('');
-              setCategory(options[0]);
-            }}
-          >
+      <div className={filtered ? styles.summary : 'sr-only'}>
+        <p role="status">
+          {matches.length
+            ? formatCount(matches.length, 'tool')
+            : found.length
+              ? 'No matches in ' + category + '.'
+              : 'No matching tools.'}
+        </p>
+        {!matches.length && found.length > 0 && (
+          <button type="button" onClick={() => showAll(true)}>
+            Show {formatCount(found.length, 'match', 'matches')} in all categories
+          </button>
+        )}
+        {filtered && (
+          <button type="button" onClick={() => showAll(false)}>
             Show all tools
           </button>
-        </p>
-      )}
+        )}
+      </div>
       {groups.map((group, index) => {
         const entries = matches.filter((item) => item.group === group);
         if (!entries.length) return null;

@@ -15,7 +15,11 @@ export function bestAttractionRow(rows: AttractionRow[]): AttractionRow | undefi
   const plain = rows.filter((row) => !row.charm);
   const pool = plain.length > 0 ? plain : rows;
   const trusted = pool.filter((row) => row.total_hunts === null || row.total_hunts >= MIN_SAMPLE);
-  return (trusted.length > 0 ? trusted : pool).reduce<AttractionRow | undefined>(
+  // A charm-only sample can stand in for a missing row in the table, but the
+  // estimator can't reproduce it without the charm. Prefer a measured setup.
+  const measured = trusted.filter((row) => !row.inferredFromCharm);
+  const candidates = measured.length ? measured : trusted.length ? trusted : pool;
+  return candidates.reduce<AttractionRow | undefined>(
     (best, row) => (!best || row.rate > best.rate ? row : best),
     undefined,
   );
@@ -91,7 +95,7 @@ export function withoutIrrelevantCharms(rows: AttractionRow[]): AttractionRow[] 
     if (!current || (current.charm && (!row.charm || hunts(row) > hunts(current)))) plain.set(setup(row), row);
   }
 
-  const kept = [...plain.values()].map((row) => (row.charm ? { ...row, charm: null } : row));
+  const kept = [...plain.values()].map((row) => (row.charm ? { ...row, charm: null, inferredFromCharm: true } : row));
   for (const row of rows) {
     if (!charmAffectsAttraction(row.charm)) continue;
     const base = plain.get(setup(row));

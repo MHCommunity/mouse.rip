@@ -12,7 +12,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import { ItemPicker, type PickerOption } from '@/components/item-picker';
 import { PageLink } from '@/components/page-link';
-import { CalculatorWorkspace, Metrics, TableRegion } from '@/components/field-guide/calculator';
+import { CalculatorWorkspace, GearPrompt, Metrics, TableRegion } from '@/components/field-guide/calculator';
 import styles from '@/components/field-guide/calculator.module.css';
 import { buildCatalog, type Catalog, type RawCatchRateData } from '@/lib/catch-rate/data';
 import type { Setup } from '@/lib/catch-rate/engine';
@@ -449,7 +449,7 @@ function Calculator({
         summary={
           <>
             {tonight ? <Headline night={tonight.night} start={tonight.start} result={result} /> : null}
-            {!tonight && <p>Pick a trap and a base.</p>}
+            {!tonight && <GearPrompt required={{ 'a Shadow or Arcane trap': shadow || arcane, 'a base': base }} />}
           </>
         }
       >

@@ -78,7 +78,9 @@ async function pick(page: Page, label: string, text: string) {
 test('a phone can jump between the trap and a live night estimate', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/fort-rox-calculator', { waitUntil: 'networkidle' });
+  await expect(page.locator('#results')).toContainText('Choose a Shadow or Arcane trap and a base.');
   await pick(page, 'Shadow trap', 'Dark Magic Mirror');
+  await expect(page.locator('#results')).toContainText('Choose a base.');
   await pick(page, 'Base', 'Clockwork');
   const results = page.locator('#results');
   await expect(results.locator('dd')).toHaveCount(2);

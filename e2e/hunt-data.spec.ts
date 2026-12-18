@@ -63,6 +63,9 @@ test('loot search survives reload and time changes', async ({ page }) => {
   await page.getByRole('option', { name: 'Last 3 Days', exact: true }).click();
   await expect(page.getByText('MHCT has no records for this selection.')).toBeVisible();
   await expect(page).toHaveURL(/time=3_days/);
+  await page.getByRole('button', { name: 'Search all time' }).click();
+  await expect(page).toHaveURL(/loot-drops\?id=246$/);
+  await expect(page.getByText('Catacombs', { exact: true })).toBeVisible();
 });
 
 test('scavenger groups matching items, flags unknowns and clears the results', async ({ page }) => {

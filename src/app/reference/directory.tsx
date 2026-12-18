@@ -58,8 +58,8 @@ export function Directory({
   const options = ranks?.map((r) => r.name) ?? [
     ...new Set(entries.map((item) => item.group).filter((value): value is string => !!value)),
   ];
-  const filtered = entries.filter((item) => {
-    if ((power && item.type !== power) || (item.limited && !limited)) return false;
+  const matching = entries.filter((item) => {
+    if (power && item.type !== power) return false;
     if (rank && upToRank) {
       if (item.rank === undefined || item.rank > rank.order) return false;
     } else if (group && item.group !== group) return false;
@@ -77,6 +77,7 @@ export function Directory({
     );
     return terms.every((term) => text.includes(term));
   });
+  const filtered = limited ? matching : matching.filter((item) => !item.limited);
   if (sort === 'power' || sort === 'luck') {
     filtered.sort((a, b) => (b.stats?.[sort] ?? 0) - (a.stats?.[sort] ?? 0));
   } else if (rank && upToRank) {
@@ -214,7 +215,30 @@ export function Directory({
           </button>
         )}
       </div>
-      {!filtered.length && <p>No matches. Try a shorter name or clear a filter.</p>}
+      {!filtered.length && (
+        <p>
+          {matching.length ? (
+            <>
+              No matches with limited editions hidden.{' '}
+              <button
+                type="button"
+                className="min-h-10 text-(--plum) underline"
+                onClick={() => {
+                  setLimited(true);
+                  setLimit(24);
+                  search.current?.focus();
+                }}
+              >
+                Show {matching.length === 1 ? '1 limited edition' : matching.length + ' limited editions'}
+              </button>
+            </>
+          ) : query.trim() ? (
+            'No matches. Try a shorter name.'
+          ) : (
+            'No matches for these filters.'
+          )}
+        </p>
+      )}
       <ul className={styles.list}>
         {filtered.slice(0, limit).map((item) => (
           <li className={styles.entry} key={item.href ?? item.name}>

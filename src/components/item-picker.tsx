@@ -5,7 +5,7 @@ import { CheckIcon, ChevronUpDownIcon, XMarkIcon } from '@heroicons/react/16/sol
 import clsx from 'clsx';
 import React, { useMemo, useRef, useState } from 'react';
 
-import { normalizeSearchText } from '@/lib/normalize-search-text';
+import { compactSearchText } from '@/lib/normalize-search-text';
 import theme from './field-guide/theme.module.css';
 import { GameImage } from '@/components/game-image';
 
@@ -67,12 +67,10 @@ export function ItemPicker({
   const selected = options.find((option) => option.value === value) ?? null;
 
   const { filtered, hidden } = useMemo(() => {
-    const needle = normalizeSearchText(query).replaceAll(' ', '');
+    const needle = compactSearchText(query);
     const matches = needle
       ? options.filter((option) =>
-          [option.name, option.aliases].some(
-            (text) => text && normalizeSearchText(text).replaceAll(' ', '').includes(needle),
-          ),
+          [option.name, option.aliases].some((text) => text && compactSearchText(text).includes(needle)),
         )
       : options;
     return { filtered: matches.slice(0, LIST_LIMIT), hidden: Math.max(0, matches.length - LIST_LIMIT) };

@@ -6,7 +6,7 @@ import raw from '@/data/generated/catch-rate.json';
 import { buildCatalog, type RawCatchRateData } from '@/lib/catch-rate/data';
 import { parseCamp } from '@/lib/catch-rate/camp';
 import { csv, planFromLink } from '@/lib/result-export';
-import { materials, type Recipe } from '@/lib/crafting';
+import { findRecipes, materials, type Recipe } from '@/lib/crafting';
 import recipes from '@/data/generated/recipes.json';
 import items from '@/data/generated/game-items-search.json';
 import shops from '@/data/generated/shops.json';
@@ -53,6 +53,16 @@ test('result exports escape spreadsheets and reject broken or oversized plans', 
   expect(planFromLink('?plan=[]', parse)).toBeUndefined();
   expect(planFromLink('?plan=%7B', parse)).toBeUndefined();
   expect(planFromLink('?plan=' + '1'.repeat(12001), parse)).toBeUndefined();
+});
+test('crafting search distinguishes what a recipe makes from what it uses', () => {
+  const available = recipes.filter((item) => item.ingredients?.length) as Recipe[];
+  const matches = findRecipes(available, 'Est Essence');
+  expect(matches[0].recipe.result.name).toBe('Est Essence');
+  expect(matches.find(({ recipe }) => recipe.name === 'Fel Essence')?.detail).toBe('Uses Est Essence');
+  expect(findRecipes(available, 'ss huntington').find(({ recipe }) => recipe.name === 'Christened Ship')?.detail).toBe(
+    'Makes S.S. Huntington IV',
+  );
+  expect(findRecipes(available, 'balacks lantern')[0].recipe.name).toBe("Balack's Lantern");
 });
 test('the crafting guide rounds up complete batches and links catalog items', () => {
   const known = new Set(items.map((item) => item.type));

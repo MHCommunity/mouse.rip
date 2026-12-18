@@ -14,6 +14,17 @@ export const selectClasses =
 export const checkboxClasses =
   'size-4 shrink-0 rounded border-zinc-300 accent-pink-600 text-pink-600 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 focus-visible:ring-offset-2 dark:border-zinc-700 dark:focus-visible:ring-offset-zinc-900';
 
+export function GearPrompt({ required }: { required: Record<string, string> }) {
+  const missing = Object.keys(required).filter((name) => !required[name]);
+  return (
+    <p>
+      {missing.length
+        ? `Choose ${new Intl.ListFormat('en', { style: 'long' }).format(missing)}.`
+        : 'No estimate for this setup. Try a different trap.'}
+    </p>
+  );
+}
+
 export function Metrics({ items }: { items: [label: string, value: ReactNode][] }) {
   return (
     <dl className={styles.metrics}>

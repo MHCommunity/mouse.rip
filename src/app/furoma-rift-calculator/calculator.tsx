@@ -12,7 +12,7 @@ import React, { useMemo } from 'react';
 
 import { ItemPicker, type PickerOption } from '@/components/item-picker';
 import { PageLink } from '@/components/page-link';
-import { CalculatorWorkspace, Metrics, TableRegion } from '@/components/field-guide/calculator';
+import { CalculatorWorkspace, GearPrompt, Metrics, TableRegion } from '@/components/field-guide/calculator';
 import styles from '@/components/field-guide/calculator.module.css';
 import { buildCatalog, type Catalog, type RawCatchRateData } from '@/lib/catch-rate/data';
 import { estimate, type Setup } from '@/lib/catch-rate/engine';
@@ -417,7 +417,7 @@ function Calculator({
                 outsideCheese={cheeseName(outsideCheese)}
               />
             )}
-            {!levels && <p>Pick a weapon and a base to estimate your hunts and Enerchi.</p>}
+            {!levels && <GearPrompt required={{ 'a Rift weapon': entries.weapon, 'a base': entries.base }} />}
           </>
         }
       >

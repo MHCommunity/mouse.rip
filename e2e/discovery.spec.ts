@@ -70,3 +70,66 @@ test('an unavailable period on a saved link can be corrected without losing the 
     '/locations/catacombs',
   );
 });
+
+test('a search can expand beyond the current region or category without retyping', async ({ page }) => {
+  await page.goto('/locations');
+  const place = page.getByRole('searchbox', { name: 'Find a location, mouse or drop' });
+  await page.getByLabel('Filter by region', { exact: true }).fill('Varmint Valley');
+  await page.getByRole('option', { name: 'Varmint Valley', exact: true }).click();
+  await place.fill('Zugzwang');
+  await page.getByRole('button', { name: 'Search all regions' }).click();
+  await expect(place).toBeFocused();
+  await expect(place).toHaveValue('Zugzwang');
+  await expect(page.locator('main .tool-card').first()).toBeVisible();
+  await page.goto('/tools');
+  await page.getByRole('button', { name: 'Maps', exact: true }).click();
+  const tool = page.getByRole('searchbox', { name: 'Find a tool' });
+  await tool.fill('MoPi');
+  await page.getByRole('button', { name: /in all categories/ }).click();
+  await expect(tool).toBeFocused();
+  await expect(tool).toHaveValue('MoPi');
+  await expect(page.locator('main .tool-card[href="/moussu-picchu-calculator"]')).toBeVisible();
+});
+
+test('item and mouse searches accept names without punctuation and reset from a match', async ({ page }) => {
+  for (const [directory, query, name] of [
+    ['items', 'superbrie', 'SUPER|brie+'],
+    ['mice', 'keepers assistant', "Keeper's Assistant Mouse"],
+  ]) {
+    await page.goto('/' + directory);
+    const search = page.getByLabel('Search ' + directory + ' by name');
+    await search.fill(query);
+    await expect(page.locator('main').getByRole('link', { name, exact: true }).first()).toBeVisible();
+    await page.getByRole('button', { name: 'Clear filters', exact: true }).click();
+    await expect(search).toBeFocused();
+    await expect(search).toHaveValue('');
+    await expect(page).toHaveURL(new RegExp('/' + directory + '$'));
+  }
+});
+
+test('on a phone, find a recipe by its output, return to search and reopen the chosen batch', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto('/reference/crafting?item=unknown');
+  await expect(page.getByRole('main').getByRole('alert')).toContainText('Recipe not found');
+  await expect(page.locator('#recipe-detail')).toHaveCount(0);
+  const search = page.getByLabel('Search recipes');
+  await search.fill('ss huntington');
+  await page.getByRole('button', { name: /Christened Ship/ }).click();
+  await expect(page.locator('#recipe-detail')).toBeFocused();
+  await expect(page.getByRole('heading', { name: 'S.S. Huntington IV' })).toBeInViewport();
+  await page.getByRole('button', { name: 'Find another recipe' }).click();
+  await expect(search).toBeFocused();
+  await search.fill('ancient cheese');
+  await page.getByRole('button', { name: 'Ancient Cheese (6 pieces)' }).click();
+  await page.getByLabel('Quantity needed').fill('100');
+  await expect(page).toHaveURL(/item=ancient_cheese_6_pieces&quantity=100/);
+  await page.reload();
+  await expect(page.getByText('17 batches make 102.')).toBeVisible();
+  await expect(page.getByText(/Already have an ingredient/)).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await search.fill('xyzzy');
+  await expect(page.getByText('No matching recipes.')).toBeVisible();
+  await page.getByRole('button', { name: 'Show all recipes' }).click();
+  await expect(search).toBeFocused();
+  await expect(page).toHaveURL(/\/reference\/crafting$/);
+});

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { withoutIrrelevantCharms } from '@/lib/attraction';
+import { bestAttractionRow, withoutIrrelevantCharms } from '@/lib/attraction';
 import type { AttractionRow } from '@/types';
 
 const row = (
@@ -26,8 +26,18 @@ describe('withoutIrrelevantCharms', () => {
 
   test('keeps the best-sampled charm row, without its charm, when there is no no-charm row', () => {
     expect(withoutIrrelevantCharms([row('Rainbow Charm', 900, 120), row('Gilded Charm', 700, 400)])).toEqual([
-      row(null, 700, 400),
+      { ...row(null, 700, 400), inferredFromCharm: true },
     ]);
+  });
+
+  test('prefers a direct no-charm sample for the suggested hunt, but keeps inferred rates as a fallback', () => {
+    const direct = row(null, 530, 210476);
+    const charmOnly = row('Rainbow Charm', 556, 144, 'Gouda Cheese');
+    const rows = withoutIrrelevantCharms([charmOnly, direct]);
+    expect(rows[0].rate).toBe(556);
+    expect(bestAttractionRow(rows)).toEqual(direct);
+    expect(bestAttractionRow(withoutIrrelevantCharms([charmOnly]))?.rate).toBe(556);
+    expect(bestAttractionRow(withoutIrrelevantCharms([charmOnly, row(null, 900, 5)]))?.rate).toBe(556);
   });
 
   test('keeps a charm that attracts the mouse more often', () => {
@@ -42,7 +52,7 @@ describe('withoutIrrelevantCharms', () => {
   test('keeps setups with different cheese apart', () => {
     expect(withoutIrrelevantCharms([row(null, 800), row('Luck Charm', 600, 500, 'Gouda Cheese')])).toEqual([
       row(null, 800),
-      row(null, 600, 500, 'Gouda Cheese'),
+      { ...row(null, 600, 500, 'Gouda Cheese'), inferredFromCharm: true },
     ]);
   });
 });

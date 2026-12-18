@@ -10,7 +10,7 @@ export const huntTools = {
   loot: {
     slug: 'loot-drops',
     title: 'Loot drops',
-    description: 'Find where an item drops and how often.',
+    description: 'Compare drop rates and average loot per hunt by location.',
     alias: 'looter drop rates',
   },
   scavenger: {
@@ -52,7 +52,7 @@ export const huntTools = {
   event: {
     slug: 'event-countdown',
     title: 'Event countdown',
-    description: 'Check how many horn calls you have left before the next event change.',
+    description: 'Count the horn calls left before the next event change.',
     alias: 'events countdown',
   },
   stats: {

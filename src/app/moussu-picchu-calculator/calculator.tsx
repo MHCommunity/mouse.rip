@@ -12,7 +12,7 @@ import React, { useMemo } from 'react';
 
 import { ItemPicker, type PickerOption } from '@/components/item-picker';
 import { PageLink } from '@/components/page-link';
-import { CalculatorWorkspace, Metrics, TableRegion } from '@/components/field-guide/calculator';
+import { CalculatorWorkspace, GearPrompt, Metrics, TableRegion } from '@/components/field-guide/calculator';
 import styles from '@/components/field-guide/calculator.module.css';
 import { buildCatalog, type Catalog, type RawCatchRateData } from '@/lib/catch-rate/data';
 import type { Setup } from '@/lib/catch-rate/engine';
@@ -382,7 +382,16 @@ function Calculator({
                   )}
                 </p>
               )}
-            {!result && <p>Pick your Arcane, Shadow and Draconic traps and a base.</p>}
+            {!result && (
+              <GearPrompt
+                required={{
+                  'an Arcane trap': entries.arcane,
+                  'a Shadow trap': entries.shadow,
+                  'a Draconic trap': entries.draconic,
+                  'a base': entries.base,
+                }}
+              />
+            )}
           </>
         }
       >

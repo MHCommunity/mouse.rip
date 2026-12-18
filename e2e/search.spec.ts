@@ -53,3 +53,18 @@ test('"timers" opens the site\'s own timers', async ({ page }) => {
   await expect(page).toHaveURL(/\/#timers-heading$/);
   await expect(page.getByRole('heading', { name: 'Right now' })).toBeInViewport();
 });
+
+test('clearing a phone search keeps the dialog ready for a second search', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto('/about');
+  await page.keyboard.press('ControlOrMeta+k');
+  const dialog = page.getByRole('dialog');
+  const box = dialog.getByRole('combobox');
+  await box.fill('glazy');
+  await expect(dialog.getByRole('option').first()).toContainText('Glazy Mouse');
+  await dialog.getByRole('button', { name: 'Clear search' }).click();
+  await expect(box).toBeFocused();
+  await expect(box).toHaveValue('');
+  await box.fill('zombie');
+  await expect(dialog.getByRole('option').first()).toContainText('Zombie Mouse');
+});

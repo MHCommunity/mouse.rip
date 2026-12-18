@@ -5,6 +5,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import { Link } from '@/components/site-link';
 import { useSearchParams } from 'next/navigation';
+import { compactSearchText } from '@/lib/normalize-search-text';
 import { SearchField } from '@/components/field-guide/search-field';
 
 import { loadMouseIndex, type IndexedMouse } from '@/lib/client-index';
@@ -108,11 +109,11 @@ export function MiceBrowser({
 
   const results = useMemo(() => {
     if (!filtering || !mice) return [];
-    const q = query.trim().toLowerCase();
+    const q = compactSearchText(query);
     return mice
       .filter((mouse) => {
         if (activePower && !bestPowerTypes(mouse.eff).includes(activePower)) return false;
-        if (q && !mouse.name.toLowerCase().includes(q)) return false;
+        if (q ? !compactSearchText(mouse.name).includes(q) : !mouse.name.includes(query.trim())) return false;
         return true;
       })
       .sort((a, b) => a.name.localeCompare(b.name));
@@ -170,6 +171,19 @@ export function MiceBrowser({
             </button>
           );
         })}
+        {filtering && (
+          <button
+            type="button"
+            className="min-h-9 px-1 text-sm font-medium text-(--plum) underline underline-offset-2"
+            onClick={() => {
+              setQuery('');
+              setActivePower(null);
+              searchRef.current?.focus();
+            }}
+          >
+            Clear filters
+          </button>
+        )}
       </div>
 
       {filtering ? (
@@ -187,19 +201,7 @@ export function MiceBrowser({
           <p className="mt-10 text-sm text-zinc-600 dark:text-zinc-400">
             No mice match
             {query.trim() && <> "{query.trim()}"</>}
-            {activePower && <> weak to {powerTypeLabel(activePower)}</>}.{' '}
-            <button
-              type="button"
-              className="font-medium text-pink-700 underline underline-offset-2 hover:text-pink-900 dark:text-pink-300"
-              onClick={() => {
-                setQuery('');
-                setActivePower(null);
-                // This button leaves with the empty result; the search field is where to go next.
-                searchRef.current?.focus();
-              }}
-            >
-              Clear filters
-            </button>
+            {activePower && <> weak to {powerTypeLabel(activePower)}</>}.
           </p>
         ) : (
           <ul className="mt-8 flex flex-wrap gap-2">

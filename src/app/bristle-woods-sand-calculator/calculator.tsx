@@ -12,7 +12,7 @@ import React, { useMemo } from 'react';
 
 import { ItemPicker, type PickerOption } from '@/components/item-picker';
 import { PageLink } from '@/components/page-link';
-import { CalculatorWorkspace, Metrics, TableRegion } from '@/components/field-guide/calculator';
+import { CalculatorWorkspace, GearPrompt, Metrics, TableRegion } from '@/components/field-guide/calculator';
 import styles from '@/components/field-guide/calculator.module.css';
 import { buildCatalog, type Catalog, type RawCatchRateData } from '@/lib/catch-rate/data';
 import { itemImageUrl } from '@/lib/image-urls';
@@ -271,7 +271,7 @@ function Calculator({
         summary={
           <>
             {result ? <Headline result={result} sand={Math.max(0, Math.floor(sand ?? 0))} /> : null}
-            {!result && <p>Pick a trap and a base to estimate your Time Sand.</p>}
+            {!result && <GearPrompt required={{ 'a Rift trap': entries.weapon, 'a base': entries.base }} />}
           </>
         }
       >

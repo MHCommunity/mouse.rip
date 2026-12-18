@@ -286,7 +286,7 @@ export function SearchDialog({
                 autoFocus
                 aria-label="Search mice, items, locations, guides, and tools"
                 className="min-w-0 flex-1 bg-transparent text-base outline-none"
-                placeholder="Search mice, items, locations, guides…"
+                placeholder="Search mouse.rip"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 onKeyDown={(event) => {
@@ -310,6 +310,19 @@ export function SearchDialog({
                 }}
                 displayValue={() => query}
               />
+              {query && (
+                <button
+                  type="button"
+                  aria-label="Clear search"
+                  className="min-h-10 rounded-md px-1 text-sm font-medium"
+                  onClick={() => {
+                    setQuery('');
+                    inputRef.current?.focus();
+                  }}
+                >
+                  Clear
+                </button>
+              )}
               <button
                 type="button"
                 onClick={dismiss}
@@ -334,7 +347,7 @@ export function SearchDialog({
                 role="alert"
                 className="border-b border-zinc-200 px-4 py-2 text-xs text-zinc-700 dark:border-zinc-800 dark:text-zinc-300"
               >
-                Mice and items didn’t load. Reload the page to include them in search.
+                Some results couldn’t load. Reload the page to search all mice and items.
               </p>
             )}
 
@@ -349,7 +362,7 @@ export function SearchDialog({
 
             {trimmed.length > 0 && indexSettled && results.length === 0 && (
               <div className="px-4 py-10 text-center text-sm text-zinc-600 dark:text-zinc-400">
-                <p>No results for "{trimmed}".</p>
+                <p className="wrap-anywhere">No results for “{trimmed}”.</p>
                 <p className="mt-1">
                   Browse{' '}
                   <Link

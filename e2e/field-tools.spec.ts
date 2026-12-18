@@ -377,7 +377,9 @@ test('trap progression compares unlocked ranks, sorts numeric stats and resets t
   const search = page.getByLabel('Search weapons and bases');
   await search.fill('Nannybot');
   await expect(page.getByText(/No matches/)).toBeVisible();
-  await page.getByLabel('Include limited editions').check();
+  await page.getByRole('button', { name: /Show .* limited edition/ }).click();
+  await expect(page.getByLabel('Include limited editions')).toBeChecked();
+  await expect(search).toHaveValue('Nannybot');
   await expect(page.getByRole('link', { name: 'Nannybot', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Clear filters' }).click();
   await expect(search).toBeFocused();

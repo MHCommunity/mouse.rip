@@ -1,4 +1,6 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
+import { normalizeSearchText } from '@/lib/normalize-search-text';
+import { formatCount } from '@/utils';
 import { SearchField } from '@/components/field-guide/search-field';
 import { Place } from './place';
 import { SectionHeading } from '@/components/section-heading';
@@ -57,7 +59,16 @@ function RateList({ title, rows, loot }: { title: string; rows: Cell[][]; loot: 
   );
 }
 
-export function Results({ data, rates }: { data: DataSet; rates?: 'mouse' | 'loot' }) {
+export function Results({
+  data,
+  rates,
+  showAllTime,
+}: {
+  data: DataSet;
+  rates?: 'mouse' | 'loot';
+  showAllTime?: () => void;
+}) {
+  const search = useRef<HTMLInputElement>(null);
   const [filter, setFilter] = useState('');
   const [limit, setLimit] = useState(25);
   const [sort, setSort] = useState({ column: -1, direction: 1 });
@@ -67,7 +78,8 @@ export function Results({ data, rates }: { data: DataSet; rates?: 'mouse' | 'loo
     const numeric = rows.some((row) => typeof row[column] === 'number');
     setSort({ column, direction: sort.column === column ? -sort.direction : numeric ? -1 : 1 });
   }
-  const matches = rows.filter((row) => row.join(' ').toLowerCase().includes(filter.trim().toLowerCase()));
+  const needle = normalizeSearchText(filter);
+  const matches = needle ? rows.filter((row) => normalizeSearchText(row.join(' ')).includes(needle)) : [...rows];
   if (sort.column >= 0)
     matches.sort((a, b) => {
       const x = a[sort.column],
@@ -85,7 +97,14 @@ export function Results({ data, rates }: { data: DataSet; rates?: 'mouse' | 'loo
     <section className="min-w-0 space-y-3">
       <SectionHeading>{title}</SectionHeading>
       {!rows.length ? (
-        <p role="status">MHCT has no records for this selection.</p>
+        <div>
+          <p role="status">MHCT has no records for this selection.</p>
+          {showAllTime && (
+            <button type="button" className={action + ' min-h-10'} onClick={showAllTime}>
+              Search all time
+            </button>
+          )}
+        </div>
       ) : (
         <>
           {note && <p className="max-w-3xl text-sm/6 text-(--muted)">{note}</p>}
@@ -94,6 +113,7 @@ export function Results({ data, rates }: { data: DataSet; rates?: 'mouse' | 'loo
               <label className="block min-w-0 text-sm font-medium">
                 Filter {title.toLowerCase()}
                 <SearchField
+                  ref={search}
                   className="mt-1.5"
                   value={filter}
                   onChange={(e) => {
@@ -124,9 +144,23 @@ export function Results({ data, rates }: { data: DataSet; rates?: 'mouse' | 'loo
               </div>
             )}
           </div>
-          {!matches.length ? (
-            <p role="status">No matches. Try a shorter search.</p>
-          ) : rates ? (
+          {filter && (
+            <div className="flex flex-wrap items-center gap-x-4 text-sm">
+              <p role="status">{matches.length ? formatCount(matches.length, 'match', 'matches') : 'No matches.'}</p>
+              <button
+                type="button"
+                className={action + ' min-h-10'}
+                onClick={() => {
+                  setFilter('');
+                  setLimit(25);
+                  search.current?.focus();
+                }}
+              >
+                Clear filter
+              </button>
+            </div>
+          )}
+          {!matches.length ? null : rates ? (
             <RateList title={title} rows={matches.slice(0, limit)} loot={rates === 'loot'} />
           ) : (
             <>

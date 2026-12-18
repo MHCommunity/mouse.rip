@@ -8,3 +8,8 @@ export function normalizeSearchText(value: string): string {
     .trim()
     .replace(/\s+/g, ' ');
 }
+
+/** Match game names even when a hunter leaves out separators, as in "superbrie". */
+export function compactSearchText(value: string): string {
+  return normalizeSearchText(value).replaceAll(' ', '');
+}

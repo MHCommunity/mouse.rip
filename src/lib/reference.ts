@@ -18,7 +18,7 @@ export const references = [
   {
     slug: 'cheese',
     name: 'Cheese guide',
-    description: 'Check where to get a cheese and which mice it attracts.',
+    description: 'Find out where to get each cheese and which mice it attracts.',
     image: toolArt['mouse-attraction'],
   },
   {
@@ -36,13 +36,13 @@ export const references = [
   {
     slug: 'crafting',
     name: 'Crafting recipes',
-    description: 'Enter a quantity to see how many batches and ingredients you need.',
+    description: 'Find a recipe by item or ingredient and work out how much to gather.',
     image: itemImageUrl('magic_essence_craft_item', 'large'),
   },
   {
     slug: 'hunters-hammer',
     name: 'Hunter’s Hammer',
-    description: 'Search by item or part to see what you get from a single smash. Smashing consumes the original item.',
+    description: 'See what one smash yields. Smashing consumes the original item.',
     image: itemImageUrl('powercore_hammer_crafting_item', 'large'),
   },
   {

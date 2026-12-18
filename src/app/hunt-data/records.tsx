@@ -49,7 +49,7 @@ function Load<T>({
       <>
         <p role="alert">
           {fallback
-            ? 'Only all-time results are available until MHCT loads the time periods.'
+            ? 'Couldn’t load time periods. Only all-time results are available.'
             : 'Couldn’t load records from MHCT.'}{' '}
           <button className={action} onClick={() => retry(attempt + 1)}>
             Try again
@@ -109,6 +109,7 @@ function LookupForm({ kind, options, periods }: { kind: Lookup; options: Choice[
     window.history.replaceState(null, '', url);
   }
   const query = kind + '&id=' + encodeURIComponent(id) + (periods ? '&time=' + encodeURIComponent(time) : '');
+  const showAllTime = periods && time !== 'all_time' ? () => update('time', '') : undefined;
   return (
     <>
       <div className="grid max-w-3xl gap-4 sm:grid-cols-2">
@@ -132,15 +133,26 @@ function LookupForm({ kind, options, periods }: { kind: Lookup; options: Choice[
         )}
       </div>
       {!id && <LookupExamples kind={kind} options={options} choose={(value) => update('id', value)} />}
-      {id && !valid && <p role="alert">MHCT has no match for this link. Try another search.</p>}
-      {!validTime && <p role="alert">Choose an available time period to see records.</p>}
+      {id && !valid && (
+        <p role="alert">MHCT has no match for this link. Choose another {lookups[kind].toLowerCase()}.</p>
+      )}
+      {!validTime && (
+        <div>
+          <p role="alert">Choose an available time period to see records.</p>
+          <button type="button" className={action + ' min-h-10'} onClick={showAllTime}>
+            Search all time
+          </button>
+        </div>
+      )}
       {valid &&
         validTime &&
         (kind === 'loot' ? (
-          <Load<Drop[]> query={query}>{(rows) => <Results data={lootTable(rows)} rates="loot" />}</Load>
+          <Load<Drop[]> query={query}>
+            {(rows) => <Results data={lootTable(rows)} rates="loot" showAllTime={showAllTime} />}
+          </Load>
         ) : (
           <Load<DataSet> query={query}>
-            {(data) => <Results data={data} rates={kind === 'mouse' ? kind : undefined} />}
+            {(data) => <Results data={data} rates={kind === 'mouse' ? kind : undefined} showAllTime={showAllTime} />}
           </Load>
         ))}
     </>

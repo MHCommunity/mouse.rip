@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { ItemPicker } from '@/components/item-picker';
 import { SearchField } from '@/components/field-guide/search-field';
 import { SectionHeading } from '@/components/section-heading';
@@ -40,11 +40,11 @@ function result(area: Area, region: string, query: string) {
 }
 
 export function LocationDirectory({ regions }: { regions: Region[] }) {
+  const search = useRef<HTMLInputElement>(null);
   const [text, setText] = useState('');
   const [region, setRegion] = useState('');
   const query = normalizeSearchText(text);
-  const groups = regions
-    .filter((r) => !region || region === r.id)
+  const found = regions
     .map((r) => ({
       ...r,
       locations: r.locations.flatMap((area) => {
@@ -53,11 +53,13 @@ export function LocationDirectory({ regions }: { regions: Region[] }) {
       }),
     }))
     .filter((r) => r.locations.length);
+  const groups = region ? found.filter((r) => region === r.id) : found;
   const count = groups.reduce((total, r) => total + r.locations.length, 0);
   return (
     <div className={styles.directory}>
       <div className={styles.filters}>
         <SearchField
+          ref={search}
           className={styles.search}
           aria-label="Find a location, mouse or drop"
           placeholder="Location, mouse or drop…"
@@ -82,19 +84,32 @@ export function LocationDirectory({ regions }: { regions: Region[] }) {
           />
         </div>
       </div>
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 border-b border-(--line) pb-3 text-sm text-(--muted)">
+      <div className={styles.summary + ' border-b border-(--line) pb-3'}>
         <p role="status">
           {count
             ? formatCount(count, 'location') + ' in ' + formatCount(groups.length, 'region')
-            : 'No matching locations.'}
+            : found.length
+              ? 'No matches in this region.'
+              : 'No matching locations.'}
         </p>
+        {!count && found.length > 0 && (
+          <button
+            type="button"
+            onClick={() => {
+              setRegion('');
+              search.current?.focus();
+            }}
+          >
+            Search all regions
+          </button>
+        )}
         {(region || text) && (
           <button
-            className="min-h-9 text-(--plum) underline"
             type="button"
             onClick={() => {
               setText('');
               setRegion('');
+              search.current?.focus();
             }}
           >
             Show all locations

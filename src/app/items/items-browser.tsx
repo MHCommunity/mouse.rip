@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import { Link } from '@/components/site-link';
 import { useSearchParams } from 'next/navigation';
+import { compactSearchText } from '@/lib/normalize-search-text';
 import { SearchField } from '@/components/field-guide/search-field';
 
 import { availabilityLabels, availabilityHelp, itemAvailability, availabilityFromUrl } from '@/lib/item-availability';
@@ -150,7 +151,8 @@ export function ItemsBrowser({
   }, [search, classificationOrder]);
 
   // Filtering 4,000+ items on every keystroke is wasted work; wait for a pause.
-  const debouncedQuery = useDebouncedValue(query, 150);
+  const pausedQuery = useDebouncedValue(query, 150);
+  const debouncedQuery = query ? pausedQuery : '';
 
   // Like the mice page: the default view is a grid of type cards, and the full
   // item list (with icons) only renders once a filter is active.
@@ -169,26 +171,33 @@ export function ItemsBrowser({
     };
   }, [filtering, items, loadFailed]);
 
-  // Lowercase and sort once per load, not once per filter change.
+  // Normalize and sort once per load, not once per filter change.
   const sortedItems = useMemo(
     () =>
       items
-        ?.map((item) => ({ item, lowerName: itemDisplayName(item).toLowerCase() }))
+        ?.map((item) => ({ item, searchName: compactSearchText(itemDisplayName(item)) }))
         .sort((a, b) => a.item.name.localeCompare(b.item.name)) ?? [],
     [items],
   );
 
+  // The list and type counts must agree, including searches for symbols like "+".
+  const matchingItems = useMemo(() => {
+    const raw = debouncedQuery.trim();
+    const q = compactSearchText(raw);
+    return sortedItems.filter(({ item, searchName }) => {
+      if (tradableOnly && !item.tradable) return false;
+      if (availability && !itemAvailability(item.id).includes(availability)) return false;
+      if (tag && !item.tags?.includes(tag)) return false;
+      return !raw || (q ? searchName.includes(q) : itemDisplayName(item).includes(raw));
+    });
+  }, [sortedItems, debouncedQuery, tradableOnly, availability, tag]);
+
   // Sections are types, or a split type's sub-groups once that type is chosen.
   const { grouped, subCounts } = useMemo(() => {
-    const q = debouncedQuery.trim().toLowerCase();
     const map = new Map<string, IndexedItem[]>();
     const perSub: Record<string, number> = {};
-    for (const { item, lowerName } of sortedItems) {
+    for (const { item } of matchingItems) {
       if (active && item.classification !== active) continue;
-      if (tradableOnly && !item.tradable) continue;
-      if (availability && !itemAvailability(item.id).includes(availability)) continue;
-      if (tag && !item.tags?.includes(tag)) continue;
-      if (q && !lowerName.includes(q)) continue;
       const group = subgroups ? (itemSubgroup(item) ?? '') : item.classification;
       if (subgroups) perSub[group] = (perSub[group] ?? 0) + 1;
       if (sub && group !== sub) continue;
@@ -201,7 +210,7 @@ export function ItemsBrowser({
       grouped: order.filter((key) => map.has(key)).map((key) => [key, map.get(key)!] as const),
       subCounts: perSub,
     };
-  }, [sortedItems, debouncedQuery, active, subgroups, sub, tradableOnly, availability, tag, classificationOrder]);
+  }, [matchingItems, active, subgroups, sub, classificationOrder]);
   const sectionName = (key: string) => (active && subgroups ? subgroupLabel(active, key) : classificationName(key));
 
   const total = grouped.reduce((sum, [, list]) => sum + list.length, 0);
@@ -209,17 +218,12 @@ export function ItemsBrowser({
   // What each type chip would show if picked: every filter except the type itself.
   const chipCounts = useMemo(() => {
     if (!items) return counts;
-    const q = debouncedQuery.trim().toLowerCase();
     const out: Record<string, number> = {};
-    for (const { item, lowerName } of sortedItems) {
-      if (tradableOnly && !item.tradable) continue;
-      if (availability && !itemAvailability(item.id).includes(availability)) continue;
-      if (tag && !item.tags?.includes(tag)) continue;
-      if (q && !lowerName.includes(q)) continue;
+    for (const { item } of matchingItems) {
       out[item.classification] = (out[item.classification] ?? 0) + 1;
     }
     return out;
-  }, [items, counts, sortedItems, debouncedQuery, tradableOnly, availability, tag]);
+  }, [items, counts, matchingItems]);
 
   // Broad filters (a whole type, tradable only) can match thousands of items, so
   // render the first ROW_LIMIT until asked. Changing the filters re-caps it. The count is kept across a visit to
@@ -285,7 +289,7 @@ export function ItemsBrowser({
             ))}
           </select>
         </label>
-        <label className="flex shrink-0 cursor-pointer items-center gap-2 py-1 text-sm text-zinc-600 dark:text-zinc-300">
+        <label className="flex min-h-9 shrink-0 cursor-pointer items-center gap-2 py-1 text-sm text-zinc-600 dark:text-zinc-300">
           <input
             type="checkbox"
             checked={tradableOnly}
@@ -295,6 +299,22 @@ export function ItemsBrowser({
           Tradable only
         </label>
         {availability && <span className="text-(--muted)">{availabilityHelp[availability]}</span>}
+        {filtering && (
+          <button
+            type="button"
+            onClick={() => {
+              chooseType(null);
+              setQuery('');
+              setTradableOnly(false);
+              setAvailability('');
+              setTag(null);
+              searchRef.current?.focus();
+            }}
+            className="min-h-9 px-1 text-sm font-medium text-(--plum) underline underline-offset-2"
+          >
+            Clear filters
+          </button>
+        )}
       </div>
       <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
         <div
@@ -458,36 +478,20 @@ export function ItemsBrowser({
             {debouncedQuery.trim() ? ` "${debouncedQuery.trim()}"` : ' these filters'}
             {active ? ` among ${classificationLabel(active).toLowerCase()}` : ''}.
           </p>
-          <p className="mt-3 flex flex-wrap gap-2">
-            {/* The search may match items of another type; offer the way there first. */}
-            {active && Object.entries(chipCounts).some(([key, count]) => key !== active && count > 0) && (
-              <button
-                type="button"
-                onClick={() => {
-                  chooseType(null);
-                  searchRef.current?.focus();
-                }}
-                className={emptyActionClasses}
-              >
-                Search every type
-              </button>
-            )}
+
+          {/* The search may match items of another type; offer the way there first. */}
+          {active && Object.entries(chipCounts).some(([key, count]) => key !== active && count > 0) && (
             <button
               type="button"
               onClick={() => {
                 chooseType(null);
-                setQuery('');
-                setTradableOnly(false);
-                setAvailability('');
-                setTag(null);
-                // This button leaves with the empty result; the search field is where to go next.
                 searchRef.current?.focus();
               }}
-              className={emptyActionClasses}
+              className={emptyActionClasses + ' mt-3'}
             >
-              Clear filters
+              Search every type
             </button>
-          </p>
+          )}
         </div>
       ) : (
         <div className="mt-8 space-y-10">

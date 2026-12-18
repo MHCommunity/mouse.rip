@@ -212,14 +212,31 @@
   }
 }
 
+.recipeList {
+  display: grid;
+  gap: 0.375rem;
+}
+.backToRecipes {
+  display: none;
+}
 @media (max-width: 48rem) {
-  .picker > div:nth-of-type(2) {
+  .picker .search {
+    flex-basis: 100%;
+  }
+  .backToRecipes {
+    display: block;
+  }
+  .recipeList {
     max-height: 13rem;
     overflow: auto;
     padding: 3px;
   }
   .picker + section {
     scroll-margin-top: 1rem;
+  }
+  .controls input[type='number'],
+  .branch select {
+    font-size: 1rem;
   }
 }
 @media (min-width: 48.01rem) {
