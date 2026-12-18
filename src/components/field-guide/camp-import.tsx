@@ -25,8 +25,8 @@ export function CampImport({
         <summary className="cursor-pointer font-semibold text-(--plum)">Import from MouseHunt Improved</summary>
         <div className={styles.box + ' mt-2'}>
           <p>
-            If your version has “Copy to mouse.rip”, open it at Camp. Copy{' '}
-            {rank ? 'your setup and owned gear' : 'your current setup'} and paste it here.
+            At Camp, open the trap selector and choose mouse.rip → {rank ? 'Compare my gear' : 'Catch rates'} to load
+            your {rank ? 'owned gear' : 'current setup'}. If you have an older export, paste it here.
           </p>
           <textarea
             value={raw}

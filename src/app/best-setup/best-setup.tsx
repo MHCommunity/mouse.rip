@@ -200,7 +200,15 @@ export function BestSetupFromUrl() {
     : ready && storedSetup
       ? settingsFromParams(new URLSearchParams(storedSetup))
       : undefined;
-  const linkedItems = ownedFromParams(link);
+  // MouseHunt Improved keeps long gear lists out of HTTP requests. Read the fragment
+  // alongside the saved items before mounting the calculator, then clear it like older links.
+  const hash = useSyncExternalStore(
+    noSubscribe,
+    () => window.location.hash,
+    () => '',
+  );
+  const fragment = new URLSearchParams(hash.slice(1));
+  const linkedItems = ownedFromParams(fragment) ?? ownedFromParams(link);
   const saved = ready ? parseOwned(storedOwned) : null;
   return (
     <BestSetup
@@ -210,7 +218,7 @@ export function BestSetupFromUrl() {
       initialMineOnly={linkedItems ? true : (saved?.mineOnly ?? false)}
       importedItems={Boolean(linkedItems)}
       replacedItems={linkedItems && saved && !sameItems(linkedItems, saved.items) ? saved.items : undefined}
-      itemsInAddress={KINDS.some(({ param }) => link.has(param))}
+      itemsInAddress={KINDS.some(({ param }) => link.has(param) || fragment.has(param))}
       syncUrl={ready}
     />
   );

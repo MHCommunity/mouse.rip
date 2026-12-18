@@ -34,6 +34,23 @@ test('items sent in a link are searched, saved, and taken out of the address', a
   await expect(page.locator('#results ol > li')).toHaveCount(2);
 });
 
+test('Camp gear stays out of requests and can be undone after the fragment is cleared', async ({ page }) => {
+  await page.goto(FORT_ROX + '&own_weapons=acronym_weapon&own_bases=rift_base');
+  await expect(page.getByText(/Searching your 1 weapon, 1 base,/)).toBeVisible();
+  const requests: string[] = [];
+  page.on('request', (request) => requests.push(request.url()));
+  await page.goto(
+    FORT_ROX +
+      '&gs=0#own_weapons=dark_magic_mirror_weapon%2Cacronym_weapon&own_bases=rift_base&own_charms=power_trinket',
+  );
+  await expect(page.getByText(/Searching your 2 weapons, 1 base, and 1 charm/)).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: 'Golden Shield' })).not.toBeChecked();
+  await expect(page).not.toHaveURL(/own_|#/);
+  expect(requests.some((url) => url.includes('own_weapons'))).toBe(false);
+  await page.getByRole('button', { name: 'Use my saved items instead' }).click();
+  await expect(page.getByText(/Searching your 1 weapon, 1 base,/)).toBeVisible();
+});
+
 test('ticking items narrows the search', async ({ page }) => {
   await page.goto(FORT_ROX);
   await page.getByRole('radio', { name: 'Only mine' }).click();
