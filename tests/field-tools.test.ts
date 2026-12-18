@@ -5,7 +5,7 @@ import { test, expect } from 'bun:test';
 import raw from '@/data/generated/catch-rate.json';
 import { buildCatalog, type RawCatchRateData } from '@/lib/catch-rate/data';
 import { parseCamp } from '@/lib/catch-rate/camp';
-import { csv, planFromLink } from '@/lib/result-export';
+import { planFromLink } from '@/lib/result-export';
 import { findRecipes, materials, type Recipe } from '@/lib/crafting';
 import recipes from '@/data/generated/recipes.json';
 import items from '@/data/generated/game-items-search.json';
@@ -46,8 +46,7 @@ test('camp data is filtered to recognized items and settings', () => {
     true,
   );
 });
-test('result exports escape spreadsheets and reject broken or oversized plans', () => {
-  expect(csv([['One, two', '"name"', ' =formula', '-0.35']])).toBe('"One, two","""name""","\' =formula","-0.35"');
+test('plan links reject broken or oversized plans', () => {
   const parse = (value: unknown) => (typeof value === 'number' ? value : undefined);
   expect(planFromLink('?plan=17', parse)).toBe(17);
   expect(planFromLink('?plan=[]', parse)).toBeUndefined();

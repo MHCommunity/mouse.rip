@@ -218,7 +218,6 @@ export default function QuesoPumpCalculator() {
         }
       >
         <form
-          data-plan={JSON.stringify(entries)}
           className={clsx(styles.panel, 'space-y-5')}
           aria-label="Queso pump calculator"
           onSubmit={(e) => e.preventDefault()}

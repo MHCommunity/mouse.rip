@@ -1002,13 +1002,7 @@ function Results({
             ? ' All listed setups tie, so use any of them.'
             : ` The top ${formatNumber(tied)} tie, so use any of them.`)}
       </p>
-      <ol
-        className="space-y-2"
-        data-export-context={[catalog.locationName.get(setup.location), setup.stage, cheese, targetName]
-          .filter(Boolean)
-          .join(', ')}
-        data-export-heading={heading}
-      >
+      <ol className="space-y-2">
         {results.slice(0, shown).map((result, index) => {
           const link = setupToParams({ ...setup, weapon: result.weapon, base: result.base, charm: result.charm });
           const key = `${result.weapon}|${result.base}|${result.charm}`;
@@ -1017,18 +1011,7 @@ function Results({
             : percent(score(result, goal), goal.kind === 'mouse' ? 2 : 1);
           const rate = resultRate(result, goal);
           return (
-            <li
-              key={key}
-              className={styles.row}
-              data-export-row={JSON.stringify([
-                String(ranks[index]),
-                name(catalog.weapons, result.weapon),
-                name(catalog.bases, result.base),
-                name(catalog.charms, result.charm),
-                amount,
-                rate,
-              ])}
-            >
+            <li key={key} className={styles.row}>
               <span className={styles.rank}>{ranks[index]}</span>
               <div className="min-w-0 flex-1 space-y-1">
                 {(

@@ -1,4 +1,4 @@
-import { PageActions } from './field-guide/page-actions';
+import { RememberPage } from './field-guide/remember-page';
 import React from 'react';
 
 import { Icon } from '@/components/icon';
@@ -68,7 +68,7 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
         </ol>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: scriptJson(jsonLd) }} />
       </nav>
-      <PageActions name={items.at(-1)?.name ?? ''} />
+      <RememberPage name={items.at(-1)?.name ?? ''} />
     </div>
   );
 }

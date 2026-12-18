@@ -455,12 +455,7 @@ function Calculator({
           </>
         }
       >
-        <form
-          data-plan={JSON.stringify(toSaved(entries))}
-          className="space-y-5"
-          aria-label="Fort Rox calculator"
-          onSubmit={(e) => e.preventDefault()}
-        >
+        <form className="space-y-5" aria-label="Fort Rox calculator" onSubmit={(e) => e.preventDefault()}>
           <GearLoader
             entries={entries}
             onChange={loadGear}
@@ -823,11 +818,9 @@ function Headline({ night, start, result }: { night: Night; start: number; resul
           ]}
         />
       )}
-      <p data-export-note>{nightSummary(night)}</p>
+      <p>{nightSummary(night)}</p>
       {result && result.upgrades.length > 0 && (
-        <p data-export-note className="mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400">
-          {planSummary(result)}
-        </p>
+        <p className="mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400">{planSummary(result)}</p>
       )}
     </>
   );

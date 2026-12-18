@@ -505,21 +505,7 @@ function Results({
           return (b.minluck ?? -1) - (a.minluck ?? -1);
         });
   return (
-    <div
-      className="space-y-4"
-      data-export-context={[
-        catalog.locationName.get(setup.location),
-        setup.stage === '-' ? undefined : setup.stage,
-        cheese,
-        setup.manual
-          ? result.trap.powerType + ' · ' + formatNumber(result.trap.power) + ' power · ' + result.trap.luck + ' luck'
-          : catalog.weapons.get(setup.weapon)?.name,
-        catalog.bases.get(setup.base)?.name,
-        catalog.charms.get(setup.charm)?.name,
-      ]
-        .filter(Boolean)
-        .join(', ')}
-    >
+    <div className="space-y-4">
       <div className={styles.summary}>
         <Metrics
           items={[
@@ -566,12 +552,7 @@ function Results({
             <tr className="border-b border-zinc-200 dark:border-zinc-800">
               <th className="px-3 py-2.5 font-medium sm:px-4">Mouse</th>
               <th className="hidden px-3 py-2.5 text-right font-medium sm:table-cell">Attraction</th>
-              <th
-                data-export-extra={pinned ? 'Catch rate change (percentage points)' : undefined}
-                className="px-3 py-2.5 text-right font-medium whitespace-nowrap"
-              >
-                Catch rate
-              </th>
+              <th className="px-3 py-2.5 text-right font-medium whitespace-nowrap">Catch rate</th>
               <th className="hidden px-3 py-2.5 text-right font-medium sm:table-cell sm:px-4">
                 <StatIcon stat="luck" /> Minluck
               </th>
@@ -594,10 +575,7 @@ function Results({
                     {mouse.name}
                   </Link>
                   {/* On a phone the attraction and minluck columns fold into a line under the name. */}
-                  <span
-                    data-export-ignore
-                    className="mt-0.5 block pl-9 text-xs text-zinc-600 tabular-nums sm:hidden dark:text-zinc-400"
-                  >
+                  <span className="mt-0.5 block pl-9 text-xs text-zinc-600 tabular-nums sm:hidden dark:text-zinc-400">
                     {percent(mouse.attraction, 2)} attraction
                     {mouse.minluck !== undefined && mouse.minluck > 0 ? `, minluck ${formatNumber(mouse.minluck)}` : ''}
                   </span>
@@ -605,15 +583,10 @@ function Results({
                 <td className="hidden px-3 py-2 text-right text-zinc-700 tabular-nums sm:table-cell dark:text-zinc-300">
                   {percent(mouse.attraction, 2)}
                 </td>
-                <td
-                  className="px-3 py-2 text-right"
-                  data-export-extra={
-                    pinned ? (previous.has(mouse.type) ? difference(mouse).toFixed(2) : 'New') : undefined
-                  }
-                >
+                <td className="px-3 py-2 text-right">
                   <CatchRateBadge rate={mouse.catchRate} />
                   {pinned && (
-                    <span data-export-ignore className="block text-xs">
+                    <span className="block text-xs">
                       {previous.has(mouse.type) ? <Change amount={difference(mouse)} /> : 'New'}
                     </span>
                   )}

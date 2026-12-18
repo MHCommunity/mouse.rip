@@ -311,12 +311,7 @@ export function FloatingIslandsCalculator({ islands }: { islands: Island[] }) {
           </>
         }
       >
-        <form
-          data-plan={JSON.stringify(entries)}
-          className="space-y-5"
-          aria-label="Floating Islands calculator"
-          onSubmit={(e) => e.preventDefault()}
-        >
+        <form className="space-y-5" aria-label="Floating Islands calculator" onSubmit={(e) => e.preventDefault()}>
           <GearLoader
             label="Load saved trap stats"
             entries={entries}

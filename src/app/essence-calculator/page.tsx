@@ -119,12 +119,7 @@ export default function EssenceCalculator() {
       />
 
       <div className={styles.split}>
-        <form
-          data-plan={JSON.stringify(amounts)}
-          className={styles.panel}
-          onSubmit={(e) => e.preventDefault()}
-          aria-label="Essence amounts"
-        >
+        <form className={styles.panel} onSubmit={(e) => e.preventDefault()} aria-label="Essence amounts">
           <h2 className={styles.subheading}>Your essences</h2>
           <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
             {ESSENCES.map((name, index) => (

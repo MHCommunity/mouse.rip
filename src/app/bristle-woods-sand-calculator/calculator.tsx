@@ -275,12 +275,7 @@ function Calculator({
           </>
         }
       >
-        <form
-          data-plan={JSON.stringify(toSaved(entries))}
-          className="space-y-5"
-          aria-label="Sand calculator"
-          onSubmit={(e) => e.preventDefault()}
-        >
+        <form className="space-y-5" aria-label="Sand calculator" onSubmit={(e) => e.preventDefault()}>
           <GearLoader
             entries={entries}
             onChange={loadGear}

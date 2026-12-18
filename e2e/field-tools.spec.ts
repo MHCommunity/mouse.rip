@@ -1,5 +1,4 @@
 import { test, expect } from './fixtures';
-import { readFile } from 'node:fs/promises';
 
 const url =
   '/catch-rate-estimator?location=fort_rox&stage=Midnight&cheese=crescent_cheese&weapon=dark_magic_mirror_weapon&base=clockwork_base';
@@ -48,7 +47,7 @@ test('a named setup survives a visit to a regional planner and opens from search
   await expect(page).toHaveURL(/catch-rate-estimator\?/);
   await expect(page.getByRole('combobox', { name: 'Base', exact: true })).toHaveValue('Clockwork Base');
 });
-test('the comparison restores the pinned equipment and exports per-mouse changes', async ({ page }) => {
+test('the comparison restores the pinned equipment', async ({ page }) => {
   await page.goto(url);
   await page.getByRole('button', { name: 'Pin for comparison' }).click();
   await expect(page.getByText('Pinned. Change the gear to compare.')).toBeVisible();
@@ -58,13 +57,6 @@ test('the comparison restores the pinned equipment and exports per-mouse changes
   await expect(page.getByText(/vs. pinned/)).toContainText('+1.37');
   await page.getByRole('button', { name: 'What more luck gets me' }).click();
   await expect(page.getByText(/Next minluck at 60/)).toBeVisible();
-  await page.getByRole('button', { name: 'Share', exact: true }).click();
-  const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Download CSV' }).click();
-  const csv = await readFile(await (await download).path(), 'utf8');
-  expect(csv).toContain('Catch rate change (percentage points)');
-  expect(csv).toContain('Alpha Weremouse');
-  await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Restore pinned setup' }).click();
   await expect(base).toHaveValue('Clockwork Base');
 });
@@ -82,36 +74,20 @@ test('compact view and recent pages work together', async ({ page }) => {
   await expect(page.getByRole('option', { name: 'Guides', exact: true })).toBeVisible();
 });
 
-test('Share is on tools and browsers, with Discord and CSV only where there are results', async ({ page }) => {
-  await page.goto('/mice?weakto=rift');
-  await page.getByRole('button', { name: 'Share', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Copy link' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Download CSV' })).toHaveCount(0);
-  await page.goto('/fort-rox-calculator');
-  await page.getByRole('button', { name: 'Share', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Download CSV' })).toBeVisible();
-  await page.goto('/guides');
-  await expect(page.getByRole('button', { name: 'Share', exact: true })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: /Favorite/ })).toHaveCount(0);
-});
-test('a shared plan survives fresh storage and a malformed plan falls back', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+test('a plan link survives fresh storage and a malformed plan falls back', async ({ page }) => {
+  // Links made before Share was removed still open with their plan.
   await page.goto('/queso-pump-calculator');
   await page.getByLabel('Pump level').selectOption('6');
   await page.getByRole('button', { name: /Use level/ }).click();
-  await page.getByRole('button', { name: 'Share', exact: true }).click();
-  await page.getByRole('button', { name: 'Copy link' }).click();
-  await expect(page.getByText('Link copied')).toBeVisible();
-  const link = await page.evaluate(() => navigator.clipboard.readText());
-  expect(link).toContain('plan=');
+  const plan = await page.evaluate(() => Object.entries(localStorage).find(([key]) => key.includes('queso'))?.[1]);
+  expect(plan).toBeTruthy();
   await page.evaluate(() => localStorage.clear());
-  await page.goto(link);
+  await page.goto('/queso-pump-calculator?plan=' + encodeURIComponent(plan!));
   await expect(page.getByLabel('Pump level')).toHaveValue('6');
   await page.goto('/queso-pump-calculator?plan=bad');
   await expect(page.getByLabel('Pump level')).toHaveValue('1');
 });
-test('Best Setup imports a camp without adding owned gear to the link', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+test('Best Setup imports a camp without adding owned gear to the address', async ({ page }) => {
   await page.goto('/best-setup');
   await page.getByText('Import from MouseHunt Improved').click();
   await page.getByLabel('Camp export').fill(
@@ -126,18 +102,6 @@ test('Best Setup imports a camp without adding owned gear to the link', async ({
   await expect(page.locator('#results')).toContainText('Clockwork Base');
   await expect(page).toHaveURL(/location=fort_rox/);
   expect(page.url()).not.toContain('own_');
-  await page.getByRole('button', { name: 'Share', exact: true }).click();
-  const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Download CSV' }).click();
-  const csv = await readFile(await (await download).path(), 'utf8');
-  expect(csv).toContain('"Rank","Weapon","Base","Charm"');
-  expect(csv).toContain('"Dark Magic Mirrors Trap","Clockwork Base"');
-  await page.getByRole('button', { name: 'Copy for Discord' }).click();
-  await expect(page.getByText('Results copied')).toBeVisible();
-  const message = await page.evaluate(() => navigator.clipboard.readText());
-  expect(message).toContain('Fort Rox');
-  expect(message).toContain('Dark Magic Mirrors Trap + Clockwork Base');
-  expect(message).not.toContain('own_');
 });
 test('the recipe link opens the right variant and rounds up', async ({ page }) => {
   await page.goto('/reference/crafting?item=ancient_cheese_6_pieces');
