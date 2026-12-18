@@ -31,6 +31,7 @@ import {
   LEVELS,
   oddsFor,
   plan,
+  routeHunts,
   toStep,
   type Bag,
   type Level,
@@ -141,6 +142,7 @@ const firstThClasses = 'py-3 pr-3 pl-4 text-left text-sm font-semibold text-zinc
 const tdClasses = 'whitespace-nowrap px-3 py-3 text-right text-sm tabular-nums text-zinc-600 dark:text-zinc-400';
 const firstTdClasses = 'py-3 pr-3 pl-4 text-left text-sm font-normal text-zinc-950 sm:pl-6 dark:text-white';
 const strongClasses = 'font-semibold text-zinc-950 dark:text-white';
+const totalRowClasses = 'border-t-2 border-zinc-300 font-semibold dark:border-zinc-700';
 
 const hunts = (value: number) => formatNumber(Math.ceil(value - 1e-9));
 const percent = (value: number) => `${(value * 100).toFixed(1)}%`;
@@ -344,7 +346,7 @@ function Calculator({
         title="Your climb"
         figure={
           result && !condenser && !result.complete && !result.stalls.length && Number.isFinite(result.totalHunts)
-            ? hunts(result.totalHunts) + ' hunts'
+            ? formatNumber(routeHunts(result)) + ' hunts'
             : undefined
         }
         longForm
@@ -371,13 +373,13 @@ function Calculator({
                 <p className="mt-2 border-t border-(--line) pt-2 text-sm/6">
                   {entries.scaleBonus ? (
                     <>
-                      This includes the bonus. Using recorded rates alone takes {hunts(climbs.observed.totalHunts)}{' '}
-                      hunts.
+                      This includes the bonus. Using recorded rates alone takes{' '}
+                      {formatNumber(routeHunts(climbs.observed))} hunts.
                     </>
                   ) : (
                     <>
                       With one extra scale per drop, your {trapName('draconic')} would take about{' '}
-                      <strong>{hunts(climbs.bonus.totalHunts)} hunts</strong>.
+                      <strong>{formatNumber(routeHunts(climbs.bonus))} hunts</strong>.
                     </>
                   )}
                 </p>
@@ -592,8 +594,8 @@ function Headline({ result, target }: { result: Plan; target: number }) {
     <>
       <Metrics
         items={[
-          ['Estimated hunts', hunts(result.totalHunts)],
-          ['Dragon Scales wanted', formatNumber(target)],
+          ['Estimated hunts', formatNumber(routeHunts(result))],
+          ['Dragonvine Cheese', hunts(result.needs.dragonvine.needed)],
         ]}
       />
       <p className="mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400">
@@ -713,6 +715,14 @@ function RouteTable({ result, phases, trapName }: { result: Plan; phases: Phases
               </td>
             </tr>
           ))}
+          <tr className={totalRowClasses}>
+            <th scope="row" className={clsx(firstTdClasses, 'text-left font-semibold')} colSpan={2}>
+              Total
+            </th>
+            <td data-label="Hunts" className={clsx(tdClasses, 'text-zinc-950 dark:text-white')}>
+              {formatNumber(routeHunts(result))}
+            </td>
+          </tr>
         </tbody>
       </table>
     </TableRegion>

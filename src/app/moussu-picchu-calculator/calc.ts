@@ -592,3 +592,19 @@ function routeFrom(input: PlanInput, stronger: 'arcane' | 'shadow', start: numbe
   };
   return { plan: result, leftover };
 }
+
+/**
+ * The route's hunts as the steps table shows them: each step in whole hunts, added up. Rounding the raw total
+ * instead came out a few hunts under the rows.
+ */
+export function routeHunts(plan: Plan): number {
+  if (!Number.isFinite(plan.totalHunts)) return plan.totalHunts;
+  return [
+    plan.potionHunts,
+    plan.arcanevineHunts,
+    plan.shadowvineHunts,
+    plan.equaliseHunts,
+    plan.stormClimbHunts,
+    plan.scaleHunts,
+  ].reduce((sum, value) => sum + Math.ceil(value - 1e-9), 0);
+}

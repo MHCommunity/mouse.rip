@@ -817,7 +817,7 @@ function LevelTable({ cycle, cheeseName }: { cycle: WholeCycle; cheeseName: (typ
               {formatNumber(cycle.totals.fragments)}
             </td>
             <td data-label="Enerchi" className={totalTdClasses}>
-              {formatNumber(cycle.totals.enerchi)}
+              {formatNumber(Math.floor(cycle.exact.enerchi + 1e-9))}
             </td>
           </tr>
         </tbody>
@@ -830,7 +830,8 @@ function EnerchiTable({ balance, entry, exit }: { balance: Balance; entry: numbe
   const rows = [
     { key: 'charge', label: `Charging to battery ${entry}`, value: -balance.charge },
     ...(exit > 1 ? [{ key: 'refund', label: `Half of what's left after battery ${exit}`, value: balance.refund }] : []),
-    { key: 'mice', label: 'Dropped by mice in the Pagoda', value: Math.round(balance.fromMice) },
+    // Rounded down like the shortfall, so the rows add up to the Short line.
+    { key: 'mice', label: 'Dropped by mice in the Pagoda', value: Math.floor(balance.fromMice + 1e-9) },
     ...(balance.branchesSmashed > 0
       ? [
           {

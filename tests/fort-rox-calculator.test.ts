@@ -143,13 +143,13 @@ describe('a night', () => {
     expect(night.hunts).toBe(Infinity);
   });
 
-  test('the total row is the sum of the rows shown', () => {
+  test('the total row matches the headline figures', () => {
     const steps = flat({ damage: 0.37, howlite: 0.333, bloodstone: 0.161 });
     const night = runNight(steps, 100);
     const totals = stageTotals(night.stages);
-    expect(totals.hunts).toBe(night.stages.reduce((sum, run) => sum + shown(run.hunts), 0));
-    expect(totals.howlite).toBe(night.stages.reduce((sum, run) => sum + shown(run.howlite), 0));
-    expect(totals.damage).toBe(night.stages.reduce((sum, run) => sum + shown(run.damage), 0));
+    expect(totals.hunts).toBe(shown(night.hunts));
+    expect(totals.howlite).toBe(shown(night.howlite));
+    expect(totals.bloodstone).toBe(shown(night.bloodstone));
   });
 });
 

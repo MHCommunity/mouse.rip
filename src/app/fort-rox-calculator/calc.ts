@@ -609,20 +609,29 @@ export function groupNights(rows: NightRow[]): NightGroup[] {
   return groups;
 }
 
-/** Adds up the rounded rows, so a single night's total matches the phases on screen. */
+/**
+ * Rounds the sums, like nightTotals, so the Total row matches the headline above it. The rows round on their own,
+ * so they can add up to one more or less.
+ */
 export function stageTotals(stages: StageRun[]): {
   hunts: number;
   damage: number;
   howlite: number;
   bloodstone: number;
 } {
-  return stages.reduce(
-    (sum, run) => ({
-      hunts: sum.hunts + shown(run.hunts),
-      damage: sum.damage + shown(run.damage),
-      howlite: sum.howlite + shown(run.howlite),
-      bloodstone: sum.bloodstone + shown(run.bloodstone),
+  const sum = stages.reduce(
+    (total, run) => ({
+      hunts: total.hunts + run.hunts,
+      damage: total.damage + run.damage,
+      howlite: total.howlite + run.howlite,
+      bloodstone: total.bloodstone + run.bloodstone,
     }),
     { hunts: 0, damage: 0, howlite: 0, bloodstone: 0 },
   );
+  return {
+    hunts: shown(sum.hunts),
+    damage: shown(sum.damage),
+    howlite: shown(sum.howlite),
+    bloodstone: shown(sum.bloodstone),
+  };
 }
