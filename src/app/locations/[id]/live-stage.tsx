@@ -49,6 +49,29 @@ export function LiveStageRow({
   );
 }
 
+/**
+ * A mouse list that moves mice for a different stage below the ones you can attract now, once the timer loads.
+ * Within each part the server's order (best attraction first) stays.
+ */
+export function LiveStageList({
+  rows,
+  className,
+}: {
+  rows: { key: React.Key; stage?: string | null; row: React.ReactNode }[];
+  className?: string;
+}) {
+  const live = useContext(LiveStageContext);
+  const off = (stage?: string | null) => (stage && live && stage !== live ? 1 : 0);
+  const ordered = live ? rows.toSorted((a, b) => off(a.stage) - off(b.stage)) : rows;
+  return (
+    <ul className={className}>
+      {ordered.map(({ key, row }) => (
+        <React.Fragment key={key}>{row}</React.Fragment>
+      ))}
+    </ul>
+  );
+}
+
 /** The row's stage, with a "not now" tag when a different stage is running. */
 export function LiveStageLabel({ stage }: { stage: string }) {
   const live = useContext(LiveStageContext);

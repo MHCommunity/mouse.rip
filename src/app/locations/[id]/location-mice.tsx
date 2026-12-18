@@ -14,7 +14,7 @@ import { getMiceForRegionName, getMouseAttraction, mouseSlug } from '@/lib/game-
 import { itemImageUrl, mouseImageUrl } from '@/lib/image-urls';
 import { POWER_TYPES } from '@/lib/power-types';
 import { bestAttractionRow, formatAttractionRate } from '@/lib/attraction';
-import { LiveStageLabel, LiveStageNote, LiveStageProvider, LiveStageRow } from './live-stage';
+import { LiveStageLabel, LiveStageList, LiveStageNote, LiveStageProvider, LiveStageRow } from './live-stage';
 import type { AttractionRow, Mouse } from '@/types';
 
 const cheeseLookup = lookup.cheese as Record<string, string>;
@@ -144,6 +144,7 @@ function MouseRow({ entry }: { entry: LocationMouse }) {
       <div className="flex shrink-0 flex-col items-end gap-0.5">
         {minluck ? (
           <>
+            <span className="sr-only">Minluck</span>
             <ColorScaleBadge value={minluck.value} />
             <span className="max-w-32 text-right text-xs text-zinc-600 sm:max-w-48 dark:text-zinc-400">
               <PowerTypeSet types={minluck.types} />
@@ -193,17 +194,26 @@ export function LocationMice({
               key={group.cheese ?? 'none'}
               className="overflow-hidden rounded-2xl bg-white shadow-xs ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800"
             >
-              <h3 className="flex items-center justify-between gap-3 border-b border-zinc-200 bg-zinc-50 px-3 py-2 text-sm font-semibold sm:px-4 dark:border-zinc-800 dark:bg-zinc-900/60">
-                <CheeseTitle cheese={group.cheese} />
-                <span className="shrink-0 text-xs font-normal text-zinc-600 tabular-nums dark:text-zinc-400">
-                  {group.mice.length} {group.mice.length === 1 ? 'mouse' : 'mice'}
+              <div className="flex items-center justify-between gap-3 border-b border-zinc-200 bg-zinc-50 px-3 py-2 text-sm sm:px-4 dark:border-zinc-800 dark:bg-zinc-900/60">
+                <h3 className="flex min-w-0 flex-wrap items-center gap-x-2 font-semibold">
+                  <CheeseTitle cheese={group.cheese} />
+                  <span className="text-xs font-normal text-zinc-600 tabular-nums dark:text-zinc-400">
+                    {group.mice.length} {group.mice.length === 1 ? 'mouse' : 'mice'}
+                  </span>
+                </h3>
+                {/* Each row reads its own "Minluck" to a screen reader. */}
+                <span aria-hidden="true" className="shrink-0 text-xs text-zinc-600 dark:text-zinc-400">
+                  Minluck
                 </span>
-              </h3>
-              <ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
-                {group.mice.map((entry) => (
-                  <MouseRow key={entry.mouse.id} entry={entry} />
-                ))}
-              </ul>
+              </div>
+              <LiveStageList
+                className="divide-y divide-zinc-100 dark:divide-zinc-800"
+                rows={group.mice.map((entry) => ({
+                  key: entry.mouse.id,
+                  stage: entry.best?.stage,
+                  row: <MouseRow entry={entry} />,
+                }))}
+              />
             </div>
           ))}
         </div>

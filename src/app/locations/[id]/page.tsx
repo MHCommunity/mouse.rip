@@ -27,7 +27,7 @@ import { SectionHeading } from '@/components/section-heading';
 import { ClampedText } from '@/components/clamped-text';
 import { GameImage } from '@/components/game-image';
 
-import { HuntOverview } from './hunt-overview';
+import { HuntOverview, LocationShop, shopCount } from './hunt-overview';
 import { LocationArt, LocationMapArt } from './location-art';
 import { LocationMice, getLocationMiceByCheese } from './location-mice';
 import { LocationLoot } from './location-loot';
@@ -141,8 +141,8 @@ export default async function Location({ params }: { params: Promise<{ id: strin
     (item) => !localAdventures.some((entry) => entry.item.type === item.type),
   );
 
-  // Guides and tools written for this location lead the page. Site-wide ones, and broad ones
-  // like the Essentials guide that's tagged to every early location, wait at the bottom.
+  // Only guides and tools written for this location show. Site-wide ones, and broad ones like the
+  // Essentials guide that's tagged to every early location, are on /guides and /tools.
   const resources = getResourcesForLocation(resolvedParams.id);
   const isLocal = (resource: (typeof resources)[number]) =>
     !resource.locations?.includes('all') && (resource.locations?.length ?? 0) <= MAX_LOCAL_LOCATIONS;
@@ -153,7 +153,6 @@ export default async function Location({ params }: { params: Promise<{ id: strin
       )
     : undefined;
   const localResources = resources.filter((resource) => isLocal(resource) && resource !== localTool);
-  const generalResources = resources.filter((resource) => !isLocal(resource));
 
   return (
     <WithTimers enabled={rotating}>
@@ -209,18 +208,18 @@ export default async function Location({ params }: { params: Promise<{ id: strin
 
       {rotating && location.name && <LocationTimerPanel locationName={location.name} />}
 
-      <HuntOverview id={environmentKey} mice={cheeseGroups.flatMap((group) => group.mice.map((row) => row.mouse))} />
+      <HuntOverview mice={cheeseGroups.flatMap((group) => group.mice.map((row) => row.mouse))} />
       <SectionLinks
         sections={[
           Boolean(catchRateLocation) && ['plan-heading', 'Plan your hunt'],
+          miceTotal > 0 && ['local-mice', formatCount(miceTotal, 'mouse', 'mice')],
+          loot.length > 0 && ['local-loot', formatCount(loot.length, 'drop')],
           location.id === 'crystal-library' && ['research', 'Research assignments'],
           localAdventures.length > 0 && ['adventures', 'Adventures'],
           localResources.length > 0 && ['local-guides', 'Local guides and tools'],
-          miceTotal > 0 && ['local-mice', formatCount(miceTotal, 'mouse', 'mice')],
-          loot.length > 0 && ['local-loot', formatCount(loot.length, 'drop')],
+          shopCount(environmentKey) > 0 && ['shop', 'Shop'],
           locationItems.length > 0 && ['local-items', 'Items'],
           trapEffects.length > 0 && ['local-effects', 'Trap effects'],
-          generalResources.length > 0 && ['more-resources', 'More resources'],
         ]}
       />
       {catchRateLocation && (
@@ -257,6 +256,18 @@ export default async function Location({ params }: { params: Promise<{ id: strin
         </section>
       )}
 
+      {miceTotal > 0 && location.name && (
+        <div id="local-mice">
+          <LocationMice locationName={location.name} groups={cheeseGroups} total={miceTotal} />
+        </div>
+      )}
+
+      {loot.length > 0 && (
+        <div id="local-loot">
+          <LocationLoot rows={loot} />
+        </div>
+      )}
+
       {location.id === 'crystal-library' && <LibraryResearch />}
       {localAdventures.length > 0 && (
         <section className="mt-10">
@@ -271,17 +282,7 @@ export default async function Location({ params }: { params: Promise<{ id: strin
         </section>
       )}
 
-      {miceTotal > 0 && location.name && (
-        <div id="local-mice">
-          <LocationMice locationName={location.name} groups={cheeseGroups} total={miceTotal} />
-        </div>
-      )}
-
-      {loot.length > 0 && (
-        <div id="local-loot">
-          <LocationLoot rows={loot} />
-        </div>
-      )}
+      <LocationShop id={environmentKey} />
 
       {locationItems.length > 0 && (
         <section className="mt-10">
@@ -330,13 +331,6 @@ export default async function Location({ params }: { params: Promise<{ id: strin
               </tbody>
             </table>
           </div>
-        </section>
-      )}
-
-      {generalResources.length > 0 && (
-        <section className="mt-10">
-          <SectionHeading id="more-resources">More guides and tools</SectionHeading>
-          <ItemList items={generalResources} headingLevel={3} compact />
         </section>
       )}
 

@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { ItemPicker } from '@/components/item-picker';
 import { SearchField } from '@/components/field-guide/search-field';
 import { SectionHeading } from '@/components/section-heading';
@@ -22,8 +23,10 @@ function result(area: Area, region: string, query: string) {
       href: path,
       description: [
         formatCount(area.mice.length, 'mouse', 'mice'),
-        formatCount(area.drops.length, 'recorded drop'),
-      ].join(', '),
+        area.drops.length > 0 && formatCount(area.drops.length, 'recorded drop'),
+      ]
+        .filter(Boolean)
+        .join(', '),
     };
   }
   for (const [entries, anchor] of [
@@ -39,11 +42,54 @@ function result(area: Area, region: string, query: string) {
   }
 }
 
-export function LocationDirectory({ regions }: { regions: Region[] }) {
-  const search = useRef<HTMLInputElement>(null);
-  const [text, setText] = useState('');
-  const [region, setRegion] = useState('');
+/**
+ * The directory with its search and region read off the address. The page renders a plain LocationDirectory as the
+ * Suspense fallback, so the HTML has the full list and this takes over once the page is running.
+ */
+export function LocationDirectoryFromUrl({ regions }: { regions: Region[] }) {
+  const params = useSearchParams();
+  return <LocationDirectory regions={regions} search={params.toString()} syncUrl />;
+}
+
+export function LocationDirectory({
+  regions,
+  search = '',
+  syncUrl = false,
+}: {
+  regions: Region[];
+  /** The address's query string. Empty for the prerendered view. */
+  search?: string;
+  /** Off for the prerendered view, which mustn't rewrite an address it couldn't read. */
+  syncUrl?: boolean;
+}) {
+  const searchRef = useRef<HTMLInputElement>(null);
+  const initial = new URLSearchParams(search);
+  const [text, setText] = useState(initial.get('q') ?? '');
+  const [region, setRegion] = useState(() => {
+    const id = initial.get('region') ?? '';
+    return regions.some((r) => r.id === id) ? id : '';
+  });
+  // replaceState feeds back into useSearchParams, so remember what was written to tell it apart from a navigation.
+  const written = useRef(search);
+  useEffect(() => {
+    if (!syncUrl) return;
+    const params = new URLSearchParams(window.location.search);
+    if (text.trim()) params.set('q', text.trim());
+    else params.delete('q');
+    if (region) params.set('region', region);
+    else params.delete('region');
+    const next = params.toString();
+    written.current = next;
+    window.history.replaceState(null, '', next ? `?${next}` : window.location.pathname);
+  }, [text, region, syncUrl]);
+  useEffect(() => {
+    if (search === written.current) return;
+    const next = new URLSearchParams(search);
+    setText(next.get('q') ?? '');
+    setRegion(next.get('region') ?? '');
+  }, [search]);
   const query = normalizeSearchText(text);
+  const filtering = Boolean(query || region);
   const found = regions
     .map((r) => ({
       ...r,
@@ -55,11 +101,16 @@ export function LocationDirectory({ regions }: { regions: Region[] }) {
     .filter((r) => r.locations.length);
   const groups = region ? found.filter((r) => region === r.id) : found;
   const count = groups.reduce((total, r) => total + r.locations.length, 0);
+  function clear() {
+    setText('');
+    setRegion('');
+    searchRef.current?.focus();
+  }
   return (
     <div className={styles.directory}>
       <div className={styles.filters}>
         <SearchField
-          ref={search}
+          ref={searchRef}
           className={styles.search}
           aria-label="Find a location, mouse or drop"
           placeholder="Location, mouse or drop…"
@@ -84,35 +135,39 @@ export function LocationDirectory({ regions }: { regions: Region[] }) {
           />
         </div>
       </div>
-      <div className={styles.summary + ' border-b border-(--line) pb-3'}>
+      {/* The header already counts every location, so this only speaks up once a filter is on. */}
+      <div className={filtering ? styles.summary + ' border-b border-(--line) pb-3' : undefined}>
         <p role="status">
-          {count
-            ? formatCount(count, 'location') + ' in ' + formatCount(groups.length, 'region')
-            : found.length
-              ? 'No matches in this region.'
-              : 'No matching locations.'}
+          {!filtering
+            ? ''
+            : count
+              ? formatCount(count, 'location') + ' in ' + formatCount(groups.length, 'region')
+              : found.length
+                ? 'No locations in this region match' + (text.trim() ? ` "${text.trim()}".` : '.')
+                : 'No locations match' + (text.trim() ? ` "${text.trim()}".` : '.')}
         </p>
+        {filtering && !count && !found.length && text.trim() && (
+          <p className="text-sm text-(--muted)">
+            Event areas aren’t listed here.{' '}
+            <Link className="underline underline-offset-2" href={'/mice?q=' + encodeURIComponent(text.trim())}>
+              Search mice for “{text.trim()}”
+            </Link>
+          </p>
+        )}
         {!count && found.length > 0 && (
           <button
             type="button"
             onClick={() => {
               setRegion('');
-              search.current?.focus();
+              searchRef.current?.focus();
             }}
           >
             Search all regions
           </button>
         )}
-        {(region || text) && (
-          <button
-            type="button"
-            onClick={() => {
-              setText('');
-              setRegion('');
-              search.current?.focus();
-            }}
-          >
-            Show all locations
+        {filtering && (
+          <button type="button" onClick={clear}>
+            Clear filters
           </button>
         )}
       </div>
