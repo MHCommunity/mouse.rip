@@ -5,11 +5,9 @@ export type { OwnedItems } from '@/lib/catch-rate/camp';
 import { SavedPicker } from '@/components/field-guide/saved-setups';
 
 import { AddGear } from './add-gear';
-import { CopyLink } from '../catch-rate-estimator/copy-link';
 import { itemAbbreviations } from '@/lib/item-abbreviations';
 import { normalizeSearchText } from '@/lib/normalize-search-text';
 import { percent } from '@/lib/catch-rate/share';
-import actions from '@/components/field-guide/actions.module.css';
 import { Bonuses } from '../catch-rate-estimator/bonuses';
 import { TrapStats } from '@/components/trap-stat';
 import { Examples } from '../catch-rate-estimator/examples';
@@ -28,6 +26,7 @@ import {
   bestInSlot,
   compareCharms,
   charmTrialCount,
+  sharedRanks,
   shownScore,
   score,
   tiedForBest,
@@ -601,11 +600,11 @@ function BestSetupForm({
               </span>
             )}
           </summary>
+          <p className={clsx(hintClasses, 'mt-2')}>For bonuses your camp shows that aren’t listed above.</p>
           <div className="mt-3 grid grid-cols-2 gap-3">
             <NumberField
               stat="power_bonus"
-              label="Extra power bonus"
-              hint="%"
+              label="Power bonus %"
               value={setup.bonusPower || undefined}
               min={-100}
               max={10000}
@@ -613,7 +612,7 @@ function BestSetupForm({
             />
             <NumberField
               stat="luck"
-              label="Extra luck"
+              label="Luck"
               value={setup.bonusLuck || undefined}
               min={-100}
               max={1000}
@@ -632,7 +631,7 @@ function BestSetupForm({
           </button>
         )}
         {setup.location && (
-          <JumpToResults target="results" rate={results[0] && !searching ? resultRate(results[0], goal) : undefined} />
+          <JumpToResults target="results" label={results[0] && !searching ? pillLabel(results[0], goal) : undefined} />
         )}
       </form>
 
@@ -704,10 +703,12 @@ function OwnedItemsCard({
   const mineOnly = scope === 'mine';
   const [kind, setKind] = useState<(typeof KINDS)[number]['key']>('weapons');
   const [query, setQuery] = useState('');
+  const [tickedOnly, setTickedOnly] = useState(false);
   const [editing, setEditing] = useState(() => mineOnly && (!items.weapons.length || !items.bases.length));
   const list = [...catalog[kind].values()];
   const needle = normalizeSearchText(query).replaceAll(' ', '');
-  const shown = needle
+  const mine = new Set(items[kind]);
+  const matching = needle
     ? list.filter(
         (item) =>
           normalizeSearchText(item.name).replaceAll(' ', '').includes(needle) ||
@@ -716,7 +717,9 @@ function OwnedItemsCard({
           ),
       )
     : list;
-  const mine = new Set(items[kind]);
+  const shown = tickedOnly ? matching.filter((item) => mine.has(item.type)) : matching;
+  const filtered = Boolean(needle) || tickedOnly;
+  const hasTrap = items.weapons.length > 0 && items.bases.length > 0;
   const set = (types: string[], everyShown = false) => onItems({ ...items, [kind]: types }, everyShown);
   const linkClasses =
     'font-medium text-pink-700 underline decoration-pink-700/30 underline-offset-2 hover:text-pink-900 hover:decoration-pink-900 dark:text-pink-300 dark:decoration-pink-300/40 dark:hover:text-pink-200';
@@ -727,11 +730,13 @@ function OwnedItemsCard({
       <div>
         <p className="text-sm font-medium text-zinc-950 dark:text-white">Your items</p>
         <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-          {mineOnly
-            ? `Searching your ${formatCount(items.weapons.length, 'weapon')}, ${formatCount(items.bases.length, 'base')}, and ${formatCount(items.charms.length, 'charm')}.`
-            : scope === 'bis'
-              ? 'Top setup for each effective power type.'
-              : 'Searching every weapon and base in the game.'}
+          {mineOnly && !hasTrap
+            ? 'Tick the weapons and bases you own, or paste a list.'
+            : mineOnly
+              ? `Searching your ${formatCount(items.weapons.length, 'weapon')}, ${formatCount(items.bases.length, 'base')}, and ${formatCount(items.charms.length, 'charm')}.`
+              : scope === 'bis'
+                ? 'Top setup for each effective power type.'
+                : 'Searching every weapon and base in the game.'}
           {imported && mineOnly ? ' These came from the link you opened.' : ''}
           {undo?.of === 'link' && mineOnly && (
             <>
@@ -791,16 +796,18 @@ function OwnedItemsCard({
           onScope('mine');
         }}
       />
-      {mineOnly && (
+      {mineOnly && (hasTrap || undo?.of === 'all') && (
         <div className="flex items-center gap-3 text-sm">
-          <button
-            type="button"
-            className="font-semibold text-(--plum)"
-            aria-expanded={editing}
-            onClick={() => setEditing(!editing)}
-          >
-            {editing ? 'Done editing' : 'Edit my items'}
-          </button>
+          {hasTrap && (
+            <button
+              type="button"
+              className="font-semibold text-(--plum)"
+              aria-expanded={editing}
+              onClick={() => setEditing(!editing)}
+            >
+              {editing ? 'Done editing' : 'Edit my items'}
+            </button>
+          )}
           {undo?.of === 'all' && (
             <button type="button" className={clsx(linkClasses, 'ml-auto')} onClick={onUndo}>
               Undo
@@ -849,7 +856,7 @@ function OwnedItemsCard({
               className="font-medium text-pink-700 hover:text-pink-900 dark:text-pink-300 dark:hover:text-pink-200"
               onClick={() => set([...new Set([...mine, ...shown.map((item) => item.type)])], true)}
             >
-              Tick all{needle ? ' shown' : ''}
+              Tick all{filtered ? ' shown' : ''}
             </button>
             <button
               type="button"
@@ -861,8 +868,17 @@ function OwnedItemsCard({
                 )
               }
             >
-              Untick all{needle ? ' shown' : ''}
+              Untick all{filtered ? ' shown' : ''}
             </button>
+            <label className="ml-auto flex items-center gap-1.5 text-zinc-700 dark:text-zinc-300">
+              <input
+                type="checkbox"
+                checked={tickedOnly}
+                onChange={(event) => setTickedOnly(event.target.checked)}
+                className="size-4 rounded border-zinc-300 text-pink-600 focus:ring-pink-500 dark:border-zinc-600"
+              />
+              Ticked only
+            </label>
           </div>
           <ul className="max-h-80 space-y-0.5 overflow-y-auto rounded-xl bg-zinc-50 p-1.5 dark:bg-white/5">
             {shown.map((item) => (
@@ -887,13 +903,22 @@ function OwnedItemsCard({
               </li>
             ))}
             {shown.length === 0 && (
-              <li className="px-2 py-2 text-sm text-zinc-600 dark:text-zinc-400">No matches. Try a shorter name.</li>
+              <li className="px-2 py-2 text-sm text-zinc-600 dark:text-zinc-400">
+                {tickedOnly && !needle ? `No ${kind} ticked yet.` : 'No matches. Try a shorter name.'}
+              </li>
             )}
           </ul>
         </div>
       )}
     </fieldset>
   );
+}
+
+/** The ranked number for the phone pill, so it matches the top row. */
+function pillLabel(result: RankedSetup, goal: Goal) {
+  if (goal.kind === 'points' || goal.kind === 'gold')
+    return `${formatNumber(Math.round(score(result, goal)))} ${goal.kind} per hunt`;
+  return `${percent(score(result, goal), goal.kind === 'mouse' ? 2 : 1)} catches per hunt`;
 }
 
 function resultRate(result: RankedSetup, goal: Goal) {
@@ -950,30 +975,27 @@ function Results({
   const targetName = goal.kind === 'mouse' ? catalog.mice.get(goal.mouse)?.name : undefined;
   const name = (map: Map<string, { name: string }>, type: string) => map.get(type)?.name ?? type;
   const tied = tiedForBest(results, goal);
-  const top = results[0];
-  const query = setupToParams({ ...setup, weapon: top.weapon, base: top.base, charm: top.charm }).toString();
+  const ranks = sharedRanks(results, goal);
   const earnings = goal.kind === 'points' || goal.kind === 'gold';
   const heading = earnings
     ? goal.kind + ' per hunt'
     : goal.kind === 'mouse'
-      ? 'Target chance per hunt'
-      : 'Catch chance per hunt';
+      ? 'Target catches per hunt'
+      : 'Catches per hunt';
 
   return (
     <div className="space-y-3">
-      <div className={styles.resultHeader}>
-        <SectionHeading>{bis ? 'Best in slot by power type' : 'Best setups'}</SectionHeading>
-        <div className={actions.actions}>
-          <CopyLink key={query} query={query} label="Copy top setup link" />
-        </div>
-      </div>
+      <SectionHeading>{bis ? 'Best in slot by power type' : 'Best setups'}</SectionHeading>
       <p className="text-sm text-(--muted)">
         {goal.kind === 'mouse'
           ? `Ranked by chance to catch the ${targetName ?? 'selected mouse'} per hunt.`
           : earnings
             ? `Ranked by ${goal.kind} per hunt before bonuses.`
-            : 'Ranked by chance to catch a mouse per hunt, including attraction.'}
-        {tied > 1 && (tied === results.length ? ' All listed setups tie.' : ` The top ${tied} tie.`)}
+            : 'Ranked by catches per hunt, including attraction.'}
+        {tied > 1 &&
+          (tied === results.length
+            ? ' All listed setups tie, so use any of them.'
+            : ` The top ${formatNumber(tied)} tie, so use any of them.`)}
       </p>
       <ol
         className="space-y-2"
@@ -994,7 +1016,7 @@ function Results({
               key={key}
               className={styles.row}
               data-export-row={JSON.stringify([
-                String(index + 1),
+                String(ranks[index]),
                 name(catalog.weapons, result.weapon),
                 name(catalog.bases, result.base),
                 name(catalog.charms, result.charm),
@@ -1002,7 +1024,7 @@ function Results({
                 rate,
               ])}
             >
-              <span className={styles.rank}>{index + 1}</span>
+              <span className={styles.rank}>{ranks[index]}</span>
               <div className="min-w-0 flex-1 space-y-1">
                 {(
                   [
@@ -1023,14 +1045,8 @@ function Results({
               <div className={styles.points}>
                 <p>
                   <strong>{earnings ? formatNumber(Number(amount)) : amount}</strong>
-                  {earnings
-                    ? heading
-                    : goal.kind === 'mouse'
-                      ? 'target chance per hunt'
-                      : amount === rate
-                        ? 'catch rate'
-                        : 'chance per hunt'}
-                  {amount !== rate && <span className="block">{rate} catch rate</span>}
+                  {earnings ? heading : 'catches per hunt'}
+                  <span className="block">{rate} catch rate</span>
                 </p>
                 <Link href={`/catch-rate-estimator?${link.toString()}`} className={styles.compare}>
                   See each mouse
@@ -1096,8 +1112,8 @@ function CharmComparison({
     goal.kind === 'gold' || goal.kind === 'points'
       ? goal.kind + ' per hunt'
       : goal.kind === 'mouse'
-        ? 'Target chance per hunt'
-        : 'Catch chance per hunt';
+        ? 'Target catches per hunt'
+        : 'Catches per hunt';
   const digits = goal.kind === 'mouse' ? 2 : goal.kind === 'catches' ? 1 : 0;
   const display = (value: number) => (digits ? percent(value, digits) : formatNumber(value));
   const rows = filtered.slice(0, limit);

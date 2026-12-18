@@ -73,6 +73,16 @@ export function tiedForBest(results: RankedSetup[], goal: Goal): number {
   return next === -1 ? results.length : next;
 }
 
+/** Each result's place in the list, shared by setups that tie on the shown score: 1, 1, 1, 4. */
+export function sharedRanks(results: RankedSetup[], goal: Goal): number[] {
+  const ranks: number[] = [];
+  results.forEach((result, index) => {
+    const same = index > 0 && shownScore(result, goal) === shownScore(results[index - 1], goal);
+    ranks.push(same ? ranks[index - 1] : index + 1);
+  });
+  return ranks;
+}
+
 function evaluate(setup: Setup, catalog: Catalog, population: Population, goal: Goal): RankedSetup | undefined {
   const trap = trapStats(setup, catalog);
   if (!trap) return undefined;

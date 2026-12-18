@@ -33,7 +33,7 @@ const FILLED: { name: string; path: string; fill?: (page: Page) => Promise<void>
     name: 'catch rate estimator with results',
     path: '/catch-rate-estimator?location=meadow&cheese=cheddar_cheese&weapon=floating_law_upgraded_weapon&base=rainbow_diamond_refractor_base&charm=ultimate_ancient_trinket',
     fill: async (page) => {
-      await expect(page.getByText('Overall catch rate')).toBeVisible();
+      await expect(page.getByRole('term').filter({ hasText: /^Catch rate$/ })).toBeVisible();
       await page.getByText('Other bonuses').click();
     },
   },

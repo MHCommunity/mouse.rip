@@ -40,9 +40,7 @@ export function CampImport({
               setMessage('');
             }}
           />
-          {raw && !parsed && (
-            <p role="alert">Couldn’t read this setup. Check the export, location and equipped trap.</p>
-          )}
+          {raw && !parsed && <p role="alert">Couldn’t read that. Paste the whole export from MouseHunt Improved.</p>}
           {parsed && (
             <>
               <b>
@@ -60,7 +58,7 @@ export function CampImport({
               {parsed.adjusted && (
                 <p>Some settings didn’t match the available data. Check the stage, cheese and charm.</p>
               )}
-              <p>Check special effects and aura bonuses after importing.</p>
+              <p>Auras and special effects aren’t imported. Set them below.</p>
               {rank && parsed.owned && (
                 <p>
                   Replace your item list with {formatCount(parsed.owned.weapons.length, 'weapon', 'weapons')},{' '}

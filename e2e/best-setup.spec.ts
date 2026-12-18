@@ -4,13 +4,13 @@ const FORT_ROX = '/best-setup?location=fort_rox&stage=Midnight&cheese=crescent_c
 
 test('ranks every weapon and base for a location', async ({ page }) => {
   await page.goto(FORT_ROX);
-  await expect(page.getByText(/Ranked by chance to catch a mouse per hunt/)).toBeVisible();
+  await expect(page.getByText(/Ranked by catches per hunt/)).toBeVisible();
   const first = page.locator('#results ol > li').first();
   await expect(first).toContainText(/Shadow.*power/);
   // Each result opens in the estimator with its setup filled in.
   await first.getByRole('link', { name: 'See each mouse' }).click();
   await expect(page).toHaveURL(/\/catch-rate-estimator\?.*weapon=/);
-  await expect(page.getByText('Overall catch rate')).toBeVisible();
+  await expect(page.getByRole('term').filter({ hasText: /^Catch rate$/ })).toBeVisible();
 });
 
 test('aims for one mouse', async ({ page }) => {
@@ -70,19 +70,19 @@ test('looking at every item and coming back keeps the ticked items', async ({ pa
   await page.getByRole('radio', { name: 'Only mine' }).click();
   await page.getByLabel('Find weapons').fill('Dark Magic');
   await page.getByRole('button', { name: 'Tick all shown', exact: true }).click();
-  await expect(page.getByText(/Searching your 2 weapons/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Weapons 2' })).toBeVisible();
 
   await page.getByRole('radio', { name: 'Every item' }).click();
   await expect(page.getByText(/Searching every weapon and base in the game/)).toBeVisible();
   await page.getByRole('radio', { name: 'Only mine' }).click();
-  await expect(page.getByText(/Searching your 2 weapons/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Weapons 2' })).toBeVisible();
 
   // The list, and the choice to search every item, are both there on the next visit.
   await page.getByRole('radio', { name: 'Every item' }).click();
   await page.goto(FORT_ROX);
   await expect(page.getByRole('radio', { name: 'Every item' })).toBeChecked();
   await page.getByRole('radio', { name: 'Only mine' }).click();
-  await expect(page.getByText(/Searching your 2 weapons/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Weapons 2' })).toBeVisible();
 });
 
 test('clearing every tick at once can be undone', async ({ page }) => {
@@ -90,7 +90,7 @@ test('clearing every tick at once can be undone', async ({ page }) => {
   await expect(page.getByText(/Searching your 2 weapons, 1 base,/)).toBeVisible();
   await page.getByRole('button', { name: 'Edit my items' }).click();
   await page.getByRole('button', { name: 'Untick all', exact: true }).click();
-  await expect(page.getByText(/Searching your 0 weapons, 1 base,/)).toBeVisible();
+  await expect(page.getByText('Tick the weapons and bases you own, or paste a list.')).toBeVisible();
   await page.getByRole('button', { name: 'Undo', exact: true }).click();
   await expect(page.getByText(/Searching your 2 weapons, 1 base,/)).toBeVisible();
 });
@@ -117,13 +117,14 @@ test('a link that only names a location keeps the charm, shield and bonuses', as
   await expect(page.getByLabel('Location')).toHaveValue('Meadow');
   await expect(page.getByRole('checkbox', { name: 'Golden Shield' })).not.toBeChecked();
   await page.getByText(/^Other bonuses/).click();
-  await expect(page.getByLabel('Extra luck')).toHaveValue('5');
+  await expect(page.getByLabel('Luck', { exact: true })).toHaveValue('5');
   await expect(page.getByRole('combobox', { name: 'Charm' })).toHaveValue('Ultimate Ancient Charm');
 });
 
 test('setups that tie at the top say so', async ({ page }) => {
   await page.goto('/best-setup?location=meadow&cheese=cheddar_cheese');
-  await expect(page.getByText(/(All listed setups|The top \d+) tie\./)).toBeVisible();
+  await expect(page.getByText(/(All listed setups|The top \d+) tie, so use any of them\./)).toBeVisible();
+  await expect(page.locator('#results ol > li').nth(1).getByText('1', { exact: true })).toBeVisible();
 });
 
 test('the choices work with the arrow keys, as radios do', async ({ page }) => {
@@ -179,7 +180,7 @@ test('preview pasted gear, merge, undo and keep only the chosen setup in a share
   await names.fill('DMM, Clockwork Base, Power Charm, Not a trap');
   await expect(page.getByText('3 new items. Skipped Not a trap.')).toBeVisible();
   await expect(page.getByRole('radio', { name: 'Every item' })).toBeChecked();
-  const add = page.getByRole('button', { name: 'Add to Only mine' });
+  const add = page.getByRole('button', { name: 'Add to my items' });
   await add.click();
   await expect(page.locator('#results ol > li')).toHaveCount(1);
   await paste.click();
@@ -191,9 +192,12 @@ test('preview pasted gear, merge, undo and keep only the chosen setup in a share
   await page.reload();
   await expect(page.getByText(/Searching your 1 weapon, 1 base, and 1 charm/)).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
-  await page.getByRole('button', { name: 'Copy top setup link' }).click();
-  await expect(page.getByText('Link copied')).toBeVisible();
-  const url = new URL(await page.evaluate(() => navigator.clipboard.readText()));
+  const href = await page
+    .locator('#results ol > li')
+    .first()
+    .getByRole('link', { name: 'See each mouse' })
+    .getAttribute('href');
+  const url = new URL(href ?? '', page.url());
   expect(url.pathname).toBe('/catch-rate-estimator');
   expect(url.searchParams.get('weapon')).toBe('dark_magic_mirror_weapon');
   expect(url.searchParams.get('base')).toBe('clockwork_base');
@@ -204,7 +208,7 @@ test('reuses an estimate, with optional gear and editable auras and codexes', as
   await page.goto(
     '/catch-rate-estimator?location=fort_rox&stage=Midnight&cheese=crescent_cheese&weapon=dark_magic_mirror_weapon&base=clockwork_base&bonuses=chrome,sugar&gs=0',
   );
-  await expect(page.getByText('Overall catch rate')).toBeVisible();
+  await expect(page.getByRole('term').filter({ hasText: /^Catch rate$/ })).toBeVisible();
   await expect(page.getByRole('checkbox', { name: 'Sugar Rush' })).toHaveCount(0);
   await page.goto('/best-setup');
   await page.getByLabel('Use estimator setup').fill('fort');
@@ -220,7 +224,7 @@ test('reuses an estimate, with optional gear and editable auras and codexes', as
   await page.getByRole('checkbox', { name: 'Lucky Codex' }).check();
   await page.getByText(/Paste a gear list/).click();
   await page.getByLabel('Include gear from the estimator').check();
-  await page.getByRole('button', { name: 'Add to Only mine' }).click();
+  await page.getByRole('button', { name: 'Add to my items' }).click();
   await expect(page.locator('#results ol > li')).toHaveCount(1);
   const link = page.getByRole('link', { name: 'See each mouse' });
   await expect(link).toHaveAttribute('href', /bonuses=chrome%2Clucky/);

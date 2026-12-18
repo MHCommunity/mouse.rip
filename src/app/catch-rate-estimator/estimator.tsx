@@ -274,7 +274,7 @@ function EstimatorForm({
           </button>
         )}
         {setup.location && hasTrap(setup) && (
-          <JumpToResults target="results" rate={result && percent(result.overall.catchRate * 100)} />
+          <JumpToResults target="results" label={result && percent(result.overall.catchRate * 100) + ' catch rate'} />
         )}
       </form>
 
@@ -512,7 +512,7 @@ function Results({
       <div className={styles.summary}>
         <Metrics
           items={[
-            ['Overall catch rate', percent(overall.catchRate * 100)],
+            ['Catch rate', percent(overall.catchRate * 100)],
             ['Attraction rate', percent(overall.attraction)],
           ]}
         />

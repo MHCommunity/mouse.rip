@@ -109,7 +109,7 @@ function SlotOptions({
   };
   return (
     <>
-      {ranked.length > 0 && <p>Weapon and base · chance per hunt</p>}
+      {ranked.length > 0 && <p>Weapon and base · catches per hunt</p>}
       {ranked.map((result) => (
         <button type="button" key={result.trap.powerType} onClick={() => onPick(result)}>
           <PowerTypeName type={result.trap.powerType} />

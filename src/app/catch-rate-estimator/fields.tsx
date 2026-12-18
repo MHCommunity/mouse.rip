@@ -527,11 +527,11 @@ export function EditSetup({ catalog, setup }: { catalog: Catalog; setup: Setup }
  * On a phone the results sit under a long form. This rides at the bottom of the screen while the form is in view
  * and jumps down to them.
  */
-export function JumpToResults({ target, rate }: { target: string; rate?: string }) {
+export function JumpToResults({ target, label }: { target: string; label?: string }) {
   return (
     <div className="sticky bottom-3 z-10 flex justify-center lg:hidden">
       <a href={`#${target}`} className={controls.cta}>
-        {rate && <span>{rate} catch rate · </span>}See results
+        {label && <span>{label} · </span>}See results
         <span aria-hidden="true">↓</span>
       </a>
     </div>
