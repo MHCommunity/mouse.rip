@@ -6,7 +6,7 @@ import { Link } from '@/components/site-link';
 import { ItemList } from '@/components/item-list';
 import { SearchBar, SearchExamples } from '@/components/search/search-button';
 import { getAllGameItems, getAllMice, getMouseAttraction, getMouseBySlug } from '@/lib/game-data';
-import { interactiveReferences } from '@/lib/reference';
+import { guideReferences, interactiveReferences } from '@/lib/reference';
 import { getLocations, getPopularResources, getResourcesByCategory } from '@/lib/site-data';
 import { bestAttractionRow, MIN_SAMPLE } from '@/lib/attraction';
 import { pageMetadata } from '@/seo';
@@ -67,7 +67,7 @@ export default function Home() {
     ['items', 'Items', getAllGameItems().length],
     ['locations', 'Locations', getLocations().reduce((sum, region) => sum + region.locations.length, 0)],
     ['tools', 'Tools', getResourcesByCategory('tool').length + interactiveReferences.length],
-    ['guides', 'Guides', getResourcesByCategory('guide').length],
+    ['guides', 'Guides', getResourcesByCategory('guide').length + guideReferences.length],
     ['extensions', 'Extensions', getResourcesByCategory('extension').length],
     ['userscripts', 'Userscripts', getResourcesByCategory('userscript').length],
     ['spreadsheets', 'Spreadsheets', getResourcesByCategory('spreadsheet').length],

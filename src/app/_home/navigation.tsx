@@ -17,8 +17,6 @@ const more = [
   ['/extensions', 'Extensions'],
   ['/userscripts', 'Userscripts'],
   ['/spreadsheets', 'Spreadsheets'],
-  ['/titles', 'Hunter titles'],
-  ['/trap-special-effects', 'Trap effects'],
   ['/mice/rankings', 'Mouse rankings'],
   ['/about', 'About'],
   ...(process.env.NODE_ENV === 'development'
@@ -94,7 +92,7 @@ function currentSection(pathname: string) {
   if (pathname === '/') return 'home';
   if (TOOL_PATHS.includes(pathname)) return 'tools';
   const root = pathname.split('/')[1];
-  if (['reference', 'titles'].includes(root)) return 'guides';
+  if (root === 'reference') return 'guides';
   if (root === 'regions') return 'locations';
   if (root === 'groups') return 'mice';
   if (['mice', 'items', 'locations', 'tools', 'guides'].includes(root)) return root;

@@ -1,14 +1,19 @@
 import { huntToolList } from './hunt-tools';
 
 /**
- * The site's own tools. They live at the top level, but in the sidebar they belong to Tools.
- * The sidebar and the sitemap both read this list, so a new tool only needs adding here.
+ * The site's own tools, and the reference pages listed with them on /tools. Each page has one home: these open
+ * with a Tools breadcrumb and the Tools tab, and /guides leaves them out. The header, the reference pages, /guides
+ * and the sitemap all read this list, so a new tool only needs adding here.
  */
 export const TOOL_PATHS = [
   '/catch-rate-estimator',
   '/best-setup',
   '/trap-special-effects',
   '/reference/trap-progression',
+  '/reference/crafting',
+  '/reference/currencies',
+  '/reference/cheese',
+  '/titles',
   '/map-planner',
   ...huntToolList.map((tool) => '/' + tool.slug),
   '/rank-up-calculator',

@@ -1,6 +1,7 @@
 import { guideBook, toolArt } from '@/components/field-guide/tools';
 import { itemImageUrl } from './image-urls';
 import { POWER_TYPES, powerTypeLabel } from './power-types';
+import { TOOL_PATHS } from './tool-paths';
 
 export const references = [
   {
@@ -70,10 +71,10 @@ export const references = [
     image: toolArt['map-clues'],
   },
 ].map((entry) => ({ ...entry, href: `/reference/${entry.slug}` }));
-// These references also work as calculators and searchable equipment lookups.
-export const interactiveReferences = references.filter((entry) =>
-  ['crafting', 'currencies', 'cheese', 'trap-progression'].includes(entry.slug),
-);
+// These references also work as calculators and searchable equipment lookups, so they're listed with the tools.
+export const interactiveReferences = references.filter((entry) => TOOL_PATHS.includes(entry.href));
+/** The references listed on /guides. */
+export const guideReferences = references.filter((entry) => !TOOL_PATHS.includes(entry.href));
 export const powerPages = POWER_TYPES.map((type) => ({
   slug: type,
   name: powerTypeLabel(type) + ' power',

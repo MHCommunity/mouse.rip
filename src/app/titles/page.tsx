@@ -120,7 +120,7 @@ export default function TitlesPage() {
   return (
     <div>
       <Breadcrumbs
-        items={[{ name: 'Home', href: '/' }, { name: 'Guides', href: '/guides' }, { name: 'Titles and ranks' }]}
+        items={[{ name: 'Home', href: '/' }, { name: 'Tools', href: '/tools' }, { name: 'Titles and ranks' }]}
       />
       <PageHeader
         title="Titles and ranks"

@@ -1,5 +1,5 @@
-import { references } from '@/lib/reference';
-import { guideBook, toolArt } from '@/components/field-guide/tools';
+import { guideReferences as reference } from '@/lib/reference';
+import { guideBook } from '@/components/field-guide/tools';
 import { SectionLinks } from '@/components/field-guide/section-links';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { CollectionJsonLd } from '@/components/json-ld';
@@ -20,23 +20,6 @@ export const metadata = pageMetadata({
   path: '/guides',
 });
 
-/** mouse.rip's own reference pages: game facts rather than strategy, kept here instead of in the sidebar. */
-const reference: { href: string; name: string; description: string; image: string }[] = [
-  ...references,
-  {
-    href: '/titles',
-    name: 'Titles and ranks',
-    description: 'How much wisdom you need for each rank from Novice to Fabled.',
-    image: toolArt.titles,
-  },
-  {
-    href: '/trap-special-effects',
-    name: 'Trap and base special effects',
-    description: 'Traps and bases that behave differently in specific locations.',
-    image: toolArt['trap-special-effects'],
-  },
-];
-
 export default async function Guides() {
   const items = await getResourcesByCategory('guide');
 
@@ -54,10 +37,14 @@ export default async function Guides() {
       <PageHeader title="MouseHunt guides" image={guideBook} />
       <SectionLinks
         sections={[
-          ['reference-heading', 'Game reference (' + reference.length + ')'],
           ['guides-heading', 'Guides from hunters (' + items.length + ')'],
+          ['reference-heading', 'Game reference (' + reference.length + ')'],
         ]}
       />
+      <div id="guides-heading" className="mt-10">
+        <SectionHeading>Guides from hunters</SectionHeading>
+        <ItemList items={items} showCategory={false} compact />
+      </div>
       <section aria-labelledby="reference-heading" className="mt-10">
         <SectionHeading id="reference-heading">Game reference</SectionHeading>
         <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -68,10 +55,6 @@ export default async function Guides() {
           ))}
         </ul>
       </section>
-      <div id="guides-heading" className="mt-10">
-        <SectionHeading>Guides from hunters</SectionHeading>
-        <ItemList items={items} showCategory={false} compact />
-      </div>
     </>
   );
 }
