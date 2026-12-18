@@ -96,7 +96,9 @@ function currentSection(pathname: string) {
   if (root === 'regions') return 'locations';
   if (root === 'groups') return 'mice';
   if (['mice', 'items', 'locations', 'tools', 'guides'].includes(root)) return root;
-  return 'more';
+  // Only pages in the More menu light it up. A missing page belongs to no section.
+  if (more.some(([url]) => pathname === url || pathname.startsWith(url + '/'))) return 'more';
+  return undefined;
 }
 
 export function Navigation({ section: preview }: { section?: 'items' | 'mice' | 'locations' | 'tools' | 'guide' }) {

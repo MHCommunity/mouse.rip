@@ -22,7 +22,7 @@ const sections: { href: string; title: string; description: string; image: strin
   {
     href: '/items',
     title: 'Items',
-    description: 'Traps, cheese, charms, and loot',
+    description: 'Traps, cheese, charms and loot',
     image: itemImageUrl('super_brie_cheese'),
   },
   {
@@ -40,14 +40,26 @@ const sections: { href: string; title: string; description: string; image: strin
   {
     href: '/tools',
     title: 'Tools',
-    description: 'Calculators, planners, and lookups',
+    description: 'Calculators, planners and lookups',
     image: itemImageUrl('acronym_weapon'),
   },
   {
+    href: '/locations',
+    title: 'Locations',
+    description: 'Where to hunt, by region',
+    image: '/images/field-guide/gnawnia-map.webp',
+  },
+  {
     href: '/extensions',
-    title: 'Extensions and scripts',
-    description: 'Add-ons that make the game easier',
+    title: 'Extensions',
+    description: 'Browser add-ons that make the game easier',
     image: itemImageUrl('chrome_acronym_weapon'),
+  },
+  {
+    href: '/userscripts',
+    title: 'Userscripts',
+    description: 'Scripts that add features to the game page',
+    image: itemImageUrl('spellbook_base', 'large'),
   },
 ];
 

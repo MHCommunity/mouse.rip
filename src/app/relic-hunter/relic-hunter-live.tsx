@@ -8,20 +8,11 @@ import { Link } from '@/components/link';
 import { locationImageUrl } from '@/lib/image-urls';
 import { HEADLINE_PANEL } from '@/components/panel';
 
+/** The page header already shows her portrait, so the card is just where she is. */
 function Card({ children }: { children: React.ReactNode }) {
   return (
-    <div className={`relative overflow-hidden ${HEADLINE_PANEL}`} role="status" aria-live="polite">
-      <div className="flex items-stretch">
-        <div className="relative w-16 shrink-0 self-stretch overflow-hidden border-r border-pink-100 bg-white/60 sm:w-24 md:w-32 dark:border-zinc-800 dark:from-zinc-100 dark:to-zinc-200">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/relic-hunter.jpg"
-            alt="The Relic Hunter"
-            className="absolute inset-0 size-full object-cover object-top"
-          />
-        </div>
-        <div className="min-w-0 flex-1 p-3 sm:p-5">{children}</div>
-      </div>
+    <div className={`relative overflow-hidden p-3 sm:p-5 ${HEADLINE_PANEL}`} role="status" aria-live="polite">
+      {children}
     </div>
   );
 }

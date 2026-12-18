@@ -4,6 +4,7 @@ import React from 'react';
 
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { PageHeader } from '@/components/page-header';
+import { itemImageUrl } from '@/lib/image-urls';
 import { getResourcesByCategory } from '@/lib/site-data';
 import { pageMetadata } from '@/seo';
 
@@ -32,7 +33,12 @@ export default async function Extensions() {
   return (
     <>
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Extensions' }]} />
-      <PageHeader title="MouseHunt browser extensions" count={items.length} countLabel="extensions" />
+      <PageHeader
+        title="MouseHunt browser extensions"
+        count={items.length}
+        countLabel="extensions"
+        image={itemImageUrl('chrome_acronym_weapon', 'large')}
+      />
       <ul className="space-y-4">
         {items.map((item) => (
           <li

@@ -9,7 +9,8 @@ const chip =
 
 /** The userscript tags as filter chips; each leads to that tag's page, and "All" back to the list. */
 export function UserscriptTagBar({ scripts, current }: { scripts: { tags?: string[] }[]; current?: string }) {
-  const tags = userscriptTagCounts(scripts);
+  // A tag on one script filters to that script, which the list already shows, so only shared tags get a chip.
+  const tags = userscriptTagCounts(scripts).filter(({ tag, count }) => count > 1 || tag === current);
   const chipClass = (active: boolean) =>
     clsx(
       chip,

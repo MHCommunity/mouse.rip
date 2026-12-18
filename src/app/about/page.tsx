@@ -3,6 +3,7 @@ import { Breadcrumbs } from '@/components/breadcrumbs';
 import { PageHeader } from '@/components/page-header';
 import { PageLink } from '@/components/page-link';
 import { pageMetadata } from '@/seo';
+import { mouseImageUrl } from '@/lib/image-urls';
 
 import React from 'react';
 
@@ -14,89 +15,22 @@ export const metadata = pageMetadata({
 });
 
 const features: { href: string; name: string; description: string }[] = [
-  { href: '/guides', name: 'Guides', description: 'hunting strategies, game mechanics and crafting recipes.' },
   {
     href: '/mice',
     name: 'Mice',
-    description: 'where to hunt each mouse, which cheese attracts it and how much luck you need.',
+    description: 'where to hunt each mouse, which cheese attracts it and the luck you need.',
   },
-  { href: '/items', name: 'Items', description: 'where items drop, plus Marketplace prices for tradable items.' },
+  { href: '/items', name: 'Items', description: 'where items come from, what they do and Marketplace prices.' },
+  { href: '/locations', name: 'Locations', description: 'the mice, loot and shop in each hunting area.' },
+  { href: '/tools', name: 'Tools', description: 'calculators, map planners and lookups of MHCT hunt records.' },
   {
-    href: '/minlucks',
-    name: 'Minlucks',
-    description: 'the luck needed to catch an attracted mouse every time, by power type.',
+    href: '/guides',
+    name: 'Guides',
+    description: 'strategy from other hunters and reference pages on how the game works.',
   },
-  {
-    href: '/essence-calculator',
-    name: 'Essence calculator',
-    description: 'how many higher-tier essences you can craft.',
-  },
-  {
-    href: '/queso-pump-calculator',
-    name: 'Queso pump calculator',
-    description: 'the fastest cheese for collecting Nachore.',
-  },
-  {
-    href: '/moussu-picchu-calculator',
-    name: 'Moussu Picchu calculator',
-    description: 'how many hunts and how much cheese you need for a Dragon Scale run.',
-  },
-  {
-    href: '/floating-islands-calculator',
-    name: 'Floating Islands calculator',
-    description: 'hunts to reach the Warden or Paragon and expected loot from your board.',
-  },
-  {
-    href: '/bristle-woods-sand-calculator',
-    name: 'Bristle Woods Rift sand calculator',
-    description: 'how much Time Sand to bring into the Acolyte Chamber.',
-  },
-  {
-    href: '/fort-rox-calculator',
-    name: 'Fort Rox calculator',
-    description: 'how long your wall will hold and how many nights your next upgrades will take.',
-  },
-  {
-    href: '/furoma-rift-calculator',
-    name: 'Furoma Rift calculator',
-    description: 'how long a Pagoda cycle takes, how many Battery Fragments you collect, and your Enerchi balance.',
-  },
-  { href: '/valour-rift-floors', name: 'Valour Rift floors', description: 'which floor types come next.' },
-  {
-    href: '/catch-rate-estimator',
-    name: 'Catch rate estimator',
-    description: 'your chance of attracting and catching each mouse.',
-  },
-  {
-    href: '/best-setup',
-    name: 'Best setup',
-    description: 'trap combinations ranked by catches, gold or points.',
-  },
-  {
-    href: '/map-planner',
-    name: 'Treasure map planner',
-    description: 'where to hunt for the most mice on your map.',
-  },
-  {
-    href: '/rank-up-calculator',
-    name: 'Rank-up calculator',
-    description: 'how much wisdom you need to reach your target rank.',
-  },
-  { href: '/relic-hunter', name: 'Relic Hunter', description: 'her last reported location and a riddle lookup.' },
-  { href: '/titles', name: 'Titles and ranks', description: 'what each title unlocks and the wisdom it takes.' },
-  {
-    href: '/trap-special-effects',
-    name: 'Trap and base special effects',
-    description: 'which bonuses apply where you hunt.',
-  },
-  { href: '/tools', name: 'Tools', description: 'calculators, hunt records and map planners.' },
   { href: '/extensions', name: 'Extensions', description: 'browser add-ons for the game.' },
-  { href: '/userscripts', name: 'Userscripts', description: 'small scripts that tweak the game page.' },
-  {
-    href: '/spreadsheets',
-    name: 'Spreadsheets',
-    description: 'crown trackers and sheets for wisdom, minluck and trap effects.',
-  },
+  { href: '/userscripts', name: 'Userscripts', description: 'small scripts that change the game page.' },
+  { href: '/spreadsheets', name: 'Spreadsheets', description: 'sheets for crowns, wisdom, minlucks and trap effects.' },
 ];
 
 export default async function About() {
@@ -105,6 +39,7 @@ export default async function About() {
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'About' }]} />
       <PageHeader
         title="About mouse.rip"
+        image={mouseImageUrl('glazed')}
         description="MouseHunt players share their guides and tools on mouse.rip. Mouse and item pages link to MHWiki and MHCT. For tradable items, you can also check prices on Markethunt."
       />
 

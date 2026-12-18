@@ -5,6 +5,7 @@ import { Breadcrumbs } from '@/components/breadcrumbs';
 import { toolArt } from '@/components/field-guide/tools';
 import { getLocations, getResourcesByCategory } from '@/lib/site-data';
 import { pageMetadata } from '@/seo';
+import { itemImageUrl } from '@/lib/image-urls';
 import { isInternalPath } from '@/utils';
 import { interactiveReferences } from '@/lib/reference';
 import { ToolDirectory } from './tool-directory';
@@ -87,7 +88,7 @@ export default function Tools() {
         path="/tools"
         entries={items.filter((item) => !item.external).map((item) => ({ name: item.name, path: item.url }))}
       />
-      <PageHeader title="MouseHunt tools" count={items.length} countLabel="tools" image={toolArt['best-setup']} />
+      <PageHeader title="MouseHunt tools" count={items.length} countLabel="tools" image={itemImageUrl('acronym_weapon', 'large')} />
       <ToolDirectory items={items} groups={[...groups.map((g) => g.name), 'By region', 'Other sites']} />
     </>
   );
