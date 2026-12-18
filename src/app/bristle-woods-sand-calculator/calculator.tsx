@@ -401,7 +401,7 @@ function Calculator({
         find in the chamber or on your way back. It uses the same average Rift loot per catch for every mouse, from{' '}
         <PageLink href="https://www.mhct.win/">MHCT</PageLink> hunts with{' '}
         <PageLink href={itemHref('runic_string_cheese')}>Runic String Cheese</PageLink>. Once the{' '}
-        <PageLink href={mouseHref(ACOLYTE)}>Absolute Acolyte</PageLink> runs out of sand, the spreadsheet assumes a 50%
+        <PageLink href={mouseHref(ACOLYTE)}>Absolute Acolyte</PageLink> runs out of sand, the estimate assumes a 50%
         chance to attract him with a{' '}
         <PageLink href={itemHref('rift_anti_skele_trinket')}>Rift Antiskele Charm</PageLink> and 40% without. The{' '}
         <PageLink href="/guides/bristle-woods-rift">Bristle Woods Rift guide</PageLink> explains the chamber.
@@ -420,8 +420,8 @@ function where(shortfall: Shortfall): React.ReactNode {
   return (
     <>
       pays for about {formatNumber(shortfall.huntsLeft)} {shortfall.huntsLeft === 1 ? 'hunt' : 'hunts'} at the Absolute
-      Acolyte, about a <strong className={strongClasses}>{chance(shortfall.catchChance)}</strong> chance to catch him
-      with it
+      Acolyte. The chance to catch him with it is{' '}
+      <strong className={strongClasses}>{chance(shortfall.catchChance)}</strong>
     </>
   );
 }
@@ -457,10 +457,14 @@ function Headline({ result, sand }: { result: Plan; sand: number }) {
   return (
     <>
       <Metrics
-        items={[
-          ['Estimated hunts', formatNumber(result.totalHunts)],
-          ['Time Sand', formatNumber(result.totalSand)],
-        ]}
+        items={
+          result.totalHunts === result.totalSand
+            ? [['Estimated hunts and Time Sand', formatNumber(result.totalHunts)]]
+            : [
+                ['Estimated hunts', formatNumber(result.totalHunts)],
+                ['Time Sand', formatNumber(result.totalSand)],
+              ]
+        }
       />
       {tier && (
         <p>
@@ -482,8 +486,8 @@ function Headline({ result, sand }: { result: Plan; sand: number }) {
               <>
                 {' '}
                 That's {formatNumber(result.atCatch.hunts)} {result.atCatch.hunts === 1 ? 'hunt' : 'hunts'} at the
-                Absolute Acolyte, about a{' '}
-                <strong className={strongClasses}>{chance(result.atCatch.catchChance)}</strong> chance to catch him.
+                Absolute Acolyte. The chance to catch him is{' '}
+                <strong className={strongClasses}>{chance(result.atCatch.catchChance)}</strong>.
               </>
             )}
           </>
