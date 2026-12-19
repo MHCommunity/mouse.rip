@@ -249,7 +249,8 @@ function EstimatorForm({
         )}
         <CampImport catalog={catalog} onApply={loadSetup} />
         <SavedPicker onPick={loadSetup} />
-        {!result && <SetupLibrary setup={setup} location={place ?? ''} onPick={loadSetup} />}
+        {/* Saving sits with loading, above the form, whether or not there are results yet. */}
+        <SetupLibrary setup={setup} location={place ?? ''} onPick={loadSetup} />
         <WhereFields catalog={catalog} setup={setup} onChange={onChange} />
 
         <fieldset className={clsx(cardClasses, 'space-y-4')}>

@@ -1,4 +1,3 @@
-import { SetupLibrary } from '@/components/field-guide/saved-setups';
 import type { Catalog } from '@/lib/catch-rate/data';
 import { CopyLink } from './copy-link';
 import { TrapStats } from '@/components/trap-stat';
@@ -59,12 +58,12 @@ export function Compare({
   const missing = pinned?.result.mice.filter((m) => !result.mice.some((row) => row.type === m.type));
   return (
     <div className="space-y-2">
-      <SetupLibrary setup={setup} location={catalog.locationName.get(setup.location) ?? ''} onPick={onChange}>
+      <div className={styles.actions}>
         <CopyLink key={query} query={query} />
         <button type="button" onClick={() => onPin(pinned ? undefined : setup)}>
           {pinned ? 'Stop comparing' : 'Pin for comparison'}
         </button>
-      </SetupLibrary>
+      </div>
       {samePin && <p className="text-sm text-(--muted)">Pinned. Change the gear to compare.</p>}
       {pinned && !samePin && (
         <div className={styles.box}>
