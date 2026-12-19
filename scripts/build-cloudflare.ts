@@ -1,4 +1,5 @@
-import { copyFileSync, mkdirSync } from 'node:fs';
+import { assetRoot } from '../src/lib/agents/http';
+import { copyFileSync, mkdirSync, cpSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { ITEM_PAGE_DATA, MOUSE_PAGE_DATA, WORKER_GAME_DATA_PATH } from '../src/lib/game-data-files';
@@ -16,3 +17,4 @@ mkdirSync(assetDir, { recursive: true });
 for (const file of [...ITEM_PAGE_DATA, ...MOUSE_PAGE_DATA]) {
   copyFileSync(join('src/data/generated', file), join(assetDir, file));
 }
+cpSync('build/agents', join('.open-next/assets', assetRoot), { recursive: true });
