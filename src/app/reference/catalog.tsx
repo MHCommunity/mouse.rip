@@ -306,9 +306,16 @@ export function Glossary() {
     ['VRift', 'Valour Rift', 'The rift with the Tower of Valour.'],
   ];
   const entries: Entry[] = terms.map(([name, text, detail]) => ({ name, text, detail, group: 'Hunting terms' }));
-  for (const [type, aliases] of Object.entries(abbreviations)) {
+  // The alias list also feeds search, where a word such as "charm" or "funnel" is a tag on several items. A nickname
+  // names one item, or two at most, so anything more widely shared is left out here.
+  const uses = new Map<string, number>();
+  for (const aliases of Object.values(abbreviations)) {
+    for (const alias of aliases) uses.set(alias, (uses.get(alias) ?? 0) + 1);
+  }
+  for (const [type, all] of Object.entries(abbreviations)) {
+    const aliases = all.filter((alias) => (uses.get(alias) ?? 0) <= 2);
     const item = getAllGameItems().find((i) => i.type === type);
-    if (item)
+    if (item && aliases.length > 0)
       entries.push({
         name: aliases.join(', '),
         text: item.name,
