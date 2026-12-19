@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { expect, picked, test } from './fixtures';
 
 const STINGER =
   '/catch-rate-estimator?location=meadow&cheese=cheddar_cheese&weapon=floating_law_upgraded_weapon&base=rainbow_diamond_refractor_base&charm=ultimate_ancient_trinket';
@@ -33,10 +33,13 @@ test('picking a setup by hand fills in the results and the link', async ({ page 
   await expect(page.getByText('Pick a location, weapon, and base')).toBeVisible();
   await page.getByRole('combobox', { name: 'Location' }).fill('Mead');
   await page.getByRole('option', { name: 'Meadow' }).click();
+  await picked(page);
   await page.getByRole('combobox', { name: 'Weapon' }).fill('S.T.I.N');
   await page.getByRole('option', { name: /S\.T\.I\.N\.G\.E\.R\. Trap/ }).click();
+  await picked(page);
   await page.getByRole('combobox', { name: 'Base' }).fill('Rainbow Diamond');
   await page.getByRole('option', { name: /Rainbow Diamond Refractor Base/ }).click();
+  await picked(page);
   await expect(page.getByRole('term').filter({ hasText: /^Catch rate$/ })).toBeVisible();
   await expect(page).toHaveURL(/weapon=floating_law_upgraded_weapon/);
   await expect(page).toHaveURL(/base=rainbow_diamond_refractor_base/);
@@ -118,6 +121,7 @@ test('typing into a filled picker replaces what was picked', async ({ page }) =>
   await page.keyboard.type('Sandtail');
   await expect(page.getByRole('combobox', { name: 'Weapon' })).toHaveValue('Sandtail');
   await page.getByRole('option', { name: /Sandtail Sentinel/ }).click();
+  await picked(page);
   await expect(page).toHaveURL(/weapon=sentinel_weapon/);
 });
 
@@ -194,6 +198,7 @@ test('a sample hunt can be sorted, compared and opened again with the same hunti
   await expect(page.getByRole('term').filter({ hasText: /^Catch rate$/ })).toBeVisible();
   await page.getByRole('combobox', { name: 'Sort by' }).fill('name');
   await page.getByRole('option', { name: 'Mouse name' }).click();
+  await picked(page);
   const names = await page.locator('#results tbody a').allTextContents();
   expect(names.length).toBeGreaterThan(1);
   expect(names).toEqual(names.toSorted((a, b) => a.localeCompare(b)));
@@ -215,6 +220,7 @@ test('searchable hunt fields show art and offer both forms of SB without a toggl
     const option = page.getByRole('option', { name, exact: true });
     await expect(option.locator('img')).toBeVisible();
     await option.click();
+    await picked(page);
     await expect(input).toHaveValue(name);
   };
   await pick('Location', 'fort', 'Fort Rox');
@@ -236,6 +242,7 @@ test('manual totals, including zero luck, survive sharing and ignore the previou
   await page.getByRole('button', { name: 'Enter stats' }).click();
   await page.getByRole('combobox', { name: 'Power type' }).fill('Phys');
   await page.getByRole('option', { name: 'Physical' }).click();
+  await picked(page);
   await page.getByLabel('Power', { exact: true }).fill('1,250');
   await page.getByLabel('Luck', { exact: true }).fill('0');
   await page.getByLabel('Attraction bonus (%)').fill('20');
@@ -345,9 +352,11 @@ test('column headers sort, reverse and reset the picker and mouse rows', async (
   }
   const results = page.locator('#results');
   await expect(results).not.toContainText(/luck guarantees a catch|Attraction rates from/);
-  for (const name of ['Save setup', 'Copy setup link', 'Pin for comparison']) {
+  for (const name of ['Copy setup link', 'Pin for comparison']) {
     const action = results.getByRole('button', { name, exact: true });
     await expect(action).toBeVisible();
     expect((await action.boundingBox())!.y).toBeGreaterThan((await rows.last().boundingBox())!.y);
   }
+  // Saving sits with loading, at the top of the form.
+  await expect(page.locator('#setup').getByRole('button', { name: 'Save setup', exact: true })).toBeVisible();
 });

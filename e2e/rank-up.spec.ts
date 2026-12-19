@@ -1,13 +1,15 @@
-import { expect, test } from './fixtures';
+import { expect, picked, test } from './fixtures';
 
 const result = (page: import('@playwright/test').Page) => page.getByRole('region', { name: 'Result' });
 
 async function fillBaronToCount(page: import('@playwright/test').Page) {
   await page.getByLabel('Current title').fill('Baron');
   await page.getByRole('option', { name: 'Baron/Baroness', exact: true }).click();
+  await picked(page);
   await page.getByLabel('Progress to the next title (%)').fill('42.5');
   await page.getByLabel('Target title').fill('Count');
   await page.getByRole('option', { name: 'Count/Countess', exact: true }).click();
+  await picked(page);
 }
 
 test('works out the wisdom and catches needed', async ({ page }) => {
@@ -16,6 +18,7 @@ test('works out the wisdom and catches needed', async ({ page }) => {
   await expect(result(page)).toContainText('4,900,621');
   await page.getByLabel(/Mouse to count catches for/).fill('Glazy');
   await page.getByRole('option', { name: 'Glazy Mouse' }).click();
+  await picked(page);
   await expect(result(page)).toContainText('1,362 catches of Glazy Mouse');
   await expect(page).toHaveURL(/title=baron_baroness.*progress=42\.5.*mouse=Glazy/);
 });

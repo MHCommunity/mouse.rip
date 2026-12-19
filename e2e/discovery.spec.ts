@@ -1,10 +1,11 @@
-import { expect, test } from './fixtures';
+import { expect, picked, test } from './fixtures';
 
 test('find a hunting area by mouse or drop and go straight to its records', async ({ page }) => {
   await page.goto('/locations');
   const search = page.getByRole('searchbox', { name: 'Find a location, mouse or drop' });
   await page.getByRole('combobox', { name: 'Filter by region', exact: true }).fill('Varmint Valley');
   await page.getByRole('option', { name: 'Varmint Valley', exact: true }).click();
+  await picked(page);
   await search.fill('Nightmancer');
   const area = page.getByRole('link', { name: /Fort Rox/ });
   await expect(area).toHaveAttribute('href', '/locations/fort-rox#local-mice');
@@ -57,7 +58,7 @@ test('an item links to its own bait selection and crafting quantities', async ({
 
 test('the tool finder accepts community abbreviations and crafting searches', async ({ page }) => {
   await page.goto('/tools');
-  const search = page.getByRole('searchbox', { name: 'Find a tool' });
+  const search = page.getByRole('searchbox', { name: 'Search tools by name or abbreviation' });
   for (const [query, path] of [
     ['MoPi', '/moussu-picchu-calculator'],
     ['crafting', '/reference/crafting'],
@@ -73,6 +74,7 @@ test('an unavailable period on a saved link can be corrected without losing the 
   await expect(page.getByText('Choose an available time period to see records.')).toBeVisible();
   await page.getByRole('combobox', { name: 'Time period', exact: true }).fill('All time');
   await page.getByRole('option', { name: 'All time', exact: true }).click();
+  await picked(page);
   await expect(page.getByRole('link', { name: 'Catacombs', exact: true })).toHaveAttribute(
     'href',
     '/locations/catacombs',
@@ -84,6 +86,7 @@ test('a search can expand beyond the current region or category without retyping
   const place = page.getByRole('searchbox', { name: 'Find a location, mouse or drop' });
   await page.getByLabel('Filter by region', { exact: true }).fill('Varmint Valley');
   await page.getByRole('option', { name: 'Varmint Valley', exact: true }).click();
+  await picked(page);
   await place.fill('Zugzwang');
   await page.getByRole('button', { name: 'Search all regions' }).click();
   await expect(place).toBeFocused();
@@ -91,7 +94,7 @@ test('a search can expand beyond the current region or category without retyping
   await expect(page.locator('main .tool-card').first()).toBeVisible();
   await page.goto('/tools');
   await page.getByRole('button', { name: 'Maps', exact: true }).click();
-  const tool = page.getByRole('searchbox', { name: 'Find a tool' });
+  const tool = page.getByRole('searchbox', { name: 'Search tools by name or abbreviation' });
   await tool.fill('MoPi');
   await page.getByRole('button', { name: /in all categories/ }).click();
   await expect(tool).toBeFocused();

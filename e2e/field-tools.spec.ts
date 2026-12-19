@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { expect, picked, test } from './fixtures';
 
 const url =
   '/catch-rate-estimator?location=fort_rox&stage=Midnight&cheese=crescent_cheese&weapon=dark_magic_mirror_weapon&base=clockwork_base';
@@ -20,6 +20,7 @@ test('a named setup survives a visit to a regional planner and opens from search
   await page.goto('/fort-rox-calculator');
   await page.getByLabel('Load saved gear').fill('Midnight');
   await page.getByRole('option', { name: /Midnight run/ }).click();
+  await picked(page);
   await expect(page.getByRole('combobox', { name: /Shadow weapon/ })).toHaveValue(/Dark Magic/);
   const toggles = page.getByRole('form', { name: 'Fort Rox calculator' }).getByRole('checkbox');
   await expect(toggles.first()).toHaveAccessibleName('Lucky Golden Shield (LGS)');
@@ -40,6 +41,7 @@ test('a named setup survives a visit to a regional planner and opens from search
     .getByRole('dialog')
     .getByRole('option', { name: /Midnight run/ })
     .click();
+  await picked(page);
   await expect(page).toHaveURL(/catch-rate-estimator\?/);
   await expect(page.getByRole('combobox', { name: 'Base', exact: true })).toHaveValue('Clockwork Base');
 });
@@ -50,6 +52,7 @@ test('the comparison restores the pinned equipment', async ({ page }) => {
   const base = page.getByRole('combobox', { name: 'Base', exact: true });
   await base.fill('Minotaur');
   await page.getByRole('option', { name: /Minotaur Base/ }).click();
+  await picked(page);
   await expect(page.getByText(/vs. pinned/)).toContainText('+1.4');
   await expect(page.getByRole('button', { name: 'What more luck gets me' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Restore pinned setup' }).click();
@@ -313,8 +316,10 @@ test('trap progression filters by rank and equipment and shows stat icons', asyn
   const novice = page.getByRole('option', { name: 'Novice' });
   await expect(novice.locator('img')).toBeVisible();
   await novice.click();
+  await picked(page);
   await page.getByRole('combobox', { name: 'Filter by equipment' }).fill('bases');
   await page.getByRole('option', { name: 'Bases' }).click();
+  await picked(page);
   const base = page.locator('main li').filter({ has: page.getByRole('link', { name: 'Wooden Base', exact: true }) });
   await expect(base.locator('img[src$="/stats/power.png"]')).toBeVisible();
   await expect(base.locator('img[src$="/stats/luck.png"]')).toBeVisible();
@@ -331,6 +336,7 @@ test('trap progression compares unlocked ranks, sorts numeric stats and resets t
   const rank = page.getByLabel('Filter by ranks', { exact: true });
   await rank.fill('Recruit');
   await page.getByRole('option', { name: 'Recruit', exact: true }).click();
+  await picked(page);
   const wooden = page.getByRole('link', { name: 'Wooden Base', exact: true });
   await expect(wooden).toBeVisible();
   await page.getByLabel('Available at my rank').uncheck();

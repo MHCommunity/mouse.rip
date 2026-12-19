@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { expect, picked, test } from './fixtures';
 
 import { huntToolList } from '../src/lib/hunt-tools';
 
@@ -31,7 +31,7 @@ test('Maps fits three tools per row on desktop and one on phones', async ({ page
 test('filter tools by purpose and search the MHCT names', async ({ page }) => {
   await page.goto('/tools');
   await page.getByRole('button', { name: 'Maps', exact: true }).click();
-  const query = page.getByRole('searchbox', { name: 'Find a tool' });
+  const query = page.getByRole('searchbox', { name: 'Search tools by name or abbreviation' });
   await query.fill('reverse mapper');
   await expect(page.locator('main .tool-card')).toHaveCount(1);
   await expect(page.locator('main .tool-card')).toHaveAttribute('href', '/maps-by-clue');
@@ -56,11 +56,13 @@ test('loot search survives reload and time changes', async ({ page }) => {
   await page.getByRole('link', { name: /^Loot drops/ }).click();
   await page.getByRole('combobox', { name: 'Item', exact: true }).fill('Scrap');
   await page.getByRole('option', { name: 'Scrap Metal' }).click();
+  await picked(page);
   await expect(page.getByText('50%', { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByText('Catacombs', { exact: true })).toBeVisible();
   await page.getByRole('combobox', { name: 'Time period', exact: true }).fill('Last 3 days');
   await page.getByRole('option', { name: 'Last 3 days', exact: true }).click();
+  await picked(page);
   await expect(page.getByText('MHCT has no records for this selection.')).toBeVisible();
   await expect(page).toHaveURL(/time=3_days/);
   await page.getByRole('button', { name: 'Search all time' }).click();

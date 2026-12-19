@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { expect, picked, test } from './fixtures';
 
 const FORT_ROX = '/best-setup?location=fort_rox&stage=Midnight&cheese=crescent_cheese';
 
@@ -20,6 +20,7 @@ test('aims for one mouse', async ({ page }) => {
   const mouse = page.getByRole('option', { name: 'Nightmancer Mouse' });
   await expect(mouse.locator('img')).toBeVisible();
   await mouse.click();
+  await picked(page);
   await expect(page.getByText(/Ranked by chance to catch the Nightmancer Mouse per hunt/)).toBeVisible();
   await expect(page).toHaveURL(/target=nightmancer/);
 });
@@ -209,6 +210,7 @@ test('reuses an estimate, with optional gear and editable auras and codexes', as
   await page.goto('/best-setup');
   await page.getByLabel('Copy location and cheese from a saved setup').fill('fort');
   await page.getByRole('option', { name: 'Last estimate (Fort Rox)' }).click();
+  await picked(page);
   await expect(page.getByLabel('Stage')).toHaveValue('Midnight');
   await expect(page.getByLabel('Cheese', { exact: true })).toHaveValue('Crescent Cheese');
   await expect(page.getByRole('checkbox', { name: 'Chrome', exact: true })).toBeChecked();

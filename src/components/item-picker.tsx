@@ -181,6 +181,9 @@ export function ItemPicker({
         </span>
         <Headless.ComboboxOptions
           anchor="bottom start"
+          // Leaves the rest of the page reachable by screen readers while the list is open. Focus returns to this
+          // field a moment after an option is clicked, which the browser tests wait for (picked() in e2e/fixtures.ts).
+          modal={false}
           transition
           className={clsx(
             theme.theme,

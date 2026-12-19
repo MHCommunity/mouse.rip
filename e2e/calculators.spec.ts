@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, test } from './fixtures';
+import { expect, picked, test } from './fixtures';
 
 test('a pump upgrade fills the goal, compares cheeses and keeps a custom goal when changing levels', async ({
   page,
@@ -73,6 +73,7 @@ async function pick(page: Page, label: string, text: string) {
     .getByRole('option', { name: new RegExp(text, 'i') })
     .first()
     .click();
+  await picked(page);
 }
 
 test('a phone can jump between the trap and a live night estimate', async ({ page }) => {
@@ -173,6 +174,7 @@ test('long trap names wrap in the picker on a narrow phone', async ({ page }) =>
   await expect(text).toBeVisible();
   expect(await text.evaluate((label) => label.scrollWidth <= label.clientWidth)).toBe(true);
   await choice.click();
+  await picked(page);
   await expect(trap).toHaveValue(name);
 });
 
@@ -259,6 +261,7 @@ test.describe('touch input', () => {
         .getByRole('option', { name: new RegExp(text) })
         .first()
         .tap();
+      await picked(page);
       await expect(picker).toHaveAttribute('aria-expanded', 'false');
     }
     await expect(jump).toContainText('Howlite');

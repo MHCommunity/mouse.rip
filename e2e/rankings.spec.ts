@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 
-import { expect, test } from './fixtures';
+import { expect, picked, test } from './fixtures';
 
 const rows = 'main tbody tr';
 
@@ -26,12 +26,12 @@ test('ranks are shared on ties and kept when filtering', async ({ page }) => {
   const ranks = await page.locator(`${rows} td:first-child`).allInnerTexts();
   expect(ranks.slice(0, 5)).toEqual(['1', '2', '3', '3', '3']);
 
-  await page.getByRole('searchbox', { name: 'Find a mouse' }).fill('glazy');
+  await page.getByRole('searchbox', { name: 'Search mice by name' }).fill('glazy');
   await expect(page.locator(rows)).toHaveCount(1);
   await expect(page.locator(rows).first()).toContainText('Glazy Mouse');
   await expect(page.locator(`${rows} td:first-child`).first()).not.toHaveText('1');
 
-  await page.getByRole('searchbox', { name: 'Find a mouse' }).fill('zzzz');
+  await page.getByRole('searchbox', { name: 'Search mice by name' }).fill('zzzz');
   await expect(page.getByText('No mice match "zzzz".')).toBeVisible();
 });
 
@@ -42,6 +42,7 @@ test('sorting keeps the choice in the URL', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Wisdom' })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('combobox', { name: 'Group', exact: true }).fill('Event Mice');
   await page.getByRole('option', { name: 'Event Mice', exact: true }).click();
+  await picked(page);
   await expect(page).toHaveURL(/group=Event\+Mice/);
 });
 
@@ -63,7 +64,7 @@ test('a rank on a mouse page lands on that mouse, highlighted, even far down the
 
 test('the name filter goes in the address, and an empty result can be cleared', async ({ page }) => {
   await page.goto('/mice/rankings');
-  const search = page.getByRole('searchbox', { name: 'Find a mouse' });
+  const search = page.getByRole('searchbox', { name: 'Search mice by name' });
   await search.fill('glazy');
   await expect(page).toHaveURL(/q=glazy/);
 

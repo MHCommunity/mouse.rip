@@ -127,4 +127,15 @@ export const test = base.extend<{ consoleErrors: string[] }>({
   ],
 });
 
+/**
+ * Wait after picking an option in an item picker. Focus returns to the picker's field a moment after the click, and
+ * a `fill()` on the next field in that moment would type into the picker just left. Two frames cover it.
+ */
+export async function picked(page: Page) {
+  await page
+    .evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
+    // The pick opened another page, so there is nothing left to wait for.
+    .catch(() => {});
+}
+
 export { expect };
