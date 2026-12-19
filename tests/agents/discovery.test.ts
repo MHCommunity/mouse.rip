@@ -8,6 +8,8 @@ test('guide documents retain attribution, tables and links, with a matching skil
   const paths = new Set(pages.map((p) => p.path));
   const files = new Map(pages.map((p) => [markdownPath(p.path), render(p, paths)]));
   indexes(files, pages);
+  const peppers = files.get('/guides/jungle-of-dread-peppers.md')!;
+  for (const pair of ['Red + Yellow', 'Yellow + Blue', 'Red + Blue']) expect(peppers).toContain('| ' + pair + ' |');
   const traps = files.get('/guides/trap-progression.md')!;
   expect(traps).toContain('https://mouse.rip/guides/rank-progression.md');
   expect(traps).toContain('authors:');

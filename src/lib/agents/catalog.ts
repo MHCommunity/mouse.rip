@@ -33,7 +33,7 @@ import { getLocation, getLocations, getResourcesByCategory, getTitles } from '..
 import { springEggs } from '../spring-eggs';
 import { userscriptTagName, userscriptTagPages } from '../userscript-tags';
 import { WISDOM_BY_TITLE } from '../titles';
-import { itemAbbreviations } from '../item-abbreviations';
+import { glossaryEntries, currencyEntries } from '@/app/reference/directory-data';
 import type { Page } from './documents';
 
 export const list = (rows: string[]) => rows.map((row) => '- ' + row).join('\n');
@@ -398,12 +398,18 @@ export function catalogPages(): Page[] {
         return parts.length ? [itemLink(i) + ' → ' + partText(parts)] : [];
       }),
     ),
-    currencies: list(items.filter((i) => getItemSources(i.type).trades.length).map(itemLink)),
+    currencies: currencyEntries()
+      .map((entry) =>
+        section(
+          entry.name,
+          (entry.links ?? []).map((trade) => link(trade.name, trade.href)),
+        ),
+      )
+      .join('\n\n'),
     glossary: list(
-      items.flatMap((i) => {
-        const a = itemAbbreviations(i.type, i.name);
-        return a.listed ? [a.terms.join(', ') + ' — ' + itemLink(i)] : [];
-      }),
+      glossaryEntries().map(({ name, text, href, detail }) =>
+        [name, link(text, href), detail].filter(Boolean).join(' — '),
+      ),
     ),
     'spring-egg-hunt': list(items.filter((i) => springEggs.has(i.type)).map(itemLink)),
   };

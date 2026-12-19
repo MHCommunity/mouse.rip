@@ -12,6 +12,9 @@ test('catalog coverage matches public routes and preserves rate units', () => {
       (p) => /^\/(mice|items|locations|regions|groups|userscripts|reference)(\/|$)/.test(p) && !paths.has(p),
     ),
   ).toEqual([]);
+  const glossary = pages.find((p) => p.path === '/reference/glossary')!.body;
+  for (const term of ['FTA — Failure to attract', 'FTC — Failure to catch', 'Minluck — Minimum luck'])
+    expect(glossary).toContain(term);
   const doc = (slug: string) => pages.find((p) => p.path === '/items/' + slug)!.body;
   const gift = doc('2011-bday-gift-convertible');
   expect(gift.match(/Attraction Charm/g)).toHaveLength(1);

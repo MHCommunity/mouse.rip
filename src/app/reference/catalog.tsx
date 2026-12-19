@@ -7,7 +7,6 @@ import { archiveSightings, pastSources } from '@/lib/past-sources';
 import { historicalSources } from '@/lib/item-records';
 import { locations, shopLink, getItemSources, partText } from '@/lib/item-sources';
 import { recipes } from '@/lib/item-sources';
-import abbreviations from '@/data/generated/item-abbreviations.json';
 import {
   getMiceForRegionName,
   getAllMice,
@@ -27,7 +26,7 @@ import { powerPages } from '@/lib/reference';
 import { GameImage } from '@/components/game-image';
 import { Link } from '@/components/site-link';
 import { Directory, type Entry } from './directory';
-import { PAGE_SIZE, currencyEntries, recipeLinks, sellers, sources } from './directory-data';
+import { PAGE_SIZE, currencyEntries, glossaryEntries, recipeLinks, sellers, sources } from './directory-data';
 import styles from './reference.module.css';
 
 export function Hammer() {
@@ -266,48 +265,6 @@ export function Currencies() {
 }
 
 export function Glossary() {
-  const terms = [
-    [
-      'AR',
-      'Attraction rate',
-      'How often a hunt attracts a mouse. In a mouse list it means how often that particular mouse visits.',
-    ],
-    ['CR', 'Catch rate', 'The share of encounters that end in a catch.'],
-    ['CRE', 'Catch rate estimator', 'Estimates catches for your chosen location, cheese, and gear.'],
-    ['FTA', 'Failure to attract', 'A hunt where no mouse visits your trap.'],
-    ['FTC', 'Failure to catch', 'A mouse visits your trap and escapes.'],
-    ['Minluck', 'Minimum luck', 'The luck threshold for a guaranteed catch on an encounter in the standard model.'],
-    ['LGS', 'Lucky Golden Shield', 'Adds 7 luck to your setup.'],
-    ['MHCT', 'MouseHunt Community Tools', 'Hunt records contributed by players.'],
-    ['MHI', 'MouseHunt Improved', 'A browser extension for MouseHunt.'],
-    ['LE', 'Limited edition', 'Equipment or items released for a limited time.'],
-    ['SB+', 'SUPER|brie+', 'A cheese hunters also use in trades.'],
-    ['BWR', 'Bristle Woods Rift', 'The rift with the Acolyte Chamber.'],
-    ['FI', 'Floating Islands', 'The region with island tiles, wardens, and paragons.'],
-    ['FRift', 'Furoma Rift', 'The rift where batteries power your trap.'],
-    ['GWH', 'Great Winter Hunt', 'A seasonal winter event.'],
-    ['MoPi', 'Moussu Picchu', 'The mountain where hunters build up wind and rain.'],
-    ['VRift', 'Valour Rift', 'The rift with the Tower of Valour.'],
-  ];
-  const entries: Entry[] = terms.map(([name, text, detail]) => ({ name, text, detail, group: 'Hunting terms' }));
-  // The alias list also feeds search, where a word such as "charm" or "funnel" is a tag on several items. A nickname
-  // names one item, or two at most, so anything more widely shared is left out here.
-  const uses = new Map<string, number>();
-  for (const aliases of Object.values(abbreviations)) {
-    for (const alias of aliases) uses.set(alias, (uses.get(alias) ?? 0) + 1);
-  }
-  for (const [type, all] of Object.entries(abbreviations)) {
-    const aliases = all.filter((alias) => (uses.get(alias) ?? 0) <= 2);
-    const item = getAllGameItems().find((i) => i.type === type);
-    if (item && aliases.length > 0)
-      entries.push({
-        name: aliases.join(', '),
-        text: item.name,
-        href: itemPath(type),
-        image: itemImageUrl(type),
-        group: 'Item nicknames',
-      });
-  }
-  entries.sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
+  const entries = glossaryEntries();
   return <Directory label="terms and abbreviations" noun="terms" by="categories" entries={entries} hideGroups />;
 }

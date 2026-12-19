@@ -49,6 +49,8 @@ export function guides(): Page[] {
         meta: { authors, original_authors: originalAuthors, source: sourceUrl, published, updated, description },
         body: body
           .replace(/^<div aria-hidden="true".*$/gm, '')
+          // Adjacent seed icons have separate labels in the same table cell.
+          .replace(/<\/div>[ \t]*<div\b[^>]*>/gi, ' + ')
           .replace(/<img\b[^>]*alt=""[^>]*>|<\/?(?:div|span)\b[^>]*>/g, '')
           .replace(/<br\s*\/?>/gi, ' · '),
       };
