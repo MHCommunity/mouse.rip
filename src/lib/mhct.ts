@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { margin, quantity, type DataSet, type Lookup } from './hunt-data';
 
-// Extract just the public data fields. Never forward upstream markup to the page.
+// MHCT embeds markup in some labels. Only the text belongs on the page.
 function plain(value: string) {
   return value
     .replace(/<[^>]+>/g, '')

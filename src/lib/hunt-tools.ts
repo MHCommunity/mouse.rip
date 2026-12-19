@@ -7,7 +7,7 @@ export const huntTools = {
     description: 'Compare cheeses and hunting spots for a mouse.',
     metaTitle: 'MouseHunt Mouse Attraction Rates',
     metaDescription:
-      'Look up any MouseHunt mouse to see which cheese, charm, and location attract it most often, from hunts recorded on MHCT.',
+      'Compare attraction rates for a MouseHunt mouse by cheese, location, and stage. Each MHCT sample covers at least 100 hunts.',
     alias: 'attraction rate',
   },
   loot: {
@@ -16,7 +16,7 @@ export const huntTools = {
     description: 'Compare drop rates and average loot per hunt by location.',
     metaTitle: 'MouseHunt Loot Drop Rates',
     metaDescription:
-      'Look up any MouseHunt item to see which locations and cheeses drop it, its drop rate, and the average amount per catch, from MHCT data.',
+      'Compare MouseHunt item drops by location, stage, and cheese. MHCT records show the drop chance per catch and average loot per catch and per hunt.',
     alias: 'looter drop rates',
   },
   scavenger: {
@@ -25,7 +25,7 @@ export const huntTools = {
     description: 'Find hunting spots that drop several items on your map.',
     metaTitle: 'MouseHunt Scavenger Map Planner',
     metaDescription:
-      'Enter the items on your MouseHunt scavenger map to find the hunting spots that drop the most of them, using drop rates from MHCT.',
+      'Find the hunting spots with the most distinct items from your MouseHunt scavenger map. Compare MHCT drop rates by cheese.',
     alias: 'scavenger helper scavhelper',
   },
   map: {
@@ -34,7 +34,7 @@ export const huntTools = {
     description: 'See how often each clue appears on a map.',
     metaTitle: 'MouseHunt Treasure Map Clues',
     metaDescription:
-      'Pick a MouseHunt treasure map or scavenger map to see every mouse or item it can ask for and how often each one appears, from MHCT data.',
+      'Find the mice or items hunters recorded on a MouseHunt treasure or scavenger map and see how often each clue appeared in MHCT samples.',
     alias: 'mapper',
   },
   mousemaps: {
@@ -43,7 +43,7 @@ export const huntTools = {
     description: 'Find maps that include a mouse or item.',
     metaTitle: 'MouseHunt Maps by Mouse or Item',
     metaDescription:
-      'Pick a MouseHunt mouse or item to see which treasure maps and scavenger maps can ask for it and how often it shows up, from MHCT data.',
+      'Choose a mouse or item to see which MouseHunt treasure or scavenger maps included it and how often it appeared in MHCT samples.',
     alias: 'reverse mapper',
   },
   convertible: {
@@ -52,7 +52,7 @@ export const huntTools = {
     description: 'See what a chest or other convertible holds and what it’s worth.',
     metaTitle: 'MouseHunt Convertible Contents',
     metaDescription:
-      'See what a MouseHunt chest, bag, or other convertible can hold, the chance of each reward, and its average gold value, from MHCT data.',
+      'Check MHCT records for rewards from a MouseHunt chest, bag, or other convertible. Compare reward odds and average gold value per opening.',
     alias: 'converter',
   },
   itemconvertibles: {
@@ -61,7 +61,7 @@ export const huntTools = {
     description: 'Find chests and other convertibles that contain an item.',
     metaTitle: 'MouseHunt Convertibles by Item',
     metaDescription:
-      'Pick a MouseHunt item to find every chest, bag, and other convertible that can contain it, with the chance and quantity, from MHCT data.',
+      'Find the chests, bags, and other convertibles that yielded a MouseHunt item in MHCT records. Compare the odds and quantities for each source.',
     alias: 'reverse converter',
   },
 } as const satisfies Record<
