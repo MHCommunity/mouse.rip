@@ -45,14 +45,14 @@ export interface PumpOptions {
 }
 
 /**
- * Extra pumps a catch gives with each charm armed, on top of the hunt's own. The game's item text: the Queso Pump
- * Charm "causes an additional pump", the Super pumps double that and the Extreme quadruple. The extra pumps ignore
- * other bonuses, such as the Overgrown Ember Stone Base's.
+ * What each pump charm does at the Queso River. `total` is the Bland Queso a catch pumps against a catch with no
+ * charm: 2×, 4× and 8×. `extra` is the part the charm adds on top of the hunt's own pump, which other bonuses such
+ * as the Overgrown Ember Stone Base's don't raise.
  */
 export const PUMP_CHARMS = {
-  pump: { name: 'Queso Pump Charm', extra: 1 },
-  super: { name: 'Super Queso Pump Charm', extra: 2 },
-  extreme: { name: 'Extreme Queso Pump Charm', extra: 4 },
+  pump: { name: 'Queso Pump Charm', total: 2, extra: 1 },
+  super: { name: 'Super Queso Pump Charm', total: 4, extra: 3 },
+  extreme: { name: 'Extreme Queso Pump Charm', total: 8, extra: 7 },
 } as const;
 export type PumpCharm = keyof typeof PUMP_CHARMS;
 

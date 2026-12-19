@@ -350,7 +350,7 @@ export default function QuesoPumpCalculator() {
                 <option value="">None</option>
                 {Object.entries(PUMP_CHARMS).map(([id, charm]) => (
                   <option key={id} value={id}>
-                    {charm.name} (+{charm.extra} {charm.extra === 1 ? 'pump' : 'pumps'} per catch)
+                    {charm.name} ({charm.total}× Bland Queso per catch)
                   </option>
                 ))}
               </select>
