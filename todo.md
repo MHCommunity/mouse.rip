@@ -7,6 +7,16 @@ Each phase gets a focused commit. Verify against local data and a production-mod
 - [x] Generate mouse, item, group, location, region, userscript and reference documents from the public catalog. Check eligibility against the sitemap.
 - [x] Share search ranking with the site and publish Markdown and JSON search plus its OpenAPI description.
 - [x] Document tools, expose calculation results and share links, register read-only WebMCP tools and add an agents page.
-- [ ] Set crawler and content policies, add automated checks and verify the built Worker, links, browser navigation and data refresh behavior.
+- [x] Set crawler and content policies, add automated checks and verify the built Worker, links, browser navigation and data refresh behavior.
 
-Production deployment and live post-deploy checks are separate from local implementation.
+## Verification
+
+- [x] Generate 5,487 Markdown pages from the public sitemap and validate all 5,523 documents and their internal links. Compare the complete set against the local Cloudflare Worker.
+- [x] Check negotiation, redirects, cache validators, discovery, search and all 13 calculation examples on Next.js and the Worker.
+- [x] Exercise all eight browser tools with a simulated WebMCP host, including navigation and a phone viewport. Check the agents page in light and dark mode.
+- [x] Rebuild an isolated snapshot twice. Confirm a change to one mouse description updates only its page and removes an obsolete file.
+- [x] Verify the existing remote MCP service responds to a tool listing. Link its setup instructions from the agents page and skill.
+
+## Release notes
+
+The crawler policy allows search and user-directed assistance and declines model training. OpenNext marks Node.js middleware support as experimental. The deploy workflow runs the HTTP checks against production after publishing. This work has only been tested locally against Next.js and the Cloudflare preview, with a separate check of the public API's MCP endpoint.
