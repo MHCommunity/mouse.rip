@@ -37,3 +37,29 @@ test('a mouse that only comes with a charm says which', async ({ page }) => {
     .first();
   await expect(card).toContainText('Scholar Charm');
 });
+
+test('a shared link keeps its mice in the address while the page loads', async ({ page }) => {
+  // Every address the page writes, so one that drops ?mice= for a moment is seen too.
+  await page.addInitScript(() => {
+    const written: string[] = [];
+    (window as unknown as { addressesWritten: string[] }).addressesWritten = written;
+    const replaceState = history.replaceState.bind(history);
+    history.replaceState = (state, unused, url) => {
+      if (url !== undefined && url !== null) written.push(String(url));
+      replaceState(state, unused, url);
+    };
+  });
+  await page.goto('/map-planner');
+  await page.getByRole('textbox').first().fill(MAP.slice(0, 3).join('\n'));
+  await expect(page).toHaveURL(/mice=\d+(%2C\d+){2}/);
+  const shared = page.url();
+
+  await page.goto('about:blank');
+  await page.goto(shared);
+  await expect(page.getByRole('list', { name: 'Mice in the plan' }).getByRole('listitem')).toHaveCount(3);
+  const written = () => page.evaluate(() => (window as unknown as { addressesWritten: string[] }).addressesWritten);
+  // The page writes the address again once it has read the list in the box. Wait for that, then look at them all.
+  await expect.poll(async () => (await written()).filter((url) => url.includes('mice=')).length).toBeGreaterThan(0);
+  expect((await written()).filter((url) => !url.includes('mice='))).toEqual([]);
+  expect(page.url()).toBe(shared);
+});

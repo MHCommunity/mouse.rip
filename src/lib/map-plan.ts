@@ -265,6 +265,11 @@ export function normalizeMouseName(name: string): string {
     .replace(/ mouse$/, '');
 }
 
+/** A pasted name without the bullet or number a list puts in front of it: "- Glazy", "2. Glazy", "3) Glazy". */
+export function plainName(part: string): string {
+  return part.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '').trim();
+}
+
 /**
  * Pick the mice out of pasted text: one name per line, or separated by commas or semicolons.
  * Bullets and numbering are ignored. Returns the matched mice in order and the lines that matched nothing.
@@ -283,7 +288,7 @@ export function parseMice<T extends PlanMouse & { abbreviated_name?: string }>(
   const unmatched: string[] = [];
   const seen = new Set<number>();
   for (const part of text.split(/[\n,;\t]+/)) {
-    const cleaned = part.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '').trim();
+    const cleaned = plainName(part);
     if (!cleaned) continue;
     const mouse = byName.get(normalizeMouseName(cleaned));
     if (!mouse) {

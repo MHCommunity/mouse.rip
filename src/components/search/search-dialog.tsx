@@ -22,6 +22,7 @@ import { fieldTools } from '@/components/field-guide/tools';
 import styles from './search-dialog.module.css';
 import { ColorScaleBadge } from '@/components/color-scale-badge';
 import { formatAttractionRate } from '@/lib/attraction';
+import { useDebouncedValue } from '@/lib/use-debounced-value';
 import { GameImage } from '@/components/game-image';
 import { POWER_TYPES, POWER_TYPE_CHIP, powerTypeSetLabel } from '@/lib/power-types';
 import {
@@ -109,15 +110,6 @@ function exactMatch(records: SearchRecord[], query: string): SearchRecord | unde
 function rateSource(hunts?: number | null): string {
   if (!hunts) return 'Hunt count unavailable';
   return `From ${new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(hunts)} hunts`;
-}
-
-function useDebouncedValue<T>(value: T, delay: number) {
-  const [debounced, setDebounced] = useState(value);
-  useEffect(() => {
-    const handle = setTimeout(() => setDebounced(value), delay);
-    return () => clearTimeout(handle);
-  }, [value, delay]);
-  return debounced;
 }
 
 export function SearchDialog({

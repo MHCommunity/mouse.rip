@@ -26,20 +26,12 @@ import { TYPE_ART } from './type-art';
 import { GameImage } from '@/components/game-image';
 import { itemImageUrl } from '@/lib/image-urls';
 import { useRememberedCount } from '@/lib/use-remembered-count';
+import { useDebouncedValue } from '@/lib/use-debounced-value';
 import { formatNumber } from '@/utils';
 import { SectionHeading } from '@/components/section-heading';
 
 /** The mice browser's cap too: past this, rows render on request. */
 const ROW_LIMIT = 400;
-
-function useDebouncedValue<T>(value: T, delay: number) {
-  const [debounced, setDebounced] = useState(value);
-  useEffect(() => {
-    const timer = setTimeout(() => setDebounced(value), delay);
-    return () => clearTimeout(timer);
-  }, [value, delay]);
-  return debounced;
-}
 
 const emptyActionClasses =
   'rounded-full bg-white px-3 py-1 text-sm font-medium text-pink-700 ring-1 ring-zinc-200 hover:ring-pink-300 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:bg-zinc-900 dark:text-pink-300 dark:ring-zinc-700';

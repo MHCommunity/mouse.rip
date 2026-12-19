@@ -13,6 +13,7 @@ import { Link } from '@/components/site-link';
 import { SectionHeading } from '@/components/section-heading';
 import { loadMouseIndex, loadPlannerData, type IndexedMouse } from '@/lib/client-index';
 import { mouseImageUrl } from '@/lib/image-urls';
+import { useDebouncedValue } from '@/lib/use-debounced-value';
 import {
   GUARANTEED_RATE,
   MIN_HUNTS,
@@ -25,6 +26,7 @@ import {
   initialSetups,
   normalizeMouseName,
   parseMice,
+  plainName,
   suggestMouse,
   rankSetups,
   type PlannerData,
@@ -39,15 +41,6 @@ const INITIAL_SETUPS = 20;
 const OTHER_SETUPS_PER_MOUSE = 3;
 
 const linkClasses = 'font-medium text-pink-700 hover:text-pink-900 dark:text-pink-300 dark:hover:text-pink-200';
-
-function useDebouncedValue<T>(value: T, delay: number) {
-  const [debounced, setDebounced] = useState(value);
-  useEffect(() => {
-    const timer = setTimeout(() => setDebounced(value), delay);
-    return () => clearTimeout(timer);
-  }, [value, delay]);
-  return debounced;
-}
 
 export function MapPlannerFromUrl({ places }: { places: Record<string, Place> }) {
   const searchParams = useSearchParams();
@@ -114,7 +107,9 @@ export function MapPlanner({
   );
 
   useEffect(() => {
-    if (!syncUrl || !mice) return;
+    // While the parsed list is behind the box (a link's mice were just filled in, or a name is being typed), the
+    // address keeps what it has. Writing then would take ?mice= out of a link for a moment as the page loads.
+    if (!syncUrl || !mice || debouncedText !== text) return;
     const params = new URLSearchParams(window.location.search);
     if (matched.length > 0) params.set('mice', matched.map((mouse) => mouse.id).join(','));
     else params.delete('mice');
@@ -122,7 +117,7 @@ export function MapPlanner({
     else params.delete('other');
     const next = params.toString();
     window.history.replaceState(null, '', next ? `?${next}` : window.location.pathname);
-  }, [matched, unmatched, mice, syncUrl]);
+  }, [matched, unmatched, mice, syncUrl, debouncedText, text]);
 
   // The closest mouse to each name that matched nothing, to offer in its place.
   const suggestions = useMemo(
@@ -133,7 +128,7 @@ export function MapPlanner({
     setText((current) =>
       current
         .split(/([\n,;\t]+)/)
-        .map((part) => (part.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '').trim() === typed ? name : part))
+        .map((part) => (plainName(part) === typed ? name : part))
         .join(''),
     );
 
@@ -148,7 +143,7 @@ export function MapPlanner({
     setText((current) =>
       current
         .split(/[\n,;\t]+/)
-        .filter((part) => !names.has(normalizeMouseName(part.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, ''))))
+        .filter((part) => !names.has(normalizeMouseName(plainName(part))))
         .join('\n'),
     );
     // The chip and its button are gone now; put the keyboard back in the list they came from.

@@ -10,6 +10,7 @@ import { Breadcrumbs } from '@/components/breadcrumbs';
 import { luckIcon } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
 import { useRememberedCount } from '@/lib/use-remembered-count';
+import { useDebouncedValue } from '@/lib/use-debounced-value';
 import { formatNumber } from '@/utils';
 import { SearchField } from '@/components/field-guide/search-field';
 
@@ -20,15 +21,6 @@ import { POWER_TYPES, miceForPower, powerTypeLabel } from '@/lib/power-types';
 
 /** Rows rendered at first and per "Show more"; the full list is over 1,300 mice. */
 const PAGE_SIZE = 100;
-
-function useDebouncedValue<T>(value: T, delay: number) {
-  const [debounced, setDebounced] = useState(value);
-  useEffect(() => {
-    const handler = setTimeout(() => setDebounced(value), delay);
-    return () => clearTimeout(handler);
-  }, [value, delay]);
-  return debounced;
-}
 
 export default function MinLucksPage() {
   // MinLucks reads ?q= and ?power= with useSearchParams, which needs a Suspense
