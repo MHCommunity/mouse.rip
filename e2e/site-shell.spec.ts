@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { CLASSIFICATION_ORDER } from '../src/lib/item-classifications';
 import type { GameItem } from '../src/types';
 import { expect, test } from './fixtures';
+import { hydrated } from './hydrated';
 
 test('dismissing the MouseHunt Improved banner keeps it hidden on later visits', async ({ page }) => {
   await page.goto('/');
@@ -35,7 +36,7 @@ test('the homepage links to the five newest inventory items in descending game I
   await expect(page.getByRole('heading', { level: 1 })).toContainText(newest[0].name);
 });
 
-test('the field guide opens a random mouse from the search index', async ({ page }) => {
+test('the header opens a random mouse from the search index', async ({ page }) => {
   await page.route('**/data/mice-search.json', (route) => route.fulfill({ json: [{ type: 'abominable_snow' }] }));
   await page.goto('/');
   await page.getByRole('button', { name: 'Random mouse' }).click();
@@ -59,12 +60,67 @@ test('locations can be browsed by region from the phone menu', async ({ page }) 
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto('/');
   await page.getByRole('button', { name: 'Open navigation' }).click();
-  await page.getByRole('navigation', { name: 'Mobile', exact: true }).getByRole('link', { name: 'Locations' }).click();
-  await expect(page).toHaveURL(/\/locations$/);
-  const main = page.getByRole('main');
-  await expect(main.getByRole('link', { name: 'Gnawnia', exact: true })).toHaveAttribute('href', '/regions/gnawnia');
-  await expect(main.getByRole('link', { name: /^Meadow/ })).toHaveAttribute('href', '/locations/meadow');
+  const menu = page.getByRole('navigation', { name: 'Mobile', exact: true });
+  // Regions stay closed until asked for, so the menu never lists all 70 locations at once.
+  await expect(menu.getByRole('link', { name: 'Meadow', exact: true })).toBeHidden();
+  await menu.getByText('Locations', { exact: true }).click();
+  await expect(menu.getByRole('link', { name: 'All locations' })).toHaveAttribute('href', '/locations');
+  await menu.locator('summary').filter({ hasText: 'Gnawnia' }).click();
+  await expect(menu.getByRole('link', { name: 'Gnawnia region' })).toHaveAttribute('href', '/regions/gnawnia');
   expect(await page.evaluate(() => document.body.scrollWidth)).toBe(320);
+  await menu.getByRole('link', { name: 'Meadow', exact: true }).click();
+  await expect(page).toHaveURL(/\/locations\/meadow$/);
+  await expect(menu.getByRole('link', { name: 'Meadow', exact: true })).toBeHidden();
+  expect(await page.evaluate(() => document.body.scrollWidth)).toBe(320);
+});
+
+test('the phone menu opens on the current region, links the community, and closes from the dimmed page', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/locations/meadow');
+  const toggle = page.getByRole('button', { name: 'Open navigation' });
+  await toggle.click();
+  const menu = page.getByRole('navigation', { name: 'Mobile', exact: true });
+  await expect(menu.getByRole('link', { name: 'Meadow', exact: true })).toHaveAttribute('aria-current', 'page');
+  await expect(menu.getByRole('link', { name: 'Town of Gnawnia', exact: true })).toBeVisible();
+  await expect(menu.getByRole('link', { name: 'Catacombs', exact: true })).toBeHidden();
+  for (const name of ['Mice', 'Items', 'Tools', 'Guides', 'Extensions', 'Userscripts', 'Spreadsheets', 'About']) {
+    await expect(menu.getByRole('link', { name, exact: true }).locator('svg')).toHaveCount(1);
+  }
+  await expect(menu.getByRole('link', { name: /Discord/ })).toHaveAttribute('href', 'https://discord.gg/mousehunt');
+  await expect(menu.getByRole('link', { name: /GitHub/ })).toHaveAttribute('href', 'https://github.com/MHCommunity');
+  // The page under the menu is dimmed, and a press on it closes the menu.
+  await page.mouse.click(195, 820);
+  await expect(menu.getByRole('link', { name: 'Mice', exact: true })).toBeHidden();
+  await expect(page).toHaveURL(/\/locations\/meadow$/);
+});
+
+test('the header stays in view, with the smaller sections under More', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/guides/fort-rox');
+  const nav = page.getByRole('navigation', { name: 'Main', exact: true });
+  for (const name of ['Mice', 'Items', 'Tools', 'Guides']) {
+    await expect(nav.getByRole('link', { name, exact: true })).toBeVisible();
+  }
+  const more = nav.getByRole('button', { name: 'More' });
+  await more.click();
+  for (const name of ['Extensions', 'Userscripts', 'Spreadsheets', 'About']) {
+    await expect(nav.getByRole('link', { name, exact: true })).toHaveAttribute('href', '/' + name.toLowerCase());
+    await expect(nav.getByRole('link', { name, exact: true }).locator('svg')).toHaveCount(1);
+  }
+  await page.keyboard.press('Escape');
+  await expect(nav.getByRole('link', { name: 'Userscripts', exact: true })).toBeHidden();
+  await page.mouse.wheel(0, 3000);
+  await expect(more).toBeInViewport();
+  await expect(page.getByRole('button', { name: /Search/ }).first()).toBeInViewport();
+  // A contents link lands its heading below the header, not under it.
+  await page.getByRole('navigation', { name: 'Contents' }).getByRole('link', { name: 'Cheese', exact: true }).click();
+  const heading = page.getByRole('heading', { name: 'Cheese', exact: true });
+  await expect(heading).toBeInViewport();
+  const header = await page.locator('header').first().boundingBox();
+  await expect.poll(async () => (await heading.boundingBox())!.y).toBeGreaterThanOrEqual(header!.height);
+  expect(await page.evaluate(() => document.body.scrollWidth)).toBe(1280);
 });
 
 test('a hunter can see the last reported Relic Hunter location before opening the tracker', async ({ page }) => {
@@ -90,14 +146,21 @@ test('opening search offers the same six shortcuts as the homepage', async ({ pa
   await expect(page).toHaveURL(/\/trap-special-effects$/);
 });
 
-test('the tools directory and search use the same icon as the calculator', async ({ page }) => {
+test('the tools directory shows game artwork, and search uses the same icon as the calculator', async ({ page }) => {
   await page.goto('/tools');
-  const card = page.locator('main a[href="/catch-rate-estimator"]');
-  const path = await card.locator('svg path').first().getAttribute('d');
-  expect(path).toBeTruthy();
+  // Each tool has its own picture, so no two cards in a group look alike.
+  const art = page.locator('main section li a > img');
+  await expect.poll(() => art.count()).toBeGreaterThan(20);
+  const sources = await art.evaluateAll((images) => images.map((image) => image.getAttribute('src')));
+  expect(new Set(sources).size).toBe(sources.length);
+  await expect(page.locator('main a[href="/catch-rate-estimator"] img')).toHaveAttribute(
+    'src',
+    '/images/field-guide/wooden-base-with-target.png',
+  );
   await page.keyboard.press('ControlOrMeta+k');
   const calculator = page.getByRole('option').filter({ hasText: 'Catch rate estimator' });
-  await expect(calculator.locator('svg path').first()).toHaveAttribute('d', path!);
+  const path = await calculator.locator('svg path').first().getAttribute('d');
+  expect(path).toBeTruthy();
   await page.getByRole('combobox').fill('cre');
   const result = calculator.filter({ hasText: 'Your catch rate for every mouse' });
   await expect(result.locator('svg path').first()).toHaveAttribute('d', path!);
@@ -136,29 +199,18 @@ test('the guide copies the active color and exports the actual token stylesheet'
       .replaceAll(":global(:root[data-theme='dark'])", ":root[data-theme='dark']"),
   );
   await expect(swatch).toHaveText('#1a1412');
-  await page.getByRole('button', { name: /^Field Guide/ }).click();
-  await expect(swatch).toHaveText('#191822');
-  const legacyDownload = page.waitForEvent('download');
-  await page.getByRole('link', { name: 'Download Field Guide (previous)' }).click();
-  const legacy = await legacyDownload;
-  expect(legacy.suggestedFilename()).toBe('mouse-rip-field-guide.css');
   const plain = await page.context().newPage();
   try {
-    for (const [css, light, dark] of [
-      [current, '#fff9f6', '#1a1412'],
-      [await readFile(await legacy.path(), 'utf8'), '#faf5ea', '#191822'],
-    ]) {
-      await plain.setContent(`<style>${css}</style><div class="tokens">Test</div>`);
-      const paper = () =>
-        plain.locator('.tokens').evaluate((el) => getComputedStyle(el).getPropertyValue('--paper').trim());
-      await plain.emulateMedia({ colorScheme: 'dark' });
-      expect(await paper()).toBe(dark);
-      await plain.evaluate(() => (document.documentElement.dataset.theme = 'light'));
-      expect(await paper()).toBe(light);
-      await plain.emulateMedia({ colorScheme: 'light' });
-      await plain.evaluate(() => (document.documentElement.dataset.theme = 'dark'));
-      expect(await paper()).toBe(dark);
-    }
+    await plain.setContent(`<style>${current}</style><div class="tokens">Test</div>`);
+    const paper = () =>
+      plain.locator('.tokens').evaluate((el) => getComputedStyle(el).getPropertyValue('--paper').trim());
+    await plain.emulateMedia({ colorScheme: 'dark' });
+    expect(await paper()).toBe('#1a1412');
+    await plain.evaluate(() => (document.documentElement.dataset.theme = 'light'));
+    expect(await paper()).toBe('#fff9f6');
+    await plain.emulateMedia({ colorScheme: 'light' });
+    await plain.evaluate(() => (document.documentElement.dataset.theme = 'dark'));
+    expect(await paper()).toBe('#1a1412');
   } finally {
     await plain.close();
   }
@@ -182,7 +234,7 @@ test('the guide has working examples and leads to the minluck lookup on a phone'
   await expect(page.getByRole('searchbox', { name: 'Search mice or groups' })).toBeVisible();
 });
 
-test('field guide navigation follows a hunter from a calculator to a location', async ({ page }) => {
+test('the header follows a hunter from a calculator to a location', async ({ page }) => {
   await page.goto('/catch-rate-estimator');
   const nav = page.getByRole('navigation', { name: 'Main', exact: true });
   await expect(nav.getByRole('link', { name: 'Tools' })).toHaveAttribute('aria-current', 'location');
@@ -209,7 +261,7 @@ test('profile titles have the full row on narrow phones', async ({ page }) => {
   }
 });
 
-test('the Locations menu fits a laptop screen and is one link on a phone', async ({ page }) => {
+test('the Locations menu fits a laptop screen and starts closed on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/mice');
   const nav = page.getByRole('navigation', { name: 'Main', exact: true });
@@ -231,12 +283,13 @@ test('the Locations menu fits a laptop screen and is one link on a phone', async
     return { scroll: scroller.scrollHeight, client: scroller.clientHeight };
   });
   expect(panel.scroll).toBeLessThanOrEqual(panel.client);
+  const total = await links.count();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Open navigation' }).click();
   const mobile = page.getByRole('navigation', { name: 'Mobile', exact: true });
-  await expect(mobile.getByRole('link', { name: 'Locations', exact: true })).toHaveAttribute('href', '/locations');
-  await expect(mobile.locator('a[href^="/locations/"]')).toHaveCount(0);
+  await expect(mobile.locator('a[href^="/locations/"]')).toHaveCount(total);
+  await expect(mobile.locator('a[href^="/locations/"]:visible')).toHaveCount(0);
 });
 
 test('the saved site theme applies to the page and portalled search on reload', async ({ page }) => {
@@ -262,4 +315,74 @@ test('the saved site theme applies to the page and portalled search on reload', 
 
   await page.keyboard.press('ControlOrMeta+k');
   await expect(panel).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+});
+
+test('search lists a recently opened page whose address has an underscore', async ({ page }) => {
+  await page.goto('/groups/rift_walkers');
+  await page.waitForFunction(() => localStorage.getItem('mouse.rip:field-notes')?.includes('/groups/rift_walkers'));
+  await page.goto('/about');
+  await hydrated(page, 'header nav a');
+  await page.keyboard.press('ControlOrMeta+k');
+  await expect(page.getByRole('dialog', { name: 'Search' }).getByText('Recent pages')).toBeVisible();
+  await expect(page.getByRole('option', { name: 'Rift Walkers' })).toBeVisible();
+});
+
+test('Escape closes a menu that was opened without focusing its button, as a click does in Safari', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/mice');
+  await hydrated(page, 'header nav button');
+  const locations = page.getByRole('navigation', { name: 'Main', exact: true }).getByRole('button', {
+    name: 'Locations',
+  });
+  // A scripted click leaves focus on the page, which is where Safari leaves it after a real one.
+  await locations.evaluate((button: HTMLElement) => button.click());
+  await expect(locations).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('Escape');
+  await expect(locations).toHaveAttribute('aria-expanded', 'false');
+  await expect(locations).toBeFocused();
+});
+
+test('a header link followed with Enter keeps keyboard focus', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/mice');
+  await hydrated(page, 'header nav a');
+  const items = page.getByRole('navigation', { name: 'Main', exact: true }).getByRole('link', { name: 'Items' });
+  await items.focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/items$/);
+  await expect(items).toHaveAttribute('aria-current', 'page');
+  await expect(items).toBeFocused();
+});
+
+test('a dismissed MouseHunt Improved banner is hidden before the page scripts run', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('mouse.rip:improved-banner-dismissed', 'true'));
+  // Without its scripts the page stays as the server sent it, which is what the first paint shows.
+  await page.route('**/_next/static/**/*.js', (route) => route.fulfill({ contentType: 'text/javascript', body: '' }));
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-improved-banner', 'dismissed');
+  await expect(page.getByRole('link', { name: /Get MouseHunt Improved/ })).toBeHidden();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+});
+
+test('the browser toolbar color follows the theme chosen in the footer', async ({ page }) => {
+  // The first theme-color tag that applies is the one a browser uses.
+  const toolbar = () =>
+    page.evaluate(() => {
+      const tags = [...document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')];
+      return tags.find((tag) => !tag.media || matchMedia(tag.media).matches)?.content.toLowerCase();
+    });
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/about');
+  await hydrated(page, '[aria-label="Theme"] button');
+  expect(await toolbar()).toBe('#fff9f6');
+  const theme = page.getByRole('group', { name: 'Theme' });
+  await theme.getByRole('button', { name: 'Dark' }).click();
+  expect(await toolbar()).toBe('#1a1412');
+  await page.reload();
+  expect(await toolbar()).toBe('#1a1412');
+  await hydrated(page, '[aria-label="Theme"] button');
+  await theme.getByRole('button', { name: 'System' }).click();
+  expect(await toolbar()).toBe('#fff9f6');
 });
