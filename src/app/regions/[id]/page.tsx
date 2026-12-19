@@ -3,6 +3,7 @@ import React from 'react';
 
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { CollectionJsonLd } from '@/components/json-ld';
+import { MapPinIcon } from '@heroicons/react/20/solid';
 import { PageHeader } from '@/components/page-header';
 import { ToolCard } from '@/components/tool-card';
 import styles from '@/components/field-guide/directory.module.css';
@@ -76,7 +77,8 @@ export default async function RegionPage({ params }: { params: Promise<{ id: str
         title={region.name}
         count={totalMice}
         countLabel={`${totalMice === 1 ? 'mouse' : 'mice'} across ${formatCount(locations.length, 'location')}`}
-        image={locations.length ? locationImageUrl(locations[0].id) : undefined}
+        icon={MapPinIcon}
+        iconColor="sky"
       />
 
       <ul className={styles.grid}>
@@ -85,6 +87,7 @@ export default async function RegionPage({ params }: { params: Promise<{ id: str
             <ToolCard
               href={`/locations/${location.id}`}
               title={location.name}
+              headingLevel={2}
               image={locationImageUrl(location.id)}
               description={[location.mice > 0 && formatCount(location.mice, 'mouse', 'mice'), location.description]
                 .filter(Boolean)

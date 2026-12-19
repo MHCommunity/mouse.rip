@@ -1,6 +1,5 @@
 import { StatIcon, type Stat } from '@/components/trap-stat';
 import { LocationCell } from '@/components/mhct-cells';
-import { SourceLink } from '@/components/source-link';
 import { adventure, titleAchievement } from '@/lib/adventures';
 import { AdventureDetails, RankRequirement } from '@/components/adventure-book';
 import { PowerTypeName } from '@/components/power-type';
@@ -33,6 +32,7 @@ import { descriptionToParagraphs, powerTypeLabel, POWER_TYPE_CHIP } from '@/lib/
 import type { GameItem, GameItemStats, MapRelation } from '@/types';
 import { JsonLd } from '@/components/json-ld';
 import { itemJsonLd, itemSeo } from '@/lib/entity-seo';
+import { itemPageIndexable } from '@/lib/item-index';
 import { itemImageUrl } from '@/lib/image-urls';
 import { ogCard, pageMetadata } from '@/seo';
 import { formatNumber, titleCase } from '@/utils';
@@ -40,7 +40,6 @@ import { itemDisplayName, classificationLabel, classificationName } from '@/lib/
 import { baitNotes } from '@/lib/bait-notes';
 import { cheeseHunts } from '@/lib/cheese-hunts';
 import { researchEnvelopes, researchQuests } from '@/lib/research-assignments';
-import { availabilityLabels, itemAvailability } from '@/lib/item-availability';
 import { HuntHistory } from './hunt-history';
 import { archiveSightings, pastBaitHunts, pastSources } from '@/lib/past-sources';
 import { springEggs } from '@/lib/spring-eggs';
@@ -64,7 +63,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   await prepareGameData(['game-items.json']);
   const item = getGameItemBySlug(slug);
   if (!item) return { title: 'Not Found' };
-  await prepareGameData(['item-drops.json', 'convertible-contents.json']);
+  await prepareGameData(ITEM_PAGE_DATA);
 
   const { title, description } = itemSeo(item, {
     contents: item.classification === 'convertible' ? getConvertibleContents(item.id) : [],
@@ -82,7 +81,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
         .filter(Boolean)
         .join(', ')
     : '';
-  return pageMetadata({
+  const metadata = pageMetadata({
     title,
     description,
     path: `/items/${slug}`,
@@ -93,6 +92,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       accent: 'blue',
     }),
   });
+  return itemPageIndexable(item) ? metadata : { ...metadata, robots: { index: false, follow: true } };
 }
 
 /**
@@ -369,14 +369,9 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
   // is the only reliable signal that this opens into something.
   const isConvertible = item.classification === 'convertible';
 
-  // Perks read as green; constraints read as amber, so "Limited edition" doesn't
-  // look like a feature.
   const flags: { label: string; limit?: boolean }[] = [
     item.is_tradable ? { label: 'Tradable' } : null,
     item.is_givable ? { label: 'Givable' } : null,
-    ...itemAvailability(item.id)
-      .filter((key) => key !== 'unknown')
-      .map((key) => ({ label: availabilityLabels[key], limit: key === 'limited' || key === 'retired' })),
     item.is_quantity_limited
       ? {
           label:
@@ -563,6 +558,7 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
 
       <SectionLinks
         sections={[
+          paragraphs.length > 0 && ['about-item', entry ? 'From the Adventure Book' : 'Description'],
           entry && ['adventure', 'Hunting locations'],
           achievement && ['rank', 'How to earn this title'],
           egg && ['spring-hunt', 'Spring Egg Hunt'],
@@ -584,9 +580,19 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
           item.is_tradable && ['marketplace', 'Marketplace price'],
           environments.length > 0 && ['environments', 'Where to use it'],
           skins.length > 0 && ['skins', 'Skins'],
-          paragraphs.length > 0 && ['about-item', entry ? 'From the Adventure Book' : 'From the game'],
         ]}
       />
+
+      {paragraphs.length > 0 && (
+        <section className="mt-10">
+          <SectionHeading id="about-item">{entry ? 'From the Adventure Book' : 'Description'}</SectionHeading>
+          <div className="mt-3 max-w-3xl space-y-3 text-base/7 text-pretty text-zinc-600 dark:text-zinc-300">
+            {paragraphs.map((paragraph, index) => (
+              <p key={index}>{paragraph}</p>
+            ))}
+          </div>
+        </section>
+      )}
 
       {entry && <AdventureDetails entry={entry} />}
       {achievement && <RankRequirement {...achievement} />}
@@ -618,11 +624,6 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
             )}
           </p>
           <p className="mt-1 text-sm text-(--muted)">
-            {egg.year && (
-              <>
-                Hunt records from <SourceLink source="mhct" />.{' '}
-              </>
-            )}
             <Link href="/reference/spring-egg-hunt" className="source-link">
               Find other eggs
             </Link>
@@ -697,17 +698,6 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
                 )}
                 {skin.name}
               </Link>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {paragraphs.length > 0 && (
-        <section className="mt-10">
-          <SectionHeading id="about-item">{entry ? 'From the Adventure Book' : 'From the game'}</SectionHeading>
-          <div className="mt-3 max-w-3xl space-y-3 text-base/7 text-pretty text-zinc-600 dark:text-zinc-300">
-            {paragraphs.map((paragraph, index) => (
-              <p key={index}>{paragraph}</p>
             ))}
           </div>
         </section>

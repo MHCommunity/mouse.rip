@@ -4,6 +4,7 @@ import store from '@/data/generated/store.json';
 import potions from '@/data/generated/potions.json';
 import { recipeNotes } from './item-records';
 import shops from '@/data/generated/shops.json';
+import { compareCheeseOrder } from '@/lib/cheese-order';
 import { preferOpen } from '@/lib/event-locations';
 import rawRecipes from '@/data/generated/recipes.json';
 import type { Recipe, Part } from '@/lib/crafting';
@@ -26,9 +27,13 @@ const conversions = potions
   .flatMap(({ type, name, recipes }) =>
     recipes.map((r) => ({ ...r, potion: { type, name, quantity: 1 }, title: titles.get(r.title_required) })),
   )
-  .sort((a, b) => (a.title?.order ?? 0) - (b.title?.order ?? 0));
+  .sort((a, b) => (a.title?.order ?? 0) - (b.title?.order ?? 0) || compareCheeseOrder(a.input.name, b.input.name));
 type Conversion = (typeof conversions)[number];
-export const partText = (parts: Part[]) => parts.map((p) => formatNumber(p.quantity) + ' × ' + p.name).join(', ');
+/** "3 × Rift Circuitry, 158,175 gold": gold is an amount, not a count of things. */
+export const partText = (parts: Part[]) =>
+  parts
+    .map((p) => (p.name === 'Gold' ? formatNumber(p.quantity) + ' gold' : formatNumber(p.quantity) + ' × ' + p.name))
+    .join(', ');
 export const listings = shops.flatMap((shop) =>
   shop.items.map((item) => ({
     ...item,

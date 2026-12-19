@@ -58,13 +58,12 @@ export function bestPowerTypes(effectivenesses?: Record<string, number | undefin
 }
 
 /**
- * Whether a power type is among a mouse's best. A mouse that every working power type hits equally, such as Brown
- * Mouse, has no weakness, so it isn't counted under any of them.
+ * Whether a power type is among a mouse's best. A mouse that every power type hits equally, such as Glazy Mouse,
+ * has no weakness, so it isn't counted under any of them. A mouse only one power type works on is weak to that one.
  */
 export function isWeakTo(effectivenesses: Record<string, number | undefined> | undefined, type: string): boolean {
   const best = bestPowerTypes(effectivenesses);
-  const working = POWER_TYPES.filter((power) => (effectivenesses?.[power] ?? 0) > 0).length;
-  return best.includes(type) && best.length < working;
+  return best.includes(type) && best.length < POWER_TYPES.length;
 }
 
 /**

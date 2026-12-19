@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import React from 'react';
 
-import { TYPE_ART } from '../../type-art';
+import { CheeseIcon } from '@/components/game-icons';
 import { PageHeader } from '@/components/page-header';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { adventures } from '@/lib/adventures';
@@ -9,10 +9,12 @@ import { AdventureBook } from '@/components/adventure-book';
 import { JsonLd } from '@/components/json-ld';
 import { Link } from '@/components/site-link';
 
+import { compareCheeseNames } from '@/lib/cheese-order';
 import { getAllGameItems, itemSlug } from '@/lib/game-data';
 import {
   CLASSIFICATION_DESCRIPTIONS,
   classificationLabel,
+  classificationName,
   itemDisplayName,
   itemSubgroup,
   orderClassifications,
@@ -43,7 +45,7 @@ export function generateStaticParams() {
 function itemsOfType(type: string) {
   return getAllGameItems()
     .filter((item) => (item.classification || 'other') === type)
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .sort(type === 'bait' ? compareCheeseNames : (a, b) => a.name.localeCompare(b.name));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ type: string }> }) {
@@ -61,7 +63,11 @@ export async function generateMetadata({ params }: { params: Promise<{ type: str
         ? 'Find MouseHunt adventures by rank, with hunting locations, target mice and past events.'
         : type === 'achievement'
           ? 'Look up the wisdom needed for each title achievement and calculate how many hunts you have left.'
-          : `All ${formatNumber(items.length)} ${label.toLowerCase()} in MouseHunt.${blurb ? ` ${blurb}` : ''} Stats, drop rates, and where to get each one.`,
+          : `${
+              items.length === 1
+                ? `${itemDisplayName(items[0])} is the only ${classificationName(type).toLowerCase()} in MouseHunt.`
+                : `All ${formatNumber(items.length)} ${label.toLowerCase()} in MouseHunt.`
+            }${blurb ? ` ${blurb}` : ''} Stats, drop rates, and where to get each one.`,
     path: `/items/type/${type}`,
     image: ogCard({
       title: label,
@@ -114,7 +120,8 @@ export default async function ItemTypePage({ params }: { params: Promise<{ type:
 
       <PageHeader
         title={label}
-        image={TYPE_ART[type] ? itemImageUrl(TYPE_ART[type]) : undefined}
+        icon={CheeseIcon}
+        iconColor="amber"
         count={book.length ? undefined : items.length}
         description={
           book.length ? (

@@ -1,3 +1,4 @@
+import mapIds from '@/data/generated/map-ids.json';
 import lookup from '@/data/generated/name-lookup.json';
 import { eggsByMouse } from '@/lib/spring-eggs';
 import { itemPath } from '@/lib/crafting';
@@ -15,6 +16,7 @@ import { SectionHeading } from '@/components/section-heading';
 import { ScrollTable } from '@/components/scroll-table';
 import { SourceLink } from '@/components/source-link';
 import { formatAttractionRate } from '@/lib/attraction';
+import { huntTools } from '@/lib/hunt-tools';
 import { isRetiredMap } from '@/lib/mouse-maps';
 
 // The attraction and drop tables scroll inside themselves past 60% of the screen, so they list every row (up to
@@ -97,13 +99,27 @@ function AttractionTable({
       <table className="w-full text-sm">
         <thead className="bg-zinc-50 text-left text-xs text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400">
           <tr>
-            {showLocation && <th className="px-3 py-2 font-medium sm:px-4">Location</th>}
-            {showCheese && <th className="px-3 py-2 font-medium sm:px-4">Cheese</th>}
-            {showCharm && (
-              <th className={clsx('px-3 py-2 font-medium sm:px-4', showCheese && 'hidden sm:table-cell')}>Charm</th>
+            {showLocation && (
+              <th scope="col" className="px-3 py-2 font-medium sm:px-4">
+                Location
+              </th>
             )}
-            <th className="px-3 py-2 text-right font-medium sm:px-4">Rate</th>
-            <th className="hidden px-3 py-2 text-right font-medium sm:table-cell sm:px-4">Sample</th>
+            {showCheese && (
+              <th scope="col" className="px-3 py-2 font-medium sm:px-4">
+                Cheese
+              </th>
+            )}
+            {showCharm && (
+              <th scope="col" className={clsx('px-3 py-2 font-medium sm:px-4', showCheese && 'hidden sm:table-cell')}>
+                Charm
+              </th>
+            )}
+            <th scope="col" className="px-3 py-2 text-right font-medium sm:px-4">
+              Rate
+            </th>
+            <th scope="col" className="hidden px-3 py-2 text-right font-medium sm:table-cell sm:px-4">
+              Sample
+            </th>
           </tr>
         </thead>
         <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
@@ -159,21 +175,30 @@ function AttractionTable({
 function MapChips({ rows }: { rows: MouseMapRow[] }) {
   return (
     <ul className="flex flex-wrap gap-2">
-      {rows.map((row) => (
-        <li
-          key={row.map}
-          className="pill text-zinc-700 dark:text-zinc-300"
-          title={`On ${formatNumber(row.seen_maps)} of ${formatNumber(row.total_maps)} maps`}
-        >
-          {mapName(row.map)}
-          <span className="text-xs text-zinc-600 tabular-nums dark:text-zinc-400">
-            {formatAttractionRate(row.rate)}
-            <span className="sr-only">
-              , on {formatNumber(row.seen_maps)} of {formatNumber(row.total_maps)} maps
+      {rows.map((row) => {
+        const id = (mapIds as Record<string, number>)[row.map];
+        const counts = `${formatNumber(row.seen_maps)} of ${formatNumber(row.total_maps)} maps`;
+        const label = (
+          <>
+            {mapName(row.map)}
+            <span className="text-xs text-zinc-600 tabular-nums dark:text-zinc-400">
+              {formatAttractionRate(row.rate)}
+              <span className="sr-only">, on {counts}</span>
             </span>
-          </span>
-        </li>
-      ))}
+          </>
+        );
+        return (
+          <li key={row.map} title={`On ${counts}`}>
+            {id ? (
+              <Link className="pill-link" href={`/${huntTools.map.slug}?id=${id}`}>
+                {label}
+              </Link>
+            ) : (
+              <span className="pill text-zinc-700 dark:text-zinc-300">{label}</span>
+            )}
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -194,14 +219,24 @@ function DropsTable({ rows, showLocation }: { rows: MouseDrop[]; showLocation: b
       <table className="w-full text-sm">
         <thead className="bg-zinc-50 text-left text-xs text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400">
           <tr>
-            <th className="px-3 py-2 font-medium sm:px-4">Item</th>
-            {showLocation && <th className="px-3 py-2 font-medium sm:px-4">Location</th>}
-            <th className="hidden px-3 py-2 text-right font-medium sm:table-cell sm:px-4">Qty</th>
-            <th className="py-2 pr-3 pl-1 text-right font-medium sm:px-4">
+            <th scope="col" className="px-3 py-2 font-medium sm:px-4">
+              Item
+            </th>
+            {showLocation && (
+              <th scope="col" className="px-3 py-2 font-medium sm:px-4">
+                Location
+              </th>
+            )}
+            <th scope="col" className="hidden px-3 py-2 text-right font-medium sm:table-cell sm:px-4">
+              Qty
+            </th>
+            <th scope="col" className="py-2 pr-3 pl-1 text-right font-medium sm:px-4">
               <span className="sm:hidden">Rate</span>
               <span className="hidden sm:inline">Drop rate</span>
             </th>
-            <th className="hidden px-3 py-2 text-right font-medium sm:table-cell sm:px-4">Sample</th>
+            <th scope="col" className="hidden px-3 py-2 text-right font-medium sm:table-cell sm:px-4">
+              Sample
+            </th>
           </tr>
         </thead>
         <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
@@ -351,30 +386,22 @@ export function MouseData({
       {attraction.length !== 1 && (
         <section>
           <SectionHeading id="attraction">Where to find it</SectionHeading>
-          {attraction.length > 0 && (
+          {(onlyLocation || onlyCheese) && (
             <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+              Recorded
               {onlyLocation && (
                 <>
-                  Recorded in <LocationCell location={onlyLocation} />
-                  {onlyCheese && (
-                    <>
-                      {' '}
-                      with <CheeseCell cheese={onlyCheese} />
-                    </>
-                  )}
-                  .{' '}
+                  {' '}
+                  in <LocationCell location={onlyLocation} />
                 </>
               )}
-              {!onlyLocation && onlyCheese && (
+              {onlyCheese && (
                 <>
-                  Recorded with <CheeseCell cheese={onlyCheese} />.{' '}
+                  {' '}
+                  with <CheeseCell cheese={onlyCheese} />
                 </>
               )}
-              {attractionRows.length === ATTRACTION_LIMIT && 'Showing the 50 highest attraction rates. '}
-              From <SourceLink source="mhct" /> and <SourceLink source="mh-tools" />.
-              {attractionRows.some((row) => row.charm) && attractionRows.some((row) => !row.charm) && (
-                <> If a charm is listed, the attraction rate assumes you have it armed.</>
-              )}
+              .
             </p>
           )}
 
@@ -454,14 +481,11 @@ export function MouseData({
       ) : (
         <section>
           <SectionHeading id="drops">What it drops</SectionHeading>
-          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-            {onlyDropLocation && (
-              <>
-                In <LocationCell location={onlyDropLocation} />.{' '}
-              </>
-            )}
-            From <SourceLink source="mhct" />, leaving out charm and aura loot any mouse can drop.
-          </p>
+          {onlyDropLocation && (
+            <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+              In <LocationCell location={onlyDropLocation} />.
+            </p>
+          )}
           <div className="mt-4">
             <DropsTable rows={drops} showLocation={!onlyDropLocation} />
           </div>
@@ -483,9 +507,6 @@ export function MouseData({
       {maps.length > 0 && (
         <section>
           <SectionHeading id="maps">{pastMapsOnly ? 'Found on past maps' : 'Found on maps'}</SectionHeading>
-          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-            The share of each map type that included this mouse, from <SourceLink source="mhct" />.
-          </p>
           <div className="mt-4">
             <MapChips rows={mapRows.slice(0, MAPS_PREVIEW)} />
           </div>

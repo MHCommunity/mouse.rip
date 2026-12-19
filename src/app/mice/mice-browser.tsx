@@ -145,7 +145,7 @@ export function MiceBrowser({
       >
         {/* Always there, so a screen reader hears the count change as the filters do. */}
         <span role="status" className="shrink-0 text-xs text-zinc-600 tabular-nums dark:text-zinc-400">
-          {filtering && mice && `${formatNumber(results.length)} ${results.length === 1 ? 'mouse' : 'mice'}`}
+          {filtering && mice && `${formatNumber(results.length)} of ${formatNumber(mice.length)} mice`}
         </span>
       </SearchField>
 
@@ -161,11 +161,12 @@ export function MiceBrowser({
               type="button"
               aria-pressed={active}
               onClick={() => setActivePower((current) => (current === type ? null : type))}
-              // The chosen type gets a dark ring and an offset, so it doesn't read as the pink focus ring; the
-              // others stay at full strength, because dimmed they dropped below readable contrast.
-              className={`rounded-full px-2.5 py-1 text-xs font-medium transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-900 ${
+              // The same pill as the Minlucks page's power type filter. The chosen type gets a dark ring and an offset,
+              // so it doesn't read as the pink focus ring; the others stay at full strength, because dimmed they
+              // dropped below readable contrast.
+              className={`min-h-9 rounded-full px-3.5 text-sm font-medium transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-900 ${
                 POWER_TYPE_CHIP[type]
-              } ${active ? 'ring-2 ring-zinc-900 dark:ring-white' : ''}`}
+              } ${active ? 'ring-2 ring-zinc-900 dark:ring-white' : 'hover:brightness-95 dark:hover:brightness-110'}`}
             >
               <PowerTypeName type={type} />
             </button>
@@ -207,7 +208,7 @@ export function MiceBrowser({
           <>
             {activePower && (
               <p className="mt-6 text-sm text-zinc-600 dark:text-zinc-400">
-                Mice that every power type works on equally, such as Brown Mouse, aren’t listed.
+                Mice that every power type works on equally, such as Glazy Mouse and Brown Mouse, aren’t listed.
               </p>
             )}
             <ul className={activePower ? 'mt-4 flex flex-wrap gap-2' : 'mt-8 flex flex-wrap gap-2'}>

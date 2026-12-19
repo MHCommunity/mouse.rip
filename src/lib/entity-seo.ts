@@ -22,10 +22,19 @@ import { bestAttractionRow, formatAttractionRate } from '@/lib/attraction';
 /** Google truncates around 160; leave room rather than getting cut mid-word. */
 const MAX_DESCRIPTION = 158;
 
-// Keep the full in-game name when adding a suffix would crowd it out.
-function pageTitle(name: string, detail: string) {
-  const title = name + ': ' + detail;
-  return title.length <= 63 ? title : name;
+// Keep the full in-game name when adding a suffix would crowd it out. The layout adds " | mouse.rip" (12
+// characters), so 48 here keeps the whole title within the 60 that search results show.
+function pageTitle(name: string, detail: string, short?: string) {
+  for (const suffix of [detail, short]) {
+    if (suffix && (name + ': ' + suffix).length <= 48) return name + ': ' + suffix;
+  }
+  return name;
+}
+
+/** "a" or "an" for a number as it's read aloud: an 8%, an 11.3%, an 18%, a 1.8%. */
+function article(number: string): string {
+  const whole = number.replace(/[^\d.]/g, '').split('.')[0];
+  return whole.startsWith('8') || whole === '11' || whole === '18' ? 'an' : 'a';
 }
 
 function trim(text: string): string {
@@ -60,10 +69,10 @@ export function mouseSeo(mouse: Mouse, attraction: AttractionRow[]) {
   const minluck = bestMinluck(mouse);
 
   const where = best
-    ? `${mouse.name} has a ${formatAttractionRate(best.rate)} attraction rate in ${best.location}${best.stage ? ` (${best.stage})` : ''} with ${best.cheese}${best.charm ? ` and ${best.charm}` : ''}.`
+    ? `${mouse.name} has ${article(formatAttractionRate(best.rate))} ${formatAttractionRate(best.rate)} attraction rate in ${best.location}${best.stage ? ` (${best.stage})` : ''} with ${best.cheese}${best.charm ? ` and ${best.charm}` : ''}.`
     : null;
 
-  const luck = minluck ? `Minluck ${formatNumber(minluck.value)} ${powerTypeLabel(minluck.type)}.` : null;
+  const luck = minluck ? `${powerTypeLabel(minluck.type)} minluck: ${formatNumber(minluck.value)}.` : null;
 
   const worth =
     mouse.points || mouse.gold
@@ -74,7 +83,7 @@ export function mouseSeo(mouse: Mouse, attraction: AttractionRow[]) {
   const fallback = cleanDescription(mouse.description ?? '');
 
   return {
-    title: pageTitle(mouse.name, best ? 'Minluck & Attraction Rates' : 'Minluck & Stats'),
+    title: pageTitle(mouse.name, best ? 'Minluck & Attraction Rates' : 'Minluck & Stats', 'Minluck'),
     description:
       sentences(where ?? (luck || worth ? mouse.name + '.' : null), luck, worth) ||
       trim(fallback) ||
@@ -150,7 +159,7 @@ export function itemSeo(item: GameItem, { contents, drops }: { contents: Convert
         : `${name} can contain ${top}.`;
 
     return {
-      title: pageTitle(name, "What's Inside & Drop Odds"),
+      title: pageTitle(name, "What's Inside & Drop Odds", 'Contents'),
       description: sentences(yields, source),
     };
   }
@@ -158,7 +167,7 @@ export function itemSeo(item: GameItem, { contents, drops }: { contents: Convert
   // A trap, base, or charm: its numbers are the reason anyone looks it up.
   if (stats?.has_power && stats.power) {
     const parts = [
-      `${formatNumber(stats.power)} ${stats.power_type ? powerTypeLabel(stats.power_type).toLowerCase() + ' ' : ''}power`,
+      `${formatNumber(stats.power)} ${stats.power_type ? powerTypeLabel(stats.power_type) + ' ' : ''}power`,
       stats.has_luck && stats.luck ? `${formatNumber(stats.luck)} luck` : null,
       stats.has_attraction_bonus && stats.attraction_bonus
         ? `${Math.round(stats.attraction_bonus * 100)}% attraction bonus`
@@ -166,10 +175,10 @@ export function itemSeo(item: GameItem, { contents, drops }: { contents: Convert
     ].filter(Boolean);
 
     return {
-      title: pageTitle(name, stats.has_luck && stats.luck ? 'Power, Luck & Stats' : 'Power & Stats'),
+      title: pageTitle(name, stats.has_luck && stats.luck ? 'Power, Luck & Stats' : 'Power & Stats', 'Stats'),
       description: sentences(
         `${name}: ${parts.join(', ')}.`,
-        stats.has_cheese_effect && stats.cheese_effect ? `${stats.cheese_effect}.` : null,
+        stats.has_cheese_effect && stats.cheese_effect ? `Cheese effect: ${stats.cheese_effect}.` : null,
         source,
       ),
     };
@@ -179,9 +188,9 @@ export function itemSeo(item: GameItem, { contents, drops }: { contents: Convert
   const bestDrop = drops[0];
   if (bestDrop) {
     return {
-      title: pageTitle(name, 'Drop Rates & Locations'),
+      title: pageTitle(name, 'Drop Rates & Locations', 'Drop Rates'),
       description: sentences(
-        `${name} drops from ${bestDrop.mouse_name} in ${bestDrop.locations[0]}, at a ${bestDrop.drop_likelihood}% drop rate.`,
+        `${name} drops from ${bestDrop.mouse_name} in ${bestDrop.locations[0]}, at ${article(String(bestDrop.drop_likelihood))} ${bestDrop.drop_likelihood}% drop rate.`,
         drops.length > 1 ? `Dropped by ${formatNumber(drops.length)} mice.` : null,
       ),
     };
@@ -195,6 +204,7 @@ export function itemSeo(item: GameItem, { contents, drops }: { contents: Convert
         : shops.length
           ? 'Shop Prices'
           : 'MouseHunt ' + classificationName(item.classification),
+      classificationName(item.classification),
     ),
     description: sentences(`${name} in MouseHunt.`, source ?? fallback),
   };
@@ -237,7 +247,6 @@ export function mouseJsonLd(mouse: Mouse, attraction: AttractionRow[], slug: str
     description,
     url: `${SITE}/mice/${slug}`,
     image: mouseImageUrl(slug),
-    additionalType: 'https://schema.org/GameItem',
     isPartOf: { '@type': 'WebSite', name: 'mouse.rip', url: SITE },
     additionalProperty: properties,
   };

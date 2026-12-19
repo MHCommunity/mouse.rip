@@ -4,9 +4,10 @@ import type { MetadataRoute } from 'next';
 import { getResourcesByCategory, getLocations, getOnSiteGuides } from '@/lib/site-data';
 import { getAllGameItems, getAllMice, getAllMiceGroups, itemSlug, mouseSlug } from '@/lib/game-data';
 import { orderClassifications } from '@/lib/item-classifications';
+import { itemPageIndexable } from '@/lib/item-index';
 import { TOOL_PATHS } from '@/lib/tool-paths';
 import { itemImageUrl, locationImageUrl, mouseGroupImageUrl, mouseImageUrl } from '@/lib/image-urls';
-import { userscriptTagCounts } from '@/lib/userscript-tags';
+import { userscriptTagPages } from '@/lib/userscript-tags';
 
 const BASE_URL = 'https://mouse.rip';
 
@@ -22,6 +23,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/tools',
     '/spreadsheets',
     '/extensions',
+    '/mousehunt-improved',
     '/userscripts',
     '/mice',
     '/mice/rankings',
@@ -67,7 +69,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.5,
   }));
 
-  const userscriptTagRoutes = userscriptTagCounts(userscripts).map(({ tag }) => ({
+  const userscriptTagRoutes = userscriptTagPages(userscripts).map(({ tag }) => ({
     url: `${BASE_URL}/userscripts/tags/${encodeURIComponent(tag)}`,
     changeFrequency: 'monthly' as const,
     priority: 0.5,
@@ -90,7 +92,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const items = getAllGameItems();
 
-  const itemRoutes = items.map((item) => ({
+  // Pages kept out of the index (see itemPageIndexable) are left out here too.
+  const itemRoutes = items.filter(itemPageIndexable).map((item) => ({
     url: `${BASE_URL}/items/${itemSlug(item.type)}`,
     ...(item.images ? { images: [absolute(itemImageUrl(item.type, 'large'))] } : {}),
     changeFrequency: 'weekly' as const,

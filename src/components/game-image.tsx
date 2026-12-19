@@ -33,6 +33,8 @@ export function GameImage(props: GameImageProps) {
 function Artwork({ className, alt = '', fallback, src, onError, ...props }: GameImageProps) {
   const [attempt, setAttempt] = useState(0);
   const sources = imageSources(src);
+  // Mouse thumbnails have their own square frame. Keep it even when we retry with the large artwork.
+  const mouseThumbnail = typeof src === 'string' && /\/images\/mice\/(thumbnail|square)\//.test(src);
 
   if (attempt >= sources.length) {
     if (fallback) return <>{fallback}</>;
@@ -54,7 +56,7 @@ function Artwork({ className, alt = '', fallback, src, onError, ...props }: Game
       decoding="async"
       {...props}
       src={sources[attempt]}
-      className={className}
+      className={clsx(className, mouseThumbnail && 'rounded-none!')}
       onError={(event) => {
         setAttempt(attempt + 1);
         if (attempt === sources.length - 1) onError?.(event);

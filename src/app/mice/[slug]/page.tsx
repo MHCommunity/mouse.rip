@@ -29,6 +29,7 @@ import {
   bestPowerTypes,
   descriptionToParagraphs,
   powerTypeLabel,
+  powerTypeSetLabel,
 } from '@/lib/power-types';
 import { JsonLd } from '@/components/json-ld';
 import { buildCatalog, type Catalog } from '@/lib/catch-rate/data';
@@ -36,8 +37,7 @@ import { bestSetupLinkFor } from '@/lib/catch-rate/options';
 import { mouseJsonLd, mouseSeo } from '@/lib/entity-seo';
 import { ogCard, pageMetadata } from '@/seo';
 import { mouseImageUrl } from '@/lib/image-urls';
-import { MIN_SAMPLE, bestAttractionRow, formatAttractionRate } from '@/lib/attraction';
-import { formatCount } from '@/utils';
+import { bestAttractionRow, formatAttractionRate } from '@/lib/attraction';
 
 import { eggsByMouse } from '@/lib/spring-eggs';
 import { MouseData } from './mouse-data';
@@ -85,6 +85,40 @@ function catchRateCatalog(): Catalog {
 const accentLink =
   'font-medium text-pink-700 underline decoration-pink-700/30 underline-offset-2 hover:text-pink-900 hover:decoration-current dark:text-pink-300 dark:decoration-pink-300/40 dark:hover:text-pink-200';
 
+function EffectivePowerTypes({ types, best }: { types: string[]; best: string[] }) {
+  const compact = types.length >= POWER_TYPES.length - 2;
+  return (
+    <>
+      {compact && (
+        <p className="mb-1">{types.length === POWER_TYPES.length ? 'All power types' : powerTypeSetLabel(types)}</p>
+      )}
+      <div
+        className={
+          compact
+            ? 'flex flex-wrap gap-1'
+            : 'flex flex-wrap items-center gap-x-2 gap-y-1 lg:grid lg:grid-cols-[repeat(auto-fit,minmax(6.5rem,1fr))]'
+        }
+      >
+        {types.map((type) => {
+          const name = <PowerTypeName type={type} size={24} iconOnly={compact} />;
+          return best.length > 3 && best.includes(type) ? (
+            <Link
+              key={type}
+              href={`/mice?weakto=${type}`}
+              title={`All mice weak to ${powerTypeLabel(type)}`}
+              className="w-fit link-dotted"
+            >
+              {name}
+            </Link>
+          ) : (
+            <React.Fragment key={type}>{name}</React.Fragment>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
 export default async function MousePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   await prepareGameData(['mice.json']);
@@ -118,6 +152,8 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
     typeRowMap.set(key, row);
   }
   const typeRows = [...typeRowMap.values()].sort((a, b) => b.effectiveness - a.effectiveness);
+
+  const lowest = Math.min(...typeRows.map((row) => row.minluck).filter((value) => value > 0));
 
   const attraction = getMouseAttraction(mouse.id);
   const drops = getMouseDrops(mouse.id);
@@ -182,7 +218,7 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
           </>
         }
       >
-        <dl className="mt-5 grid max-w-2xl grid-cols-3 divide-x divide-dashed divide-(--line) border-t border-(--line) pt-4">
+        <dl className="mt-5 grid max-w-2xl grid-cols-3 border-t border-(--line) pt-4">
           {(
             [
               ['points', 'Points', mouse.points_formatted ?? mouse.points.toLocaleString()],
@@ -211,61 +247,59 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
       </Profile>
       <SectionLinks
         sections={[
+          paragraphs.length > 0 && ['lore', 'Description'],
           Boolean(typeRows.length || whereCard) && ['how-to-catch-heading', 'How to catch it'],
           attraction.length !== 1 && ['attraction', 'Where to find it'],
           ['drops', 'Drops'],
           eggsByMouse.has(mouse.type) && ['spring-hunt', 'Spring Egg Hunt'],
           maps.length > 0 && ['maps', 'Maps'],
-          paragraphs.length > 0 && ['lore', 'From the game'],
         ]}
       />
+
+      {paragraphs.length > 0 && (
+        <section className="mt-10">
+          <SectionHeading id="lore">Description</SectionHeading>
+          <div className="mt-3 max-w-prose space-y-3 text-base/7 text-pretty text-zinc-700 dark:text-zinc-300">
+            {paragraphs.map((paragraph, index) => (
+              <p key={index}>{paragraph}</p>
+            ))}
+          </div>
+        </section>
+      )}
 
       {(typeRows.length > 0 || whereCard) && (
         <section aria-labelledby="how-to-catch-heading" className="mt-10">
           <SectionHeading id="how-to-catch-heading">How to catch it</SectionHeading>
-          {/* Where to hunt and the power types sit side by side once there's room, and stack on a phone. */}
-          <div className={`mt-3 grid gap-4 ${whereCard && typeRows.length > 0 ? 'lg:grid-cols-2' : ''}`}>
+          <div
+            className={`mt-3 grid items-start gap-x-10 gap-y-4 rounded-2xl border border-(--line) bg-(--panel) p-4 sm:px-5 ${whereCard && typeRows.length ? 'md:grid-cols-2' : 'max-w-xl'}`}
+          >
             {whereCard && (
-              <div className="rounded-2xl border border-(--line) bg-(--panel) p-4 sm:px-5">
+              <div className={typeRows.length ? 'border-(--line) max-md:border-b max-md:pb-4' : undefined}>
                 {bestSpot ? (
                   <>
-                    <h3 className="text-sm font-semibold text-zinc-600 dark:text-zinc-400">Best place to find it</h3>
-                    <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                      <p className="text-base text-zinc-900 dark:text-zinc-100">
-                        <LocationCell location={bestSpot.location} stage={bestSpot.stage} />
-                        <span className="text-zinc-600 dark:text-zinc-400"> with </span>
-                        <CheeseCell cheese={bestSpot.cheese} />
-                        {bestSpot.charm && (
-                          <>
-                            <span className="text-zinc-600 dark:text-zinc-400"> and </span>
-                            {bestSpot.charm}
-                          </>
-                        )}
-                      </p>
-                      <p className="rounded-full bg-pink-50 px-3 py-1 text-lg font-semibold text-pink-800 tabular-nums ring-1 ring-pink-100 dark:bg-pink-950/50 dark:text-pink-200 dark:ring-pink-900/60">
-                        {formatAttractionRate(bestSpot.rate)} <span className="text-sm font-medium">attraction</span>
-                      </p>
-                    </div>
-                    <p className="mt-1 text-xs text-zinc-600 tabular-nums dark:text-zinc-400">
-                      {bestSpot.total_hunts
-                        ? 'Attraction rate from ' + formatCount(bestSpot.total_hunts, 'hunt')
-                        : 'Attraction rate without a recorded hunt count'}
-                      {/* bestAttractionRow falls back to a charm or a small sample when that's all there is. */}
-                      {!bestSpot.charm && (bestSpot.total_hunts ?? MIN_SAMPLE) >= MIN_SAMPLE
-                        ? `, leaving out charms and samples under ${formatCount(MIN_SAMPLE, 'hunt')}`
-                        : ''}
-                      .{' '}
-                      <Link className={accentLink} href="/reference/data">
-                        Data sources
-                      </Link>
+                    <h3 className="text-sm font-semibold text-(--muted)">Best place to find it</h3>
+                    <p className="mt-2 text-base text-pretty">
+                      <LocationCell location={bestSpot.location} stage={bestSpot.stage} />
+                      <span className="text-zinc-600 dark:text-zinc-400"> with </span>
+                      <CheeseCell cheese={bestSpot.cheese} />
+                      {bestSpot.charm && (
+                        <>
+                          <span className="text-zinc-600 dark:text-zinc-400"> and </span>
+                          {bestSpot.charm}
+                        </>
+                      )}
                     </p>
-                    {catchRateHref && (
-                      <p className="mt-3 text-sm">
-                        <Link href={catchRateHref} className={`${accentLink} inline-block py-0.5`}>
+                    <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm sm:gap-x-5">
+                      <p className="font-medium text-(--muted)">
+                        <strong className="text-base text-(--plum)">{formatAttractionRate(bestSpot.rate)}</strong>{' '}
+                        attraction
+                      </p>
+                      {catchRateHref && (
+                        <Link href={catchRateHref} className={`${accentLink} py-0.5`}>
                           Your catch rate there
                         </Link>
-                      </p>
-                    )}
+                      )}
+                    </div>
                   </>
                 ) : (
                   // Only the Relic Hunter gets this card without data: she moves every day.
@@ -281,59 +315,46 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
             )}
 
             {typeRows.length > 0 && (
-              <ul
+              <table
                 id="effective-power-types"
                 aria-label="Effective power types"
-                className="flex flex-col justify-center gap-4 rounded-2xl border border-(--line) bg-(--panel) p-4 sm:px-5"
+                className="w-full text-right text-sm lg:text-base"
               >
-                {typeRows.map(({ types, effectiveness, minluck }) => (
-                  <li key={types.join('-')}>
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 font-semibold">
-                      {types.map((type) =>
-                        best.length > 3 && best.includes(type) ? (
-                          <Link
-                            key={type}
-                            href={`/mice?weakto=${type}`}
-                            title={`All mice weak to ${powerTypeLabel(type)}`}
-                            className="link-dotted"
-                          >
-                            <PowerTypeName type={type} size={26} />
-                          </Link>
-                        ) : (
-                          <PowerTypeName key={type} type={type} size={26} />
-                        ),
-                      )}
-                    </div>
-                    <p className="mt-1.5 flex flex-wrap gap-x-4 text-sm text-(--muted)">
-                      <span>
-                        <strong className="text-(--ink)">{effectiveness}%</strong> effectiveness
-                      </span>
-                      {minluck > 0 && (
-                        <span>
-                          Minluck <strong className="text-(--ink)">{minluck}</strong>
-                        </span>
-                      )}
-                    </p>
-                  </li>
-                ))}
-              </ul>
+                <thead className="text-xs text-(--muted) sm:text-sm">
+                  <tr>
+                    <th scope="col" className="text-left font-semibold">
+                      Power type
+                    </th>
+                    <th scope="col" className="w-px px-2 font-semibold sm:px-4 lg:px-10">
+                      Effectiveness
+                    </th>
+                    <th scope="col" className="w-px font-semibold lg:w-20">
+                      Minluck
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-(--line)">
+                  {typeRows.map(({ types, effectiveness, minluck }) => (
+                    <tr key={types.join('-')} className="align-top">
+                      <th scope="row" className="py-2 text-left font-medium">
+                        <EffectivePowerTypes types={types} best={best} />
+                      </th>
+                      <td className="px-2 py-2 text-base font-semibold sm:px-4 lg:px-10">{effectiveness}%</td>
+                      <td
+                        className={`py-2 text-base ${minluck === lowest ? 'font-bold text-(--plum)' : 'font-semibold'}`}
+                      >
+                        {minluck > 0 ? minluck : '—'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             )}
           </div>
         </section>
       )}
 
       <MouseData subgroup={mouse.subgroup} mouseType={mouse.type} attraction={attraction} drops={drops} maps={maps} />
-
-      {paragraphs.length > 0 && (
-        <section className="mt-10">
-          <SectionHeading id="lore">From the game</SectionHeading>
-          <div className="mt-3 max-w-prose space-y-3 text-base/7 text-pretty text-zinc-700 dark:text-zinc-300">
-            {paragraphs.map((paragraph, index) => (
-              <p key={index}>{paragraph}</p>
-            ))}
-          </div>
-        </section>
-      )}
 
       {relatedMice.length > 0 && (
         <section className="mt-10">
@@ -349,7 +370,7 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
                       src={mouseImageUrl(otherSlug)}
                       alt=""
                       loading="lazy"
-                      className="size-14 shrink-0 rounded-lg bg-white object-contain p-1"
+                      className="size-14 shrink-0 bg-white object-contain p-1"
                     />
                     <span className="text-sm/5 font-medium text-zinc-800 group-hover:text-pink-700 dark:text-zinc-200 dark:group-hover:text-pink-300">
                       {other.name}

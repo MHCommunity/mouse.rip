@@ -7,16 +7,16 @@ for (const viewport of [
   test(`Tradable only stays put as the type chips change (${viewport.name})`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto('/items');
-    const toggle = page.getByText('Tradable only');
+    const toggle = page.getByRole('checkbox', { name: 'Tradable only' });
     await expect(toggle).toBeVisible();
     const before = await toggle.boundingBox();
 
-    await page.getByLabel('Search items by name').fill('egg');
-    await page.waitForTimeout(400);
+    await page.getByRole('textbox', { name: 'Search items by name' }).fill('egg');
+    await expect(page).toHaveURL(/q=egg/);
     expect(await toggle.boundingBox()).toEqual(before);
 
-    await toggle.click();
-    await page.waitForTimeout(400);
+    await toggle.check();
+    await expect(page).toHaveURL(/tradable=1/);
     expect(await toggle.boundingBox()).toEqual(before);
   });
 }

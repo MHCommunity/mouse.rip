@@ -9,7 +9,7 @@ import { formatGold, formatNumber } from '@/utils';
 import { GameImage } from '@/components/game-image';
 import { itemImageUrl } from '@/lib/image-urls';
 import { SectionHeading } from '@/components/section-heading';
-import { SourceLink } from '@/components/source-link';
+import { ScrollTable } from '@/components/scroll-table';
 
 import { formatPriceDate, isCurrentPrice } from './market-price';
 
@@ -119,51 +119,59 @@ export function ConvertibleContents({ itemId, rows }: { itemId: number; rows: Co
   return (
     <section>
       <SectionHeading id="contents">What's inside</SectionHeading>
-      <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-        From <SourceLink source="mhct" />.
-      </p>
 
-      <div className="mt-4 overflow-x-auto rounded-2xl ring-1 ring-zinc-200 dark:ring-zinc-800">
-        <table className="w-full text-sm">
-          <thead className="bg-zinc-50 text-left text-xs text-zinc-600 dark:bg-zinc-900/60 dark:text-zinc-400">
-            <tr>
-              <th className="px-4 py-2 font-medium">Reward</th>
-              <th className="px-4 py-2 text-right font-medium">Quantity</th>
-              <th className="px-4 py-2 text-right font-medium">Chance</th>
-              {showValues && <th className="hidden px-4 py-2 text-right font-medium sm:table-cell">Avg. value</th>}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
-            {valued.map(({ row, value }, index) => (
-              <tr key={`${row.name}-${index}`}>
-                <td className="px-4 py-2 text-zinc-800 dark:text-zinc-200">
-                  {row.slug ? (
-                    <Link
-                      href={`/items/${row.slug}`}
-                      className="inline-flex items-center gap-2 transition hover:text-blue-700 dark:hover:text-blue-300"
-                    >
-                      <GameImage src={itemImageUrl(row.slug)} className="size-6 shrink-0 rounded" />
-                      {row.name}
-                    </Link>
-                  ) : (
-                    row.name
-                  )}
-                </td>
-                <td className="px-4 py-2 text-right text-zinc-600 tabular-nums dark:text-zinc-300">
-                  {formatQuantity(row.min, row.max)}
-                </td>
-                <td className="px-4 py-2 text-right font-medium text-zinc-900 tabular-nums dark:text-white">
-                  {Number(row.chance) > 0 ? `${row.chance}%` : '—'}
-                </td>
+      {/* A crate can hold hundreds of rewards. The frame scrolls, so the page stays short and the pictures
+          further down the table load only when someone scrolls to them. */}
+      <div className="mt-4">
+        <ScrollTable label="What's inside" rows={rows.length} className="ring-1 ring-zinc-200 dark:ring-zinc-800">
+          <table className="w-full text-sm">
+            <thead className="bg-zinc-50 text-left text-xs text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400">
+              <tr>
+                <th scope="col" className="px-4 py-2 font-medium">
+                  Reward
+                </th>
+                <th scope="col" className="px-4 py-2 text-right font-medium">
+                  Quantity
+                </th>
+                <th scope="col" className="px-4 py-2 text-right font-medium">
+                  Chance
+                </th>
                 {showValues && (
-                  <td className="hidden px-4 py-2 text-right text-zinc-500 tabular-nums sm:table-cell dark:text-zinc-400">
-                    {value != null ? `${formatGold(value)} gold` : '—'}
-                  </td>
+                  <th scope="col" className="hidden px-4 py-2 text-right font-medium sm:table-cell">
+                    Avg. value
+                  </th>
                 )}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+              {valued.map(({ row, value }, index) => (
+                <tr key={`${row.name}-${index}`}>
+                  <td className="px-4 py-2 text-zinc-800 dark:text-zinc-200">
+                    {row.slug ? (
+                      <Link href={`/items/${row.slug}`} className="inline-flex items-center gap-2 row-link">
+                        <GameImage src={itemImageUrl(row.slug)} className="size-6 shrink-0 rounded" />
+                        {row.name}
+                      </Link>
+                    ) : (
+                      row.name
+                    )}
+                  </td>
+                  <td className="px-4 py-2 text-right text-zinc-600 tabular-nums dark:text-zinc-300">
+                    {formatQuantity(row.min, row.max)}
+                  </td>
+                  <td className="px-4 py-2 text-right font-medium text-zinc-900 tabular-nums dark:text-white">
+                    {Number(row.chance) > 0 ? `${row.chance}%` : '—'}
+                  </td>
+                  {showValues && (
+                    <td className="hidden px-4 py-2 text-right text-zinc-500 tabular-nums sm:table-cell dark:text-zinc-400">
+                      {value != null ? `${formatGold(value)} gold` : '—'}
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </ScrollTable>
       </div>
 
       {showValues && expectedValue > 0 && (

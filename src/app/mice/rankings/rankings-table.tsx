@@ -2,7 +2,7 @@
 
 import clsx from 'clsx';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 
 import { GameImage } from '@/components/game-image';
 import { ItemPicker } from '@/components/item-picker';
@@ -63,7 +63,6 @@ export function RankingsTable({
   /** Off for the prerendered fallback, which mustn't rewrite a link it couldn't read. */
   syncUrl: boolean;
 }) {
-  const router = useRouter();
   const pathname = usePathname();
   const [by, setBy] = useState<RankBy>(initialBy);
   const [group, setGroup] = useState(initialGroup);
@@ -150,7 +149,7 @@ export function RankingsTable({
     params.set('by', nextBy);
     if (nextGroup) params.set('group', nextGroup);
     else params.delete('group');
-    router.replace(`${pathname}?${params.toString()}${window.location.hash}`, { scroll: false });
+    window.history.replaceState(null, '', `${pathname}?${params.toString()}${window.location.hash}`);
   };
 
   return (
@@ -209,10 +208,15 @@ export function RankingsTable({
         <table className="w-full table-fixed text-sm">
           <thead className="text-left text-xs text-zinc-600 dark:text-zinc-400">
             <tr className="border-b border-zinc-200 dark:border-zinc-800">
-              <th className="w-16 px-3 py-2 text-right font-medium">Rank</th>
-              <th className="px-3 py-2 font-medium">Mouse</th>
+              <th scope="col" className="w-16 px-3 py-2 text-right font-medium">
+                Rank
+              </th>
+              <th scope="col" className="px-3 py-2 font-medium">
+                Mouse
+              </th>
               {COLUMNS.map(({ key, label }) => (
                 <th
+                  scope="col"
                   key={key}
                   aria-sort={by === key ? 'descending' : undefined}
                   className={clsx(
@@ -231,11 +235,10 @@ export function RankingsTable({
                 key={mouse.slug}
                 id={mouse.slug}
                 aria-current={highlight === mouse.slug ? 'true' : undefined}
-                // The bar down the side marks the row for anyone the faint tint is lost on.
                 className={clsx(
                   'scroll-mt-24',
                   highlight === mouse.slug &&
-                    'bg-pink-50 shadow-[inset_3px_0_0_var(--color-pink-600)] dark:bg-pink-950/40 dark:shadow-[inset_3px_0_0_var(--color-pink-400)]',
+                    'bg-pink-50 outline-2 -outline-offset-2 outline-(--plum) dark:bg-pink-950/40',
                 )}
               >
                 <td className="px-3 py-1.5 text-right text-zinc-600 tabular-nums dark:text-zinc-400">

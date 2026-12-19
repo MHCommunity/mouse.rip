@@ -4,10 +4,9 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import { Link } from '@/components/site-link';
 import { useSearchParams } from 'next/navigation';
+import { compareCheeseOrder } from '@/lib/cheese-order';
 import { compactSearchText } from '@/lib/normalize-search-text';
 import { SearchField } from '@/components/field-guide/search-field';
-
-import { availabilityLabels, availabilityHelp, itemAvailability, availabilityFromUrl } from '@/lib/item-availability';
 import { loadItemIndex, type IndexedItem } from '@/lib/client-index';
 import {
   CLASSIFICATION_DESCRIPTIONS,
@@ -50,7 +49,6 @@ function filtersFromUrl(params: URLSearchParams, classificationOrder: string[]) 
   return {
     active: type && classificationOrder.includes(type) ? type : null,
     query: params.get('q') ?? '',
-    availability: availabilityFromUrl(params.get('availability')),
     tradableOnly: params.get('tradable') === '1',
     tag: params.get('tag') ?? null,
     sub: params.get('sub') ?? null,
@@ -95,7 +93,6 @@ export function ItemsBrowser({
 
   const [query, setQuery] = useState(initial.query);
   const [active, setActive] = useState<string | null>(initial.active);
-  const [availability, setAvailability] = useState(initial.availability);
   const [tradableOnly, setTradableOnly] = useState(initial.tradableOnly);
   // Set only by following a tag link from an item page; cleared from here.
   const [tag, setTag] = useState<string | null>(initial.tag);
@@ -121,8 +118,7 @@ export function ItemsBrowser({
       else params.delete('type');
       if (query.trim()) params.set('q', query.trim());
       else params.delete('q');
-      if (availability) params.set('availability', availability);
-      else params.delete('availability');
+      params.delete('availability');
       if (tradableOnly) params.set('tradable', '1');
       else params.delete('tradable');
       if (tag) params.set('tag', tag);
@@ -134,7 +130,7 @@ export function ItemsBrowser({
       window.history.replaceState(null, '', next ? `?${next}` : window.location.pathname);
     }, 200);
     return () => clearTimeout(timer);
-  }, [active, query, tradableOnly, availability, tag, sub, syncUrl]);
+  }, [active, query, tradableOnly, tag, sub, syncUrl]);
 
   // A soft navigation (the sidebar's Items link, a /items?type= card) changes the
   // URL out from under us; adopt it so the browser doesn't stay stuck on the
@@ -145,7 +141,6 @@ export function ItemsBrowser({
     setActive(next.active);
     setQuery(next.query);
     setTradableOnly(next.tradableOnly);
-    setAvailability(next.availability);
     setTag(next.tag);
     setSub(next.sub);
   }, [search, classificationOrder]);
@@ -156,7 +151,7 @@ export function ItemsBrowser({
 
   // Like the mice page: the default view is a grid of type cards, and the full
   // item list (with icons) only renders once a filter is active.
-  const filtering = Boolean(debouncedQuery.trim()) || active !== null || tradableOnly || !!availability || tag !== null;
+  const filtering = Boolean(debouncedQuery.trim()) || active !== null || tradableOnly || tag !== null;
 
   // Nothing is filterable until the list arrives, so only pay for it when the
   // visitor filters. Kicking the load off on mount would defeat the point.
@@ -186,11 +181,10 @@ export function ItemsBrowser({
     const q = compactSearchText(raw);
     return sortedItems.filter(({ item, searchName }) => {
       if (tradableOnly && !item.tradable) return false;
-      if (availability && !itemAvailability(item.id).includes(availability)) return false;
       if (tag && !item.tags?.includes(tag)) return false;
       return !raw || (q ? searchName.includes(q) : itemDisplayName(item).includes(raw));
     });
-  }, [sortedItems, debouncedQuery, tradableOnly, availability, tag]);
+  }, [sortedItems, debouncedQuery, tradableOnly, tag]);
 
   // Sections are types, or a split type's sub-groups once that type is chosen.
   const { grouped, subCounts } = useMemo(() => {
@@ -205,6 +199,7 @@ export function ItemsBrowser({
       list.push(item);
       map.set(group, list);
     }
+    map.get('bait')?.sort((a, b) => compareCheeseOrder(a.name, b.name));
     const order = active && subgroups ? subgroupsPresent(active, map.keys()) : classificationOrder;
     return {
       grouped: order.filter((key) => map.has(key)).map((key) => [key, map.get(key)!] as const),
@@ -228,7 +223,7 @@ export function ItemsBrowser({
   // Broad filters (a whole type, tradable only) can match thousands of items, so
   // render the first ROW_LIMIT until asked. Changing the filters re-caps it. The count is kept across a visit to
   // an item's page and Back, so "Show all" doesn't have to be pressed again to return to the same item.
-  const filterKey = [debouncedQuery.trim(), active, sub, tradableOnly, availability, tag].join('|');
+  const filterKey = [debouncedQuery.trim(), active, sub, tradableOnly, tag].join('|');
   const [limit, setLimit] = useRememberedCount(
     syncUrl ? `items|${filterKey}` : null,
     ROW_LIMIT,
@@ -267,28 +262,11 @@ export function ItemsBrowser({
       >
         {/* Always there, so a screen reader hears the count change as the filters do. */}
         <span role="status" className="shrink-0 text-xs text-zinc-600 tabular-nums dark:text-zinc-400">
-          {filtering && items && `${formatNumber(total)} ${total === 1 ? 'item' : 'items'}`}
+          {filtering && items && `${formatNumber(total)} of ${formatNumber(items.length)} items`}
         </span>
       </SearchField>
 
-      {/* Type chips narrow a search; with no filter on, the type cards below do that job instead.
-          Availability and tradability can be combined with any type. */}
       <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-        <label className="flex flex-wrap items-center gap-2 font-semibold">
-          Availability
-          <select
-            className="rounded-lg border border-current/25 bg-(--paper) px-3 py-2 font-normal text-(--ink)"
-            value={availability}
-            onChange={(e) => setAvailability(availabilityFromUrl(e.target.value))}
-          >
-            <option value="">All items</option>
-            {Object.entries(availabilityLabels).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
         <label className="flex min-h-9 shrink-0 cursor-pointer items-center gap-2 py-1 text-sm text-zinc-600 dark:text-zinc-300">
           <input
             type="checkbox"
@@ -298,7 +276,6 @@ export function ItemsBrowser({
           />
           Tradable only
         </label>
-        {availability && <span className="text-(--muted)">{availabilityHelp[availability]}</span>}
         {filtering && (
           <button
             type="button"
@@ -306,7 +283,6 @@ export function ItemsBrowser({
               chooseType(null);
               setQuery('');
               setTradableOnly(false);
-              setAvailability('');
               setTag(null);
               searchRef.current?.focus();
             }}
@@ -368,7 +344,7 @@ export function ItemsBrowser({
       )}
       {filtering && active && subgroups && items && (
         <div
-          className="mt-3 flex flex-wrap items-center gap-2 border-l-2 border-pink-200 pl-3 dark:border-pink-900"
+          className="mt-3 flex flex-wrap items-center gap-2"
           aria-label={`${classificationName(active)} groups`}
           role="group"
         >

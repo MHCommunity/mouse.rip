@@ -28,7 +28,7 @@ export const CLASSIFICATION_DESCRIPTIONS: Record<string, string> = {
 };
 
 /** The game's internal names for charms ("trinket") and special items ("stat") aren't the ones players use. */
-const CLASSIFICATION_NAMES: Record<string, string> = { trinket: 'Charm', stat: 'Special' };
+const CLASSIFICATION_NAMES: Record<string, string> = { trinket: 'Charm', trinket_slot: 'Charm slot', stat: 'Special' };
 
 /**
  * Sub-groups for the big types, mostly from the tags the game gives each item (the tabs in its own inventory),

@@ -40,14 +40,22 @@ function DropsTable({ rows }: { rows: ItemDropper[] }) {
       <table className="w-full text-sm">
         <thead className="bg-zinc-50 text-left text-xs text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400">
           <tr>
-            <th className="px-3 py-2 font-medium sm:px-4">Mouse</th>
-            <th className="px-3 py-2 font-medium sm:px-4">Location</th>
-            <th className="hidden px-3 py-2 text-right font-medium sm:table-cell sm:px-4">Qty</th>
-            <th className="py-2 pr-3 pl-1 text-right font-medium sm:px-4">
+            <th scope="col" className="px-3 py-2 font-medium sm:px-4">
+              Mouse
+            </th>
+            <th scope="col" className="px-3 py-2 font-medium sm:px-4">
+              Location
+            </th>
+            <th scope="col" className="hidden px-3 py-2 text-right font-medium sm:table-cell sm:px-4">
+              Qty
+            </th>
+            <th scope="col" className="py-2 pr-3 pl-1 text-right font-medium sm:px-4">
               <span className="sm:hidden">Rate</span>
               <span className="hidden sm:inline">Drop rate</span>
             </th>
-            <th className="hidden px-3 py-2 text-right font-medium sm:table-cell sm:px-4">Sample</th>
+            <th scope="col" className="hidden px-3 py-2 text-right font-medium sm:table-cell sm:px-4">
+              Sample
+            </th>
           </tr>
         </thead>
         <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
@@ -220,16 +228,13 @@ export function ItemData({
               <Link className="source-link" href={'/mice/' + sighting.mouse.replaceAll('_', '-')}>
                 {sighting.name}
               </Link>
-              . Hunt bonuses can also add loot.
+              .
             </p>
           )}
           <Obtain sources={sources} />
           {drops.length > 0 && (
             <div className="mt-5">
               <h3 className="text-sm font-semibold text-zinc-900 dark:text-white">Hunting drops</h3>
-              <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-                From <SourceLink source="mhct" />.
-              </p>
               <div className="mt-4">
                 <DropsTable rows={drops} />
               </div>
@@ -319,11 +324,6 @@ function MapRelations({
                     }`}
                   >
                     <ItemChipLink id={chest.id} name={chest.name} itemSlugs={itemSlugs} plain={chest.id === itemId} />
-                    {chest.rare && (
-                      <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-950 dark:text-amber-300">
-                        Rare
-                      </span>
-                    )}
                   </span>
                 </li>
               ))}

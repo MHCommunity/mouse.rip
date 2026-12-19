@@ -1,6 +1,5 @@
 import { Link } from '@/components/site-link';
 import { SectionHeading } from '@/components/section-heading';
-import { SourceLink } from '@/components/source-link';
 import { GameImage } from '@/components/game-image';
 import { mouseImageUrl } from '@/lib/image-urls';
 import { mouseSlug } from '@/lib/game-data';
@@ -12,13 +11,13 @@ export function HuntHistory({ type }: { type: string }) {
   if (!sample) return null;
   return (
     <section className="mt-8">
-      <SectionHeading id="past-hunts">Past hunts</SectionHeading>
+      <SectionHeading id="past-hunts">Most common mice in past hunts</SectionHeading>
       <p className="mt-3 max-w-prose text-sm/6 text-(--ink)">
         <b>
           {sample.area}, {sample.year}.
         </b>{' '}
         Hunters attracted mice on {formatNumber(sample.attracted)} of {formatNumber(sample.hunts)} hunts without a
-        charm. These were the three most common mice in that sample.
+        charm.
       </p>
       <ul className="mt-3 max-w-lg divide-y divide-(--line)">
         {sample.mice.map((mouse) => (
@@ -34,9 +33,6 @@ export function HuntHistory({ type }: { type: string }) {
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-sm text-(--muted)">
-        From <SourceLink source="mhct" />. Event rules and mouse populations can change.
-      </p>
     </section>
   );
 }

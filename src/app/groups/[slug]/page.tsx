@@ -8,7 +8,7 @@ import { MouseGrid } from '@/components/mouse-grid';
 
 import { getAllMiceGroups, getMiceForGroup, getMiceGroupBySlug, mouseSlug } from '@/lib/game-data';
 import { ogCard, pageMetadata } from '@/seo';
-import { cleanDescription, formatCount } from '@/utils';
+import { cleanDescription, formatCount, truncateAtWord } from '@/utils';
 import { mouseGroupImageUrl, mouseImageUrl } from '@/lib/image-urls';
 import { SectionHeading } from '@/components/section-heading';
 
@@ -26,7 +26,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return pageMetadata({
     title: `${group.name}: MouseHunt Mouse Group`,
     description:
-      cleanDescription(group.description).slice(0, 160) || `Every mouse in the ${group.name} group in MouseHunt.`,
+      truncateAtWord(cleanDescription(group.description), 158) ||
+      `Every mouse in the ${group.name} group in MouseHunt.`,
     path: `/groups/${slug}`,
     image: ogCard({
       title: group.name,
