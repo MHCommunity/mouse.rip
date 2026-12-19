@@ -96,7 +96,7 @@ export function matchDocument(request: Request, files: Set<string>) {
     }
     return { missing: true };
   }
-  if (!files.has(file)) return;
+  if (path === '/index' || !files.has(file)) return;
   if (direct || url.searchParams.get('format') === 'markdown' || prefersMarkdown(request.headers.get('accept') ?? ''))
     return { file, canonical };
   return { alternate: file };

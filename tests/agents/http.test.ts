@@ -18,6 +18,7 @@ test('only registered public pages negotiate', () => {
   const match = (path: string, headers = {}) =>
     matchDocument(new Request('https://mouse.rip' + path, { headers }), routes);
   expect(match('/?format=markdown')?.file).toBe('/index.md');
+  expect(match('/index?format=markdown')).toBeUndefined();
   expect(match('/index.md')?.canonical).toBe('/');
   expect(match('/guides/trap-progression.md')?.file).toBe('/guides/trap-progression.md');
   expect(match('/guides/trap-progression-guide.md')?.redirect?.pathname).toBe('/guides/trap-progression.md');
@@ -31,4 +32,21 @@ test('HEAD and validators use the same UTF-8 representation', async () => {
   expect(await head.text()).toBe('');
   expect(head.headers.get('x-markdown-tokens')).toBe('2');
   expect((await response({ headers: { 'If-None-Match': head.headers.get('etag')! } })).status).toBe(304);
+});
+
+test('a changed snapshot invalidates a previously cached document', async () => {
+  const url = 'https://mouse.rip/mice/acolyte.md';
+  const read = (text: string, etag = '') =>
+    documentResponse(
+      new Request(url, { headers: { 'If-None-Match': etag } }),
+      text,
+      '/mice/acolyte.md',
+      '/mice/acolyte',
+    );
+  const old = (await read('100 hunts')).headers.get('etag')!;
+  expect((await read('100 hunts', old)).status).toBe(304);
+  const updated = await read('125 hunts', old);
+  expect(updated.status).toBe(200);
+  expect(updated.headers.get('etag')).not.toBe(old);
+  expect(await updated.text()).toBe('125 hunts');
 });

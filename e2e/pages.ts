@@ -63,4 +63,5 @@ export const PAGES = [
   '/moussu-picchu-calculator',
   '/relic-hunter',
   '/about',
+  '/agents',
 ];

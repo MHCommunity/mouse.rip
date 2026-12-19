@@ -61,12 +61,11 @@ export function AgentTools() {
       { query: 'Name or abbreviation' },
       ({ query }) => '/.well-known/search?q=' + encodeURIComponent(query),
     );
-    register('get_page_markdown', 'Read the current public page as Markdown.', {}, () => {
-      const link = document.querySelector<HTMLLinkElement>('link[rel="alternate"][type="text/markdown"]');
-      if (!link || (new URL(link.href).origin !== location.origin && new URL(link.href).origin !== 'https://mouse.rip'))
-        throw new Error('No Markdown available.');
-      return new URL(link.href).pathname;
-    });
+    // During client navigation the previous page's metadata may still be in the document.
+    // Only request the public path. Never forward query parameters or fragments from the tab.
+    register('get_page_markdown', 'Read the current public page as Markdown.', {}, () =>
+      location.pathname === '/' ? '/index.md' : location.pathname + '.md',
+    );
     register(
       'get_mouse',
       'Read recorded hunts, loot and minimum luck.',
