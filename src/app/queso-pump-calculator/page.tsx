@@ -1,5 +1,6 @@
 'use client';
 
+import { CopyPlanLink } from '@/components/field-guide/copy-plan-link';
 import clsx from 'clsx';
 import React, { type ChangeEvent } from 'react';
 
@@ -7,12 +8,12 @@ import { useStoredState } from '@/lib/use-stored-state';
 
 import { Input } from '@/components/input';
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import { pumpIcon } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
 import { PageLink } from '@/components/page-link';
 
 import { formatNumber } from '@/utils';
 
-import { toolArt } from '@/components/field-guide/tools';
 import {
   labelClasses,
   selectClasses,
@@ -29,7 +30,9 @@ import {
   calculateStrategies,
   effectivePumpRate,
   NEXT_PUMP_NACHORE,
+  PUMP_CHARMS,
   PUMP_LEVELS,
+  type PumpCharm,
   type PumpOptions,
 } from './calc';
 
@@ -46,6 +49,7 @@ interface Entries {
   useMagicEssence: boolean;
   useOesb: boolean;
   useQpc: boolean;
+  pumpCharm: PumpCharm;
 }
 
 const DEFAULT_RATES = { river: '', plains: '', quarry: '', overrides: Array<string>(9).fill('') };
@@ -56,6 +60,7 @@ const EMPTY: Entries = {
   useMagicEssence: false,
   useOesb: false,
   useQpc: false,
+  pumpCharm: 'pump',
 };
 
 /** Entries saved on an earlier visit, if they still make sense. */
@@ -71,7 +76,8 @@ function parseEntries(saved: unknown): Entries | undefined {
     Number.isInteger(entries.pumpLevel) &&
     entries.pumpLevel >= 1 &&
     entries.pumpLevel <= PUMP_LEVELS.length &&
-    [entries.useMagicEssence, entries.useOesb, entries.useQpc].every((value) => typeof value === 'boolean');
+    [entries.useMagicEssence, entries.useOesb, entries.useQpc].every((value) => typeof value === 'boolean') &&
+    entries.pumpCharm in PUMP_CHARMS;
   return valid ? entries : undefined;
 }
 
@@ -95,7 +101,7 @@ function Rate({
       <Input
         type="text"
         inputMode="decimal"
-        aria-invalid={!validRate(value)}
+        invalid={!validRate(value)}
         placeholder={placeholder}
         value={value}
         onChange={(e) => change(e.target.value)}
@@ -106,7 +112,7 @@ function Rate({
 
 export default function QuesoPumpCalculator() {
   const [entries, setEntries] = useStoredState('mouse.rip:queso-pump-calculator', EMPTY, parseEntries);
-  const { nachore, pumpLevel, useMagicEssence, useOesb, useQpc } = entries;
+  const { nachore, pumpLevel, useMagicEssence, useOesb, useQpc, pumpCharm } = entries;
   const set =
     <K extends keyof Entries>(key: K) =>
     (value: Entries[K]) =>
@@ -115,7 +121,6 @@ export default function QuesoPumpCalculator() {
   const setPumpLevel = set('pumpLevel');
   const setUseMagicEssence = set('useMagicEssence');
   const setUseOesb = set('useOesb');
-  const setUseQpc = set('useQpc');
 
   const { river, plains, quarry, overrides } = entries;
   const valid = [river, plains, quarry, ...overrides].every(validRate);
@@ -133,6 +138,7 @@ export default function QuesoPumpCalculator() {
     useMagicEssence,
     useOesb,
     useQpc,
+    pumpCharm,
   };
 
   const strategies = valid && Number.isSafeInteger(options.nachore) ? calculateStrategies(options) : [];
@@ -149,7 +155,7 @@ export default function QuesoPumpCalculator() {
         items={[{ name: 'Home', href: '/' }, { name: 'Tools', href: '/tools' }, { name: 'Queso pump calculator' }]}
       />
       <PageHeader
-        image={toolArt['queso-pump-calculator']}
+        {...pumpIcon}
         title="Queso pump calculator"
         description={
           <>
@@ -196,7 +202,8 @@ export default function QuesoPumpCalculator() {
               )}
               {useQpc && (
                 <p>
-                  Bring {formatNumber(best.pumpCharms)} Queso Pump Charm{best.pumpCharms === 1 ? '' : 's'}.
+                  Bring {formatNumber(best.pumpCharms)} {PUMP_CHARMS[pumpCharm].name}
+                  {best.pumpCharms === 1 ? '' : 's'}.
                 </p>
               )}
               {best.essenceSavedHunts > 0 && (
@@ -246,7 +253,7 @@ export default function QuesoPumpCalculator() {
                 autoComplete="off"
                 placeholder="e.g. 1000"
                 value={nachore}
-                aria-invalid={!/^\d*$/.test(nachore)}
+                invalid={!/^\d*$/.test(nachore)}
                 onChange={(e: ChangeEvent<HTMLInputElement>) => setNachore(e.target.value.trim())}
               />
             </label>
@@ -327,20 +334,36 @@ export default function QuesoPumpCalculator() {
               />
               Overgrown Ember Stone Base (+50% pump)
             </label>
-            <label className="flex min-h-6 items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
-              <input
-                type="checkbox"
-                checked={useQpc}
-                onChange={(e) => setUseQpc(e.target.checked)}
-                className={checkboxClasses}
-              />
-              Queso Pump Charms (×2 pump)
+            <label className={labelClasses}>
+              Pump charm
+              <select
+                className={selectClasses}
+                value={useQpc ? pumpCharm : ''}
+                onChange={(e) => {
+                  const charm = e.target.value;
+                  setEntries((current) => ({
+                    ...current,
+                    useQpc: charm !== '',
+                    pumpCharm: charm in PUMP_CHARMS ? (charm as PumpCharm) : current.pumpCharm,
+                  }));
+                }}
+              >
+                <option value="">None</option>
+                {Object.entries(PUMP_CHARMS).map(([id, charm]) => (
+                  <option key={id} value={id}>
+                    {charm.name} (+{charm.extra} {charm.extra === 1 ? 'pump' : 'pumps'} per catch)
+                  </option>
+                ))}
+              </select>
             </label>
           </fieldset>
           {JSON.stringify(entries) !== JSON.stringify(EMPTY) && (
-            <button type="button" className={startOverClasses} onClick={() => setEntries(EMPTY)}>
-              Start over
-            </button>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <CopyPlanLink plan={entries} />
+              <button type="button" className={startOverClasses} onClick={() => setEntries(EMPTY)}>
+                Start over
+              </button>
+            </div>
           )}
         </form>
       </CalculatorWorkspace>

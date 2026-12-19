@@ -1,4 +1,5 @@
 'use client';
+import { CopyPlanLink } from '@/components/field-guide/copy-plan-link';
 import {
   RegionalBonusFields,
   savedGear,
@@ -469,7 +470,7 @@ function Calculator({
           />
           <div className="grid items-start gap-5 md:grid-cols-2">
             <fieldset className={clsx(styles.panel, 'space-y-4')}>
-              <legend className={styles.legend}>Traps</legend>
+              <legend className={styles.legend}>Your traps</legend>
               <ItemPicker
                 powerType="shadow"
                 label="Shadow weapon"
@@ -593,9 +594,12 @@ function Calculator({
             </div>
           </div>
           {JSON.stringify(toSaved(entries)) !== JSON.stringify(EMPTY_SAVED) && (
-            <button type="button" className={startOverClasses} onClick={() => loadGear(EMPTY)}>
-              Start over
-            </button>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <CopyPlanLink plan={toSaved(entries)} />
+              <button type="button" className={startOverClasses} onClick={() => loadGear(EMPTY)}>
+                Start over
+              </button>
+            </div>
           )}
         </form>
       </CalculatorWorkspace>
@@ -792,7 +796,7 @@ function nightSummary(night: Night) {
   if (night.reachedDawn) {
     return (
       <>
-        Dawn in {hunts} with {whole(night.wallLeft)} HP left.
+        Dawn in {hunts} with {whole(night.wallLeft)} wall health left.
       </>
     );
   }
@@ -830,7 +834,7 @@ const nights = (count: number) => `${formatNumber(count)} ${count === 1 ? 'night
 
 function planSummary(result: Plan) {
   if (result.complete) return 'You have the materials for every upgrade.';
-  if (result.stall) return `Plan stalls at ${result.stall.upgrade.name}.`;
+  if (result.stall) return `You can’t afford ${result.stall.upgrade.name} with this plan.`;
   const first = result.upgrades[0];
   const firstNight = result.nights.find((night) => night.bought.length);
   if (!result.boughtNow.length && !firstNight) return 'No estimate for the next upgrade.';
@@ -960,21 +964,21 @@ function NightTable({
       <details className={clsx('mt-3', mutedClasses)}>
         <summary className="cursor-pointer font-semibold text-(--plum)">Trap choice and wall damage</summary>
         <p className="mt-2">
-          Each phase uses the trap that costs the least HP per step. Rates come from{' '}
+          Each phase uses the trap that costs the least wall health per step. Rates come from{' '}
           <PageLink href="https://www.mhct.win/">MHCT</PageLink>.
         </p>
         <ul className="mt-1 space-y-1">
           <li>
-            A miss costs 3 HP. Theft or no attraction costs 5. A{' '}
+            A miss costs 3 wall health. Theft or no attraction costs 5. A{' '}
             <PageLink href={itemHref(SHIELDING_CHARM)}>Shielding Charm</PageLink> prevents theft.
           </li>
           <li>
-            A missed <PageLink href={mouseHref('nightfire_wallbreak')}>Nightfire</PageLink> costs 10 HP. A{' '}
+            A missed <PageLink href={mouseHref('nightfire_wallbreak')}>Nightfire</PageLink> costs 10 wall health. A{' '}
             <PageLink href={mouseHref('battering_ram_night')}>Battering Ram</PageLink> costs 15, even on a catch.
           </li>
-          <li>Each Moat level saves 1 HP per hit.</li>
+          <li>Each Moat level saves 1 wall health per hit.</li>
           <li>
-            A missed <PageLink href={mouseHref('nightmancer')}>Nightmancer</PageLink> sets you back 3 hunts.
+            A missed <PageLink href={mouseHref('nightmancer')}>Nightmancer</PageLink> moves the night back 3 hunts.
           </li>
         </ul>
       </details>
@@ -1007,8 +1011,15 @@ function PlanSection({ result }: { result: Plan }) {
       ) : (
         <>
           <p className={clsx('mt-1', mutedClasses)}>
-            You need {formatNumber(Math.ceil(result.short.howlite - 1e-9))} more Howlite and{' '}
-            {formatNumber(Math.ceil(result.short.bloodstone - 1e-9))} more Bloodstone.
+            You need{' '}
+            {[
+              [Math.ceil(result.short.howlite - 1e-9), 'Howlite'] as const,
+              [Math.ceil(result.short.bloodstone - 1e-9), 'Bloodstone'] as const,
+            ]
+              .filter(([amount]) => amount > 0)
+              .map(([amount, name]) => `${formatNumber(amount)} more ${name}`)
+              .join(' and ')}
+            .
           </p>
           {result.boughtNow.length > 0 && (
             <p className={clsx('mt-1', mutedClasses)}>You can buy {upgradeNames(result.boughtNow)} now.</p>
@@ -1101,7 +1112,7 @@ function PlanSection({ result }: { result: Plan }) {
           {result.nights.length > 0 && (
             <p className={clsx('mt-3', mutedClasses)}>
               Full repairs cost 1 <PageLink href={itemHref('meteorite_piece_craft_item')}>Meteorite Piece</PageLink> per
-              HP. Each night ends at Dawn or when the wall falls.
+              point of wall health. Each night ends at Dawn or when the wall falls.
             </p>
           )}
         </>

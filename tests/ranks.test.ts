@@ -41,6 +41,11 @@ describe('cleanNumber', () => {
   ])('%p (decimal %p) → %p', (input, decimal, expected) => {
     expect(cleanNumber(input, decimal)).toBe(expected);
   });
+
+  test('a comma can stand for the decimal point in a percentage', () => {
+    expect(cleanNumber('42,5', true, true)).toBe('42.5');
+    expect(cleanNumber('42,5', true)).toBe('425');
+  });
 });
 
 describe('rankUp', () => {

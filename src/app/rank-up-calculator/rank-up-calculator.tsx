@@ -1,14 +1,17 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 
 import { Announce } from '@/components/announce';
 import { GameImage } from '@/components/game-image';
 import { Input } from '@/components/input';
 import { Link } from '@/components/link';
+import { PageLink } from '@/components/page-link';
 import { loadMouseIndex, type IndexedMouse } from '@/lib/client-index';
 import { cleanNumber, findMouseByName, rankUp, type RankTitle } from '@/lib/rank-up';
+import { WHOLE_NUMBERS_ONLY, useWholeNumbers } from '@/lib/whole-number';
+import { WISDOM_ITEM_URL } from '@/lib/titles';
 import { formatCount, formatNumber } from '@/utils';
 import { labelClasses } from '@/components/field-guide/calculator';
 import styles from '@/components/field-guide/calculator.module.css';
@@ -112,7 +115,6 @@ export function RankUpCalculator({
   /** Off for the prerendered fallback, which mustn't rewrite a link it couldn't read. */
   syncUrl: boolean;
 }) {
-  const router = useRouter();
   const pathname = usePathname();
   const [entries, setEntries] = useState<Entries>(() => ({
     title: titles[0].id,
@@ -129,8 +131,9 @@ export function RankUpCalculator({
   const titleIndex = (id: string) => titles.findIndex((title) => title.id === id);
   const currentIndex = Math.max(0, titleIndex(entries.title));
   const targetIndex = titleIndex(entries.target);
-  const progress = cleanNumber(entries.progress, true);
+  const progress = cleanNumber(entries.progress, true, true);
   const exactWisdom = cleanNumber(entries.wisdom);
+  const { refused, accept } = useWholeNumbers();
   const mouseName = entries.mouse;
   const perHunt = Number(cleanNumber(entries.perhunt, true)) || 0;
 
@@ -177,7 +180,7 @@ export function RankUpCalculator({
     } catch {
       // Blocked storage has nothing saved to remove.
     }
-    if (syncUrl) router.replace(pathname, { scroll: false });
+    if (syncUrl) window.history.replaceState(null, '', pathname);
   };
   const started =
     entries.title !== titles[0].id ||
@@ -194,7 +197,7 @@ export function RankUpCalculator({
     const params = new URLSearchParams();
     for (const key of KEYS) if (next[key]) params.set(key, next[key]);
     const query = params.toString();
-    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+    window.history.replaceState(null, '', query ? `${pathname}?${query}` : pathname);
   };
 
   const {
@@ -247,24 +250,35 @@ export function RankUpCalculator({
                 value={progress}
                 disabled={Boolean(exactWisdom) || !next}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                  change({ progress: cleanNumber(e.target.value, true) })
+                  change({ progress: cleanNumber(e.target.value, true, true) })
                 }
               />
             </label>
 
-            <label className={labelClasses}>
+            <div className={labelClasses}>
               <span>
-                Exact wisdom <span className={hintClasses}>(optional, replaces the title and progress)</span>
+                <PageLink href={WISDOM_ITEM_URL}>Exact wisdom</PageLink>{' '}
+                <label htmlFor="exact-wisdom" className={hintClasses}>
+                  <span className="sr-only">Exact wisdom </span>(optional, replaces the title and progress)
+                </label>
               </span>
               <Input
+                id="exact-wisdom"
                 type="text"
                 inputMode="numeric"
                 autoComplete="off"
                 placeholder="e.g. 7,500,000"
                 value={exactWisdom ? formatNumber(Number(exactWisdom)) : ''}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => change({ wisdom: cleanNumber(e.target.value) })}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                  accept(e.target.value, (wisdom) => change({ wisdom }))
+                }
               />
-            </label>
+              {refused && (
+                <p role="alert" className="mt-1 text-xs text-rose-700 dark:text-rose-400">
+                  {WHOLE_NUMBERS_ONLY}
+                </p>
+              )}
+            </div>
 
             <ItemPicker
               label="Target title"
@@ -389,7 +403,7 @@ export function RankUpCalculator({
                     >
                       catch rate estimator
                     </Link>{' '}
-                    and choose “Hunts to your next title at this pace” to use its estimate.
+                    and choose “Hunts to your next title with this setup” to use its estimate.
                   </p>
                 )}
               </div>

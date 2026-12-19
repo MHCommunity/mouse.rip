@@ -16,7 +16,9 @@
 // stops intensity falling. Two figures aren't the sheet's. Missing Ful'Mina costs 15%, as MHWiki and Silvermane's guide
 // both have it, where the sheet uses 10% for every boss. And with real catch rates, the element you aren't feeding
 // loses what the guide says each hunt does to it: 3% for a catch, 2% for a miss, and 3% when nothing is attracted.
-// The sheet's flat 3% is still the fallback for a phase given without odds.
+// The sheet's flat 3% is still the fallback for a phase given without odds. A third: the sheet lets an element sit at
+// 100% whenever catches there would add more than misses take away, but intensity stops at 100%, so every miss at max
+// drops it back into high.
 //
 // A few of the sheet's formulas don't do what its notes say, and this follows the notes: catches while climbing
 // count the catch rate, equalising stops gaining once a phase is full, the Dragonvine used climbing to Storm max is
@@ -107,6 +109,11 @@ export interface Step {
   litGain?: number;
   /** What the element you aren't feeding loses per hunt. Left out, it's the sheet's flat 3%. */
   idleLoss?: number;
+  /**
+   * What a hunt loses at 100%, where a catch has nothing left to add. Only the max phase needs it. Left out, it's
+   * whatever `gain` loses.
+   */
+  fall?: number;
 }
 
 const idleLossOf = (step: Step) => step.idleLoss ?? IDLE_LOSS;
@@ -157,6 +164,7 @@ export function toStep(odds: Odds, catchGain: number, boss?: string): Step {
     gain: intensityPerHunt(odds, catchGain, false, boss),
     litGain: intensityPerHunt(odds, catchGain, true, boss),
     idleLoss: idleLossPerHunt(odds),
+    fall: -intensityPerHunt(odds, 0, false, boss),
   };
 }
 
@@ -170,13 +178,15 @@ export function levelAt(intensity: number): Level {
 const CLIMB: readonly Exclude<Level, 'max'>[] = ['low', 'medium', 'high'];
 
 /**
- * Share of hunts spent in high once an element has reached max: none if max holds by itself, otherwise the share
- * that balances high's climb against max's fall.
+ * Share of hunts spent in high once an element has reached max: none if nothing lowers it there, otherwise the share
+ * that balances high's climb against max's fall. Intensity can't pass 100%, so a catch at max adds nothing and only
+ * the misses count.
  */
 export function highShareAtTop(high: Step, max: Step): number {
-  if (max.gain >= 0) return 0;
+  const fall = max.fall ?? -max.gain;
+  if (fall <= 0) return 0;
   if (high.gain <= 0) return 1;
-  return Math.min(1, -max.gain / (high.gain - max.gain));
+  return Math.min(1, fall / (high.gain + fall));
 }
 
 /** Hunts to collect `amount` of a drop while bouncing between high and max. */
@@ -338,7 +348,7 @@ export function farmScales(
   perCatch: Record<Level, number>,
 ): { hunts: number; fuel: number } {
   if (amount <= 0) return { hunts: 0, fuel: 0 };
-  const lit = (step: Step): Step => (fuelLit ? { ...step, gain: step.litGain ?? step.gain } : step);
+  const lit = (step: Step): Step => (fuelLit ? { ...step, gain: step.litGain ?? step.gain, fall: 0 } : step);
   const hunts = huntsAtTop(amount, lit(steps.high), lit(steps.max), perCatch);
   return { hunts, fuel: fuelLit ? hunts : 0 };
 }

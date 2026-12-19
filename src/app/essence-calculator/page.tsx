@@ -4,20 +4,23 @@ import Image from 'next/image';
 import React, { useEffect, type ChangeEvent } from 'react';
 
 import { useStoredState } from '@/lib/use-stored-state';
+import { WHOLE_NUMBERS_ONLY, useWholeNumbers } from '@/lib/whole-number';
 
-import { Button } from '@/components/button';
+import { CopyPlanLink } from '@/components/field-guide/copy-plan-link';
+import { startOverClasses } from '../catch-rate-estimator/fields';
 import { Input } from '@/components/input';
+import { Announce } from '@/components/announce';
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import { essenceIcon } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
 import { PageLink } from '@/components/page-link';
 
 import { formatNumber } from '@/utils';
 import styles from '@/components/field-guide/calculator.module.css';
-import { toolArt } from '@/components/field-guide/tools';
 
 const ESSENCES: string[] = ['Aleth', 'Ber', 'Cynd', 'Dol', 'Est', 'Fel', 'Gur', 'Hix', 'Icuri'];
 
-/** Craft every 3 of an essence up into 1 of the next, all the way to Icuri. */
+/** Craft every 3 of an essence, with 1 Essence Prism, up into 1 of the next, all the way to Icuri. */
 function calculateFinalEssences(base: number[]): number[] {
   const result = [...base];
 
@@ -69,10 +72,10 @@ export default function EssenceCalculator() {
     parseAmounts,
   );
 
+  const { refused, accept } = useWholeNumbers();
   const handleChange = (idx: number, value: string) => {
-    const newAmounts = [...amounts];
-    newAmounts[idx] = value.replace(/[^0-9]/g, '');
-    setAmounts(newAmounts);
+    // Past 15 digits a number stops being exact.
+    accept(value, (digits) => setAmounts(amounts.with(idx, digits.slice(0, 15))));
   };
 
   useEffect(() => {
@@ -98,6 +101,8 @@ export default function EssenceCalculator() {
   const hasInput = amounts.some((a) => a !== '');
   const craftableFromLower = computeCraftables(base);
   const finalCounts = calculateFinalEssences(base);
+  // Each craft takes one prism, whatever the tier.
+  const prisms = craftableFromLower.reduce((sum, crafts) => sum + crafts, 0);
 
   return (
     <>
@@ -105,7 +110,7 @@ export default function EssenceCalculator() {
         items={[{ name: 'Home', href: '/' }, { name: 'Tools', href: '/tools' }, { name: 'Essence calculator' }]}
       />
       <PageHeader
-        image={toolArt['essence-calculator']}
+        {...essenceIcon}
         title="Essence calculator"
         description={
           <>
@@ -145,25 +150,46 @@ export default function EssenceCalculator() {
               </div>
             ))}
           </div>
+          {refused && (
+            <p role="alert" className="mt-1 text-xs text-rose-700 dark:text-rose-400">
+              {WHOLE_NUMBERS_ONLY}
+            </p>
+          )}
           {hasInput && (
-            <Button
-              outline
-              onClick={() => {
-                setAmounts(Array(ESSENCES.length).fill(''));
-                document.getElementById(`essence-${ESSENCES[0]}`)?.focus();
-              }}
-            >
-              Start over
-            </Button>
+            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+              <CopyPlanLink plan={amounts} />
+              <button
+                type="button"
+                className={startOverClasses}
+                onClick={() => {
+                  setAmounts(Array(ESSENCES.length).fill(''));
+                  document.getElementById(`essence-${ESSENCES[0]}`)?.focus();
+                }}
+              >
+                Start over
+              </button>
+            </div>
           )}
         </form>
         <section id="results" className={`${styles.panel} ${styles.result}`} aria-labelledby="crafted-heading">
           <h2 id="crafted-heading" className={styles.subheading}>
             After crafting
           </h2>
-          <div aria-live="polite" aria-atomic="true" className="mt-3 text-sm/6">
+          <Announce>
+            {hasInput
+              ? finalCounts
+                  .map((count, index) => (count > 0 ? `${formatNumber(count)} ${ESSENCES[index]}` : ''))
+                  .filter(Boolean)
+                  .reverse()
+                  .join(', ') || 'Nothing to craft.'
+              : ''}
+          </Announce>
+          <div className="mt-3 text-sm/6">
             {!craftableFromLower.some((n) => n > 0) && (
-              <p>{hasInput && <>Nothing to craft. </>}Three of one essence make one of the next tier, up to Icuri.</p>
+              <p>
+                {hasInput && <>Nothing to craft. </>}Three of one essence and one Essence Prism make one of the next
+                tier, up to Icuri.
+              </p>
             )}
             <ul className="divide-y divide-(--line)">
               {finalCounts
@@ -182,6 +208,11 @@ export default function EssenceCalculator() {
                 )
                 .reverse()}
             </ul>
+            {prisms > 0 && (
+              <p className="mt-3">
+                Crafting all of it uses {formatNumber(prisms)} Essence {prisms === 1 ? 'Prism' : 'Prisms'}.
+              </p>
+            )}
           </div>
         </section>
       </div>

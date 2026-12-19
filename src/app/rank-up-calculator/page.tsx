@@ -1,13 +1,13 @@
 import React, { Suspense } from 'react';
 
-import { toolArt } from '@/components/field-guide/tools';
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import { pageIcons } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
 import { PageLink } from '@/components/page-link';
 
 import { titleImageUrl } from '@/lib/image-urls';
 import { getTitles } from '@/lib/site-data';
-import { WISDOM_BY_TITLE } from '@/lib/titles';
+import { WISDOM_BY_TITLE, WISDOM_ITEM_URL } from '@/lib/titles';
 import { ToolJsonLd } from '@/components/json-ld';
 import { ogCard, pageMetadata } from '@/seo';
 import { RankUpCalculator, RankUpCalculatorFromUrl, type RankTitle } from './rank-up-calculator';
@@ -20,7 +20,11 @@ const tool = {
 
 export const metadata = pageMetadata({
   ...tool,
-  image: ogCard({ title: 'Rank-up calculator', icon: 'trending-up', accent: 'amber' }),
+  image: ogCard({
+    title: 'Rank-up calculator',
+    icon: 'trending-up',
+    accent: pageIcons['/rank-up-calculator'].iconColor,
+  }),
 });
 
 export default function RankUpCalculatorPage() {
@@ -44,12 +48,11 @@ export default function RankUpCalculatorPage() {
         title="Rank-up calculator"
         description={
           <>
-            Use your title and progress, or check the{' '}
-            <PageLink href="https://www.mousehuntgame.com/item.php?item_type=wisdom_stat_item">Wisdom</PageLink> item in
-            your inventory for the exact amount.
+            Use your title and progress, or check the <PageLink href={WISDOM_ITEM_URL}>Wisdom</PageLink> item in your
+            inventory for the exact amount.
           </>
         }
-        image={toolArt['rank-up-calculator']}
+        {...pageIcons['/rank-up-calculator']}
       />
       {/* The calculator reads a shared link's entries with useSearchParams, which needs a Suspense boundary to prerender. */}
       <Suspense fallback={<RankUpCalculator titles={titles} syncUrl={false} />}>

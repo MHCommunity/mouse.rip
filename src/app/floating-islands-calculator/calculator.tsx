@@ -1,5 +1,6 @@
 'use client';
 
+import { CopyPlanLink } from '@/components/field-guide/copy-plan-link';
 import { GearLoader } from '@/components/field-guide/saved-setups';
 import { loadCatchRateData } from '@/lib/client-index';
 import { buildCatalog } from '@/lib/catch-rate/data';
@@ -8,6 +9,7 @@ import clsx from 'clsx';
 import React, { type ChangeEvent } from 'react';
 
 import { useStoredState } from '@/lib/use-stored-state';
+import { WHOLE_NUMBERS_ONLY, useWholeNumbers } from '@/lib/whole-number';
 import { startOverClasses } from '../catch-rate-estimator/fields';
 
 import { StatIcon } from '@/components/trap-stat';
@@ -188,6 +190,7 @@ export function FloatingIslandsCalculator({ islands }: { islands: Island[] }) {
     <K extends keyof Entries>(key: K) =>
     (value: Entries[K]) =>
       setEntries((current) => ({ ...current, [key]: value }));
+  const { refused, accept } = useWholeNumbers();
   const setTile = (index: number, tile: Tile) =>
     setEntries((current) => {
       const next = [...current.tiles] as Board;
@@ -365,9 +368,9 @@ export function FloatingIslandsCalculator({ islands }: { islands: Island[] }) {
                     type="text"
                     inputMode="numeric"
                     autoComplete="off"
-                    placeholder="e.g. 17631"
+                    placeholder="e.g. 17,631"
                     value={power}
-                    onChange={(e: ChangeEvent<HTMLInputElement>) => set('power')(e.target.value.replace(/[^0-9]/g, ''))}
+                    onChange={(e: ChangeEvent<HTMLInputElement>) => accept(e.target.value, set('power'))}
                   />
                 </label>
 
@@ -381,10 +384,15 @@ export function FloatingIslandsCalculator({ islands }: { islands: Island[] }) {
                     autoComplete="off"
                     placeholder="e.g. 82"
                     value={luck}
-                    onChange={(e: ChangeEvent<HTMLInputElement>) => set('luck')(e.target.value.replace(/[^0-9]/g, ''))}
+                    onChange={(e: ChangeEvent<HTMLInputElement>) => accept(e.target.value, set('luck'))}
                   />
                 </label>
               </div>
+              {refused && (
+                <p role="alert" className="mt-1 text-xs text-rose-700 dark:text-rose-400">
+                  {WHOLE_NUMBERS_ONLY}
+                </p>
+              )}
               <label className={labelClasses}>
                 {bossName} catch rate (%)
                 <Input
@@ -449,9 +457,12 @@ export function FloatingIslandsCalculator({ islands }: { islands: Island[] }) {
             </fieldset>
           </div>
           {JSON.stringify(entries) !== JSON.stringify(EMPTY) && (
-            <button type="button" className={startOverClasses} onClick={() => setEntries(EMPTY)}>
-              Start over
-            </button>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <CopyPlanLink plan={entries} />
+              <button type="button" className={startOverClasses} onClick={() => setEntries(EMPTY)}>
+                Start over
+              </button>
+            </div>
           )}
         </form>
       </CalculatorWorkspace>

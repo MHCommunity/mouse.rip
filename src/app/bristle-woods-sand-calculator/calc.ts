@@ -332,7 +332,8 @@ function row(step: StepKey, hunts: number, paladinMisses: number): Row {
  */
 export function catchWith(odds: StepOdds, sand: number): { hunts: number; catchChance: number } {
   const left = Math.floor(Math.max(0, sand));
-  const average = Math.floor(left / (1 + Math.max(0, odds.paladinMisses)));
+  // Rounded the way the breakdown rounds the same hunts into sand, so 4 sand reads as 4 hunts in both places.
+  const average = Math.round(left / (1 + Math.max(0, odds.paladinMisses)));
   return { hunts: left > 0 ? Math.max(1, average) : 0, catchChance: catchChanceWith(odds, left) };
 }
 

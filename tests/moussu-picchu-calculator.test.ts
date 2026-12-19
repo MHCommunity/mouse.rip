@@ -162,6 +162,19 @@ describe('vine farming', () => {
     expect(huntsAtTop(152, high, max, perCatch)).toBeCloseTo(100, 8);
   });
 
+  test('falls out of max on a miss even when catches there would add more', () => {
+    // Intensity stops at 100%, so the 6% a catch adds at max is lost and the misses still count.
+    const odds = { catch: 0.7, bossMiss: 0, miss: 0.2, noAttraction: 0.1 };
+    const max = toStep(odds, FORECASTER_CATCH_GAIN);
+    expect(max.gain).toBeGreaterThan(0);
+    expect(max.fall).toBeCloseTo(0.2 * 0.02 + 0.1 * 0.03, 10);
+    const high = { catchRate: 0.7, gain: 0.035 };
+    expect(highShareAtTop(high, max)).toBeCloseTo(0.007 / 0.042, 10);
+    // A lit Fire Bowl stops the fall, so Dragonvine hunts all stay at max.
+    const perCatch = { low: 0, medium: 0, high: 1, max: 2 };
+    expect(farmScales(140, { low: high, medium: high, high, max }, true, perCatch).hunts).toBeCloseTo(100, 8);
+  });
+
   test('stops early once there are enough vines, unless the element has to reach 100%', () => {
     const early = farmVines(1, WIND, VINES_PER_CATCH.arcane);
     expect(early.reachedMax).toBe(false);

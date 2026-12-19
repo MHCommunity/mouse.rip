@@ -56,7 +56,7 @@ test('the essence summary counts leftovers once and clearing returns focus to Al
 });
 
 test('the style guide changes the real pump example in both themes', async ({ page }) => {
-  await page.goto('/field-guide/style-guide', { waitUntil: 'networkidle' });
+  await page.goto('/style-guide', { waitUntil: 'networkidle' });
   const palette = page.locator('#palette');
   const level = palette.getByRole('combobox', { name: 'Pump level' });
   await level.selectOption('6');
@@ -208,11 +208,11 @@ test('a saved Prestige setup restores its floor, keeps Bristle Woods charms and 
   await page.getByRole('button', { name: 'Select all codexes and pages' }).click();
   await expect(page.getByText('More auras and codexes (2)')).toBeVisible();
   await expect(floor).toHaveValue('100');
-  await page.getByLabel('Extra luck').fill('-4');
-  await page.getByLabel('Extra power').fill('-5');
+  await page.getByLabel('Luck', { exact: true }).fill('-4');
+  await page.getByLabel('Power bonus %').fill('-5');
   await page.reload({ waitUntil: 'networkidle' });
-  await expect(page.getByLabel('Extra luck')).toHaveValue('-4');
-  await expect(page.getByLabel('Extra power')).toHaveValue('-5');
+  await expect(page.getByLabel('Luck', { exact: true })).toHaveValue('-4');
+  await expect(page.getByLabel('Power bonus %')).toHaveValue('-5');
   await expect(floor).toHaveValue('100');
 
   await page.goto('/bristle-woods-sand-calculator', { waitUntil: 'networkidle' });
@@ -235,7 +235,6 @@ for (const [route, table] of [
     await page.getByLabel('Highest Umbra floor').fill('100');
     await expect.poll(() => region.innerText()).not.toBe(before);
     await page.getByText(/More auras and codexes/).click();
-    await page.getByText('Codex of Valour', { exact: true }).click();
     await expect(page.getByLabel('Magic Page')).toBeVisible();
     await expect(page.getByLabel('Noble Page')).toBeVisible();
     await expect(page.getByLabel('Dusty Page')).toHaveCount(0);

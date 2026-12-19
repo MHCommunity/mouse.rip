@@ -1,4 +1,5 @@
 'use client';
+import { CopyPlanLink } from '@/components/field-guide/copy-plan-link';
 import {
   RegionalBonusFields,
   savedGear,
@@ -53,7 +54,7 @@ import {
   type Repair,
   type WholeCycle,
 } from './calc';
-import { LOCATION, PAGODA, TRAINING_GROUNDS, TOAST_SHEET, ULVER_SHEET } from './data';
+import { LOCATION, PAGODA, TRAINING_GROUNDS } from './data';
 
 const LEVELS = Array.from({ length: MAX_BATTERY }, (_, i) => i + 1);
 
@@ -563,7 +564,7 @@ function Calculator({
                     {options.outsideCheese.map(({ type, name }) => (
                       <option key={type} value={type}>
                         {name}
-                        {!trainingEnerchi[type] && ' (No sample)'}
+                        {!trainingEnerchi[type] && ' (no sample)'}
                       </option>
                     ))}
                   </select>
@@ -584,7 +585,7 @@ function Calculator({
                   </label>
                   <span className={hintClasses} id="rate-source">
                     {!valid ? (
-                      'Enter a nonnegative rate with up to six decimal places.'
+                      'Enter a number that is 0 or more.'
                     ) : measured !== '' ? (
                       <>
                         Using your average, including bonuses and misses.{' '}
@@ -608,9 +609,12 @@ function Calculator({
             </div>
           </div>
           {JSON.stringify(toSaved(entries)) !== JSON.stringify(EMPTY_SAVED) && (
-            <button type="button" className={startOverClasses} onClick={() => loadGear(EMPTY)}>
-              Start over
-            </button>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <CopyPlanLink plan={toSaved(entries)} />
+              <button type="button" className={startOverClasses} onClick={() => loadGear(EMPTY)}>
+                Start over
+              </button>
+            </div>
           )}
         </form>
       </CalculatorWorkspace>
@@ -723,8 +727,8 @@ function Headline({
         <strong className={strongClasses}>Next charge</strong>{' '}
         {balance.net >= 0 ? (
           <>
-            This cycle pays for the next charge
-            {wholeNet(balance.net) > 0 && <> with {formatNumber(wholeNet(balance.net))} Enerchi to spare</>}.
+            This cycle returns enough Enerchi for the next charge
+            {wholeNet(balance.net) > 0 && <> with {formatNumber(wholeNet(balance.net))} Enerchi left over</>}.
           </>
         ) : (
           <>
@@ -995,11 +999,7 @@ function Notes() {
         Enerchi, so they aren't counted.
       </p>
       <p className={noteClasses}>
-        Attraction and drop rates come from <PageLink href="https://www.mhct.win/">MHCT</PageLink>. The battery table,
-        the drain per hunt, and the cheese suggested for each level are from Toast's{' '}
-        <PageLink href={TOAST_SHEET}>Furoma Rift Battery Calculator</PageLink>. The Enerchi each mouse drops, smashing
-        Rift Blossom Branches, and hunting in the Training Grounds to cover a shortfall are from Ulver's{' '}
-        <PageLink href={ULVER_SHEET}>Furoma Rift Cycle Calculator</PageLink>.
+        Attraction and drop rates come from <PageLink href="https://www.mhct.win/">MHCT</PageLink>.
       </p>
     </section>
   );

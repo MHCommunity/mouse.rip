@@ -38,9 +38,23 @@ export interface PumpOptions {
   useMagicEssence: boolean;
   /** Whether the Overgrown Ember Stone Base is equipped (+50% pump). */
   useOesb: boolean;
-  /** Whether Queso Pump Charms are armed (×2 pump). */
+  /** Whether a pump charm is armed while pumping. */
   useQpc: boolean;
+  /** Which one. Left out, it's the original Queso Pump Charm. */
+  pumpCharm?: PumpCharm;
 }
+
+/**
+ * Extra pumps a catch gives with each charm armed, on top of the hunt's own. The game's item text: the Queso Pump
+ * Charm "causes an additional pump", the Super pumps double that and the Extreme quadruple. The extra pumps ignore
+ * other bonuses, such as the Overgrown Ember Stone Base's.
+ */
+export const PUMP_CHARMS = {
+  pump: { name: 'Queso Pump Charm', extra: 1 },
+  super: { name: 'Super Queso Pump Charm', extra: 2 },
+  extreme: { name: 'Extreme Queso Pump Charm', extra: 4 },
+} as const;
+export type PumpCharm = keyof typeof PUMP_CHARMS;
 
 export interface StrategyResult {
   /** Cheese tier index (0–4). */
@@ -64,10 +78,10 @@ export interface StrategyResult {
   essenceSavedPercent: number;
 }
 
-function pumpRate({ pumpLevel, useOesb, useQpc }: PumpOptions): number {
-  const qpc = useQpc ? 2 : 1;
+function pumpRate({ pumpLevel, useOesb, useQpc, pumpCharm = 'pump' }: PumpOptions): number {
+  const charm = useQpc ? PUMP_CHARMS[pumpCharm].extra : 0;
   const oesb = useOesb ? 0.5 : 0;
-  return PUMP_LEVELS[pumpLevel - 1] * (qpc + oesb);
+  return PUMP_LEVELS[pumpLevel - 1] * (1 + charm + oesb);
 }
 
 function attempts(catches: number, percent = 100) {

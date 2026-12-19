@@ -1,4 +1,5 @@
 'use client';
+import { CopyPlanLink } from '@/components/field-guide/copy-plan-link';
 import {
   RegionalBonusFields,
   savedGear,
@@ -271,7 +272,7 @@ function Calculator({
         summary={
           <>
             {result ? <Headline result={result} sand={Math.max(0, Math.floor(sand ?? 0))} /> : null}
-            {!result && <GearPrompt required={{ 'a Rift trap': entries.weapon, 'a base': entries.base }} />}
+            {!result && <GearPrompt required={{ 'a Rift weapon': entries.weapon, 'a base': entries.base }} />}
           </>
         }
       >
@@ -385,9 +386,12 @@ function Calculator({
             </fieldset>
           </div>
           {JSON.stringify(toSaved(entries)) !== JSON.stringify(EMPTY_SAVED) && (
-            <button type="button" className={startOverClasses} onClick={() => loadGear(EMPTY)}>
-              Start over
-            </button>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <CopyPlanLink plan={toSaved(entries)} />
+              <button type="button" className={startOverClasses} onClick={() => loadGear(EMPTY)}>
+                Start over
+              </button>
+            </div>
           )}
         </form>
       </CalculatorWorkspace>
@@ -447,7 +451,7 @@ function Headline({ result, sand }: { result: Plan; sand: number }) {
         <p>
           <strong className={strongClasses}>{STALL[result.step]}</strong>
         </p>
-        <p className={mutedClasses}>Try a stronger trap or more luck.</p>
+        <p className={mutedClasses}>Try a stronger weapon or more luck.</p>
       </>
     );
   }
@@ -503,8 +507,9 @@ function Headline({ result, sand }: { result: Plan; sand: number }) {
           </>
         ) : (
           <>
-            Your {formatNumber(sand)} Time Sand covers {formatNumber(result.reached)}{' '}
-            {result.reached === 1 ? 'catch' : 'catches'} and is about{' '}
+            Your {formatNumber(sand)} Time Sand covers {formatNumber(result.reached - result.catches)}{' '}
+            {result.catches > 0 && 'more '}
+            {result.reached - result.catches === 1 ? 'catch' : 'catches'} and is about{' '}
             <strong className={strongClasses}>{formatNumber(result.short)}</strong> short of the expected cost
             {tier && <> of the {box.name}</>}.{result.shortfall && <> In the next run, it {where(result.shortfall)}.</>}
           </>

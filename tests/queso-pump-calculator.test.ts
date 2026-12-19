@@ -29,3 +29,12 @@ test('zero rates rule out only strategies that depend on that stage and cheese',
   expect(tiers({ ...perfect, quarry: [100, 0, 100, 100, 100] })).toEqual([0, 2, 3, 4]);
   expect(tiers({ ...perfect, river: 0 })).toEqual([]);
 });
+test('Super and Extreme pump charms add two and four pumps to each catch', () => {
+  const pumping = (pumpCharm?: 'pump' | 'super' | 'extreme') =>
+    calculateStrategies({ ...plan, useQpc: pumpCharm !== undefined, pumpCharm })[0].pumping;
+  const none = pumping();
+  // Level 6 pumps 30 a catch, so each charm divides the pumping hunts by 2, 3 and 5.
+  expect(pumping('pump')).toBe(Math.ceil(none / 2));
+  expect(pumping('super')).toBe(Math.ceil(none / 3));
+  expect(pumping('extreme')).toBe(Math.ceil(none / 5));
+});

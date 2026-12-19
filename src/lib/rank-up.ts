@@ -8,9 +8,13 @@ export interface RankTitle {
   image: string;
 }
 
-/** Digits only, with an optional decimal part when `decimal` is set. */
-export function cleanNumber(value: string, decimal = false): string {
-  const stripped = value.replace(decimal ? /[^0-9.]/g : /[^0-9]/g, '');
+/**
+ * Digits only, with an optional decimal part when `decimal` is set. `commaDecimal` reads a comma as the decimal
+ * point, for a percentage typed as "42,5".
+ */
+export function cleanNumber(value: string, decimal = false, commaDecimal = false): string {
+  const typed = decimal && commaDecimal ? value.replaceAll(',', '.') : value;
+  const stripped = typed.replace(decimal ? /[^0-9.]/g : /[^0-9]/g, '');
   if (!decimal) return stripped;
   const [whole, ...rest] = stripped.split('.');
   return rest.length > 0 ? `${whole}.${rest.join('')}` : whole;

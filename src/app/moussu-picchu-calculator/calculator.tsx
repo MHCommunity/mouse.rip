@@ -1,4 +1,5 @@
 'use client';
+import { CopyPlanLink } from '@/components/field-guide/copy-plan-link';
 import {
   RegionalBonusFields,
   savedGear,
@@ -539,9 +540,12 @@ function Calculator({
             </div>
           </div>
           {JSON.stringify(toSaved(entries)) !== JSON.stringify(EMPTY_SAVED) && (
-            <button type="button" className={startOverClasses} onClick={() => loadGear(EMPTY)}>
-              Start over
-            </button>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <CopyPlanLink plan={toSaved(entries)} />
+              <button type="button" className={startOverClasses} onClick={() => loadGear(EMPTY)}>
+                Start over
+              </button>
+            </div>
           )}
         </form>
       </CalculatorWorkspace>
@@ -582,13 +586,13 @@ function Headline({ result, target }: { result: Plan; target: number }) {
         {result.stalls.map((stall) => (
           <p key={stall.element}>
             <strong className={strongClasses}>
-              {ELEMENT_NAME[stall.element]} stalls at {stall.level}
+              {ELEMENT_NAME[stall.element]} stops rising at {stall.level}
             </strong>
             . This setup can’t raise {stall.element} to 100% at this rate.
           </p>
         ))}
         <p className="mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400">
-          Try a stronger trap, more luck, or the Forecaster Base.
+          Try a stronger weapon, more luck or the Forecaster Base.
           {result.stalls.some((stall) => stall.element === 'storm') && (
             <> For Storm, try lighting the Fire Bowl sooner.</>
           )}
@@ -874,7 +878,7 @@ function PhaseTable({ phases, condenser }: { phases: Phases; condenser: boolean 
       </TableRegion>
       <p className="mt-3 text-sm/6 text-zinc-600 dark:text-zinc-400">
         Attraction and drop rates come from <PageLink href="https://www.mhct.win/">MHCT</PageLink>. Glowing Gruyere
-        draws the same mice everywhere, so the potion step uses whichever of your traps catches them best.
+        attracts the same mice everywhere, so the potion step uses whichever of your traps catches them best.
       </p>
     </section>
   );

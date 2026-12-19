@@ -1,16 +1,19 @@
 'use client';
 
 import clsx from 'clsx';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import React, { Suspense, useState } from 'react';
 
 import { Metrics } from '@/components/field-guide/calculator';
 import styles from '@/components/field-guide/calculator.module.css';
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/16/solid';
 import { Input } from '@/components/input';
-import { toolArt } from '@/components/field-guide/tools';
+import { Announce } from '@/components/announce';
 import { formatNumber } from '@/utils';
+import { startOverClasses } from '../catch-rate-estimator/fields';
+import { WHOLE_NUMBERS_ONLY, useWholeNumbers } from '@/lib/whole-number';
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import { floorsIcon } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
 
 interface FloorGroup {
@@ -30,6 +33,8 @@ const FLOOR_ORDER: FloorGroup[] = [
 ];
 
 // Leave room for the last floor shown, three full cycles from the one entered.
+/** Nobody climbs past a seven-digit floor, and a longer number breaks the headline across two lines. */
+const MAX_DIGITS = 7;
 const LAST_START = Number.MAX_SAFE_INTEGER - (3 * FLOOR_ORDER.length - 1);
 
 /** Rotate the cycle so the entered floor's type comes first. */
@@ -47,11 +52,7 @@ export default function ValourRiftFloorsPage() {
       <Breadcrumbs
         items={[{ name: 'Home', href: '/' }, { name: 'Tools', href: '/tools' }, { name: 'Valour Rift floors' }]}
       />
-      <PageHeader
-        title="Valour Rift floors"
-        description="Floor types repeat every eight floors."
-        image={toolArt['valour-rift-floors']}
-      />
+      <PageHeader title="Valour Rift floors" description="Floor types repeat every eight floors." {...floorsIcon} />
       {/* useSearchParams needs a Suspense boundary so the header can still be prerendered. */}
       {/* Until the link's floor is readable, show the full cycle rather than nothing. */}
       <Suspense fallback={<ValourRiftFloors initialFloor="" syncUrl={false} />}>
@@ -63,7 +64,12 @@ export default function ValourRiftFloorsPage() {
 
 function ValourRiftFloorsFromUrl() {
   const searchParams = useSearchParams();
-  return <ValourRiftFloors initialFloor={(searchParams.get('floor') ?? '').replace(/\D/g, '')} syncUrl />;
+  return (
+    <ValourRiftFloors
+      initialFloor={(searchParams.get('floor') ?? '').replace(/\D/g, '').slice(0, MAX_DIGITS)}
+      syncUrl
+    />
+  );
 }
 
 function ValourRiftFloors({
@@ -74,9 +80,9 @@ function ValourRiftFloors({
   /** Off for the prerendered fallback, which mustn't rewrite a link it couldn't read. */
   syncUrl: boolean;
 }) {
-  const router = useRouter();
   const pathname = usePathname();
   const [currentFloor, setCurrentFloor] = useState(initialFloor);
+  const { refused, accept } = useWholeNumbers();
 
   const changeFloor = (value: string) => {
     setCurrentFloor(value);
@@ -86,7 +92,8 @@ function ValourRiftFloors({
     if (value) params.set('floor', value);
     else params.delete('floor');
     const query = params.toString();
-    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+    // Written straight to the address bar: router.replace would ask the server for the page again on every change.
+    window.history.replaceState(null, '', query ? `${pathname}?${query}` : pathname);
   };
 
   const floorNum = Number(currentFloor);
@@ -117,7 +124,7 @@ function ValourRiftFloors({
             pattern="[0-9]*"
             autoComplete="off"
             placeholder="e.g. 12"
-            onChange={(e) => changeFloor(e.target.value.replace(/\D/g, ''))}
+            onChange={(e) => accept(e.target.value, (digits) => changeFloor(digits.slice(0, MAX_DIGITS)))}
             value={currentFloor}
           />
           <button
@@ -130,7 +137,29 @@ function ValourRiftFloors({
             <ChevronRightIcon width={20} />
           </button>
         </div>
-        <div aria-live="polite" aria-atomic="true" className="mt-4">
+        {refused && (
+          <p role="alert" className="mt-1 text-xs text-rose-700 dark:text-rose-400">
+            {WHOLE_NUMBERS_ONLY}
+          </p>
+        )}
+        {currentFloor && (
+          <button
+            type="button"
+            className={clsx(startOverClasses, 'mt-3')}
+            onClick={() => {
+              changeFloor('');
+              document.getElementById('floor-search')?.focus();
+            }}
+          >
+            Start over
+          </button>
+        )}
+        <Announce>
+          {hasFloor
+            ? `${reorderedFloors[0].name}. Next Eclipse at floor ${formatNumber(floorNum + (untilEclipse || FLOOR_ORDER.length))}.`
+            : ''}
+        </Announce>
+        <div className="mt-4">
           {hasFloor ? (
             <Metrics
               items={[
@@ -170,7 +199,9 @@ function ValourRiftFloors({
                     {floor.name}
                   </span>
                   {isCurrent && (
-                    <span className="text-sm font-medium text-pink-700 dark:text-pink-300">Floor {floorNum}</span>
+                    <span className="text-sm font-medium text-pink-700 dark:text-pink-300">
+                      Floor {formatNumber(floorNum)}
+                    </span>
                   )}
                 </span>
                 <span className="text-sm break-words text-zinc-600 tabular-nums dark:text-zinc-400">
