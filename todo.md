@@ -20,3 +20,12 @@ Each phase gets a focused commit. Verify against local data and a production-mod
 ## Release notes
 
 The crawler policy allows search and user-directed assistance and declines model training. OpenNext marks Node.js middleware support as experimental. The deploy workflow runs the HTTP checks against production after publishing. This work has only been tested locally against Next.js and the Cloudflare preview, with a separate check of the public API's MCP endpoint.
+
+## Review follow-up
+
+- [ ] Share reward and bait selection with item pages, remove duplicates and report missing odds as unknown.
+- [ ] Cover every map clue and flag closed event areas. Fix vine quantities and catch-rate units. Reject invalid calculator values.
+- [ ] Restore anchored search results and shared setup page reads. Keep Next.js navigation separate from Markdown.
+- [ ] Share glossary definitions, preserve guide table separators and add snapshot dates and sources.
+- [ ] Measure Worker startup and search performance, with monitoring available after deployment.
+- [ ] Check actual answers and repeat the build, browser, accessibility and Worker checks.
