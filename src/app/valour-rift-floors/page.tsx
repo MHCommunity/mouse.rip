@@ -16,35 +16,7 @@ import { Breadcrumbs } from '@/components/breadcrumbs';
 import { floorsIcon } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
 
-interface FloorGroup {
-  name: string;
-  floors: number[];
-}
-
-const FLOOR_ORDER: FloorGroup[] = [
-  { name: 'Puppetry', floors: [1, 9, 17] },
-  { name: 'Thievery', floors: [2, 10, 18] },
-  { name: 'Melee', floors: [3, 11, 19] },
-  { name: 'Bard', floors: [4, 12, 20] },
-  { name: 'Magic', floors: [5, 13, 21] },
-  { name: 'Noble', floors: [6, 14, 22] },
-  { name: 'Dusty', floors: [7, 15, 23] },
-  { name: 'Eclipse', floors: [8, 16, 24] },
-];
-
-// Leave room for the last floor shown, three full cycles from the one entered.
-/** Nobody climbs past a seven-digit floor, and a longer number breaks the headline across two lines. */
-const MAX_DIGITS = 7;
-const LAST_START = Number.MAX_SAFE_INTEGER - (3 * FLOOR_ORDER.length - 1);
-
-/** Rotate the cycle so the entered floor's type comes first. */
-function reorderFloors(floorNum: number): FloorGroup[] {
-  if (!floorNum || isNaN(floorNum) || floorNum < 1) {
-    return FLOOR_ORDER;
-  }
-  const index = (floorNum - 1) % FLOOR_ORDER.length;
-  return [...FLOOR_ORDER.slice(index), ...FLOOR_ORDER.slice(0, index)];
-}
+import { FLOOR_ORDER, LAST_START, MAX_DIGITS, reorderFloors } from './calc';
 
 export default function ValourRiftFloorsPage() {
   return (

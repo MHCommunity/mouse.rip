@@ -16,6 +16,10 @@ description: ${description}
 
 Use [site search](https://mouse.rip/.well-known/search?q=valour+rift) for guides, tools and resources. Set format=json for structured results. Start with [the index](https://mouse.rip/llms.txt) or [the sitemap](https://mouse.rip/sitemap.xml). Append .md to a page path, send Accept: text/markdown, or use ?format=markdown. The home document is /index.md. Cite the HTML URL in the frontmatter.
 
+## Calculate and compare
+
+See [runnable examples](https://mouse.rip/agents.md) for inputs, units and assumptions. In browsers with WebMCP use search_site, get_page_markdown, get_mouse, get_item, find_item_sources, get_minimum_luck, calculate_catch_rate and compare_setups. Supply public identifiers and explicit stats.
+
 ## Look up a record
 
 Use [game search](https://api.mouse.rip/search?q=sb) for names or abbreviations such as SB. Check the resource kind before choosing a match. API types use underscores. Mouse and item page slugs replace those underscores with hyphens. Use numeric game IDs for sources and uses. Consult the [API reference](https://api.mouse.rip/docs) for field units and required parameters.

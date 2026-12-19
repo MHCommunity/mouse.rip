@@ -1,3 +1,4 @@
+import { calculators } from './lib/agents/tools';
 import { readAsset } from './lib/agents/assets';
 import { NextResponse } from 'next/server';
 import { discovery, documentResponse, matchDocument } from './lib/agents/http';
@@ -14,6 +15,14 @@ export async function proxy(request: Request) {
   }
   if (route.redirect) return NextResponse.redirect(route.redirect, 308);
   if (route.missing) return documentResponse(request, '# Page not found\n', '/404.md', undefined, 404);
+  const tool = route.canonical?.slice(1);
+  if (tool && calculators.has(tool)) {
+    const url = new URL(request.url);
+    if ([...url.searchParams.keys()].some((key) => key !== 'format' && !key.startsWith('utm_'))) {
+      url.pathname = '/.well-known/calculate/' + tool;
+      return NextResponse.rewrite(url);
+    }
+  }
   if (route.file)
     return documentResponse(request, await readAsset(route.file), new URL(request.url).pathname, route.canonical);
   const response = NextResponse.next();

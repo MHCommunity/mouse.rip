@@ -1,3 +1,4 @@
+import { AgentTools } from '@/components/agent-tools';
 import { THEME_KEY, THEME_COLORS } from '@/lib/theme';
 import theme from '@/components/field-guide/theme.module.css';
 import React, { type ReactNode } from 'react';
@@ -122,6 +123,7 @@ export default async function RootLayout({ children }: RootLayoutProps) {
             }),
           }}
         />
+        <AgentTools />
         {app}
       </body>
     </html>

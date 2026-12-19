@@ -30,6 +30,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/items',
     '/locations',
     '/about',
+    '/agents',
     ...TOOL_PATHS,
     ...[...references, ...powerPages].map((item) => item.href).filter((href) => !TOOL_PATHS.includes(href)),
   ].map((path) => ({

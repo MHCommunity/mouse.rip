@@ -1,0 +1,54 @@
+import { calculators } from '@/lib/agents/tools';
+import { calculate, InvalidInput } from '@/lib/agents/calculate';
+import { documentResponse, origin } from '@/lib/agents/http';
+
+export async function GET(request: Request, { params }: { params: Promise<{ tool: string }> }) {
+  const { tool } = await params;
+  const spec = calculators.get(tool);
+  if (!spec) return documentResponse(request, 'Unknown calculator.', '/error.md', undefined, 404);
+  const q = new URL(request.url).searchParams;
+  q.delete('format');
+  const path = '/' + tool;
+  const example = origin + path + '.md?' + spec[0];
+  try {
+    if (q.toString().length > 2048) throw new InvalidInput();
+    const lines = await calculate(tool, q);
+    const interactive = ['rank-up-calculator', 'valour-rift-floors'].includes(tool) ? '?' + q.toString() : '';
+    return documentResponse(
+      request,
+      [
+        '# ' + tool.replaceAll('-', ' '),
+        '',
+        ...lines.map((line) => '- ' + line),
+        '',
+        spec[1],
+        '',
+        '[Calculator](' +
+          origin +
+          path +
+          interactive +
+          ') · [Repeat calculation](' +
+          origin +
+          path +
+          '.md?' +
+          q.toString() +
+          ')',
+        '',
+      ].join('\n'),
+      path + '.md',
+      path,
+      200,
+      true,
+    );
+  } catch (error) {
+    if (!(error instanceof InvalidInput)) throw error;
+    return documentResponse(
+      request,
+      'Invalid or incomplete setup. ' + spec[1] + '\n\n[Example](' + example + ')\n',
+      path + '.md',
+      path,
+      400,
+      true,
+    );
+  }
+}

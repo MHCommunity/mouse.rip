@@ -22,6 +22,11 @@ const features: { href: string; name: string; description: string }[] = [
   },
   { href: '/items', name: 'Items', description: 'where items come from, what they do, and Marketplace prices.' },
   { href: '/locations', name: 'Locations', description: 'the mice, loot, and shop in each hunting area.' },
+  {
+    href: '/agents',
+    name: 'Data and agents',
+    description: 'Markdown pages, site search, calculators and the game API.',
+  },
   { href: '/tools', name: 'Tools', description: 'calculators, map planners, and lookups of MHCT hunt records.' },
   {
     href: '/guides',

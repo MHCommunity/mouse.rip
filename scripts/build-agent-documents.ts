@@ -1,3 +1,6 @@
+import { toolPages } from '../src/lib/agents/tool-pages';
+import sitemap from '../src/app/sitemap';
+import { copyFileSync } from 'node:fs';
 import type { IndexedMouse } from '../src/lib/client-index';
 import { getStaticSearchRecords, gameItemRecordsFor, toMouseRecord } from '../src/lib/search';
 import mice from '../src/data/generated/mice-search.json';
@@ -11,6 +14,7 @@ import { render, type Page } from '../src/lib/agents/documents';
 
 const pages: Page[] = [
   ...guides(),
+  ...toolPages(),
   ...catalogPages(),
   {
     path: '/',
@@ -19,6 +23,10 @@ const pages: Page[] = [
   },
 ];
 const paths = new Set(pages.map((p) => p.path));
+const expected = sitemap().map((row) => new URL(row.url).pathname);
+const missing = expected.filter((path) => !paths.has(path));
+if (missing.length || expected.length !== paths.size || paths.size !== pages.length)
+  throw new Error('Markdown pages must match the sitemap. Missing: ' + missing.join(', '));
 const files = new Map(pages.map((page) => [markdownPath(page.path), render(page, paths)]));
 indexes(files, pages);
 const root = 'build/agents';
@@ -35,5 +43,7 @@ const records = [
   ...getStaticSearchRecords(),
   ...gameItemRecordsFor(items),
   ...(mice as IndexedMouse[]).map(toMouseRecord),
-].filter((record) => paths.has(record.href) || (record.external && /^https:\/\//.test(record.href)));
+].filter((record) => paths.has(record.href) || (record.external && record.href.startsWith('https://')));
 writeFileSync(root + '/search-records.json', JSON.stringify(records));
+
+copyFileSync('src/data/generated/map-planner.json', root + '/planner.json');
