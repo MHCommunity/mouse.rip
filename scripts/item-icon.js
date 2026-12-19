@@ -19,16 +19,26 @@ function animatedPng(bytes) {
   };
 }
 
-/** An animated icon bigger than this is made a still picture: one with 60 frames came to 349 KB at 96px. */
+/** An animated icon bigger than this is served as a still picture first: one with 60 frames came to 349 KB at 96px. */
 export const MAX_ANIMATED_BYTES = 150_000;
 
+/** Where the moving version of a still icon goes: "images/items/icons/large/x.webp" to ".../icons-animated/large/x.webp". */
+export const animatedIconKey = (key) => key.replace('/items/icons/', '/items/icons-animated/');
+
 /**
- * An item's icon as WebP. Animated art keeps moving unless that makes the file too big for an icon, in which case
- * the first frame is used. The item's large picture, on its own page, is not made here and stays animated.
+ * An item's icon as WebP. Animated art keeps moving unless that makes the file too big for an icon. Then `icon` is
+ * its first frame and `animated` is the moving version, which the site loads afterwards and swaps in (see
+ * src/components/game-image.tsx).
  */
-export async function itemIcon(bytes, equipment) {
+export async function itemIcons(bytes, equipment) {
   const moving = await render(bytes, equipment, true);
-  return moving.length <= MAX_ANIMATED_BYTES ? moving : render(bytes, equipment, false);
+  if (moving.length <= MAX_ANIMATED_BYTES) return { icon: moving };
+  return { icon: await render(bytes, equipment, false), animated: moving };
+}
+
+/** Just the icon the site shows first. */
+export async function itemIcon(bytes, equipment) {
+  return (await itemIcons(bytes, equipment)).icon;
 }
 
 async function render(bytes, equipment, animated) {

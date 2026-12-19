@@ -5,7 +5,7 @@ import path from 'node:path';
 import { itemArtwork } from '../src/lib/image-urls.ts';
 import { WEBP_COPIES, compressImage, folderOf, webpCopy } from './compress-image.js';
 import { imageType } from './image-signature.js';
-import { itemIcon } from './item-icon.js';
+import { animatedIconKey, itemIcons } from './item-icon.js';
 
 // Puts the images the site serves into the i.mouse.rip R2 bucket, from the data `update:data` already saved.
 // Only images the bucket doesn't have yet are downloaded, and they're uploaded together at the end. Large item and
@@ -198,6 +198,23 @@ const [mice, items, groups, environments, regions] = await Promise.all([
 
 const wanted = wantedImages({ mice, items, groups, environments, regions });
 
+/** Moving versions of icons saved in this run, by bucket path. */
+const animatedIcons = new Set();
+const ANIMATED_ICON_DIR = animatedIconKey(ICON_DIR);
+const ANIMATED_ICONS_FILE = 'src/data/generated/item-animated-icons.json';
+
+/**
+ * Tells the site which icons have a moving version to swap in: "large/cerulean-chrome-ingot-stat-item" and so on.
+ * Taken from what's in the bucket, so the list is right however the files got there.
+ */
+async function writeAnimatedIconList(keys) {
+  const list = [...keys]
+    .filter((key) => key.startsWith(ANIMATED_ICON_DIR) && key.endsWith('.webp'))
+    .map((key) => key.slice(ANIMATED_ICON_DIR.length, -'.webp'.length))
+    .toSorted();
+  await fs.promises.writeFile(path.join(root, ANIMATED_ICONS_FILE), JSON.stringify(list) + '\n');
+}
+
 async function saveImages(entries, directory) {
   let saved = 0;
   const queue = [...entries];
@@ -211,8 +228,16 @@ async function saveImages(entries, directory) {
           continue;
         }
         const folder = folderOf(key);
-        const data = key.startsWith(ICON_DIR)
-          ? await itemIcon(downloaded, folder === ICON_DIR + 'trap')
+        const icons = key.startsWith(ICON_DIR) ? await itemIcons(downloaded, folder === ICON_DIR + 'trap') : null;
+        if (icons?.animated) {
+          // Too big to be the icon itself: saved beside it, for the site to swap in once the still one is showing.
+          const moving = path.join(directory, animatedIconKey(key));
+          await fs.promises.mkdir(path.dirname(moving), { recursive: true });
+          await fs.promises.writeFile(moving, icons.animated);
+          animatedIcons.add(animatedIconKey(key));
+        }
+        const data = icons
+          ? icons.icon
           : key.endsWith('.webp') && folder in WEBP_COPIES
             ? await webpCopy(downloaded, folder)
             : await compressImage(downloaded, folder);
@@ -233,6 +258,7 @@ async function updateBucket() {
   console.log(`${wanted.size} images used, ${existing.size} in the bucket, ${missing.length} missing.`);
   if (DRY_RUN || !missing.length) {
     for (const [key] of missing) console.log(`  ${key}`);
+    if (!DRY_RUN) await writeAnimatedIconList(existing);
     return;
   }
   // Downloads are saved in the bucket's layout, then uploaded in one go.
@@ -249,6 +275,7 @@ async function updateBucket() {
   }
   await fs.promises.rm(staging, { recursive: true, force: true });
   console.log(`Uploaded ${saved} of ${missing.length} missing images.`);
+  await writeAnimatedIconList([...existing, ...animatedIcons]);
   // Keep successful uploads for the next run, but don't publish a catalog with missing artwork.
   if (saved !== missing.length) process.exitCode = 1;
 }
