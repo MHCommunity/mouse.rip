@@ -24,7 +24,7 @@ For **every UU run**, you'll need 75 Fragments and four augmentations turned on:
 
 ## UU1: what to have before starting
 
-- Reach 6/4/4, 1,000 secrets, triple aura, and full Champion's Fire (CF). Upgrade to 6/5/4 mid-run if the +10 hunts gets you one more TE.
+- Reach 6/4/4, 1,000 secrets, triple aura, and full Champion's Fire (CF). Upgrade to 6/5/4 mid-run if the extra 10 hunts get you one more TE.
 - You can drop one luck aura for each extra Sync level you have.
 - Mid-run upgrades: Speed 7 after TE2, Speed 8 after TE4.
 - **Goal: TE5** (at least TE4). Run [Rift Ultimate Power Charm](/items/rift-ultimate-power-trinket) the whole way, or Rift 20xx Charm / [Rift Extreme Power Charm](/items/rift-extreme-power-trinket).
@@ -49,4 +49,4 @@ If UU1 ends at TE5 or TE6, do a normal run with SH/SR/SSi and full Rift Extreme 
 
 ## Simulators and advanced strategy
 
-Re and Aaron built simulators for [Valour Rift](/locations/valour-rift) that estimate how your runs will go. The [Valour Rift Upgrades, Simulators & FAQ](/guides/valour-rift-upgrades-and-simulators) guide walks through how to use them, along with upgrade orders and common questions. For deeper strategy (tracking your climb, retreating, and collecting [Ultimate Charms](/items/ultimate-trinket) for a prestige push), see the [Valour Rift Advanced Strategy & Prestige Push](/guides/valour-rift-prestige-push) guide.
+Re and Aaron built simulators for [Valour Rift](/locations/valour-rift) that estimate how your runs will go. See [Valour Rift Upgrades, Simulators & FAQ](/guides/valour-rift-upgrades-and-simulators) for instructions. To track your climb, decide when to retreat, or collect [Ultimate Charms](/items/ultimate-trinket), see [Valour Rift Advanced Strategy & Prestige Push](/guides/valour-rift-prestige-push).

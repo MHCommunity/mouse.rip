@@ -50,7 +50,7 @@ An older [upgrade order chart](https://imgur.com/a/sv6Z1lB) shows the same order
 - **Exactly**: odds of finishing on that exact floor or Eclipse
 - **At least**: odds of reaching at least that floor or Eclipse (for example, a run with a 50% chance of TE7 might have a 100% chance of reaching TE5)
 
-> Note: the secrets and sigils numbers on the left probably don't include caches, so adjust those yourself.
+> The totals for secrets and sigils on the left probably exclude caches. Adjust the totals for any missing cache loot.
 
 ## Simulating mid-run upgrades
 
