@@ -8,7 +8,8 @@ import { STAR } from '../star';
 // One slow or missing portrait should never cost the entire preview.
 async function portrait(url: string) {
   try {
-    const response = await fetch(url, { signal: AbortSignal.timeout(2400), redirect: 'error' });
+    // Cloudflare Workers reject the 'error' redirect mode. A redirect comes back as a 3xx, which fails the check below.
+    const response = await fetch(url, { signal: AbortSignal.timeout(2400), redirect: 'manual' });
     if (!response.ok) return;
     // Some .png files on the image host are actually JPEGs.
     const bytes = Buffer.from(await response.arrayBuffer());
@@ -32,6 +33,10 @@ export async function GET(request: Request) {
   if (cached) return cached;
   const card: EstimateCard = JSON.parse(data);
   const images = await Promise.all(card.items.map((item) => portrait(itemImageUrl(item.type, 'large'))));
+  // A card missing a portrait is kept for five minutes, so the next request can draw it whole.
+  const cacheControl = images.every(Boolean)
+    ? 'public, max-age=86400, s-maxage=604800'
+    : 'public, max-age=300, s-maxage=300';
   const response = new ImageResponse(
     <div
       style={{
@@ -95,7 +100,7 @@ export async function GET(request: Request) {
         </div>
       </div>
     </div>,
-    { width: 1200, height: 630, headers: { 'Cache-Control': 'public, max-age=86400, s-maxage=604800' } },
+    { width: 1200, height: 630, headers: { 'Cache-Control': cacheControl } },
   );
   if (cache) getCloudflareContext().ctx.waitUntil(cache.put(key, response.clone()));
   return response;
