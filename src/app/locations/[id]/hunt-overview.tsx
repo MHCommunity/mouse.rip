@@ -31,7 +31,7 @@ export function HuntOverview({ mice }: { mice: Mouse[] }) {
       className="mt-6 rounded-2xl border border-(--line) bg-(--panel) p-4 text-sm sm:p-5"
       aria-labelledby="power-types-heading"
     >
-      <h2 id="power-types-heading" className="mb-1.5 text-base font-bold">
+      <h2 id="power-types-heading" className="mb-1.5 text-base font-semibold">
         Most effective power types
       </h2>
       <div className="flex flex-wrap gap-x-5 gap-y-2">
@@ -77,7 +77,7 @@ export function LocationShop({ id }: { id: string }) {
       <p className="mt-1 text-sm text-(--muted)">Stock and prices can change during events.</p>
       {groups.map((group) => (
         <div key={group.name} className="mt-4">
-          <h3 className="font-bold">{group.name}</h3>
+          <h3 className="font-semibold">{group.name}</h3>
           <ul className="mt-2 grid gap-3 md:grid-cols-2">
             {group.items.map((item) => (
               <li

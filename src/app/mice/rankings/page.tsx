@@ -33,11 +33,7 @@ export default function MouseRankingsPage() {
   return (
     <div>
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Mice', href: '/mice' }, { name: 'Mouse rankings' }]} />
-      <PageHeader
-        title="Mouse rankings"
-        {...pageIcons['/mice/rankings']}
-        description="Mice with the same reward share a rank. Filters keep each mouse’s overall rank."
-      />
+      <PageHeader title="Mouse rankings" {...pageIcons['/mice/rankings']} />
       {/* The table reads ?by= and ?group= with useSearchParams, which needs a Suspense boundary to prerender. */}
       <Suspense
         fallback={

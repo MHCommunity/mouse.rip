@@ -33,7 +33,9 @@ export function DialogContent({ className, children, ...props }: ComponentProps<
   );
 }
 export function DialogTitle({ className, ...props }: ComponentProps<typeof Primitive.Title>) {
-  return <Primitive.Title data-slot="dialog-title" className={cn('pr-9 text-lg font-bold', className)} {...props} />;
+  return (
+    <Primitive.Title data-slot="dialog-title" className={cn('pr-9 text-lg font-semibold', className)} {...props} />
+  );
 }
 export function DialogDescription({ className, ...props }: ComponentProps<typeof Primitive.Description>) {
   return (

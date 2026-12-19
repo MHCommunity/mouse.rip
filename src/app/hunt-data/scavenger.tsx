@@ -186,7 +186,7 @@ export function Scavenger({
                       others.sort((a, b) => compareCheeseOrder(a.cheese, b.cheese));
                       return (
                         <div key={name} className="mt-4 border-t border-(--line) pt-3">
-                          <h3 className="font-bold">{name}</h3>
+                          <h3 className="font-semibold">{name}</h3>
                           <CheeseDrop drop={best} />
                           {others.length > 0 && (
                             <details className="mt-2 text-sm">

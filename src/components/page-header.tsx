@@ -49,7 +49,7 @@ type PageHeaderProps = PageIconProps & {
 
 export function PageHeader({ title, description, icon, iconColor }: PageHeaderProps) {
   return (
-    <header className="mb-5 grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2 border-b border-(--line) pb-4 sm:mb-6 sm:gap-x-5 sm:pb-5">
+    <header className="mb-5 grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2 pb-4 sm:mb-6 sm:gap-x-5 sm:pb-5">
       <PageIcon icon={icon} iconColor={iconColor} />
       <Heading className="min-w-0">{title}</Heading>
       {description && (

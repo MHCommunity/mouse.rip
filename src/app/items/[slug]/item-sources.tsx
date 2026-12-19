@@ -47,7 +47,7 @@ function SourceList<T>({ title, rows, render }: { title: string; rows: T[]; rend
   );
   return (
     <div className="mt-4 rounded-(--radius-panel) border border-(--line) bg-(--panel) px-4 pt-3 text-sm/6">
-      <h3 className="font-bold">{title}</h3>
+      <h3 className="font-semibold">{title}</h3>
       {list(rows.slice(0, 3))}
       {rows.length > 3 && (
         <details className="border-t border-(--line)">
@@ -257,7 +257,7 @@ export function ItemUses({ sources, type }: { sources: Sources; type: string }) 
       )}
       {sources.parts.length > 0 && (
         <div className="mt-4 rounded-(--radius-panel) border border-(--line) bg-(--panel) p-4 text-sm/6">
-          <h3 className="font-bold">Hunter’s Hammer</h3>
+          <h3 className="font-semibold">Hunter’s Hammer</h3>
           <p>
             Smashing this item consumes it. You get <Parts parts={sources.parts} />.
           </p>

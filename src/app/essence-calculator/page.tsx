@@ -113,7 +113,7 @@ export default function EssenceCalculator() {
         title="Essence calculator"
         description={
           <>
-            Enter your essence counts, or copy them from the{' '}
+            Enter your essence counts or copy them from the{' '}
             <PageLink href="https://www.mousehuntgame.com/inventory.php?tab=crafting&sub_tab=crafting_table">
               Crafting Table
             </PageLink>{' '}

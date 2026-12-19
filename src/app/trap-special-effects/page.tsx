@@ -83,11 +83,7 @@ export default function TrapSpecialEffectsPage() {
   return (
     <div>
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Tools', href: '/tools' }, { name: 'Trap effects' }]} />
-      <PageHeader
-        title="Trap effects"
-        description="Find where your trap, base, or charm grants extra loot, triggers instacatches, or changes attraction rates."
-        {...pageIcons['/trap-special-effects']}
-      />
+      <PageHeader title="Trap effects" {...pageIcons['/trap-special-effects']} />
 
       <EffectsBrowser {...props} />
       <footer className="mt-8 text-sm text-(--muted)">

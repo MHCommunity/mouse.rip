@@ -21,11 +21,7 @@ export default function FortRoxCalculatorPage() {
       <Breadcrumbs
         items={[{ name: 'Home', href: '/' }, { name: 'Tools', href: '/tools' }, { name: 'Fort Rox calculator' }]}
       />
-      <PageHeader
-        {...pageIcons['/fort-rox-calculator']}
-        title="Fort Rox calculator"
-        description="Estimate how long your wall will last and plan your next upgrades."
-      />
+      <PageHeader {...pageIcons['/fort-rox-calculator']} title="Fort Rox calculator" />
       <FortRoxCalculator data={data} loot={loot} />
       <footer className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-(--muted)">
         <PageLink href="/guides/fort-rox">Fort Rox guide</PageLink>

@@ -25,16 +25,7 @@ export default function BristleWoodsSandCalculatorPage() {
           { name: 'Bristle Woods Rift sand calculator' },
         ]}
       />
-      <PageHeader
-        {...pageIcons['/bristle-woods-sand-calculator']}
-        title="Bristle Woods Rift sand calculator"
-        description={
-          <>
-            Estimate the <PageLink href="/items/rift-hourglass-sand-stat-item">Time Sand</PageLink> needed to catch the{' '}
-            <PageLink href="/mice/rift-acolyte">Absolute Acolyte</PageLink> or reach a box tier.
-          </>
-        }
-      />
+      <PageHeader {...pageIcons['/bristle-woods-sand-calculator']} title="Bristle Woods Rift sand calculator" />
       <SandCalculator data={data} loot={loot} />
       <footer className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-(--muted)">
         <PageLink href="/locations/bristle-woods-rift">Mice and loot</PageLink>

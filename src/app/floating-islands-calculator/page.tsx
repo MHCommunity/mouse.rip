@@ -34,11 +34,7 @@ export default function FloatingIslandsCalculatorPage() {
           { name: 'Floating Islands calculator' },
         ]}
       />
-      <PageHeader
-        {...pageIcons['/floating-islands-calculator']}
-        title="Floating Islands calculator"
-        description="Compare Sky Glass, Sky Ore, and curd drops for different boards and retreat points."
-      />
+      <PageHeader {...pageIcons['/floating-islands-calculator']} title="Floating Islands calculator" />
       <FloatingIslandsCalculator islands={islands} />
       <footer className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-(--muted)">
         <PageLink href="/locations/floating-islands">Mice and loot</PageLink>

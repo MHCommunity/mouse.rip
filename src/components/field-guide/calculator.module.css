@@ -45,7 +45,7 @@
 .breakdown h2,
 .subheading {
   color: var(--ink);
-  font: 900 1.4rem/1.2 var(--font-sans);
+  font: var(--weight-heading) 1.4rem/1.2 var(--font-sans);
   letter-spacing: -0.015em;
 }
 .subheading {
@@ -217,7 +217,7 @@
 .legend {
   float: left;
   width: 100%;
-  font: 900 1.2rem/1.2 var(--font-sans);
+  font: var(--weight-heading) 1.2rem/1.2 var(--font-sans);
   margin-bottom: 0.85rem;
 }
 .legend + * {

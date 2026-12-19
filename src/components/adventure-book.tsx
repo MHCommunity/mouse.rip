@@ -117,7 +117,7 @@ export function AdventureDetails({ entry }: { entry: Adventure }) {
       </ul>
       {!!mice.length && (
         <div className="mt-6">
-          <h3 className="font-bold text-(--ink)">{mice.length === 1 ? 'Mouse to catch' : 'Mice to catch'}</h3>
+          <h3 className="font-semibold text-(--ink)">{mice.length === 1 ? 'Mouse to catch' : 'Mice to catch'}</h3>
           <ul className="mt-2 flex flex-wrap gap-x-6 gap-y-2">
             {mice.map((m) => (
               <li key={m.type}>

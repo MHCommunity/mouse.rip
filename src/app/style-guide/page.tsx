@@ -98,8 +98,8 @@ export default function StyleGuide() {
           <section id="type">
             <h2>Typography</h2>
             <p>
-              Use the system font for headings and body text. Set short headings at weight 900 and use tabular figures
-              for comparisons. Use the system monospace font for code.
+              Use the system font for headings and body text. Use <code>--weight-heading</code> for titles and headings
+              and tabular figures for comparisons. Use the system monospace font for code.
             </p>
             <div className={styles.headings}>
               <div>

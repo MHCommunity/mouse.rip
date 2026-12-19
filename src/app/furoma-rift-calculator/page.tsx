@@ -20,16 +20,7 @@ export default function FuromaRiftCalculatorPage() {
       <Breadcrumbs
         items={[{ name: 'Home', href: '/' }, { name: 'Tools', href: '/tools' }, { name: 'Furoma Rift calculator' }]}
       />
-      <PageHeader
-        {...pageIcons['/furoma-rift-calculator']}
-        title="Furoma Rift calculator"
-        description={
-          <>
-            Estimate <PageLink href="/items/rift-battery-piece-crafting-item">Battery Fragments</PageLink> per Pagoda
-            run and the <PageLink href="/items/combat-energy-stat-item">Enerchi</PageLink> needed to recharge.
-          </>
-        }
-      />
+      <PageHeader {...pageIcons['/furoma-rift-calculator']} title="Furoma Rift calculator" />
       <FuromaRiftCalculator data={data} loot={loot} enerchi={enerchi} />
       <footer className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-(--muted)">
         <PageLink href="/locations/furoma-rift">Mice and loot</PageLink>

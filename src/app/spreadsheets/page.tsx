@@ -20,11 +20,7 @@ export default async function Spreadsheets() {
   return (
     <>
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Spreadsheets' }]} />
-      <PageHeader
-        title="MouseHunt spreadsheets"
-        description="Community-maintained sheets for minlucks, wisdom, crowns, and item data."
-        {...pageIcons['/spreadsheets']}
-      />
+      <PageHeader title="MouseHunt spreadsheets" {...pageIcons['/spreadsheets']} />
       <ItemList items={items} showCategory={false} />
     </>
   );

@@ -29,11 +29,7 @@ export function EstimatorPage() {
       <Breadcrumbs
         items={[{ name: 'Home', href: '/' }, { name: 'Tools', href: '/tools' }, { name: 'Catch rate estimator' }]}
       />
-      <PageHeader
-        title="Catch rate estimator"
-        description="Choose your gear or enter trap stats to see catch rates and minluck."
-        {...pageIcons['/catch-rate-estimator']}
-      />
+      <PageHeader title="Catch rate estimator" {...pageIcons['/catch-rate-estimator']} />
       {/* The estimator reads a shared link with useSearchParams, which needs a Suspense boundary to prerender. */}
       <Suspense fallback={<CatchRateEstimator syncUrl={false} />}>
         <CatchRateEstimatorFromUrl />

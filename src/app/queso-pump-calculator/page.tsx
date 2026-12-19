@@ -153,16 +153,7 @@ export default function QuesoPumpCalculator() {
       <Breadcrumbs
         items={[{ name: 'Home', href: '/' }, { name: 'Tools', href: '/tools' }, { name: 'Queso pump calculator' }]}
       />
-      <PageHeader
-        {...pumpIcon}
-        title="Queso pump calculator"
-        description={
-          <>
-            Compare cheeses for mining Nachore in <PageLink href="/locations/cantera-quarry">Cantera Quarry</PageLink>{' '}
-            for your next <PageLink href="/locations/queso-river">Queso River</PageLink> pump upgrade.
-          </>
-        }
-      />
+      <PageHeader {...pumpIcon} title="Queso pump calculator" />
 
       <CalculatorWorkspace
         title={best ? `Use ${best.name}` : 'Fastest cheese'}

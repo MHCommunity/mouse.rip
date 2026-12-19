@@ -67,7 +67,7 @@
   color: var(--muted);
 }
 .places strong {
-  font: 900 1.12rem/1.2 var(--font-sans);
+  font: var(--weight-heading) 1.12rem/1.2 var(--font-sans);
   color: var(--ink);
 }
 .places button > span > span + span {

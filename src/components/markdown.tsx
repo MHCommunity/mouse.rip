@@ -50,10 +50,7 @@ const components: Components = {
     <h2
       {...props}
       id={props.id ?? headingId(children)}
-      className={clsx(
-        className,
-        'mt-10 mb-3 scroll-mt-20 border-b border-zinc-200 pb-2 section-title first:mt-0 dark:border-zinc-800',
-      )}
+      className={clsx(className, 'mt-10 mb-3 scroll-mt-20 pb-2 section-title first:mt-0')}
     >
       {children}
     </h2>

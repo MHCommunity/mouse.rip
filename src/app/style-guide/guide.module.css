@@ -77,12 +77,12 @@
   padding-top: var(--space-8);
 }
 .book h2 {
-  font-weight: 900;
+  font-weight: var(--weight-heading);
   letter-spacing: -0.02em;
   font-size: clamp(1.55rem, 2.7vw, 2.2rem);
 }
 .book h3 {
-  font-weight: 700;
+  font-weight: var(--weight-heading);
   font-size: 1.1rem;
 }
 .book p {
@@ -245,7 +245,7 @@
 }
 .type > div:nth-child(-n + 2) dd {
   font-family: var(--font-sans);
-  font-weight: 900;
+  font-weight: var(--weight-heading);
   line-height: 1.15;
 }
 .type > div:last-child dd {
@@ -312,7 +312,7 @@
   font-size: 0.88rem;
 }
 .odds h3 {
-  font: 900 1.35rem/1.25 var(--font-sans);
+  font: var(--weight-heading) 1.35rem/1.25 var(--font-sans);
 }
 .search.search {
   color: var(--muted);
@@ -518,7 +518,7 @@
 .headings strong {
   display: block;
   color: var(--ink);
-  font: 900 clamp(1.65rem, 3vw, 2.3rem)/1.3 var(--font-sans);
+  font: var(--weight-heading) clamp(1.65rem, 3vw, 2.3rem)/1.3 var(--font-sans);
   letter-spacing: -0.03em;
 }
 .headings div:last-child strong {

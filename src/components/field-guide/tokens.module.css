@@ -47,6 +47,7 @@
   --lift: 0 3px var(--shade);
   --speed: 150ms;
 
+  --weight-heading: 600;
   --size-title: clamp(2.15rem, 3.7vw, 3.25rem);
   --size-heading: 1.55rem;
   --size-body: 1rem;

@@ -34,14 +34,11 @@ export function HuntTool({ kind }: { kind: View }) {
         title={title}
         {...pageIcons[`/${slug}`]}
         description={
-          <>
-            {description}{' '}
-            {other && (
-              <>
-                {other.lead} <PageLink href={'/' + huntTools[other.view].slug}>{huntTools[other.view].title}</PageLink>.
-              </>
-            )}
-          </>
+          other && (
+            <>
+              {other.lead} <PageLink href={'/' + huntTools[other.view].slug}>{huntTools[other.view].title}</PageLink>.
+            </>
+          )
         }
       />
       {/* Tall enough for the footer to start off screen, so results arriving don't push it down. */}

@@ -22,7 +22,7 @@
   min-width: 0;
 }
 .content h1 {
-  font: 900 var(--size-title)/1.12 var(--font-sans);
+  font: var(--weight-heading) var(--size-title)/1.12 var(--font-sans);
   letter-spacing: -0.025em;
   overflow-wrap: anywhere;
   color: var(--ink);
@@ -81,7 +81,7 @@
 .hero h1,
 .home h2 {
   font-family: var(--font-sans);
-  font-weight: 900;
+  font-weight: var(--weight-heading);
   line-height: 1.25;
   letter-spacing: -0.025em;
 }
@@ -418,7 +418,7 @@
 .tools strong {
   font-size: 1.04rem;
   line-height: 1.25;
-  font-weight: 700;
+  font-weight: var(--weight-heading);
   letter-spacing: -0.02em;
 }
 .place p {
@@ -537,7 +537,7 @@
 }
 .beginner strong {
   font-size: 1.1rem;
-  font-weight: 700;
+  font-weight: var(--weight-heading);
   margin-left: 0.6rem;
 }
 .directory {

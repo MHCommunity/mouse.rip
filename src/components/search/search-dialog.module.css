@@ -70,7 +70,7 @@
 }
 .answerTitle,
 .group {
-  font: 900 1.35rem/1.25 var(--font-sans);
+  font: var(--weight-heading) 1.35rem/1.25 var(--font-sans);
 }
 .answer dl {
   padding-top: 0.75rem;

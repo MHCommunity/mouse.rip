@@ -41,7 +41,7 @@ export default function RelicHunterPage() {
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Tools', href: '/tools' }, { name: 'Relic Hunter' }]} />
       <PageHeader
         title="Relic Hunter"
-        description="The Relic Hunter moves each day. This is her last reported location, with the riddles for each hiding place below."
+        description="The Relic Hunter moves each day. This is her last reported location with the riddles for each hiding place below."
         {...relicHunterIcon}
       />
 

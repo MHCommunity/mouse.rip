@@ -6,7 +6,7 @@
 }
 .page :is(h2, h3) {
   font-family: var(--font-sans);
-  font-weight: 900;
+  font-weight: var(--weight-heading);
   letter-spacing: -0.025em;
   color: var(--ink);
 }
@@ -37,7 +37,7 @@
 .tagline {
   margin-top: var(--space-3);
   color: var(--plum);
-  font: 900 clamp(1.25rem, 2.6vw, 1.75rem) / 1.25 var(--font-sans);
+  font: var(--weight-heading) clamp(1.25rem, 2.6vw, 1.75rem) / 1.25 var(--font-sans);
   letter-spacing: -0.02em;
   text-wrap: balance;
 }

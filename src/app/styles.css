@@ -108,7 +108,7 @@ body {
 }
 
 @utility section-title {
-  font: 900 var(--size-heading)/1.25 var(--font-sans);
+  font: var(--weight-heading) var(--size-heading)/1.25 var(--font-sans);
   letter-spacing: -0.025em;
   color: var(--ink);
 }
@@ -161,7 +161,7 @@ table,
 @utility tool-card {
   @apply flex h-full items-center gap-4 rounded-(--radius-panel) border border-(--line) bg-(--panel) p-3.5 shadow-(--lift) transition-colors hover:border-(--plum) sm:p-4;
   & :is(h2, h3, h4) {
-    font: 900 1.1rem/1.25 var(--font-sans);
+    font: var(--weight-heading) 1.1rem/1.25 var(--font-sans);
     letter-spacing: -0.015em;
   }
 }
