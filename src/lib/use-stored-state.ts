@@ -49,6 +49,13 @@ export function useStoredState<T>(
     } catch {
       // Blocked storage only means the next visit starts fresh.
     }
+    // A shared link's plan has been changed, so the address no longer describes what's on the page, and a reload
+    // would bring the link's version back over this one.
+    const url = new URL(window.location.href);
+    if (url.searchParams.has('plan')) {
+      url.searchParams.delete('plan');
+      window.history.replaceState(null, '', url);
+    }
   }, [key, edited]);
 
   const set = useCallback(

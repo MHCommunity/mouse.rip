@@ -6,6 +6,7 @@ import {
   POWER_TYPES,
   bestPowerTypes,
   descriptionToParagraphs,
+  isWeakTo,
   powerTypeLabel,
   powerTypeSetLabel,
 } from '@/lib/power-types';
@@ -95,6 +96,13 @@ describe('links', () => {
 });
 
 describe('power types', () => {
+  test('isWeakTo counts a mouse only one power type works on, and skips a mouse every type hits equally', () => {
+    expect(isWeakTo({ rift: 100, power: 999 }, 'rift')).toBe(true);
+    expect(isWeakTo({ arcane: 100, shadow: 150 }, 'shadow')).toBe(true);
+    expect(isWeakTo({ arcane: 100, shadow: 150 }, 'arcane')).toBe(false);
+    expect(isWeakTo(Object.fromEntries(POWER_TYPES.map((type) => [type, 100])), 'rift')).toBe(false);
+  });
+
   test('bestPowerTypes returns every type tied for the highest effectiveness', () => {
     expect(bestPowerTypes({ arcane: 100, shadow: 150, hydro: 150, power: 999 })).toEqual(['hydro', 'shadow']);
     expect(bestPowerTypes({ arcane: 0 })).toEqual([]);

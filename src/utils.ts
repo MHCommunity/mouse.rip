@@ -28,6 +28,14 @@ export function formatCompactNumber(num: number): string {
  * @param {string} description The description to clean
  * @return {string} The cleaned description
  */
+/** Cut text to at most `max` characters at the last whole word, with an ellipsis when anything was cut. */
+export function truncateAtWord(text: string, max: number): string {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max - 1);
+  const lastSpace = cut.lastIndexOf(' ');
+  return `${cut.slice(0, lastSpace > 0 ? lastSpace : cut.length).replace(/[\s,;:.]+$/, '')}…`;
+}
+
 export function cleanDescription(description: string): string {
   if (!description) return '';
   return (
