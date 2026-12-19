@@ -12,9 +12,10 @@ export const MINLUCK_BANDS = [
     className:
       'bg-red-50 text-red-900 ring-1 ring-red-200 ring-inset dark:bg-red-950/40 dark:text-red-200 dark:ring-red-900/60',
   },
-  { max: 39, label: '10–39', className: 'bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-200' },
-  { max: 99, label: '40–99', className: 'bg-red-200 text-red-950 dark:bg-red-900 dark:text-red-100' },
-  { max: 300, label: '100–300', className: 'bg-red-600 text-white dark:bg-red-700 dark:text-white' },
+  // In dark mode the ramp runs the other way, dark to bright, with a clear step between each pair.
+  { max: 39, label: '10–39', className: 'bg-red-100 text-red-900 dark:bg-red-900/70 dark:text-red-100' },
+  { max: 99, label: '40–99', className: 'bg-red-200 text-red-950 dark:bg-red-800 dark:text-white' },
+  { max: 300, label: '100–300', className: 'bg-red-600 text-white dark:bg-red-600 dark:text-white' },
   { max: Infinity, label: 'Over 300', className: 'bg-red-900 text-white dark:bg-red-400 dark:text-red-950' },
 ] as const;
 
