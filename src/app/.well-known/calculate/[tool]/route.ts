@@ -8,7 +8,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ tool
   if (!spec) return documentResponse(request, 'Unknown calculator.', '/error.md', undefined, 404);
   const q = new URL(request.url).searchParams;
   q.delete('format');
-  for (const key of [...q.keys()]) if (key.startsWith('utm_')) q.delete(key);
+  // Deleting keys while iterating the live query would skip adjacent campaign parameters.
+  for (const key of new Set(q.keys())) if (key.startsWith('utm_')) q.delete(key);
   const path = '/' + tool;
   const example = origin + path + '.md?' + spec[0];
   try {

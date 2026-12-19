@@ -1,4 +1,11 @@
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { expect, test } from './fixtures';
+
+test('public HTTP responses agree with the generated documents', async ({ baseURL }) => {
+  test.setTimeout(120_000);
+  await promisify(execFile)('bun', ['scripts/check-agents.ts', baseURL!]);
+});
 
 type BrowserTool = {
   name: string;
@@ -33,6 +40,20 @@ test('read-only tools follow navigation and use public data', async ({ page }) =
     page.evaluate(({ name, input }) => window.registeredTools[name].execute(input), { name, input });
   expect(await read('get_page_markdown')).toContain('# Data and agents');
   expect(await read('search_site', { query: 'sb' })).toContain('super-brie-cheese.md');
+  expect(await read('get_mouse', { mouse: 'acolyte' })).toContain('Suggested hunt');
+  expect(await read('get_item', { item: 'magic_essence_craft_item' })).toContain('# Magic Essence');
+  await page.route('https://api.mouse.rip/items/211/sources', (route) =>
+    route.fulfill({ json: { id: 211 }, headers: { 'Access-Control-Allow-Origin': '*' } }),
+  );
+  expect(JSON.parse(await read('find_item_sources', { id: '211' }))).toEqual({ id: 211 });
+  expect(
+    await read('compare_setups', {
+      location: 'meadow',
+      cheese: 'cheddar_cheese',
+      weapons: 'acronym_weapon,hot_tub_weapon',
+      bases: 'rift_base',
+    }),
+  ).toContain('catch-rate-estimator/s?');
   expect(await read('get_minimum_luck', { mouse: 'acolyte' })).toContain('Forgotten');
   expect(
     await read('calculate_catch_rate', {

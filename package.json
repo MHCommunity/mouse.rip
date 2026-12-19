@@ -4,11 +4,12 @@
   "private": true,
   "scripts": {
     "add-item": "bun ./scripts/add-item.js",
-    "build": "bun run build:agents && next build",
+    "build": "bun run build:agents && bun run check:agents && next build",
     "build:agents": "bun --conditions=react-server scripts/build-agent-documents.ts",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv ./cloudflare-env.d.ts",
     "cf:build": "bun scripts/build-cloudflare.ts",
     "cf:deploy": "opennextjs-cloudflare deploy",
+    "check:agents": "bun scripts/check-agents.ts",
     "check": "bun run lint && bun run lint:md && bun run format:check && bunx tsc --noEmit && bun run test",
     "crop:maps": "bun ./scripts/crop-location-maps.js",
     "deploy": "bun run cf:build && bun run cf:deploy",

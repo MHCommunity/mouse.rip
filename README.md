@@ -46,6 +46,29 @@ Use `bun run format` to apply formatting and `bun run build` to verify productio
 
 For custom social cards on mouse, item, group, location, and tool pages, set `OG_CARD_SECRET` to the same long random string at build time and in the deployed Worker. If you deploy from your own machine, `.env.local` covers both. The `/og/card` route only draws cards for signed links. Without a secret, production pages use the site-wide card and `bun run dev` signs links with a development key.
 
+## Markdown and agent tools
+
+Open [Data and agents](http://localhost:3000/agents) for search, API documentation and runnable calculator examples. The site serves a Markdown version of each page in the sitemap. Use `/index.md` for the homepage. Other pages support all three forms below.
+
+```bash
+curl http://localhost:3000/mice/acolyte.md
+curl -H 'Accept: text/markdown' http://localhost:3000/mice/acolyte
+curl 'http://localhost:3000/mice/acolyte?format=markdown'
+```
+
+Start at `/llms.txt` for section indexes, `/guides/llms-full.txt` for the guide collection or `/.well-known/agent-skills/mousehunt/SKILL.md` for MouseHunt lookup instructions. Use `/.well-known/search?q=sb&format=json` for ranked results. In browsers that support WebMCP, the site registers eight read-only tools. They use public data and explicit inputs. The current-page tool omits query strings and fragments.
+
+Both `bun run dev` and `bun run build` regenerate the documents in `build/agents`. Restart the dev server after editing guides or refreshing game data. Add new sitemap pages to the corresponding generator in `src/lib/agents`. Production builds check coverage, document size, metadata and internal links. The Cloudflare build groups mouse and item documents into static assets, which the Worker reads through its ASSETS binding.
+
+To check a running production build, use the printed preview URL in a second terminal. The URL must serve the same snapshot as the local build.
+
+```bash
+bun run check:agents
+bun run check:agents http://localhost:8787
+```
+
+The HTTP check samples HTML and Markdown in alternating order, tests cache revalidation, and exercises discovery, search, robots rules and every calculator example. The browser suite runs it against the test server. The deploy workflow repeats it on mouse.rip after publishing. If the public responses differ, check Cloudflare cache rules, managed robots settings and automatic Markdown conversion before changing the generated files.
+
 ## Field guide design
 
 The [style guide](STYLEGUIDE.md) covers branding, shared components and how to present hunting data. With the development server running, [compare Wild Rose with the current palette](http://localhost:3000/style-guide#palette) or [try the component guide](http://localhost:3000/style-guide/components) for working examples and copyable imports. The shadcn/ui previews are confined to the guides.

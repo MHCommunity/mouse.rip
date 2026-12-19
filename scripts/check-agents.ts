@@ -1,0 +1,112 @@
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { contentSignal, markdownPath, origin } from '../src/lib/agents/http';
+import { calculators } from '../src/lib/agents/tools';
+
+const base = process.argv[2];
+const read = (path: string) => readFileSync('build/agents' + path, 'utf8');
+const files = new Set<string>(JSON.parse(read('/manifest.json')));
+const errors: string[] = [];
+for (const path of files) {
+  const body = read(path);
+  assert(body.length && !/self\.__next_f|<script\b|\[object Object\]|\bundefined\b|\bNaN\b/.test(body), path);
+  assert(Buffer.byteLength(body) <= 1024 * 1024, 'Split oversized document ' + path);
+  if (path.endsWith('.json') || path.endsWith('api-catalog')) JSON.parse(body);
+  if (path.endsWith('.md') && !path.startsWith('/.well-known/')) {
+    const canonical = path === '/index.md' ? '/' : path.slice(0, -3);
+    assert(body.includes('url: "' + origin + canonical + '"'), path);
+  }
+  for (const [, href] of body.matchAll(/\]\(https:\/\/mouse\.rip(\/[^)\s]*)\)/g)) {
+    const { pathname } = new URL(href, origin);
+    if (
+      files.has(pathname) ||
+      files.has(markdownPath(pathname)) ||
+      pathname === '/sitemap.xml' ||
+      pathname === '/hunt-data/records' ||
+      pathname === '/.well-known/search' ||
+      existsSync('public' + pathname)
+    )
+      continue;
+    errors.push(path + ' links to ' + href);
+  }
+}
+assert.deepEqual(errors.slice(0, 15), []);
+console.log('Validated ' + files.size + ' public documents and their internal links.');
+
+async function probe(path: string, status = 200, headers: Record<string, string> = {}, method = 'GET') {
+  const response = await fetch(new URL(path, base), {
+    headers,
+    method,
+    redirect: 'manual',
+    signal: AbortSignal.timeout(15000),
+  });
+  const text = await response.text();
+  assert.equal(response.status, status, path + ' returned ' + response.status + ' ' + text.slice(0, 120));
+  return { headers: response.headers, text };
+}
+if (base) {
+  for (const path of [
+    '/',
+    '/guides/trap-progression',
+    '/mice/acolyte',
+    '/items/magic-essence-craft-item',
+    '/locations/meadow',
+    '/agents',
+  ]) {
+    const file = markdownPath(path);
+    const direct = await probe(file);
+    assert.equal(direct.text, read(file), file);
+    assert.match(direct.headers.get('content-type') ?? '', /^text\/markdown/);
+    assert.equal(Number(direct.headers.get('x-markdown-tokens')), Math.ceil(Buffer.byteLength(direct.text) / 4));
+    const etag = direct.headers.get('etag');
+    assert(etag);
+    await probe(file, 304, { 'If-None-Match': etag });
+    assert.equal((await probe(file, 200, {}, 'HEAD')).text, '');
+    for (const accept of ['text/html', 'text/markdown', '*/*', 'text/markdown;q=0', 'text/html;q=0.3,text/markdown']) {
+      const result = await probe(path, 200, { Accept: accept });
+      assert.match(result.headers.get('vary') ?? '', /\bAccept\b/i, path);
+      if (accept.endsWith('markdown')) assert.equal(result.text, direct.text, path);
+      else {
+        assert.match(result.headers.get('vary') ?? '', /\brsc\b/i, path);
+        assert(result.headers.get('link')?.includes('<' + file + '>'), path + ' HTTP alternate');
+        assert(result.text.includes('type="text/markdown" href="' + origin + file + '"'), path + ' HTML alternate');
+      }
+    }
+    assert.equal((await probe(path + '?format=markdown')).text, direct.text);
+  }
+  for (const path of files)
+    if (path.endsWith('.txt') || path.startsWith('/.well-known/'))
+      assert.equal((await probe(path)).text, read(path), path);
+  await probe('/style-guide.md', 404);
+  await probe('/mice/unknown-mouse.md', 404);
+  assert(
+    (await probe('/guides/trap-progression-guide.md', 308)).headers
+      .get('location')
+      ?.endsWith('/guides/trap-progression.md'),
+  );
+  await probe('/.well-known/search', 400);
+  assert.match((await probe('/.well-known/search?q=sb')).text, /super-brie-cheese.md/);
+  const results = JSON.parse((await probe('/.well-known/search?q=valour+rift&format=json')).text);
+  assert(results.some((r: { kind: string }) => r.kind === 'guide'));
+  for (const [key, [query]] of calculators) {
+    const result = await probe('/' + key + '.md?' + query);
+    assert(result.text.includes('Repeat calculation') && !/NaN|Infinity|undefined/.test(result.text), key);
+    assert.match(result.headers.get('cache-control') ?? '', /no-store/);
+    assert.equal((await probe('/' + key + '?' + query, 200, { accept: 'text/markdown' })).text, result.text);
+  }
+  await probe('/minlucks.md?mouse=missing', 400);
+  assert.equal(
+    (await probe('/minlucks.md?utm_source=test&utm_medium=sample&mouse=acolyte')).text,
+    (await probe('/minlucks.md?mouse=acolyte')).text,
+  );
+  const robots = (await probe('/robots.txt')).text;
+  assert(
+    robots.includes(contentSignal) &&
+      robots.includes('User-agent: GPTBot') &&
+      robots.includes('Disallow: /') &&
+      !robots.includes('ai-train=yes'),
+  );
+  console.log(
+    'Verified HTTP representations, discovery, search, robots and ' + calculators.size + ' calculations at ' + base,
+  );
+}
