@@ -6,6 +6,7 @@
  * type ("floating_law_upgraded_weapon"), so a link never depends on how a name is spelled.
  */
 
+import { compareCheeseNames } from '../cheese-order';
 import { pickerStage } from './stages';
 import { BONUSES } from './bonuses';
 import { EMPOWERABLE_CHEESES } from './special';
@@ -16,7 +17,18 @@ export { pickerStage, resolveStage } from './stages';
 
 export const ESTIMATOR_STORAGE_KEY = 'mouse.rip:catch-rate-estimator';
 export const MANUAL_TYPES = [...POWER_TYPE_ORDER, 'parental'];
+/**
+ * Where "Copy setup link" points: the estimator again, rendered per request so the link gets its own title and
+ * social card. The estimator's own address is prerendered and can't do that.
+ */
+export const ESTIMATOR_SHARE_PATH = '/catch-rate-estimator/s';
+
 export const STAT_LIMITS = { power: 99_999_999, luck: 9999, attraction: 100 };
+/** The range of the "Other bonuses" fields, which a link is held to as well. */
+export const BONUS_LIMITS = { power: { min: -100, max: 10_000 }, luck: { min: -100, max: 1000 } };
+/** No location's number goes past this; a link with more would only break the maths. */
+const EXTRA_MAX = 10_000;
+const within = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 /** A location's stages as the picker shows them, in the data's order. '-' means the location has none. */
 export function stagesFor(catalog: Catalog, location: string): string[] {
@@ -27,23 +39,25 @@ export function stagesFor(catalog: Catalog, location: string): string[] {
   return [...stages];
 }
 
-/** Cheeses with attraction data at a location and stage, by name. */
-export function cheesesFor(catalog: Catalog, location: string, stage: string): { type: string; name: string }[] {
+function sampledCheeses(catalog: Catalog, location: string, stage: string) {
   const types = new Set<string>();
   for (const population of catalog.populations) {
     if (population.location === location && pickerStage(population.stage) === stage) {
       types.add(population.cheese);
     }
   }
-  return [...types]
-    .map((type) => ({ type, name: catalog.cheeseName.get(type) ?? type }))
-    .sort((a, b) => a.name.localeCompare(b.name));
+  return [...types].map((type) => ({ type, name: catalog.cheeseName.get(type) ?? type }));
+}
+
+/** Cheeses with attraction data at a location and stage. */
+export function cheesesFor(catalog: Catalog, location: string, stage: string) {
+  return sampledCheeses(catalog, location, stage).sort(compareCheeseNames);
 }
 
 /** Older links use empowered=1. Prefer a distinct hunt sample when the game has one. */
 export function cheeseChoices(catalog: Catalog, location: string, stage: string) {
-  const cheeses = cheesesFor(catalog, location, stage);
-  return cheeses.flatMap(({ type, name }) => {
+  const cheeses = sampledCheeses(catalog, location, stage);
+  const choices = cheeses.flatMap(({ type, name }) => {
     const plain = { value: type, name, cheese: type, empowered: false };
     const other = 'toxic_' + type;
     if (!EMPOWERABLE_CHEESES.has(type) || cheeses.some((c) => c.type === other)) return [plain];
@@ -52,6 +66,7 @@ export function cheeseChoices(catalog: Catalog, location: string, stage: string)
       { value: other, name: catalog.cheeseName.get(other) ?? 'Empowered ' + name, cheese: type, empowered: true },
     ];
   });
+  return choices.sort(compareCheeseNames);
 }
 
 export function cheeseType(setup: Setup) {
@@ -166,7 +181,7 @@ export function setupFromParams(params: URLSearchParams): Setup {
     if (kind === 'flag') (extras as Record<string, unknown>)[key] = value === '1';
     else if (kind === 'number') {
       const number = finite(value);
-      if (number !== undefined) (extras as Record<string, unknown>)[key] = number;
+      if (number !== undefined) (extras as Record<string, unknown>)[key] = within(number, 0, EXTRA_MAX);
     } else (extras as Record<string, unknown>)[key] = value;
   }
   const bonuses = [
@@ -201,8 +216,8 @@ export function setupFromParams(params: URLSearchParams): Setup {
     empowered: params.get('empowered') === '1',
     goldenShield: params.get('gs') !== '0',
     riftstalker: params.get('codex') === '1',
-    bonusPower: finite(params.get('bonus_power')) ?? 0,
-    bonusLuck: finite(params.get('bonus_luck')) ?? 0,
+    bonusPower: within(finite(params.get('bonus_power')) ?? 0, BONUS_LIMITS.power.min, BONUS_LIMITS.power.max),
+    bonusLuck: within(finite(params.get('bonus_luck')) ?? 0, BONUS_LIMITS.luck.min, BONUS_LIMITS.luck.max),
     extras,
   };
 }

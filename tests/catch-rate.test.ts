@@ -14,7 +14,7 @@ import {
   trapStats,
   type Setup,
 } from '@/lib/catch-rate/engine';
-import { sharedEstimate } from '@/lib/catch-rate/share';
+import { percent, sharedEstimate } from '@/lib/catch-rate/share';
 import miceJson from '@/data/generated/mice.json';
 import {
   EMPTY_SETUP,
@@ -84,6 +84,13 @@ describe('minluck', () => {
     expect(minluck(1.4, 1900)).toBeLessThan(minluck(1, 1900) ?? 0);
   });
 
+  test('is never one more than needed', () => {
+    // 84 / 1.4 is a hair over 60 in floating point, which used to round up to 61.
+    expect(minluck(2, 14_000)).toBe(60);
+    expect(catchRate(2, 0, 60, 14_000)).toBe(1);
+    expect(catchRate(2, 0, 59, 14_000)).toBeLessThan(1);
+  });
+
   test("a mouse the power type can't catch has no minluck", () => {
     expect(minluck(0, 1900)).toBeUndefined();
   });
@@ -103,8 +110,8 @@ describe('minluck', () => {
       }
     }
     expect(compared).toBeGreaterThan(4000);
-    // The listed minlucks come from a community sheet with a few hand-set special cases.
-    expect(differ.length / compared).toBeLessThan(0.01);
+    // The update script works the listed minlucks out with this same function.
+    expect(differ).toEqual([]);
   });
 });
 
@@ -342,7 +349,11 @@ describe('populations and attraction', () => {
 describe('matching the camp', () => {
   test('works out the aura bonuses from the power and luck the game shows', () => {
     const camp = setup({ charm: 'ultimate_ancient_trinket', goldenShield: true });
-    expect(matchShownTotals(camp, catalog, { power: 20_741, luck: 83 })).toEqual({ bonusPower: 45, bonusLuck: 6 });
+    expect(matchShownTotals(camp, catalog, { power: 20_741, luck: 83 })).toEqual({
+      bonusPower: 45,
+      bonusLuck: 6,
+      exact: true,
+    });
   });
 
   test('a setup that already matches needs nothing extra', () => {
@@ -351,7 +362,20 @@ describe('matching the camp', () => {
     expect(matchShownTotals(camp, catalog, { power: stats.power, luck: stats.luck })).toEqual({
       bonusPower: 0,
       bonusLuck: 0,
+      exact: true,
     });
+  });
+
+  test('prefers a whole bonus, and says when nothing reproduces the power shown', () => {
+    const camp = setup({ charm: 'ultimate_ancient_trinket' });
+    for (const bonusPower of [5, 25, 30, 55]) {
+      const stats = trapStats({ ...camp, bonusPower }, catalog)!;
+      expect(matchShownTotals(camp, catalog, { power: stats.power, luck: stats.luck })).toMatchObject({
+        bonusPower,
+        exact: true,
+      });
+    }
+    expect(matchShownTotals(camp, catalog, { power: 7, luck: 0 })?.exact).toBe(false);
   });
 
   test('nothing to match without a trap', () => {
@@ -534,6 +558,26 @@ describe('catch rate inputs and previews', () => {
     expect(setupFromParams(setupToParams(totals))).toEqual(totals);
     expect(trapStats({ ...totals, manual: { powerType: 'shadow' } }, catalog)).toBeUndefined();
   });
+  test('common cheeses lead the picker in progression order, including inferred and sampled variants', () => {
+    const common = [
+      'Cheddar Cheese',
+      'Marble Cheese',
+      'Swiss Cheese',
+      'Brie Cheese',
+      'Gouda Cheese',
+      'SUPER|brie+',
+      'Empowered SUPER|brie+',
+    ];
+    const names = (location: string) => cheeseChoices(catalog, location, '-').map((choice) => choice.name);
+    expect(names('meadow').slice(0, common.length)).toEqual(common);
+    expect(names('zugzwang_library').slice(0, 4)).toEqual(common.slice(3));
+    expect(
+      cheesesFor(catalog, 'meadow', '-')
+        .map((c) => c.name)
+        .slice(0, 6),
+    ).toEqual(common.slice(0, 6));
+  });
+
   test('both kinds of SUPER|brie+ appear once and the empowered version survives changes of sample', () => {
     const id = 'toxic_super_brie_cheese';
     for (const location of ['meadow', 'zugzwang_library']) {
@@ -557,5 +601,17 @@ describe('catch rate inputs and previews', () => {
     expect(sharedEstimate(catalog, plain)).toEqual(shared);
     expect(sharedEstimate(catalog, new URLSearchParams('location=meadow&type=bogus&power=1&luck=5'))).toBeUndefined();
     expect(sharedEstimate(catalog, new URLSearchParams('location=meadow'))).toBeUndefined();
+  });
+});
+
+describe('percent', () => {
+  test('a rate short of 100 never reads as 100%', () => {
+    expect(percent(99.95)).toBe('99.9%');
+    expect(percent(99.999, 2)).toBe('99.99%');
+    expect(percent(100)).toBe('100%');
+    // A sum that should be 100 but stops short in floating point.
+    expect(percent(99.99999999999)).toBe('100%');
+    expect(percent(70.04)).toBe('70.0%');
+    expect(percent(70.06)).toBe('70.1%');
   });
 });

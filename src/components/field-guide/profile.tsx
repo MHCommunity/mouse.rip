@@ -29,7 +29,7 @@ export function Profile({
         <GameImage
           key={image}
           src={image}
-          alt=""
+          alt={name}
           loading="eager"
           className={styles.portrait}
           data-item-art={itemArt || undefined}

@@ -3,7 +3,8 @@
 /** The form pieces the catch rate estimator and Best Setup share. */
 
 import events from '@/data/generated/environments-events.json';
-import { LOCATION_ALIASES } from '@/lib/map-plan';
+import regions from '@/data/locations.json';
+import { LOCATION_ALIASES } from '@/lib/event-locations';
 import { Link } from '@/components/site-link';
 import { PowerTypeName } from '@/components/power-type';
 import controls from '@/components/field-guide/controls.module.css';
@@ -113,6 +114,13 @@ export function useItemOptions(catalog: Catalog, setup: Setup) {
   return { weapons, bases, charms };
 }
 
+// Follow the locations directory, keeping twisted areas beside their regular counterparts.
+const places = new Map(
+  regions
+    .flatMap((region) => region.locations.map((place) => ({ name: place.name, group: region.name })))
+    .map(({ name, group }, index) => [name, { group, index }]),
+);
+
 function placeImage({ id, name }: { id: string; name: string }) {
   if (events.some((e) => e.id === id)) return '/images/locations/events/' + id + '.jpg';
   return locationImageUrl(LOCATION_ALIASES[name]?.toLowerCase().replaceAll(' ', '-') ?? id);
@@ -155,13 +163,19 @@ export function WhereFields({
   const locations = useMemo(
     () =>
       catalog.locations
-        .map((place) => ({
-          value: place.id,
-          name: place.name,
-          image: placeImage(place),
-          aliases: place.name.includes('SUPER|brie+') ? 'SB factory' : undefined,
-        }))
-        .sort((a, b) => a.name.localeCompare(b.name)),
+        .map((place) => {
+          const parent = LOCATION_ALIASES[place.name];
+          const area = places.get(parent ?? place.name);
+          return {
+            value: place.id,
+            name: place.name,
+            group: area?.group ?? 'Events',
+            order: (area?.index ?? places.size) + (parent ? 0.5 : 0),
+            image: placeImage(place),
+            aliases: place.name.includes('SUPER|brie+') ? 'SB factory' : undefined,
+          };
+        })
+        .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name)),
     [catalog],
   );
   const stages = useMemo(

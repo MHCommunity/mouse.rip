@@ -127,7 +127,9 @@ export function SetupLibrary({
   setup,
   location,
   onPick,
+  children,
 }: {
+  children?: React.ReactNode;
   setup: Setup;
   location: string;
   onPick: (setup: Setup) => void;
@@ -147,7 +149,6 @@ export function SetupLibrary({
   if (!setups.length && !(hasTrap(setup) && location)) return null;
   return (
     <div className="space-y-2">
-      <SavedPicker onPick={onPick} />
       <div className={styles.actions}>
         <button
           type="button"
@@ -159,7 +160,10 @@ export function SetupLibrary({
         >
           {open ? 'Close' : setups.length ? 'Save or manage setups' : 'Save setup'}
         </button>
-        <span role="status">{message}</span>
+        {children}
+        <span className="empty:hidden" role="status">
+          {message}
+        </span>
       </div>
       {open && (
         <div className={styles.box}>

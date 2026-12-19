@@ -10,7 +10,7 @@ import { percent } from '@/lib/catch-rate/share';
 import styles from './setup.module.css';
 
 type Gear = Pick<Setup, 'weapon' | 'base' | 'charm'>;
-const catches = { kind: 'catches' } as const;
+const catchRate = { kind: 'catchRate' } as const;
 
 export function BestInSlot({
   setup,
@@ -37,7 +37,7 @@ export function BestInSlot({
     const gear = { weapon: result.weapon, base: result.base, charm: result.charm };
     const changed = (['weapon', 'base', 'charm'] as const).filter((slot) => gear[slot] !== current[slot]);
     const slots = changed.length > 1 ? changed.slice(0, -1).join(', ') + ' and ' + changed.at(-1) : changed[0];
-    setFeedback({ gear, previous: current, message: `Changed to the best ${slots} in the game.` });
+    setFeedback({ gear, previous: current, message: `Changed to the best ${slots} for catch rate.` });
     onChange(gear);
   };
   return (
@@ -45,8 +45,8 @@ export function BestInSlot({
       <Popover className={styles.bestSlot}>
         <button
           type="button"
-          onClick={() => choose(bestInSlot(setup, catalog, catches)[0])}
-          title="Choose the best weapon and base in the game for this hunt"
+          onClick={() => choose(bestInSlot(setup, catalog, catchRate)[0])}
+          title="Choose the weapon and base with the highest catch rate for this hunt"
         >
           <TrophyIcon width={18} aria-hidden /> Use the best weapon and base
         </button>
@@ -95,14 +95,14 @@ function SlotOptions({
   catalog: Catalog;
   onPick: (result?: RankedSetup) => void;
 }) {
-  const ranked = useMemo(() => bestInSlot(setup, catalog, catches), [setup, catalog]);
+  const ranked = useMemo(() => bestInSlot(setup, catalog, catchRate), [setup, catalog]);
   const changeSlot = (slot: keyof Gear) => {
     if (slot === 'charm') {
-      onPick(compareCharms(setup, catalog, [...catalog.charms.keys()], catches)[0]);
+      onPick(compareCharms(setup, catalog, [...catalog.charms.keys()], catchRate)[0]);
       return;
     }
     onPick(
-      bestInSlot(setup, catalog, catches, {
+      bestInSlot(setup, catalog, catchRate, {
         weapons: slot === 'weapon' ? [...catalog.weapons.keys()] : [setup.weapon],
         bases: slot === 'base' ? [...catalog.bases.keys()] : [setup.base],
         charms: [],
@@ -111,11 +111,11 @@ function SlotOptions({
   };
   return (
     <>
-      {ranked.length > 0 && <p>Weapon and base · catches per hunt</p>}
+      {ranked.length > 0 && <p>Weapon and base · catch rate</p>}
       {ranked.map((result) => (
         <button type="button" key={result.trap.powerType} onClick={() => onPick(result)}>
           <PowerTypeName type={result.trap.powerType} />
-          <span>{percent(result.catches)}</span>
+          <span>{percent(result.catchRate * 100)}</span>
         </button>
       ))}
       {!ranked.length && <p>No matching weapon and base.</p>}

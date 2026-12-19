@@ -1,7 +1,6 @@
 import { CheckIcon } from '@heroicons/react/16/solid';
 import { GameImage } from '@/components/game-image';
-import { PowerTypeName } from '@/components/power-type';
-import { StatIcon } from '@/components/trap-stat';
+import { powerTypeLabel } from '@/lib/power-types';
 import { AURAS, CODEXES, type Bonus } from '@/lib/catch-rate/bonuses';
 import type { Setup } from '@/lib/catch-rate/engine';
 import { itemImageUrl } from '@/lib/image-urls';
@@ -22,7 +21,6 @@ export function Bonuses({
   powerTypes?: readonly string[];
   compact?: boolean;
 }) {
-  const powerType = powerTypes?.length === 1 ? powerTypes[0] : undefined;
   const selected = setup.bonuses ?? [];
   const active = (id: string) => {
     if (id === 'shield') return setup.goldenShield;
@@ -39,9 +37,10 @@ export function Bonuses({
   }
   function option({ id, name, icon, type, power, luck }: Bonus) {
     const image = icon.includes('.') ? '/images/auras/' + icon : itemImageUrl(icon);
-    const label = id === 'shield' ? 'Lucky Golden Shield (LGS)' : name;
+    const shortName = name.replace(/^Folklore Motif-Index: /, '');
+    const label = id === 'shield' ? 'Lucky Golden Shield (LGS)' : shortName;
     return (
-      <label key={id} className={styles.bonus} title={label}>
+      <label key={id} className={styles.bonus}>
         <input
           type="checkbox"
           aria-label={label}
@@ -52,22 +51,12 @@ export function Bonuses({
         />
         <CheckIcon className={styles.check} width={15} aria-hidden />
         <GameImage src={image} width={30} height={30} />
-        <span>{name}</span>
+        <span>{shortName}</span>
         <span id={'bonus-' + id} className={styles.effect}>
-          {type && !powerType && <PowerTypeName type={type} size={14} />}
-          {power && (
-            <span>
-              <StatIcon stat="power_bonus" />
-              <span className="sr-only">Power bonus </span>+{power}%
-            </span>
-          )}
-          {luck && (
-            <span>
-              <StatIcon stat="luck" />
-              <span className="sr-only">Luck </span>+{luck}
-            </span>
-          )}
-          {id === 'riftstalker' && '2× Rift set'}
+          {shortName !== name ? name : type && powerTypeLabel(type)}
+          {power && <span>+{power}% power</span>}
+          {luck && <span>+{luck} luck</span>}
+          {id === 'riftstalker' && '2× Rift set bonus'}
           {id === 'dragon' && <span>+300% vs dragons</span>}
         </span>
       </label>
@@ -107,16 +96,11 @@ export function Bonuses({
             {allBooks ? 'Clear all' : 'Select all'}
           </button>
         </div>
-        <div className={styles.bonuses}>{(compact || !rift ? books : [riftstalker, ...books]).map(option)}</div>
-        {pages.length > 0 && (
-          <details className="mt-2 text-sm">
-            <summary className="cursor-pointer font-medium text-(--plum)">
-              Codex of Valour {powerType && <PowerTypeName type={powerType} size={16} />}{' '}
-              {pages.some((b) => active(b.id)) && '✓'}
-            </summary>
-            <div className={styles.bonuses + ' mt-2'}>{pages.map(option)}</div>
-          </details>
-        )}
+        <div className={styles.codexes}>
+          {!compact && rift && option(riftstalker)}
+          {books.map(option)}
+          {pages.map(option)}
+        </div>
       </fieldset>
     </div>
   );

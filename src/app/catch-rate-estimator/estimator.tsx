@@ -6,7 +6,7 @@ import { BestInSlot } from './best-in-slot';
 import { Bonuses } from './bonuses';
 import { ManualTrap } from './manual';
 import { CampImport } from '@/components/field-guide/camp-import';
-import { SetupLibrary } from '@/components/field-guide/saved-setups';
+import { SavedPicker, SetupLibrary } from '@/components/field-guide/saved-setups';
 import { Compare, Change } from './compare';
 import { Examples } from './examples';
 import { Metrics, CatchRateBadge } from '@/components/field-guide/calculator';
@@ -35,6 +35,7 @@ import {
 } from '@/lib/catch-rate/options';
 import { percent } from '@/lib/catch-rate/share';
 import { mouseImageUrl } from '@/lib/image-urls';
+import { WHOLE_NUMBERS_ONLY, useWholeNumbers } from '@/lib/whole-number';
 import { formatCount, formatNumber } from '@/utils';
 
 import {
@@ -217,7 +218,8 @@ function EstimatorForm({
         onSubmit={(event) => event.preventDefault()}
       >
         <CampImport catalog={catalog} onApply={loadSetup} />
-        <SetupLibrary setup={setup} location={catalog.locationName.get(setup.location) ?? ''} onPick={loadSetup} />
+        <SavedPicker onPick={loadSetup} />
+        {!result && <SetupLibrary setup={setup} location={place ?? ''} onPick={loadSetup} />}
         <WhereFields catalog={catalog} setup={setup} onChange={onChange} />
 
         <fieldset className={clsx(cardClasses, 'space-y-4')}>
@@ -309,7 +311,7 @@ function EstimatorForm({
           <Results
             key={JSON.stringify([setup.location, setup.stage, setup.cheese])}
             catalog={catalog}
-            onChange={onChange}
+            onChange={loadSetup}
             compare={compare}
             setup={setup}
             result={result}
@@ -326,6 +328,7 @@ function EstimatorForm({
 function BonusCard({ catalog, setup, onChange }: { catalog: Catalog; setup: Setup; onChange: (setup: Setup) => void }) {
   const [shownPower, setShownPower] = useState('');
   const [shownLuck, setShownLuck] = useState('');
+  const { refused, accept } = useWholeNumbers();
   // Starts open when there's a bonus to show, then stays how the hunter leaves it: following the bonus instead
   // would shut the panel on them the moment they clear a field.
   const [open, setOpen] = useState(Boolean(setup.bonusPower || setup.bonusLuck));
@@ -347,17 +350,14 @@ function BonusCard({ catalog, setup, onChange }: { catalog: Catalog; setup: Setu
       <div className="mt-4 space-y-4">
         <div className="grid grid-cols-2 gap-3">
           <NumberField
-            stat="power_bonus"
-            label="Extra power bonus"
-            hint="%"
+            label="Power bonus %"
             value={setup.bonusPower || undefined}
             min={-100}
             max={10000}
             onChange={(v) => onChange({ ...setup, bonusPower: v ?? 0 })}
           />
           <NumberField
-            stat="luck"
-            label="Extra luck"
+            label="Luck"
             value={setup.bonusLuck || undefined}
             min={-100}
             max={1000}
@@ -378,7 +378,7 @@ function BonusCard({ catalog, setup, onChange }: { catalog: Catalog; setup: Setu
                 autoComplete="off"
                 className={fieldClasses}
                 value={shownPower}
-                onChange={(event) => setShownPower(event.target.value.replace(/\D/g, ''))}
+                onChange={(event) => accept(event.target.value, setShownPower)}
               />
             </label>
             <label className={labelClasses}>
@@ -391,13 +391,20 @@ function BonusCard({ catalog, setup, onChange }: { catalog: Catalog; setup: Setu
                 autoComplete="off"
                 className={fieldClasses}
                 value={shownLuck}
-                onChange={(event) => setShownLuck(event.target.value.replace(/\D/g, ''))}
+                onChange={(event) => accept(event.target.value, setShownLuck)}
               />
             </label>
           </div>
+          {refused && (
+            <p role="alert" className="mt-1 text-xs text-rose-700 dark:text-rose-400">
+              {WHOLE_NUMBERS_ONLY}
+            </p>
+          )}
           <p className={clsx(hintClasses, 'mt-2')}>
             {matched
-              ? `Adds ${signed(matched.bonusPower)}% power and ${signed(matched.bonusLuck)} luck.`
+              ? matched.exact
+                ? `Adds ${signed(matched.bonusPower)}% power and ${signed(matched.bonusLuck)} luck.`
+                : `No bonus gives exactly ${formatNumber(Number(shownPower))} power with this gear. The closest is ${signed(matched.bonusPower)}% power and ${signed(matched.bonusLuck)} luck. Check the weapon, base and charm.`
               : !setup.weapon || !setup.base
                 ? 'Pick a weapon and base first.'
                 : 'Type the power and luck your camp shows.'}
@@ -407,7 +414,7 @@ function BonusCard({ catalog, setup, onChange }: { catalog: Catalog; setup: Setu
             disabled={!matched}
             onClick={() => {
               if (!matched) return;
-              onChange({ ...setup, ...matched });
+              onChange({ ...setup, bonusPower: matched.bonusPower, bonusLuck: matched.bonusLuck });
               setShownPower('');
               setShownLuck('');
             }}
@@ -447,10 +454,13 @@ function Results({
       catalog,
     );
   const pinned = reference && original ? { setup: reference, result: original } : undefined;
+  // A pin that is still the current setup has no changes to list yet.
+  const comparing = pinned && setupToParams(pinned.setup).toString() !== setupToParams(setup).toString();
   const previous = new Map(original?.mice.map((mouse) => [mouse.type, mouse.catchRate]));
   const difference = (mouse: NonNullable<typeof result>['mice'][number]) =>
     (mouse.catchRate - (previous.get(mouse.type) ?? mouse.catchRate)) * 100;
-  const [order, setOrder] = useState('attraction');
+  // The default is already highest attraction. An explicit sort gets two directions before returning to it.
+  const [order, setOrder] = useState('');
   if (setup.manual && (!setup.location || !hasTrap(setup))) {
     return (
       <p className="rounded-xl border border-dashed border-(--field-edge) p-6 text-center text-sm">
@@ -463,7 +473,7 @@ function Results({
       <div className="rounded-2xl border border-dashed border-zinc-300 p-8 text-center dark:border-zinc-700">
         <p className="text-base font-medium text-zinc-900 dark:text-white">
           Pick{' '}
-          {new Intl.ListFormat('en').format(
+          {new Intl.ListFormat('en-GB').format(
             [!setup.location ? 'a location' : '', !setup.weapon ? 'a weapon' : '', !setup.base ? 'a base' : ''].filter(
               Boolean,
             ),
@@ -472,7 +482,7 @@ function Results({
         </p>
         {setup.location && (
           <Link className={styles.compare} href={compare}>
-            Compare setups here
+            Rank setups for this location in Best setup
           </Link>
         )}
       </div>
@@ -495,15 +505,37 @@ function Results({
 
   const { overall } = result;
   const mice =
-    order === 'attraction'
+    !order || order === 'attraction'
       ? result.mice
       : result.mice.toSorted((a, b) => {
-          if (order === 'change' && pinned) return Math.abs(difference(b)) - Math.abs(difference(a));
+          if (order === 'change') return Math.abs(difference(b)) - Math.abs(difference(a));
+          if (order === 'leastAttracted') return a.attraction - b.attraction;
           if (order === 'highest') return b.catchRate - a.catchRate;
           if (order === 'difficulty') return a.catchRate - b.catchRate;
           if (order === 'name') return a.name.localeCompare(b.name);
-          return (b.minluck ?? -1) - (a.minluck ?? -1);
+          if (order === 'reverseName') return b.name.localeCompare(a.name);
+          // Uncatchable mice have no minluck. Keep them last in both directions.
+          if (a.minluck === undefined) return b.minluck === undefined ? 0 : 1;
+          if (b.minluck === undefined) return -1;
+          return order === 'minluck' ? b.minluck - a.minluck : a.minluck - b.minluck;
         });
+
+  function heading(label: React.ReactNode, first: string, reverse: string, className?: string) {
+    const active = order === first || order === reverse;
+    const ascending = first === 'name' ? order === first : order === reverse;
+    const next = order === first ? reverse : order === reverse ? '' : first;
+    return (
+      <th scope="col" aria-sort={active ? (ascending ? 'ascending' : 'descending') : undefined} className={className}>
+        <button
+          type="button"
+          className="w-full cursor-pointer px-3 py-2.5 [text-align:inherit] font-medium whitespace-nowrap hover:underline"
+          onClick={() => setOrder(next)}
+        >
+          {label} <span aria-hidden="true">{active ? (ascending ? '↑' : '↓') : '↕'}</span>
+        </button>
+      </th>
+    );
+  }
   return (
     <div className="space-y-4">
       <div className={styles.summary}>
@@ -515,32 +547,24 @@ function Results({
         />
         <TrapStats trap={result.trap} />
       </div>
-      <Compare
-        catalog={catalog}
-        pinned={pinned}
-        onPin={(value) => {
-          setReference(value);
-          if (!value && order === 'change') setOrder('attraction');
-        }}
-        setup={setup}
-        result={result}
-        onChange={onChange}
-      />
       <div className={styles.resultHeader}>
         <SectionHeading>Catch rates by mouse</SectionHeading>
         <div className="w-52">
           <ItemPicker
             required
             label="Sort by"
-            value={order}
+            value={order || 'attraction'}
             onChange={setOrder}
             options={[
               { value: 'attraction', name: 'Highest attraction', image: '/images/stats/attraction_bonus.png' },
+              { value: 'leastAttracted', name: 'Lowest attraction', image: '/images/stats/attraction_bonus.png' },
               { value: 'difficulty', name: 'Lowest catch rate' },
               { value: 'highest', name: 'Highest catch rate' },
               ...(pinned ? [{ value: 'change', name: 'Biggest change' }] : []),
               { value: 'minluck', name: 'Highest minluck', image: '/images/stats/luck.png' },
+              { value: 'leastLuck', name: 'Lowest minluck', image: '/images/stats/luck.png' },
               { value: 'name', name: 'Mouse name' },
+              { value: 'reverseName', name: 'Name Z to A' },
             ]}
           />
         </div>
@@ -550,12 +574,17 @@ function Results({
           <caption className="sr-only">Catch rate for each mouse</caption>
           <thead className="text-left text-xs text-zinc-600 dark:text-zinc-400">
             <tr className="border-b border-zinc-200 dark:border-zinc-800">
-              <th className="px-3 py-2.5 font-medium sm:px-4">Mouse</th>
-              <th className="hidden px-3 py-2.5 text-right font-medium sm:table-cell">Attraction</th>
-              <th className="px-3 py-2.5 text-right font-medium whitespace-nowrap">Catch rate</th>
-              <th className="hidden px-3 py-2.5 text-right font-medium sm:table-cell sm:px-4">
-                <StatIcon stat="luck" /> Minluck
-              </th>
+              {heading('Mouse', 'name', 'reverseName', 'sm:pl-1')}
+              {heading('Attraction', 'attraction', 'leastAttracted', 'hidden text-right sm:table-cell')}
+              {heading('Catch rate', 'highest', 'difficulty', 'text-right')}
+              {heading(
+                <>
+                  <StatIcon stat="luck" /> Minluck
+                </>,
+                'minluck',
+                'leastLuck',
+                'hidden text-right sm:table-cell sm:pr-1',
+              )}
             </tr>
           </thead>
           <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
@@ -585,7 +614,7 @@ function Results({
                 </td>
                 <td className="px-3 py-2 text-right">
                   <CatchRateBadge rate={mouse.catchRate} />
-                  {pinned && (
+                  {comparing && (
                     <span className="block text-xs">
                       {previous.has(mouse.type) ? <Change amount={difference(mouse)} /> : 'New'}
                     </span>
@@ -603,28 +632,24 @@ function Results({
           </tbody>
         </table>
       </div>
-      {((overall.minluck ?? 0) > 0 || result.population.sample > 0 || result.population.source === 'mh-tools') && (
-        <p className="text-sm text-(--muted)">
-          {overall.minluck !== undefined && overall.minluck > 0 && (
-            <span>{formatNumber(overall.minluck)} luck guarantees a catch for any mouse this setup attracts. </span>
-          )}
-          {result.population.sample > 0 ? (
-            <span>
-              Attraction rates from {formatNumber(result.population.sample)} hunts on{' '}
-              {result.population.source === 'mhct' ? 'MHCT' : 'MH-Tools'}.
-            </span>
-          ) : (
-            result.population.source === 'mh-tools' && <span>MH-Tools does not list a hunt count for this setup.</span>
-          )}
-        </p>
-      )}
+      <Compare
+        catalog={catalog}
+        pinned={pinned}
+        onPin={(value) => {
+          setReference(value);
+          if (!value && order === 'change') setOrder('');
+        }}
+        setup={setup}
+        result={result}
+        onChange={onChange}
+      />
       <div className="flex flex-wrap justify-between gap-x-5 gap-y-2">
         <Link className={styles.compare} href={compare}>
-          Compare setups here
+          Rank setups for this location in Best setup
         </Link>
         {result.perHunt.wisdom >= 1 && (
           <Link className={styles.compare} href={`/rank-up-calculator?perhunt=${Math.round(result.perHunt.wisdom)}`}>
-            Hunts to your next title at this pace
+            Hunts to your next title with this setup
           </Link>
         )}
       </div>

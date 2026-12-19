@@ -1,11 +1,13 @@
 import { LinkIcon } from '@heroicons/react/20/solid';
 import { useState } from 'react';
 
+import { ESTIMATOR_SHARE_PATH } from '@/lib/catch-rate/options';
+
 export function CopyLink({ query, label = 'Copy setup link' }: { query: string; label?: string }) {
   const [status, setStatus] = useState('');
   const [manual, setManual] = useState('');
   async function copy() {
-    const url = new URL('/catch-rate-estimator?' + query, location.origin).href;
+    const url = new URL(ESTIMATOR_SHARE_PATH + '?' + query, location.origin).href;
     try {
       await navigator.clipboard.writeText(url);
       setManual('');

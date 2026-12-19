@@ -19,8 +19,8 @@ export function GearPrompt({ required }: { required: Record<string, string> }) {
   return (
     <p>
       {missing.length
-        ? `Choose ${new Intl.ListFormat('en', { style: 'long' }).format(missing)}.`
-        : 'No estimate for this setup. Try a different trap.'}
+        ? `Choose ${new Intl.ListFormat('en-GB', { style: 'long' }).format(missing)}.`
+        : 'No estimate for this setup. Try a different weapon.'}
     </p>
   );
 }

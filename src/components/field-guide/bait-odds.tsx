@@ -1,9 +1,15 @@
 'use client';
 
 import { useState } from 'react';
+import { Announce } from '@/components/announce';
 import { formatAttractionRate } from '@/lib/attraction';
 import { formatNumber } from '@/utils';
 import styles from './bait-odds.module.css';
+
+function chanceLabel(rate: number, hunts: number) {
+  const chance = 1 - (1 - rate / 10000) ** hunts;
+  return chance > 0.999 && rate < 10000 ? '>99.9%' : formatAttractionRate(chance * 10000);
+}
 
 export type Bait = { cheese: string; rate: number; hunts: number };
 
@@ -24,10 +30,14 @@ export function BaitOdds({ baits }: { baits: Bait[] }) {
         <span>Hunts</span>
         <span>Chance</span>
       </div>
-      <div aria-live="polite" aria-atomic="true">
+      <Announce>
+        {`Over ${formatNumber(hunts)} ${hunts === 1 ? 'hunt' : 'hunts'}: ` +
+          baits.map((bait) => `${bait.cheese.replace(/ Cheese$/, '')} ${chanceLabel(bait.rate, hunts)}`).join(', ')}
+      </Announce>
+      <div>
         {baits.map((bait) => {
           const chance = 1 - (1 - bait.rate / 10000) ** hunts;
-          const label = chance > 0.999 && bait.rate < 10000 ? '>99.9%' : formatAttractionRate(chance * 10000);
+          const label = chanceLabel(bait.rate, hunts);
           return (
             <div className={styles.bar} key={bait.cheese}>
               <span>{bait.cheese.replace(/ Cheese$/, '')}</span>

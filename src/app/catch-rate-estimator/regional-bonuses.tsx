@@ -84,8 +84,7 @@ export function RegionalBonusFields({
       <div className="grid grid-cols-2 items-end gap-3">
         <NumberField
           stat="power_bonus"
-          label="Extra power"
-          hint="%"
+          label="Power bonus %"
           value={bonusPower}
           min={-100}
           max={10000}
@@ -93,7 +92,7 @@ export function RegionalBonusFields({
         />
         <NumberField
           stat="luck"
-          label="Extra luck"
+          label="Luck"
           value={bonusLuck}
           min={-100}
           max={1000}

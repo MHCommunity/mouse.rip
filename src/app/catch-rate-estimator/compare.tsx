@@ -1,20 +1,21 @@
-import { useState } from 'react';
+import { SetupLibrary } from '@/components/field-guide/saved-setups';
 import type { Catalog } from '@/lib/catch-rate/data';
 import { CopyLink } from './copy-link';
-import { TrapStats, StatIcon } from '@/components/trap-stat';
-import { resolveStage, setupToParams } from '@/lib/catch-rate/options';
-import { estimate, type Setup, type Estimate } from '@/lib/catch-rate/engine';
+import { TrapStats } from '@/components/trap-stat';
+import { setupToParams } from '@/lib/catch-rate/options';
+import type { Setup, Estimate } from '@/lib/catch-rate/engine';
 import { GameImage } from '@/components/game-image';
 import { itemImageUrl } from '@/lib/image-urls';
 import { percent } from '@/lib/catch-rate/share';
 import styles from '@/components/field-guide/actions.module.css';
 
 export function Change({ amount }: { amount: number }) {
-  const value = Number(amount.toFixed(2));
+  // One decimal, like the rates beside it.
+  const value = Number(amount.toFixed(1));
   return (
     <span className={styles.change} data-loss={value < 0} data-flat={value === 0}>
       {value > 0 ? '+' : ''}
-      {value.toFixed(2)} pp
+      {value.toFixed(1)} pp
     </span>
   );
 }
@@ -54,24 +55,16 @@ export function Compare({
   onChange: (setup: Setup) => void;
 }) {
   const query = setupToParams(setup).toString();
-  const [luck, setLuck] = useState(false);
-  const above = result.mice
-    .filter((m) => m.minluck !== undefined && m.minluck > result.trap.luck)
-    .sort((a, b) => a.minluck! - b.minluck!);
-  const next = above[0]?.minluck;
   const samePin = pinned && setupToParams(pinned.setup).toString() === query;
   const missing = pinned?.result.mice.filter((m) => !result.mice.some((row) => row.type === m.type));
   return (
     <div className="space-y-2">
-      <div className={styles.actions}>
+      <SetupLibrary setup={setup} location={catalog.locationName.get(setup.location) ?? ''} onPick={onChange}>
         <CopyLink key={query} query={query} />
         <button type="button" onClick={() => onPin(pinned ? undefined : setup)}>
           {pinned ? 'Stop comparing' : 'Pin for comparison'}
         </button>
-        <button type="button" aria-expanded={luck} aria-pressed={luck} onClick={() => setLuck(!luck)}>
-          What more luck gets me
-        </button>
-      </div>
+      </SetupLibrary>
       {samePin && <p className="text-sm text-(--muted)">Pinned. Change the gear to compare.</p>}
       {pinned && !samePin && (
         <div className={styles.box}>
@@ -93,47 +86,6 @@ export function Compare({
               Restore pinned setup
             </button>
           </div>
-        </div>
-      )}
-      {luck && (
-        <div className={styles.box}>
-          <b>
-            <StatIcon stat="luck" /> {result.trap.luck} luck now
-            {next ? '. Next minluck at ' + next : '. No higher minluck listed.'}
-          </b>
-          {next &&
-            [...new Set([1, 2, 5, next - result.trap.luck])]
-              .sort((a, b) => a - b)
-              .map((amount) => {
-                const preview = estimate(
-                  {
-                    ...setup,
-                    stage: resolveStage(catalog, setup.location, setup.stage, setup.base),
-                    ...(setup.manual
-                      ? { manual: { ...setup.manual, luck: result.trap.luck + amount } }
-                      : { bonusLuck: setup.bonusLuck + amount }),
-                  },
-                  catalog,
-                )!;
-                const reached = above.filter((m) => m.minluck! <= preview.trap.luck);
-                return (
-                  <div
-                    key={amount}
-                    className="flex flex-wrap items-center justify-between gap-1 border-t border-(--line) pt-2"
-                  >
-                    <span className="min-w-36 flex-1">
-                      <b>+{amount} luck:</b>{' '}
-                      {reached.length
-                        ? 'guarantees ' + reached.map((m) => m.name).join(', ')
-                        : 'no new guaranteed catches'}
-                    </span>
-                    <span>
-                      <Change amount={(preview.overall.catchRate - result.overall.catchRate) * 100} />
-                    </span>
-                  </div>
-                );
-              })}
-          <p className="text-xs text-(--muted)">Changes are shown in percentage points (pp).</p>
         </div>
       )}
     </div>

@@ -45,9 +45,7 @@
 .breakdown h2,
 .subheading {
   color: var(--ink);
-  font:
-    900 1.4rem/1.2 var(--field-type),
-    sans-serif;
+  font: 900 1.4rem/1.2 var(--font-sans);
   letter-spacing: -0.015em;
 }
 .subheading {
@@ -118,9 +116,6 @@
   text-align: center;
   overflow-wrap: anywhere;
 }
-.metrics > div + div {
-  border-left: 1px solid var(--line);
-}
 .metrics dt {
   font-size: 0.88rem;
   font-weight: 550;
@@ -128,9 +123,7 @@
   margin-top: 0.2rem;
 }
 .metrics dd {
-  font:
-    900 clamp(1.55rem, 3vw, 2.15rem)/1.15 var(--field-type),
-    sans-serif;
+  font: 900 clamp(1.55rem, 3vw, 2.15rem)/1.15 var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
 .metrics > div:first-child dd {
@@ -224,9 +217,7 @@
 .legend {
   float: left;
   width: 100%;
-  font:
-    900 1.2rem/1.2 var(--field-type),
-    sans-serif;
+  font: 900 1.2rem/1.2 var(--font-sans);
   margin-bottom: 0.85rem;
 }
 .legend + * {

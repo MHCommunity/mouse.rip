@@ -23,7 +23,7 @@ test('the rates and trap stats lead into the sortable mouse list', async ({ page
 
 test('the rank calculator still uses the wisdom per hunt from the setup', async ({ page }) => {
   await page.goto(STINGER);
-  await page.getByRole('link', { name: 'Hunts to your next title at this pace' }).click();
+  await page.getByRole('link', { name: 'Hunts to your next title with this setup' }).click();
   await expect(page).toHaveURL(/\/rank-up-calculator\?.*perhunt=\d+/);
   await expect(page.getByLabel(/Wisdom per hunt/)).not.toHaveValue('');
 });
@@ -42,6 +42,32 @@ test('picking a setup by hand fills in the results and the link', async ({ page 
   await expect(page).toHaveURL(/base=rainbow_diamond_refractor_base/);
 });
 
+test('best weapon favors catch rate and trap strength over attraction', async ({ page }) => {
+  await page.goto(
+    '/catch-rate-estimator?location=town_of_gnawnia&cheese=gouda_cheese&weapon=tacky_glue_trap_weapon&base=rainbow_diamond_refractor_base',
+  );
+  await page.getByRole('button', { name: 'More best gear options' }).click();
+  await page.getByRole('button', { name: 'Best weapon', exact: true }).click();
+  await expect(page.getByRole('combobox', { name: 'Weapon' })).toHaveValue('Chrome Legendary KingBot');
+  await expect(page.getByRole('combobox', { name: 'Base' })).toHaveValue('Rainbow Diamond Refractor Base');
+  await expect(page.getByText('Changed to the best weapon for catch rate.')).toBeVisible();
+});
+
+test('bonus tiles keep their effects accessible and extra inputs line up on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto(STINGER);
+  const chrome = page.getByRole('checkbox', { name: 'Chrome', exact: true });
+  await expect(chrome).toHaveAccessibleDescription('+5 luck');
+  await expect(page.getByRole('checkbox', { name: 'Lucky Codex' })).toHaveAccessibleDescription('+1 luck');
+  await expect(page.locator('#bonus-chrome')).toBeHidden();
+  await chrome.hover();
+  await expect(page.locator('#bonus-chrome')).toBeVisible();
+  await page.getByText('Other bonuses').click();
+  const power = await page.getByLabel('Power bonus %').boundingBox();
+  const luck = await page.getByLabel('Luck', { exact: true }).boundingBox();
+  expect(power!.y).toBe(luck!.y);
+});
+
 test('matching the camp works out the aura bonuses', async ({ page }) => {
   await page.goto(STINGER);
   await page.getByText('Other bonuses').click();
@@ -49,8 +75,8 @@ test('matching the camp works out the aura bonuses', async ({ page }) => {
   await page.getByLabel('Luck shown').fill('83');
   await expect(page.getByText('Adds +45% power and +6 luck.')).toBeVisible();
   await page.getByRole('button', { name: 'Match', exact: true }).click();
-  await expect(page.getByLabel('Extra power bonus')).toHaveValue('45');
-  await expect(page.getByLabel('Extra luck')).toHaveValue('6');
+  await expect(page.getByLabel('Power bonus %')).toHaveValue('45');
+  await expect(page.getByLabel('Luck', { exact: true })).toHaveValue('6');
   await expect(page).toHaveURL(/bonus_power=45/);
 });
 
@@ -114,7 +140,7 @@ test('a number field with a default can be cleared and retyped', async ({ page }
 
 test('clearing a bonus leaves the bonuses panel open', async ({ page }) => {
   await page.goto(`${STINGER}&bonus_luck=5`);
-  const luck = page.getByLabel('Extra luck');
+  const luck = page.getByLabel('Luck', { exact: true });
   await expect(luck).toBeVisible();
   await luck.fill('');
   await expect(luck).toBeVisible();
@@ -172,7 +198,7 @@ test('a sample hunt can be sorted, compared and opened again with the same hunti
   expect(names.length).toBeGreaterThan(1);
   expect(names).toEqual(names.toSorted((a, b) => a.localeCompare(b)));
   await page.getByRole('checkbox', { name: 'Golden Shield' }).uncheck();
-  await page.getByRole('link', { name: 'Compare setups here' }).click();
+  await page.getByRole('link', { name: 'Rank setups for this location in Best setup' }).click();
   await expect(page).toHaveURL(/\/best-setup\?location=fort_rox&stage=Midnight&cheese=crescent_cheese&gs=0/);
   await expect(page.getByRole('checkbox', { name: 'Golden Shield' })).not.toBeChecked();
   await page.getByRole('link', { name: 'See each mouse' }).first().click();
@@ -232,6 +258,24 @@ test('manual totals, including zero luck, survive sharing and ignore the previou
   expect(await page.evaluate(() => document.body.scrollWidth)).toBe(320);
 });
 
+test('the Codexes grid lists the bonuses for the current weapon together', async ({ page }) => {
+  await page.goto('/catch-rate-estimator?location=meadow&weapon=chrome_legendary_kingbot_weapon&base=clockwork_base');
+  const grid = page.getByRole('group', { name: 'Codexes', exact: true });
+  await expect(grid.locator('details')).toHaveCount(0);
+  await expect(grid.getByRole('checkbox')).toHaveCount(5);
+  for (const name of ['Lucky Codex', 'Physical Power', 'Physical Luck', 'Puppetry Page', 'Thievery Page']) {
+    await expect(grid.getByRole('checkbox', { name, exact: true })).toBeVisible();
+    await expect(grid.getByText(name, { exact: true })).toBeVisible();
+  }
+  const power = grid.getByRole('checkbox', { name: 'Physical Power' });
+  await power.hover();
+  await expect(grid.getByText('Folklore Motif-Index: Physical Power')).toBeVisible();
+  await grid.getByRole('button', { name: 'Select all codexes and pages' }).click();
+  await expect(grid.getByRole('checkbox', { checked: true })).toHaveCount(5);
+  await grid.getByRole('button', { name: 'Clear all codexes and pages' }).click();
+  await expect(grid.getByRole('checkbox', { checked: true })).toHaveCount(0);
+});
+
 test('aura and codex selections affect stats and restore from a complete link', async ({ page }) => {
   await page.goto(STINGER);
   await expect(page.getByRole('group', { name: 'Auras' }).getByRole('checkbox').first()).toHaveAccessibleName(
@@ -248,4 +292,62 @@ test('aura and codex selections affect stats and restore from a complete link', 
   await expect(page.locator('#results')).toContainText('83 luck');
   await page.getByRole('checkbox', { name: 'Slayer' }).click();
   await expect(page.locator('#results')).toContainText('78 luck');
+});
+
+test('location search keeps the region headings and twisted locations', async ({ page }) => {
+  await page.goto('/catch-rate-estimator');
+  const location = page.getByRole('combobox', { name: 'Location' });
+  await location.click();
+  const list = page.getByRole('listbox');
+  const group = (name: string) => list.getByRole('group', { name, exact: true });
+  await expect(group('Gnawnia').getByRole('option').first()).toHaveText('Meadow');
+  await expect(group('Sandtail Desert').getByRole('option', { name: 'Twisted Garden' })).toHaveCount(1);
+  await expect(group('Events').getByRole('option', { name: 'Ice Fortress' })).toHaveCount(1);
+  await location.fill('varmint valley');
+  await expect(list.getByRole('group')).toHaveCount(1);
+  await expect(group('Varmint Valley').getByRole('option', { name: 'Fort Rox' })).toBeVisible();
+  await expect(group('Varmint Valley').getByRole('option').first()).toHaveText('Claw Shot City');
+  await location.press('ArrowDown');
+  await location.press('Enter');
+  await expect(location).toHaveValue('Gnawnian Express Station');
+});
+
+test('column headers sort, reverse and reset the picker and mouse rows', async ({ page }) => {
+  await page.goto(
+    '/catch-rate-estimator?location=fort_rox&stage=Midnight&cheese=crescent_cheese&weapon=dark_magic_mirror_weapon&base=clockwork_base',
+  );
+  const table = page.getByRole('table');
+  const picker = page.getByRole('combobox', { name: 'Sort by' });
+  await expect(table).toBeVisible();
+  const rows = table.locator('tbody tr');
+  const original = await rows.allTextContents();
+  for (const [index, name, first, second] of [
+    [0, 'Mouse', 'Mouse name', 'Name Z to A'],
+    [1, 'Attraction', 'Highest attraction', 'Lowest attraction'],
+    [2, 'Catch rate', 'Highest catch rate', 'Lowest catch rate'],
+    [3, 'Minluck', 'Highest minluck', 'Lowest minluck'],
+  ] as const) {
+    const button = table.getByRole('button', { name, exact: true });
+    for (const choice of [first, second]) {
+      await button.click();
+      const ascending = index === 0 ? choice === first : choice === second;
+      await expect(picker).toHaveValue(choice);
+      await expect(table.locator('th[aria-sort]')).toHaveAttribute('aria-sort', ascending ? 'ascending' : 'descending');
+      const values = await rows.locator('td:nth-child(' + (index + 1) + ')').allInnerTexts();
+      const sortable = values.filter((v) => v !== '—');
+      const sorted = sortable.toSorted((a, b) => (index === 0 ? a.localeCompare(b) : parseFloat(a) - parseFloat(b)));
+      expect(sortable).toEqual(ascending ? sorted : sorted.reverse());
+    }
+    await button.click();
+    await expect(picker).toHaveValue('Highest attraction');
+    await expect(table.locator('th[aria-sort]')).toHaveCount(0);
+    expect(await rows.allTextContents()).toEqual(original);
+  }
+  const results = page.locator('#results');
+  await expect(results).not.toContainText(/luck guarantees a catch|Attraction rates from/);
+  for (const name of ['Save setup', 'Copy setup link', 'Pin for comparison']) {
+    const action = results.getByRole('button', { name, exact: true });
+    await expect(action).toBeVisible();
+    expect((await action.boundingBox())!.y).toBeGreaterThan((await rows.last().boundingBox())!.y);
+  }
 });
