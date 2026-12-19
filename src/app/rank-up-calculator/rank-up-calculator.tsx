@@ -1,5 +1,6 @@
 'use client';
 
+import { StartOver } from '@/components/field-guide/start-over';
 import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 
@@ -16,7 +17,6 @@ import { formatCount, formatNumber } from '@/utils';
 import { labelClasses } from '@/components/field-guide/calculator';
 import styles from '@/components/field-guide/calculator.module.css';
 import { ItemPicker } from '@/components/item-picker';
-import { startOverClasses } from '../catch-rate-estimator/fields';
 import { mouseImageUrl } from '@/lib/image-urls';
 
 export type { RankTitle } from '@/lib/rank-up';
@@ -290,11 +290,7 @@ export function RankUpCalculator({
               onChange={(target) => change({ target })}
             />
           </div>
-          {started && (
-            <button type="button" onClick={startOver} className={startOverClasses}>
-              Start over
-            </button>
-          )}
+          <StartOver value={entries} empty={!started} onClear={startOver} onRestore={change} />
         </form>
 
         <Announce>

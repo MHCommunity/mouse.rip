@@ -1,6 +1,6 @@
 'use client';
 
-import { CopyPlanLink } from '@/components/field-guide/copy-plan-link';
+import { StartOver } from '@/components/field-guide/start-over';
 import { GearLoader } from '@/components/field-guide/saved-setups';
 import { loadCatchRateData } from '@/lib/client-index';
 import { buildCatalog } from '@/lib/catch-rate/data';
@@ -10,7 +10,6 @@ import React, { type ChangeEvent } from 'react';
 
 import { useStoredState } from '@/lib/use-stored-state';
 import { WHOLE_NUMBERS_ONLY, useWholeNumbers } from '@/lib/whole-number';
-import { startOverClasses } from '../catch-rate-estimator/fields';
 
 import { StatIcon } from '@/components/trap-stat';
 import { ItemPicker } from '@/components/item-picker';
@@ -456,14 +455,13 @@ export function FloatingIslandsCalculator({ islands }: { islands: Island[] }) {
               </fieldset>
             </fieldset>
           </div>
-          {JSON.stringify(entries) !== JSON.stringify(EMPTY) && (
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-              <CopyPlanLink plan={entries} />
-              <button type="button" className={startOverClasses} onClick={() => setEntries(EMPTY)}>
-                Start over
-              </button>
-            </div>
-          )}
+          <StartOver
+            value={entries}
+            empty={JSON.stringify(entries) === JSON.stringify(EMPTY)}
+            onClear={() => setEntries(EMPTY)}
+            onRestore={setEntries}
+            plan={entries}
+          />
         </form>
       </CalculatorWorkspace>
 

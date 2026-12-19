@@ -1,5 +1,6 @@
 'use client';
 
+import { StartOver } from '@/components/field-guide/start-over';
 import clsx from 'clsx';
 import { usePathname, useSearchParams } from 'next/navigation';
 import React, { Suspense, useState } from 'react';
@@ -10,7 +11,6 @@ import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/16/solid';
 import { Input } from '@/components/input';
 import { Announce } from '@/components/announce';
 import { formatNumber } from '@/utils';
-import { startOverClasses } from '../catch-rate-estimator/fields';
 import { WHOLE_NUMBERS_ONLY, useWholeNumbers } from '@/lib/whole-number';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { floorsIcon } from '@/components/page-icons';
@@ -142,18 +142,16 @@ function ValourRiftFloors({
             {WHOLE_NUMBERS_ONLY}
           </p>
         )}
-        {currentFloor && (
-          <button
-            type="button"
-            className={clsx(startOverClasses, 'mt-3')}
-            onClick={() => {
-              changeFloor('');
-              document.getElementById('floor-search')?.focus();
-            }}
-          >
-            Start over
-          </button>
-        )}
+        <StartOver
+          className="mt-3"
+          value={currentFloor}
+          empty={!currentFloor}
+          onClear={() => {
+            changeFloor('');
+            document.getElementById('floor-search')?.focus();
+          }}
+          onRestore={changeFloor}
+        />
         <Announce>
           {hasFloor
             ? `${reorderedFloors[0].name}. Next Eclipse at floor ${formatNumber(floorNum + (untilEclipse || FLOOR_ORDER.length))}.`

@@ -1,5 +1,6 @@
 'use client';
 
+import { StartOver } from '@/components/field-guide/start-over';
 import { ChoiceGroup } from '@/components/field-guide/choice-group';
 import { StatIcon, TrapStats } from '@/components/trap-stat';
 import { BestInSlot } from './best-in-slot';
@@ -52,7 +53,6 @@ import {
   useItemOptions,
   JumpToResults,
   NoDataHint,
-  startOverClasses,
 } from './fields';
 
 const ON_SERVER = 'server';
@@ -278,11 +278,7 @@ function EstimatorForm({
             <BonusCard catalog={catalog} setup={setup} onChange={onChange} />
           </>
         )}
-        {!empty && (
-          <button type="button" onClick={() => loadSetup(EMPTY_SETUP)} className={startOverClasses}>
-            Start over
-          </button>
-        )}
+        <StartOver value={setup} empty={empty} onClear={() => loadSetup(EMPTY_SETUP)} onRestore={loadSetup} />
         {setup.location && hasTrap(setup) && (
           <JumpToResults target="results" label={result && percent(result.overall.catchRate * 100) + ' catch rate'} />
         )}

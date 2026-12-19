@@ -1,4 +1,5 @@
 'use client';
+import { StartOver } from '@/components/field-guide/start-over';
 import Image from 'next/image';
 
 import React, { useEffect, type ChangeEvent } from 'react';
@@ -6,8 +7,6 @@ import React, { useEffect, type ChangeEvent } from 'react';
 import { useStoredState } from '@/lib/use-stored-state';
 import { WHOLE_NUMBERS_ONLY, useWholeNumbers } from '@/lib/whole-number';
 
-import { CopyPlanLink } from '@/components/field-guide/copy-plan-link';
-import { startOverClasses } from '../catch-rate-estimator/fields';
 import { Input } from '@/components/input';
 import { Announce } from '@/components/announce';
 import { Breadcrumbs } from '@/components/breadcrumbs';
@@ -155,21 +154,17 @@ export default function EssenceCalculator() {
               {WHOLE_NUMBERS_ONLY}
             </p>
           )}
-          {hasInput && (
-            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
-              <CopyPlanLink plan={amounts} />
-              <button
-                type="button"
-                className={startOverClasses}
-                onClick={() => {
-                  setAmounts(Array(ESSENCES.length).fill(''));
-                  document.getElementById(`essence-${ESSENCES[0]}`)?.focus();
-                }}
-              >
-                Start over
-              </button>
-            </div>
-          )}
+          <StartOver
+            className="mt-4"
+            value={amounts}
+            empty={!hasInput}
+            onClear={() => {
+              setAmounts(Array(ESSENCES.length).fill(''));
+              document.getElementById(`essence-${ESSENCES[0]}`)?.focus();
+            }}
+            onRestore={setAmounts}
+            plan={amounts}
+          />
         </form>
         <section id="results" className={`${styles.panel} ${styles.result}`} aria-labelledby="crafted-heading">
           <h2 id="crafted-heading" className={styles.subheading}>

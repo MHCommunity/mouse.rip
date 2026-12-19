@@ -1,5 +1,5 @@
 'use client';
-import { CopyPlanLink } from '@/components/field-guide/copy-plan-link';
+import { StartOver } from '@/components/field-guide/start-over';
 import {
   RegionalBonusFields,
   savedGear,
@@ -20,7 +20,7 @@ import { itemImageUrl } from '@/lib/image-urls';
 import { useStoredState } from '@/lib/use-stored-state';
 import { formatNumber } from '@/utils';
 
-import { NumberField, Toggle, fieldClasses, labelClasses, startOverClasses } from '../catch-rate-estimator/fields';
+import { NumberField, Toggle, fieldClasses, labelClasses } from '../catch-rate-estimator/fields';
 import {
   ACOLYTE,
   BOXES,
@@ -385,14 +385,13 @@ function Calculator({
               </label>
             </fieldset>
           </div>
-          {JSON.stringify(toSaved(entries)) !== JSON.stringify(EMPTY_SAVED) && (
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-              <CopyPlanLink plan={toSaved(entries)} />
-              <button type="button" className={startOverClasses} onClick={() => loadGear(EMPTY)}>
-                Start over
-              </button>
-            </div>
-          )}
+          <StartOver
+            value={entries}
+            empty={JSON.stringify(toSaved(entries)) === JSON.stringify(EMPTY_SAVED)}
+            onClear={() => loadGear(EMPTY)}
+            onRestore={loadGear}
+            plan={toSaved(entries)}
+          />
         </form>
       </CalculatorWorkspace>
 

@@ -1,5 +1,5 @@
 'use client';
-import { CopyPlanLink } from '@/components/field-guide/copy-plan-link';
+import { StartOver } from '@/components/field-guide/start-over';
 import {
   RegionalBonusFields,
   savedGear,
@@ -29,7 +29,6 @@ import {
   fieldClasses,
   hintClasses,
   labelClasses,
-  startOverClasses,
 } from '../catch-rate-estimator/fields';
 import {
   CHEESES,
@@ -593,14 +592,13 @@ function Calculator({
               <UpgradeList entries={entries} set={set} />
             </div>
           </div>
-          {JSON.stringify(toSaved(entries)) !== JSON.stringify(EMPTY_SAVED) && (
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-              <CopyPlanLink plan={toSaved(entries)} />
-              <button type="button" className={startOverClasses} onClick={() => loadGear(EMPTY)}>
-                Start over
-              </button>
-            </div>
-          )}
+          <StartOver
+            value={entries}
+            empty={JSON.stringify(toSaved(entries)) === JSON.stringify(EMPTY_SAVED)}
+            onClear={() => loadGear(EMPTY)}
+            onRestore={loadGear}
+            plan={toSaved(entries)}
+          />
         </form>
       </CalculatorWorkspace>
 

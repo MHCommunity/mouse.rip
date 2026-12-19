@@ -1,6 +1,6 @@
 'use client';
 
-import { CopyPlanLink } from '@/components/field-guide/copy-plan-link';
+import { StartOver } from '@/components/field-guide/start-over';
 import clsx from 'clsx';
 import React, { type ChangeEvent } from 'react';
 
@@ -23,7 +23,6 @@ import {
   TableRegion,
 } from '@/components/field-guide/calculator';
 import styles from '@/components/field-guide/calculator.module.css';
-import { startOverClasses } from '../catch-rate-estimator/fields';
 import {
   CHEESE_NAMES,
   bestStrategy,
@@ -357,14 +356,13 @@ export default function QuesoPumpCalculator() {
               </select>
             </label>
           </fieldset>
-          {JSON.stringify(entries) !== JSON.stringify(EMPTY) && (
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-              <CopyPlanLink plan={entries} />
-              <button type="button" className={startOverClasses} onClick={() => setEntries(EMPTY)}>
-                Start over
-              </button>
-            </div>
-          )}
+          <StartOver
+            value={entries}
+            empty={JSON.stringify(entries) === JSON.stringify(EMPTY)}
+            onClear={() => setEntries(EMPTY)}
+            onRestore={setEntries}
+            plan={entries}
+          />
         </form>
       </CalculatorWorkspace>
 
