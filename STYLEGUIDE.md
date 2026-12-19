@@ -16,7 +16,7 @@ Write **mouse.rip** in lowercase, including the full stop. Call the game **Mouse
 
 ## Voice
 
-Write like a hunter answering another hunter. Lead with the useful detail, keep sentences short and let the names in the game carry the humor.
+Write like a hunter answering another hunter. Lead with the useful detail, keep sentences short, and let the names in the game carry the humor.
 
 | Situation                       | Suggested wording                                                    |
 | ------------------------------- | -------------------------------------------------------------------- |
@@ -26,7 +26,9 @@ Write like a hunter answering another hunter. Lead with the useful detail, keep 
 | A filter found nothing          | No matching containers. Try a shorter name.                          |
 | A report may be stale           | Last seen in Laboratory, 20 minutes ago                              |
 
-Avoid generic introductions, decorative dots, emoji labels and small headings that repeat the title. Give a quiz or a surprise its own space. Keep the lookup usable without playing.
+Avoid generic introductions, decorative dots, emoji labels, and small headings that repeat the title. Give a quiz or a surprise its own space. Keep the lookup usable without playing.
+
+Use the serial comma in a list of three or more: “guides, tools, and resources”, “weapon, base, or charm”. A pair takes no comma: “on or off”. Lists the site builds itself use `Intl.ListFormat('en')`, which adds it.
 
 ## Tokens
 
