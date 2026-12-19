@@ -9,11 +9,13 @@
 import { compareCheeseNames } from '../cheese-order';
 import { pickerStage } from './stages';
 import { BONUSES } from './bonuses';
-import { EMPOWERABLE_CHEESES } from './special';
+import { EMPOWERABLE_CHEESES, GOLEM_GUARDIAN_TYPES, ISLE_IDOL_SKINS } from './special';
 import { POWER_TYPE_ORDER, type Catalog } from './data';
-import type { Extras, Setup } from './engine';
+import type { Extras, Setup, Trap, TrapTotals } from './engine';
+import { BONUS_LIMITS, EXTRA_LIMITS, STAT_LIMITS } from './limits';
 
 export { pickerStage, resolveStage } from './stages';
+export { BONUS_LIMITS, EXTRA_LIMITS, STAT_LIMITS };
 
 export const ESTIMATOR_STORAGE_KEY = 'mouse.rip:catch-rate-estimator';
 export const MANUAL_TYPES = [...POWER_TYPE_ORDER, 'parental'];
@@ -23,12 +25,22 @@ export const MANUAL_TYPES = [...POWER_TYPE_ORDER, 'parental'];
  */
 export const ESTIMATOR_SHARE_PATH = '/catch-rate-estimator/s';
 
-export const STAT_LIMITS = { power: 99_999_999, luck: 9999, attraction: 100 };
-/** The range of the "Other bonuses" fields, which a link is held to as well. */
-export const BONUS_LIMITS = { power: { min: -100, max: 10_000 }, luck: { min: -100, max: 1000 } };
-/** No location's number goes past this; a link with more would only break the maths. */
+/** For an extra with no limit of its own in EXTRA_LIMITS: a link with more would only break the maths. */
 const EXTRA_MAX = 10_000;
 const within = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+
+/**
+ * A trap's totals as the "Enter stats" fields hold them. Those fields and a link take whole numbers only, and a
+ * part-charged Golem Guardian has an attraction bonus such as 22.5.
+ */
+export function manualTotals(trap: Trap): TrapTotals {
+  return {
+    powerType: trap.powerType,
+    power: within(Math.round(trap.power), 0, STAT_LIMITS.power),
+    luck: within(Math.round(trap.luck), 0, STAT_LIMITS.luck),
+    attraction: within(Math.round(trap.attraction), 0, STAT_LIMITS.attraction),
+  };
+}
 
 /** A location's stages as the picker shows them, in the data's order. '-' means the location has none. */
 export function stagesFor(catalog: Catalog, location: string): string[] {
@@ -130,20 +142,6 @@ function mostHuntedCheese(catalog: Catalog, location: string, stage: string): st
   return best?.cheese;
 }
 
-// Upper bounds shared by the interactive fields and the public calculator.
-export const EXTRA_LIMITS = {
-  battery: 10,
-  ballista: 3,
-  cannon: 3,
-  meteor: 100,
-  amp: 175,
-  salt: 50,
-  zokor_width: 100,
-  umbra: 200,
-  golem_charge: 100,
-  acolytes: 99,
-};
-
 /** URL parameter for each extra, with how to read it back. */
 const EXTRA_PARAMS: { key: keyof Extras; param: string; kind: 'number' | 'flag' | 'text' }[] = [
   { key: 'battery', param: 'battery', kind: 'number' },
@@ -164,6 +162,9 @@ const EXTRA_PARAMS: { key: keyof Extras; param: string; kind: 'number' | 'flag' 
   { key: 'meteorWidth', param: 'meteor', kind: 'number' },
   { key: 'dragonsMight', param: 'dragons_might', kind: 'flag' },
 ];
+
+/** What a text extra may say. Anything else in a link is left out, the way an unknown item is. */
+const EXTRA_CHOICES: Record<string, object> = { golem_type: GOLEM_GUARDIAN_TYPES, isle_idol: ISLE_IDOL_SKINS };
 
 /** Parameters where 0 is the default, so a link leaves them out. */
 export const ZERO_DEFAULTS = [
@@ -204,8 +205,9 @@ export function setupFromParams(params: URLSearchParams): Setup {
     if (kind === 'flag') (extras as Record<string, unknown>)[key] = value === '1';
     else if (kind === 'number') {
       const number = finite(value);
-      if (number !== undefined) (extras as Record<string, unknown>)[key] = within(number, 0, EXTRA_MAX);
-    } else (extras as Record<string, unknown>)[key] = value;
+      const max = Object.hasOwn(EXTRA_LIMITS, param) ? EXTRA_LIMITS[param as keyof typeof EXTRA_LIMITS] : EXTRA_MAX;
+      if (number !== undefined) (extras as Record<string, unknown>)[key] = within(number, 0, max);
+    } else if (Object.hasOwn(EXTRA_CHOICES[param] ?? {}, value)) (extras as Record<string, unknown>)[key] = value;
   }
   const bonuses = [
     ...new Set(

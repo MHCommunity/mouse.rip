@@ -1,5 +1,5 @@
 import type { Catalog } from './data';
-import { applyChanges, cheeseType, EMPTY_SETUP } from './options';
+import { applyChanges, cheeseType, EMPTY_SETUP, pickerStage } from './options';
 
 export interface OwnedItems {
   weapons: string[];
@@ -21,19 +21,24 @@ export function parseCamp(raw: string, catalog: Catalog) {
       typeof value.goldenShield !== 'boolean'
     )
       return;
+    // What the export asks for, in the estimator's terms: no stage is '-', no charm is '', and an Iceberg stage
+    // is named without its base ("Bombing Run (Magnet)" is "Bombing Run"; the base picks the version).
+    const text = (entry: unknown) => (typeof entry === 'string' ? entry : '');
+    const wanted = {
+      stage: pickerStage(text(value.stage)) || '-',
+      cheese: text(value.cheese),
+      charm: text(value.charm),
+    };
     const setup = applyChanges(
       catalog,
       {
         ...EMPTY_SETUP,
         location: value.location,
-        stage:
-          typeof value.stage === 'string'
-            ? value.stage.replace(/ \((Magnet|Hearthstone|Ultimate Iceberg)\)$/, '')
-            : '-',
-        cheese: catalog.cheeseName.has(value.cheese) ? value.cheese : '',
+        stage: wanted.stage,
+        cheese: catalog.cheeseName.has(wanted.cheese) ? wanted.cheese : '',
         weapon: value.weapon,
         base: value.base,
-        charm: catalog.charms.has(value.charm) ? value.charm : '',
+        charm: catalog.charms.has(wanted.charm) ? wanted.charm : '',
         goldenShield: value.goldenShield,
       },
       {},
@@ -48,7 +53,8 @@ export function parseCamp(raw: string, catalog: Catalog) {
     return {
       setup,
       owned: owned.weapons.length && owned.bases.length ? owned : undefined,
-      adjusted: cheeseType(setup) !== value.cheese || setup.stage !== value.stage || setup.charm !== value.charm,
+      // Only a setting the data couldn't take as asked: a stage or cheese it replaced, or a charm it doesn't know.
+      adjusted: cheeseType(setup) !== wanted.cheese || setup.stage !== wanted.stage || setup.charm !== wanted.charm,
     };
   } catch {
     return;

@@ -9,15 +9,9 @@ import {
   setupFromParams,
   setupToParams,
 } from './options';
+import { percent } from './percent';
 
-/** A rate short of 100 never reads as "100%": 99.97 is "99.9%", the way the per-mouse badges round. */
-export function percent(value: number, digits = 1) {
-  // Sums of rates that should reach 100 can stop a hair short in floating point.
-  if (value >= 100 - 1e-9) return '100%';
-  const scale = 10 ** digits;
-  const top = (Math.floor(value * scale) / scale).toFixed(digits);
-  return (value >= 100 - 0.5 / scale ? top : value.toFixed(digits)) + '%';
-}
+export { percent };
 
 /** Only catalog names and calculated numbers can become card content. Never take a rate from the URL. */
 export function sharedEstimate(catalog: Catalog, params: URLSearchParams) {

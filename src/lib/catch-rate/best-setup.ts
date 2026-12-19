@@ -7,6 +7,8 @@
 
 import type { Catalog, Population } from './data';
 import { attractionRate, findPopulation, mouseCatch, trapStats, type Setup, type Trap } from './engine';
+import { shownPercent } from './percent';
+import { GOLEM_GUARDIAN, ISLE_IDOL } from './special';
 import { resolveStage } from './stages';
 
 export type Goal =
@@ -61,16 +63,29 @@ export function score(result: RankedSetup, goal: Goal): number {
 }
 
 /**
- * A setup's score to the precision the results print it at: a tenth of a catch, a hundredth for one mouse, or
- * whole points and gold.
+ * How far a table of mice can be from 100% through rounding alone. Its rates are whole hundredths, and across the
+ * data the totals run from 99.95 to 100.07.
+ */
+const TABLE_ROUNDING = 0.075;
+
+/**
+ * A setup's score as the results print it: a tenth of a catch, a hundredth for one mouse, or whole points and gold.
+ * The results print this number, so two rows are level exactly when they show the same figure. Catches round the
+ * way percent() does: 99.96 is 99.9, not level with 100.
  *
  * Setups are ranked on this, not the full figure. Past what's shown, the differences are rounding in the attraction
  * data (a charm's own table of mice can sum to 100.01%), and ranking on them put those charms above the same trap
- * without one.
+ * without one. For the same reason a setup whose attraction is within that rounding of 100 counts as attracting a
+ * mouse on every hunt: its catches are then its catch rate, and 99.99 from a table that stops a hundredth short
+ * isn't shown as 99.9 beside a charm whose table reaches 100.
  */
 export function shownScore(result: RankedSetup, goal: Goal): number {
-  const places = goal.kind === 'mouse' ? 100 : goal.kind === 'catches' || goal.kind === 'catchRate' ? 10 : 1;
-  return Math.round(score(result, goal) * places) / places;
+  const value = score(result, goal);
+  if (goal.kind === 'points' || goal.kind === 'gold') return Math.round(value);
+  if (goal.kind === 'catches' && Math.abs(result.attraction - 100) <= TABLE_ROUNDING) {
+    return shownPercent(result.catchRate * 100, 1);
+  }
+  return shownPercent(value, goal.kind === 'mouse' ? 2 : 1);
 }
 
 /** How many of the results, from the top, share the best score. */
@@ -277,6 +292,30 @@ function* searchSetups(
 /** One winner per effective power type, including types outside the first page of results. */
 export function bestInSlot(setup: Setup, catalog: Catalog, goal: Goal, candidates?: Candidates) {
   return bestSetups(setup, catalog, candidates ?? everyTrap(catalog), goal, 'perType');
+}
+
+/** bestInSlot in short turns, for a page (see bestSetupsInTurns). Rejects when the signal aborts. */
+export function bestInSlotInTurns(setup: Setup, catalog: Catalog, goal: Goal, signal: AbortSignal) {
+  return bestSetupsInTurns(setup, catalog, everyTrap(catalog), goal, 'perType', signal);
+}
+
+/**
+ * How many winners bestInSlot will find over every trap, without that search: one weapon of each power type, and
+ * the two traps that keep their own type under a power-type charm, against one base. A type has a winner when any
+ * trap of that type catches something, and a plain trap of the type shows that as well as the best one does. A
+ * page uses the count to hold the space the full results will take.
+ */
+export function powerTypeCount(setup: Setup, catalog: Catalog, goal: Goal): number {
+  const sample = new Map<string, string>();
+  for (const weapon of catalog.weapons.values()) {
+    if (!sample.has(weapon.powerType)) sample.set(weapon.powerType, weapon.type);
+  }
+  const weapons = [...new Set([...sample.values(), GOLEM_GUARDIAN, ISLE_IDOL])].filter((type) =>
+    catalog.weapons.has(type),
+  );
+  const base = catalog.bases.has(setup.base) ? setup.base : catalog.bases.keys().next().value;
+  if (!base) return 0;
+  return bestSetups(setup, catalog, { weapons, bases: [base], charms: [] }, goal, 'perType').length;
 }
 
 /** Every weapon and base in the game, with no charms tried. */

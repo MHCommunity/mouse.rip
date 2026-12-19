@@ -101,12 +101,15 @@ function weaponStats(setup: Setup, catalog: Catalog): Item | undefined {
   const { extras } = setup;
 
   if (weapon.type === S.GOLEM_GUARDIAN) {
-    const skin = S.GOLEM_GUARDIAN_TYPES[extras.golemType ?? ''] ?? S.GOLEM_GUARDIAN_TYPES.arcane;
+    // Own keys only: "constructor" is on every object, and isn't a skin.
+    const type =
+      extras.golemType && Object.hasOwn(S.GOLEM_GUARDIAN_TYPES, extras.golemType) ? extras.golemType : 'arcane';
+    const skin = S.GOLEM_GUARDIAN_TYPES[type];
     // Starts at 2,500 power, 5% bonus, 5% attraction and 3 luck, and charges up to the skin's full stats.
     const charge = Math.round(Math.min(100, Math.max(0, extras.golemCharge ?? 100)) * 10) / 1000;
     return {
       ...weapon,
-      powerType: extras.golemType && S.GOLEM_GUARDIAN_TYPES[extras.golemType] ? extras.golemType : 'arcane',
+      powerType: type,
       power: (skin.power - 2500) * charge + 2500,
       bonus: 10 * charge + 5,
       attraction: 15 * charge + 5,
@@ -114,7 +117,7 @@ function weaponStats(setup: Setup, catalog: Catalog): Item | undefined {
       freshness: 1,
     };
   }
-  if (weapon.type === S.ISLE_IDOL && extras.isleIdolSkin && S.ISLE_IDOL_SKINS[extras.isleIdolSkin]) {
+  if (weapon.type === S.ISLE_IDOL && extras.isleIdolSkin && Object.hasOwn(S.ISLE_IDOL_SKINS, extras.isleIdolSkin)) {
     return { ...weapon, ...S.ISLE_IDOL_SKINS[extras.isleIdolSkin] };
   }
   return weapon;

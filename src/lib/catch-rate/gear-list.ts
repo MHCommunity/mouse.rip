@@ -6,6 +6,14 @@ import type { Catalog } from './data';
 const kinds = ['weapons', 'bases', 'charms'] as const;
 const key = (value: string) => normalizeSearchText(value).replaceAll(' ', '');
 
+/**
+ * A count's thousands comma, which would otherwise split its entry in two: "Name x1,000" and "Name (1,000)" at the
+ * end of an entry, and "1,000 x Name" at its start. A comma anywhere else separates two items, as it does in
+ * "Steam AugerBot 3000,500 Pound Spiked Crusher". Each form captures what comes before the number, then the number.
+ */
+const COUNT_COMMAS =
+  /(\s[x×]\s*)(\d{1,3}(?:,\d{3})+)(?=\s*(?:[\r\n\t,;]|$))|(\()(\d{1,3}(?:,\d{3})+)(?=\))|(^|[\r\n\t,;\s])(\d{1,3}(?:,\d{3})+)(?=\s*[x×])/gi;
+
 /** Match complete names or game types. A partial name could add a weaker version of the same trap. */
 export function parseGearList(raw: string, catalog: Catalog, existing: OwnedItems) {
   const lookup = new Map<string, { kind: keyof OwnedItems; type: string } | null>();
@@ -29,11 +37,17 @@ export function parseGearList(raw: string, catalog: Catalog, existing: OwnedItem
   const added = [];
   const unknown = new Set<string>();
   const ambiguous = new Set<string>();
-  for (const part of raw.replaceAll(/(\d),(?=\d{3}\b)/g, '$1').split(/[\r\n\t,;]+/)) {
+  const counted = raw.replaceAll(
+    COUNT_COMMAS,
+    (_, a?: string, n1?: string, b?: string, n2?: string, c?: string, n3?: string) =>
+      (a ?? b ?? c ?? '') + (n1 ?? n2 ?? n3 ?? '').replaceAll(',', ''),
+  );
+  for (const part of counted.split(/[\r\n\t,;]+/)) {
     const text = part.trim();
     if (!text || /^(?:weapons?|traps?|bases?|charms?):?$/i.test(text)) continue;
     const name = text
-      .replace(/^(?:weapon|trap|base|charm):\s*/i, '')
+      // The same headings as above, on the line of their first item: "Weapons: Chrome MonstroBot".
+      .replace(/^(?:weapons?|traps?|bases?|charms?):\s*/i, '')
       .replace(/^\d+\s*[x×]\s*/i, '')
       .replace(/\s+(?:[x×]\s*\d+|\(\d+\)|\d+\s*[x×])$/i, '');
     const hit = lookup.get(key(text)) ?? lookup.get(key(name)) ?? aliases.get(key(name));
