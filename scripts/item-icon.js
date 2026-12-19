@@ -19,11 +19,24 @@ function animatedPng(bytes) {
   };
 }
 
+/** An animated icon bigger than this is made a still picture: one with 60 frames came to 349 KB at 96px. */
+export const MAX_ANIMATED_BYTES = 150_000;
+
+/**
+ * An item's icon as WebP. Animated art keeps moving unless that makes the file too big for an icon, in which case
+ * the first frame is used. The item's large picture, on its own page, is not made here and stays animated.
+ */
 export async function itemIcon(bytes, equipment) {
+  const moving = await render(bytes, equipment, true);
+  return moving.length <= MAX_ANIMATED_BYTES ? moving : render(bytes, equipment, false);
+}
+
+async function render(bytes, equipment, animated) {
+  // Left to itself, sharp reads only the first frame of an animated PNG.
   const { image, animation } =
-    imageType(bytes) === 'png' && isAnimatedPng(bytes)
+    animated && imageType(bytes) === 'png' && isAnimatedPng(bytes)
       ? animatedPng(bytes)
-      : { image: sharp(bytes, { animated: true }) };
+      : { image: sharp(bytes, { animated }) };
 
   if (equipment) {
     // The trap sprites include room for the base or weapon. Keep white details and
