@@ -5,7 +5,7 @@ import { PageHeader } from '@/components/page-header';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Link } from '@/components/site-link';
 
-import { getAllMice, getAllMiceGroups } from '@/lib/game-data';
+import { getAllMiceGroups } from '@/lib/game-data';
 import { pageMetadata } from '@/seo';
 import { MiceBrowser, MiceBrowserFromUrl, type SlimGroup } from './mice-browser';
 
@@ -16,10 +16,7 @@ export const metadata = pageMetadata({
 });
 
 export default function MiceIndexPage() {
-  // Only the count and the group cards cross to the client. The mouse list is a
-  // code-split chunk the browser fetches on demand (see @/lib/client-index).
-  const mice = getAllMice();
-
+  // The browser loads the full mouse list on demand.
   const groups: SlimGroup[] = getAllMiceGroups().map((group) => ({
     slug: group.id,
     name: group.name,
@@ -40,8 +37,6 @@ export default function MiceIndexPage() {
             Rank mice by points, gold, or wisdom
           </Link>
         }
-        count={mice.length}
-        countLabel="mice"
         {...pageIcons['/mice']}
       />
 

@@ -61,8 +61,6 @@ export default async function UserscriptTagPage({ params }: { params: Promise<{ 
         iconColor="purple"
         title={`${userscriptTagName(decoded)} userscripts`}
         description={userscriptTagDescription(decoded)}
-        count={items.length}
-        countLabel={items.length === 1 ? 'userscript' : 'userscripts'}
       />
 
       <UserscriptTagBar scripts={getResourcesByCategory('userscript')} current={decoded} />

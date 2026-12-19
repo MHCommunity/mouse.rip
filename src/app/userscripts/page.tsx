@@ -29,8 +29,6 @@ export default async function Userscripts() {
             <PageLink href="/extensions">MouseHunt Improved</PageLink> browser extension.
           </>
         }
-        count={items.length}
-        countLabel="userscripts"
         {...pageIcons['/userscripts']}
       />
       <UserscriptTagBar scripts={items} />

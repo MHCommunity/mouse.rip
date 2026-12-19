@@ -37,8 +37,6 @@ export default function MouseRankingsPage() {
         title="Mouse rankings"
         {...pageIcons['/mice/rankings']}
         description="Mice with the same reward share a rank. Filters keep each mouse’s overall rank."
-        count={all.length}
-        countLabel="mice"
       />
       {/* The table reads ?by= and ?group= with useSearchParams, which needs a Suspense boundary to prerender. */}
       <Suspense

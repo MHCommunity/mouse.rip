@@ -39,12 +39,7 @@ export default function Locations() {
           })),
         )}
       />
-      <PageHeader
-        title="Locations"
-        count={regions.reduce((sum, region) => sum + region.locations.length, 0)}
-        countLabel="locations"
-        {...pageIcons['/locations']}
-      />
+      <PageHeader title="Locations" {...pageIcons['/locations']} />
       {/* Reading the address needs a Suspense boundary to keep this page static. The fallback is the full list. */}
       <Suspense fallback={<LocationDirectory regions={regions} />}>
         <LocationDirectoryFromUrl regions={regions} />

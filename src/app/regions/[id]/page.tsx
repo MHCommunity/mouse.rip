@@ -47,16 +47,12 @@ export default async function RegionPage({ params }: { params: Promise<{ id: str
   const region = getRegion(id);
   if (!region) notFound();
 
-  // Many mice live in several locations, so the region total counts each species once.
-  const regionMouseIds = new Set<number>();
   const locations = region.locations.map((entry) => {
     const location = getLocation(entry.id);
     const description = location?.description ? firstSentence(cleanDescription(location.description)) : undefined;
     const mice = getMiceForRegionName(entry.name);
-    for (const mouse of mice) regionMouseIds.add(mouse.id);
     return { id: entry.id, name: entry.name, description, mice: mice.length };
   });
-  const totalMice = regionMouseIds.size;
 
   return (
     <>
@@ -73,13 +69,7 @@ export default async function RegionPage({ params }: { params: Promise<{ id: str
         items={[{ name: 'Home', href: '/' }, { name: 'Locations', href: '/locations' }, { name: region.name }]}
       />
 
-      <PageHeader
-        title={region.name}
-        count={totalMice}
-        countLabel={`${totalMice === 1 ? 'mouse' : 'mice'} across ${formatCount(locations.length, 'location')}`}
-        icon={MapPinIcon}
-        iconColor="sky"
-      />
+      <PageHeader title={region.name} icon={MapPinIcon} iconColor="sky" />
 
       <ul className={styles.grid}>
         {locations.map((location) => (

@@ -23,8 +23,6 @@ export default async function Spreadsheets() {
       <PageHeader
         title="MouseHunt spreadsheets"
         description="Community-maintained sheets for minlucks, wisdom, crowns, and item data."
-        count={items.length}
-        countLabel="spreadsheets"
         {...pageIcons['/spreadsheets']}
       />
       <ItemList items={items} showCategory={false} />

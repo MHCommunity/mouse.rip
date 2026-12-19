@@ -2,7 +2,6 @@ import clsx from 'clsx';
 import React from 'react';
 
 import { Heading } from '@/components/heading';
-import { formatNumber } from '@/utils';
 
 const iconColors = {
   amber: 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300',
@@ -46,22 +45,13 @@ export function PageIcon({
 type PageHeaderProps = PageIconProps & {
   title: string;
   description?: React.ReactNode;
-  count?: number;
-  countLabel?: string;
 };
 
-export function PageHeader({ title, description, count, countLabel = 'items', icon, iconColor }: PageHeaderProps) {
+export function PageHeader({ title, description, icon, iconColor }: PageHeaderProps) {
   return (
     <header className="mb-5 grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2 border-b border-(--line) pb-4 sm:mb-6 sm:gap-x-5 sm:pb-5">
       <PageIcon icon={icon} iconColor={iconColor} />
-      <div className="min-w-0">
-        <Heading>{title}</Heading>
-        {typeof count === 'number' && (
-          <p className="mt-1 text-sm font-medium text-zinc-500 tabular-nums dark:text-zinc-400">
-            {formatNumber(count)} {countLabel}
-          </p>
-        )}
-      </div>
+      <Heading className="min-w-0">{title}</Heading>
       {description && (
         <p className="col-span-full max-w-[76ch] text-[0.95rem]/6 text-pretty text-(--muted) sm:col-start-2">
           {description}

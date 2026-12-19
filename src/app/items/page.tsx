@@ -34,7 +34,7 @@ export default function ItemsIndexPage() {
   return (
     <div>
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Items' }]} />
-      <PageHeader title="Items" count={items.length} countLabel="items" {...pageIcons['/items']} />
+      <PageHeader title="Items" {...pageIcons['/items']} />
 
       {/* The browser reads its filters off the URL with useSearchParams, which would opt this page into dynamic
           rendering without a boundary here. The page must stay static: game-data reads its JSON off disk at build

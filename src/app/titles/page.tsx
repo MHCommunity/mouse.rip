@@ -1,3 +1,4 @@
+import { HEADLINE_PANEL } from '@/components/panel';
 import React from 'react';
 
 import { adventures } from '@/lib/adventures';
@@ -147,8 +148,6 @@ export default function TitlesPage() {
             shows how much more you need.
           </>
         }
-        count={titles.length}
-        countLabel="ranks"
         {...pageIcons['/titles']}
       />
 
@@ -158,11 +157,7 @@ export default function TitlesPage() {
           const perks = PERKS_BY_TITLE[title.id] ?? [];
 
           return (
-            <li
-              key={title.id}
-              id={title.id}
-              className="rounded-2xl bg-white p-5 shadow-xs ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800"
-            >
+            <li key={title.id} id={title.id} className={`p-5 ${HEADLINE_PANEL}`}>
               <div className="flex items-center gap-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img

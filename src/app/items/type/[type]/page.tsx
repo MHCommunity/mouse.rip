@@ -122,7 +122,6 @@ export default async function ItemTypePage({ params }: { params: Promise<{ type:
         title={label}
         icon={CheeseIcon}
         iconColor="amber"
-        count={book.length ? undefined : items.length}
         description={
           book.length ? (
             <>
