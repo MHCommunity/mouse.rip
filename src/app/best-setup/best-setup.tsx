@@ -15,7 +15,7 @@ import { Examples } from '../catch-rate-estimator/examples';
 import styles from '../catch-rate-estimator/setup.module.css';
 import { SectionHeading } from '@/components/section-heading';
 import clsx from 'clsx';
-import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 
 import { Announce } from '@/components/announce';
@@ -28,14 +28,29 @@ import {
   charmTrialCount,
   sharedRanks,
   shownScore,
-  score,
   tiedForBest,
   type Goal,
   type RankedSetup,
 } from '@/lib/catch-rate/best-setup';
+import {
+  ITEM_PARAMS,
+  NO_ITEMS,
+  OWNED_KINDS as KINDS,
+  isEmpty,
+  knownItems,
+  ownedFromParams,
+  ownedToStorage,
+  parseOwned,
+  sameItems,
+  settingsFromParams,
+  settingsToParams,
+  type Settings,
+} from '@/lib/catch-rate/best-setup-link';
 import type { Catalog } from '@/lib/catch-rate/data';
+import { ON_SERVER, readSaved, useAddressOnce, useBrowserValue, useSaved, writeSaved } from '@/lib/catch-rate/saved';
 import { findPopulation, type Extras, type Setup } from '@/lib/catch-rate/engine';
 import {
+  BONUS_LIMITS,
   EMPTY_SETUP,
   ESTIMATOR_STORAGE_KEY,
   hasTrap,
@@ -66,16 +81,8 @@ import {
 
 const SETUP_KEY = 'mouse.rip:best-setup';
 const OWNED_KEY = 'mouse.rip:owned-items';
-const ON_SERVER = 'server';
 const PAGE = 25;
-
-const KINDS = [
-  { key: 'weapons', label: 'Weapons', param: 'own_weapons' },
-  { key: 'bases', label: 'Bases', param: 'own_bases' },
-  { key: 'charms', label: 'Charms', param: 'own_charms' },
-] as const;
-
-const noSubscribe = () => () => {};
+const CATCHES: Goal = { kind: 'catches' };
 
 /**
  * Arrow keys for a group of role="radio" buttons, as a screen reader tells its user to expect: they move to the
@@ -92,100 +99,12 @@ function radioKeys(event: React.KeyboardEvent<HTMLElement>) {
   next.focus();
   next.click();
 }
-function read(key: string): string {
-  try {
-    return window.localStorage.getItem(key) ?? '';
-  } catch {
-    // Storage is blocked (private browsing, say); start fresh.
-    return '';
-  }
-}
-function write(key: string, value: string) {
-  try {
-    window.localStorage.setItem(key, value);
-  } catch {
-    // Blocked storage only means the next visit starts fresh.
-  }
-}
-
-const NO_ITEMS: OwnedItems = { weapons: [], bases: [], charms: [] };
-const isEmpty = (items: OwnedItems) => KINDS.every(({ key }) => items[key].length === 0);
-const sameItems = (a: OwnedItems, b: OwnedItems) =>
-  KINDS.every(({ key }) => a[key].length === b[key].length && a[key].every((type) => b[key].includes(type)));
-
-/** The saved list, and whether the search was down to it. The list is kept while every item is searched. */
-function parseOwned(stored: string): { items: OwnedItems; mineOnly: boolean } | null {
-  try {
-    const value: unknown = JSON.parse(stored);
-    if (!value || typeof value !== 'object') return null;
-    const list = (key: string) => {
-      const entry = (value as Record<string, unknown>)[key];
-      return Array.isArray(entry) ? entry.filter((item): item is string => typeof item === 'string') : [];
-    };
-    return {
-      items: { weapons: list('weapons'), bases: list('bases'), charms: list('charms') },
-      mineOnly: (value as Record<string, unknown>).all !== true,
-    };
-  } catch {
-    // Nothing saved, or something else under the key.
-    return null;
-  }
-}
-
-/** Items in a link (own_weapons=a,b&own_bases=…), for MouseHunt Improved or a bookmarklet to send a hunter's own. */
-function ownedFromParams(params: URLSearchParams): OwnedItems | null {
-  const list = (param: string) => (params.get(param) ?? '').split(',').filter(Boolean);
-  const items = { weapons: list('own_weapons'), bases: list('own_bases'), charms: list('own_charms') };
-  // A link with the parameters but nothing in them isn't a list to switch to.
-  return isEmpty(items) ? null : items;
-}
-
-interface Settings {
-  setup: Setup;
-  goal: Goal;
-  tryCharms: boolean;
-  bis?: boolean;
-}
-
-function goalFromParams(params: URLSearchParams): Goal {
-  const target = params.get('target');
-  if (target) return { kind: 'mouse', mouse: target };
-  const aim = params.get('aim');
-  return aim === 'points' || aim === 'gold' ? { kind: aim } : { kind: 'catches' };
-}
-
-function settingsFromParams(params: URLSearchParams): Settings {
-  return {
-    setup: { ...setupFromParams(params), manual: undefined },
-    goal: goalFromParams(params),
-    bis: params.get('bis') === '1',
-    tryCharms: params.get('try_charms') === '1',
-  };
-}
-
-function settingsToParams({ setup, goal, tryCharms, bis }: Settings): URLSearchParams {
-  // The weapon and base are what Best Setup finds, so they don't go in its link.
-  const params = setupToParams({ ...setup, weapon: '', base: '' });
-  if (goal.kind === 'mouse') params.set('target', goal.mouse);
-  else if (goal.kind !== 'catches') params.set('aim', goal.kind);
-  if (bis) params.set('bis', '1');
-  if (tryCharms) params.set('try_charms', '1');
-  return params;
-}
 
 /** A shared link wins; without one, pick up where this device left off. */
 export function BestSetupFromUrl() {
   const params = useSearchParams();
-  const storedSetup = useSyncExternalStore(
-    noSubscribe,
-    () => read(SETUP_KEY),
-    () => ON_SERVER,
-  );
-  const storedOwned = useSyncExternalStore(
-    noSubscribe,
-    () => read(OWNED_KEY),
-    () => ON_SERVER,
-  );
+  const storedSetup = useSaved(SETUP_KEY);
+  const storedOwned = useSaved(OWNED_KEY);
   const link = new URLSearchParams(params.toString());
   const linked = link.has('location');
   const ready = storedSetup !== ON_SERVER;
@@ -200,11 +119,7 @@ export function BestSetupFromUrl() {
       : undefined;
   // MouseHunt Improved keeps long gear lists out of HTTP requests. Read the fragment
   // alongside the saved items before mounting the calculator, then clear it like older links.
-  const hash = useSyncExternalStore(
-    noSubscribe,
-    () => window.location.hash,
-    () => '',
-  );
+  const hash = useBrowserValue(() => window.location.hash, '');
   const fragment = new URLSearchParams(hash.slice(1));
   const linkedItems = ownedFromParams(fragment) ?? ownedFromParams(link);
   const saved = ready ? parseOwned(storedOwned) : null;
@@ -216,7 +131,7 @@ export function BestSetupFromUrl() {
       initialMineOnly={linkedItems ? true : (saved?.mineOnly ?? false)}
       importedItems={Boolean(linkedItems)}
       replacedItems={linkedItems && saved && !sameItems(linkedItems, saved.items) ? saved.items : undefined}
-      itemsInAddress={KINDS.some(({ param }) => link.has(param) || fragment.has(param))}
+      itemsInAddress={ITEM_PARAMS.some((param) => link.has(param) || fragment.has(param))}
       syncUrl={ready}
     />
   );
@@ -265,19 +180,19 @@ export function BestSetup({
 
   // Remember the settings and the item list for the next visit, including ones that came in a link.
   useEffect(() => {
-    if (syncUrl) write(SETUP_KEY, settingsToParams(settings).toString());
+    if (syncUrl) writeSaved(SETUP_KEY, settingsToParams(settings).toString());
   }, [settings, syncUrl]);
   useEffect(() => {
     if (!syncUrl) return;
     // Nothing ticked and nothing saved before: leave storage alone.
-    if (!mineOnly && isEmpty(items) && !read(OWNED_KEY)) return;
-    write(OWNED_KEY, JSON.stringify(mineOnly ? items : { ...items, all: true }));
+    if (!mineOnly && isEmpty(items) && !readSaved(OWNED_KEY)) return;
+    writeSaved(OWNED_KEY, ownedToStorage(items, mineOnly));
   }, [items, mineOnly, syncUrl]);
   // Items sent in a link are saved above; take them out of the address so it can be shared.
   useEffect(() => {
     if (!syncUrl || !itemsInAddress) return;
     const params = new URLSearchParams(window.location.search);
-    for (const { param } of KINDS) params.delete(param);
+    for (const param of ITEM_PARAMS) params.delete(param);
     const query = params.toString();
     window.history.replaceState(null, '', query ? `${pathname}?${query}` : pathname);
   }, [syncUrl, itemsInAddress, pathname]);
@@ -289,17 +204,8 @@ export function BestSetup({
     window.history.replaceState(null, '', query ? `${pathname}?${query}` : pathname);
   };
 
-  // Settings picked up from the last visit, or filled out from a link that kept them, aren't in the address yet.
-  // Put them there once, so the address can be copied and shared without touching the form first.
-  const addressed = useRef(false);
-  useEffect(() => {
-    if (!syncUrl || addressed.current || itemsInAddress) return;
-    addressed.current = true;
-    const query = settingsToParams(settings).toString();
-    if (query && query !== window.location.search.slice(1)) {
-      window.history.replaceState(null, '', `${pathname}?${query}`);
-    }
-  }, [syncUrl, settings, pathname, itemsInAddress]);
+  // Once any list in the address has been taken out (above), the settings go in.
+  useAddressOnce(syncUrl && !itemsInAddress, settingsToParams(settings).toString(), pathname);
 
   // A link may name only a location; fill in a valid stage and cheese. Memoised so the search below runs when the
   // settings change and not on every render (each address update re-renders this).
@@ -321,13 +227,17 @@ export function BestSetup({
     return { ...settings, setup, goal };
   }, [catalog, settings]);
 
+  // A link or a saved list can name an item newer than the game data. The form shows, counts, and searches only
+  // the items the data has, so "Searching your 12 weapons" is the number searched.
+  const known = useMemo(() => (catalog ? knownItems(items, catalog) : items), [catalog, items]);
+
   if (!catalog) return <CatalogStatus failed={failed} />;
   return (
     <BestSetupForm
       catalog={catalog}
       settings={complete}
       onChange={update}
-      items={items}
+      items={known}
       mineOnly={mineOnly}
       onMineOnly={setMineOnly}
       onItems={(next, all) => {
@@ -377,11 +287,7 @@ function BestSetupForm({
   // Null while every item in the game is being searched.
   const owned = mineOnly ? items : null;
   const options = useItemOptions(catalog, setup);
-  const lastEstimate = useSyncExternalStore(
-    noSubscribe,
-    () => read(ESTIMATOR_STORAGE_KEY),
-    () => '',
-  );
+  const lastEstimate = useSaved(ESTIMATOR_STORAGE_KEY, '');
   const recent = useMemo(() => {
     if (!lastEstimate) return;
     const saved = setupFromParams(new URLSearchParams(lastEstimate));
@@ -510,6 +416,7 @@ function BestSetupForm({
                 ['mouse', 'One mouse'],
                 ['points', 'Most points'],
                 ['gold', 'Most gold'],
+                ['catchRate', 'Highest catch rate'],
               ] as const
             ).map(([kind, title]) => (
               <button
@@ -530,6 +437,8 @@ function BestSetupForm({
                 }
                 className={clsx(
                   'rounded-xl px-3 py-2 text-left ring-1 transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 disabled:cursor-not-allowed disabled:opacity-50',
+                  // The fifth choice takes the whole last row, so the grid has no empty corner.
+                  kind === 'catchRate' && 'col-span-2',
                   goal.kind === kind
                     ? 'bg-pink-50 ring-2 ring-pink-600 dark:bg-pink-950/50 dark:ring-pink-400'
                     : 'bg-white ring-zinc-200 hover:ring-zinc-300 dark:bg-white/5 dark:ring-zinc-700',
@@ -616,16 +525,16 @@ function BestSetupForm({
               stat="power_bonus"
               label="Power bonus %"
               value={setup.bonusPower || undefined}
-              min={-100}
-              max={10000}
+              min={BONUS_LIMITS.power.min}
+              max={BONUS_LIMITS.power.max}
               onChange={(value) => setSetup({ ...setup, bonusPower: value ?? 0 })}
             />
             <NumberField
               stat="luck"
               label="Luck"
               value={setup.bonusLuck || undefined}
-              min={-100}
-              max={1000}
+              min={BONUS_LIMITS.luck.min}
+              max={BONUS_LIMITS.luck.max}
               onChange={(value) => setSetup({ ...setup, bonusLuck: value ?? 0 })}
             />
           </div>
@@ -928,8 +837,9 @@ function OwnedItemsCard({
 /** The ranked number for the phone pill, so it matches the top row. */
 function pillLabel(result: RankedSetup, goal: Goal) {
   if (goal.kind === 'points' || goal.kind === 'gold')
-    return `${formatNumber(Math.round(score(result, goal)))} ${goal.kind} per hunt`;
-  return `${percent(score(result, goal), goal.kind === 'mouse' ? 2 : 1)} catches per hunt`;
+    return `${formatNumber(shownScore(result, goal))} ${goal.kind} per hunt`;
+  if (goal.kind === 'catchRate') return `${percent(shownScore(result, goal))} catch rate`;
+  return `${percent(shownScore(result, goal), goal.kind === 'mouse' ? 2 : 1)} catches per hunt`;
 }
 
 function resultRate(result: RankedSetup, goal: Goal) {
@@ -990,6 +900,8 @@ function Results({
   const tied = tiedForBest(results, goal);
   const ranks = sharedRanks(results, goal);
   const earnings = goal.kind === 'points' || goal.kind === 'gold';
+  // Ranked by catch rate, each row leads with it, and catches per hunt (which count attraction too) come second.
+  const byRate = goal.kind === 'catchRate';
   const heading = earnings
     ? goal.kind + ' per hunt'
     : goal.kind === 'mouse'
@@ -1004,7 +916,9 @@ function Results({
           ? `Ranked by chance to catch the ${targetName ?? 'selected mouse'} per hunt.`
           : earnings
             ? `Ranked by ${goal.kind} per hunt before bonuses.`
-            : 'Ranked by catches per hunt, including attraction.'}
+            : byRate
+              ? 'Ranked by catch rate, the share of the mice you attract that you catch. Attraction is not counted.'
+              : 'Ranked by catches per hunt, including attraction.'}
         {tied > 1 &&
           (tied === results.length
             ? ' All listed setups tie, so use any of them.'
@@ -1014,9 +928,10 @@ function Results({
         {results.slice(0, shown).map((result, index) => {
           const link = setupToParams({ ...setup, weapon: result.weapon, base: result.base, charm: result.charm });
           const key = `${result.weapon}|${result.base}|${result.charm}`;
+          // The number the list is ranked and its ties are counted on, so rows that tie read the same.
           const amount = earnings
-            ? Math.round(score(result, goal)).toString()
-            : percent(score(result, goal), goal.kind === 'mouse' ? 2 : 1);
+            ? shownScore(result, goal).toString()
+            : percent(shownScore(result, goal), goal.kind === 'mouse' ? 2 : 1);
           const rate = resultRate(result, goal);
           return (
             <li key={key} className={styles.row}>
@@ -1041,8 +956,10 @@ function Results({
               <div className={styles.points}>
                 <p>
                   <strong>{earnings ? formatNumber(Number(amount)) : amount}</strong>
-                  {earnings ? heading : 'catches per hunt'}
-                  <span className="block">{rate} catch rate</span>
+                  {earnings ? heading : byRate ? 'catch rate' : 'catches per hunt'}
+                  <span className="block">
+                    {byRate ? `${percent(shownScore(result, CATCHES))} catches per hunt` : `${rate} catch rate`}
+                  </span>
                 </p>
                 <Link href={`/catch-rate-estimator?${link.toString()}`} className={styles.compare}>
                   See each mouse
@@ -1118,8 +1035,10 @@ function CharmComparison({
       ? goal.kind + ' per hunt'
       : goal.kind === 'mouse'
         ? 'Target catches per hunt'
-        : 'Catches per hunt';
-  const digits = goal.kind === 'mouse' ? 2 : goal.kind === 'catches' ? 1 : 0;
+        : goal.kind === 'catchRate'
+          ? 'Catch rate'
+          : 'Catches per hunt';
+  const digits = goal.kind === 'mouse' ? 2 : goal.kind === 'catches' || goal.kind === 'catchRate' ? 1 : 0;
   const display = (value: number) => (digits ? percent(value, digits) : formatNumber(value));
   const rows = filtered.slice(0, limit);
   if (plain) rows.unshift(plain);

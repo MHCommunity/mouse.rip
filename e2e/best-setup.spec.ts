@@ -290,3 +290,59 @@ test('estimator picks the top pair, a particular power type or an individual slo
   await expect(page).toHaveURL(/weapon=infinite_dark_magic_mirror_weapon/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
+
+test('ranking by catch rate leads each row with it, and the link brings the goal back', async ({ page }) => {
+  await page.goto(FORT_ROX);
+  await expect(page.getByText(/Ranked by catches per hunt/)).toBeVisible();
+  await page.getByRole('radio', { name: 'Highest catch rate' }).click();
+  await expect(
+    page.getByText(/Ranked by catch rate, the share of the mice you attract that you catch\./),
+  ).toBeVisible();
+  await expect(page).toHaveURL(/aim=catchRate/);
+  const first = page.locator('#results ol > li').first();
+  await expect(first).toContainText(/[\d.]+%\s*catch rate\s*[\d.]+% catches per hunt/);
+  await first.getByRole('button', { name: 'Compare charms' }).click();
+  await expect(first.getByText('Catch rate', { exact: true })).toBeVisible();
+
+  const shared = page.url();
+  await page.goto('about:blank');
+  await page.goto(shared);
+  await expect(page.getByRole('radio', { name: 'Highest catch rate' })).toBeChecked();
+  await expect(page.getByText(/Ranked by catch rate/)).toBeVisible();
+  await expect(page.locator('#results ol > li').first()).toContainText(/[\d.]+%\s*catch rate/);
+});
+
+test('the address of a Markdown answer opens the same search on the page', async ({ page }) => {
+  const query = 'location=meadow&cheese=cheddar_cheese&weapons=acronym_weapon,hot_tub_weapon&bases=rift_base';
+  const answer = await (await page.request.get('/best-setup.md?' + query)).text();
+  const listed = Array.from(answer.matchAll(/^- ([\d.]+%) estimated catch rate.*\[(.+) \+ (.+)\]\(/gm));
+  expect(listed).toHaveLength(2);
+
+  await page.goto('/best-setup?' + query);
+  await expect(page.getByText(/Searching your 2 weapons, 1 base, and 0 charms/)).toBeVisible();
+  await expect(page.getByRole('radio', { name: 'Highest catch rate' })).toBeChecked();
+  const rows = page.locator('#results ol > li');
+  await expect(rows).toHaveCount(listed.length);
+  for (const [index, [, rate, weapon, base]] of listed.entries()) {
+    await expect(rows.nth(index)).toContainText(weapon);
+    await expect(rows.nth(index)).toContainText(base);
+    await expect(rows.nth(index).locator('strong')).toHaveText(rate);
+  }
+  // The page's own address names the goal and leaves the items out, as it does for any list sent in a link.
+  await expect(page).toHaveURL(/aim=catchRate/);
+  await expect(page).not.toHaveURL(/weapons=|bases=/);
+});
+
+test('"Your items" counts only the items the game data has', async ({ page }) => {
+  await page.goto(
+    `${FORT_ROX}&own_weapons=dark_magic_mirror_weapon,next_week_weapon&own_bases=rift_base,next_week_base`,
+  );
+  await expect(page.getByText(/Searching your 1 weapon, 1 base, and 0 charms/)).toBeVisible();
+  await expect(page.locator('#results ol > li')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Edit my items' }).click();
+  const kinds = page.getByRole('group', { name: 'Item kind' });
+  await expect(kinds.getByRole('button', { name: /^Weapons\s*1$/ })).toBeVisible();
+  await expect(kinds.getByRole('button', { name: /^Bases\s*1$/ })).toBeVisible();
+  await page.getByLabel('Ticked only').check();
+  await expect(page.getByRole('checkbox', { name: /Dark Magic Mirrors Trap/ })).toBeChecked();
+});
