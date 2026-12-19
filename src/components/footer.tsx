@@ -80,7 +80,7 @@ export function Footer() {
       </div>
 
       <div className="mt-8 border-t border-zinc-100 py-6 text-xs text-zinc-600 dark:border-zinc-800/60 dark:text-zinc-400">
-        Mouse, item and catch data from{' '}
+        Mouse, item, and catch data from{' '}
         <a
           href="https://mhct.win"
           target="_blank"

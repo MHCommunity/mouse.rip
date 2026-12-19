@@ -7,13 +7,13 @@ export const references = [
   {
     slug: 'power-types',
     name: 'Power types',
-    description: 'Find the mice, hunting spots and traps that suit each power type.',
+    description: 'Find the mice, hunting spots, and traps that suit each power type.',
     image: '/images/power-types/draconic.png',
   },
   {
     slug: 'trap-progression',
     name: 'Trap progression',
-    description: 'Compare weapons and bases by rank, power, luck and cost.',
+    description: 'Compare weapons and bases by rank, power, luck, and cost.',
     // Not Best Setup's clockwork base, which /tools already shows on that card.
     image: itemImageUrl('mouse_deathbot_weapon', 'large'),
   },
@@ -26,7 +26,7 @@ export const references = [
   {
     slug: 'mechanics',
     name: 'Hunting mechanics',
-    description: 'See how power, luck, attraction and freshness affect a hunt.',
+    description: 'See how power, luck, attraction, and freshness affect a hunt.',
     image: toolArt.minlucks,
   },
   {
@@ -50,19 +50,19 @@ export const references = [
   {
     slug: 'glossary',
     name: 'MouseHunt glossary',
-    description: 'Look up hunting terms, abbreviations and equipment nicknames.',
+    description: 'Look up hunting terms, abbreviations, and equipment nicknames.',
     image: guideBook,
   },
   {
     slug: 'spring-egg-hunt',
     name: 'Spring Egg Hunt',
-    description: 'Search by egg, mouse or location. Open an egg to see what’s inside.',
+    description: 'Search by egg, mouse, or location. Open an egg to see what’s inside.',
     image: itemImageUrl('burglar_egg_convertible', 'large'),
   },
   {
     slug: 'events',
     name: 'Past events',
-    description: 'Look up past MouseHunt event dates, mice and rewards.',
+    description: 'Look up past MouseHunt event dates, mice, and rewards.',
     image: itemImageUrl('snow_golem_trap_weapon', 'large'),
   },
   {

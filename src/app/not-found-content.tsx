@@ -21,12 +21,12 @@ const sections: { href: keyof typeof pageIcons; title: string; description: stri
   {
     href: '/mice',
     title: 'Mice',
-    description: 'Every mouse, its minluck and best cheese',
+    description: 'Every mouse, its minluck, and best cheese',
   },
   {
     href: '/items',
     title: 'Items',
-    description: 'Traps, cheese, charms and loot',
+    description: 'Traps, cheese, charms, and loot',
   },
   {
     href: '/minlucks',
@@ -41,7 +41,7 @@ const sections: { href: keyof typeof pageIcons; title: string; description: stri
   {
     href: '/tools',
     title: 'Tools',
-    description: 'Calculators, planners and lookups',
+    description: 'Calculators, planners, and lookups',
   },
   {
     href: '/locations',

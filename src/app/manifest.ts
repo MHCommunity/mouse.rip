@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'mouse.rip: MouseHunt Resources',
     short_name: 'mouse.rip',
-    description: 'MouseHunt guides, calculators, mice and items.',
+    description: 'MouseHunt guides, calculators, mice, and items.',
     start_url: '/',
     display: 'standalone',
     background_color: '#fcf6e9',

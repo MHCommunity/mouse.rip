@@ -242,7 +242,7 @@ function EstimatorForm({
       >
         {dropped.length > 0 && (
           <p role="alert" className="text-sm text-zinc-700 dark:text-zinc-300">
-            This link’s {new Intl.ListFormat('en-GB', { type: 'conjunction' }).format(dropped)}{' '}
+            This link’s {new Intl.ListFormat('en', { type: 'conjunction' }).format(dropped)}{' '}
             {dropped.length === 1 ? 'isn’t' : 'aren’t'} in the game data, so{' '}
             {dropped.length === 1 ? 'it was' : 'they were'} left out. Choose again below.
           </p>
@@ -431,7 +431,7 @@ function BonusCard({ catalog, setup, onChange }: { catalog: Catalog; setup: Setu
             {matched
               ? matched.exact
                 ? `Adds ${signed(matched.bonusPower)}% power and ${signed(matched.bonusLuck)} luck.`
-                : `No bonus gives exactly ${formatNumber(Number(shownPower))} power with this gear. The closest is ${signed(matched.bonusPower)}% power and ${signed(matched.bonusLuck)} luck. Check the weapon, base and charm.`
+                : `No bonus gives exactly ${formatNumber(Number(shownPower))} power with this gear. The closest is ${signed(matched.bonusPower)}% power and ${signed(matched.bonusLuck)} luck. Check the weapon, base, and charm.`
               : !setup.weapon || !setup.base
                 ? 'Pick a weapon and base first.'
                 : 'Type the power and luck your camp shows.'}
@@ -491,7 +491,7 @@ function Results({
   if (setup.manual && (!setup.location || !hasTrap(setup))) {
     return (
       <p className="rounded-xl border border-dashed border-(--field-edge) p-6 text-center text-sm">
-        Pick a location and enter your power type, power and luck.
+        Pick a location and enter your power type, power, and luck.
       </p>
     );
   }
@@ -500,7 +500,7 @@ function Results({
       <div className="rounded-2xl border border-dashed border-zinc-300 p-8 text-center dark:border-zinc-700">
         <p className="text-base font-medium text-zinc-900 dark:text-white">
           Pick{' '}
-          {new Intl.ListFormat('en-GB').format(
+          {new Intl.ListFormat('en').format(
             [!setup.location ? 'a location' : '', !setup.weapon ? 'a weapon' : '', !setup.base ? 'a base' : ''].filter(
               Boolean,
             ),

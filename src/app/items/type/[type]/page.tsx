@@ -60,7 +60,7 @@ export async function generateMetadata({ params }: { params: Promise<{ type: str
     title: `All MouseHunt ${label}`,
     description:
       type === 'adventure'
-        ? 'Find MouseHunt adventures by rank, with hunting locations, target mice and past events.'
+        ? 'Find MouseHunt adventures by rank, with hunting locations, target mice, and past events.'
         : type === 'achievement'
           ? 'Look up the wisdom needed for each title achievement and calculate how many hunts you have left.'
           : `${

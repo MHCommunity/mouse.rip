@@ -16,7 +16,7 @@ import { pageMetadata } from '@/seo';
 export const metadata = pageMetadata({
   title: 'MouseHunt Guides',
   description:
-    'Look up trap progression, power types, crafting recipes and ranks, or follow MouseHunt guides written by other hunters.',
+    'Look up trap progression, power types, crafting recipes, and ranks, or follow MouseHunt guides written by other hunters.',
   path: '/guides',
 });
 

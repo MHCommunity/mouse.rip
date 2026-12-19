@@ -259,7 +259,7 @@ export function Currencies() {
   const entries = currencyEntries();
   return (
     <Directory
-      label="currencies, shops or purchases"
+      label="currencies, shops, or purchases"
       entries={entries.slice(0, PAGE_SIZE)}
       rest={{ file: 'reference-currencies.json', total: entries.length }}
     />
@@ -271,7 +271,7 @@ export function Cheese() {
   return (
     <>
       <Directory
-        label="cheese, mice or locations"
+        label="cheese, mice, or locations"
         entries={entries.slice(0, PAGE_SIZE)}
         rest={{ file: 'reference-cheese.json', total: entries.length }}
       />
@@ -289,7 +289,7 @@ export function Glossary() {
       'How often a hunt attracts a mouse. In a mouse list it means how often that particular mouse visits.',
     ],
     ['CR', 'Catch rate', 'The share of encounters that end in a catch.'],
-    ['CRE', 'Catch rate estimator', 'Estimates catches for your chosen location, cheese and gear.'],
+    ['CRE', 'Catch rate estimator', 'Estimates catches for your chosen location, cheese, and gear.'],
     ['FTA', 'Failure to attract', 'A hunt where no mouse visits your trap.'],
     ['FTC', 'Failure to catch', 'A mouse visits your trap and escapes.'],
     ['Minluck', 'Minimum luck', 'The luck threshold for a guaranteed catch on an encounter in the standard model.'],
@@ -299,7 +299,7 @@ export function Glossary() {
     ['LE', 'Limited edition', 'Equipment or items released for a limited time.'],
     ['SB+', 'SUPER|brie+', 'A cheese hunters also use in trades.'],
     ['BWR', 'Bristle Woods Rift', 'The rift with the Acolyte Chamber.'],
-    ['FI', 'Floating Islands', 'The region with island tiles, wardens and paragons.'],
+    ['FI', 'Floating Islands', 'The region with island tiles, wardens, and paragons.'],
     ['FRift', 'Furoma Rift', 'The rift where batteries power your trap.'],
     ['GWH', 'Great Winter Hunt', 'A seasonal winter event.'],
     ['MoPi', 'Moussu Picchu', 'The mountain where hunters build up wind and rain.'],

@@ -2,7 +2,7 @@
   {
     "id": "mousehunt-improved",
     "name": "MouseHunt Improved",
-    "description": "Adds minlucks and catch rates to Camp. Choose which journal, Marketplace and map features to turn on.",
+    "description": "Adds minlucks and catch rates to Camp. Choose which journal, Marketplace, and map features to turn on.",
     "url": "https://github.com/MHCommunity/mousehunt-improved",
     "source": "GitHub",
     "category": "extension",
@@ -156,7 +156,7 @@
   {
     "id": "catch-rate-estimator",
     "name": "MH-Tools Catch Rate Estimator",
-    "description": "The original that mouse.rip's estimator is built on. It also shows gold, points and tournament points, and fills in your setup from the game with a bookmarklet.",
+    "description": "The original that mouse.rip's estimator is built on. It also shows gold, points, and tournament points, and fills in your setup from the game with a bookmarklet.",
     "url": "https://tsitu.github.io/MH-Tools/cre.html",
     "source": "tsitu.github.io",
     "category": "tool",
@@ -206,7 +206,7 @@
   {
     "id": "mousehunt-api",
     "name": "MouseHunt API",
-    "description": "Mouse, item and location data as an unofficial JSON API.",
+    "description": "Mouse, item, and location data as an unofficial JSON API.",
     "url": "https://api.mouse.rip/",
     "source": "api.mouse.rip",
     "category": "tool"
@@ -214,7 +214,7 @@
   {
     "id": "mouse-and-item-drops",
     "name": "Mouse & Item Drops",
-    "description": "See what each mouse drops, how often and how many.",
+    "description": "See what each mouse drops, how often, and how many.",
     "url": "https://public.tableau.com/app/profile/alex.claxton/viz/MH-by-mouse-ID2/MouseDroppingsandItemDroppers",
     "category": "tool",
     "source": "Tableau"
@@ -296,7 +296,7 @@
   {
     "id": "moussu-picchu-calculator",
     "name": "Moussu Picchu calculator",
-    "description": "Count the hunts, potions, vines and Dragonvine Cheese it takes to reach Storm max and collect Dragon Scales.",
+    "description": "Count the hunts, potions, vines, and Dragonvine Cheese it takes to reach Storm max and collect Dragon Scales.",
     "url": "/moussu-picchu-calculator",
     "category": "tool",
     "tags": [
@@ -310,7 +310,7 @@
   {
     "id": "floating-islands-calculator",
     "name": "Floating Islands calculator",
-    "description": "Estimate hunts to the warden and the Sky Glass, Sky Ore and curds you collect on each retreat.",
+    "description": "Estimate hunts to the warden and the Sky Glass, Sky Ore, and curds you collect on each retreat.",
     "url": "/floating-islands-calculator",
     "category": "tool",
     "tags": [
@@ -324,7 +324,7 @@
   {
     "id": "bristle-woods-sand-calculator",
     "name": "Bristle Woods Rift sand calculator",
-    "description": "Work out the hunts and Time Sand it takes to charge the Obelisk, drain the Absolute Acolyte and catch him.",
+    "description": "Work out the hunts and Time Sand it takes to charge the Obelisk, drain the Absolute Acolyte, and catch him.",
     "url": "/bristle-woods-sand-calculator",
     "category": "tool",
     "tags": [
@@ -352,7 +352,7 @@
   {
     "id": "furoma-rift-calculator",
     "name": "Furoma Rift calculator",
-    "description": "Estimate hunts, cheese and Battery Fragments for a Pagoda cycle. Check how many Training Grounds hunts will cover an Enerchi shortage.",
+    "description": "Estimate hunts, cheese, and Battery Fragments for a Pagoda cycle. Check how many Training Grounds hunts will cover an Enerchi shortage.",
     "url": "/furoma-rift-calculator",
     "category": "tool",
     "tags": [
@@ -377,7 +377,7 @@
   {
     "id": "best-setup",
     "name": "Best setup",
-    "description": "Rank traps by catches, points or gold.",
+    "description": "Rank traps by catches, points, or gold.",
     "url": "/best-setup",
     "category": "tool",
     "tags": [
@@ -388,7 +388,7 @@
   {
     "id": "location-timers",
     "name": "Location timers",
-    "description": "Check the next tide, season, stage change and daily reset.",
+    "description": "Check the next tide, season, stage change, and daily reset.",
     "url": "/#timers-heading",
     "category": "tool"
   },
@@ -426,7 +426,7 @@
   {
     "id": "trap-special-effects",
     "name": "Trap effects",
-    "description": "Check where your weapon, base or charm gives a bonus.",
+    "description": "Check where your weapon, base, or charm gives a bonus.",
     "url": "/trap-special-effects",
     "category": "tool",
     "tags": [
@@ -547,7 +547,7 @@
   {
     "id": "valour-rift-strategy-guides",
     "name": "Valour Rift Advanced Strategy & Prestige Push",
-    "description": "When to retreat, how to collect Ultimate Charms and how to plan a UC Prestige push.",
+    "description": "When to retreat, how to collect Ultimate Charms, and how to plan a UC Prestige push.",
     "url": "/guides/valour-rift-prestige-push",
     "authors": [
       "Dajka"
@@ -566,7 +566,7 @@
   {
     "id": "kings-gauntlet-guide",
     "name": "King's Gauntlet Guide",
-    "description": "Compare rewards, potion drops, cheese conversions and estimated catches across all eight tiers.",
+    "description": "Compare rewards, potion drops, cheese conversions, and estimated catches across all eight tiers.",
     "url": "/guides/kings-gauntlet",
     "published": "2026-07-07",
     "updated": "2026-11-26",

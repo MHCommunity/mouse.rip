@@ -14,7 +14,7 @@ import styles from './page.module.css';
 
 const TAGLINE = 'Customizable MouseHunt quality-of-life browser extension';
 const DESCRIPTION =
-  'MouseHunt Improved is a customizable browser extension for MouseHunt. It adds catch rates, minlucks, drop rates and sorted treasure maps, and every feature can be turned on or off.';
+  'MouseHunt Improved is a customizable browser extension for MouseHunt. It adds catch rates, minlucks, drop rates, and sorted treasure maps, and every feature can be turned on or off.';
 
 const USERSCRIPT = 'https://greasyfork.org/en/scripts/465139-mousehunt-improved';
 const REPOSITORY = 'https://github.com/MHCommunity/mousehunt-improved';
@@ -28,7 +28,7 @@ export const metadata = pageMetadata({
 const features: { title: string; body: string; image: string; alt: string }[] = [
   {
     title: 'Catch rates and minlucks at Camp',
-    body: 'The Camp page lists each mouse your bait attracts, with your catch rate, the attraction rate and the minluck. The last row is your overall catch rate. Mouse popups show minlucks and loot too, and item popups show where the item drops and how often, with links to MHCT and MHWiki.',
+    body: 'The Camp page lists each mouse your bait attracts, with your catch rate, the attraction rate, and the minluck. The last row is your overall catch rate. Mouse popups show minlucks and loot too, and item popups show where the item drops and how often, with links to MHCT and MHWiki.',
     image: 'item-drop-rates',
     alt: 'The Rare Map Dust item popup with a table of drop rates by location and stage.',
   },
@@ -48,7 +48,7 @@ const features: { title: string; body: string; image: string; alt: string }[] = 
     title: 'Marketplace price history',
     body: 'Marketplace items show a Markethunt price chart with trade volume, from the last month to all time. There’s a Quick Sell button, and you can sort by value.',
     image: 'marketplace',
-    alt: 'A Marketplace item with a one-year price history chart, trade volume and a Quick Sell button.',
+    alt: 'A Marketplace item with a one-year price history chart, trade volume, and a Quick Sell button.',
   },
   {
     title: 'Simple Travel',
@@ -58,27 +58,27 @@ const features: { title: string; body: string; image: string; alt: string }[] = 
   },
   {
     title: 'Location Dashboard',
-    body: 'The Dashboard menu shows your progress in other locations, such as your wall HP in Fort Rox or your wave in Fiery Warpath, without travelling to them. There are also timers for Forbidden Grove, Balack’s Cove, Seasonal Garden and Toxic Spill.',
+    body: 'The Dashboard menu shows your progress in other locations, such as your wall HP in Fort Rox or your wave in Fiery Warpath, without travelling to them. There are also timers for Forbidden Grove, Balack’s Cove, Seasonal Garden, and Toxic Spill.',
     image: 'dashboard',
-    alt: 'The Dashboard menu open at Camp, listing progress in Mousoleum, Toxic Spill, Fort Rox, Fiery Warpath and more.',
+    alt: 'The Dashboard menu open at Camp, listing progress in Mousoleum, Toxic Spill, Fort Rox, Fiery Warpath, and more.',
   },
   {
     title: 'Dark mode and customization',
-    body: 'There’s a dark mode for the whole game. You can change your shield, horn and backgrounds, including the event ones, rearrange the top menu, and hide things like the sidebar, ads and the news ticker.',
+    body: 'There’s a dark mode for the whole game. You can change your shield, horn, and backgrounds, including the event ones, rearrange the top menu, and hide things like the sidebar, ads, and the news ticker.',
     image: 'settings',
-    alt: 'MouseHunt Improved settings, with choices for page background, camp background, horn, HUD and shield.',
+    alt: 'MouseHunt Improved settings, with choices for page background, camp background, horn, HUD, and shield.',
   },
 ];
 
 const smaller: { title: string; body: string }[] = [
   { title: 'Gifts', body: 'Accept and return all your gifts in one click, and pick random friends to send to.' },
   { title: 'Favorite setups', body: 'Save a trap setup for a location and arm it in one click.' },
-  { title: 'Convertibles', body: 'One, All But One and All buttons on convertibles in your inventory.' },
+  { title: 'Convertibles', body: 'One, All But One, and All buttons on convertibles in your inventory.' },
   { title: 'Item search', body: 'Search items by abbreviation. ESB finds Empowered SUPER|brie+.' },
   { title: 'Trap selector', body: 'Filters and sorting for your traps, with markers for special effects.' },
   { title: 'Item locking', body: 'Lock items so you can’t use them by mistake, and hide the ones you never arm.' },
   { title: 'Keyboard shortcuts', body: 'Press ? to see the shortcuts and edit them.' },
-  { title: 'Data export', body: 'Export mouse stats, inventory and Marketplace history as CSV or JSON.' },
+  { title: 'Data export', body: 'Export mouse stats, inventory, and Marketplace history as CSV or JSON.' },
   { title: 'Rank-up forecaster', body: 'Tracks your wisdom and estimates when you’ll reach your next rank.' },
 ];
 
@@ -137,7 +137,7 @@ export default function MouseHuntImproved() {
           <h1>MouseHunt Improved</h1>
           <p className={styles.tagline}>{TAGLINE.replaceAll('-', '\u2011')}</p>
           <p className={styles.lede}>
-            It adds catch rates, minlucks and drop rates to the game, sorts your treasure maps, and makes gifts and
+            It adds catch rates, minlucks, and drop rates to the game, sorts your treasure maps, and makes gifts and
             travel take fewer clicks. There are 150+ features, and each one can be turned off in settings.
           </p>
           <InstallButtons install={install} />

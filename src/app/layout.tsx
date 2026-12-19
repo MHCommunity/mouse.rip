@@ -9,7 +9,7 @@ import type { Metadata, Viewport } from 'next';
 import { scriptJson } from '@/components/json-ld';
 
 const SITE_DESCRIPTION =
-  'Look up MouseHunt minlucks, drops and item prices. Compare traps and bait, check location timers and find guides from other hunters.';
+  'Look up MouseHunt minlucks, drops, and item prices. Compare traps and bait, check location timers, and find guides from other hunters.';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://mouse.rip'),

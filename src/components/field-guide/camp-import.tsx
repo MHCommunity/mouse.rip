@@ -56,7 +56,7 @@ export function CampImport({
                     catalog.bases.get(parsed.setup.base)?.name}
               </p>
               {parsed.adjusted && (
-                <p>Some settings didn’t match the available data. Check the stage, cheese and charm.</p>
+                <p>Some settings didn’t match the available data. Check the stage, cheese, and charm.</p>
               )}
               <p>Auras and special effects aren’t imported. Set them below.</p>
               {rank && parsed.owned && (

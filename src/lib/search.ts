@@ -96,7 +96,7 @@ const PAGE_RECORDS: SearchRecord[] = [
   [
     '/mice/rankings',
     'Mouse rankings',
-    'Rank every mouse by the points, gold or wisdom it gives.',
+    'Rank every mouse by the points, gold, or wisdom it gives.',
     'mice rankings ranked most points gold wisdom best highest',
   ],
   ['/items', 'Items', 'Stats, drop rates, and contents', 'items weapons bases charms cheese collectibles'],
@@ -128,7 +128,7 @@ const PAGE_RECORDS: SearchRecord[] = [
   [
     '/trap-special-effects',
     'Trap effects',
-    'Check where your weapon, base or charm gives a bonus.',
+    'Check where your weapon, base, or charm gives a bonus.',
     'trap base special effects bonus location',
   ],
   ['/valour-rift-floors', 'Valour Rift floors', 'Which floor comes next', 'valour rift floors tower eclipse'],

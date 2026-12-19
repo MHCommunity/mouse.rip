@@ -10,7 +10,7 @@ import React from 'react';
 export const metadata = pageMetadata({
   title: 'About',
   description:
-    'MouseHunt players share guides, calculators and hunting records on mouse.rip. Look up mice, minlucks, item drops and Marketplace prices.',
+    'MouseHunt players share guides, calculators, and hunting records on mouse.rip. Look up mice, minlucks, item drops, and Marketplace prices.',
   path: '/about',
 });
 
@@ -18,11 +18,11 @@ const features: { href: string; name: string; description: string }[] = [
   {
     href: '/mice',
     name: 'Mice',
-    description: 'where to hunt each mouse, which cheese attracts it and the luck you need.',
+    description: 'where to hunt each mouse, which cheese attracts it, and the luck you need.',
   },
-  { href: '/items', name: 'Items', description: 'where items come from, what they do and Marketplace prices.' },
-  { href: '/locations', name: 'Locations', description: 'the mice, loot and shop in each hunting area.' },
-  { href: '/tools', name: 'Tools', description: 'calculators, map planners and lookups of MHCT hunt records.' },
+  { href: '/items', name: 'Items', description: 'where items come from, what they do, and Marketplace prices.' },
+  { href: '/locations', name: 'Locations', description: 'the mice, loot, and shop in each hunting area.' },
+  { href: '/tools', name: 'Tools', description: 'calculators, map planners, and lookups of MHCT hunt records.' },
   {
     href: '/guides',
     name: 'Guides',
@@ -30,7 +30,11 @@ const features: { href: string; name: string; description: string }[] = [
   },
   { href: '/extensions', name: 'Extensions', description: 'browser add-ons for the game.' },
   { href: '/userscripts', name: 'Userscripts', description: 'small scripts that change the game page.' },
-  { href: '/spreadsheets', name: 'Spreadsheets', description: 'sheets for crowns, wisdom, minlucks and trap effects.' },
+  {
+    href: '/spreadsheets',
+    name: 'Spreadsheets',
+    description: 'sheets for crowns, wisdom, minlucks, and trap effects.',
+  },
 ];
 
 export default async function About() {
@@ -55,7 +59,7 @@ export default async function About() {
       <Subheading className="mt-10">Get involved</Subheading>
 
       <p className="mt-3 text-base/7 text-zinc-700 dark:text-zinc-300">
-        Ask a question, suggest a change or share a tool on the{' '}
+        Ask a question, suggest a change, or share a tool on the{' '}
         <PageLink href="https://discord.gg/mousehunt">MouseHunt Community Discord</PageLink>. The code is on{' '}
         <PageLink href="https://github.com/MHCommunity">GitHub</PageLink>, and pull requests are welcome.
       </p>

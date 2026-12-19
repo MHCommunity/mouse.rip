@@ -7,7 +7,7 @@ export const huntTools = {
     description: 'Compare cheeses and hunting spots for a mouse.',
     metaTitle: 'MouseHunt Mouse Attraction Rates',
     metaDescription:
-      'Look up any MouseHunt mouse to see which cheese, charm and location attract it most often, from hunts recorded on MHCT.',
+      'Look up any MouseHunt mouse to see which cheese, charm, and location attract it most often, from hunts recorded on MHCT.',
     alias: 'attraction rate',
   },
   loot: {
@@ -16,7 +16,7 @@ export const huntTools = {
     description: 'Compare drop rates and average loot per hunt by location.',
     metaTitle: 'MouseHunt Loot Drop Rates',
     metaDescription:
-      'Look up any MouseHunt item to see which locations and cheeses drop it, its drop rate and the average amount per catch, from MHCT data.',
+      'Look up any MouseHunt item to see which locations and cheeses drop it, its drop rate, and the average amount per catch, from MHCT data.',
     alias: 'looter drop rates',
   },
   scavenger: {
@@ -52,7 +52,7 @@ export const huntTools = {
     description: 'See what a chest or other convertible holds and what it’s worth.',
     metaTitle: 'MouseHunt Convertible Contents',
     metaDescription:
-      'See what a MouseHunt chest, bag or other convertible can hold, the chance of each reward and its average gold value, from MHCT data.',
+      'See what a MouseHunt chest, bag, or other convertible can hold, the chance of each reward, and its average gold value, from MHCT data.',
     alias: 'converter',
   },
   itemconvertibles: {
@@ -61,7 +61,7 @@ export const huntTools = {
     description: 'Find chests and other convertibles that contain an item.',
     metaTitle: 'MouseHunt Convertibles by Item',
     metaDescription:
-      'Pick a MouseHunt item to find every chest, bag and other convertible that can contain it, with the chance and quantity, from MHCT data.',
+      'Pick a MouseHunt item to find every chest, bag, and other convertible that can contain it, with the chance and quantity, from MHCT data.',
     alias: 'reverse converter',
   },
   history: {
@@ -85,7 +85,7 @@ export const huntTools = {
   stats: {
     slug: 'mhct-stats',
     title: 'MHCT statistics',
-    description: 'Check submission totals, top contributors and untracked mice.',
+    description: 'Check submission totals, top contributors, and untracked mice.',
     metaTitle: 'MouseHunt MHCT Statistics',
     metaDescription:
       'See how many records hunters have sent to MHCT (MouseHunt Community Tools), who has sent the most, and which mice MHCT does not track.',

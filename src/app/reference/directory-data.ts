@@ -140,7 +140,7 @@ export function cheeseEntries(): Entry[] {
         text:
           obtainSummary(item.type, item.id) ??
           (item.obtain_hint ? cleanDescription(item.obtain_hint) : historicalSources[item.type]) ??
-          'No shop, recipe or drop recorded.',
+          'No shop, recipe, or drop recorded.',
         detail: hunts.length
           ? 'Hunted in ' + formatCount(hunts.length, 'location')
           : (baitNotes[item.type] ?? 'No attraction sample.'),

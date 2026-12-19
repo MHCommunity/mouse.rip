@@ -22,7 +22,7 @@ export default async function Spreadsheets() {
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Spreadsheets' }]} />
       <PageHeader
         title="MouseHunt spreadsheets"
-        description="Community-maintained sheets for minlucks, wisdom, crowns and item data."
+        description="Community-maintained sheets for minlucks, wisdom, crowns, and item data."
         count={items.length}
         countLabel="spreadsheets"
         {...pageIcons['/spreadsheets']}

@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const names = region.locations.map((location) => location.name);
   return pageMetadata({
     title: `${region.name} Locations in MouseHunt`,
-    description: `Find mice, cheese and loot in ${region.name}. ${names.length > 3 ? 'Locations include ' : 'Visit '}${new Intl.ListFormat('en').format(names.slice(0, 3))}.`,
+    description: `Find mice, cheese, and loot in ${region.name}. ${names.length > 3 ? 'Locations include ' : 'Visit '}${new Intl.ListFormat('en').format(names.slice(0, 3))}.`,
     path: `/regions/${id}`,
   });
 }

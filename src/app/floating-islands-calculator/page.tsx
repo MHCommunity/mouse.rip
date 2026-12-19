@@ -37,7 +37,7 @@ export default function FloatingIslandsCalculatorPage() {
       <PageHeader
         {...pageIcons['/floating-islands-calculator']}
         title="Floating Islands calculator"
-        description="Compare Sky Glass, Sky Ore and curd drops for different boards and retreat points."
+        description="Compare Sky Glass, Sky Ore, and curd drops for different boards and retreat points."
       />
       <FloatingIslandsCalculator islands={islands} />
       <footer className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-(--muted)">

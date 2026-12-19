@@ -102,8 +102,8 @@ export function LocationDirectory({
         <SearchField
           ref={searchRef}
           className={styles.search}
-          aria-label="Find a location, mouse or drop"
-          placeholder="Location, mouse or drop…"
+          aria-label="Find a location, mouse, or drop"
+          placeholder="Location, mouse, or drop…"
           value={text}
           onChange={(e) => setText(e.target.value)}
         />

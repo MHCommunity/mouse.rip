@@ -12,7 +12,7 @@ import { ToolDirectory } from './tool-directory';
 export const metadata = pageMetadata({
   title: 'MouseHunt Tools',
   description:
-    'Find MouseHunt calculators, map planners, loot and convertible lookups, event timers and regional tools.',
+    'Find MouseHunt calculators, map planners, loot and convertible lookups, event timers, and regional tools.',
   path: '/tools',
 });
 

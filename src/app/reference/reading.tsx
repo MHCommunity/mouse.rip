@@ -24,7 +24,7 @@ export function Mechanics() {
         <section className={styles.paper}>
           <h2>Cheese and attraction</h2>
           <p>
-            Cheese, location, stage and sometimes a charm determine the mix of mice. The estimator applies your
+            Cheese, location, stage, and sometimes a charm determine the mix of mice. The estimator applies your
             attraction bonus to the chance of an empty hunt.
           </p>
           <p>
@@ -49,7 +49,7 @@ export function Mechanics() {
             Catch rate = (E × P + 2 × ⌊min(E, 1.4) × L⌋²) ÷ (E × P + M)
           </p>
           <p>
-            E is the effectiveness, P is trap power, L is trap luck and M is the mouse’s power. ⌊ ⌋ means round down.
+            E is the effectiveness, P is trap power, L is trap luck, and M is the mouse’s power. ⌊ ⌋ means round down.
           </p>
           <p>
             For example, a trap with 5,000 power and 20 luck at 100% effectiveness, against a mouse with 3,000 power:
@@ -70,7 +70,7 @@ const methods = [
   [
     'Catch rate estimator',
     'catch-rate-estimator',
-    'The overall rate counts catches per encounter. The estimate per 100 hunts includes empty hunts. Gear effects, location bonuses and encounter rules can change the standard formula.',
+    'The overall rate counts catches per encounter. The estimate per 100 hunts includes empty hunts. Gear effects, location bonuses, and encounter rules can change the standard formula.',
   ],
   [
     'Best setup',
@@ -80,7 +80,7 @@ const methods = [
   [
     'Fort Rox',
     'fort-rox-calculator',
-    'Estimates each stage with your wall, upgrades, cheese and traps. Loot per catch comes from recorded drops. A bad streak can end a night early.',
+    'Estimates each stage with your wall, upgrades, cheese, and traps. Loot per catch comes from recorded drops. A bad streak can end a night early.',
   ],
   [
     'Furoma Rift',
@@ -90,7 +90,7 @@ const methods = [
   [
     'Bristle Woods Rift',
     'bristle-woods-sand-calculator',
-    'Uses the current chamber, sand and obelisk charge to estimate the hunts left. Actual drops and misses change that estimate.',
+    'Uses the current chamber, sand, and obelisk charge to estimate the hunts left. Actual drops and misses change that estimate.',
   ],
   [
     'Moussu Picchu',
@@ -105,7 +105,7 @@ const methods = [
   [
     'Queso pump',
     'queso-pump-calculator',
-    'Hunt totals include pumping Bland Queso, gathering leaves and mining Nachore. Magic Essence doubles the cheese you craft per batch.',
+    'Hunt totals include pumping Bland Queso, gathering leaves, and mining Nachore. Magic Essence doubles the cheese you craft per batch.',
   ],
   [
     'Essence calculator',
@@ -131,7 +131,7 @@ export function Methods() {
       <section className={styles.paper}>
         <h2>Where the numbers come from</h2>
         <p>
-          Game records, shops and recipes come through <a href="https://api.mouse.rip/">api.mouse.rip</a>. The site
+          Game records, shops, and recipes come through <a href="https://api.mouse.rip/">api.mouse.rip</a>. The site
           checks for updates weekly. New items and price changes can take time to appear.
         </p>
         <p>
@@ -142,7 +142,7 @@ export function Methods() {
           from <a href="https://github.com/MHCommunity/mousehunt-improved">MouseHunt Improved</a>.
         </p>
         <p>
-          Check the stage, bait and charm before comparing rates. Ten hunts without a drop tell you less than 10,000. A
+          Check the stage, bait, and charm before comparing rates. Ten hunts without a drop tell you less than 10,000. A
           missing record means we have no sample. Drop chance is the share of catches that yielded the item. The average
           per catch also accounts for how many you got.
         </p>

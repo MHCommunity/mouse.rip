@@ -15,7 +15,7 @@ import { MapPlanner, MapPlannerFromUrl } from './map-planner';
 const tool = {
   title: 'MouseHunt Treasure Map Planner',
   description:
-    'Compare MHCT attraction rates by location, cheese and charm for the mice on your MouseHunt treasure map.',
+    'Compare MHCT attraction rates by location, cheese, and charm for the mice on your MouseHunt treasure map.',
   path: '/map-planner',
 };
 

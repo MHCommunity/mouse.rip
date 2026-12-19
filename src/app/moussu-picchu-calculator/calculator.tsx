@@ -584,7 +584,7 @@ function Headline({ result, target }: { result: Plan; target: number }) {
           </p>
         ))}
         <p className="mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400">
-          Try a stronger weapon, more luck or the Forecaster Base.
+          Try a stronger weapon, more luck, or the Forecaster Base.
           {result.stalls.some((stall) => stall.element === 'storm') && (
             <> For Storm, try lighting the Fire Bowl sooner.</>
           )}

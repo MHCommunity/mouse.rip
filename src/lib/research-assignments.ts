@@ -11,7 +11,7 @@ export const libraryResearch = records.filter((entry) => entry.points !== undefi
 
 export const assignmentNotes: Record<string, string> = {
   library_catalog_quest_item:
-    'Catch one of each in the Crystal Library. You need Bookborn, Effervescent, Explorator, Flutterby, Infiltrator, Pocketwatch and Walker.',
+    'Catch one of each in the Crystal Library. You need Bookborn, Effervescent, Explorator, Flutterby, Infiltrator, Pocketwatch, and Walker.',
   library_mice_research_quest_item:
     'Check the quantities on your assignment. The first two targets need one catch each. The next three need two each.',
   seasonalgardenresearch_quest_item:
@@ -34,7 +34,7 @@ export const assignmentNotes: Record<string, string> = {
     'Check both sides of the tower on your assignment before spending your amplifier on the first side.',
   zurreal_trap_research_quest_item: 'Collect the nine ingredients on your assignment, then craft Zurreal’s Folly.',
   library_m400_bait_research_quest_item:
-    'Check your assignment for the mice carrying Aged Grape Juice, Cheddar Powder, Gooey Gruyere Curds, Microchip Curds and Nuclear Garlic.',
+    'Check your assignment for the mice carrying Aged Grape Juice, Cheddar Powder, Gooey Gruyere Curds, Microchip Curds, and Nuclear Garlic.',
   library_m400_research_quest_item:
     'Collect nine pieces of intel, then arm Fusion Fondue at the location your assignment reveals.',
 };

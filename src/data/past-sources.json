@@ -91,14 +91,14 @@
     "items": [
       "soiled_base_blueprints_crafting_item"
     ],
-    "hint": "The original Living Garden recipe used Fel, Gur and Hix essences, one of each.",
+    "hint": "The original Living Garden recipe used Fel, Gur, and Hix essences, one of each.",
     "source": "https://www.mousehuntguide.com/mh-garden.php"
   },
   {
     "items": [
       "phantasmic_oasis_blueprints_crafting_item"
     ],
-    "hint": "The original Living Garden recipe used Est, Fel and Icuri essences, one of each.",
+    "hint": "The original Living Garden recipe used Est, Fel, and Icuri essences, one of each.",
     "source": "https://www.mousehuntguide.com/mh-garden.php"
   },
   {
@@ -1079,7 +1079,7 @@
     "items": [
       "winter_hunt_2012_weapon"
     ],
-    "hint": "The MegaBuy Mart Trapsmith sold this trap during the 2012 Great Winter Hunt. It cost 150,000 gold, 100 Ice Coins and all six toys.",
+    "hint": "The MegaBuy Mart Trapsmith sold this trap during the 2012 Great Winter Hunt. It cost 150,000 gold, 100 Ice Coins, and all six toys.",
     "source": "https://amhuguide.wordpress.com/2012/12/11/2012-great-winter-hunt-guide/",
     "seasonal": true,
     "related": [

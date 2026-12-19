@@ -2,7 +2,7 @@ import { expect, picked, test } from './fixtures';
 
 test('find a hunting area by mouse or drop and go straight to its records', async ({ page }) => {
   await page.goto('/locations');
-  const search = page.getByRole('searchbox', { name: 'Find a location, mouse or drop' });
+  const search = page.getByRole('searchbox', { name: 'Find a location, mouse, or drop' });
   await page.getByRole('combobox', { name: 'Filter by region', exact: true }).fill('Varmint Valley');
   await page.getByRole('option', { name: 'Varmint Valley', exact: true }).click();
   await picked(page);
@@ -83,7 +83,7 @@ test('an unavailable period on a saved link can be corrected without losing the 
 
 test('a search can expand beyond the current region or category without retyping', async ({ page }) => {
   await page.goto('/locations');
-  const place = page.getByRole('searchbox', { name: 'Find a location, mouse or drop' });
+  const place = page.getByRole('searchbox', { name: 'Find a location, mouse, or drop' });
   await page.getByLabel('Filter by region', { exact: true }).fill('Varmint Valley');
   await page.getByRole('option', { name: 'Varmint Valley', exact: true }).click();
   await picked(page);

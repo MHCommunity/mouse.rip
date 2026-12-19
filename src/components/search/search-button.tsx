@@ -49,7 +49,7 @@ export function SearchBar({ className }: { className?: string }) {
         name="magnifying-glass"
         className="size-5 shrink-0 text-zinc-500 transition-colors group-focus-within:text-pink-600 group-hover:text-pink-600 dark:text-zinc-400"
       />
-      <span className="sr-only">Search mice, items, locations, guides and tools</span>
+      <span className="sr-only">Search mice, items, locations, guides, and tools</span>
       <input
         type="search"
         value={value}
