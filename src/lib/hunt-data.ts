@@ -7,7 +7,7 @@ export const lookups = {
   itemconvertibles: 'Item',
 };
 export type Lookup = keyof typeof lookups;
-export type View = Lookup | 'scavenger' | 'event' | 'history' | 'stats';
+export type View = Lookup | 'scavenger';
 
 export type Choice = { name: string; value: string };
 export type Cell = string | number | null;
@@ -21,7 +21,6 @@ export type DataSet = {
   /** The column the rows open sorted by, highest first. */
   sort?: number;
 };
-export type Deadline = { name: string; timestamp: number };
 export type Drop = {
   location: string;
   stage: string;

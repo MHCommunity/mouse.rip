@@ -1,3 +1,4 @@
+import { NativeSelect } from '@/components/ui/native-select';
 import React, { useRef, useState } from 'react';
 import { compareCheeseOrder } from '@/lib/cheese-order';
 import { normalizeSearchText } from '@/lib/normalize-search-text';
@@ -8,19 +9,14 @@ import { Place } from './place';
 import { SectionHeading } from '@/components/section-heading';
 import type { Cell, DataSet } from '@/lib/hunt-data';
 
-export const control =
-  'mt-1.5 block min-h-11 w-full rounded-lg border border-zinc-950/40 bg-white px-3 py-2 text-base text-zinc-950 focus:ring-2 focus:ring-pink-500 sm:text-sm dark:border-white/35 dark:bg-zinc-900 dark:text-white dark:scheme-dark';
 export const action =
   'font-medium text-pink-700 underline underline-offset-2 hover:text-pink-900 dark:text-pink-300 dark:hover:text-pink-200';
 const formatter = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
 /** For rates too small for two decimals: 0.0000002, never 2.0e-7. */
 const small = new Intl.NumberFormat('en-US', { maximumSignificantDigits: 2 });
-const day = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 /** Below this many hunts a rate can swing a long way, so those rows go last when ranked by rate. */
 const SMALL_SAMPLE = 100;
 function display(value: Cell, percent: boolean) {
-  // MHCT sends dates as 2026-12-18. They stay that way in the rows so they sort, and read as Dec 18, 2026.
-  if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) return day.format(new Date(value));
   if (typeof value !== 'number') return value || '—';
   const amount = value > 0 && value < 0.01 ? small.format(value) : formatter.format(value);
   return percent ? amount + '%' : amount;
@@ -165,14 +161,14 @@ export function Results({
               <div className={(rates ? '' : 'lg:hidden ') + 'flex min-w-0 flex-1 items-end gap-3'}>
                 <label className="min-w-0 grow text-sm font-medium">
                   Sort by
-                  <select className={control} value={sort.column} onChange={(e) => orderBy(Number(e.target.value))}>
+                  <NativeSelect value={sort.column} onChange={(e) => orderBy(Number(e.target.value))}>
                     <option value="-1">Original order</option>
                     {columns.map((label, i) => (
                       <option value={i} key={label}>
                         {label}
                       </option>
                     ))}
-                  </select>
+                  </NativeSelect>
                 </label>
                 {sort.column >= 0 && (
                   <button type="button" className={action + ' py-2 text-sm'} onClick={() => orderBy(sort.column)}>

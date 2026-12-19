@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { groupDrops, lootTable, matchItems } from '@/lib/hunt-data';
-import { deadline, drops, periods, results, tracker } from '@/lib/mhct';
+import { drops, periods, results } from '@/lib/mhct';
 import { GET } from '@/app/hunt-data/records/route';
 
 const hunt = { location: 'Laboratory', stage: null, cheese: 'Gouda', total_hunts: 200 };
@@ -67,7 +67,7 @@ test('scavenger coverage counts each item once in each stage across cheeses', ()
   expect(groups[0].items.get('Scrap Metal')).toHaveLength(2);
 });
 
-test('public pages yield text, numeric shares, and a UTC deadline', () => {
+test('MHCT time filters use sentence case', () => {
   expect(
     periods(
       '<select id="timefilter"><option value="all_time">All Time</option><option value="3_days">Last 3 Days</option></select>',
@@ -76,27 +76,18 @@ test('public pages yield text, numeric shares, and a UTC deadline', () => {
     { value: 'all_time', name: 'All time' },
     { value: '3_days', name: 'Last 3 days' },
   ]);
-  expect(
-    deadline('<h1 id="eventname">Snow &amp; Ice</h1><input id="countdownDate" value="Dec 16, 2026 16:00:00">'),
-  ).toEqual({ name: 'Snow & Ice', timestamp: Date.UTC(2026, 11, 16, 16) });
-  const table = (...cells: string[]) =>
-    '<table><tr>' + cells.map((c) => '<td>' + c + '</td>').join('') + '</tr></table>';
-  const history = tracker(
-    table('<b>Grove</b>', '3', '2.4&#37;', '2026-12-11') + table('2026-12-11', 'Grove'),
-    'history',
-  );
-  expect(history[0].title).toBe('Daily sightings');
-  expect(history[1].rows[0]).toEqual(['Grove', 3, 2.4, '2026-12-11']);
-  const stats = (hunter: string) =>
-    tracker(table('Contributors', '300 - thanks') + table(hunter, '20') + table('1', 'Mobster'), 'stats');
-  expect(stats('Hunter')[0].rows[0]).toEqual(['Contributors', 300]);
-  expect(stats('Hunter').map((set) => set.title)).toContain('Top contributors');
-  expect(stats('(private)').map((set) => set.title)).toEqual(['Submission totals', 'Untracked mice']);
-  expect(() => tracker('<html></html>', 'stats')).toThrow();
 });
 
 test('records only accept supported lookup names and numeric item ids', async () => {
-  for (const query of ['kind=constructor', 'kind=unknown', 'kind=loot&id=0', 'kind=mouse&id=x']) {
+  for (const query of [
+    'kind=constructor',
+    'kind=unknown',
+    'kind=history',
+    'kind=event',
+    'kind=stats',
+    'kind=loot&id=0',
+    'kind=mouse&id=x',
+  ]) {
     const response = await GET(new Request('http://localhost/hunt-data/records?' + query));
     expect(response.status).toBe(400);
   }
@@ -114,9 +105,6 @@ test('each MHCT tool name leads to a local destination in site search', async ()
     'Reverse Mapper': '/maps-by-clue',
     Converter: '/convertible-contents',
     'Reverse Converter': '/convertibles-by-item',
-    'Relic Hunter Tracker': '/relic-hunter-history',
-    'Events Countdown': '/event-countdown',
-    'MHCT Stats': '/mhct-stats',
   };
   for (const [name, path] of Object.entries(destinations)) {
     expect(

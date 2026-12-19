@@ -1,4 +1,5 @@
 'use client';
+import { NativeSelect } from '@/components/ui/native-select';
 import { TYPE_ART } from '../items/type-art';
 import { itemImageUrl } from '@/lib/image-urls';
 import { ItemPicker } from '@/components/item-picker';
@@ -25,8 +26,6 @@ export type Entry = {
   type?: string;
   group?: string;
   links?: { name: string; href?: string }[];
-  /** The details split under headings, in place of one list of links. */
-  sections?: { title: string; links: { name: string; href?: string }[] }[];
   more?: string;
   search?: string;
 };
@@ -45,7 +44,6 @@ function textOf(item: Entry): string {
         item.detail,
         item.search,
         ...(item.links ?? []).map((link) => link.name),
-        ...(item.sections ?? []).flatMap((section) => section.links.map((link) => link.name)),
       ].join(' '),
     );
     searchText.set(item, text);
@@ -152,7 +150,7 @@ export function Directory({
         {by && (
           <div className={styles.filter}>
             {options.length <= 6 ? (
-              <select
+              <NativeSelect
                 className="w-full"
                 aria-label={'Filter by ' + by}
                 value={group}
@@ -167,7 +165,7 @@ export function Directory({
                     {name}
                   </option>
                 ))}
-              </select>
+              </NativeSelect>
             ) : (
               <ItemPicker
                 label={'Filter by ' + by}
@@ -215,7 +213,7 @@ export function Directory({
           <div className="flex w-full flex-wrap items-center gap-x-5 gap-y-2 text-sm">
             <label className="flex items-center gap-2">
               Sort by
-              <select
+              <NativeSelect
                 value={sort}
                 onChange={(e) => {
                   setSort(e.target.value);
@@ -225,7 +223,7 @@ export function Directory({
                 <option value="rank">Rank</option>
                 <option value="power">Highest power</option>
                 <option value="luck">Highest luck</option>
-              </select>
+              </NativeSelect>
             </label>
             {rank && (
               <label className="flex min-h-8 items-center gap-2">
@@ -344,23 +342,6 @@ export function Directory({
                   </div>
                 ))}
               {item.detail && <small>{item.detail}</small>}
-              {!inlineLinks && item.sections?.some((section) => section.links.length) && (
-                <details>
-                  <summary>{item.more ?? 'Details'}</summary>
-                  {item.sections
-                    .filter((section) => section.links.length)
-                    .map((section) => (
-                      <div key={section.title}>
-                        <p className="mt-2 text-sm font-semibold">{section.title}</p>
-                        <ul>
-                          {section.links.map((link, i) => (
-                            <li key={i}>{link.href ? <Link href={link.href}>{link.name}</Link> : link.name}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    ))}
-                </details>
-              )}
               {!inlineLinks && item.links && item.links.length > 0 && (
                 <details>
                   <summary>{item.more ?? 'Details'}</summary>

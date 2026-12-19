@@ -1,9 +1,11 @@
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/input';
 import React, { useEffect, useRef, useState } from 'react';
 import { Place } from './place';
 import { SectionHeading } from '@/components/section-heading';
 import { compareCheeseOrder } from '@/lib/cheese-order';
 import { groupDrops, matchItems, type Choice, type Drop } from '@/lib/hunt-data';
-import { control, action } from './results';
+import { action } from './results';
 
 /** Locations shown before "Show more". Three common items can drop in nearly sixty places. */
 const GROUPS = 10;
@@ -80,8 +82,8 @@ export function Scavenger({
       <div className="space-y-4 rounded-xl border border-(--line) bg-(--panel) p-4 shadow-(--lift)">
         <label className="block font-medium">
           Paste one item per line
-          <textarea
-            className={control}
+          <Textarea
+            className="mt-1.5"
             rows={5}
             placeholder={'Scrap Metal\nRadioactive Sludge'}
             value={text}
@@ -89,26 +91,25 @@ export function Scavenger({
           />
         </label>
         {failed && (
-          <p role="alert">
+          <p role="alert" className="text-sm text-destructive">
             Couldn’t load item names from MHCT.{' '}
             <button type="button" className={action} onClick={retry}>
               Try again
             </button>
           </p>
         )}
-        {!options && !failed && text.trim() && <p role="status">Loading item names…</p>}
+        {!options && !failed && text.trim() && (
+          <p role="status" className="text-sm text-muted-foreground">
+            Loading item names…
+          </p>
+        )}
         {unknown.length > 0 && (
           <p className="text-sm wrap-anywhere">Couldn’t match {unknown.join(', ')}. Use the item name from your map.</p>
         )}
-        <div className="flex gap-5">
-          <button
-            type="button"
-            className="rounded-lg bg-pink-700 px-4 py-2 font-semibold text-white disabled:opacity-50"
-            disabled={pending || !items.length}
-            onClick={search}
-          >
+        <div className="flex flex-wrap gap-3">
+          <Button disabled={pending || !items.length} onClick={search}>
             Find hunting spots{items.length > 0 ? ` (${items.length})` : ''}
-          </button>
+          </Button>
           <button className={action} type="button" onClick={() => edit('')}>
             Clear
           </button>
@@ -138,11 +139,17 @@ export function Scavenger({
             )}
           </>
         )}
-        {pending && <p role="status">Checking item drops…</p>}
+        {pending && (
+          <p role="status" className="text-sm text-muted-foreground">
+            Checking item drops…
+          </p>
+        )}
         {plan && (
           <>
             {plan.failed.length > 0 && (
-              <p role="alert">Couldn’t load {plan.failed.join(', ')}. Try the search again.</p>
+              <p role="alert" className="text-sm text-destructive">
+                Couldn’t load {plan.failed.join(', ')}. Try the search again.
+              </p>
             )}
             {plan.missing.length > 0 && <p>No recorded drops for {plan.missing.join(', ')}.</p>}
             {plan.groups.length > 0 && (

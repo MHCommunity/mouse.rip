@@ -81,7 +81,8 @@ describe('the link checker', () => {
   test('knows a good link from a bad one', () => {
     expect(resolves('/reference/power-types/law')).toBe(true);
     expect(resolves('/reference/power-types/unknown')).toBe(false);
-    expect(resolves('/reference/cheese')).toBe(true);
+    expect(resolves('/reference/crafting')).toBe(true);
+    expect(resolves('/items/type/bait')).toBe(true);
     expect(resolves('/mice/glazed')).toBe(true);
     expect(resolves('/mice/rankings?by=gold&mouse=glazed')).toBe(true);
     expect(resolves('/items/type/stat')).toBe(true);
@@ -249,7 +250,7 @@ describe('links', () => {
     for (const { href } of fieldTools) expect(pageIconFor(href)).toBe(pageIcons[href]);
     expect(pageIconFor('/catch-rate-estimator?location=meadow')).toBe(pageIcons['/catch-rate-estimator']);
     expect(pageIconFor('/#timers-heading')).toBe(pageIcons['/#timers-heading']);
-    expect(pageIconFor('/reference/cheese')).toBe(pageIcons['/tools']);
+    expect(pageIconFor('/reference/crafting')).toBe(pageIcons['/tools']);
     expect(pageIconFor('/reference/mechanics')).toBe(pageIcons['/guides']);
   });
 

@@ -1,9 +1,9 @@
 import { lookups, type Lookup } from '@/lib/hunt-data';
-import { choices, deadline, drops, periods, results, tracker } from '@/lib/mhct';
+import { choices, drops, periods, results } from '@/lib/mhct';
 
 async function read(path: string) {
   const response = await fetch('https://www.mhct.win/' + path, {
-    next: { revalidate: path === 'countdown.php' ? 300 : 3600 },
+    next: { revalidate: 3600 },
     redirect: 'error',
     signal: AbortSignal.timeout(12000),
   });
@@ -27,11 +27,6 @@ export async function GET(request: Request) {
   const kind = params.get('kind');
   try {
     if (kind === 'periods') return success(await timeFilters());
-    if (kind === 'event') return success(deadline(await (await read('countdown.php')).text()));
-    if (kind === 'history' || kind === 'stats') {
-      const html = await (await read(kind === 'history' ? 'rh-tracker.php' : 'tracker.php')).text();
-      return success(tracker(html, kind));
-    }
     if (!kind || !Object.hasOwn(lookups, kind)) return invalid();
     const lookup = kind as Lookup;
     const id = params.get('id') ?? 'all';

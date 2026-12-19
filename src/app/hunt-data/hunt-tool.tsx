@@ -36,12 +36,6 @@ export function HuntTool({ kind }: { kind: View }) {
         description={
           <>
             {description}{' '}
-            {kind === 'history' && (
-              <>
-                Her latest sighting and the riddles are on the{' '}
-                <PageLink href="/relic-hunter">Relic Hunter page</PageLink>.
-              </>
-            )}
             {other && (
               <>
                 {other.lead} <PageLink href={'/' + huntTools[other.view].slug}>{huntTools[other.view].title}</PageLink>.
@@ -52,7 +46,13 @@ export function HuntTool({ kind }: { kind: View }) {
       />
       {/* Tall enough for the footer to start off screen, so results arriving don't push it down. */}
       <div className="min-h-[70svh] space-y-7">
-        <Suspense fallback={<p role="status">Loading records…</p>}>
+        <Suspense
+          fallback={
+            <p role="status" className="text-sm text-muted-foreground">
+              Loading records…
+            </p>
+          }
+        >
           <Records kind={kind} />
         </Suspense>
       </div>

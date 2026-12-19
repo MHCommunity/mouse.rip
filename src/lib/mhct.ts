@@ -1,7 +1,6 @@
 import { z } from 'zod';
-import { margin, quantity, type DataSet, type Deadline, type Lookup } from './hunt-data';
+import { margin, quantity, type DataSet, type Lookup } from './hunt-data';
 
-// MHCT serves JSON for its lookups and HTML for the trackers and countdown.
 // Extract just the public data fields. Never forward upstream markup to the page.
 function plain(value: string) {
   return value
@@ -28,56 +27,6 @@ export function periods(html: string) {
   }));
   if (!options.some((o) => o.value === 'all_time')) throw new Error('Missing MHCT time filters');
   return options;
-}
-
-export function deadline(html: string): Deadline | null {
-  const date = html.match(/id="countdownDate"[^>]*value="([^"]*)"/)?.[1];
-  const name = html.match(/id="eventname"[^>]*>([^<]*)</)?.[1];
-  if (!date && !name && /no (?:upcoming |active )?events?/i.test(html)) return null;
-  const timestamp = Date.parse(date + ' UTC');
-  if (!name || !Number.isFinite(timestamp)) throw new Error('Invalid MHCT countdown');
-  return { name: plain(name), timestamp };
-}
-
-export function tracker(html: string, kind: 'history' | 'stats'): DataSet[] {
-  const tables = Array.from(html.matchAll(/<table\b[^>]*>([\s\S]*?)<\/table>/gi), ([, table]) =>
-    Array.from(table.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi), ([, row]) =>
-      Array.from(row.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi), ([, cell]) => plain(cell)),
-    ).filter((cells) => cells[0]),
-  );
-  const [a, b, c] = tables;
-  if (kind === 'history' && a?.[0]?.length === 4 && b?.[0]?.length === 2) {
-    return [
-      { title: 'Daily sightings', columns: ['Date', 'Location'], rows: b },
-      {
-        title: 'Sightings by location',
-        columns: ['Location', 'Sightings', 'Share %', 'Last seen'],
-        rows: a.map(([location, n, p, date]) => [location, Number(n), parseFloat(p), date]),
-        sort: 1,
-      },
-    ];
-  }
-  if (kind === 'stats' && a?.[0]?.length === 2 && b?.[0]?.length === 2 && c) {
-    // MHCT hides most hunters' names, and a table of ten "(private)" rows says nothing.
-    const named = b.filter(([name]) => !/^\(?private\)?$/i.test(name));
-    return [
-      {
-        title: 'Submission totals',
-        columns: ['Record', 'Count'],
-        rows: a.map(([label, n]) => [label, parseInt(n, 10)]),
-      },
-      ...(named.length
-        ? [{ title: 'Top contributors', columns: ['Hunter', 'Hunts'], rows: b.map(([name, n]) => [name, Number(n)]) }]
-        : []),
-      {
-        title: 'Untracked mice',
-        note: 'MHCT doesn’t record attraction rates for these mice.',
-        columns: ['Mouse'],
-        rows: c.map(([, name]) => [name]),
-      },
-    ];
-  }
-  throw new Error('Unexpected MHCT tracker format');
 }
 
 const name = z.string().transform(plain);

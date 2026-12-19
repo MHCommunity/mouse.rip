@@ -3,21 +3,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ItemPicker } from '@/components/item-picker';
-import { SectionHeading } from '@/components/section-heading';
-import {
-  type View,
-  lookups,
-  lootTable,
-  type Choice,
-  type DataSet,
-  type Deadline,
-  type Drop,
-  type Lookup,
-} from '@/lib/hunt-data';
+import { type View, lookups, lootTable, type Choice, type DataSet, type Drop, type Lookup } from '@/lib/hunt-data';
 import { huntTools } from '@/lib/hunt-tools';
 import { loadItemIndex, loadMouseIndex } from '@/lib/client-index';
-import { LOCATION_ALIASES } from '@/lib/map-plan';
-import lookup from '@/data/generated/name-lookup.json';
 import { Link } from '@/components/site-link';
 import { Results, action } from './results';
 import { LookupExamples } from './lookup-examples';
@@ -52,7 +40,7 @@ function useRecords<T>(query: string | null) {
 
 function LoadFailed({ children, retry }: { children: React.ReactNode; retry: () => void }) {
   return (
-    <p role="alert">
+    <p role="alert" className="text-sm text-destructive">
       {children}{' '}
       <button type="button" className={action} onClick={retry}>
         Try again
@@ -64,11 +52,14 @@ function LoadFailed({ children, retry }: { children: React.ReactNode; retry: () 
 function Load<T>({ query, children }: { query: string; children: (data: T) => React.ReactNode }) {
   const { loaded, failed, retry } = useRecords<T>(query);
   if (failed) return <LoadFailed retry={retry}>Couldn’t load records from MHCT.</LoadFailed>;
-  if (!loaded) return <p role="status">Loading records…</p>;
+  if (!loaded)
+    return (
+      <p role="status" className="text-sm text-muted-foreground">
+        Loading records…
+      </p>
+    );
   return children(loaded.data);
 }
-
-const locationSlugs = lookup.location as Record<string, string>;
 
 /** Each lookup's results name what the paired lookup searches for: a map's clues are the mice "Maps by clue" takes. */
 const PAIRED: Partial<Record<Lookup, Lookup>> = {
@@ -132,54 +123,6 @@ function useSitePage(kind: Lookup, name: string | undefined) {
     };
   }, [kind, name]);
   return found && found.name === name ? found.page : undefined;
-}
-
-function EventTimer({ event }: { event: Deadline | null }) {
-  const [now, setNow] = useState(() => Date.now());
-  const end = event?.timestamp ?? 0;
-  const active = end > now;
-  useEffect(() => {
-    if (!active) return;
-    const interval = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(interval);
-  }, [active]);
-  const timers = (
-    <>
-      For location cycles such as the Forbidden Grove gates, see the{' '}
-      <Link href="/#timers-heading" className={action}>
-        location timers
-      </Link>
-      .
-    </>
-  );
-  if (!event) return <p>MHCT hasn’t posted the next event time yet. {timers}</p>;
-  if (!active)
-    return (
-      <p>
-        No countdown is running. The last one, {event.name.replace(/\s+ends!?$/i, '')}, ended{' '}
-        <time dateTime={new Date(end).toISOString()}>
-          {new Date(end).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
-        </time>
-        . {timers}
-      </p>
-    );
-  const seconds = Math.max(0, Math.floor((end - now) / 1000));
-  return (
-    <section className="space-y-3">
-      <SectionHeading>{event.name}</SectionHeading>
-      <time dateTime={new Date(end).toISOString()}>
-        {new Date(end).toLocaleString(undefined, { dateStyle: 'full', timeStyle: 'long' })}
-      </time>
-      <p role="timer" className="mt-4 text-3xl font-bold tabular-nums">
-        {Math.floor(seconds / 86400)}d {Math.floor(seconds / 3600) % 24}h {Math.floor(seconds / 60) % 60}m{' '}
-        {seconds % 60}s
-      </p>
-      <p>
-        {Math.floor(seconds / 900)} {Math.floor(seconds / 900) === 1 ? 'horn call' : 'horn calls'} left at 15-minute
-        intervals.
-      </p>
-    </section>
-  );
 }
 
 const ALL_TIME: Choice[] = [{ value: 'all_time', name: 'All time' }];
@@ -283,13 +226,21 @@ function LookupForm({ kind, timed = false }: { kind: Lookup; timed?: boolean }) 
         ) : (
           !choices.failed && <div className="h-9" />
         ))}
-      {id && !options && !choices.failed && <p role="status">Loading records…</p>}
+      {id && !options && !choices.failed && (
+        <p role="status" className="text-sm text-muted-foreground">
+          Loading records…
+        </p>
+      )}
       {id && valid === false && (
-        <p role="alert">MHCT has no match for this link. Choose another {lookups[kind].toLowerCase()}.</p>
+        <p role="alert" className="text-sm text-destructive">
+          MHCT has no match for this link. Choose another {lookups[kind].toLowerCase()}.
+        </p>
       )}
       {validTime === false && (
         <div>
-          <p role="alert">Choose an available time period to see records.</p>
+          <p role="alert" className="text-sm text-destructive">
+            Choose an available time period to see records.
+          </p>
           <button type="button" className={action + ' min-h-10'} onClick={showAllTime}>
             Search all time
           </button>
@@ -328,45 +279,12 @@ function LookupForm({ kind, timed = false }: { kind: Lookup; timed?: boolean }) 
   );
 }
 
-/**
- * Links for the Relic Hunter history and MHCT statistics tables: a location name goes to its location page, and a
- * mouse name to its mouse page once the mouse index has loaded. Anything else stays plain text.
- */
-function useNameLinks(kind: 'history' | 'stats') {
-  const [mice, setMice] = useState<Map<string, string>>();
-  useEffect(() => {
-    if (kind !== 'stats') return;
-    let alive = true;
-    loadMouseIndex()
-      .then((list) => {
-        if (alive) setMice(new Map(list.map((mouse) => [mouse.name, '/mice/' + mouse.type.replaceAll('_', '-')])));
-      })
-      .catch(() => {});
-    return () => {
-      alive = false;
-    };
-  }, [kind]);
-  return (name: string) => {
-    if (kind === 'stats') return mice?.get(name) ?? mice?.get(name + ' Mouse');
-    const slug = locationSlugs[name.toLowerCase()] ?? locationSlugs[(LOCATION_ALIASES[name] ?? '').toLowerCase()];
-    return slug ? '/locations/' + slug : undefined;
-  };
-}
-
-function Tables({ kind, sets }: { kind: 'history' | 'stats'; sets: DataSet[] }) {
-  const linkFor = useNameLinks(kind);
-  return sets.map((set) => <Results key={set.title} data={set} linkFor={linkFor} />);
-}
-
 function ScavengerPlanner() {
   const names = useRecords<Choice[]>('loot');
   return <Scavenger options={names.loaded?.data} failed={names.failed} retry={names.retry} />;
 }
 
 export function Records({ kind }: { kind: View }) {
-  if (kind === 'event') return <Load<Deadline | null> query="event">{(event) => <EventTimer event={event} />}</Load>;
-  if (kind === 'history' || kind === 'stats')
-    return <Load<DataSet[]> query={kind}>{(sets) => <Tables kind={kind} sets={sets} />}</Load>;
   if (kind === 'scavenger') return <ScavengerPlanner />;
   return <LookupForm kind={kind} timed={kind === 'mouse' || kind === 'loot'} />;
 }

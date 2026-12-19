@@ -1,21 +1,12 @@
 import 'server-only';
-import { baitNotes } from '@/lib/bait-notes';
-import { compareCheeseOrder } from '@/lib/cheese-order';
-import { cheeseHunts } from '@/lib/cheese-hunts';
-import { historicalSources } from '@/lib/item-records';
 import { shopLink, getItemSources, partText, listings } from '@/lib/item-sources';
 import { getAllGameItems, getItemDrops, getConvertiblesContaining, itemSlugForId } from '@/lib/game-data';
 import { type Part, itemPath } from '@/lib/crafting';
 import { itemImageUrl } from '@/lib/image-urls';
-import { formatCount, formatNumber, cleanDescription } from '@/utils';
-import { isOpenNow } from '@/lib/event-locations';
+import { formatCount, formatNumber } from '@/utils';
 import type { Entry } from './directory';
 
-/**
- * The entries of the two longest reference directories. The page carries the first PAGE_SIZE of each; the browser
- * fetches the rest from src/app/data when the list is searched or extended, so a visit doesn't download every shop
- * and trade to show 24 of them.
- */
+/** The currencies page sends the first 24 entries. Search and Show more load the full directory. */
 export const PAGE_SIZE = 24;
 
 export function sellers(type: string) {
@@ -65,36 +56,6 @@ export function sources(id: number) {
     }));
   return [...drops, ...contents];
 }
-/** One line on the usual way to get an item: "Sold in 42 shops for 600 gold", "Crafted from …", "Dropped by 3 mice". */
-export function obtainSummary(type: string, id?: number): string | undefined {
-  const { shops, recipes, madeWithPotion, smashedFrom, store } = getItemSources(type);
-  // getItemSources keeps a closed event shop only when no open shop sells it. Even then, a recipe or a drop is
-  // the better answer, so that shop is the last resort.
-  const eventOnly = shops.length > 0 && shops.every((row) => !isOpenNow(row.shop));
-  if (shops.length && !eventOnly) {
-    const prices = new Map<string, number>();
-    for (const row of shops) prices.set(row.price, (prices.get(row.price) ?? 0) + 1);
-    const [common] = [...prices.entries()].sort((a, b) => b[1] - a[1]);
-    if (shops.length === 1) return 'Sold in ' + shops[0].shop + ' for ' + shops[0].price;
-    return (
-      'Sold in ' +
-      formatCount(shops.length, 'shop') +
-      (prices.size === 1 ? ' for ' + common[0] : ', most for ' + common[0])
-    );
-  }
-  if (recipes.length) return 'Crafted from ' + partText(recipes[0].ingredients);
-  const drops = id === undefined ? [] : getItemDrops(id);
-  if (drops.length) return 'Dropped by ' + formatCount(drops.length, 'mouse', 'mice');
-  const chests = id === undefined ? [] : getConvertiblesContaining(id);
-  if (chests.length)
-    return chests.length === 1
-      ? 'Found in ' + chests[0].name
-      : 'Found in ' + formatCount(chests.length, 'chest or pack', 'chests and packs');
-  if (madeWithPotion.length) return 'Made with ' + madeWithPotion[0].potion.name;
-  if (smashedFrom.length) return 'Smash ' + smashedFrom[0].name;
-  if (store.length) return 'MouseHunt Store (paid)';
-  if (eventOnly) return 'Sold in ' + shops[0].shop + ' during its event';
-}
 
 export function currencyEntries(): Entry[] {
   const costs = new Map<string, Part>();
@@ -121,37 +82,5 @@ export function currencyEntries(): Entry[] {
       };
     })
     .sort((a, b) => b.count - a.count);
-  return entries;
-}
-
-export function cheeseEntries(): Entry[] {
-  const entries = getAllGameItems()
-    .filter((item) => item.classification === 'bait')
-    .map((item) => {
-      const hunts = cheeseHunts(item.type).map(({ name, href, mice }) => ({
-        name: name + ': ' + mice.join(', '),
-        href,
-      }));
-      const obtain = [...recipeLinks(item.type), ...sellers(item.type), ...sources(item.id)];
-      return {
-        name: item.name,
-        href: itemPath(item.type),
-        image: itemImageUrl(item.type),
-        text:
-          obtainSummary(item.type, item.id) ??
-          (item.obtain_hint ? cleanDescription(item.obtain_hint) : historicalSources[item.type]) ??
-          'No shop, recipe, or drop recorded.',
-        detail: hunts.length
-          ? 'Hunted in ' + formatCount(hunts.length, 'location')
-          : (baitNotes[item.type] ?? 'No attraction sample.'),
-        more: 'Sources and mice',
-        sections: [
-          { title: 'Where to get it', links: obtain },
-          { title: 'Where to hunt with it', links: hunts },
-        ],
-        count: hunts.length,
-      };
-    })
-    .sort((a, b) => compareCheeseOrder(a.name, b.name) || b.count - a.count || a.name.localeCompare(b.name));
   return entries;
 }

@@ -1,7 +1,6 @@
 import React from 'react';
 
 import { Breadcrumbs } from '@/components/breadcrumbs';
-import { PageLink } from '@/components/page-link';
 import { relicHunterIcon } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
 
@@ -47,10 +46,6 @@ export default function RelicHunterPage() {
       />
 
       <RelicHunterLive locationIds={[...locationIds]} />
-
-      <PageLink className="mt-4 inline-block" href="/relic-hunter-history">
-        See past sightings by date and location
-      </PageLink>
 
       <SectionHeading className="mt-12">Riddles by location</SectionHeading>
       <RiddleFinder

@@ -27,7 +27,7 @@ import { powerPages } from '@/lib/reference';
 import { GameImage } from '@/components/game-image';
 import { Link } from '@/components/site-link';
 import { Directory, type Entry } from './directory';
-import { PAGE_SIZE, cheeseEntries, currencyEntries, recipeLinks, sellers, sources } from './directory-data';
+import { PAGE_SIZE, currencyEntries, recipeLinks, sellers, sources } from './directory-data';
 import styles from './reference.module.css';
 
 export function Hammer() {
@@ -65,7 +65,7 @@ export function SpringEggs() {
     .flatMap((item) => {
       const egg = springEggs.get(item.type);
       if (!egg) return [];
-      const { mouse, instruction, areas, year } = egg;
+      const { mouse, instruction, areas } = egg;
       return [
         {
           name: item.name,
@@ -73,7 +73,6 @@ export function SpringEggs() {
           image: itemImageUrl(item.type),
           group: mouse ? 'Mouse' : instruction ? 'Special requirement' : 'Location',
           text: instruction,
-          detail: year ? 'Recorded in ' + year : undefined,
           links: [
             ...(mouse ? [{ name: mouse.name, href: '/mice/' + mouseSlug(mouse.type) }] : []),
             ...areas.map((name) => ({ name, href: shopLink(LOCATION_ALIASES[name] ?? name) })),
@@ -86,8 +85,8 @@ export function SpringEggs() {
     <>
       <Directory entries={entries} label="eggs" by="sources" inlineLinks />
       <p>
-        Each location had at least five catches with that egg in the year shown. We name a mouse only when every catch
-        in the <SourceLink source="mhct" /> records points to it. Requirements can change each spring.
+        We list locations where hunters found the egg at least five times in one season. We name a mouse only when every
+        catch in the <SourceLink source="mhct" /> records points to it. Requirements can change each spring.
       </p>
     </>
   );
@@ -266,21 +265,6 @@ export function Currencies() {
   );
 }
 
-export function Cheese() {
-  const entries = cheeseEntries();
-  return (
-    <>
-      <Directory
-        label="cheese, mice, or locations"
-        entries={entries.slice(0, PAGE_SIZE)}
-        rest={{ file: 'reference-cheese.json', total: entries.length }}
-      />
-      <p className="text-sm text-(--muted)">
-        Mouse lists combine all stages and charms. Open a location to check a specific setup.
-      </p>
-    </>
-  );
-}
 export function Glossary() {
   const terms = [
     [

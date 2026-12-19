@@ -22,6 +22,7 @@ test('spring hunt results distinguish special actions from recorded locations', 
     'href',
     '/mice/burglar',
   );
+  await expect(guide.getByText(/Recorded in \d{4}/)).toHaveCount(0);
   await guide.getByRole('link', { name: 'Burglar Egg', exact: true }).click();
   await expect(page.locator('#spring-hunt')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Find other eggs' })).toHaveAttribute(

@@ -12,7 +12,6 @@ export const TOOL_PATHS = [
   '/reference/trap-progression',
   '/reference/crafting',
   '/reference/currencies',
-  '/reference/cheese',
   '/titles',
   '/map-planner',
   ...huntToolList.map((tool) => '/' + tool.slug),

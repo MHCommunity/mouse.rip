@@ -64,33 +64,6 @@ export const huntTools = {
       'Pick a MouseHunt item to find every chest, bag, and other convertible that can contain it, with the chance and quantity, from MHCT data.',
     alias: 'reverse converter',
   },
-  history: {
-    slug: 'relic-hunter-history',
-    title: 'Relic Hunter history',
-    description: 'Look up past sightings by date or location.',
-    metaTitle: 'MouseHunt Relic Hunter History',
-    metaDescription:
-      'Look up where the MouseHunt Relic Hunter has been seen, by date or by location, from sightings reported to MHCT.',
-    alias: 'relic hunter tracker',
-  },
-  event: {
-    slug: 'event-countdown',
-    title: 'Event countdown',
-    description: 'Count the horn calls left before the next event change.',
-    metaTitle: 'MouseHunt Event Countdown',
-    metaDescription:
-      'Count down to the next MouseHunt event change, with the time left and the number of 15-minute horn calls before it starts or ends.',
-    alias: 'events countdown',
-  },
-  stats: {
-    slug: 'mhct-stats',
-    title: 'MHCT statistics',
-    description: 'Check submission totals, top contributors, and untracked mice.',
-    metaTitle: 'MouseHunt MHCT Statistics',
-    metaDescription:
-      'See how many records hunters have sent to MHCT (MouseHunt Community Tools), who has sent the most, and which mice MHCT does not track.',
-    alias: 'stats tracker',
-  },
 } as const satisfies Record<
   View,
   { slug: string; title: string; description: string; metaTitle: string; metaDescription: string; alias: string }

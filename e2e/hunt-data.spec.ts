@@ -15,6 +15,17 @@ test('each lookup has a tool card, its own heading and canonical URL', async ({ 
   }
 });
 
+test('Other sites lists each community tool collection once', async ({ page }) => {
+  await page.goto('/tools');
+  const sites = page.getByRole('region', { name: 'Other sites' });
+  const tsitu = sites.locator('a[href*="tsitu.github.io"]');
+  const mhct = sites.locator('a[href*="mhct.win"], a[href*="m-h-c-t.github.io"]');
+  await expect(tsitu).toHaveAttribute('href', 'https://tsitu.github.io/MH-Tools/');
+  await expect(tsitu.getByRole('heading')).toHaveText("Tsitu's MH Tools");
+  await expect(mhct).toHaveAttribute('href', 'https://mhct.win/');
+  await expect(mhct.getByRole('heading')).toHaveText('MHCT');
+});
+
 test('Maps fits three tools per row on desktop and one on phones', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/tools');
@@ -162,15 +173,6 @@ test('loot opens ranked by drop chance, with small samples after the rest', asyn
   await expect(rows.nth(2)).toContainText('Meadow');
   await expect(rows.nth(2)).toContainText('small sample');
   await expect(rows.nth(0)).toContainText('1 per drop · 0.2 per hunt');
-});
-
-test('an ended countdown says when it ended and points to the location timers', async ({ page }) => {
-  await page.route('**/hunt-data/records?*', (route) =>
-    route.fulfill({ json: { name: 'Animated Snowstorm', timestamp: Date.now() - 86400000 } }),
-  );
-  await page.goto('/event-countdown');
-  await expect(page.getByText(/No countdown is running\. The last one, Animated Snowstorm, ended/)).toBeVisible();
-  await expect(page.getByRole('link', { name: 'location timers' })).toHaveAttribute('href', '/#timers-heading');
 });
 
 test('the chosen mouse links to its own page, though MHCT leaves off “Mouse”', async ({ page }) => {

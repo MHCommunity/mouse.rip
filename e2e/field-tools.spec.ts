@@ -59,7 +59,7 @@ test('the comparison restores the pinned equipment', async ({ page }) => {
   await expect(base).toHaveValue('Clockwork Base');
 });
 test('search shows recently visited pages', async ({ page }) => {
-  for (const path of ['/reference/cheese', '/guides']) {
+  for (const path of ['/reference/crafting', '/guides']) {
     await page.goto(path);
     await page.waitForFunction((path) => localStorage.getItem('mouse.rip:field-notes')?.includes(path), path);
   }
@@ -67,7 +67,7 @@ test('search shows recently visited pages', async ({ page }) => {
   await page.getByRole('searchbox').fill('ssdb');
   await expect(page.getByText('Signature Series Denture Base', { exact: true })).toBeVisible();
   await page.keyboard.press('ControlOrMeta+k');
-  await expect(page.getByRole('option', { name: 'Cheese guide' })).toBeVisible();
+  await expect(page.getByRole('option', { name: 'Crafting recipes' })).toBeVisible();
   await expect(page.getByRole('option', { name: 'Guides', exact: true })).toBeVisible();
 });
 

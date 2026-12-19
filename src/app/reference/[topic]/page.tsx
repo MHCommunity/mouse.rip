@@ -3,13 +3,14 @@ import { Suspense } from 'react';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { pageIcons } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
+import { PageLink } from '@/components/page-link';
 import { Link } from '@/components/site-link';
 import { TOOL_PATHS } from '@/lib/tool-paths';
 import { references } from '@/lib/reference';
 import { pageMetadata } from '@/seo';
-import { Cheese, Currencies, Hammer, SpringEggs, Glossary, PowerIndex, craftingRecipes, Traps } from '../catalog';
+import { Currencies, Hammer, SpringEggs, Glossary, PowerIndex, craftingRecipes, Traps } from '../catalog';
 import { Crafting, CraftingFromUrl } from '../crafting';
-import { Mechanics, Methods, Events } from '../reading';
+import { Mechanics } from '../reading';
 import styles from '../reference.module.css';
 
 export const dynamicParams = false;
@@ -39,21 +40,20 @@ export default async function Reference({ params }: Props) {
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, section, { name: page.name }]} />
       <PageHeader
         title={page.name}
-        description={page.description}
+        description={
+          page.slug === 'power-types' ? (
+            <>
+              {page.description} <PageLink href="/reference/mechanics">See how power affects a catch</PageLink>
+            </>
+          ) : (
+            page.description
+          )
+        }
         {...(isTool ? pageIcons['/tools'] : pageIcons['/guides'])}
       />
       <div className={styles.body}>
-        {page.slug === 'power-types' && (
-          <>
-            <PowerIndex />
-            <p>
-              If several power types tie for best against a mouse, we count it under each one.{' '}
-              <Link href="/reference/mechanics">How power affects a catch</Link>
-            </p>
-          </>
-        )}
+        {page.slug === 'power-types' && <PowerIndex />}
         {page.slug === 'trap-progression' && <Traps />}
-        {page.slug === 'cheese' && <Cheese />}
         {page.slug === 'mechanics' && <Mechanics />}
         {page.slug === 'currencies' && <Currencies />}
         {page.slug === 'crafting' && (
@@ -69,12 +69,9 @@ export default async function Reference({ params }: Props) {
         {page.slug === 'hunters-hammer' && <Hammer />}
         {page.slug === 'glossary' && <Glossary />}
         {page.slug === 'spring-egg-hunt' && <SpringEggs />}
-        {page.slug === 'events' && <Events />}
-        {page.slug === 'data' && <Methods />}
         <div className="flex flex-wrap gap-5 border-t border-(--line) pt-4 text-sm">
           {page.slug === 'trap-progression' && <Link href="/best-setup">Compare setups</Link>}
           <Link href={section.href}>All {section.name.toLowerCase()}</Link>
-          {page.slug !== 'data' && <Link href="/reference/data">Data and methods</Link>}
         </div>
       </div>
     </>

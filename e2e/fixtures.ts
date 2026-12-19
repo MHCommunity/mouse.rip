@@ -58,17 +58,6 @@ export async function stubOutsideServices(page: Page) {
   await page.route('**/hunt-data/records?*', (route) => {
     const params = new URL(route.request().url()).searchParams;
     const kind = params.get('kind');
-    if (kind === 'event') return route.fulfill({ json: { name: 'Season ends', timestamp: Date.now() + 86400000 } });
-    if (kind === 'history' || kind === 'stats')
-      return route.fulfill({
-        json: [
-          {
-            title: kind === 'history' ? 'Daily sightings' : 'Submission totals',
-            columns: ['Record', 'Count'],
-            rows: [['Meadow', 10]],
-          },
-        ],
-      });
     if (kind === 'periods')
       return route.fulfill({
         json: [

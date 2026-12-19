@@ -6,7 +6,6 @@ import {
   BeakerIcon,
   BoltIcon,
   BuildingOffice2Icon,
-  CalendarDaysIcon,
   ChartBarIcon,
   ClockIcon,
   CloudIcon,
@@ -73,9 +72,6 @@ export const pageIcons = {
   '/maps-by-clue': { icon: MapIcon, iconColor: 'sky' },
   '/convertible-contents': { icon: GiftIcon, iconColor: 'sky' },
   '/convertibles-by-item': { icon: GiftIcon, iconColor: 'sky' },
-  '/relic-hunter-history': { icon: ClockIcon, iconColor: 'sky' },
-  '/event-countdown': { icon: CalendarDaysIcon, iconColor: 'sky' },
-  '/mhct-stats': { icon: ChartBarIcon, iconColor: 'sky' },
 } as const;
 
 /** Match saved setups and recent pages to the same icon as their destination. */

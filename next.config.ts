@@ -78,8 +78,15 @@ const nextConfig: NextConfig = {
       // A short link hunters pass around. It used to live in a Cloudflare Pages _redirects file, which Workers
       // doesn't read.
       { source: '/cre', destination: '/catch-rate-estimator', permanent: true },
+      { source: '/favicon.svg', destination: '/images/logo-72.png', permanent: true },
       // The style guide moved out of the retired /field-guide section.
       { source: '/field-guide/style-guide', destination: '/style-guide', permanent: true },
+      { source: '/reference/cheese', destination: '/items/type/bait', permanent: true },
+      { source: '/relic-hunter-history', destination: '/relic-hunter', permanent: true },
+      { source: '/event-countdown', destination: '/guides', permanent: true },
+      { source: '/reference/events', destination: '/guides', permanent: true },
+      { source: '/mhct-stats', destination: '/tools', permanent: true },
+      { source: '/reference/data', destination: '/tools', permanent: true },
       // Prices are on each item's page now.
       { source: '/marketplace', destination: '/items?tradable=1', permanent: true },
       // The groups overview is on the combined /mice page; each group keeps its own /groups/<slug> page.

@@ -28,11 +28,11 @@ const groups = [
   { name: 'Maps', ids: ['map-planner', 'scavenger-map-planner', 'map-clues', 'maps-by-clue'] },
   {
     name: 'Loot',
-    ids: ['loot-drops', 'convertible-contents', 'convertibles-by-item', 'crafting', 'currencies', 'cheese'],
+    ids: ['loot-drops', 'convertible-contents', 'convertibles-by-item', 'crafting', 'currencies'],
   },
   {
     name: 'Trackers',
-    ids: ['relic-hunter', 'relic-hunter-history', 'event-countdown', 'location-timers', 'titles', 'mhct-stats'],
+    ids: ['relic-hunter', 'location-timers', 'titles'],
   },
 ];
 

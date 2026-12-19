@@ -9,7 +9,6 @@
 - [Item database](https://mouse.rip/items): Equipment, bait, charms, recipes, shops, drops, and Marketplace prices where available.
 - [Regions and locations](https://mouse.rip/locations): Locations by region, mouse, or drop.
 - [Crafting](https://mouse.rip/reference/crafting): Recipes and material quantities.
-- [Data sources](https://mouse.rip/reference/data): Sources, sample sizes, and estimates.
 
 ## Tools and add-ons
 

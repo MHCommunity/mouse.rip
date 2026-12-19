@@ -125,7 +125,6 @@
   align-items: center;
   margin-bottom: 1rem;
 }
-.controls :is(input[type='number'], select),
 .body :is(.split button, section > button) {
   padding: 0.56rem 0.8rem;
   font-size: 0.9rem;
@@ -229,10 +228,6 @@
   .picker + section {
     scroll-margin-top: 1rem;
   }
-  .controls input[type='number'],
-  .branch select {
-    font-size: 1rem;
-  }
 }
 @media (min-width: 48.01rem) {
   .picker + section {
@@ -271,8 +266,7 @@
   margin-inline-start: 2.2rem;
   color: var(--muted);
 }
-.branch button,
-.branch select {
+.branch button {
   font-size: 0.8rem;
   padding: 0.25rem 0.5rem;
   max-width: 100%;
@@ -283,4 +277,8 @@
 .materials img,
 .branch img {
   flex-shrink: 0;
+}
+
+.branch [data-slot='native-select-wrapper'] {
+  max-width: 100%;
 }

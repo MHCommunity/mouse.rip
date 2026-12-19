@@ -1,4 +1,6 @@
 'use client';
+import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
 import { useSearchParams } from 'next/navigation';
 import { SearchField } from '@/components/field-guide/search-field';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -32,7 +34,7 @@ function Ingredients({ tree, choose, depth = 0 }: { tree: Branch[]; choose: Choo
               </button>
             )}
             {choices.length > 1 && (
-              <select
+              <NativeSelect
                 aria-label={`Recipe for ${part.name}`}
                 value={recipe?.type ?? ''}
                 onChange={(e) => choose(part.type, e.target.value)}
@@ -43,7 +45,7 @@ function Ingredients({ tree, choose, depth = 0 }: { tree: Branch[]; choose: Choo
                     {r.name}
                   </option>
                 ))}
-              </select>
+              </NativeSelect>
             )}
             {recipe && (
               <small>
@@ -190,7 +192,7 @@ export function Crafting({
             <div className={`${styles.controls} ${styles.quantity}`}>
               <label>
                 Quantity needed{' '}
-                <input
+                <Input
                   type="number"
                   min={1}
                   max={1000000}
