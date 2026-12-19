@@ -101,3 +101,11 @@ export function matchDocument(request: Request, files: Set<string>) {
     return { file, canonical };
   return { alternate: file };
 }
+
+// Stable buckets keep the Worker asset count low without shifting every document when an item is added.
+export function bucketFor(path: string) {
+  if (!/^\/(items|mice)\/[^/]+\.md$/.test(path)) return path;
+  let hash = 0;
+  for (const char of path) hash = (Math.imul(hash, 31) + char.charCodeAt(0)) | 0;
+  return '/pages-' + (hash & 511) + '.json';
+}
