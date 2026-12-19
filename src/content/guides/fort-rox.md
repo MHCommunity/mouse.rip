@@ -1,6 +1,15 @@
+## The short version
+
+1. Buy the Fort Rox Battle Summons in Claw Shot City and travel to Fort Rox.
+2. Hunt the day with a Law trap until you have 50 Meteorite Pieces, and build the wall.
+3. Craft Crescent Cheese and defend the fort: a Shadow trap for Twilight and Midnight, Arcane from Pitch on.
+4. Come back early, buy the Basic Ballista, and keep buying upgrades, the Ballista and Cannon before the wall.
+5. Once you can survive to Dawn, collect Dawn Dust and spend it on what you need: Queso Canyon access, the Droid Archmagus and Interdimensional Crossbow, or a portal to the Heart of the Meteor.
+6. Catch the Heart of the Meteor for the Meteoric Core Fragments and build the Meteor Prison Core Trap.
+
 ## Getting there
 
-[Fort Rox](/locations/fort-rox) opens at Baron/Baroness. Buy the [Fort Rox Battle Summons](/items/fort-rox-map-piece) from the [Claw Shot City](/locations/claw-shot-city) shop for 25 [Fool's Gold](/items/fools-gold-stat-item), then travel straight there.
+[Fort Rox](/locations/fort-rox) opens at Baron/Baroness. Buy the [Fort Rox Battle Summons](/items/fort-rox-map-piece) from the [Claw Shot City](/locations/claw-shot-city) shop for 25 [Fool's Gold](/items/fools-gold-stat-item), then travel there.
 
 ## How the area works
 
@@ -48,7 +57,7 @@ What each part does:
 - **Moat** takes 1, 2, or 3 points off every hit your wall takes.
 - **Wall** sets how much damage you can take before the night ends.
 
-The Basic Ballista costs a single Howlite, and without it the weremice are twice as strong, so buy it the first time you come back from a night. After that, weapons before walls: the Ballista and Cannon mean fewer misses, fewer misses mean less damage, and more catches earn the Howlite and Bloodstone for everything else. The [Fort Rox calculator](/fort-rox-calculator) starts from Ballista, Moat, Ballista, Cannon, Cannon, then the wall, and you can reorder the list to see how many nights each plan takes.
+The Basic Ballista costs a single Howlite, and without it the weremice are twice as strong, so buy it the first time you come back from a night. After that, buy the Ballista and Cannon before the wall: they mean fewer misses, fewer misses mean less damage, and more catches earn the Howlite and Bloodstone for everything else. The [Fort Rox calculator](/fort-rox-calculator) starts from Ballista, Moat, Ballista, Cannon, Cannon, then the wall, and you can reorder the list to see how many nights each plan takes.
 
 ### The Mage Tower
 
@@ -87,9 +96,9 @@ What hurts your wall:
 - The Battering Ram does 15 every time it shows up, caught or not. Crescent and Moon Cheese keep it away.
 - The Moat takes 1 to 3 off each of these.
 
-The Nightmancer doesn't hit the wall hard, but missing it pushes the night back 3 hunts, and that can drop you back into an earlier phase. Watch your trap when it happens: a push from Pitch back into Midnight means you want Shadow again. It's around from Twilight through Utter Darkness, and the level 3 Ballista always catches it.
+The Nightmancer doesn't hit the wall hard, but missing it adds 3 hunts to the night, and that can return you to an earlier phase. Check your trap when it happens: going from Pitch back to Midnight means you want Shadow again. It's around from Twilight through Utter Darkness, and the level 3 Ballista always catches it.
 
-Pitch is the one phase where the better trap isn't obvious. With a Shadow trap you risk missing the Nightfire (10 damage); with Arcane you risk missing the Nightmancer (pushback). Silvermane switched to Arcane as soon as Pitch started, and that's still the usual choice, but the [Fort Rox calculator](/fort-rox-calculator) works out which of your two traps does less damage per hunt of progress in each phase.
+Pitch is the one phase where the better trap isn't obvious. With a Shadow trap you risk missing the Nightfire (10 damage); with Arcane you risk missing the Nightmancer (3 more hunts). Silvermane switched to Arcane as soon as Pitch started, and that's still the usual choice, but the [Fort Rox calculator](/fort-rox-calculator) works out which of your two traps does less damage per hunt of progress in each phase.
 
 You don't have to stay for the whole night. Early on, go in, collect what Howlite you can before the wall gets low, and come back to spend it. A short night costs only a few Meteorite Pieces to repair and gets you the Basic Ballista or Small Moat sooner, which helps you last longer the next night.
 
@@ -188,15 +197,6 @@ The [Heart of the Meteor](/mice/heart-of-the-meteor) lives inside a portal you o
 The projector is used up when the portal opens, and you can't come back in without another one, so bring all your Sunrise Cheese with you. Ten is enough: she loses power every time she's attracted, and the tenth attraction is a guaranteed catch. You can set her weakened state with the meteor width field in the [catch rate estimator](/catch-rate-estimator). Your fort's defenses do nothing inside the portal, and the Mage Tower turns off. Catching her, or retreating, returns you to Dawn with the same wall health you had when you went in, and catching her disarms your Sunrise Cheese.
 
 She drops the Meteoric Core Fragments, the part for the Meteor Prison Core Trap, on your first catch: it's guaranteed until you own the fragments or the trap, so one trip is enough.
-
-## Quick path
-
-1. Buy the Fort Rox Battle Summons in Claw Shot City and travel to Fort Rox.
-2. Hunt the day with a Law trap until you have 50 Meteorite Pieces, and build the wall.
-3. Craft Crescent Cheese and defend the fort: a Shadow trap for Twilight and Midnight, Arcane from Pitch on.
-4. Come back early, buy the Basic Ballista, and keep buying upgrades, weapons before walls.
-5. Once you can survive to Dawn, collect Dawn Dust and spend it on what you need: Queso Canyon access, the Droid Archmagus and Interdimensional Crossbow, or a portal to the Heart of the Meteor.
-6. Catch the Heart of the Meteor for the Meteoric Core Fragments and build the Meteor Prison Core Trap.
 
 Plan nights and upgrades with the [Fort Rox calculator](/fort-rox-calculator).
 

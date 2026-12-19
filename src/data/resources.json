@@ -14,7 +14,7 @@
     "install": [
       {
         "browser": "Chrome",
-        "url": "https://chrome.google.com/webstore/detail/mousehunt-improved/mbkpejkkhmebmdjokdplhkljgkcfhjol"
+        "url": "https://chrome.google.com/webstore/detail/mousehunt-improved/fgjkidgknmkhnbeobehlfabjbignhkhm"
       },
       {
         "browser": "Firefox",
@@ -453,6 +453,7 @@
     "authors": [
       "Cat"
     ],
+    "published": "2026-07-07",
     "updated": "2026-10-01",
     "category": "guide",
     "tags": [
@@ -469,6 +470,7 @@
     "authors": [
       "Zafiast"
     ],
+    "published": "2026-07-07",
     "updated": "2026-07-07",
     "category": "guide",
     "tags": [
@@ -484,6 +486,7 @@
     "authors": [
       "Zafiast"
     ],
+    "published": "2026-07-07",
     "updated": "2026-11-26",
     "category": "guide",
     "tags": [
@@ -500,6 +503,7 @@
     "authors": [
       "Aard"
     ],
+    "published": "2026-07-07",
     "updated": "2026-11-26",
     "category": "guide",
     "tags": [
@@ -520,6 +524,7 @@
     "authors": [
       "Zafiast"
     ],
+    "published": "2026-07-07",
     "updated": "2026-07-07",
     "category": "guide",
     "locations": [
@@ -532,6 +537,7 @@
     "description": "Upgrade order, how to use the simulators, and answers to common Valour Rift questions.",
     "url": "/guides/valour-rift-upgrades-and-simulators",
     "sourceUrl": "https://pastebin.com/3E59L69r",
+    "published": "2026-07-07",
     "updated": "2026-11-26",
     "category": "guide",
     "locations": [
@@ -546,6 +552,7 @@
     "authors": [
       "Dajka"
     ],
+    "published": "2026-07-07",
     "updated": "2026-11-26",
     "category": "guide",
     "tags": [
@@ -561,6 +568,7 @@
     "name": "King's Gauntlet Guide",
     "description": "Compare rewards, potion drops, cheese conversions and estimated catches across all eight tiers.",
     "url": "/guides/kings-gauntlet",
+    "published": "2026-07-07",
     "updated": "2026-11-26",
     "category": "guide",
     "tags": [
@@ -576,6 +584,7 @@
     "name": "Jungle of Dread Peppers & Cheese",
     "description": "Which pepper seeds to plant for each Havarti cheese, the mouse it attracts, and its minluck.",
     "url": "/guides/jungle-of-dread-peppers",
+    "published": "2026-07-07",
     "updated": "2026-11-26",
     "category": "guide",
     "tags": [
@@ -594,6 +603,7 @@
     "originalAuthors": [
       "Silvermane"
     ],
+    "published": "2026-07-07",
     "updated": "2026-11-28",
     "category": "guide",
     "tags": [
@@ -613,6 +623,7 @@
     "originalAuthors": [
       "Silvermane"
     ],
+    "published": "2026-11-28",
     "updated": "2026-11-28",
     "category": "guide",
     "tags": [
@@ -632,6 +643,7 @@
     "originalAuthors": [
       "Silvermane"
     ],
+    "published": "2026-11-28",
     "updated": "2026-11-28",
     "category": "guide",
     "tags": [

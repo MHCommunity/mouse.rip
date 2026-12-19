@@ -118,10 +118,7 @@ const components: Components = {
   blockquote: ({ node: _node, className, ...props }) => (
     <blockquote
       {...props}
-      className={clsx(
-        className,
-        'my-4 max-w-prose border-l-2 border-zinc-300 pl-4 text-zinc-700 italic dark:border-zinc-600 dark:text-zinc-300',
-      )}
+      className={clsx(className, 'my-4 max-w-prose px-4 text-zinc-700 italic dark:text-zinc-300')}
     />
   ),
   code: ({ node: _node, className, ...props }) => (
@@ -169,7 +166,14 @@ const components: Components = {
       />
     ),
   table: ({ node: _node, className, ...props }) => (
-    <div className="my-6 overflow-x-auto rounded-2xl ring-1 ring-zinc-200 scroll-shadows dark:ring-zinc-800">
+    // Focusable, as TableRegion is, so a keyboard can scroll a table wider than the page.
+    <div
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+      tabIndex={0}
+      role="region"
+      aria-label="Table"
+      className="my-6 overflow-x-auto rounded-2xl ring-1 ring-zinc-200 scroll-shadows focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:ring-zinc-800"
+    >
       <table
         {...props}
         className={clsx(className, 'min-w-full divide-y divide-zinc-200 text-sm dark:divide-zinc-700')}
@@ -183,7 +187,11 @@ const components: Components = {
     <tbody {...props} className={clsx(className, 'divide-y divide-zinc-200 dark:divide-zinc-800')} />
   ),
   th: ({ node: _node, className, ...props }) => (
-    <th {...props} className={clsx(className, 'px-3 py-2 text-left font-semibold text-zinc-900 dark:text-zinc-100')} />
+    <th
+      scope="col"
+      {...props}
+      className={clsx(className, 'px-3 py-2 text-left font-semibold text-zinc-900 dark:text-zinc-100')}
+    />
   ),
   td: ({ node: _node, className, ...props }) => (
     <td {...props} className={clsx(className, 'px-3 py-2 text-zinc-700 dark:text-zinc-300')} />

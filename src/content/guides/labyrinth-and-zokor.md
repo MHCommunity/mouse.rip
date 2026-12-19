@@ -1,10 +1,8 @@
-A guide to the [Labyrinth](/locations/labyrinth) and [Zokor](/locations/zokor) (usually called **Labykor**), which makes up a big chunk of non-Rift progression at Duke.
+Hunters call the [Labyrinth](/locations/labyrinth) and [Zokor](/locations/zokor) together **Labykor**. Most non-Rift progress at Duke happens here.
 
-> If [Glowing Gruyere Cheese](/items/glowing-gruyere-cheese) on the Marketplace ever costs as much as [SuperBrie+](/items/super-brie-cheese) or more, it's worth going back to the older ways of collecting Nightshade to craft your own Glowing Gruyere before jumping in here.
+> If [Glowing Gruyere Cheese](/items/glowing-gruyere-cheese) on the Marketplace ever costs as much as [SUPER|brie+](/items/super-brie-cheese) or more, go back to the older ways of collecting Nightshade and craft your own Glowing Gruyere before you start here.
 
-## Traps and bases overview
-
-Here's the order you'll usually want to pick up gear:
+## Gear to buy, in order
 
 - [Labyrinth Base](/items/labyrinth-base) (Laby Base)
 - [Endless Labyrinth Trap](/items/endless-labyrinth-weapon)
@@ -13,7 +11,7 @@ Here's the order you'll usually want to pick up gear:
 - [Temporal Turbine](/items/temporal-turbine) *(not really needed)*
 - [Minotaur Base](/items/minotaur-base) *(not really needed)*
 
-A couple of extra bases from past [Relic Hunter](/mice/relic-hunter) seasons also come in handy if you have them:
+Two bases from past [Relic Hunter](/mice/relic-hunter) seasons also help if you have them:
 
 - [Compass Magnet Base](/items/compass-magnet-base)
 - [Thief Base](/items/thief-base)
@@ -26,7 +24,7 @@ A couple of extra bases from past [Relic Hunter](/mice/relic-hunter) seasons als
 
 ## Cheese
 
-- [Glowing Gruyere Cheese](/items/glowing-gruyere-cheese): grab it as a daily reward or from the Marketplace
+- [Glowing Gruyere Cheese](/items/glowing-gruyere-cheese): collect it from daily rewards or buy it on the Marketplace
 - You *can* use other cheese, but expect a lot more misses and red boxes from Shadow Stalkers
 
 ## Labyrinth tools
@@ -39,26 +37,24 @@ A couple of extra bases from past [Relic Hunter](/mice/relic-hunter) seasons als
 
 - [Scarlet Ember Root Trap](/items/queso-canyon-forgotten-weapon) and [Overgrown Ember Stone Base](/items/queso-canyon-base).
 - If you came through [Fungal Cavern](/locations/fungal-cavern), you might have noticed the [Crystal Crucible Trap](/items/gemstone-weapon). Skip it. Collecting its materials in Fungal Cavern takes a long time, and managing your clues and hallways in Labykor matters much more than a small trap upgrade.
-- Following the usual Duke route, head into the Queso Region after [Fort Rox](/locations/fort-rox) and grab the Overgrown Ember Stone Base (the best non-Limited Edition base for luck at Count) and the Scarlet Ember Root Trap.
+- Following the usual Duke route, travel to the Queso Region after [Fort Rox](/locations/fort-rox) and buy the Overgrown Ember Stone Base (the best non-Limited Edition base for luck at Count) and the Scarlet Ember Root Trap.
 
 ## How the 100-clue maze works
-
-A few basics before you step in:
 
 - There are 5 districts in total, with 3 main ones: Fealty, Tech, and Scholar.
 - Farming and Treasury hallways come in 2 tiers (Plain, Superior), while Fealty, Tech, and Scholar come in 3 (Plain, Superior, Epic).
 - A Short hallway is 10 hunts, Medium is 15, and Long is 25.
-- You'll only see Plain hallways until you hit 15 clues for a specific district, which unlocks Superior hallways for that district.
-- Once you hit 60 clues for a district, Epic hallways join the pool too.
+- You'll only see Plain hallways until you reach 15 clues for a district, which unlocks Superior hallways for that district.
+- Once you reach 60 clues for a district, Epic hallways join the pool too.
 - You can go over 100 total clues while you're still inside a hallway. As soon as you *exit* a hallway with 100 or more clues, the run ends and the [Zokor](/locations/zokor) doors open.
 
 ### Starting out
 
-Every time you start fresh at the [Labyrinth](/locations/labyrinth) Entrance, you get three hallways: Short Plain Fealty, Short Plain Scholar, and Short Plain Tech. Your first goal is 100 of each district material for the [Laby Base](/items/labyrinth-base). The Treasury room in [Zokor](/locations/zokor) drops all three materials at once (2 to 5 of each per catch), which is an easier start than dealing with Dead End Clues in your early runs.
+Every time you start fresh at the [Labyrinth](/locations/labyrinth) Entrance, you get three hallways: Short Plain Fealty, Short Plain Scholar, and Short Plain Tech. Your first goal is 25 of each district material and 599,000 gold for the [Labyrinth Base](/items/labyrinth-base). The Treasury room in [Zokor](/locations/zokor) drops all three materials at once (2 to 5 of each per catch), which is an easier start than dealing with Dead End Clues in your early runs.
 
 ### Your first run (and maybe second)
 
-Start with a **Treasury run**. Keep your Treasury clues at **49 or fewer**: once you hit 50, the Treasure Vault unlocks and [Molten Midas](/mice/molten-midas) enters the pool. He has a very high minluck and doesn't drop district loot.
+Start with a **Treasury run**. Keep your Treasury clues at **49 or fewer**: once you reach 50, the Treasure Vault unlocks and [Molten Midas](/mice/molten-midas) enters the pool. He has a very high minluck and doesn't drop district loot.
 
 ### Later runs
 
@@ -67,34 +63,34 @@ Once you have the [Labyrinth Base](/items/labyrinth-base), start working toward 
 1. Pick your target district hallway, arm [Glowing Gruyere Cheese](/items/glowing-gruyere-cheese), and hunt for clue-dropping mice.
 2. Keep taking hallways of that same district until you reach 15 district clues (hold off on [Lantern Oil](/items/labyrinth-lantern-fuel) unless you have plenty to spare).
 3. After 15 clues, look for Superior hallways. If none of your district's hallways show up, use a [Shuffler's Cube](/items/labyrinth-scramble-doors-stat-item) (bought with King's Credits or materials), or just take the shortest available hallway.
-4. Keep picking that same district until you hit 80 clues, turning Lantern Oil on in Superior or Epic hallways if you can afford it.
+4. Keep picking that same district until you reach 80 clues, turning Lantern Oil on in Superior or Epic hallways if you can afford it.
 5. Make sure you don't exit the [Labyrinth](/locations/labyrinth) with fewer than 80 district clues. Once you leave a hallway at 100+ total clues, you'll head into [Zokor](/locations/zokor).
-6. When you know you're in your final hallway, swap the Laby Base out for your highest-catch-rate base to grab the last few clues.
+6. When you know you're in your final hallway, change from the Laby Base to the base with your highest catch rate to collect the last few clues.
 
-> Finished all 3 districts? Now you can buy the Endless Labyrinth Trap and craft the Moussu Picchu map piece. Only hunt the Minotaur for the adventure. It's much easier once you have a stronger Forgotten trap than the [Scarlet Ember Root Trap](/items/queso-canyon-forgotten-weapon).
+> Finished all 3 districts? Now you can buy the Endless Labyrinth Trap, and buy the Moussu Picchu Climbing Route from the cartographer for 50,000 gold. Only hunt the Minotaur for the adventure. It's much easier once you have a stronger Forgotten trap than the [Scarlet Ember Root Trap](/items/queso-canyon-forgotten-weapon).
 
 ## Next upgrades
 
-Pick up the **[Infinite Labyrinth Trap](/items/infinite-labyrinth-weapon)**. [Floating Islands](/locations/floating-islands) will still be tough, but every future Labykor run gets a lot smoother.
+Pick up the **[Infinite Labyrinth Trap](/items/infinite-labyrinth-weapon)**. [Floating Islands](/locations/floating-islands) will still be hard, but every later Labykor run has fewer misses.
 
-After that, grab the **[Event Horizon Trap](/items/event-horizon-weapon)** so you can tackle Arcane Islands in Floating Islands until you unlock the first Floating Islands Arcane trap. You *can* finish the Floating Islands adventure with a [Droid Archmagus Trap](/items/droid-archmagus-weapon), though it's best to avoid Arcane Islands until you have a proper Arcane upgrade.
+After that, buy the **[Event Horizon Trap](/items/event-horizon-weapon)** so you can hunt Arcane Islands in Floating Islands until you unlock the first Floating Islands Arcane trap. You *can* finish the Floating Islands adventure with a [Droid Archmagus Trap](/items/droid-archmagus-weapon), though it's best to avoid Arcane Islands until you have a proper Arcane upgrade.
 
 ## Optional late-game gear
 
 - **[Temporal Turbine](/items/temporal-turbine)**: if you have spare gold, you can build this for a Shadow boost using 2 Temporal Shadow Plates from the Marketplace. Its Chrome upgrade is beaten by Folklore Forest's Shadow trap, though it's still a step up for a while. Temporal Shadow Plates also drop from the [Retired Minotaur](/mice/retired-minotaur), though very rarely.
-- **[Minotaur Base](/items/minotaur-base)**: Really Really Shiny Precious Gold (from the Minotaur) is cheap on the Marketplace, but the base itself isn't. Between the gold and the district materials, it's not worth the cost. The Archduke bases ([Adorned Empyrean Refractor Base](/items/empyrean-jewel-base) and [Prestige Base](/items/valour-rift-prestige-base)) are much better, so save your gold.
+- **[Minotaur Base](/items/minotaur-base)**: Really, Really Shiny Precious Gold (from the Minotaur) is cheap on the Marketplace, but the base itself isn't. Between the gold and the district materials, it's not worth the cost. The Archduke bases ([Adorned Empyrean Refractor Base](/items/empyrean-jewel-base) and [Prestige Base](/items/valour-rift-prestige-base)) are much better, so save your gold.
 
-## Quick tips
+## Late in a run
 
-- Swap to your strongest base when you're sure you're in your last hallway. Dead End Clues don't matter once you're exiting, so use the setup with the highest catch rate.
-- Sitting at 99 total clues with a few steps left and still short of 80 district clues? Arm a non-Forgotten trap and [Compass Magnet](/items/labyrinth-scramble-clues-stat-item) Charms to get another hallway. It costs a bit, but it can save an 80-clue run.
-- Try to hit 15 clues as fast as you can so your district (or Treasury) doors show up more often at intersections. Using [Glowing Gruyere Cheese](/items/glowing-gruyere-cheese) (and [Lantern Oil](/items/labyrinth-lantern-fuel) in the second hallway if needed) helps get past the slow first Plain hallway.
+- Change to your strongest base when you're sure you're in your last hallway. Dead End Clues don't matter once you're exiting, so use the setup with the highest catch rate.
+- Sitting at 99 total clues with a few steps left and still short of 80 district clues? Arm a non-Forgotten trap and [Compass Magnet](/items/labyrinth-scramble-clues-stat-item) Charms to get another hallway. It costs charms, but it lets you finish the run with 80 district clues.
+- Reach 15 clues as fast as you can so your district (or Treasury) doors show up more often at intersections. Using [Glowing Gruyere Cheese](/items/glowing-gruyere-cheese) (and [Lantern Oil](/items/labyrinth-lantern-fuel) in the second hallway if needed) helps get past the slow first Plain hallway.
 - Save your Shuffler's Cubes until near the end of a run. Early on, it's usually better to take an off-district hallway and clear the stray clues with Compass Magnets.
 
 ## FAQ
 
 **The run is going badly. Should I retreat?**
-Usually no, especially if you're already partway through or near the end. One or two decent hallways, plus a well-timed cube or magnet, can often save a bad run.
+Usually no, especially if you're already partway through or near the end. One or two decent hallways, plus a cube or magnet used at the right intersection, can often rescue the run.
 
-**I have [Forgotten Charms](/items/forgotten-trinket). Can I skip Labykor and go straight for the next-best Forgotten trap (Chrome Forgotten Trap line)?**
-Yes, if you have enough Forgotten Charms and a strong Hydro trap ([Queso Fount Trap](/items/geyser-hydro-weapon) or [School of Sharks Trap](/items/upgraded-rune-shark-weapon)) or Physical trap (Queso Physical or [Chrome Monstrobot](/items/chrome-monstrobot-weapon)). Run Fealty, Tech, and Scholar in Laby to 80 clues, then retreat in [Zokor](/locations/zokor) right after catching each district boss to save Forgotten Charms for the next run.
+**I have [Forgotten Charms](/items/forgotten-trinket). Can I skip Labykor and go directly to the next-best Forgotten trap (the Thought Manipulator line)?**
+Yes, if you have enough Forgotten Charms and a strong Hydro trap ([Queso Fount Trap](/items/geyser-hydro-weapon) or [School of Sharks Trap](/items/upgraded-rune-shark-weapon)) or Physical trap ([Smoldering Stone Sentinel Trap](/items/geyser-physical-weapon) or [Chrome MonstroBot](/items/chrome-monstrobot-weapon)). Run Fealty, Tech, and Scholar in Laby to 80 clues, then retreat in [Zokor](/locations/zokor) right after catching each district boss to save Forgotten Charms for the next run.

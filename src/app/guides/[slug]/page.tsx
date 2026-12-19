@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
-import { guideBook } from '@/components/field-guide/tools';
 
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import { AcademicCapIcon } from '@heroicons/react/20/solid';
 import { PageHeader } from '@/components/page-header';
 import { Markdown, headingId } from '@/components/markdown';
 import { PageLink } from '@/components/page-link';
@@ -10,6 +10,7 @@ import { getGuide, getOnSiteGuides } from '@/lib/site-data';
 import { pageMetadata } from '@/seo';
 import { getGuideBody, guideSections } from './guide-content';
 import { scriptJson } from '@/components/json-ld';
+import styles from './progression.module.css';
 
 // Only build the guides we know about; unknown slugs 404 instead of trying to
 // render on the edge (where the filesystem isn't available).
@@ -101,7 +102,14 @@ export default async function Guide({ params }: { params: Promise<{ slug: string
             url,
             mainEntityOfPage: url,
             about: { '@type': 'VideoGame', name: 'MouseHunt' },
-            ...(guide.authors?.length ? { author: guide.authors.map((name) => ({ '@type': 'Person', name })) } : {}),
+            image: 'https://mouse.rip/og',
+            // A guide rewritten from someone else's credits them; one with no named writer is the site's own.
+            author: (guide.authors ?? guide.originalAuthors)?.map((name) => ({ '@type': 'Person', name })) ?? {
+              '@type': 'Organization',
+              name: 'mouse.rip',
+              url: 'https://mouse.rip',
+            },
+            ...(guide.published ? { datePublished: guide.published } : {}),
             ...(guide.updated ? { dateModified: guide.updated } : {}),
             publisher: { '@type': 'Organization', name: 'mouse.rip', url: 'https://mouse.rip' },
             isPartOf: { '@type': 'WebSite', name: 'mouse.rip', url: 'https://mouse.rip' },
@@ -109,7 +117,7 @@ export default async function Guide({ params }: { params: Promise<{ slug: string
         }}
       />
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Guides', href: '/guides' }, { name: guide.name }]} />
-      <PageHeader title={guide.name} description={guide.description} image={guideBook} />
+      <PageHeader title={guide.name} description={guide.description} icon={AcademicCapIcon} iconColor="pink" />
 
       {sections.length > 0 && (
         <nav
@@ -135,7 +143,7 @@ export default async function Guide({ params }: { params: Promise<{ slug: string
       )}
 
       <article>
-        <Markdown>{body}</Markdown>
+        <Markdown className={slug === 'trap-progression' ? styles.progression : undefined}>{body}</Markdown>
       </article>
 
       {(guide.authors?.length || guide.originalAuthors?.length || guide.sourceUrl || guide.updated) && (

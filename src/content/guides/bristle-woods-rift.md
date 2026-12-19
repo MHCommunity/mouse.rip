@@ -13,7 +13,7 @@ Bristle Woods Rift needs the Grand Duke or Grand Duchess title and the [Rift Det
 
 ## Traps and setup
 
-Every mouse here is a Rift mouse, so arm a Rift trap. The location's highest minlucks with Rift power are the Absolute Acolyte at 124, the Portal Paladin at 64, the [Timeless Lich](/mice/rift-lich) at 50, the [Timeslither Pythoness](/mice/rift-gorgon) at 48, and the [Carrion Medium](/mice/rift-wight) at 46. No Rift setup reaches 124 luck, so power matters for the Acolyte. Check your numbers in the [catch rate estimator](/catch-rate-estimator) and on the [minlucks](/minlucks) page.
+Every mouse here is a Rift mouse, so arm a Rift trap. The location's highest minlucks with Rift power are the Absolute Acolyte at 124, the [Portal Pursuer](/mice/rift-stalker) at 100, the Portal Paladin at 64, the [Timeless Lich](/mice/rift-lich) at 50, the [Timeslither Pythoness](/mice/rift-gorgon) at 48, and the [Carrion Medium](/mice/rift-wight) at 46. No Rift setup reaches 124 luck, so power matters for the Acolyte. Check your numbers in the [catch rate estimator](/catch-rate-estimator) and on the [minlucks](/minlucks) page.
 
 **Riftstalker Codex.** Buy the [Riftstalker Codex](/items/rift-luck-codex-stat-item) from the Bristle Woods Rift shop as soon as you can: 100,000 gold and 1 [Clockwork Cog](/items/rift-clockwork-cog-stat-item). Owning it doubles the Riftwalker set bonus, from +20% power and +5 luck to +40% power (with two Rift pieces armed) and +10 luck (with three). Arm a Rift trap, a Rift base, and a Rift charm together to get all of it.
 

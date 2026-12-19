@@ -1,0 +1,76 @@
+.progression table {
+  width: 100%;
+  table-layout: fixed;
+  background: var(--panel);
+  overflow-wrap: anywhere;
+}
+
+.progression th:first-child {
+  width: 9rem;
+}
+
+.progression td {
+  vertical-align: top;
+}
+
+.progression td:first-child {
+  color: var(--muted);
+}
+
+.progression td a {
+  font-weight: 600;
+}
+
+.progression td br + a {
+  display: inline-block;
+  margin-top: 0.5rem;
+}
+
+/* The guide marks optional steps with emphasis and best-in-slot gear with strong text. */
+.progression td :is(em, strong) {
+  display: inline-block;
+  padding: 0 0.45rem;
+  border-radius: var(--radius-control);
+  background: var(--wash);
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-style: normal;
+  font-weight: 600;
+}
+
+.progression td strong {
+  background: var(--plum);
+  color: var(--paper);
+}
+
+.progression tr:has(td strong) {
+  background: var(--blush);
+}
+
+@media (width < 40rem) {
+  .progression :is(th, td) {
+    padding-inline: 0.5rem;
+  }
+
+  .progression th:first-child {
+    width: 7rem;
+  }
+
+  .progression td :is(em, strong) {
+    display: block;
+    width: fit-content;
+    margin-top: 0.25rem;
+  }
+}
+
+@media (width >= 40rem) {
+  .progression td:has(em, strong) {
+    position: relative;
+    padding-right: 6rem;
+  }
+
+  .progression td :is(em, strong) {
+    position: absolute;
+    right: 0.75rem;
+  }
+}

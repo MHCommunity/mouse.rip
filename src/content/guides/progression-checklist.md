@@ -1,4 +1,4 @@
-A printable checklist of everything to finish from Baron through Archduke and Viceroy. Use it with the full [Baron to Viceroy Progression Guide](/guides/rank-progression).
+Use it with the full [Baron to Viceroy Progression Guide](/guides/rank-progression).
 
 ## Baron
 
@@ -40,7 +40,7 @@ A printable checklist of everything to finish from Baron through Archduke and Vi
 
 - [ ] *(optional)* Unlock [Ancient String Cheese](/items/ancient-string-cheese) in the King's Calibrator (the sooner the better)
 - [ ] Finish the Ful'Mina adventure
-- [ ] Get the Chrome Stormwrought Ballista
+- [ ] Get the [Chrome Storm Wrought Ballista Trap](/items/chrome-storm-wrought-ballista-weapon)
 - [ ] Finish the Kalor adventure
 - [ ] Finish the Bristle Woods adventure
 - [ ] Get the [Riftstalker Codex](/items/rift-luck-codex-stat-item)
@@ -63,10 +63,9 @@ A printable checklist of everything to finish from Baron through Archduke and Vi
 - [ ] Get [Prestige Base](/items/valour-rift-prestige-base) (at least TE10)
 - [ ] Get [Ember Prison Core](/items/ember-prison-core-weapon)
 - [ ] Get [Smoldering Stone Sentinel](/items/geyser-physical-weapon) or (Chrome) MonstroBot
-- [ ] *(optional)* Get [Chrome Sphynx Wrath](/items/chrome-sphynx-weapon) or [Gouging Geyserite](/items/geyser-tactical-weapon) (or skip straight to T1)
+- [ ] *(optional)* Get [Chrome Sphynx Wrath](/items/chrome-sphynx-weapon) (or go directly to the [Sleeping Stone Trap](/items/floating-tactical-weapon))
 - [ ] *(optional)* Get [Chrome School of Sharks](/items/chrome-school-of-sharks-weapon)
 - [ ] *(optional)* Get [Dragon Slayer Cannon](/items/geyser-draconic-weapon)
-- [ ] *(optional)* Get [Chrome Temporal Turbine](/items/chrome-temporal-turbine-weapon)
 - [ ] Get the [High Altitude Flight License](/items/high-altitude-license-stat-item)
 - [ ] Get [Sleeping Stone Trap](/items/floating-tactical-weapon)
 - [ ] Get [Circlet of Seeking](/items/floating-arcane-weapon)
@@ -75,8 +74,8 @@ A printable checklist of everything to finish from Baron through Archduke and Vi
 - [ ] Finish the Sky Palace adventure
 - [ ] Get [Thought Manipulator](/items/floating-forgotten-weapon) and [Chrome Thought Obliterator](/items/chrome-floating-forgotten-upgraded-weapon)
 - [ ] Get [Circlet of Pursuing](/items/floating-arcane-upgraded-weapon)
-- [ ] Get [S.T.I.N.G](/items/floating-law-weapon) and [S.T.I.N.G.E.R](/items/floating-law-upgraded-weapon)
+- [ ] Get [S.T.I.N.G. Trap](/items/floating-law-weapon) and [S.T.I.N.G.E.R. Trap](/items/floating-law-upgraded-weapon)
 - [ ] Reach Oculus 9
 - [ ] Finish the Folklore Forest adventure
-- [ ] Get Dark Magic Mirror
+- [ ] Get the [Dark Magic Mirrors Trap](/items/dark-magic-mirror-weapon)
 - [ ] Get [Charming PrinceBot](/items/charming-princebot-weapon)

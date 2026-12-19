@@ -15,10 +15,9 @@ Plant two seeds to grow peppers for the [Jungle of Dread](/locations/jungle-of-d
 
 </div>
 
-## Notes
+Check your setup in the [catch rate estimator](/catch-rate-estimator) or compare power types on the [minlucks](/minlucks) page.
 
-- Shadow is effective against all six mice.
-- Check your setup in the [catch rate estimator](/catch-rate-estimator) or compare power types on the [minlucks](/minlucks) page.
+## Inferno Havarti and Dracano
 
 Plant one seed of each color to grow an Inferno Pepper Plant.
 

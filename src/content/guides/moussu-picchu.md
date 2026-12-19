@@ -96,7 +96,7 @@ Vine drops get better as you climb. The Low mice only sometimes drop a vine, the
 | High | Thundering Watcher, Ful'Mina (about a third), [Dragoon](/mice/drag-goon) (about one in twenty) |
 | Max | Ful'Mina only |
 
-Every Storm Dragon can drop Dragon Scales. The Low dragons drop one now and then, the Dragoon always drops some, and Ful'Mina drops four or five per catch. Ful'Mina also has a long list of rarer loot; see [her page](/mice/ful-mina-mountain-queen).
+Every Storm Dragon can drop Dragon Scales. The Low dragons sometimes drop one, the Dragoon always drops some, and Ful'Mina drops four or five per catch. Ful'Mina also has a long list of rarer loot; see [her page](/mice/ful-mina-mountain-queen).
 
 Ful'Mina's minluck is 142 and the Dragoon's is 111, so no trap guarantees either one. The Wind Warrior (74 with Arcane) and the Rainmancer (70 with Shadow) can be guaranteed with a strong setup. Check your own setup on the [minlucks](/minlucks) page and the [catch rate estimator](/catch-rate-estimator).
 
@@ -188,10 +188,6 @@ Some Storm Dragons only show up in a Low storm. If you want a Silver (or better)
 The [Moussu Picchu Scroll Case](/items/moussu-picchu-scroll-case-convertible) costs 5 Ancient Relics from the Moussu Picchu cartographer. Its map has 15 mice from across the area, from the potion droppers up to Ful'Mina.
 
 The [Lightning Scroll Case](/items/lightning-slayer-scroll-case-convertible) costs 3 Ful'Mina's Teeth, 100 Ancient Relics, and 300 Dragon Scales. It's a large map of boss mice from all over the game, and Ful'Mina is always on it.
-
-## Trivia
-
-The name is a play on [Machu Picchu](https://en.wikipedia.org/wiki/Machu_Picchu), the remote mountaintop city in Peru, abandoned centuries ago and reached by a long, steep hike.
 
 ---
 
