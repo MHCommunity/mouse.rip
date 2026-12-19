@@ -6,8 +6,8 @@ import { parse } from 'postcss';
 export type Colors = Record<string, string>;
 export type PaletteTokens = { light: Colors; dark: Colors; css: string };
 
-function readPalette(path: string) {
-  const stylesheet = parse(readFileSync(join(process.cwd(), path), 'utf8'));
+function readPalette(css: string) {
+  const stylesheet = parse(css);
   const light: Colors = {};
   const dark: Colors = {};
   const aliases: Colors = {};
@@ -40,7 +40,13 @@ function readPalette(path: string) {
 }
 
 export function readTokens() {
-  const { palette: wild, sizes, overrides } = readPalette('src/components/field-guide/tokens.module.css');
-  const { palette: legacy } = readPalette('src/app/style-guide/field-guide-legacy.css');
+  const {
+    palette: wild,
+    sizes,
+    overrides,
+  } = readPalette(readFileSync(join(process.cwd(), 'src/components/field-guide/tokens.module.css'), 'utf8'));
+  const { palette: legacy } = readPalette(
+    readFileSync(join(process.cwd(), 'src/app/style-guide/field-guide-legacy.css'), 'utf8'),
+  );
   return { legacy, wild, sizes, overrides };
 }
