@@ -15,16 +15,35 @@ import React, { useMemo } from 'react';
 
 import { ItemPicker, type PickerOption } from '@/components/item-picker';
 import { PageLink } from '@/components/page-link';
-import { CalculatorWorkspace, GearPrompt, Metrics, TableRegion } from '@/components/field-guide/calculator';
+import {
+  CalculatorWorkspace,
+  GearPrompt,
+  Metrics,
+  TableRegion,
+  bonusesWithinRange,
+  firstTdClasses as plainFirstTdClasses,
+  firstThClasses,
+  gearPrompt,
+  hintClasses,
+  labelClasses,
+  leftThClasses,
+  strongClasses,
+  tdClasses,
+  thClasses,
+  withinRange,
+} from '@/components/field-guide/calculator';
 import styles from '@/components/field-guide/calculator.module.css';
 import { buildCatalog, type Catalog, type RawCatchRateData } from '@/lib/catch-rate/data';
 import { estimate, type Setup } from '@/lib/catch-rate/engine';
 import { EMPTY_SETUP, cheesesFor } from '@/lib/catch-rate/options';
+import { itemPath } from '@/lib/crafting';
 import { itemImageUrl } from '@/lib/image-urls';
+import { cleanNumber } from '@/lib/rank-up';
+import { optionalNumber, sameEntries, savedEntries, type SavedEntries } from '@/lib/saved-entries';
 import { useStoredState } from '@/lib/use-stored-state';
-import { formatNumber } from '@/utils';
+import { formatCount, formatNumber } from '@/utils';
 
-import { NumberField, Toggle, hintClasses, labelClasses } from '../catch-rate-estimator/fields';
+import { NumberField, Toggle } from '../catch-rate-estimator/fields';
 import {
   ATTUNED_INDUCTION_BASE,
   ENERCHI_PER_BRANCH,
@@ -93,35 +112,30 @@ const EMPTY: Entries = {
   fragments: 0,
 };
 
-const optionalNumber = (value: unknown) => value === undefined || (typeof value === 'number' && Number.isFinite(value));
 const isLevel = (value: unknown) =>
   Number.isInteger(value) && (value as number) >= 1 && (value as number) <= MAX_BATTERY;
 
-/**
- * Entries as saved. JSON leaves undefined out, and a field that's left out takes its default on the next visit, so a
- * cleared number is saved as null.
- */
-type Saved = { [K in keyof Entries]: Exclude<Entries[K], undefined> | (undefined extends Entries[K] ? null : never) };
+type Saved = SavedEntries<Entries>;
+const { toSaved, fromSaved } = savedEntries<Entries>();
 
-const swap = (value: object, empty: null | undefined) =>
-  Object.fromEntries(Object.entries(value).map(([key, field]) => [key, field ?? empty]));
-const toSaved = (entries: Entries) => swap(entries, null) as Saved;
-const fromSaved = (saved: Saved) => swap(saved, undefined) as Entries;
+export const EMPTY_SAVED = toSaved(EMPTY);
 
-const EMPTY_SAVED = toSaved(EMPTY);
-
-/** Entries saved on an earlier visit, if they still make sense. */
-function validRate(rate: string) {
+/** A measured Enerchi rate as typed: blank, or a number of 0 or more with up to six decimals. */
+function validRate(rate: unknown): rate is string {
   return typeof rate === 'string' && (rate === '' || /^(?:\d{1,7}\.?\d{0,6}|\.\d{1,6})$/.test(rate));
 }
 
-function parseEntries(saved: unknown): Saved | undefined {
+/**
+ * Entries saved on an earlier visit or carried by a link, if they still make sense. A measured rate the field would
+ * not take is left blank and the rest of the setup is kept, and each number is held to its field's range.
+ */
+export function parseEntries(saved: unknown): Saved | undefined {
   if (!saved || typeof saved !== 'object') return undefined;
   const partial: Partial<Entries> = fromSaved(saved as Saved);
   const entries: Entries = { ...EMPTY, ...partial, cheese: { ...EMPTY.cheese, ...partial.cheese } };
+  if (!validRate(entries.measured)) entries.measured = '';
   const valid =
     validBonuses(entries) &&
-    validRate(entries.measured) &&
     [entries.weapon, entries.base, entries.charm, entries.outsideCheese, ...Object.values(entries.cheese)].every(
       (value) => typeof value === 'string',
     ) &&
@@ -130,21 +144,21 @@ function parseEntries(saved: unknown): Saved | undefined {
     [entries.highest, entries.entry, entries.exit, entries.target].every(isLevel) &&
     entries.entry <= entries.highest &&
     entries.exit <= entries.entry;
-  return valid ? toSaved(entries) : undefined;
+  if (!valid) return undefined;
+  return toSaved(
+    bonusesWithinRange({
+      ...entries,
+      enerchi: withinRange(entries.enerchi, 0, 1_000_000),
+      fragments: withinRange(entries.fragments, 0, 1_000_000),
+    }),
+  );
 }
 
-const itemHref = (type: string) => `/items/${type.replaceAll('_', '-')}`;
-
-const thClasses = 'px-3 py-3 text-right text-sm font-semibold text-zinc-950 dark:text-white';
-const leftThClasses = 'px-3 py-3 text-left text-sm font-semibold text-zinc-950 dark:text-white';
-const firstThClasses = 'py-3 pr-3 pl-4 text-left text-sm font-semibold text-zinc-950 sm:pl-6 dark:text-white';
-const tdClasses = 'whitespace-nowrap px-3 py-3 text-right text-sm tabular-nums text-zinc-600 dark:text-zinc-400';
-const firstTdClasses = 'whitespace-nowrap py-3 pr-3 pl-4 text-sm text-zinc-950 sm:pl-6 dark:text-white';
+const firstTdClasses = `whitespace-nowrap ${plainFirstTdClasses}`;
 /** A row's first cell, marked up as its header. */
 const rowHeaderClasses = `${firstTdClasses} text-left font-normal`;
 const totalTdClasses =
   'whitespace-nowrap px-3 py-3 text-right text-sm font-semibold tabular-nums text-zinc-950 dark:text-white';
-const strongClasses = 'font-semibold text-zinc-950 dark:text-white';
 const headingClasses = 'text-base font-semibold text-zinc-950 dark:text-white';
 const noteClasses = 'mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400';
 
@@ -156,6 +170,24 @@ const signed = (value: number) => `${value > 0 ? '+' : value < 0 ? '−' : ''}${
 
 /** The entries that change catch rates. */
 type Gear = Pick<Entries, 'weapon' | 'base' | 'charm' | keyof RegionalBonuses>;
+
+/**
+ * What a measured Enerchi rate was measured with: the trap and the Training Grounds cheese. A change to any of them
+ * clears the rate, and removes a gear load's "Undo", which would put an older rate back.
+ */
+const AFFECTS_RATE: readonly (keyof Gear | 'outsideCheese')[] = [
+  'weapon',
+  'base',
+  'charm',
+  'goldenShield',
+  'riftstalker',
+  'bonuses',
+  'dragonsMight',
+  'bonusPower',
+  'bonusLuck',
+  'umbraFloor',
+  'outsideCheese',
+];
 
 function setupFor(gear: Gear, stage: string, cheese: string, level: number): Setup {
   return {
@@ -224,20 +256,7 @@ export function FuromaRiftCalculator({
     setSaved((current) => {
       const previous = fromSaved(current);
       const next = update(previous);
-      const affectsRate: (keyof Gear | 'outsideCheese')[] = [
-        'weapon',
-        'base',
-        'charm',
-        'goldenShield',
-        'riftstalker',
-        'bonuses',
-        'dragonsMight',
-        'bonusPower',
-        'bonusLuck',
-        'umbraFloor',
-        'outsideCheese',
-      ];
-      return toSaved(affectsRate.some((key) => previous[key] !== next[key]) ? { ...next, measured: '' } : next);
+      return toSaved(AFFECTS_RATE.some((key) => previous[key] !== next[key]) ? { ...next, measured: '' } : next);
     });
   const set =
     <K extends keyof Entries>(key: K) =>
@@ -400,13 +419,16 @@ function Calculator({
 
   const cheeseName = (type: string) => catalog.cheeseName.get(type) ?? type;
   const hunted = levelsHunted(entry, exit);
+  const gear = { 'a Rift weapon': entries.weapon, 'a base': entries.base };
+  const missingRows = missing.map((n) => ({ level: n, cheese: cheeseName(entries.cheese[String(n)] ?? '') }));
 
   return (
     <>
       <CalculatorWorkspace
         location="furoma-rift"
         title="Your battery cycle"
-        figure={result && formatNumber(result.cycle.totals.hunts) + ' hunts'}
+        figure={result && formatCount(result.cycle.totals.hunts, 'hunt')}
+        message={levels ? missingRows.map(noData).join(' ') : gearPrompt(gear)}
         longForm
         breakdown={result ? 'Battery levels and costs' : undefined}
         summary={
@@ -414,19 +436,20 @@ function Calculator({
             {levels && (
               <Headline
                 result={result}
-                missing={missing.map((n) => ({ level: n, cheese: cheeseName(entries.cheese[String(n)] ?? '') }))}
+                missing={missingRows}
                 entry={entry}
                 exit={exit}
                 outsideCheese={cheeseName(outsideCheese)}
               />
             )}
-            {!levels && <GearPrompt required={{ 'a Rift weapon': entries.weapon, 'a base': entries.base }} />}
+            {!levels && <GearPrompt required={gear} />}
           </>
         }
       >
         <form className="space-y-5" aria-label="Furoma Rift calculator" onSubmit={(e) => e.preventDefault()}>
           <GearLoader
-            key={outsideCheese}
+            // A measured rate that "Undo" would put back is for the trap and cheese it was measured with.
+            invalidatedBy={AFFECTS_RATE}
             entries={entries}
             onChange={loadGear}
             example={{ weapon: 'multi_crystal_laser_weapon', base: 'clockwork_base', measured: '' }}
@@ -462,7 +485,7 @@ function Calculator({
                 <RegionalBonusFields entries={entries} location={LOCATION} powerTypes={['rift']} onChange={loadGear} />
                 {entries.base && entries.base !== ATTUNED_INDUCTION_BASE && (
                   <p className={hintClasses}>
-                    The <PageLink href={itemHref(ATTUNED_INDUCTION_BASE)}>Attuned Enerchi Induction Base</PageLink> adds
+                    The <PageLink href={itemPath(ATTUNED_INDUCTION_BASE)}>Attuned Enerchi Induction Base</PageLink> adds
                     3 Enerchi and a Battery Fragment to every catch that drops some.
                   </p>
                 )}
@@ -570,7 +593,12 @@ function Calculator({
                       aria-invalid={!valid}
                       aria-describedby="rate-source"
                       placeholder={estimate === undefined ? 'Your average' : estimate.toFixed(2)}
-                      onChange={(e) => set('measured')(e.target.value)}
+                      onChange={(e) => {
+                        // Digits and one decimal point. A comma counts as the point, as many locales write "2,5".
+                        const typed = cleanNumber(e.target.value, true, true);
+                        // A lone point is the start of ".5". Anything else the field can't hold is left out.
+                        if (validRate(typed) || typed === '.') set('measured')(typed);
+                      }}
                     />
                   </label>
                   <span className={hintClasses} id="rate-source">
@@ -600,7 +628,7 @@ function Calculator({
           </div>
           <StartOver
             value={entries}
-            empty={JSON.stringify(toSaved(entries)) === JSON.stringify(EMPTY_SAVED)}
+            empty={sameEntries(toSaved(entries), EMPTY_SAVED)}
             onClear={() => loadGear(EMPTY)}
             onRestore={loadGear}
             plan={toSaved(entries)}
@@ -650,6 +678,10 @@ function LevelPicker({
     </label>
   );
 }
+
+/** Why a battery level has no estimate, as the result's status says it. The headline says the same on the page. */
+const noData = (row: { level: number; cheese: string }) =>
+  `No Pagoda attraction data for ${row.cheese || 'that cheese'} at battery ${row.level}.`;
 
 function Headline({
   result,
@@ -703,7 +735,7 @@ function Headline({
             You need {formatNumber(firstCharge.short)} more Enerchi
             {!firstCharge.stalled && (
               <>
-                , about {formatNumber(firstCharge.hunts)} hunts with {outsideCheese}
+                , about {formatCount(firstCharge.hunts, 'hunt')} with {outsideCheese}
               </>
             )}
             .
@@ -724,7 +756,7 @@ function Headline({
             You’ll need {formatNumber(-wholeNet(balance.net))} more Enerchi
             {!perCycle.stalled && (
               <>
-                , about {formatNumber(perCycle.hunts)} hunts with {outsideCheese}
+                , about {formatCount(perCycle.hunts, 'hunt')} with {outsideCheese}
               </>
             )}
             .
@@ -784,7 +816,7 @@ function LevelTable({ cycle, cheeseName }: { cycle: WholeCycle; cheeseName: (typ
                 data-wide=""
                 className="px-3 py-3 text-sm whitespace-nowrap text-zinc-600 dark:text-zinc-400"
               >
-                <PageLink href={itemHref(row.cheese)}>{cheeseName(row.cheese)}</PageLink>
+                <PageLink href={itemPath(row.cheese)}>{cheeseName(row.cheese)}</PageLink>
               </td>
               <td data-label="Catch rate" className={tdClasses}>
                 {percent(row.catchRate)}
@@ -885,7 +917,7 @@ function LootTable({ cycle, cheeseName }: { cycle: WholeCycle; cheeseName: (type
             {cycle.cheese.map((row) => (
               <tr key={row.cheese}>
                 <th scope="row" className={rowHeaderClasses}>
-                  <PageLink href={itemHref(row.cheese)}>{cheeseName(row.cheese)}</PageLink>
+                  <PageLink href={itemPath(row.cheese)}>{cheeseName(row.cheese)}</PageLink>
                 </th>
                 <td className={tdClasses}>{signed(-row.pieces)}</td>
               </tr>
@@ -893,7 +925,7 @@ function LootTable({ cycle, cheeseName }: { cycle: WholeCycle; cheeseName: (type
             {cycle.loot.map((row) => (
               <tr key={row.type}>
                 <th scope="row" className={rowHeaderClasses}>
-                  <PageLink href={itemHref(row.type)}>{LOOT_NAME.get(row.type)}</PageLink>
+                  <PageLink href={itemPath(row.type)}>{LOOT_NAME.get(row.type)}</PageLink>
                 </th>
                 <td className={tdClasses}>{signed(row.amount)}</td>
               </tr>
@@ -979,12 +1011,12 @@ function Notes() {
       <p className={noteClasses}>
         At battery level 10, a catch costs {top.catch} Enerchi, a miss costs {top.miss}, and a pillage costs{' '}
         {top.pillage}. The estimate assumes mice pillage on a quarter of misses. A{' '}
-        <PageLink href={itemHref('shielding_trinket')}>Shielding Charm</PageLink> prevents pillaging. The battery drops
+        <PageLink href={itemPath('shielding_trinket')}>Shielding Charm</PageLink> prevents pillaging. The battery drops
         a level when that level’s Enerchi runs out. Retreating returns half the remaining Enerchi. The{' '}
-        <PageLink href={itemHref('rift_furoma_energy_trinket')}>Enerchi Charm</PageLink> adds 2 Enerchi per catch. The{' '}
-        <PageLink href={itemHref('rift_super_furoma_energy_trinket')}>Super Enerchi Charm</PageLink> adds 5. The{' '}
-        <PageLink href={itemHref('furoma_rift_energy_base')}>Enerchi Induction Base</PageLink> adds 2 when a mouse drops
-        Enerchi. <PageLink href={itemHref('unstable_broom_convertible')}>Unstable Brooms</PageLink> hold 25 to 300
+        <PageLink href={itemPath('rift_furoma_energy_trinket')}>Enerchi Charm</PageLink> adds 2 Enerchi per catch. The{' '}
+        <PageLink href={itemPath('rift_super_furoma_energy_trinket')}>Super Enerchi Charm</PageLink> adds 5. The{' '}
+        <PageLink href={itemPath('furoma_rift_energy_base')}>Enerchi Induction Base</PageLink> adds 2 when a mouse drops
+        Enerchi. <PageLink href={itemPath('unstable_broom_convertible')}>Unstable Brooms</PageLink> hold 25 to 300
         Enerchi, so they aren't counted.
       </p>
       <p className={noteClasses}>

@@ -14,14 +14,33 @@ import React, { useMemo } from 'react';
 
 import { ItemPicker, type PickerOption } from '@/components/item-picker';
 import { PageLink } from '@/components/page-link';
-import { CalculatorWorkspace, GearPrompt, Metrics, TableRegion } from '@/components/field-guide/calculator';
+import {
+  CalculatorWorkspace,
+  GearPrompt,
+  Metrics,
+  TableRegion,
+  bonusesWithinRange,
+  firstTdClasses,
+  firstThClasses,
+  gearPrompt,
+  labelClasses,
+  leftThClasses,
+  mousePath,
+  rowHeaderClasses,
+  strongClasses,
+  tdClasses,
+  thClasses,
+  withinRange,
+} from '@/components/field-guide/calculator';
 import styles from '@/components/field-guide/calculator.module.css';
 import { buildCatalog, type Catalog, type RawCatchRateData } from '@/lib/catch-rate/data';
+import { itemPath } from '@/lib/crafting';
 import { itemImageUrl } from '@/lib/image-urls';
+import { optionalNumber, sameEntries, savedEntries, type SavedEntries } from '@/lib/saved-entries';
 import { useStoredState } from '@/lib/use-stored-state';
-import { formatNumber } from '@/utils';
+import { formatCount, formatNumber } from '@/utils';
 
-import { NumberField, Toggle, labelClasses } from '../catch-rate-estimator/fields';
+import { NumberField, Toggle } from '../catch-rate-estimator/fields';
 import {
   ACOLYTE,
   BOXES,
@@ -83,23 +102,16 @@ const GOALS = [
   ...BOXES.slice(1).map((box) => ({ value: box.from, label: `${box.name} (catch ${formatNumber(box.from)})` })),
 ];
 
-const optionalNumber = (value: unknown) => value === undefined || (typeof value === 'number' && Number.isFinite(value));
+type Saved = SavedEntries<Entries>;
+const { toSaved, fromSaved } = savedEntries<Entries>();
+
+export const EMPTY_SAVED = toSaved(EMPTY);
 
 /**
- * Entries as saved. JSON leaves undefined out, and a field that's left out takes its default on the next visit, so a
- * cleared number is saved as null.
+ * Entries saved on an earlier visit or carried by a link, if they still make sense. Each number is held to its
+ * field's range.
  */
-type Saved = { [K in keyof Entries]: Exclude<Entries[K], undefined> | (undefined extends Entries[K] ? null : never) };
-
-const swap = (value: object, empty: null | undefined) =>
-  Object.fromEntries(Object.entries(value).map(([key, field]) => [key, field ?? empty]));
-const toSaved = (entries: Entries) => swap(entries, null) as Saved;
-const fromSaved = (saved: Saved) => swap(saved, undefined) as Entries;
-
-const EMPTY_SAVED = toSaved(EMPTY);
-
-/** Entries saved on an earlier visit, if they still make sense. */
-function parseEntries(saved: unknown): Saved | undefined {
+export function parseEntries(saved: unknown): Saved | undefined {
   if (!saved || typeof saved !== 'object') return undefined;
   const entries: Entries = { ...EMPTY, ...fromSaved(saved as Saved) };
   const valid =
@@ -113,20 +125,18 @@ function parseEntries(saved: unknown): Saved | undefined {
     ) &&
     CHAMBERS.some((chamber) => chamber.stage === entries.chamber) &&
     GOALS.some((goal) => goal.value === entries.goal);
-  return valid ? toSaved(entries) : undefined;
+  if (!valid) return undefined;
+  return toSaved(
+    bonusesWithinRange({
+      ...entries,
+      obelisk: withinRange(entries.obelisk, 0, OBELISK_CHARGE),
+      acolyteSand: withinRange(entries.acolyteSand, 0, 10_000),
+      sand: withinRange(entries.sand, 0, 1_000_000),
+      catches: withinRange(entries.catches, 0, 1_000_000),
+    }),
+  );
 }
 
-const itemHref = (type: string) => `/items/${type.replaceAll('_', '-')}`;
-const mouseHref = (type: string) => `/mice/${type.replaceAll('_', '-')}`;
-
-const thClasses = 'px-3 py-3 text-right text-sm font-semibold text-zinc-950 dark:text-white';
-const leftThClasses = 'px-3 py-3 text-left text-sm font-semibold text-zinc-950 dark:text-white';
-const firstThClasses = 'py-3 pr-3 pl-4 text-left text-sm font-semibold text-zinc-950 sm:pl-6 dark:text-white';
-const tdClasses = 'whitespace-nowrap px-3 py-3 text-right text-sm tabular-nums text-zinc-600 dark:text-zinc-400';
-const firstTdClasses = 'py-3 pr-3 pl-4 text-sm text-zinc-950 sm:pl-6 dark:text-white';
-/** A row's first cell, marked up as its header. */
-const rowHeaderClasses = `${firstTdClasses} text-left font-normal`;
-const strongClasses = 'font-semibold text-zinc-950 dark:text-white';
 const mutedClasses = 'mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400';
 
 const percent = (value: number) => `${(value * 100).toFixed(1)}%`;
@@ -261,19 +271,29 @@ function Calculator({
 
   const charmName = (step: StepKey) => catalog.charms.get(entries[CHARM_KEY[step]])?.name;
   const charging = (obelisk ?? 0) < OBELISK_CHARGE;
+  const gear = { 'a Rift weapon': entries.weapon, 'a base': entries.base };
+  // What the result's status says when there is no estimate, in the headline's words.
+  const message = !result
+    ? gearPrompt(gear)
+    : result.status === 'stalled'
+      ? `${STALL[result.step]} ${STALL_ADVICE}`
+      : result.status === 'done'
+        ? `You've caught the Absolute Acolyte ${formatNumber(result.catches)} times, enough for the ${boxFor(result.goal).name}.`
+        : undefined;
 
   return (
     <>
       <CalculatorWorkspace
         location="bristle-woods-rift"
         title="Your sand estimate"
-        figure={result?.status === 'ok' ? formatNumber(result.totalHunts) + ' hunts' : undefined}
+        figure={result?.status === 'ok' ? formatCount(result.totalHunts, 'hunt') : undefined}
+        message={message}
         longForm
         breakdown={steps ? 'Hunts by step' : undefined}
         summary={
           <>
             {result ? <Headline result={result} sand={Math.max(0, Math.floor(sand ?? 0))} /> : null}
-            {!result && <GearPrompt required={{ 'a Rift weapon': entries.weapon, 'a base': entries.base }} />}
+            {!result && <GearPrompt required={gear} />}
           </>
         }
       >
@@ -383,7 +403,7 @@ function Calculator({
           </div>
           <StartOver
             value={entries}
-            empty={JSON.stringify(toSaved(entries)) === JSON.stringify(EMPTY_SAVED)}
+            empty={sameEntries(toSaved(entries), EMPTY_SAVED)}
             onClear={() => loadGear(EMPTY)}
             onRestore={loadGear}
             plan={toSaved(entries)}
@@ -395,14 +415,14 @@ function Calculator({
       {steps && <StepTable steps={steps} charging={charging} />}
 
       <p className="mt-6 text-sm/6 text-zinc-600 dark:text-zinc-400">
-        Each hunt costs one <PageLink href={itemHref('rift_hourglass_sand_stat_item')}>Time Sand</PageLink>. A missed{' '}
-        <PageLink href={mouseHref(PALADIN)}>Portal Paladin</PageLink> steals one more. The estimate excludes sand you
+        Each hunt costs one <PageLink href={itemPath('rift_hourglass_sand_stat_item')}>Time Sand</PageLink>. A missed{' '}
+        <PageLink href={mousePath(PALADIN)}>Portal Paladin</PageLink> steals one more. The estimate excludes sand you
         find in the chamber or on your way back. It uses the same average Rift loot per catch for every mouse, from{' '}
         <PageLink href="https://www.mhct.win/">MHCT</PageLink> hunts with{' '}
-        <PageLink href={itemHref('runic_string_cheese')}>Runic String Cheese</PageLink>. Once the{' '}
-        <PageLink href={mouseHref(ACOLYTE)}>Absolute Acolyte</PageLink> runs out of sand, the estimate assumes a 50%
+        <PageLink href={itemPath('runic_string_cheese')}>Runic String Cheese</PageLink>. Once the{' '}
+        <PageLink href={mousePath(ACOLYTE)}>Absolute Acolyte</PageLink> runs out of sand, the estimate assumes a 50%
         chance to attract him with a{' '}
-        <PageLink href={itemHref('rift_anti_skele_trinket')}>Rift Antiskele Charm</PageLink> and 40% without. The{' '}
+        <PageLink href={itemPath('rift_anti_skele_trinket')}>Rift Antiskele Charm</PageLink> and 40% without. The{' '}
         <PageLink href="/guides/bristle-woods-rift">Bristle Woods Rift guide</PageLink> explains the chamber.
       </p>
     </>
@@ -430,6 +450,7 @@ const STALL: Record<StepKey, string> = {
   drain: 'This setup catches nothing while draining the Absolute Acolyte.',
   catch: "This setup can't catch the Absolute Acolyte.",
 };
+const STALL_ADVICE = 'Try a stronger weapon or more luck.';
 
 function Headline({ result, sand }: { result: Plan; sand: number }) {
   if (result.status === 'done') {
@@ -446,7 +467,7 @@ function Headline({ result, sand }: { result: Plan; sand: number }) {
         <p>
           <strong className={strongClasses}>{STALL[result.step]}</strong>
         </p>
-        <p className={mutedClasses}>Try a stronger weapon or more luck.</p>
+        <p className={mutedClasses}>{STALL_ADVICE}</p>
       </>
     );
   }

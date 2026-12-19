@@ -15,7 +15,7 @@ import { cleanNumber, findMouseByName, rankUp, type RankTitle } from '@/lib/rank
 import { WHOLE_NUMBERS_ONLY, useWholeNumbers } from '@/lib/whole-number';
 import { WISDOM_ITEM_URL } from '@/lib/titles';
 import { formatCount, formatNumber } from '@/utils';
-import { labelClasses } from '@/components/field-guide/calculator';
+import { hintClasses, labelClasses } from '@/components/field-guide/calculator';
 import styles from '@/components/field-guide/calculator.module.css';
 import { ItemPicker } from '@/components/item-picker';
 import { mouseImageUrl } from '@/lib/image-urls';
@@ -100,8 +100,6 @@ export function RankUpCalculatorFromUrl({ titles }: { titles: RankTitle[] }) {
     />
   );
 }
-
-const hintClasses = 'text-xs font-normal text-zinc-600 dark:text-zinc-400';
 
 export function RankUpCalculator({
   titles,
@@ -324,7 +322,7 @@ export function RankUpCalculator({
                 <GameImage src={target.image} width={54} height={54} className="shrink-0" />
                 <div>
                   <h2 className={styles.subheading}>Wisdom needed for {target.name}</h2>
-                  <p className="mt-1 text-3xl font-bold tracking-tight text-(--plum) tabular-nums">
+                  <p className="mt-1 text-3xl font-semibold tracking-tight text-(--plum) tabular-nums">
                     {formatNumber(needed)}
                   </p>
                 </div>

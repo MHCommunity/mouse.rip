@@ -9,6 +9,8 @@ import { trapStats } from '@/lib/catch-rate/engine';
 import clsx from 'clsx';
 import React, { type ChangeEvent } from 'react';
 
+import { cleanNumber } from '@/lib/rank-up';
+import { sameEntries } from '@/lib/saved-entries';
 import { useStoredState } from '@/lib/use-stored-state';
 import { WHOLE_NUMBERS_ONLY, useWholeNumbers } from '@/lib/whole-number';
 
@@ -22,6 +24,11 @@ import {
   CalculatorWorkspace,
   Metrics,
   TableRegion,
+  firstThClasses,
+  mousePath,
+  strongClasses,
+  tdClasses,
+  thClasses,
 } from '@/components/field-guide/calculator';
 import styles from '@/components/field-guide/calculator.module.css';
 import { SectionHeading } from '@/components/section-heading';
@@ -58,12 +65,8 @@ export interface Island {
 
 const checkboxLabelClasses = 'flex min-h-6 items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300';
 
-const firstThClasses = 'py-3 pr-3 pl-4 text-left text-sm font-semibold text-zinc-950 sm:pl-6 dark:text-white';
-const thClasses = 'px-3 py-3 text-right text-sm font-semibold text-zinc-950 dark:text-white';
 const firstTdClasses =
   'py-3 pr-3 pl-4 text-left text-sm font-medium whitespace-nowrap text-zinc-950 sm:pl-6 dark:text-white';
-const tdClasses = 'whitespace-nowrap px-3 py-3 text-right text-sm tabular-nums text-zinc-600 dark:text-zinc-400';
-const strongClasses = 'font-semibold text-zinc-950 dark:text-white';
 
 const phaseLabel = (phase: Phase, boss: string, bossInText: string) =>
   ({ island: 'Island', warden: boss, 'past-warden': `Past the ${bossInText}`, treasure: 'Treasure' })[phase];
@@ -75,7 +78,7 @@ function BossNames({ boss }: { boss: Boss }) {
       {boss.mice.map((mouse, i) => (
         <React.Fragment key={mouse.type}>
           {i > 0 && (i < boss.mice.length - 1 ? ', ' : boss.mice.length > 2 ? ', or ' : ' or ')}
-          <PageLink href={`/mice/${mouse.type.replaceAll('_', '-')}`}>{mouse.name}</PageLink>
+          <PageLink href={mousePath(mouse.type)}>{mouse.name}</PageLink>
         </React.Fragment>
       ))}
     </>
@@ -100,7 +103,7 @@ interface Entries {
   oculus: number;
 }
 
-const EMPTY: Entries = {
+export const EMPTY: Entries = {
   powerType: 'arcane',
   highAltitude: false,
   tiles: ['shrine', 'glass', 'ore', 'cache'],
@@ -117,32 +120,29 @@ const isTile = (value: unknown): value is Tile => TILES.includes(value as Tile);
 
 const DECIMAL = /^\d*\.?\d*$/;
 
-/** Digits and one decimal point. A comma counts as the point, as many locales write "72,5". */
-const decimalInput = (value: string) => {
-  const [whole, ...rest] = value
-    .replaceAll(',', '.')
-    .replace(/[^0-9.]/g, '')
-    .split('.');
-  return rest.length > 0 ? `${whole}.${rest.join('')}` : whole;
-};
-
-/** Entries saved on an earlier visit, if they still make sense. */
-function parseEntries(saved: unknown): Entries | undefined {
+/**
+ * Entries saved on an earlier visit or carried by a link, if they still make sense. A typed number that doesn't
+ * (the boss catch-rate field once let through a second decimal point) is left blank and the rest of the setup is kept.
+ */
+export function parseEntries(saved: unknown): Entries | undefined {
   if (!saved || typeof saved !== 'object') return undefined;
   const entries = { ...EMPTY, ...saved } as Entries;
-  // The boss catch-rate field once let through a second decimal point. Lose that one field, not the whole setup.
-  if (typeof entries.wardenRate !== 'string' || !DECIMAL.test(entries.wardenRate)) entries.wardenRate = '';
+  for (const key of ['power', 'luck', 'wardenRate'] as const) {
+    if (typeof entries[key] !== 'string' || !DECIMAL.test(entries[key])) entries[key] = '';
+  }
   const valid =
     typeof entries.powerType === 'string' &&
     Array.isArray(entries.tiles) &&
     entries.tiles.length === 4 &&
     entries.tiles.every(isTile) &&
-    [entries.power, entries.luck].every((value) => typeof value === 'string' && DECIMAL.test(value)) &&
     [entries.highAltitude, entries.windBefore, entries.windAfter].every((value) => typeof value === 'boolean') &&
     [1, 2, 3, 4].includes(entries.shrines) &&
     (OCULUS_LEVELS as readonly number[]).includes(entries.oculus);
   return valid ? entries : undefined;
 }
+
+/** What the result says, on the page and in its status, until there is a trap power to estimate from. */
+const NO_ESTIMATE = 'Enter your trap power to see the loot estimate. Leave luck blank for zero.';
 
 const percent = (value: number, digits = 1) => `${(value * 100).toFixed(digits)}%`;
 const amount = (value: number) => value.toFixed(2);
@@ -236,7 +236,7 @@ export function FloatingIslandsCalculator({ islands }: { islands: Island[] }) {
         location="floating-islands"
         title="Expected loot"
         figure={headline && amount(headline.total.glass) + ' Sky Glass'}
-
+        message={NO_ESTIMATE}
         breakdown={result ? 'Compare retreat points' : undefined}
         summary={
           <>
@@ -302,7 +302,7 @@ export function FloatingIslandsCalculator({ islands }: { islands: Island[] }) {
                 </ul>
               </>
             ) : null}
-            {!result && <p>Enter your trap power to see the loot estimate. Leave luck blank for zero.</p>}
+            {!result && <p>{NO_ESTIMATE}</p>}
           </>
         }
       >
@@ -392,7 +392,10 @@ export function FloatingIslandsCalculator({ islands }: { islands: Island[] }) {
                   autoComplete="off"
                   placeholder={computedWarden !== undefined ? (computedWarden * 100).toFixed(1) : 'e.g. 50'}
                   value={wardenRate}
-                  onChange={(e: ChangeEvent<HTMLInputElement>) => set('wardenRate')(decimalInput(e.target.value))}
+                  // Digits and one decimal point. A comma counts as the point, as many locales write "72,5".
+                  onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                    set('wardenRate')(cleanNumber(e.target.value, true, true))
+                  }
                 />
                 <span className="text-xs font-normal text-zinc-500 dark:text-zinc-400">
                   Leave blank to calculate it from your power and luck.
@@ -445,7 +448,7 @@ export function FloatingIslandsCalculator({ islands }: { islands: Island[] }) {
           </div>
           <StartOver
             value={entries}
-            empty={JSON.stringify(entries) === JSON.stringify(EMPTY)}
+            empty={sameEntries(entries, EMPTY)}
             onClear={() => setEntries(EMPTY)}
             onRestore={setEntries}
             plan={entries}
@@ -486,7 +489,7 @@ export function FloatingIslandsCalculator({ islands }: { islands: Island[] }) {
               {island?.label} {highAltitude ? 'high' : 'low'} altitude mice
             </SectionHeading>
             <p className="mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400">
-              Rates assume Cloud Cheesecake, {/^[aeiou]/i.test(island?.label ?? '') ? 'an' : 'a'} {island?.label} trap
+              Rates assume Cloud Cheesecake, {/^[aeiou]/i.test(island?.label ?? '') ? 'an' : 'a'} {island?.label} trap,
               and no charm.
               {!highAltitude && " Daydreamer and Kite Flyer don't drop Sky Glass or Sky Ore."}
             </p>
@@ -509,7 +512,7 @@ export function FloatingIslandsCalculator({ islands }: { islands: Island[] }) {
                   {mice.map((mouse, i) => (
                     <tr key={mouse.type}>
                       <th scope="row" className={firstTdClasses}>
-                        <PageLink href={`/mice/${mouse.type.replaceAll('_', '-')}`}>{mouse.name}</PageLink>
+                        <PageLink href={mousePath(mouse.type)}>{mouse.name}</PageLink>
                       </th>
                       <td className={tdClasses}>{percent(mouse.rate)}</td>
                       <td className={clsx(tdClasses, 'text-zinc-950 dark:text-white')}>

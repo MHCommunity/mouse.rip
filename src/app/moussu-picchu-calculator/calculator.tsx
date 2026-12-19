@@ -14,16 +14,36 @@ import React, { useMemo } from 'react';
 
 import { ItemPicker, type PickerOption } from '@/components/item-picker';
 import { PageLink } from '@/components/page-link';
-import { CalculatorWorkspace, GearPrompt, Metrics, TableRegion } from '@/components/field-guide/calculator';
+import {
+  CalculatorWorkspace,
+  GearPrompt,
+  Metrics,
+  TableRegion,
+  bonusesWithinRange,
+  firstThClasses,
+  gearPrompt,
+  hintClasses,
+  labelClasses,
+  leftThClasses,
+  mousePath,
+  rowHeaderClasses,
+  strongClasses,
+  tdClasses,
+  thClasses,
+  totalRowClasses,
+  withinRange,
+} from '@/components/field-guide/calculator';
 import styles from '@/components/field-guide/calculator.module.css';
 import { buildCatalog, type Catalog, type RawCatchRateData } from '@/lib/catch-rate/data';
 import type { Setup } from '@/lib/catch-rate/engine';
 import { EMPTY_SETUP } from '@/lib/catch-rate/options';
+import { itemPath } from '@/lib/crafting';
 import { itemImageUrl } from '@/lib/image-urls';
+import { optionalNumber, sameEntries, swapCleared, type SavedEntries } from '@/lib/saved-entries';
 import { useStoredState } from '@/lib/use-stored-state';
-import { formatNumber } from '@/utils';
+import { formatCount, formatNumber } from '@/utils';
 
-import { NumberField, Toggle, hintClasses, labelClasses } from '../catch-rate-estimator/fields';
+import { NumberField, Toggle } from '../catch-rate-estimator/fields';
 import {
   BOSS,
   CONDENSER_BASE,
@@ -90,22 +110,20 @@ const FUEL_OPTIONS = [
   { value: 100, label: 'At 100% (Storm max)' },
 ];
 
-const optionalNumber = (value: unknown) => value === undefined || (typeof value === 'number' && Number.isFinite(value));
+/** The inventory is a group of number fields inside the entries, so its cleared numbers are saved as null too. */
+type Saved = Omit<SavedEntries<Entries>, 'bag'> & { bag: SavedEntries<Entries['bag']> };
 
-/** A cleared number as saved: null, since JSON leaves undefined out and a field that's left out takes its default. */
-type Cleared<T> = { [K in keyof T]: Exclude<T[K], undefined> | (undefined extends T[K] ? null : never) };
-type Saved = Omit<Cleared<Entries>, 'bag'> & { bag: Cleared<Entries['bag']> };
-
-const swap = (value: object, empty: null | undefined) =>
-  Object.fromEntries(Object.entries(value).map(([key, field]) => [key, field ?? empty]));
-const toSaved = (entries: Entries) => ({ ...swap(entries, null), bag: swap(entries.bag, null) }) as Saved;
+const toSaved = (entries: Entries) => ({ ...swapCleared(entries, null), bag: swapCleared(entries.bag, null) }) as Saved;
 const fromSaved = (saved: Saved) =>
-  ({ ...swap(saved, undefined), bag: saved.bag && swap(saved.bag, undefined) }) as Entries;
+  ({ ...swapCleared(saved, undefined), bag: saved.bag && swapCleared(saved.bag, undefined) }) as Entries;
 
-const EMPTY_SAVED = toSaved(EMPTY);
+export const EMPTY_SAVED = toSaved(EMPTY);
 
-/** Entries saved on an earlier visit, if they still make sense. */
-function parseEntries(saved: unknown): Saved | undefined {
+/**
+ * Entries saved on an earlier visit or carried by a link, if they still make sense. Each number is held to its
+ * field's range.
+ */
+export function parseEntries(saved: unknown): Saved | undefined {
   if (!saved || typeof saved !== 'object') return undefined;
   const partial: Partial<Entries> = fromSaved(saved as Saved);
   const entries: Entries = { ...EMPTY, ...partial, bag: { ...EMPTY.bag, ...partial.bag } };
@@ -121,7 +139,16 @@ function parseEntries(saved: unknown): Saved | undefined {
       optionalNumber,
     ) &&
     FUEL_OPTIONS.some((option) => option.value === entries.fuelAt);
-  return valid ? toSaved(entries) : undefined;
+  if (!valid) return undefined;
+  return toSaved(
+    bonusesWithinRange({
+      ...entries,
+      targetScales: withinRange(entries.targetScales, 0, 100_000),
+      bag: Object.fromEntries(
+        Object.entries(entries.bag).map(([key, count]) => [key, withinRange(count, 0, 1_000_000)]),
+      ) as Entries['bag'],
+    }),
+  );
 }
 
 const BAG_FIELDS: { key: keyof Bag; label: string; type: string }[] = [
@@ -135,16 +162,6 @@ const BAG_FIELDS: { key: keyof Bag; label: string; type: string }[] = [
   { key: 'dragonvine', label: 'Dragonvine Cheese', type: 'dragonvine_cheese' },
   { key: 'scales', label: 'Dragon Scale', type: 'dragon_scale_crafting_item' },
 ];
-
-const itemHref = (type: string) => `/items/${type.replaceAll('_', '-')}`;
-
-const thClasses = 'px-3 py-3 text-right text-sm font-semibold text-zinc-950 dark:text-white';
-const leftThClasses = 'px-3 py-3 text-left text-sm font-semibold text-zinc-950 dark:text-white';
-const firstThClasses = 'py-3 pr-3 pl-4 text-left text-sm font-semibold text-zinc-950 sm:pl-6 dark:text-white';
-const tdClasses = 'whitespace-nowrap px-3 py-3 text-right text-sm tabular-nums text-zinc-600 dark:text-zinc-400';
-const firstTdClasses = 'py-3 pr-3 pl-4 text-left text-sm font-normal text-zinc-950 sm:pl-6 dark:text-white';
-const strongClasses = 'font-semibold text-zinc-950 dark:text-white';
-const totalRowClasses = 'border-t-2 border-zinc-300 font-semibold dark:border-zinc-700';
 
 const hunts = (value: number) => formatNumber(Math.ceil(value - 1e-9));
 const percent = (value: number) => `${(value * 100).toFixed(1)}%`;
@@ -340,6 +357,12 @@ function Calculator({
 
   const trapName = (side: Side) => catalog.weapons.get(entries[side])?.name ?? '';
   const condenser = entries.base === CONDENSER_BASE;
+  const gear = {
+    'an Arcane weapon': entries.arcane,
+    'a Shadow weapon': entries.shadow,
+    'a Draconic weapon': entries.draconic,
+    'a base': entries.base,
+  };
 
   return (
     <>
@@ -348,9 +371,10 @@ function Calculator({
         title="Your climb"
         figure={
           result && !condenser && !result.complete && !result.stalls.length && Number.isFinite(result.totalHunts)
-            ? formatNumber(routeHunts(result)) + ' hunts'
+            ? formatCount(routeHunts(result), 'hunt')
             : undefined
         }
+        message={result ? noRoute(result, entries.targetScales ?? 0, condenser) : gearPrompt(gear)}
         longForm
         breakdown={phases ? 'Hunts by step' : undefined}
         summary={
@@ -358,10 +382,10 @@ function Calculator({
             {result && condenser && !result.complete ? (
               <>
                 <p>
-                  <strong className={strongClasses}>The Storm Condenser Base stops wind and rain from rising.</strong>
+                  <strong className={strongClasses}>{CONDENSER_STOPS}</strong>
                 </p>
                 <p className="mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400">
-                  Try another base, such as the <PageLink href={itemHref('forecaster_base')}>Forecaster Base</PageLink>.
+                  Try another base, such as the <PageLink href={itemPath('forecaster_base')}>Forecaster Base</PageLink>.
                 </p>
               </>
             ) : result ? (
@@ -386,16 +410,7 @@ function Calculator({
                   )}
                 </p>
               )}
-            {!result && (
-              <GearPrompt
-                required={{
-                  'an Arcane weapon': entries.arcane,
-                  'a Shadow weapon': entries.shadow,
-                  'a Draconic weapon': entries.draconic,
-                  'a base': entries.base,
-                }}
-              />
-            )}
+            {!result && <GearPrompt required={gear} />}
           </>
         }
       >
@@ -475,7 +490,7 @@ function Calculator({
                 entries.base !== 'forecaster_base' &&
                 entries.base !== CONDENSER_BASE && (
                   <p className={hintClasses}>
-                    The <PageLink href={itemHref('forecaster_base')}>Forecaster Base</PageLink> doubles the intensity
+                    The <PageLink href={itemPath('forecaster_base')}>Forecaster Base</PageLink> doubles the intensity
                     each catch adds.
                   </p>
                 )
@@ -531,7 +546,7 @@ function Calculator({
           </div>
           <StartOver
             value={entries}
-            empty={JSON.stringify(toSaved(entries)) === JSON.stringify(EMPTY_SAVED)}
+            empty={sameEntries(toSaved(entries), EMPTY_SAVED)}
             onClear={() => loadGear(EMPTY)}
             onRestore={loadGear}
             plan={toSaved(entries)}
@@ -560,9 +575,25 @@ const EXTRA_SCALE_TRAPS = new Set([
 
 const ELEMENT_NAME: Record<Stall['element'], string> = { wind: 'Wind', rain: 'Rain', storm: 'Storm' };
 
+const CONDENSER_STOPS = 'The Storm Condenser Base stops wind and rain from rising.';
+const NO_TARGET = 'Enter how many Dragon Scales you want.';
+const NO_ROUTE = "This setup can't complete the run. Check the catch rates by phase and try another trap.";
+
+/** A result with no hunt count, in a sentence for the result's status. The summary says the same on the page. */
+function noRoute(result: Plan, target: number, condenser: boolean) {
+  if (result.complete) {
+    return target <= 0 ? NO_TARGET : `You already have the ${formatNumber(target)} Dragon Scales you want.`;
+  }
+  if (condenser) return CONDENSER_STOPS;
+  if (result.stalls.length > 0) {
+    return result.stalls.map((stall) => `${ELEMENT_NAME[stall.element]} stops rising at ${stall.level}.`).join(' ');
+  }
+  return Number.isFinite(result.totalHunts) ? undefined : NO_ROUTE;
+}
+
 function Headline({ result, target }: { result: Plan; target: number }) {
   if (result.complete) {
-    if (target <= 0) return <p>Enter how many Dragon Scales you want.</p>;
+    if (target <= 0) return <p>{NO_TARGET}</p>;
     return (
       <p>
         You already have the <strong className={strongClasses}>{formatNumber(target)}</strong> Dragon Scales you want.
@@ -590,7 +621,7 @@ function Headline({ result, target }: { result: Plan; target: number }) {
     );
   }
   if (!Number.isFinite(result.totalHunts)) {
-    return <p>This setup can't complete the run. Check the catch rates by phase and try another trap.</p>;
+    return <p>{NO_ROUTE}</p>;
   }
   return (
     <>
@@ -614,7 +645,7 @@ function RouteTable({ result, phases, trapName }: { result: Plan; phases: Phases
     key: 'arcanevine',
     what: (
       <>
-        Collect <PageLink href={itemHref('arcanevine_crafting_item')}>Arcanevine</PageLink>
+        Collect <PageLink href={itemPath('arcanevine_crafting_item')}>Arcanevine</PageLink>
         {!strongArcane && <> until wind reaches 100%</>}
       </>
     ),
@@ -627,7 +658,7 @@ function RouteTable({ result, phases, trapName }: { result: Plan; phases: Phases
     key: 'shadowvine',
     what: (
       <>
-        Collect <PageLink href={itemHref('shadowvine_crafting_item')}>Shadowvine</PageLink>
+        Collect <PageLink href={itemPath('shadowvine_crafting_item')}>Shadowvine</PageLink>
         {strongArcane && <> until rain reaches 100%</>}
       </>
     ),
@@ -641,8 +672,8 @@ function RouteTable({ result, phases, trapName }: { result: Plan; phases: Phases
       key: 'potions',
       what: (
         <>
-          Collect <PageLink href={itemHref('wind_cheese_potion')}>Windy</PageLink> and{' '}
-          <PageLink href={itemHref('rain_cheese_potion')}>Rainy Potions</PageLink>
+          Collect <PageLink href={itemPath('wind_cheese_potion')}>Windy</PageLink> and{' '}
+          <PageLink href={itemPath('rain_cheese_potion')}>Rainy Potions</PageLink>
         </>
       ),
       cheese: 'glowing_gruyere_cheese',
@@ -671,7 +702,7 @@ function RouteTable({ result, phases, trapName }: { result: Plan; phases: Phases
       key: 'scales',
       what: (
         <>
-          Collect <PageLink href={itemHref('dragon_scale_crafting_item')}>Dragon Scales</PageLink> at Storm max
+          Collect <PageLink href={itemPath('dragon_scale_crafting_item')}>Dragon Scales</PageLink> at Storm max
         </>
       ),
       cheese: 'dragonvine_cheese',
@@ -700,7 +731,7 @@ function RouteTable({ result, phases, trapName }: { result: Plan; phases: Phases
         <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
           {rows.map((row, index) => (
             <tr key={row.key}>
-              <th scope="row" className={firstTdClasses}>
+              <th scope="row" className={rowHeaderClasses}>
                 <span className="mr-2 text-zinc-500 tabular-nums dark:text-zinc-400">{index + 1}.</span>
                 {row.what}
               </th>
@@ -709,7 +740,7 @@ function RouteTable({ result, phases, trapName }: { result: Plan; phases: Phases
                 data-wide=""
                 className="px-3 py-3 text-sm text-zinc-600 dark:text-zinc-400"
               >
-                <PageLink href={itemHref(row.cheese)}>{row.cheeseName}</PageLink>
+                <PageLink href={itemPath(row.cheese)}>{row.cheeseName}</PageLink>
                 {row.trap && <>, {row.trap}</>}
               </td>
               <td data-label="Hunts" className={clsx(tdClasses, 'text-zinc-950 dark:text-white')}>
@@ -718,7 +749,7 @@ function RouteTable({ result, phases, trapName }: { result: Plan; phases: Phases
             </tr>
           ))}
           <tr className={totalRowClasses}>
-            <th scope="row" className={clsx(firstTdClasses, 'text-left font-semibold')} colSpan={2}>
+            <th scope="row" className={clsx(rowHeaderClasses, 'text-left font-semibold')} colSpan={2}>
               Total
             </th>
             <td data-label="Hunts" className={clsx(tdClasses, 'text-zinc-950 dark:text-white')}>
@@ -757,8 +788,8 @@ function ShoppingTable({ result, bag }: { result: Plan; bag: Entries['bag'] }) {
         <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
           {rows.map((row) => (
             <tr key={row.key}>
-              <th scope="row" className={clsx(firstTdClasses, 'whitespace-nowrap')}>
-                <PageLink href={itemHref(row.type)}>{row.label}</PageLink>
+              <th scope="row" className={clsx(rowHeaderClasses, 'whitespace-nowrap')}>
+                <PageLink href={itemPath(row.type)}>{row.label}</PageLink>
               </th>
               <td data-label="Needed" className={tdClasses}>
                 {hunts(row.need.needed)}
@@ -773,8 +804,8 @@ function ShoppingTable({ result, bag }: { result: Plan; bag: Entries['bag'] }) {
           ))}
           {result.fuel > 0 && (
             <tr>
-              <th scope="row" className={clsx(firstTdClasses, 'whitespace-nowrap')}>
-                <PageLink href={itemHref('tiki_fuel_stat_item')}>Fire Bowl Fuel</PageLink>
+              <th scope="row" className={clsx(rowHeaderClasses, 'whitespace-nowrap')}>
+                <PageLink href={itemPath('tiki_fuel_stat_item')}>Fire Bowl Fuel</PageLink>
               </th>
               <td data-label="Needed" className={tdClasses}>
                 {hunts(result.fuel)}
@@ -824,7 +855,7 @@ function PhaseTable({ phases, condenser }: { phases: Phases; condenser: boolean 
           <React.Fragment key={group.boss}>
             {index > 0 && (index === groups.length - 1 ? ', and ' : ', ')}
             {group.boss === BOSS.storm ? '15%' : '10%'} against{' '}
-            <PageLink href={`/mice/${group.boss.replaceAll('_', '-')}`}>{group.bossName}</PageLink>
+            <PageLink href={mousePath(group.boss)}>{group.bossName}</PageLink>
           </React.Fragment>
         ))}
         . If you attract nothing, you lose 3%. The other element drops 3% on a catch, 2% on a miss and 3% on an empty
@@ -851,7 +882,7 @@ function PhaseTable({ phases, condenser }: { phases: Phases; condenser: boolean 
                 const step = group.steps[level];
                 return (
                   <tr key={`${group.element}-${level}`}>
-                    <th scope="row" className={clsx(firstTdClasses, 'whitespace-nowrap')}>
+                    <th scope="row" className={clsx(rowHeaderClasses, 'whitespace-nowrap')}>
                       {group.element} {level} <span className="text-zinc-500 dark:text-zinc-400">({group.cheese})</span>
                     </th>
                     <td className={tdClasses}>{percent(step.catchRate)}</td>

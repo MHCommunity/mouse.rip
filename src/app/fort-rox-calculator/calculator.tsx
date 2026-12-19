@@ -14,16 +14,37 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import { ItemPicker, type PickerOption } from '@/components/item-picker';
 import { PageLink } from '@/components/page-link';
-import { CalculatorWorkspace, GearPrompt, Metrics, TableRegion } from '@/components/field-guide/calculator';
+import {
+  CalculatorWorkspace,
+  GearPrompt,
+  Metrics,
+  TableRegion,
+  bonusesWithinRange,
+  firstTdClasses,
+  firstThClasses,
+  gearPrompt,
+  hintClasses,
+  labelClasses,
+  leftThClasses,
+  mousePath,
+  rowHeaderClasses,
+  strongClasses,
+  tdClasses,
+  thClasses,
+  totalRowClasses,
+  withinRange,
+} from '@/components/field-guide/calculator';
 import styles from '@/components/field-guide/calculator.module.css';
 import { buildCatalog, type Catalog, type RawCatchRateData } from '@/lib/catch-rate/data';
 import type { Setup } from '@/lib/catch-rate/engine';
 import { EMPTY_SETUP } from '@/lib/catch-rate/options';
+import { itemPath } from '@/lib/crafting';
 import { itemImageUrl } from '@/lib/image-urls';
+import { optionalNumber, sameEntries, savedEntries, type SavedEntries } from '@/lib/saved-entries';
 import { useStoredState } from '@/lib/use-stored-state';
 import { formatNumber } from '@/utils';
 
-import { LevelSelect, NumberField, Toggle, hintClasses, labelClasses } from '../catch-rate-estimator/fields';
+import { LevelSelect, NumberField, Toggle } from '../catch-rate-estimator/fields';
 import {
   CHEESES,
   CHEESE_NAME,
@@ -144,22 +165,25 @@ const EMPTY: Entries = {
   order: DEFAULT_ORDER,
 };
 
-const optionalNumber = (value: unknown) => value === undefined || (typeof value === 'number' && Number.isFinite(value));
 const isLevel = (part: Part, value: unknown) =>
   typeof value === 'number' && Number.isInteger(value) && value >= MIN_LEVEL[part] && value <= MAX_LEVEL[part];
 
-/** A cleared number as saved: null, since JSON leaves undefined out and a field that's left out takes its default. */
-type Saved = { [K in keyof Entries]: Exclude<Entries[K], undefined> | (undefined extends Entries[K] ? null : never) };
+type Saved = SavedEntries<Entries>;
+const { toSaved, fromSaved } = savedEntries<Entries>();
 
-const swap = (value: object, empty: null | undefined) =>
-  Object.fromEntries(Object.entries(value).map(([key, field]) => [key, field ?? empty]));
-const toSaved = (entries: Entries) => swap(entries, null) as Saved;
-const fromSaved = (saved: Saved) => swap(saved, undefined) as Entries;
+export const EMPTY_SAVED = toSaved(EMPTY);
 
-const EMPTY_SAVED = toSaved(EMPTY);
+/**
+ * The longest upgrade list the form keeps. The fort has 12 upgrades to buy; the rest of the room is for entries past a
+ * part's top level, which the list shows but the plan leaves out.
+ */
+export const ORDER_LIMIT = 50;
 
-/** Entries saved on an earlier visit, if they still make sense. */
-function parseEntries(saved: unknown): Saved | undefined {
+/**
+ * Entries saved on an earlier visit or carried by a link, if they still make sense. Each number is held to its
+ * field's range, and the upgrade list to ORDER_LIMIT.
+ */
+export function parseEntries(saved: unknown): Saved | undefined {
   if (!saved || typeof saved !== 'object') return undefined;
   const partial: Partial<Entries> = fromSaved(saved as Saved);
   const entries: Entries = {
@@ -167,7 +191,7 @@ function parseEntries(saved: unknown): Saved | undefined {
     ...partial,
     cheese: { ...EMPTY.cheese, ...partial.cheese },
     fort: { ...EMPTY.fort, ...partial.fort },
-    order: Array.isArray(partial.order) ? partial.order : EMPTY.order,
+    order: Array.isArray(partial.order) ? partial.order.slice(0, ORDER_LIMIT) : EMPTY.order,
   };
   const valid =
     validBonuses(entries) &&
@@ -179,22 +203,18 @@ function parseEntries(saved: unknown): Saved | undefined {
     STAGES.every((stage) => (CHEESES as readonly string[]).includes(entries.cheese[stage])) &&
     PARTS.every((part) => isLevel(part, entries.fort[part])) &&
     entries.order.every((part) => (PARTS as readonly string[]).includes(part));
-  return valid ? toSaved(entries) : undefined;
+  if (!valid) return undefined;
+  return toSaved(
+    bonusesWithinRange({
+      ...entries,
+      health: withinRange(entries.health, 0, WALL_HEALTH[entries.fort.wall]),
+      howlite: withinRange(entries.howlite, 0, 1_000_000),
+      bloodstone: withinRange(entries.bloodstone, 0, 1_000_000),
+    }),
+  );
 }
 
-const itemHref = (type: string) => `/items/${type.replaceAll('_', '-')}`;
-const mouseHref = (type: string) => `/mice/${type.replaceAll('_', '-')}`;
-
-const thClasses = 'px-3 py-3 text-right text-sm font-semibold text-zinc-950 dark:text-white';
-const leftThClasses = 'px-3 py-3 text-left text-sm font-semibold text-zinc-950 dark:text-white';
-const firstThClasses = 'py-3 pr-3 pl-4 text-left text-sm font-semibold text-zinc-950 sm:pl-6 dark:text-white';
-const tdClasses = 'whitespace-nowrap px-3 py-3 text-right text-sm tabular-nums text-zinc-600 dark:text-zinc-400';
 const leftTdClasses = 'whitespace-nowrap px-3 py-3 text-left text-sm tabular-nums text-zinc-600 dark:text-zinc-400';
-const firstTdClasses = 'py-3 pr-3 pl-4 text-sm text-zinc-950 sm:pl-6 dark:text-white';
-/** A row's first cell, marked up as its header. */
-const rowHeaderClasses = `${firstTdClasses} text-left font-normal`;
-const totalRowClasses = 'border-t-2 border-zinc-300 font-semibold dark:border-zinc-700';
-const strongClasses = 'font-semibold text-zinc-950 dark:text-white';
 const mutedClasses = 'text-sm/6 text-zinc-600 dark:text-zinc-400';
 const smallButtonClasses =
   'rounded-lg px-2 py-1 text-sm font-medium text-zinc-700 ring-1 ring-zinc-300 hover:bg-zinc-100 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 disabled:opacity-40 dark:text-zinc-200 dark:ring-zinc-700 dark:hover:bg-zinc-800';
@@ -429,6 +449,7 @@ function Calculator({
   }, [oddsTable, tonight, fort, health, howlite, bloodstone, order, shielding]);
 
   const trapName = (trap: Trap) => catalog.weapons.get(entries[trap])?.name ?? '';
+  const gear = { 'a Shadow or Arcane weapon': shadow || arcane, 'a base': base };
 
   return (
     <>
@@ -440,12 +461,21 @@ function Calculator({
             ? whole(tonight.night.howlite) + ' Howlite'
             : undefined
         }
+        message={
+          !tonight
+            ? gearPrompt(gear)
+            : tonight.start <= 0
+              ? NO_WALL
+              : tonight.night.stall === 'stuck'
+                ? stuckIn(tonight.night)
+                : undefined
+        }
         longForm
         breakdown={tonight ? 'Night phases and upgrades' : undefined}
         summary={
           <>
             {tonight ? <Headline night={tonight.night} start={tonight.start} result={result} /> : null}
-            {!tonight && <GearPrompt required={{ 'a Shadow or Arcane weapon': shadow || arcane, 'a base': base }} />}
+            {!tonight && <GearPrompt required={gear} />}
           </>
         }
       >
@@ -587,7 +617,7 @@ function Calculator({
           </div>
           <StartOver
             value={entries}
-            empty={JSON.stringify(toSaved(entries)) === JSON.stringify(EMPTY_SAVED)}
+            empty={sameEntries(toSaved(entries), EMPTY_SAVED)}
             onClear={() => loadGear(EMPTY)}
             onRestore={loadGear}
             plan={toSaved(entries)}
@@ -762,6 +792,7 @@ function UpgradeList({
             ref={buttonRef(`add-${part}`)}
             type="button"
             className={smallButtonClasses}
+            disabled={entries.order.length >= ORDER_LIMIT}
             onClick={() => update([...entries.order, part], [...rowIds, ...freshIds(1)])}
           >
             Add {PART_NAME[part]}
@@ -777,8 +808,12 @@ function UpgradeList({
   );
 }
 
+/** The two results with no figure, as the page shows them and as the result's status says them. */
+const NO_WALL = 'Your wall has no health left. Repair it first.';
+const stuckIn = (night: Night) => `No progress or wall damage in ${night.endedIn}.`;
+
 function nightSummary(night: Night) {
-  if (night.stall === 'stuck') return <>No progress or wall damage in {night.endedIn}.</>;
+  if (night.stall === 'stuck') return stuckIn(night);
   const hunts = (
     <strong className={strongClasses}>
       {whole(night.hunts)} {Math.round(night.hunts) === 1 ? 'hunt' : 'hunts'}
@@ -801,7 +836,7 @@ function nightSummary(night: Night) {
 
 function Headline({ night, start, result }: { night: Night; start: number; result: Plan | undefined }) {
   if (start <= 0) {
-    return <p>Your wall has no health left. Repair it first.</p>;
+    return <p>{NO_WALL}</p>;
   }
   return (
     <>
@@ -961,15 +996,15 @@ function NightTable({
         <ul className="mt-1 space-y-1">
           <li>
             A miss costs 3 wall health. Theft or no attraction costs 5. A{' '}
-            <PageLink href={itemHref(SHIELDING_CHARM)}>Shielding Charm</PageLink> prevents theft.
+            <PageLink href={itemPath(SHIELDING_CHARM)}>Shielding Charm</PageLink> prevents theft.
           </li>
           <li>
-            A missed <PageLink href={mouseHref('nightfire_wallbreak')}>Nightfire</PageLink> costs 10 wall health. A{' '}
-            <PageLink href={mouseHref('battering_ram_night')}>Battering Ram</PageLink> costs 15, even on a catch.
+            A missed <PageLink href={mousePath('nightfire_wallbreak')}>Nightfire</PageLink> costs 10 wall health. A{' '}
+            <PageLink href={mousePath('battering_ram_night')}>Battering Ram</PageLink> costs 15, even on a catch.
           </li>
           <li>Each Moat level saves 1 wall health per hit.</li>
           <li>
-            A missed <PageLink href={mouseHref('nightmancer')}>Nightmancer</PageLink> moves the night back 3 hunts.
+            A missed <PageLink href={mousePath('nightmancer')}>Nightmancer</PageLink> moves the night back 3 hunts.
           </li>
         </ul>
       </details>
@@ -1102,7 +1137,7 @@ function PlanSection({ result }: { result: Plan }) {
           ) : null}
           {result.nights.length > 0 && (
             <p className={clsx('mt-3', mutedClasses)}>
-              Full repairs cost 1 <PageLink href={itemHref('meteorite_piece_craft_item')}>Meteorite Piece</PageLink> per
+              Full repairs cost 1 <PageLink href={itemPath('meteorite_piece_craft_item')}>Meteorite Piece</PageLink> per
               point of wall health. Each night ends at Dawn or when the wall falls.
             </p>
           )}
