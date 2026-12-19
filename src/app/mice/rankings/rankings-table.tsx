@@ -7,7 +7,7 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import { GameImage } from '@/components/game-image';
 import { ItemPicker } from '@/components/item-picker';
 import { SearchField } from '@/components/field-guide/search-field';
-import { Link } from '@/components/link';
+import { Link } from '@/components/site-link';
 import { mouseImageUrl } from '@/lib/image-urls';
 import { rankMice, type RankBy, type RankedMouse } from '@/lib/rankings';
 import { useRememberedCount } from '@/lib/use-remembered-count';

@@ -7,7 +7,7 @@ import { usePathname } from 'next/navigation';
 import { ItemPicker } from '@/components/item-picker';
 import { locationImageUrl } from '@/lib/image-urls';
 import { GameImage } from '@/components/game-image';
-import { Link } from '@/components/link';
+import { Link } from '@/components/site-link';
 import { SectionHeading } from '@/components/section-heading';
 import type { TrapEffect as SheetEffect } from '@/types';
 

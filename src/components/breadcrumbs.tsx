@@ -2,7 +2,7 @@ import { RememberPage } from './field-guide/remember-page';
 import React from 'react';
 
 import { Icon } from '@/components/icon';
-import { Link } from '@/components/link';
+import { Link } from '@/components/site-link';
 import { scriptJson } from '@/components/json-ld';
 
 const SITE_URL = 'https://mouse.rip';

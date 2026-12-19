@@ -4,7 +4,7 @@ import React from 'react';
 import { useRelicHunter } from '@/lib/use-relic-hunter';
 
 import { GameImage } from '@/components/game-image';
-import { Link } from '@/components/link';
+import { Link } from '@/components/site-link';
 import { locationImageUrl } from '@/lib/image-urls';
 import { HEADLINE_PANEL } from '@/components/panel';
 

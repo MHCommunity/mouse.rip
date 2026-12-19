@@ -20,7 +20,7 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import { Announce } from '@/components/announce';
 import { GameImage } from '@/components/game-image';
 import { ItemPicker } from '@/components/item-picker';
-import { Link } from '@/components/link';
+import { Link } from '@/components/site-link';
 import {
   bestSetupsInTurns,
   compareCharms,

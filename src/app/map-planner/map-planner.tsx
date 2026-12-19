@@ -6,7 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { ChevronDownIcon, XMarkIcon } from '@heroicons/react/20/solid';
 
 import { GameImage } from '@/components/game-image';
-import { Link } from '@/components/link';
+import { Link } from '@/components/site-link';
 import { SectionHeading } from '@/components/section-heading';
 import { loadMouseIndex, loadPlannerData, type IndexedMouse } from '@/lib/client-index';
 import { mouseImageUrl } from '@/lib/image-urls';

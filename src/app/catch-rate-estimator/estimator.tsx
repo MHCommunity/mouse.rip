@@ -19,7 +19,7 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import { Announce } from '@/components/announce';
 import { GameImage } from '@/components/game-image';
 import { ItemPicker } from '@/components/item-picker';
-import { Link } from '@/components/link';
+import { Link } from '@/components/site-link';
 import type { Catalog } from '@/lib/catch-rate/data';
 import { estimate, trapStats, matchShownTotals, type Extras, type Setup } from '@/lib/catch-rate/engine';
 import {

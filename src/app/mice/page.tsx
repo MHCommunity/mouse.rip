@@ -3,7 +3,7 @@ import React, { Suspense } from 'react';
 import { pageIcons } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
 import { Breadcrumbs } from '@/components/breadcrumbs';
-import { Link } from '@/components/link';
+import { Link } from '@/components/site-link';
 
 import { getAllMice, getAllMiceGroups } from '@/lib/game-data';
 import { pageMetadata } from '@/seo';

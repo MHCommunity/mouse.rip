@@ -2,7 +2,7 @@ import React from 'react';
 
 import { adventures } from '@/lib/adventures';
 import { getAllGameItems } from '@/lib/game-data';
-import { Link } from '@/components/link';
+import { Link } from '@/components/site-link';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { pageIcons } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';

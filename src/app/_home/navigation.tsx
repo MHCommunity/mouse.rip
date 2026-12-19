@@ -1,9 +1,8 @@
 'use client';
 
 import { Wordmark } from '@/components/field-guide/wordmark';
-import { useState } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { Popover, PopoverButton, PopoverPanel } from '@headlessui/react';
 import { Bars3Icon, ChevronDownIcon, MapIcon, MapPinIcon, XMarkIcon } from '@heroicons/react/20/solid';
 import { SearchButton } from '@/components/search/search-button';
 import { GameImage } from '@/components/game-image';
@@ -95,6 +94,98 @@ function RandomMouse() {
   );
 }
 
+/**
+ * A button that shows a panel of links under it. Escape closes it and puts focus back on the button; a click or a
+ * Tab that lands outside closes it, and so does following one of its links.
+ *
+ * Written here instead of using Headless UI's Popover: the header is on every page, and these three menus were
+ * most of what brought that library into every page's scripts.
+ */
+function Menu({
+  as: Wrapper = 'div',
+  label,
+  button,
+  current,
+  className,
+  panelClassName,
+  children,
+}: {
+  as?: 'div' | 'nav';
+  /** Names the wrapper when it's a <nav>. */
+  label?: string;
+  /** The button's contents, given whether the menu is open. */
+  button: (open: boolean) => { content: ReactNode; name?: string };
+  current?: 'page' | 'location';
+  className?: string;
+  panelClassName: string;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const wrapper = useRef<HTMLElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const panelId = useId();
+  const pathname = usePathname();
+
+  // Following a link in the panel leaves it open over the new page otherwise.
+  const [openedOn, setOpenedOn] = useState(pathname);
+  if (open && openedOn !== pathname) setOpen(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const outside = (event: Event) => {
+      if (event.target instanceof Node && !wrapper.current?.contains(event.target)) setOpen(false);
+    };
+    // A link to the page already open doesn't change the address, so the check above wouldn't close the menu.
+    const followed = (event: Event) => {
+      if (event.target instanceof Element && event.target.closest('[data-menu-panel] a')) setOpen(false);
+    };
+    // focusin covers Tab leaving the panel, and anything that takes focus itself, such as the search dialog.
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('focusin', outside);
+    document.addEventListener('click', followed);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('focusin', outside);
+      document.removeEventListener('click', followed);
+    };
+  }, [open]);
+
+  const { content, name } = button(open);
+  return (
+    <Wrapper
+      ref={wrapper as never}
+      aria-label={label}
+      className={className}
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape' || !open) return;
+        event.stopPropagation();
+        setOpen(false);
+        toggle.current?.focus();
+      }}
+    >
+      <button
+        ref={toggle}
+        type="button"
+        aria-expanded={open}
+        aria-controls={open ? panelId : undefined}
+        aria-current={current}
+        aria-label={name}
+        onClick={() => {
+          setOpenedOn(pathname);
+          setOpen(!open);
+        }}
+      >
+        {content}
+      </button>
+      {open && (
+        <div id={panelId} data-menu-panel="" className={panelClassName}>
+          {children}
+        </div>
+      )}
+    </Wrapper>
+  );
+}
+
 function currentSection(pathname: string) {
   if (pathname === '/') return 'home';
   if (TOOL_PATHS.includes(pathname)) return 'tools';
@@ -128,32 +219,42 @@ export function Navigation() {
           <Link href="/items" aria-current={current('items')}>
             Items
           </Link>
-          <Popover>
-            <PopoverButton aria-current={current('locations')}>
-              Locations <ChevronDownIcon width={16} />
-            </PopoverButton>
-            <PopoverPanel className={styles.atlas}>
-              <Locations />
-            </PopoverPanel>
-          </Popover>
+          <Menu
+            current={current('locations')}
+            panelClassName={styles.atlas}
+            button={() => ({
+              content: (
+                <>
+                  Locations <ChevronDownIcon width={16} aria-hidden="true" />
+                </>
+              ),
+            })}
+          >
+            <Locations />
+          </Menu>
           <Link href="/tools" aria-current={current('tools')}>
             Tools
           </Link>
           <Link href="/guides" aria-current={current('guides')}>
             Guides
           </Link>
-          <Popover>
-            <PopoverButton aria-current={current('more')}>
-              More <ChevronDownIcon width={16} />
-            </PopoverButton>
-            <PopoverPanel className={styles.dropdown}>
-              {more.map(([url, name]) => (
-                <Link key={url} href={url} aria-current={pathname === url ? 'page' : undefined}>
-                  {name}
-                </Link>
-              ))}
-            </PopoverPanel>
-          </Popover>
+          <Menu
+            current={current('more')}
+            panelClassName={styles.dropdown}
+            button={() => ({
+              content: (
+                <>
+                  More <ChevronDownIcon width={16} aria-hidden="true" />
+                </>
+              ),
+            })}
+          >
+            {more.map(([url, name]) => (
+              <Link key={url} href={url} aria-current={pathname === url ? 'page' : undefined}>
+                {name}
+              </Link>
+            ))}
+          </Menu>
         </nav>
         {section === 'home' ? (
           <>
@@ -170,41 +271,41 @@ export function Navigation() {
         ) : (
           <SearchButton className={styles.lookup} />
         )}
-        <Popover as="nav" aria-label="Mobile" className={styles.mobile}>
-          {({ open }) => (
-            <>
-              <PopoverButton aria-label={open ? 'Close navigation' : 'Open navigation'}>
-                {open ? <XMarkIcon width={26} /> : <Bars3Icon width={26} />}
-              </PopoverButton>
-              <PopoverPanel className={styles.dropdown}>
-                <Link href="/" aria-current={section === 'home' ? 'page' : undefined}>
-                  Home
-                </Link>
-                <Link href="/mice" aria-current={current('mice')}>
-                  Mice
-                </Link>
-                <Link href="/items" aria-current={current('items')}>
-                  Items
-                </Link>
-                {/* Every location is about 3,500px tall on a phone, so the menu links to the directory instead. */}
-                <Link href="/locations" aria-current={current('locations')}>
-                  Locations
-                </Link>
-                <Link href="/tools" aria-current={current('tools')}>
-                  Tools
-                </Link>
-                <Link href="/guides" aria-current={current('guides')}>
-                  Guides
-                </Link>
-                {more.map(([url, name]) => (
-                  <Link key={url} href={url} aria-current={pathname === url ? 'page' : undefined}>
-                    {name}
-                  </Link>
-                ))}
-              </PopoverPanel>
-            </>
-          )}
-        </Popover>
+        <Menu
+          as="nav"
+          label="Mobile"
+          className={styles.mobile}
+          panelClassName={styles.dropdown}
+          button={(open) => ({
+            name: open ? 'Close navigation' : 'Open navigation',
+            content: open ? <XMarkIcon width={26} aria-hidden="true" /> : <Bars3Icon width={26} aria-hidden="true" />,
+          })}
+        >
+          <Link href="/" aria-current={section === 'home' ? 'page' : undefined}>
+            Home
+          </Link>
+          <Link href="/mice" aria-current={current('mice')}>
+            Mice
+          </Link>
+          <Link href="/items" aria-current={current('items')}>
+            Items
+          </Link>
+          {/* Every location is about 3,500px tall on a phone, so the menu links to the directory instead. */}
+          <Link href="/locations" aria-current={current('locations')}>
+            Locations
+          </Link>
+          <Link href="/tools" aria-current={current('tools')}>
+            Tools
+          </Link>
+          <Link href="/guides" aria-current={current('guides')}>
+            Guides
+          </Link>
+          {more.map(([url, name]) => (
+            <Link key={url} href={url} aria-current={pathname === url ? 'page' : undefined}>
+              {name}
+            </Link>
+          ))}
+        </Menu>
       </div>
     </header>
   );

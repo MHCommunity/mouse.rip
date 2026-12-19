@@ -6,7 +6,7 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import { Announce } from '@/components/announce';
 import { GameImage } from '@/components/game-image';
 import { Input } from '@/components/input';
-import { Link } from '@/components/link';
+import { Link } from '@/components/site-link';
 import { PageLink } from '@/components/page-link';
 import { loadMouseIndex, type IndexedMouse } from '@/lib/client-index';
 import { cleanNumber, findMouseByName, rankUp, type RankTitle } from '@/lib/rank-up';

@@ -2,7 +2,7 @@ import { ArrowUpRightIcon } from '@heroicons/react/16/solid';
 import React from 'react';
 
 import { GameImage } from '@/components/game-image';
-import { Link } from '@/components/link';
+import { Link } from '@/components/site-link';
 
 export function ToolCard({
   href,

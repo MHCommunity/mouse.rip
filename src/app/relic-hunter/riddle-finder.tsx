@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 
 import { SearchField } from '@/components/field-guide/search-field';
-import { Link } from '@/components/link';
+import { Link } from '@/components/site-link';
 import { locationImageUrl } from '@/lib/image-urls';
 
 export interface RiddleLocation {

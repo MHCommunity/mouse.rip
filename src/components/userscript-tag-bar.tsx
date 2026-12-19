@@ -1,7 +1,7 @@
 import React from 'react';
 
 import styles from '@/components/field-guide/directory.module.css';
-import { Link } from '@/components/link';
+import { Link } from '@/components/site-link';
 import { userscriptTagName, userscriptTagPages } from '@/lib/userscript-tags';
 
 /**

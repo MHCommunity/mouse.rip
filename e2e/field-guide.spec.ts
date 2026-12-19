@@ -196,7 +196,7 @@ test('the Locations menu fits a laptop screen and is one link on a phone', async
     )
     .toBe(await links.count());
   const panel = await links.last().evaluate((link) => {
-    const scroller = link.closest('[id^="headlessui-popover-panel"]') as HTMLElement;
+    const scroller = link.closest('[data-menu-panel]') as HTMLElement;
     return { scroll: scroller.scrollHeight, client: scroller.clientHeight };
   });
   expect(panel.scroll).toBeLessThanOrEqual(panel.client);
