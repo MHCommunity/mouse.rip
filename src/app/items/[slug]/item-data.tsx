@@ -7,7 +7,7 @@ import { researchEnvelopes } from '@/lib/research-assignments';
 import { AssignmentOptions, ResearchSource } from '@/components/research-assignments';
 import { LocationCell } from '@/components/mhct-cells';
 import type { ConvertibleRow, FoundInConvertible, ItemDropper, MapRelation } from '@/types';
-import { formatCompactNumber, formatCount, formatNumber } from '@/utils';
+import { formatCount, formatNumber } from '@/utils';
 import { itemImageUrl } from '@/lib/image-urls';
 import { Obtain, ItemUses } from './item-sources';
 import type { getItemSources } from '@/lib/item-sources';
@@ -87,9 +87,7 @@ function DropsTable({ rows }: { rows: ItemDropper[] }) {
               <td className="cell-extra">{formatQuantity(row.min, row.max) || '—'}</td>
               <td className="py-2 pr-3 pl-1 cell-figure sm:px-4">
                 {row.drop_likelihood}%{/* On phones Qty and Sample are hidden, so the sample rides under the rate. */}
-                <span className="cell-note">
-                  {formatCompactNumber(row.catches)} {row.catches === 1 ? 'catch' : 'catches'}
-                </span>
+                <span className="cell-note">{formatCount(row.catches, 'catch', 'catches')}</span>
               </td>
               <td className="cell-extra">{formatCount(row.catches, 'catch', 'catches')}</td>
             </tr>

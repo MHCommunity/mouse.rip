@@ -11,7 +11,7 @@ import { Link } from '@/components/site-link';
 
 import { CheeseCell, LocationCell } from '@/components/mhct-cells';
 import type { AttractionRow, MouseDrop, MouseMapRow } from '@/types';
-import { formatCompactNumber, formatCount, formatNumber } from '@/utils';
+import { formatCount, formatNumber } from '@/utils';
 import { SectionHeading } from '@/components/section-heading';
 import { ScrollTable } from '@/components/scroll-table';
 import { SourceLink } from '@/components/source-link';
@@ -156,9 +156,7 @@ function AttractionTable({
                 {formatAttractionRate(row.rate)}
                 {/* On phones the Sample column is hidden, so the sample rides under the rate. */}
                 <span className="cell-note whitespace-nowrap">
-                  {row.total_hunts
-                    ? `${formatCompactNumber(row.total_hunts)} ${row.total_hunts === 1 ? 'hunt' : 'hunts'}`
-                    : 'No count'}
+                  {row.total_hunts ? formatCount(row.total_hunts, 'hunt') : 'No count'}
                 </span>
               </td>
               <td className="cell-extra">
@@ -274,9 +272,7 @@ function DropsTable({ rows, showLocation }: { rows: MouseDrop[]; showLocation: b
               <td className="cell-extra">{formatQuantity(row.min, row.max) || '—'}</td>
               <td className="py-2 pr-3 pl-1 cell-figure sm:px-4">
                 {row.drop_likelihood}%{/* On phones Qty and Sample are hidden, so the sample rides under the rate. */}
-                <span className="cell-note">
-                  {formatCompactNumber(row.catches)} {row.catches === 1 ? 'catch' : 'catches'}
-                </span>
+                <span className="cell-note">{formatCount(row.catches, 'catch', 'catches')}</span>
               </td>
               <td className="cell-extra">{formatCount(row.catches, 'catch', 'catches')}</td>
             </tr>

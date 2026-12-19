@@ -58,7 +58,8 @@ function RateList({ title, rows, loot }: { title: string; rows: Cell[][]; loot: 
                 <strong className="text-lg text-(--plum)">{display(rate, true)}</strong>{' '}
                 {loot ? 'drop chance' : 'attraction'}
               </p>
-              {margin !== null && <span className="text-xs text-(--muted)">±{display(margin, true)}</span>}
+              {/* One decimal: a margin given as ±1.26% claims more than the sample knows. */}
+              {typeof margin === 'number' && <span className="text-xs text-(--muted)">±{margin.toFixed(1)}%</span>}
             </div>
             {loot && (
               <p className="text-xs text-(--muted) sm:col-span-3 sm:pl-14">
