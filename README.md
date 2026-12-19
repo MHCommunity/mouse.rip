@@ -58,6 +58,8 @@ curl 'http://localhost:3000/mice/acolyte?format=markdown'
 
 Start at `/llms.txt` for section indexes, `/guides/llms-full.txt` for the guide collection or `/.well-known/agent-skills/mousehunt/SKILL.md` for MouseHunt lookup instructions. Use `/.well-known/search?q=sb&format=json` for ranked results. In browsers that support WebMCP, the site registers eight read-only tools. They use public data and explicit inputs. The current-page tool omits query strings and fragments.
 
+Catalog documents include `snapshot_date` and `data_source` in the frontmatter. The initial date comes from the December 18, 2026 catalog commit. The updater advances it on the UTC day a validated refresh changes generated data. Optional feeds and hunt samples can be older. For the latest records check the [game API](https://api.mouse.rip/docs).
+
 Both `bun run dev` and `bun run build` regenerate the documents in `build/agents`. Restart the dev server after editing guides or refreshing game data. Add new sitemap pages to the corresponding generator in `src/lib/agents`. Production builds check coverage, document size, metadata and internal links. The Cloudflare build groups mouse and item documents into static assets, which the Worker reads through its ASSETS binding.
 
 To check a running production build, use the printed preview URL in a second terminal. The URL must serve the same snapshot as the local build.

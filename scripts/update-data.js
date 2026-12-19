@@ -90,6 +90,9 @@ const readGeneratedText = (file) => {
 
 const flushPendingFiles = () => {
   const changed = [...pendingFiles].filter(([file, contents]) => readGeneratedText(file) !== contents);
+  // A no-op refresh leaves the catalog revision and Markdown validators intact.
+  if (changed.length)
+    changed.push(['snapshot', JSON.stringify({ date: new Date().toISOString().slice(0, 10) }) + '\n']);
   for (const [file, contents] of changed) {
     fs.writeFileSync(path.join(DATA_DIR, `${file}.json`), contents, 'utf-8');
   }

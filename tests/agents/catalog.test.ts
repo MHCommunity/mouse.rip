@@ -26,6 +26,10 @@ test('catalog coverage matches public routes and preserves rate units', () => {
   );
   expect(doc('seasoned-gouda-cheese')).toContain('2017 · attracted mice on 33 of 52 hunts without a charm');
   const mouse = pages.find((p) => p.path === '/mice/acolyte')!;
+  expect(mouse.meta?.snapshot_date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  expect(mouse.meta?.data_source).toBe('https://api.mouse.rip/docs');
+  expect(mouse.body).toContain('https://tsitu.github.io/MH-Tools/');
+  expect(mouse.body).toContain('https://mhct.win/');
   expect(mouse.body).toContain('Forgotten');
   expect(mouse.body).toMatch(/\d+(\.\d+)?% attraction/);
   expect(mouse.body).not.toContain('0% effectiveness · 0 luck');

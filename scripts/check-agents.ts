@@ -108,6 +108,7 @@ if (base) {
     400,
   );
   const map = await probe('/map-planner.md?mice=white,grey,brown,acolyte');
+  assert.match(map.text, /snapshot from \d{4}-\d{2}-\d{2}/);
   for (const name of ['White', 'Grey', 'Brown', 'Acolyte']) assert(map.text.includes(name + ' Mouse'), name);
   assert.equal(
     (await probe('/minlucks.md?utm_source=test&utm_medium=sample&mouse=acolyte')).text,

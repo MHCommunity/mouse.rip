@@ -1,3 +1,4 @@
+import snapshot from '@/data/generated/snapshot.json';
 import { calculators } from '@/lib/agents/tools';
 import { calculate, InvalidInput } from '@/lib/agents/calculate';
 import { documentResponse, origin } from '@/lib/agents/http';
@@ -24,6 +25,12 @@ export async function GET(request: Request, { params }: { params: Promise<{ tool
         ...lines.map((line) => '- ' + line),
         '',
         spec[1],
+        ...(['catch-rate-estimator', 'best-setup', 'minlucks', 'map-planner'].includes(tool)
+          ? [
+              '',
+              '[Game data](https://api.mouse.rip/docs) snapshot from ' + snapshot.date + '. Hunt samples may be older.',
+            ]
+          : []),
         '',
         '[Calculator](' +
           origin +

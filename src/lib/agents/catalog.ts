@@ -34,6 +34,7 @@ import { springEggs } from '../spring-eggs';
 import { userscriptTagName, userscriptTagPages } from '../userscript-tags';
 import { WISDOM_BY_TITLE } from '../titles';
 import { glossaryEntries, currencyEntries } from '@/app/reference/directory-data';
+import snapshot from '@/data/generated/snapshot.json';
 import type { Page } from './documents';
 
 export const list = (rows: string[]) => rows.map((row) => '- ' + row).join('\n');
@@ -44,7 +45,7 @@ const mouseLink = (mouse: Mouse) => link(mouse.name, '/mice/' + mouseSlug(mouse.
 const itemLink = (item: { name: string; type: string }) => link(itemDisplayName(item), '/items/' + itemSlug(item.type));
 const api = 'https://api.mouse.rip';
 const sample =
-  '[MHCT](https://mhct.win/) samples are observations. Event access can change. Missing records mean unknown.';
+  'Game data includes [MH-Tools](https://tsitu.github.io/MH-Tools/). [MHCT](https://mhct.win/) samples are observations. Event access can change. Missing records mean unknown.';
 function mousePage(m: Mouse): Page {
   const rows = getMouseAttraction(m.id);
   const best = bestAttractionRow(rows);
@@ -435,5 +436,9 @@ export function catalogPages(): Page[] {
         ),
       ),
     );
+  for (const page of pages) {
+    if (/^\/(items|mice|groups|locations|regions|reference)(\/|$)/.test(page.path))
+      page.meta = { snapshot_date: snapshot.date, data_source: api + '/docs', ...page.meta };
+  }
   return pages;
 }

@@ -35,7 +35,7 @@ Use [game search](https://api.mouse.rip/search?q=sb) for names or abbreviations 
 
 Attraction is the chance of encountering a mouse. Catch probability for one mouse is conditional on attracting it. Drop likelihood is conditional on catching it. Average quantity per catch can exceed one. The estimator reports catch rate per encounter. Multiply that fraction by encounters per 100 hunts to get catches per 100 hunts. The reported catches per 100 hunts already include attraction.
 
-Site data is a snapshot. Check [API versions](https://api.mouse.rip/versions) for changes and use current API results when freshness matters. Never request account credentials or assume access to a hunter's inventory.
+The snapshot_date field marks the catalog revision. Individual hunt samples may be older. Check [API versions](https://api.mouse.rip/versions) for changes and use current API results when freshness matters. Never request account credentials or assume access to a hunter's inventory.
 `;
 
 export function guides(): Page[] {
