@@ -1,13 +1,12 @@
 import { toolPages } from '../src/lib/agents/tool-pages';
 import sitemap from '../src/app/sitemap';
-import { copyFileSync } from 'node:fs';
 import type { IndexedMouse } from '../src/lib/client-index';
 import { getStaticSearchRecords, gameItemRecordsFor, toMouseRecord } from '../src/lib/search';
 import mice from '../src/data/generated/mice-search.json';
 import items from '../src/data/generated/game-items-search.json';
 import { catalogPages } from '../src/lib/agents/catalog';
 import { guides, indexes } from '../src/lib/agents/discovery';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { markdownPath } from '../src/lib/agents/http';
 import { render, type Page } from '../src/lib/agents/documents';

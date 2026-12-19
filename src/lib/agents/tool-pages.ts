@@ -1,24 +1,58 @@
 import { getStaticSearchRecords } from '../search';
 import { TOOL_PATHS } from '../tool-paths';
-import { huntToolList } from '../hunt-tools';
+import { huntTools } from '../hunt-tools';
+import { getEnvironments, getRelicHunterHints, getTrapEffects } from '../site-data';
+import { cleanDescription } from '@/utils';
 import { calculators } from './tools';
 import { origin } from './http';
 import { list } from './catalog';
 import type { Page } from './documents';
 
+function lookupDetails(slug: string, kind?: string) {
+  if (kind) {
+    const lookup = kind === 'scavenger' ? 'loot' : kind;
+    return (
+      '[Look up names and IDs](/hunt-data/records?kind=' +
+      lookup +
+      ') in MHCT. Find a matching name and append `&id=` followed by its numeric `value` to that URL for records.' +
+      (kind === 'scavenger' ? ' Repeat for each item and compare locations, stages and cheeses.' : '')
+    );
+  }
+  if (slug === 'trap-special-effects')
+    return getTrapEffects()
+      .map(
+        ({ location, effects }) =>
+          '## ' + location + '\n\n' + list(effects.map(({ name, effect }) => name + ' — ' + cleanDescription(effect))),
+      )
+      .join('\n\n');
+  if (slug === 'relic-hunter') {
+    const names = new Map(getEnvironments().map((e) => [e.id, e.name]));
+    return (
+      '[Check the last sighting](https://api.mouse.rip/relic-hunter) and its last_seen timestamp. These hints identify possible locations.\n\n' +
+      list(
+        Object.entries(getRelicHunterHints()).map(
+          ([id, hints]) => (names.get(id) ?? id.replaceAll('_', ' ')) + ' — ' + hints.join(' '),
+        ),
+      )
+    );
+  }
+}
+
 export function toolPages(): Page[] {
   const pages: Page[] = [];
   const links: string[] = [];
+  const records = getStaticSearchRecords();
   for (const path of TOOL_PATHS) {
-    const record = getStaticSearchRecords().find((r) => r.href === path);
+    const record = records.find((r) => r.href === path);
     if (!record) throw new Error('Missing tool description ' + path);
     links.push('[' + record.title + '](' + path + ') — ' + record.subtitle);
     if (path.startsWith('/reference/') || path === '/titles') continue;
     const slug = path.slice(1);
     const spec = calculators.get(slug);
-    const hunt = huntToolList.find((r) => r.slug === slug);
+    const [kind, hunt] = Object.entries(huntTools).find(([, r]) => r.slug === slug) ?? [];
     const body = [
       hunt?.metaDescription ?? record.subtitle,
+      lookupDetails(slug, kind),
       spec && spec[1],
       spec && '[Run example](' + origin + path + '.md?' + spec[0] + ')',
       '[Open ' + record.title + '](' + origin + path + ')',

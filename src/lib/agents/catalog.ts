@@ -139,11 +139,11 @@ function itemPage(item: GameItem): Page {
         [
           s.power_type,
           s.has_power && s.power + ' power',
-          s.has_power_bonus && s.power_bonus_formatted,
+          s.has_power_bonus && s.power_bonus_formatted + ' power bonus',
           s.has_luck && s.luck + ' luck',
           s.has_attraction_bonus && s.attraction_bonus_formatted + ' attraction',
-          s.has_cheese_effect && s.cheese_effect,
-          s.min_title,
+          s.has_cheese_effect && 'Cheese effect — ' + s.cheese_effect,
+          s.min_title && 'Requires ' + s.min_title,
           s.has_min_points && s.min_points + ' points required',
         ]
           .filter(Boolean)

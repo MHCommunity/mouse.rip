@@ -81,6 +81,8 @@ export function indexes(files: Map<string, string>, pages: Page[]) {
       section === 'tools' ? TOOL_PATHS.includes(p.path) : p.path.startsWith('/' + section + '/'),
     );
     if (!rows.length) continue;
+    if (section === 'items')
+      rows.sort((a, b) => Number(b.path.startsWith('/items/type/')) - Number(a.path.startsWith('/items/type/')));
     const path = '/' + section + '/llms.txt';
     const title = section[0].toUpperCase() + section.slice(1);
     root.push('- [' + title + '](' + origin + path + ')');
