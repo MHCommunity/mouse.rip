@@ -200,26 +200,38 @@ export function indexes(files: Map<string, string>, pages: Page[]) {
       },
     ],
   });
+  // The AI Catalog names the media type `mediaType` and Agentic Resource Discovery names it `type`. Send both.
+  const entry = (displayName: string, type: string, query: string, source: { url: string } | { data: object }) => ({
+    identifier: 'urn:air:mouse.rip:' + displayName.toLowerCase().replaceAll(' ', '-'),
+    displayName,
+    description: query,
+    mediaType: type,
+    type,
+    ...source,
+    representativeQueries: [query],
+  });
   json('ai-catalog.json', {
     specVersion: '1.0',
-    host: { displayName: 'mouse.rip', identifier: 'did:web:mouse.rip' },
+    host: { displayName: 'mouse.rip', identifier: 'mouse.rip' },
     entries: [
-      ['Site index', '/llms.txt', 'text/plain', 'Where are the MouseHunt guides?'],
-      ['Game API', '/.well-known/api-catalog', 'application/linkset+json', 'Which mice drop this item?'],
-      [
-        'MouseHunt skill',
-        '/.well-known/agent-skills/index.json',
-        'application/json',
-        'How do I calculate a catch rate?',
-      ],
-    ].map(([displayName, path, type, query]) => ({
-      identifier: 'urn:air:mouse.rip:' + displayName.toLowerCase().replaceAll(' ', '-'),
-      displayName,
-      description: query,
-      type,
-      url: origin + path,
-      representativeQueries: [query],
-    })),
+      entry('Site index', 'text/plain', 'Where are the MouseHunt guides?', { url: origin + '/llms.txt' }),
+      entry('Game API', 'application/linkset+json', 'Which mice drop this item?', {
+        url: origin + '/.well-known/api-catalog',
+      }),
+      entry('MouseHunt skill', 'application/json', 'How do I calculate a catch rate?', {
+        url: origin + '/.well-known/agent-skills/index.json',
+      }),
+      // The API publishes no server card of its own, so this entry carries one.
+      entry('MouseHunt MCP server', 'application/mcp-server-card+json', 'Where should I hunt this mouse?', {
+        data: {
+          name: 'mousehunt',
+          title: 'MouseHunt game data',
+          description: 'Read-only lookups of mice, items, locations, hunt records, and Marketplace prices.',
+          endpoint: 'https://api.mouse.rip/mcp',
+          transport: 'http',
+          authentication: 'none',
+        },
+      }),
+    ],
   });
-  json('poppy.json', { protocol_version: '0.1', organization: { name: 'mouse.rip', domain: 'mouse.rip' }, web: {} });
 }

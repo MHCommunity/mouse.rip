@@ -1,4 +1,4 @@
-import { contentSignal, origin } from '@/lib/agents/http';
+import { catalogPath, contentSignal, origin } from '@/lib/agents/http';
 
 export const dynamic = 'force-static';
 export function GET() {
@@ -31,6 +31,7 @@ export function GET() {
       'Disallow: /',
       '',
       'Sitemap: ' + origin + '/sitemap.xml',
+      'Agentmap: ' + origin + catalogPath,
       '',
     ].join('\n'),
     { headers: { 'Content-Type': 'text/plain; charset=utf-8' } },

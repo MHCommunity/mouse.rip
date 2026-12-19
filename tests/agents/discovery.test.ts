@@ -2,7 +2,7 @@ import { test, expect } from 'bun:test';
 import { createHash } from 'node:crypto';
 import { guides, indexes, skillPath } from '@/lib/agents/discovery';
 import { render } from '@/lib/agents/documents';
-import { markdownPath } from '@/lib/agents/http';
+import { catalogPath, markdownPath } from '@/lib/agents/http';
 test('guide documents retain attribution, tables and links, with a matching skill digest', () => {
   const pages = guides();
   const paths = new Set(pages.map((p) => p.path));
@@ -22,6 +22,17 @@ test('guide documents retain attribution, tables and links, with a matching skil
     'service-doc': [{ href: 'https://api.mouse.rip/docs/mcp', type: 'text/html' }],
   });
   expect(files.get(skillPath)).toContain('https://api.mouse.rip/mcp');
+  expect(files.has('/.well-known/poppy.json')).toBe(false);
+  const agents = JSON.parse(files.get(catalogPath)!);
+  expect(agents.host.identifier).toBe('mouse.rip');
+  for (const entry of agents.entries) {
+    expect(entry.mediaType).toBe(entry.type);
+    expect('url' in entry).not.toBe('data' in entry);
+    if (entry.url) expect(files.has(new URL(entry.url).pathname)).toBe(true);
+  }
+  expect(agents.entries.map((entry: { data?: { endpoint: string } }) => entry.data?.endpoint)).toContain(
+    'https://api.mouse.rip/mcp',
+  );
   const spec = JSON.parse(files.get('/.well-known/search/openapi.json')!);
   expect(Object.keys(spec.paths['/.well-known/search'].get.responses)).toEqual(['200', '400']);
   const index = JSON.parse(files.get('/.well-known/agent-skills/index.json')!);
