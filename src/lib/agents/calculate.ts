@@ -18,6 +18,7 @@ import { MIN_LEVEL, resolveUpgrades, PARTS, type Part } from '@/app/fort-rox-cal
 import { simulate, TILES, type Tile } from '@/app/floating-islands-calculator/calc';
 import { readAsset } from './assets';
 import { origin } from './http';
+import { calculators } from './tools';
 
 let catalog: Catalog | undefined;
 let planner: PlannerData | undefined;
@@ -30,6 +31,18 @@ function amount(raw: string | null, min = 0, max = 1e9) {
   return Number(raw);
 }
 export async function calculate(tool: string, q: URLSearchParams): Promise<string[]> {
+  // Reject typos and conflicting values instead of calculating with silent defaults.
+  const spec = calculators.get(tool);
+  check(spec);
+  const inputs = new Set(new URLSearchParams(spec[0]).keys());
+  if (tool === 'rank-up-calculator') inputs.add('target');
+  if (tool === 'catch-rate-estimator' || tool === 'best-setup') {
+    for (const key of setupToParams(setupFromParams(q)).keys()) inputs.add(key);
+    inputs.add('stage');
+    inputs.add('gs');
+    check(!q.has('gs') || ['0', '1'].includes(q.get('gs')!));
+  }
+  for (const key of q.keys()) check(inputs.has(key) && q.getAll(key).length === 1);
   const n = (key: string, min = 0, max = 1e9) => amount(q.get(key), min, max);
   const values = (key: string, max = 10) => {
     const result = q.get(key)?.split(',');
@@ -53,7 +66,11 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
           (!raw.charm || data.charms.has(raw.charm)),
       );
       if (tool === 'catch-rate-estimator') {
-        check(!raw.manual || (!q.has('weapon') && !q.has('base') && !q.has('charm')));
+        if (raw.manual) {
+          check(!q.has('weapon') && !q.has('base') && !q.has('charm'));
+        } else {
+          check(!q.has('power') && !q.has('luck') && data.weapons.has(raw.weapon) && data.bases.has(raw.base));
+        }
         const estimate = sharedEstimate(data, q);
         check(estimate);
         const { card, query } = estimate;
@@ -65,7 +82,13 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
       }
       const weapons = values('weapons'),
         bases = values('bases');
-      check(!raw.manual && weapons.every((w) => data.weapons.has(w)) && bases.every((b) => data.bases.has(b)));
+      check(
+        !raw.manual &&
+          !raw.weapon &&
+          !raw.base &&
+          weapons.every((w) => data.weapons.has(w)) &&
+          bases.every((b) => data.bases.has(b)),
+      );
       const results = bestSetups(setup, data, { weapons, bases, charms: [] }, { kind: 'catchRate' }, 10);
       check(results.length);
       return results.map(
@@ -120,13 +143,17 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
         .filter((t) => WISDOM_BY_TITLE[t.id] !== undefined)
         .map((t) => ({ ...t, wisdom: WISDOM_BY_TITLE[t.id], image: t.icon }));
       const wisdom = n('wisdom', 0, Number.MAX_SAFE_INTEGER);
+      const perHunt = q.get('perhunt');
+      if (perHunt !== null) check(/^\d+(?:\.\d+)?$/.test(perHunt) && Number(perHunt) > 0 && Number(perHunt) <= 1e9);
       const targetIndex = titles.findIndex((t) => t.id === q.get('target'));
       check(!q.has('target') || (targetIndex >= 0 && titles[targetIndex].wisdom > wisdom));
       const result = rankUp(titles, { currentIndex: 0, targetIndex, progress: '', exactWisdom: String(wisdom) });
+      const hunts = perHunt ? Math.ceil(result.needed / Number(perHunt)) : 0;
+      check(Number.isSafeInteger(hunts));
       return result.target
         ? [
             result.current.name + ' → ' + result.target.name + ' · ' + result.needed + ' wisdom remaining',
-            ...(q.has('perhunt') ? [Math.ceil(result.needed / n('perhunt', 1)) + ' hunts'] : []),
+            ...(perHunt ? [hunts + ' hunts'] : []),
           ]
         : ['Highest known rank reached.'];
     }
