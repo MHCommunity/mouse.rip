@@ -14,6 +14,12 @@ test('guide documents retain attribution, tables and links, with a matching skil
   expect(traps).toContain('| Unlock |');
   expect(files.get('/guides/llms-full.txt')).toContain(traps);
   expect(files.get('/guides/llms-full.txt')).not.toMatch(/<div|<span|01234567891011/);
+  const catalog = JSON.parse(files.get('/.well-known/api-catalog')!);
+  expect(catalog.linkset).toContainEqual({
+    anchor: 'https://api.mouse.rip/mcp',
+    'service-doc': [{ href: 'https://api.mouse.rip/docs/mcp', type: 'text/html' }],
+  });
+  expect(files.get(skillPath)).toContain('https://api.mouse.rip/mcp');
   const spec = JSON.parse(files.get('/.well-known/search/openapi.json')!);
   expect(Object.keys(spec.paths['/.well-known/search'].get.responses)).toEqual(['200', '400']);
   const index = JSON.parse(files.get('/.well-known/agent-skills/index.json')!);

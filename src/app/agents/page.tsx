@@ -48,6 +48,21 @@ export default function Agents() {
         </p>
       </section>
       <section className="space-y-3">
+        <Subheading>Connect an assistant</Subheading>
+        <p>
+          Add <code className="wrap-anywhere">https://api.mouse.rip/mcp</code> as a remote MCP server using Streamable
+          HTTP. No sign-in is required. The{' '}
+          <PageLink target="_blank" rel="noopener noreferrer" href="https://api.mouse.rip/docs/mcp">
+            setup guide
+          </PageLink>{' '}
+          covers questions about where to hunt, how to get an item and what it sold for.
+        </p>
+        <p>
+          In browsers with WebMCP, this site also offers read-only tools for page content, search, game records and trap
+          comparisons. They use public data and the inputs you supply.
+        </p>
+      </section>
+      <section className="space-y-3">
         <Subheading>Find records</Subheading>
         <p>
           Try{' '}

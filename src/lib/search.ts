@@ -211,7 +211,7 @@ const PAGE_RECORDS: SearchRecord[] = [
     'Stage changes and daily reset',
     'timers timer countdown right now tide season open closed forbidden grove balack cove seasonal garden toxic spill',
   ],
-  ['/agents', 'Data and agents', 'Markdown pages and game data', 'api agent markdown openapi webmcp developers'],
+  ['/agents', 'Data and agents', 'Markdown pages and game data', 'api agent markdown openapi mcp webmcp developers'],
   ['/about', 'About', "What's on the site and how to get involved", 'about contact info'],
 ].map(([href, title, subtitle, keywords]) => ({
   id: `page-${href}`,

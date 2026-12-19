@@ -16,6 +16,10 @@ description: ${description}
 
 Use [site search](https://mouse.rip/.well-known/search?q=valour+rift) for guides, tools and resources. Set format=json for structured results. Start with [the index](https://mouse.rip/llms.txt) or [the sitemap](https://mouse.rip/sitemap.xml). Append .md to a page path, send Accept: text/markdown, or use ?format=markdown. The home document is /index.md. Cite the HTML URL in the frontmatter.
 
+## Connect to the game API
+
+If your client supports remote MCP, use Streamable HTTP at https://api.mouse.rip/mcp without credentials. Follow the [connection guide](https://api.mouse.rip/docs/mcp). Use where_to_catch for hunt recommendations, item_sources for acquisition, plan_map for clues, and market_history for past prices. Use site search for strategy guides.
+
 ## Calculate and compare
 
 See [runnable examples](https://mouse.rip/agents.md) for inputs, units and assumptions. In browsers with WebMCP use search_site, get_page_markdown, get_mouse, get_item, find_item_sources, get_minimum_luck, calculate_catch_rate and compare_setups. Supply public identifiers and explicit stats.
@@ -110,8 +114,9 @@ export function indexes(files: Map<string, string>, pages: Page[]) {
   root.push(
     '',
     '## Data and instructions',
-    '- [Site search](https://mouse.rip/.well-known/search?q=valour+rift) · replace q with your query.',
     '',
+    '- [Site search](https://mouse.rip/.well-known/search?q=valour+rift) · replace q with your query.',
+    '- [Remote MCP server](https://api.mouse.rip/docs/mcp) · Streamable HTTP at https://api.mouse.rip/mcp',
     '- [MouseHunt agent skill](' + origin + skillPath + ')',
     '- [Game API](https://api.mouse.rip/docs) and [OpenAPI](https://api.mouse.rip/openapi)',
     '- [Sitemap](https://mouse.rip/sitemap.xml)',
@@ -181,6 +186,10 @@ export function indexes(files: Map<string, string>, pages: Page[]) {
         anchor: origin + '/.well-known/search',
         'service-desc': [{ href: origin + '/.well-known/search/openapi.json', type: 'application/json' }],
         'service-doc': [{ href: origin + skillPath, type: 'text/markdown' }],
+      },
+      {
+        anchor: 'https://api.mouse.rip/mcp',
+        'service-doc': [{ href: 'https://api.mouse.rip/docs/mcp', type: 'text/html' }],
       },
       {
         anchor: 'https://api.mouse.rip/',
