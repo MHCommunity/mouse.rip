@@ -38,6 +38,7 @@ function EndsIn({ stage, now, prefix = 'ends in' }: { stage: TimerStage; now: nu
   return (
     <time dateTime={stage.ends_at} title={formatLocalTime(stage.ends_at)} className="tabular-nums">
       {prefix} {formatCountdown(Date.parse(stage.ends_at) - now)}
+      <span className="sr-only">, at {formatLocalTime(stage.ends_at)}</span>
     </time>
   );
 }
@@ -65,7 +66,7 @@ export function LocationTimerPanel({ locationName }: { locationName: string }) {
         </p>
       )}
       {stages && (
-        <div className="grid divide-y divide-zinc-200 sm:grid-cols-2 sm:divide-x sm:divide-y-0 dark:divide-zinc-800">
+        <div className="grid divide-y divide-zinc-200 sm:grid-cols-2 sm:divide-y-0 dark:divide-zinc-800">
           <div className="px-4 py-3">
             <p className="mt-1 flex flex-wrap items-center gap-2">
               <span className="text-lg font-semibold text-zinc-900 dark:text-white">{stageLabel(stages.current)}</span>

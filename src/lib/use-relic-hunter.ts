@@ -11,9 +11,12 @@ interface Sighting {
   seen: string;
 }
 
+/** A sighting as fetched. The time is kept, not the wording, so "20 minutes ago" doesn't stay up for hours. */
+type Report = Omit<Sighting, 'seen'> & { seenAt: unknown };
+
 type State =
   | { status: 'loading' }
-  | { status: 'found'; sighting: Sighting }
+  | { status: 'found'; sighting: Report }
   | { status: 'unknown' }
   | { status: 'error' };
 
@@ -33,15 +36,16 @@ function ago(iso: unknown, now: number): string {
   return hours < 24 ? relative.format(-hours, 'hour') : relative.format(-Math.round(hours / 24), 'day');
 }
 
-function readSighting(data: unknown, now: number): Sighting | null {
+function readSighting(data: unknown): Report | null {
   const { id, name, image, last_seen } = (data ?? {}) as Record<string, unknown>;
   if (typeof id !== 'string' || typeof name !== 'string' || id === 'unknown' || !name) return null;
-  return { id, name, hasImage: Boolean(image), seen: ago(last_seen, now) };
+  return { id, name, hasImage: Boolean(image), seenAt: last_seen };
 }
 
 export function useRelicHunter() {
   const [state, setState] = useState<State>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
+  const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
     let active = true;
@@ -53,7 +57,8 @@ export function useRelicHunter() {
         .then((res) => (res.ok ? (res.json() as Promise<unknown>) : Promise.reject()))
         .then((data) => {
           if (!active) return;
-          const sighting = readSighting(data, Date.now());
+          const sighting = readSighting(data);
+          setNow(Date.now());
           setState(sighting ? { status: 'found', sighting } : { status: 'unknown' });
         })
         .catch(() => {
@@ -66,7 +71,9 @@ export function useRelicHunter() {
     // A tab left open overnight would go on naming yesterday's location. Check again when it comes back into
     // view, and every so often while it stays there.
     const refresh = () => {
-      if (document.visibilityState === 'visible' && Date.now() - lastFetch > REFRESH_MS) load();
+      if (document.visibilityState !== 'visible') return;
+      setNow(Date.now());
+      if (Date.now() - lastFetch > REFRESH_MS) load();
     };
     const interval = window.setInterval(refresh, 60_000);
     document.addEventListener('visibilitychange', refresh);
@@ -82,5 +89,9 @@ export function useRelicHunter() {
     setState({ status: 'loading' });
     setAttempt((n) => n + 1);
   }
-  return { state, retry };
+  const shown: { status: 'loading' | 'unknown' | 'error' } | { status: 'found'; sighting: Sighting } =
+    state.status === 'found'
+      ? { status: 'found', sighting: { ...state.sighting, seen: ago(state.sighting.seenAt, now) } }
+      : state;
+  return { state: shown, retry };
 }

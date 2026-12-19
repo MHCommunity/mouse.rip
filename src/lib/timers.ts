@@ -33,15 +33,18 @@ export function timerLocationHref(timer: LocationTimer): string {
   return `/locations/${SITE_IDS[timer.id] ?? timer.id.replaceAll('_', '-')}`;
 }
 
+/** A date the countdowns can count to. */
+const isTime = (value: unknown) => typeof value === 'string' && Number.isFinite(Date.parse(value));
+
 const isStage = (stage: unknown): stage is TimerStage => {
   const { name, starts_at, ends_at } = (stage ?? {}) as Record<string, unknown>;
-  return typeof name === 'string' && typeof starts_at === 'string' && typeof ends_at === 'string';
+  return typeof name === 'string' && isTime(starts_at) && isTime(ends_at);
 };
 
 function isTimersResponse(data: unknown): data is TimersResponse {
   const { daily_reset, locations } = (data ?? {}) as Partial<TimersResponse>;
   return (
-    typeof daily_reset?.at === 'string' &&
+    isTime(daily_reset?.at) &&
     Array.isArray(locations) &&
     locations.every(
       (timer) =>
