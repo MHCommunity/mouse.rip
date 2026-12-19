@@ -20,10 +20,10 @@ function nameFor(frame: Element): string {
 }
 
 /**
- * The frame around a table in a guide. A table wider than the frame scrolls sideways inside it. Only then does the
- * frame take keyboard focus, so it can be scrolled with the arrow keys, and become a region named after the heading
- * the table is under. A table that fits gets neither, as in scroll-table.tsx: no tab stop that does nothing, and no
- * page with a dozen regions all called "Table".
+ * Only guide tables that overflow need a focusable region for horizontal scrolling.
+ *
+ * Focus lets readers scroll with the arrow keys. As in scroll-table.tsx, tables that fit
+ * get no extra tab stop. The nearest heading distinguishes the scrollable regions.
  */
 export function WideTable({ className, children }: { className?: string; children: ReactNode }) {
   const frame = useRef<HTMLDivElement>(null);

@@ -13,8 +13,7 @@ import { getGuideBody, guideSections } from './guide-content';
 import { scriptJson } from '@/components/json-ld';
 import styles from './progression.module.css';
 
-// Only build the guides we know about; unknown slugs 404 instead of trying to
-// render on the edge (where the filesystem isn't available).
+// Unknown slugs must 404 because the edge runtime can't read the guide files.
 export const dynamicParams = false;
 
 export function generateStaticParams() {
