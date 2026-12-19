@@ -130,20 +130,23 @@ test('the guide copies the active color and exports the actual token stylesheet'
   expect(file.suggestedFilename()).toBe('mouse-rip-tokens.css');
   const current = await readFile(await file.path(), 'utf8');
   const source = await readFile('src/components/field-guide/tokens.module.css', 'utf8');
-  expect(current).toBe(source.replace(/:global\((.*)\) \.tokens/g, '$1 .tokens'));
+  expect(current).toBe(
+    source
+      .replaceAll(":global(:root:not([data-theme='light']))", ":root:not([data-theme='light'])")
+      .replaceAll(":global(:root[data-theme='dark'])", ":root[data-theme='dark']"),
+  );
   await expect(swatch).toHaveText('#1a1412');
-  await page.getByRole('button', { name: /^Current/ }).click();
+  await page.getByRole('button', { name: /^Field Guide/ }).click();
   await expect(swatch).toHaveText('#191822');
-  await page.getByRole('button', { name: /^Wild Rose/ }).click();
-  const roseDownload = page.waitForEvent('download');
-  await page.getByRole('link', { name: 'Download Wild Rose' }).click();
-  const rose = await roseDownload;
-  expect(rose.suggestedFilename()).toBe('mouse-rip-wild-rose.css');
+  const legacyDownload = page.waitForEvent('download');
+  await page.getByRole('link', { name: 'Download Field Guide (previous)' }).click();
+  const legacy = await legacyDownload;
+  expect(legacy.suggestedFilename()).toBe('mouse-rip-field-guide.css');
   const plain = await page.context().newPage();
   try {
     for (const [css, light, dark] of [
-      [current, '#faf5ea', '#191822'],
-      [await readFile(await rose.path(), 'utf8'), '#fff9f6', '#1a1412'],
+      [current, '#fff9f6', '#1a1412'],
+      [await readFile(await legacy.path(), 'utf8'), '#faf5ea', '#191822'],
     ]) {
       await plain.setContent(`<style>${css}</style><div class="tokens">Test</div>`);
       const paper = () =>
@@ -234,4 +237,29 @@ test('the Locations menu fits a laptop screen and is one link on a phone', async
   const mobile = page.getByRole('navigation', { name: 'Mobile', exact: true });
   await expect(mobile.getByRole('link', { name: 'Locations', exact: true })).toHaveAttribute('href', '/locations');
   await expect(mobile.locator('a[href^="/locations/"]')).toHaveCount(0);
+});
+
+test('the saved site theme applies to the page and portalled search on reload', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/tools');
+  const theme = page.getByRole('group', { name: 'Theme' });
+  await theme.getByRole('button', { name: 'Dark' }).click();
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(26, 20, 18)');
+
+  await page.keyboard.press('ControlOrMeta+k');
+  const panel = page.getByRole('dialog', { name: 'Search' }).locator('[data-slot="search-panel"]');
+  await expect(panel).toHaveCSS('background-color', 'rgb(36, 29, 26)');
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await theme.getByRole('button', { name: 'Light' }).click();
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 249, 246)');
+
+  await page.keyboard.press('ControlOrMeta+k');
+  await expect(panel).toHaveCSS('background-color', 'rgb(255, 255, 255)');
 });

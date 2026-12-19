@@ -17,21 +17,14 @@
 }
 
 /* Form controls and scrollbars follow the chosen theme too. */
+:root {
+  color-scheme: light dark;
+}
 :root[data-theme='light'] {
   color-scheme: light;
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
-}
-
-:root {
-  --background: #fbfaf8;
-  --foreground: #1c1917;
-  --surface: #ffffff;
-  --surface-subtle: #f5f4f1;
-  --border: #e7e4df;
-  --accent: #be185d;
-  --accent-strong: #9d174d;
 }
 
 /*
@@ -59,77 +52,27 @@
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-background: var(--paper);
+  --color-foreground: var(--ink);
 
   /* Keep Field Guide text tokens distinct from shadcn's muted and accent surfaces. */
   --color-card: var(--panel);
   --color-card-foreground: var(--ink);
   --color-popover: var(--panel);
   --color-popover-foreground: var(--ink);
-  --color-primary: var(--primary, var(--gold));
-  --color-primary-foreground: var(--primary-foreground, var(--gold-ink));
-  --color-secondary: var(--soft, var(--wash));
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--soft);
   --color-secondary-foreground: var(--ink);
   --color-muted: var(--wash);
   --color-muted-foreground: var(--muted);
   --color-accent: var(--blush);
   --color-accent-foreground: var(--plum);
-  --color-highlight: var(--highlight, var(--brass));
+  --color-highlight: var(--highlight);
   --color-border: var(--line);
   --color-input: var(--field-edge);
   --color-ring: var(--plum);
   --color-destructive: var(--negative);
-}
-
-/* Dark, when the system asks for it and Light hasn’t been chosen in the footer. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --background: #0c0a09;
-    --foreground: #f5f4f1;
-    --surface: #1c1917;
-    --surface-subtle: #292524;
-    --border: #44403c;
-    --accent: #f472b6;
-    --accent-strong: #f9a8d4;
-  }
-
-  :root:not([data-theme='light']) ::-webkit-scrollbar-track {
-    background: rgba(255, 255, 255, 0.1);
-  }
-
-  :root:not([data-theme='light']) ::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.2);
-    border-radius: 6px;
-  }
-
-  :root:not([data-theme='light']) ::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.3);
-  }
-}
-
-/* The same again for Dark chosen in the footer. Keep the two in step. */
-:root[data-theme='dark'] {
-  --background: #0c0a09;
-  --foreground: #f5f4f1;
-  --surface: #1c1917;
-  --surface-subtle: #292524;
-  --border: #44403c;
-  --accent: #f472b6;
-  --accent-strong: #f9a8d4;
-}
-
-:root[data-theme='dark'] ::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.1);
-}
-
-:root[data-theme='dark'] ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.2);
-  border-radius: 6px;
-}
-
-:root[data-theme='dark'] ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.3);
 }
 
 /* A long unbroken string or a wide table would otherwise make the whole page scroll sideways on a phone. */
@@ -139,15 +82,15 @@ body {
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--paper);
+  color: var(--ink);
   font-family: var(--font-sans);
   text-rendering: optimizeLegibility;
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--accent) 24%, transparent);
-  color: var(--foreground);
+  background: color-mix(in srgb, var(--plum) 24%, transparent);
+  color: var(--ink);
 }
 
 /* Fallback focus style; component utilities can supply their own indicator. */
@@ -155,11 +98,11 @@ body {
   /* Native checkboxes and radios in the site's pink rather than the browser's blue. */
   input[type='checkbox'],
   input[type='radio'] {
-    accent-color: var(--color-pink-600);
+    accent-color: var(--primary);
   }
 
   :focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--plum);
     outline-offset: 3px;
   }
 }
@@ -278,7 +221,7 @@ table,
  * end and scroll with the content, so a shadow only shows while there's something hidden behind it.
  */
 @utility scroll-shadows {
-  --scroll-cover: var(--color-white);
+  --scroll-cover: var(--panel);
   --scroll-shade: rgb(0 0 0 / 0.12);
   background:
     linear-gradient(to right, var(--scroll-cover) 30%, transparent) left / 2.5rem 100% no-repeat local,
@@ -286,7 +229,6 @@ table,
     radial-gradient(farthest-side at 0 50%, var(--scroll-shade), transparent) left / 0.75rem 100% no-repeat scroll,
     radial-gradient(farthest-side at 100% 50%, var(--scroll-shade), transparent) right / 0.75rem 100% no-repeat scroll;
   @variant dark {
-    --scroll-cover: var(--color-zinc-900);
     --scroll-shade: rgb(0 0 0 / 0.5);
   }
 }

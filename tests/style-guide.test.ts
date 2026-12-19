@@ -1,14 +1,17 @@
 import { expect, test } from 'bun:test';
 import { parse } from 'postcss';
+import { THEME_COLORS } from '../src/lib/theme';
 import { readTokens } from '../src/app/style-guide/tokens';
 
-const { current, wild, sizes, overrides } = readTokens();
+const { legacy, wild, sizes, overrides } = readTokens();
 
 test('the guides separate literal color swatches from layout, motion and aliases', () => {
   expect(sizes['--speed']).toBe('150ms');
   expect(overrides['--speed']).toBe('0ms');
   expect(overrides['--size-heading']).toBe('1.35rem');
-  expect(current.dark['--gold']).toBe(current.light['--gold']);
+  expect(legacy.dark['--gold']).toBe(legacy.light['--gold']);
+  expect(wild.light['--paper']).toBe(THEME_COLORS.light);
+  expect(wild.dark['--paper']).toBe(THEME_COLORS.dark);
   expect(wild.light['--primary']).toBe('#ca3b63');
   expect(wild.dark['--primary']).toBe('#f57498');
   expect(Object.keys(wild.dark).sort()).toEqual(Object.keys(wild.light).sort());
@@ -19,7 +22,7 @@ test('the guides separate literal color swatches from layout, motion and aliases
 });
 
 test('each stylesheet exports the swatches for Day, system dark and explicit dark', () => {
-  for (const palette of [current, wild]) {
+  for (const palette of [legacy, wild]) {
     expect(palette.css).not.toContain(':global(');
     const colors: Record<string, string>[] = [];
     parse(palette.css).walkRules((rule) => {
@@ -29,7 +32,7 @@ test('each stylesheet exports the swatches for Day, system dark and explicit dar
       });
       if (!Object.keys(values).length) return;
       colors.push(values);
-      if (palette === wild) {
+      if (palette === wild && colors.length === 1) {
         const aliases: Record<string, string> = {};
         rule.walkDecls(({ prop, value }) => {
           if (prop in wild.aliases) aliases[prop] = value;
@@ -62,6 +65,7 @@ test('Wild Rose keeps labels, selections, status text and field edges legible', 
       ['paper', 'muted'],
       ['wash', 'muted'],
       ['selection', 'link'],
+      ['selection', 'muted'],
       ['paper', 'link'],
       ['paper', 'negative'],
       ['positive-bg', 'positive'],

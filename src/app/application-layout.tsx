@@ -7,7 +7,6 @@ import { preconnect } from 'react-dom';
 import { SearchProvider } from '@/components/search/search-context';
 import { Footer } from '@/components/footer';
 import { PrefetchOnIntent } from '@/components/prefetch-on-intent';
-import theme from '@/components/field-guide/theme.module.css';
 import { Navigation } from './_home/navigation';
 import styles from './_home/home.module.css';
 
@@ -18,7 +17,7 @@ export function ApplicationLayout({ children, preview }: { children: ReactNode; 
   return (
     <SearchProvider>
       <PrefetchOnIntent />
-      <div className={`${styles.site} ${theme.theme}`}>
+      <div className={styles.site}>
         {/* Close open menus when navigating, including via keyboard search or browser history. */}
         <Navigation key={pathname} />
         {preview}

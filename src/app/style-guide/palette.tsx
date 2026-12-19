@@ -48,19 +48,19 @@ const modes = [
 ] as const;
 
 export function Palette({
-  current,
+  legacy,
   wild,
 }: {
-  current: PaletteTokens;
+  legacy: PaletteTokens;
   wild: PaletteTokens & { aliases: Record<string, string> };
 }) {
-  const [palette, setPalette] = useState<'current' | 'wild'>('wild');
+  const [palette, setPalette] = useState<'legacy' | 'wild'>('wild');
   const [mode, setMode] = useState<'light' | 'dark'>('light');
   const [level, setLevel] = useState(5);
   const nachore = NEXT_PUMP_NACHORE[level - 1];
   const [message, setMessage] = useState('');
-  const colors = (palette === 'wild' ? wild : current)[mode];
-  const selected = palette === 'wild' ? 'Wild Rose' : 'Current';
+  const colors = (palette === 'wild' ? wild : legacy)[mode];
+  const selected = palette === 'wild' ? 'Wild Rose' : 'Field Guide (previous)';
   async function copy(value: string) {
     try {
       await navigator.clipboard.writeText(value);
@@ -90,7 +90,7 @@ export function Palette({
       <div className={styles.compare}>
         {(
           [
-            ['current', 'Current', current],
+            ['legacy', 'Field Guide (previous)', legacy],
             ['wild', 'Wild Rose', wild],
           ] as const
         ).map(([key, label, tokens]) => {
@@ -103,6 +103,7 @@ export function Palette({
               style={
                 {
                   ...values,
+                  '--link': values['--link'] ?? values['--plum'],
                   '--primary': values['--primary'] ?? values['--gold'],
                   '--primary-foreground': values['--primary-foreground'] ?? values['--gold-ink'],
                   colorScheme: mode,
@@ -133,8 +134,11 @@ export function Palette({
         <h3>
           {selected} · {mode === 'dark' ? 'Night' : 'Day'}
         </h3>
-        <a href={`data:text/css;charset=utf-8,${encodeURIComponent(wild.css)}`} download="mouse-rip-wild-rose.css">
-          Download Wild Rose <ArrowDownTrayIcon width={16} />
+        <a
+          href={`data:text/css;charset=utf-8,${encodeURIComponent(palette === 'wild' ? wild.css : legacy.css)}`}
+          download={palette === 'wild' ? 'mouse-rip-wild-rose.css' : 'mouse-rip-field-guide.css'}
+        >
+          Download {selected} <ArrowDownTrayIcon width={16} />
         </a>
       </div>
       <div
@@ -143,7 +147,6 @@ export function Palette({
             ...colors,
             colorScheme: mode,
             ...(palette === 'wild' ? wild.aliases : {}),
-            '--accent': colors['--link'] ?? colors['--plum'],
             '--lift': '0 3px var(--shade, var(--wash))',
           } as CSSProperties
         }

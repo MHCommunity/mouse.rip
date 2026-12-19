@@ -1,4 +1,5 @@
-import { THEME_KEY } from '@/lib/theme';
+import { THEME_KEY, THEME_COLORS } from '@/lib/theme';
+import theme from '@/components/field-guide/theme.module.css';
 import React, { type ReactNode } from 'react';
 
 import { ApplicationLayout } from './application-layout';
@@ -47,7 +48,7 @@ export const metadata: Metadata = {
     icon: [
       { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
       { url: '/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
-      { url: '/favicon.svg', sizes: 'any', type: 'image/svg+xml' },
+      { url: '/images/logo-72.png', sizes: '72x72', type: 'image/png' },
     ],
     apple: '/apple-touch-icon.png',
   },
@@ -58,8 +59,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   colorScheme: 'light dark',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#fcf6e9' },
-    { media: '(prefers-color-scheme: dark)', color: '#1c1722' },
+    { media: '(prefers-color-scheme: light)', color: THEME_COLORS.light },
+    { media: '(prefers-color-scheme: dark)', color: THEME_COLORS.dark },
   ],
 };
 
@@ -71,15 +72,14 @@ export default async function RootLayout({ children }: RootLayoutProps) {
   let app = <ApplicationLayout>{children}</ApplicationLayout>;
   if (process.env.NODE_ENV === 'development') {
     const { DirectoryPreview } = await import('./style-guide/components/directory-preview');
-    const { readTokens } = await import('./style-guide/tokens');
-    app = <DirectoryPreview css={readTokens().wild.css}>{children}</DirectoryPreview>;
+    app = <DirectoryPreview>{children}</DirectoryPreview>;
   }
   return (
     <html
       lang="en"
       // Lets Next keep smooth scrolling for in-page links while jumping instantly between pages.
       data-scroll-behavior="smooth"
-      className="scroll-smooth bg-white text-zinc-950 antialiased transition-colors duration-300 dark:bg-zinc-900 dark:text-zinc-50"
+      className={`scroll-smooth antialiased ${theme.theme}`}
       // The script below sets data-theme before React starts, which the server's HTML doesn't have.
       suppressHydrationWarning
     >
@@ -94,7 +94,7 @@ export default async function RootLayout({ children }: RootLayoutProps) {
       <body className="flex min-h-screen flex-col">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-pink-700 focus:shadow-lg focus:ring-2 focus:ring-pink-500 focus:outline-hidden dark:focus:bg-zinc-900 dark:focus:text-pink-300"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-(--radius-control) focus:bg-popover focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-accent-foreground focus:shadow-(--overlay-shadow) focus:ring-2 focus:ring-ring focus:outline-hidden"
         >
           Skip to content
         </a>

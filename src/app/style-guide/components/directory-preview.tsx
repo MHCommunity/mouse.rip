@@ -15,11 +15,11 @@ const pages = [
   { label: 'Userscripts', path: '/userscripts' },
 ];
 
-export function DirectoryPreview({ css, children }: { css: string; children: ReactNode }) {
+export function DirectoryPreview({ children }: { children: ReactNode }) {
   const [scrolling, setScrolling] = useState(false);
   const preview = (
     <Suspense fallback={null}>
-      <PreviewBar css={css} onScrollMode={setScrolling} />
+      <PreviewBar onScrollMode={setScrolling} />
     </Suspense>
   );
   return (
@@ -29,19 +29,19 @@ export function DirectoryPreview({ css, children }: { css: string; children: Rea
   );
 }
 
-type PreviewProps = { css: string; onScrollMode: (enabled: boolean) => void };
+type PreviewProps = { onScrollMode: (enabled: boolean) => void };
 
-function PreviewBar({ css, onScrollMode }: PreviewProps) {
+function PreviewBar({ onScrollMode }: PreviewProps) {
   const pathname = usePathname();
   const params = useSearchParams();
   const path = pathname.startsWith('/userscripts/tags/') ? '/userscripts' : pathname;
   if (!pages.some((page) => page.path === path)) return null;
   const initial = filterStyles.find((option) => option.value === params.get('compare'))?.value;
   // Tag links and type cards can replace the query. Keep the comparison for this directory only.
-  return <Comparison key={path} path={path} initial={initial} css={css} onScrollMode={onScrollMode} />;
+  return <Comparison key={path} path={path} initial={initial} onScrollMode={onScrollMode} />;
 }
 
-function Comparison({ path, initial, css, onScrollMode }: PreviewProps & { path: string; initial?: FilterStyle }) {
+function Comparison({ path, initial, onScrollMode }: PreviewProps & { path: string; initial?: FilterStyle }) {
   const [style, setStyle] = useState(initial);
   const bar = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
@@ -59,7 +59,6 @@ function Comparison({ path, initial, css, onScrollMode }: PreviewProps & { path:
   if (!style) return null;
   return (
     <aside aria-label="Directory preview" className={styles.preview} ref={bar}>
-      <style>{css.replaceAll('.tokens', 'body .directory-preview')}</style>
       <FilterStylePicker value={style} onChange={setStyle} />
       <select
         aria-label="Preview directory"

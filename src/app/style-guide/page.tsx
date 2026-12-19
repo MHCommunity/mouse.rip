@@ -1,6 +1,6 @@
+import { buttonVariants } from '@/components/ui/button';
 import Image from 'next/image';
 import { ArrowDownTrayIcon, ArrowRightIcon } from '@heroicons/react/20/solid';
-import controls from '@/components/field-guide/controls.module.css';
 import { GameImage } from '@/components/game-image';
 import { Link } from '@/components/site-link';
 import { SearchExamples } from '@/components/search/search-button';
@@ -31,7 +31,7 @@ const contents = [
 ];
 
 export default function StyleGuide() {
-  const { current, wild, sizes, overrides } = readTokens();
+  const { legacy, wild, sizes, overrides } = readTokens();
   const bark = getMouseBySlug('bark');
   const stages = bark ? gardenBaits(getMouseAttraction(bark.id)) : [];
   const sample = stages[0]?.baits[0];
@@ -43,13 +43,13 @@ export default function StyleGuide() {
           <Link href="/style-guide/components">
             Component guide <ArrowRightIcon width={17} />
           </Link>
-          <a href="/favicon.svg" download="mouse-rip-star.svg">
-            Star SVG <ArrowDownTrayIcon width={16} />
+          <a href="/images/logo.png" download="mouse-rip-star.png">
+            Star PNG <ArrowDownTrayIcon width={16} />
           </a>
           <a
-            href={`data:text/css;charset=utf-8,${encodeURIComponent(current.css)}`}
+            href={`data:text/css;charset=utf-8,${encodeURIComponent(wild.css)}`}
             download="mouse-rip-tokens.css"
-            className={controls.cta}
+            className={buttonVariants()}
           >
             Download tokens <ArrowDownTrayIcon width={17} />
           </a>
@@ -67,7 +67,7 @@ export default function StyleGuide() {
           <section id="brand">
             <h2>Brand &amp; artwork</h2>
             <div className={styles.rule}>
-              <Image src="/favicon.svg" width={62} height={62} alt="Faceted gold star" />
+              <Image src="/images/logo.png" width={62} height={62} alt="Faceted gold star" />
               <p>
                 <strong>Keep mouse.rip lowercase.</strong> Use weight 900 and place the gold star on the left. Leave at
                 least half a star of space around the pair. The star can stand alone in a browser tab.
@@ -94,7 +94,7 @@ export default function StyleGuide() {
               </p>
             </div>
           </section>
-          <Palette current={current} wild={wild} />
+          <Palette legacy={legacy} wild={wild} />
           <section id="type">
             <h2>Typography</h2>
             <p>
@@ -186,8 +186,8 @@ export default function StyleGuide() {
               <div>
                 <h3>Directory headers</h3>
                 <p>
-                  Use PageHeader for the title, icon and total. Put SearchField across the row below it. Label the
-                  search, announce the match count and give hunters a way to clear filters.
+                  Use PageHeader for the title and icon. Put SearchField across the row below it. Label the search,
+                  announce the match count and give hunters a way to clear filters.
                 </p>
                 <Link href="/items">Browse items</Link>
               </div>
@@ -256,10 +256,10 @@ export default function StyleGuide() {
                   Say what happens next. Use a text link for a second destination. Keep the gold button for the main
                   one.
                 </p>
-                <code>controls.cta / Link</code>
+                <code>buttonVariants / Link</code>
               </div>
               <div className={styles.buttons}>
-                <Link className={controls.cta} href="/minlucks">
+                <Link className={buttonVariants()} href="/minlucks">
                   Check your luck <ArrowRightIcon width={16} />
                 </Link>
                 <Link href="/mice/bark">View Bark Mouse</Link>

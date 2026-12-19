@@ -1,0 +1,105 @@
+/* Apply .tokens to the field guide wrapper. The display and body fonts are supplied by the host. */
+.tokens {
+  --paper: #faf5ea;
+  --panel: #fffdf7;
+  --wash: #f3ead9;
+  --ink: #342835;
+  --muted: #685958;
+  --plum: #773865;
+  --blush: #f7e5ec;
+  --brass: #a6773e;
+  --line: #dac9b0;
+  --shade: #e9dec9;
+  --gold: #ffc45b;
+  --gold-hover: #ffda81;
+  --gold-ink: #44270f;
+  --gold-edge: #6e401e;
+
+  --field: #ffffff;
+  --field-edge: #958575;
+  --positive: #266142;
+  --positive-bg: #e1f1e4;
+  --caution: #824708;
+  --caution-bg: #ffedc8;
+  --negative: #93383b;
+  --negative-bg: #f9e3de;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --page-width: 69rem;
+  --wide-width: 76rem;
+  --column-gap: clamp(1.75rem, 4vw, 4rem);
+  --radius-control: 0.35rem;
+  --radius-panel: 0.75rem;
+  --lift: 0 3px var(--shade);
+  --speed: 150ms;
+
+  --size-title: clamp(2.15rem, 3.7vw, 3.25rem);
+  --size-heading: 1.55rem;
+  --size-body: 1rem;
+  --size-note: 0.85rem;
+}
+
+/* Dark, when the system asks for it and Light hasn’t been chosen in the footer. */
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme='light'])) .tokens {
+    --paper: #191822;
+    --panel: #252431;
+    --wash: #34313f;
+    --ink: #fcf3e3;
+    --muted: #cfc4c4;
+    --plum: #efb2da;
+    --blush: #482e46;
+    --brass: #c79d62;
+    --line: #574c54;
+    --shade: #393444;
+    --field: #201f2a;
+    --field-edge: #928691;
+    --positive: #ace2c0;
+    --positive-bg: #213c35;
+    --caution: #ffd796;
+    --caution-bg: #4b3626;
+    --negative: #ffb6b5;
+    --negative-bg: #492c38;
+  }
+}
+
+/* The same again for Dark chosen in the footer. Keep the two in step. */
+:global(:root[data-theme='dark']) .tokens {
+  --paper: #191822;
+  --panel: #252431;
+  --wash: #34313f;
+  --ink: #fcf3e3;
+  --muted: #cfc4c4;
+  --plum: #efb2da;
+  --blush: #482e46;
+  --brass: #c79d62;
+  --line: #574c54;
+  --shade: #393444;
+  --field: #201f2a;
+  --field-edge: #928691;
+  --positive: #ace2c0;
+  --positive-bg: #213c35;
+  --caution: #ffd796;
+  --caution-bg: #4b3626;
+  --negative: #ffb6b5;
+  --negative-bg: #492c38;
+}
+
+@media (max-width: 42rem) {
+  .tokens {
+    --size-title: clamp(1.8rem, 5.75vw, 2.65rem);
+    --size-heading: 1.35rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tokens {
+    --speed: 0ms;
+  }
+}

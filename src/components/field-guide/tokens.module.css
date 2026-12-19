@@ -1,28 +1,36 @@
-/* Apply .tokens to the field guide wrapper. The display and body fonts are supplied by the host. */
+/* Wild Rose. Apply .tokens to the document root or to a standalone download wrapper. */
 .tokens {
-  --paper: #faf5ea;
-  --panel: #fffdf7;
-  --wash: #f3ead9;
-  --ink: #342835;
-  --muted: #685958;
-  --plum: #773865;
-  --blush: #f7e5ec;
-  --brass: #a6773e;
-  --line: #dac9b0;
-  --shade: #e9dec9;
-  --gold: #ffc45b;
-  --gold-hover: #ffda81;
-  --gold-ink: #44270f;
-  --gold-edge: #6e401e;
-
-  --field: #ffffff;
-  --field-edge: #958575;
+  --field: var(--panel);
+  --shade: var(--wash);
+  --plum: var(--link);
+  --blush: var(--selection);
+  --gold: var(--primary);
+  --gold-hover: var(--primary-hover);
+  --gold-ink: var(--primary-foreground);
+  --gold-edge: var(--primary);
+  --brass: var(--highlight);
+  --paper: #fff9f6;
+  --ink: #5c4b43;
+  --panel: #ffffff;
+  --wash: #f3e9e5;
+  --soft: #faf2ef;
+  --muted: #705c54;
+  --line: #e7d9d3;
+  --highlight: #ef608b;
+  --primary: #ca3b63;
+  --primary-foreground: #ffffff;
+  --primary-hover: #ac2d51;
+  --selection: #ffdee6;
+  --link: #a33153;
+  --field-edge: #998479;
   --positive: #266142;
   --positive-bg: #e1f1e4;
   --caution: #824708;
   --caution-bg: #ffedc8;
   --negative: #93383b;
   --negative-bg: #f9e3de;
+  --overlay-scrim: rgb(0 0 0 / 0.55);
+  --overlay-shadow: 0 12px 36px color-mix(in srgb, black 22%, transparent);
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -45,21 +53,24 @@
   --size-note: 0.85rem;
 }
 
-/* Dark, when the system asks for it and Light hasn’t been chosen in the footer. */
+/* Explicit Light overrides the system preference. */
 @media (prefers-color-scheme: dark) {
-  :global(:root:not([data-theme='light'])) .tokens {
-    --paper: #191822;
-    --panel: #252431;
-    --wash: #34313f;
-    --ink: #fcf3e3;
-    --muted: #cfc4c4;
-    --plum: #efb2da;
-    --blush: #482e46;
-    --brass: #c79d62;
-    --line: #574c54;
-    --shade: #393444;
-    --field: #201f2a;
-    --field-edge: #928691;
+  :global(:root:not([data-theme='light'])) .tokens,
+  .tokens:global(:root:not([data-theme='light'])) {
+    --paper: #1a1412;
+    --ink: #eae0dc;
+    --panel: #241d1a;
+    --wash: #352725;
+    --soft: #2d2421;
+    --muted: #bfa89e;
+    --line: #483734;
+    --highlight: #ef608b;
+    --primary: #f57498;
+    --primary-foreground: #271015;
+    --primary-hover: #ff9bb4;
+    --selection: #48252f;
+    --link: #ffacc1;
+    --field-edge: #9d8277;
     --positive: #ace2c0;
     --positive-bg: #213c35;
     --caution: #ffd796;
@@ -69,20 +80,22 @@
   }
 }
 
-/* The same again for Dark chosen in the footer. Keep the two in step. */
-:global(:root[data-theme='dark']) .tokens {
-  --paper: #191822;
-  --panel: #252431;
-  --wash: #34313f;
-  --ink: #fcf3e3;
-  --muted: #cfc4c4;
-  --plum: #efb2da;
-  --blush: #482e46;
-  --brass: #c79d62;
-  --line: #574c54;
-  --shade: #393444;
-  --field: #201f2a;
-  --field-edge: #928691;
+:global(:root[data-theme='dark']) .tokens,
+.tokens:global(:root[data-theme='dark']) {
+  --paper: #1a1412;
+  --ink: #eae0dc;
+  --panel: #241d1a;
+  --wash: #352725;
+  --soft: #2d2421;
+  --muted: #bfa89e;
+  --line: #483734;
+  --highlight: #ef608b;
+  --primary: #f57498;
+  --primary-foreground: #271015;
+  --primary-hover: #ff9bb4;
+  --selection: #48252f;
+  --link: #ffacc1;
+  --field-edge: #9d8277;
   --positive: #ace2c0;
   --positive-bg: #213c35;
   --caution: #ffd796;

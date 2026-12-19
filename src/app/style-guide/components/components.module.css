@@ -44,9 +44,6 @@
   color: var(--muted);
 }
 .frame {
-  --background: var(--paper);
-  --foreground: var(--ink);
-  --accent: var(--link);
   --lift: 0 3px var(--shade);
   --color-zinc-950: var(--ink);
   --color-zinc-800: var(--ink);
@@ -57,7 +54,6 @@
   --color-pink-700: var(--link);
   --color-pink-300: var(--link);
   --color-white: var(--ink);
-  --radius-control: 0.375rem;
   --radius-panel: 0.5rem;
   color: var(--ink);
   background: var(--paper);

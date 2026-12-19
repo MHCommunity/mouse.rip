@@ -1,3 +1,4 @@
+import { THEME_COLORS } from '@/lib/theme';
 import type { MetadataRoute } from 'next';
 
 // Web app manifest — wires the existing icons into an installable PWA shell.
@@ -9,11 +10,11 @@ export default function manifest(): MetadataRoute.Manifest {
     description: 'MouseHunt guides, calculators, mice, and items.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#fcf6e9',
-    theme_color: '#fcf6e9',
+    background_color: THEME_COLORS.light,
+    theme_color: THEME_COLORS.light,
     icons: [
       { src: '/android-chrome-192x192.png', sizes: '192x192', type: 'image/png' },
-      { src: '/android-chrome-512x512.png', sizes: '512x512', type: 'image/png' },
+      { src: '/images/logo.png', sizes: '512x512', type: 'image/png' },
       { src: '/android-chrome-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
     ],
   };

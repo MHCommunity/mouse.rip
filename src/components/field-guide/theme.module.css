@@ -1,22 +1,16 @@
 .theme {
   composes: tokens from './tokens.module.css';
-  --background: var(--paper);
-  --foreground: var(--ink);
-  --surface: var(--panel);
-  --surface-subtle: var(--wash);
-  --border: var(--line);
-  --accent: var(--plum);
-  --accent-strong: var(--plum);
   --color-white: var(--panel);
   --color-pink-50: var(--blush);
   --color-pink-100: var(--line);
-  --color-pink-200: var(--brass);
-  --color-pink-600: var(--plum);
+  --color-pink-200: var(--blush);
+  --color-pink-600: var(--primary);
   --color-zinc-100: var(--wash);
   --color-zinc-700: var(--ink);
   --color-zinc-800: var(--ink);
   --radius-3xl: var(--radius-panel);
   --color-pink-800: var(--plum);
+  --color-pink-900: var(--plum);
   --color-pink-700: var(--plum);
   --color-pink-500: var(--plum);
   --color-pink-300: var(--plum);
@@ -24,61 +18,52 @@
   --color-zinc-600: var(--muted);
   --color-zinc-900: var(--ink);
   --color-zinc-950: var(--ink);
+  --color-zinc-300: var(--field-edge);
   --color-zinc-200: var(--line);
   --color-zinc-50: var(--wash);
   --radius-2xl: var(--radius-panel);
   font-variant-numeric: tabular-nums;
 }
-/* Dark, when the system asks for it and Light hasn’t been chosen in the footer. */
+/* Legacy utilities whose dark variants still appear alongside semantic roles. */
 @media (prefers-color-scheme: dark) {
-  :global(:root:not([data-theme='light'])) .theme {
+  .theme:global(:root:not([data-theme='light'])) {
     --color-white: #fff;
     --color-pink-100: var(--ink);
-    --color-zinc-100: var(--ink);
-    --color-zinc-300: var(--muted);
-    --color-zinc-700: var(--line);
-    --color-pink-600: #823975;
-    --color-pink-700: #6a315e;
-    --color-pink-800: var(--brass);
-    --color-pink-900: var(--brass);
-    --color-pink-950: var(--blush);
     --color-pink-200: var(--plum);
     --color-pink-400: var(--plum);
-    --color-zinc-950: var(--paper);
-    --color-zinc-900: var(--panel);
-    --color-zinc-800: var(--shade);
-    --color-zinc-600: #705c57;
-    --color-zinc-400: var(--muted);
+    --color-pink-950: var(--blush);
+    --color-zinc-100: var(--ink);
     --color-zinc-200: var(--ink);
+    --color-zinc-300: var(--muted);
+    --color-zinc-400: var(--muted);
+    --color-zinc-700: var(--line);
+    --color-zinc-800: var(--shade);
+    --color-zinc-900: var(--panel);
+    --color-zinc-950: var(--paper);
     --color-zinc-50: var(--ink);
   }
 }
-/* The same again for Dark chosen in the footer. Keep the two in step. */
-:global(:root[data-theme='dark']) .theme {
+.theme:global(:root[data-theme='dark']) {
   --color-white: #fff;
   --color-pink-100: var(--ink);
-  --color-zinc-100: var(--ink);
-  --color-zinc-300: var(--muted);
-  --color-zinc-700: var(--line);
-  --color-pink-600: #823975;
-  --color-pink-700: #6a315e;
-  --color-pink-800: var(--brass);
-  --color-pink-900: var(--brass);
-  --color-pink-950: var(--blush);
   --color-pink-200: var(--plum);
   --color-pink-400: var(--plum);
-  --color-zinc-950: var(--paper);
-  --color-zinc-900: var(--panel);
-  --color-zinc-800: var(--shade);
-  --color-zinc-600: #705c57;
-  --color-zinc-400: var(--muted);
+  --color-pink-950: var(--blush);
+  --color-zinc-100: var(--ink);
   --color-zinc-200: var(--ink);
+  --color-zinc-300: var(--muted);
+  --color-zinc-400: var(--muted);
+  --color-zinc-700: var(--line);
+  --color-zinc-800: var(--shade);
+  --color-zinc-900: var(--panel);
+  --color-zinc-950: var(--paper);
   --color-zinc-50: var(--ink);
 }
 
-/* Combobox lists are portalled outside the page and need their own theme. */
+/* The large game picker shares the same surface as menus and dialogs. */
 .picker {
   border: 1px solid var(--field-edge);
+  box-shadow: var(--overlay-shadow);
   border-radius: var(--radius-panel);
   background: var(--panel);
   color: var(--ink);
@@ -92,34 +77,4 @@
 .picker [role='option'][aria-selected='true'] {
   font-weight: 700;
   color: var(--plum);
-}
-
-/* Item pickers also appear outside forms, for example in lookup tools and results. */
-.theme
-  :is(
-    input[role='combobox'],
-    main select,
-    main textarea,
-    :where(form, [data-slot='control']) input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'])
-  ) {
-  background-color: var(--field);
-  color: var(--ink);
-  border-color: var(--field-edge);
-  border-radius: var(--radius-control);
-  text-overflow: ellipsis;
-  min-width: 0;
-  &:enabled:hover {
-    border-color: var(--plum);
-  }
-  &:focus-visible {
-    outline: 2px solid var(--plum);
-    outline-offset: 2px;
-    box-shadow: none;
-  }
-  @media (max-width: 40rem) {
-    font-size: 1rem;
-  }
-}
-.theme [data-slot='control']:focus-within::after {
-  box-shadow: none;
 }
