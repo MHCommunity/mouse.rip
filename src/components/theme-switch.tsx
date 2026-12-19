@@ -3,6 +3,7 @@
 import { ComputerDesktopIcon, MoonIcon, SunIcon } from '@heroicons/react/20/solid';
 import { useSyncExternalStore } from 'react';
 
+import { showThemeColor } from '@/components/theme-script';
 import { THEME_KEY } from '@/lib/theme';
 
 const CHOICES = [
@@ -36,6 +37,7 @@ function subscribe(onChange: () => void) {
 function apply(choice: Choice) {
   if (choice) document.documentElement.dataset.theme = choice;
   else delete document.documentElement.dataset.theme;
+  showThemeColor(choice);
   window.dispatchEvent(new Event(CHANGED));
 }
 

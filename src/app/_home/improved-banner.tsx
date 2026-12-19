@@ -4,6 +4,7 @@ import { ArrowRightIcon, XMarkIcon } from '@heroicons/react/20/solid';
 
 import { GameImage } from '@/components/game-image';
 import { Link } from '@/components/site-link';
+import { IMPROVED_BANNER_KEY } from '@/components/theme-script';
 import { useStoredState } from '@/lib/use-stored-state';
 
 import styles from './home.module.css';
@@ -13,7 +14,8 @@ function parseDismissed(value: unknown) {
 }
 
 export function ImprovedBanner() {
-  const [dismissed, setDismissed] = useStoredState('mouse.rip:improved-banner-dismissed', false, parseDismissed);
+  // The saved choice arrives after the first paint. Until then the head script and home.module.css hide the banner.
+  const [dismissed, setDismissed] = useStoredState(IMPROVED_BANNER_KEY, false, parseDismissed);
   if (dismissed) return null;
 
   return (
