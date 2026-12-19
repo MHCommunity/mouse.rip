@@ -1,5 +1,6 @@
 import { redirects } from '../redirects';
 
+export const contentSignal = 'search=yes, ai-input=yes, ai-train=no';
 export const origin = 'https://mouse.rip';
 export const markdownPath = (path: string) => (path === '/' ? '/index.md' : path + '.md');
 export const assetRoot = 'cdn-cgi/_agent_data';
@@ -34,7 +35,7 @@ export async function documentResponse(
   const json = path.endsWith('.json') || path === '/.well-known/api-catalog';
   const type =
     path === '/.well-known/api-catalog'
-      ? 'application/linkset+json; profile="https://www.rfc-editor.org/rfc/rfc9727"'
+      ? 'application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"'
       : json
         ? 'application/json'
         : path.endsWith('.txt')
@@ -44,6 +45,7 @@ export async function documentResponse(
     'Content-Type': type + '; charset=utf-8',
     'Cache-Control': dynamic || status !== 200 ? 'no-store' : 'public, max-age=0, must-revalidate',
     'Access-Control-Allow-Origin': '*',
+    'Content-Signal': contentSignal,
     'X-Content-Type-Options': 'nosniff',
     Link: canonical ? discovery + ', <' + origin + canonical + '>; rel="canonical"' : discovery,
     Vary: 'Accept',

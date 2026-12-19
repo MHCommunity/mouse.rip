@@ -1,3 +1,4 @@
+import { contentSignal } from './src/lib/agents/http';
 import { redirects } from './src/lib/redirects';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -100,6 +101,7 @@ const nextConfig: NextConfig = {
       {
         source: '/:path*',
         headers: [
+          { key: 'Content-Signal', value: contentSignal },
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
