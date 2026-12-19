@@ -7,7 +7,7 @@ import React, { useEffect, type ChangeEvent } from 'react';
 import { useStoredState } from '@/lib/use-stored-state';
 import { WHOLE_NUMBERS_ONLY, useWholeNumbers } from '@/lib/whole-number';
 
-import { Input } from '@/components/input';
+import { Input } from '@/components/ui/input';
 import { Announce } from '@/components/announce';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { essenceIcon } from '@/components/page-icons';

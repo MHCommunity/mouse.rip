@@ -19,7 +19,6 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { PageIcon } from '@/components/page-header';
 import { pageIconFor, pageIcons } from '@/components/page-icons';
 import { fieldTools } from '@/components/field-guide/tools';
-import theme from '@/components/field-guide/theme.module.css';
 import styles from './search-dialog.module.css';
 import { ColorScaleBadge } from '@/components/color-scale-badge';
 import { formatAttractionRate } from '@/lib/attraction';
@@ -263,14 +262,15 @@ export function SearchDialog({
   const trimmed = debouncedQuery.trim();
 
   return (
-    <Dialog open={open} onClose={dismiss} aria-label="Search" className={`relative z-50 ${theme.theme}`}>
+    <Dialog open={open} onClose={dismiss} aria-label="Search" className="relative z-50">
       <DialogBackdrop
         transition
-        className="fixed inset-0 bg-[#0b211b]/55 backdrop-blur-xs transition-opacity data-closed:opacity-0 data-enter:duration-200 data-enter:ease-out data-leave:duration-150 data-leave:ease-in dark:bg-black/60"
+        className="fixed inset-0 bg-(--overlay-scrim) backdrop-blur-xs transition-opacity data-closed:opacity-0 data-enter:duration-200 data-enter:ease-out data-leave:duration-150 data-leave:ease-in"
       />
 
       <div className={styles.viewport}>
         <DialogPanel
+          data-slot="search-panel"
           transition
           className={`${styles.panel} transition data-closed:scale-95 data-closed:opacity-0 data-enter:duration-200 data-leave:duration-150`}
         >

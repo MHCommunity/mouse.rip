@@ -34,7 +34,7 @@ export function SelectContent({ className, children, ...props }: ComponentProps<
         sideOffset={5}
         collisionPadding={12}
         className={cn(
-          'z-50 max-h-(--radix-select-content-available-height) w-(--radix-select-trigger-width) overflow-hidden rounded-md border border-border bg-popover text-popover-foreground shadow-lg',
+          'z-50 max-h-(--radix-select-content-available-height) w-(--radix-select-trigger-width) overflow-hidden rounded-(--radius-control) border border-border bg-popover text-popover-foreground shadow-(--overlay-shadow)',
           className,
         )}
         {...props}

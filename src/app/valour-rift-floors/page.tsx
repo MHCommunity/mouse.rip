@@ -8,7 +8,7 @@ import React, { Suspense, useState } from 'react';
 import { Metrics } from '@/components/field-guide/calculator';
 import styles from '@/components/field-guide/calculator.module.css';
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/16/solid';
-import { Input } from '@/components/input';
+import { Input } from '@/components/ui/input';
 import { Announce } from '@/components/announce';
 import { formatNumber } from '@/utils';
 import { WHOLE_NUMBERS_ONLY, useWholeNumbers } from '@/lib/whole-number';

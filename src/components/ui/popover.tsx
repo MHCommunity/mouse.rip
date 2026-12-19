@@ -16,7 +16,7 @@ export function PopoverContent({ className, ...props }: ComponentProps<typeof Pr
         sideOffset={6}
         collisionPadding={12}
         className={cn(
-          'z-50 max-h-(--radix-popover-content-available-height) w-80 max-w-[calc(100vw-1.5rem)] overflow-auto rounded-lg border border-border bg-popover p-4 text-popover-foreground shadow-lg',
+          'z-50 max-h-(--radix-popover-content-available-height) w-80 max-w-[calc(100vw-1.5rem)] overflow-auto rounded-(--radius-panel) border border-border bg-popover p-4 text-popover-foreground shadow-(--overlay-shadow)',
           className,
         )}
         {...props}

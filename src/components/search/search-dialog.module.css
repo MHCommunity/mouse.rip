@@ -12,11 +12,9 @@
   max-height: 75dvh;
   background: var(--panel);
   color: var(--ink);
-  border: 2px solid var(--ink);
+  border: 1px solid var(--field-edge);
   border-radius: var(--radius-panel);
-  box-shadow:
-    0 4px var(--ink),
-    0 18px 70px #2810204d;
+  box-shadow: var(--overlay-shadow);
   overflow: hidden;
 }
 .field,

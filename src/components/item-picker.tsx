@@ -1,5 +1,7 @@
 'use client';
 
+import { cn } from '@/lib/utils';
+import { fieldClasses } from '@/components/ui/input';
 import * as Headless from '@headlessui/react';
 import { CheckIcon, ChevronUpDownIcon, XMarkIcon } from '@heroicons/react/16/solid';
 import clsx from 'clsx';
@@ -92,7 +94,7 @@ export function ItemPicker({
     <Headless.Field
       disabled={disabled}
       className={clsx(
-        'min-w-0 gap-1.5 data-disabled:opacity-65',
+        'min-w-0 gap-1.5',
         inlineLabel ? 'grid grid-cols-[5rem_minmax(0,1fr)] items-center' : 'flex flex-col',
       )}
     >
@@ -132,9 +134,10 @@ export function ItemPicker({
             />
           )}
           <Headless.ComboboxInput
-            className={clsx(
-              'w-full rounded-(--radius-control) border border-zinc-950/45 bg-white py-2.5 text-base/6 text-zinc-950 shadow-xs placeholder:text-zinc-500 hover:border-zinc-950/60 focus:border-pink-500 focus:ring-2 focus:ring-pink-500 focus:outline-hidden sm:py-2 sm:text-sm/6 dark:border-white/35 dark:bg-white/5 dark:text-white dark:placeholder:text-zinc-400 dark:hover:border-white/45',
-              clearable && selected ? 'pr-16' : 'pr-9',
+            className={cn(
+              fieldClasses,
+              'truncate',
+              clearable && selected ? 'pr-[4.25rem]' : 'pr-9',
               selected?.image ? 'pl-10' : 'pl-3',
             )}
             title={selected?.name}
@@ -167,7 +170,7 @@ export function ItemPicker({
                   // field it doesn't open the list when focused.
                   showAllRef.current?.focus();
                 }}
-                className="rounded-md p-1.5 text-zinc-500 hover:text-zinc-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:text-zinc-400 dark:hover:text-white"
+                className="size-8 rounded-(--radius-control) p-2 text-muted-foreground enabled:hover:bg-accent enabled:hover:text-accent-foreground disabled:opacity-60"
               >
                 <XMarkIcon className="size-4" aria-hidden="true" />
                 <span className="sr-only">Clear {lowerFirst(label)}</span>
@@ -175,7 +178,7 @@ export function ItemPicker({
             )}
             <Headless.ComboboxButton
               ref={showAllRef}
-              className="rounded-md p-1.5 text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
+              className="size-8 rounded-(--radius-control) p-2 text-muted-foreground enabled:hover:bg-accent enabled:hover:text-accent-foreground disabled:opacity-60"
             >
               <ChevronUpDownIcon className="size-4" aria-hidden="true" />
               <span className="sr-only">Show options for {lowerFirst(label)}</span>
@@ -193,9 +196,8 @@ export function ItemPicker({
           modal={false}
           transition
           className={clsx(
-            theme.theme,
             theme.picker,
-            'z-50 mt-1 max-h-80 w-(--input-width) min-w-64 overflow-y-auto p-1 shadow-lg transition duration-100 ease-out empty:invisible data-closed:opacity-0',
+            'z-50 mt-1 max-h-80 w-(--input-width) min-w-64 overflow-y-auto p-1 transition duration-100 ease-out empty:invisible data-closed:opacity-0',
           )}
         >
           {clearable && !query && (

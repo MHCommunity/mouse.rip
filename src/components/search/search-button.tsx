@@ -1,8 +1,10 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import clsx from 'clsx';
 import React, { useState, useSyncExternalStore } from 'react';
 
+import searchField from '@/components/field-guide/search-field.module.css';
 import { Icon } from '@/components/icon';
 
 import { useSearch } from './search-context';
@@ -39,15 +41,10 @@ export function SearchBar({ className }: { className?: string }) {
   }
 
   return (
-    <label
-      className={clsx(
-        'group flex w-full cursor-text items-center gap-3 rounded-xl border border-zinc-950/45 bg-white px-5 py-4 shadow-sm transition-[border-color,box-shadow] duration-200 focus-within:border-pink-500 focus-within:ring-2 focus-within:ring-pink-500 hover:border-pink-500 hover:shadow-md dark:border-white/35 dark:bg-zinc-900 dark:focus-within:border-pink-400 dark:hover:border-pink-400',
-        className,
-      )}
-    >
+    <label className={clsx(searchField.field, 'group w-full cursor-text px-4 py-2 shadow-(--lift)', className)}>
       <Icon
         name="magnifying-glass"
-        className="size-5 shrink-0 text-zinc-500 transition-colors group-focus-within:text-pink-600 group-hover:text-pink-600 dark:text-zinc-400"
+        className="size-5 shrink-0 transition-colors group-focus-within:text-accent-foreground group-hover:text-accent-foreground"
       />
       <span className="sr-only">Search mice, items, locations, guides, and tools</span>
       <input
@@ -72,12 +69,12 @@ export function SearchBar({ className }: { className?: string }) {
             open(value);
           }
         }}
-        className="min-w-0 flex-1 bg-transparent text-base text-zinc-900 placeholder:text-zinc-500 focus:outline-hidden dark:text-white dark:placeholder:text-zinc-400 [&::-webkit-search-cancel-button]:hidden"
+        className="flex-1 [&::-webkit-search-cancel-button]:hidden"
       />
       <kbd
         // Inside the label, so without this the shortcut is read out as part of the field's name.
         aria-hidden="true"
-        className="hidden shrink-0 rounded-md border border-zinc-200 bg-zinc-50 px-2 py-1 text-xs font-medium whitespace-nowrap text-zinc-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400 pointer-fine:block"
+        className="hidden shrink-0 rounded-md border border-border bg-muted px-2 py-1 text-xs font-medium whitespace-nowrap text-muted-foreground pointer-fine:block"
       >
         {shortcut}
       </kbd>
@@ -130,26 +127,24 @@ export function SearchButton({ className }: { className?: string }) {
   const shortcut = useShortcutLabel();
 
   return (
-    <button
+    <Button
+      variant="outline"
       type="button"
       // Pointing at or tabbing to the button starts loading search, so it's ready by the click.
       onPointerEnter={preload}
       onFocus={preload}
       onClick={() => open()}
-      className={clsx(
-        'group flex shrink-0 items-center gap-2.5 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-left text-sm shadow-sm transition hover:border-pink-300 hover:shadow-md focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 active:translate-y-px dark:border-zinc-700 dark:bg-zinc-900 dark:hover:border-pink-800',
-        className,
-      )}
+      className={clsx('shrink-0 justify-start gap-2.5 px-3 text-left font-medium', className)}
     >
-      <Icon name="magnifying-glass" className="size-4 shrink-0 text-zinc-500 dark:text-zinc-400" />
-      <span className="flex-1 text-zinc-600 max-[359px]:sr-only dark:text-zinc-400">Search…</span>
+      <Icon name="magnifying-glass" className="size-4 shrink-0 text-muted-foreground" />
+      <span className="flex-1 text-muted-foreground max-[359px]:sr-only">Search…</span>
       <kbd
         aria-hidden="true"
         // From 400px up: on a narrower window with a mouse, the hint pushed the button into the wordmark.
-        className="hidden shrink-0 rounded border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap text-zinc-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400 pointer-fine:min-[400px]:block"
+        className="hidden shrink-0 rounded border border-border bg-muted px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap text-muted-foreground pointer-fine:min-[400px]:block"
       >
         {shortcut}
       </kbd>
-    </button>
+    </Button>
   );
 }
