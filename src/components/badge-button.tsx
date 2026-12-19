@@ -7,7 +7,6 @@ import clsx from 'clsx';
 import React, { forwardRef } from 'react';
 
 import { Badge, type BadgeProps } from './badge';
-import { TouchTarget } from './button';
 import { Link } from './link';
 
 export const BadgeButton = forwardRef(function BadgeButton(
@@ -41,3 +40,13 @@ export const BadgeButton = forwardRef(function BadgeButton(
     </Headless.Button>
   );
 });
+
+/** Expands the hit area to at least 44×44px on touch devices. */
+function TouchTarget({ children }: { children: React.ReactNode }) {
+  return (
+    <>
+      <span className="touch-target" aria-hidden="true" />
+      {children}
+    </>
+  );
+}

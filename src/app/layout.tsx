@@ -68,6 +68,12 @@ interface RootLayoutProps {
 }
 
 export default async function RootLayout({ children }: RootLayoutProps) {
+  let app = <ApplicationLayout>{children}</ApplicationLayout>;
+  if (process.env.NODE_ENV === 'development') {
+    const { DirectoryPreview } = await import('./style-guide/components/directory-preview');
+    const { readTokens } = await import('./style-guide/tokens');
+    app = <DirectoryPreview css={readTokens().wild.css}>{children}</DirectoryPreview>;
+  }
   return (
     <html
       lang="en"
@@ -110,7 +116,7 @@ export default async function RootLayout({ children }: RootLayoutProps) {
             }),
           }}
         />
-        <ApplicationLayout>{children}</ApplicationLayout>
+        {app}
       </body>
     </html>
   );

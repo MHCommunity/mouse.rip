@@ -1,15 +1,24 @@
 'use client';
 
 import { useState, type CSSProperties } from 'react';
-import { ClipboardIcon } from '@heroicons/react/20/solid';
+import { ArrowDownTrayIcon, ClipboardIcon } from '@heroicons/react/20/solid';
 import { ChoiceGroup } from '@/components/field-guide/choice-group';
 import { Wordmark } from '@/components/field-guide/wordmark';
 import { Metrics, CatchRateBadge } from '@/components/field-guide/calculator';
 import { PUMP_LEVELS, NEXT_PUMP_NACHORE } from '@/app/queso-pump-calculator/calc';
 import { formatNumber } from '@/utils';
+import { Link } from '@/components/site-link';
+import type { PaletteTokens } from './tokens';
 import styles from './guide.module.css';
 
 const uses: Record<string, string> = {
+  '--soft': 'Map and table headings',
+  '--highlight': 'Pink detail',
+  '--primary': 'Primary action',
+  '--primary-foreground': 'Action text',
+  '--primary-hover': 'Action on hover',
+  '--selection': 'Selected row',
+  '--link': 'Links and focus',
   '--paper': 'Page',
   '--panel': 'Raised surface',
   '--wash': 'Inset area',
@@ -38,12 +47,20 @@ const modes = [
   { label: 'Night', value: 'dark' },
 ] as const;
 
-export function Palette({ light, dark }: { light: Record<string, string>; dark: Record<string, string> }) {
+export function Palette({
+  current,
+  wild,
+}: {
+  current: PaletteTokens;
+  wild: PaletteTokens & { aliases: Record<string, string> };
+}) {
+  const [palette, setPalette] = useState<'current' | 'wild'>('wild');
   const [mode, setMode] = useState<'light' | 'dark'>('light');
   const [level, setLevel] = useState(5);
   const nachore = NEXT_PUMP_NACHORE[level - 1];
   const [message, setMessage] = useState('');
-  const colors = mode === 'light' ? light : dark;
+  const colors = (palette === 'wild' ? wild : current)[mode];
+  const selected = palette === 'wild' ? 'Wild Rose' : 'Current';
   async function copy(value: string) {
     try {
       await navigator.clipboard.writeText(value);
@@ -66,10 +83,73 @@ export function Palette({ light, dark }: { light: Record<string, string>; dark: 
           }}
         />
       </div>
-      <div style={colors as CSSProperties} className={styles.sample} data-mode={mode}>
-        <div className={styles.landscape}>
-          <Wordmark />
-        </div>
+      <p>
+        Wild Rose keeps the pink detail separate from the darker button fill. Use the link color for focus and the soft
+        pink behind a selected row.
+      </p>
+      <div className={styles.compare}>
+        {(
+          [
+            ['current', 'Current', current],
+            ['wild', 'Wild Rose', wild],
+          ] as const
+        ).map(([key, label, tokens]) => {
+          const values = tokens[mode];
+          return (
+            <button
+              key={key}
+              type="button"
+              className={styles.specimen}
+              style={
+                {
+                  ...values,
+                  '--primary': values['--primary'] ?? values['--gold'],
+                  '--primary-foreground': values['--primary-foreground'] ?? values['--gold-ink'],
+                  colorScheme: mode,
+                } as CSSProperties
+              }
+              aria-pressed={palette === key}
+              onClick={() => {
+                setPalette(key);
+                setMessage('');
+              }}
+            >
+              <span className={styles.caption}>
+                {label}
+                <span>{palette === key ? '✓ Selected' : 'View tokens'}</span>
+              </span>
+              <span className={styles.miniMap}>
+                <Wordmark />
+              </span>
+              <span className={styles.caption}>
+                <span>{values['--primary'] ?? values['--gold']}</span>
+                <span className={styles.chip}>Check your luck</span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <div className={styles.export}>
+        <h3>
+          {selected} · {mode === 'dark' ? 'Night' : 'Day'}
+        </h3>
+        <a href={`data:text/css;charset=utf-8,${encodeURIComponent(wild.css)}`} download="mouse-rip-wild-rose.css">
+          Download Wild Rose <ArrowDownTrayIcon width={16} />
+        </a>
+      </div>
+      <div
+        style={
+          {
+            ...colors,
+            colorScheme: mode,
+            ...(palette === 'wild' ? wild.aliases : {}),
+            '--accent': colors['--link'] ?? colors['--plum'],
+            '--lift': '0 3px var(--shade, var(--wash))',
+          } as CSSProperties
+        }
+        className={styles.sample}
+        data-mode={mode}
+      >
         <div className={styles.sampleBody}>
           <div>
             <h3>Queso pump</h3>
@@ -100,6 +180,10 @@ export function Palette({ light, dark }: { light: Record<string, string>; dark: 
           ))}
         </div>
       </div>
+      <p>
+        <Link href="/style-guide/components">Try the Wild Rose controls</Link> in Day or Night. The footer controls the
+        rest of the site.
+      </p>
       <div className={styles.copyHint}>
         <span>Choose a token or hex value to copy it.</span>
         <span role="status">{message}</span>

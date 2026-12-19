@@ -128,9 +128,37 @@ test('the guide copies the active color and exports the actual token stylesheet'
   await page.getByRole('link', { name: 'Download tokens' }).click();
   const file = await download;
   expect(file.suggestedFilename()).toBe('mouse-rip-tokens.css');
-  expect(await readFile(await file.path(), 'utf8')).toBe(
-    await readFile('src/components/field-guide/tokens.module.css', 'utf8'),
-  );
+  const current = await readFile(await file.path(), 'utf8');
+  const source = await readFile('src/components/field-guide/tokens.module.css', 'utf8');
+  expect(current).toBe(source.replace(/:global\((.*)\) \.tokens/g, '$1 .tokens'));
+  await expect(swatch).toHaveText('#1a1412');
+  await page.getByRole('button', { name: /^Current/ }).click();
+  await expect(swatch).toHaveText('#191822');
+  await page.getByRole('button', { name: /^Wild Rose/ }).click();
+  const roseDownload = page.waitForEvent('download');
+  await page.getByRole('link', { name: 'Download Wild Rose' }).click();
+  const rose = await roseDownload;
+  expect(rose.suggestedFilename()).toBe('mouse-rip-wild-rose.css');
+  const plain = await page.context().newPage();
+  try {
+    for (const [css, light, dark] of [
+      [current, '#faf5ea', '#191822'],
+      [await readFile(await rose.path(), 'utf8'), '#fff9f6', '#1a1412'],
+    ]) {
+      await plain.setContent(`<style>${css}</style><div class="tokens">Test</div>`);
+      const paper = () =>
+        plain.locator('.tokens').evaluate((el) => getComputedStyle(el).getPropertyValue('--paper').trim());
+      await plain.emulateMedia({ colorScheme: 'dark' });
+      expect(await paper()).toBe(dark);
+      await plain.evaluate(() => (document.documentElement.dataset.theme = 'light'));
+      expect(await paper()).toBe(light);
+      await plain.emulateMedia({ colorScheme: 'light' });
+      await plain.evaluate(() => (document.documentElement.dataset.theme = 'dark'));
+      expect(await paper()).toBe(dark);
+    }
+  } finally {
+    await plain.close();
+  }
 });
 
 test('the guide has working examples and leads to the minluck lookup on a phone', async ({ page }) => {

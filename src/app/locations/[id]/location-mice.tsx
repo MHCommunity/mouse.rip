@@ -11,7 +11,7 @@ import { SectionHeading } from '@/components/section-heading';
 import lookup from '@/data/generated/name-lookup.json';
 import { getMiceForRegionName, getMouseAttraction, mouseSlug } from '@/lib/game-data';
 import { itemImageUrl, mouseImageUrl } from '@/lib/image-urls';
-import { POWER_TYPES } from '@/lib/power-types';
+import { minlucksByValue } from '@/lib/power-types';
 import { compareCheeseOrder } from '@/lib/cheese-order';
 import { bestAttractionRow, formatAttractionRate } from '@/lib/attraction';
 import { LiveStageLabel, LiveStageList, LiveStageNote, LiveStageProvider, LiveStageRow } from './live-stage';
@@ -43,24 +43,6 @@ function bestRowAt(mouseId: number, locationName: string): AttractionRow | undef
   );
 }
 
-/** The lowest minluck a mouse has, and every power type that shares it. */
-function lowestMinluck(mouse: Mouse): LocationMouse['minluck'] {
-  const minlucks = (mouse.minlucks ?? {}) as Record<string, number | undefined>;
-  let value = Infinity;
-  let types: string[] = [];
-  for (const type of POWER_TYPES) {
-    const luck = minlucks[type];
-    if (typeof luck !== 'number' || luck <= 0) continue;
-    if (luck < value) {
-      value = luck;
-      types = [type];
-    } else if (luck === value) {
-      types.push(type);
-    }
-  }
-  return types.length > 0 ? { value, types } : undefined;
-}
-
 /**
  * Every mouse the game lists for this location, grouped by the cheese that
  * attracts each one best here. Common cheeses come first, then groups by size,
@@ -71,7 +53,7 @@ export function getLocationMiceByCheese(locationName: string): { groups: CheeseG
     mouse,
     slug: mouseSlug(mouse.type),
     best: bestRowAt(mouse.id, locationName),
-    minluck: lowestMinluck(mouse),
+    minluck: minlucksByValue(mouse.minlucks)[0],
   }));
 
   const byCheese = new Map<string | null, LocationMouse[]>();

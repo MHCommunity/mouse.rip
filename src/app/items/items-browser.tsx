@@ -6,6 +6,7 @@ import { Link } from '@/components/site-link';
 import { useSearchParams } from 'next/navigation';
 import { compareCheeseOrder } from '@/lib/cheese-order';
 import { compactSearchText } from '@/lib/normalize-search-text';
+import { ItemFilters } from '@/components/field-guide/item-filters';
 import { SearchField } from '@/components/field-guide/search-field';
 import { loadItemIndex, type IndexedItem } from '@/lib/client-index';
 import {
@@ -40,9 +41,6 @@ function useDebouncedValue<T>(value: T, delay: number) {
 
 const emptyActionClasses =
   'rounded-full bg-white px-3 py-1 text-sm font-medium text-pink-700 ring-1 ring-zinc-200 hover:ring-pink-300 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:bg-zinc-900 dark:text-pink-300 dark:ring-zinc-700';
-
-const pillBase =
-  'shrink-0 rounded-full px-3 py-1 text-sm font-medium transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500';
 
 function filtersFromUrl(params: URLSearchParams, classificationOrder: string[]) {
   const type = params.get('type');
@@ -292,83 +290,25 @@ export function ItemsBrowser({
           </button>
         )}
       </div>
-      <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
-        <div
-          role="group"
-          aria-label="Item type"
-          className="order-last flex min-w-0 flex-1 flex-wrap items-center gap-2 sm:order-first"
-        >
-          {filtering && (
-            <>
-              <button
-                type="button"
-                aria-pressed={active === null}
-                onClick={() => chooseType(null)}
-                className={`${pillBase} ${
-                  active === null
-                    ? 'bg-pink-600 text-white'
-                    : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700'
-                }`}
-              >
-                All
-              </button>
-              {classificationOrder
-                .filter((key) => active === key || (chipCounts[key] ?? 0) > 0)
-                .map((key) => (
-                  <button
-                    key={key}
-                    type="button"
-                    aria-pressed={active === key}
-                    onClick={() => chooseType(active === key ? null : key)}
-                    className={`${pillBase} ${
-                      active === key
-                        ? 'bg-pink-600 text-white'
-                        : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700'
-                    }`}
-                  >
-                    {classificationName(key)}
-                    <span className="ml-1.5 text-xs font-normal tabular-nums">
-                      {formatNumber(chipCounts[key] ?? 0)}
-                    </span>
-                  </button>
-                ))}
-            </>
-          )}
+      {filtering && (
+        <div className="mt-4">
+          <ItemFilters
+            order={classificationOrder}
+            counts={chipCounts}
+            active={active}
+            onType={chooseType}
+            subCounts={subgroups && items ? subCounts : undefined}
+            sub={sub}
+            onSub={setSub}
+          />
         </div>
-      </div>
+      )}
 
       {active === 'adventure' && (
         <Link className="mt-4 inline-block source-link" href="/items/type/adventure">
           Browse adventures by rank
         </Link>
       )}
-      {filtering && active && subgroups && items && (
-        <div
-          className="mt-3 flex flex-wrap items-center gap-2"
-          aria-label={`${classificationName(active)} groups`}
-          role="group"
-        >
-          {[null, ...subgroupsPresent(active, Object.keys(subCounts))].map((key) => (
-            <button
-              key={key ?? 'all'}
-              type="button"
-              onClick={() => setSub(key)}
-              aria-pressed={sub === key}
-              className={`${pillBase} ${
-                sub === key
-                  ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900'
-                  : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700'
-              }`}
-            >
-              {key ? subgroupLabel(active, key) : `All ${classificationLabel(active).toLowerCase()}`}
-              <span className="ml-1.5 text-xs font-normal tabular-nums">
-                {formatNumber(key ? (subCounts[key] ?? 0) : Object.values(subCounts).reduce((a, b) => a + b, 0))}
-              </span>
-            </button>
-          ))}
-        </div>
-      )}
-
       {tag && (
         <div className="mt-3">
           <button

@@ -11,7 +11,7 @@ import theme from '@/components/field-guide/theme.module.css';
 import { Navigation } from './_home/navigation';
 import styles from './_home/home.module.css';
 
-export function ApplicationLayout({ children }: { children: ReactNode }) {
+export function ApplicationLayout({ children, preview }: { children: ReactNode; preview?: ReactNode }) {
   const pathname = usePathname();
   preconnect('https://i.mouse.rip');
 
@@ -21,6 +21,7 @@ export function ApplicationLayout({ children }: { children: ReactNode }) {
       <div className={`${styles.site} ${theme.theme}`}>
         {/* Close open menus when navigating, including via keyboard search or browser history. */}
         <Navigation key={pathname} />
+        {preview}
         <main id="main-content" tabIndex={-1} className={pathname === '/' ? styles.home : styles.content}>
           {/*
             Cross-fades the old page into the new one. React starts the browser's view transition only once the

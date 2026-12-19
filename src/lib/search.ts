@@ -6,7 +6,7 @@ import { itemDisplayName, classificationName } from '@/lib/item-classifications'
 import miceGroups from '@/data/generated/mice-groups.json';
 import { itemAbbreviations } from '@/lib/item-abbreviations';
 import { loadItemIndex, loadMouseIndex, type IndexedItem, type IndexedMouse } from '@/lib/client-index';
-import { POWER_TYPES, bestPowerTypes, powerTypeSetLabel } from '@/lib/power-types';
+import { bestPowerTypes, minlucksByValue, powerTypeSetLabel } from '@/lib/power-types';
 import { itemImageUrl, locationImageUrl, mouseGroupImageUrl, mouseImageUrl, titleImageUrl } from '@/lib/image-urls';
 import { TIMER_LOCATION_NAMES } from '@/lib/timer-locations';
 import { formatCount } from '@/utils';
@@ -100,7 +100,12 @@ const PAGE_RECORDS: SearchRecord[] = [
     'mice rankings ranked most points gold wisdom best highest',
   ],
   ['/items', 'Items', 'Stats, drop rates, and contents', 'items weapons bases charms cheese collectibles'],
-  ['/locations', 'Locations', 'Find a hunting area by region, mouse or drop', 'locations regions places hunting areas'],
+  [
+    '/locations',
+    'Locations',
+    'Find a hunting area by region, mouse, or drop',
+    'locations regions places hunting areas',
+  ],
   ['/guides', 'Guides', 'Walkthroughs and strategy', 'guides walkthrough strategy how to'],
   ['/extensions', 'Extensions', 'Browser add-ons', 'extensions browser add-ons addons'],
   [
@@ -218,15 +223,11 @@ const PAGE_RECORDS: SearchRecord[] = [
 }));
 
 function mouseAnswer(mouse: IndexedMouse): MouseAnswer {
-  const byValue = new Map<number, string[]>();
-  for (const type of POWER_TYPES) {
-    const value = mouse.minlucks?.[type as keyof NonNullable<IndexedMouse['minlucks']>];
-    if (typeof value !== 'number' || value <= 0) continue;
-    byValue.set(value, [...(byValue.get(value) ?? []), type]);
-  }
-  const minlucks = [...byValue.entries()]
-    .sort(([a], [b]) => a - b)
-    .map(([value, types]) => ({ value, label: powerTypeSetLabel(types), types }));
+  const minlucks = minlucksByValue(mouse.minlucks).map(({ value, types }) => ({
+    value,
+    label: powerTypeSetLabel(types),
+    types,
+  }));
   return { minlucks, weakTo: bestPowerTypes(mouse.eff), best: mouse.best };
 }
 

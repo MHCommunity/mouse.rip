@@ -1,0 +1,157 @@
+.cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.8rem;
+}
+.cards h3:not(:first-child) {
+  margin-top: 1rem;
+}
+.tools,
+.related {
+  display: grid;
+  gap: 0.75rem;
+}
+.tools {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+}
+.related {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.cards ul {
+  --color-white: var(--panel);
+  --color-zinc-900: var(--ink);
+  --color-zinc-800: var(--ink);
+  --color-zinc-200: var(--ink);
+  --color-zinc-100: var(--ink);
+}
+.cards ul li > a {
+  background: var(--panel);
+  box-shadow: 0 0 0 1px var(--line);
+  border-radius: var(--radius-panel);
+}
+.cards ul li > a:hover {
+  box-shadow: 0 0 0 1px var(--link);
+}
+.cards ul li > a div {
+  white-space: normal;
+}
+.panel {
+  padding: clamp(0.75rem, 2vw, 1.15rem);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+}
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.85rem;
+}
+.identity img {
+  flex: none;
+  border-radius: 0.375rem;
+}
+.panel small,
+.count {
+  display: block;
+  color: var(--muted);
+  font-size: 0.84rem;
+  line-height: 1.45;
+  margin-top: 0.2rem;
+}
+.sampleField {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+.sampleField > div {
+  flex: 1 1 13rem;
+  max-width: 23rem;
+}
+.sampleField select {
+  text-overflow: ellipsis;
+}
+.comparison {
+  width: 100%;
+  text-align: right;
+  font-size: 0.94rem;
+  font-variant-numeric: tabular-nums;
+}
+.comparison th:first-child {
+  text-align: left;
+}
+.comparison th {
+  font-weight: 500;
+}
+.comparison thead th {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.comparison tbody tr {
+  border-top: 1px solid var(--line);
+}
+.comparison td,
+.comparison th {
+  padding-block: 0.55rem;
+}
+.comparison :is(td, th):not(:first-child) {
+  padding-left: 0.7rem;
+  white-space: nowrap;
+}
+.comparison td {
+  font-weight: 650;
+}
+.luck {
+  --color-white: #fff;
+  --color-zinc-700: var(--ink);
+  --color-zinc-300: var(--ink);
+  --color-zinc-900: var(--ink);
+  --color-zinc-100: var(--ink);
+}
+.count {
+  margin-top: 1rem;
+}
+.lookup > li {
+  border-color: var(--line);
+  content-visibility: visible;
+}
+.lookup dd > span {
+  min-width: 2.75rem;
+}
+.lookup dt > span > span {
+  white-space: nowrap;
+}
+@media (max-width: 40rem) {
+  .related {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lookup > li {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    gap: 0.45rem 0.75rem;
+  }
+  .lookup dl {
+    grid-column: 1/-1;
+    max-width: none;
+  }
+  .lookup dl > div {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .lookup dt {
+    text-align: left;
+  }
+  .comparison {
+    font-size: 0.86rem;
+  }
+  .comparison thead th {
+    font-size: 0.75rem;
+  }
+  .comparison :is(td, th):not(:first-child) {
+    padding-left: 0.35rem;
+  }
+}

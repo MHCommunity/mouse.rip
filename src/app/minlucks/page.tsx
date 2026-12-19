@@ -1,43 +1,22 @@
 'use client';
 
-import { PowerTypeName, PowerTypeSet } from '@/components/power-type';
+import { MinluckRow } from '@/components/minluck-row';
+import { PowerFilter } from '@/components/field-guide/power-filter';
 import { usePathname, useSearchParams } from 'next/navigation';
 import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from '@/components/site-link';
-import clsx from 'clsx';
 
-import { ColorScaleBadge, MinluckLegend } from '@/components/color-scale-badge';
+import { MinluckLegend } from '@/components/color-scale-badge';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { luckIcon } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
 import { useRememberedCount } from '@/lib/use-remembered-count';
 import { formatNumber } from '@/utils';
-import { GameImage } from '@/components/game-image';
 import { SearchField } from '@/components/field-guide/search-field';
 
 import { SlimMouse } from '@/types';
 
 import { loadMouseIndex } from '@/lib/client-index';
-import { mouseImageUrl } from '@/lib/image-urls';
-import { POWER_TYPES, POWER_TYPE_CHIP, powerTypeLabel } from '@/lib/power-types';
-
-type MinluckKey = keyof NonNullable<SlimMouse['minlucks']>;
-
-function minluckFor(mouse: SlimMouse, type: string): number | null {
-  const value = mouse.minlucks?.[type as MinluckKey];
-  return typeof value === 'number' && value > 0 ? value : null;
-}
-
-/** Groups a mouse's minlucks by value, lowest first. */
-function minlucksByValue(mouse: SlimMouse) {
-  const byValue = new Map<number, string[]>();
-  for (const type of POWER_TYPES) {
-    const value = minluckFor(mouse, type);
-    if (value === null) continue;
-    byValue.set(value, [...(byValue.get(value) ?? []), type]);
-  }
-  return [...byValue.entries()].sort(([a], [b]) => a - b).map(([value, types]) => ({ value, types }));
-}
+import { POWER_TYPES, miceForPower, powerTypeLabel } from '@/lib/power-types';
 
 /** Rows rendered at first and per "Show more"; the full list is over 1,300 mice. */
 const PAGE_SIZE = 100;
@@ -49,46 +28,6 @@ function useDebouncedValue<T>(value: T, delay: number) {
     return () => clearTimeout(handler);
   }, [value, delay]);
   return debounced;
-}
-
-function MouseRow({ mouse, power }: { mouse: SlimMouse; power: string | null }) {
-  const rows = power ? [{ value: minluckFor(mouse, power) ?? 0, types: [power] }] : minlucksByValue(mouse);
-
-  return (
-    <li className="flex items-center gap-3 border-b border-zinc-100 py-2.5 [contain-intrinsic-size:auto_72px] [content-visibility:auto] last:border-b-0 dark:border-zinc-800">
-      <GameImage src={mouseImageUrl(mouse.type)} width={48} height={48} className="size-12 shrink-0" />
-      <div className="min-w-0 flex-1">
-        <Link
-          href={`/mice/${mouse.type.replaceAll('_', '-')}`}
-          className="font-medium text-zinc-900 hover:text-pink-700 dark:text-zinc-100 dark:hover:text-pink-300"
-        >
-          {mouse.name}
-        </Link>
-        {(mouse.group || mouse.subgroup) && (
-          <div className="mt-0.5 text-sm text-pretty text-zinc-600 dark:text-zinc-400">
-            {mouse.group}
-            {mouse.subgroup && ` (${mouse.subgroup})`}
-          </div>
-        )}
-      </div>
-      <dl className="flex max-w-[60%] min-w-0 flex-col items-end gap-1">
-        {rows.length === 0 ? (
-          <dd className="text-sm text-zinc-600 dark:text-zinc-400">No data</dd>
-        ) : (
-          rows.map((row) => (
-            <div key={row.value} className="flex items-center gap-2">
-              <dt className="text-right text-sm text-pretty text-zinc-700 dark:text-zinc-300">
-                <PowerTypeSet types={row.types} />
-              </dt>
-              <dd>
-                <ColorScaleBadge value={row.value} />
-              </dd>
-            </div>
-          ))
-        )}
-      </dl>
-    </li>
-  );
 }
 
 export default function MinLucksPage() {
@@ -210,12 +149,7 @@ function MinLucks({
           mouse.subgroup?.toLowerCase().includes(f),
       );
     }
-    if (power) {
-      result = result
-        .filter((mouse) => minluckFor(mouse, power) !== null)
-        .sort((a, b) => (minluckFor(a, power) ?? 0) - (minluckFor(b, power) ?? 0));
-    }
-    return result;
+    return miceForPower(result, power);
   }, [mice, debouncedFilter, power]);
 
   return (
@@ -231,41 +165,7 @@ function MinLucks({
           aria-label="Search mice or groups"
         />
 
-        <fieldset>
-          <legend className="sr-only">Show minlucks for one power type</legend>
-          <div className="flex flex-wrap gap-1.5">
-            <button
-              type="button"
-              aria-pressed={power === null}
-              onClick={() => setPower(null)}
-              className={clsx(
-                'min-h-9 rounded-full px-3.5 text-sm font-medium focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500',
-                power === null
-                  ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900'
-                  : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700',
-              )}
-            >
-              All types
-            </button>
-            {POWER_TYPES.map((type) => (
-              <button
-                key={type}
-                type="button"
-                aria-pressed={power === type}
-                onClick={() => setPower(power === type ? null : type)}
-                className={clsx(
-                  'min-h-9 rounded-full px-3.5 text-sm font-medium focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500',
-                  POWER_TYPE_CHIP[type],
-                  power === type
-                    ? 'ring-2 ring-zinc-900 dark:ring-white'
-                    : 'hover:brightness-95 dark:hover:brightness-110',
-                )}
-              >
-                <PowerTypeName type={type} />
-              </button>
-            ))}
-          </div>
-        </fieldset>
+        <PowerFilter label="Show minlucks for one power type" allLabel="All types" value={power} onChange={setPower} />
 
         <div className="flex flex-wrap items-center justify-between gap-2">
           <MinluckLegend />
@@ -310,7 +210,7 @@ function MinLucks({
           <>
             <ul ref={listRef}>
               {filteredMice.slice(0, shown).map((mouse) => (
-                <MouseRow key={mouse.id} mouse={mouse} power={power} />
+                <MinluckRow key={mouse.id} mouse={mouse} power={power} />
               ))}
             </ul>
             {filteredMice.length > shown && (

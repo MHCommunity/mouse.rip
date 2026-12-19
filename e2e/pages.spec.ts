@@ -5,7 +5,7 @@ for (const path of PAGES) {
   test(`${path} renders and hydrates`, async ({ page }) => {
     const response = await page.goto(path, { waitUntil: 'networkidle' });
     expect(response?.status()).toBe(200);
-    if (path === '/style-guide')
+    if (path === '/style-guide' || path === '/style-guide/components')
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
     await expect(page.locator('h1').first()).toBeVisible();
     await expect(page).toHaveTitle(/\S/);

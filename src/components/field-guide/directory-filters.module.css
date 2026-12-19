@@ -1,0 +1,139 @@
+.row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+  width: 100%;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+}
+.row + .row {
+  margin-top: 0.5rem;
+}
+.option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  max-width: 100%;
+  padding: 0.5rem 0.4rem;
+  border-bottom: 3px solid transparent;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-decoration: none;
+  cursor: pointer;
+}
+.option small {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.caption {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+/* Options can supply their own colors. The geometry and state cues stay the same. */
+.defaultTone {
+  color: var(--plum);
+  --option-fill: var(--blush);
+  background-color: var(--option-fill);
+}
+.option:not(:hover, :focus-visible, [aria-pressed='true'], [aria-current='page']) {
+  color: var(--ink);
+}
+.option:not(:hover) {
+  background-color: transparent;
+}
+@media (hover: none) {
+  .option {
+    background-color: transparent;
+  }
+}
+.option:is([aria-pressed='true'], [aria-current='page']) {
+  border-color: currentColor;
+}
+.option:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+@media (max-width: 46rem) {
+  .row {
+    column-gap: 0.35rem;
+  }
+  .option {
+    font-size: 0.875rem;
+  }
+}
+
+.strip {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  width: 100%;
+  min-width: 0;
+}
+.viewport {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-padding-inline: 1rem;
+  scrollbar-width: none;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black var(--start, 0px),
+    black calc(100% - var(--end, 0px)),
+    transparent
+  );
+}
+.viewport[data-back='true'] {
+  --start: 1rem;
+}
+.viewport[data-forward='true'] {
+  --end: 1rem;
+}
+.viewport > .row {
+  width: max-content;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  padding: 0.25rem;
+  margin: 0;
+}
+.strip:has(nav) {
+  margin-bottom: 1.5rem;
+}
+.arrow {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--plum);
+}
+.arrow svg {
+  width: 1.25rem;
+}
+.arrow:disabled {
+  color: var(--muted);
+  opacity: 0.45;
+}
+.arrow:enabled:hover {
+  background: var(--blush);
+  border-color: currentColor;
+}
+.arrow:focus-visible {
+  outline: 2px solid var(--plum);
+  outline-offset: 2px;
+}
+.strip + .strip {
+  border-top: 1px solid var(--line);
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+}

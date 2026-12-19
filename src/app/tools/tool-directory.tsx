@@ -1,5 +1,6 @@
 'use client';
 import React, { useRef, useState } from 'react';
+import { ToolCategories } from '@/components/field-guide/directory-filters';
 import { SearchField } from '@/components/field-guide/search-field';
 import { SectionHeading } from '@/components/section-heading';
 import { Link } from '@/components/site-link';
@@ -20,20 +21,19 @@ type Entry = Resource & {
 export function ToolDirectory({ items, groups }: { items: Entry[]; groups: string[] }) {
   const search = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
-  const [category, setCategory] = useState('All tools');
+  const [category, setCategory] = useState<string | null>(null);
   const terms = normalizeSearchText(query).split(' ');
-  const options = ['All tools', ...groups];
   const found = items.filter((item) => {
     const keywords = normalizeSearchText(
       [item.name, item.description, item.group, item.region?.name, item.external, ...(item.tags ?? [])].join(' '),
     );
     return terms.every((word) => keywords.includes(word));
   });
-  const matches = category === options[0] ? found : found.filter((item) => item.group === category);
-  const filtered = !!query || category !== options[0];
+  const matches = category === null ? found : found.filter((item) => item.group === category);
+  const filtered = !!query || category !== null;
   function showAll(keepQuery: boolean) {
     if (!keepQuery) setQuery('');
-    setCategory(options[0]);
+    setCategory(null);
     search.current?.focus();
   }
   return (
@@ -46,12 +46,8 @@ export function ToolDirectory({ items, groups }: { items: Entry[]; groups: strin
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
-      <div className={styles.tabs} role="group" aria-label="Filter tools">
-        {options.map((group) => (
-          <button key={group} type="button" aria-pressed={category === group} onClick={() => setCategory(group)}>
-            {group}
-          </button>
-        ))}
+      <div className="mt-4">
+        <ToolCategories groups={groups} value={category} onChange={setCategory} />
       </div>
       <div className={filtered ? styles.summary : 'sr-only'}>
         <p role="status">

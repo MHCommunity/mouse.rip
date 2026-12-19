@@ -1,0 +1,66 @@
+import { getLocations, getResourcesByCategory } from '@/lib/site-data';
+import { isInternalPath } from '@/utils';
+import { interactiveReferences } from '@/lib/reference';
+
+const aliases: Record<string, string[]> = {
+  'catch-rates': ['cre'],
+  'best-setup': ['setup optimizer'],
+  'valour-rift-floors': ['vr', 'vrift'],
+  'moussu-picchu-calculator': ['mopi'],
+  'bristle-woods-sand-calculator': ['bwr', 'bwrift', 'time sand'],
+  'floating-islands-calculator': ['fi'],
+  'furoma-rift-calculator': ['frift'],
+  'fort-rox-calculator': ['frox'],
+};
+const groups = [
+  {
+    name: 'Hunting',
+    ids: [
+      'catch-rates',
+      'best-setup',
+      'mouse-attraction',
+      'minlucks',
+      'rank-up-calculator',
+      'trap-special-effects',
+      'trap-progression',
+    ],
+  },
+  { name: 'Maps', ids: ['map-planner', 'scavenger-map-planner', 'map-clues', 'maps-by-clue'] },
+  {
+    name: 'Loot',
+    ids: ['loot-drops', 'convertible-contents', 'convertibles-by-item', 'crafting', 'currencies', 'cheese'],
+  },
+  {
+    name: 'Trackers',
+    ids: ['relic-hunter', 'relic-hunter-history', 'event-countdown', 'location-timers', 'titles', 'mhct-stats'],
+  },
+];
+
+export function getToolDirectory() {
+  const regions = getLocations();
+  const items = getResourcesByCategory('tool')
+    .concat(
+      interactiveReferences.map(({ name, description, href, slug }) => ({
+        name,
+        description,
+        url: href,
+        id: slug,
+        category: 'tool',
+      })),
+    )
+    .map((item) => {
+      const region = regions.find((r) => r.locations.some((l) => l.id === item.locations?.[0]));
+      const external = isInternalPath(item.url) ? undefined : (item.source ?? new URL(item.url).hostname);
+      const group = groups.find((g) => g.ids.includes(item.id));
+      return {
+        ...item,
+        tags: [...(item.tags ?? []), ...(aliases[item.id] ?? []), ...(item.locations ?? [])],
+        external,
+        region: !external && region ? { id: region.id, name: region.name } : undefined,
+        group: external ? 'Other sites' : region ? 'By region' : (group?.name ?? 'Hunting'),
+        order: group?.ids.indexOf(item.id) ?? Number.MAX_SAFE_INTEGER,
+      };
+    })
+    .sort((a, b) => a.order - b.order);
+  return { items, groups: [...groups.map((group) => group.name), 'By region', 'Other sites'] };
+}

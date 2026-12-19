@@ -48,7 +48,7 @@ For custom social cards on mouse, item, group, location, and tool pages, set `OG
 
 ## Field guide design
 
-The [style guide](STYLEGUIDE.md) covers branding, shared components and how to present hunting data. Run the development server and open the [interactive guide](http://localhost:3000/style-guide) to try the components, download the tokens and browse live examples.
+The [style guide](STYLEGUIDE.md) covers branding, shared components and how to present hunting data. With the development server running, [compare Wild Rose with the current palette](http://localhost:3000/style-guide#palette) or [try the component guide](http://localhost:3000/style-guide/components) for working examples and copyable imports. The shadcn/ui previews are confined to the guides.
 
 ## Updating the content
 

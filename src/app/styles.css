@@ -5,7 +5,8 @@
   The switch is src/components/theme-switch.tsx, and layout.tsx applies a saved choice before the first paint.
 */
 @custom-variant dark {
-  &:where([data-theme='dark'], [data-theme='dark'] *) {
+  /* An explicit Day sample can sit inside a site set to Dark. */
+  &:where([data-theme='dark'], [data-theme='dark'] *):not(:where([data-theme='dark'] [data-theme='light'] *)) {
     @slot;
   }
   @media (prefers-color-scheme: dark) {
@@ -60,6 +61,25 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+
+  /* Keep Field Guide text tokens distinct from shadcn's muted and accent surfaces. */
+  --color-card: var(--panel);
+  --color-card-foreground: var(--ink);
+  --color-popover: var(--panel);
+  --color-popover-foreground: var(--ink);
+  --color-primary: var(--primary, var(--gold));
+  --color-primary-foreground: var(--primary-foreground, var(--gold-ink));
+  --color-secondary: var(--soft, var(--wash));
+  --color-secondary-foreground: var(--ink);
+  --color-muted: var(--wash);
+  --color-muted-foreground: var(--muted);
+  --color-accent: var(--blush);
+  --color-accent-foreground: var(--plum);
+  --color-highlight: var(--highlight, var(--brass));
+  --color-border: var(--line);
+  --color-input: var(--field-edge);
+  --color-ring: var(--plum);
+  --color-destructive: var(--negative);
 }
 
 /* Dark, when the system asks for it and Light hasn’t been chosen in the footer. */
@@ -187,47 +207,12 @@ table,
 
 /*
  * Named class lists for elements repeated on every page. Each page is stored several times over (its HTML and its
- * RSC payloads), so a 1,000-character class list on a dozen sidebar rows was costing megabytes across the site.
+ * RSC payloads), so a 1,000-character class list repeated on a dozen rows costs megabytes across the site.
  */
 
 /* Expands an element's hit area to at least 44×44px on touch devices. */
 @utility touch-target {
   @apply absolute top-1/2 left-1/2 size-[max(100%,2.75rem)] -translate-x-1/2 -translate-y-1/2 pointer-fine:hidden;
-}
-
-@utility sidebar-item {
-  /*
-   * One @apply, so Tailwind orders the rules as it did for the class list: written as one @apply per group, the
-   * current item's rules came after hover's, and hovering the current item no longer changed it.
-   * Groups, in order: base, leading icon, trailing icon (a chevron or similar), avatar, hover, active, current,
-   * dark mode.
-   */
-  @apply flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left text-base/6 font-medium text-zinc-700 data-active:bg-zinc-950/5 data-current:bg-zinc-950/5 data-current:font-semibold data-current:text-zinc-950 data-hover:bg-zinc-950/5 data-hover:text-zinc-950 *:data-[slot=avatar]:-m-0.5 *:data-[slot=avatar]:size-7 *:data-[slot=icon]:size-6 *:data-[slot=icon]:shrink-0 *:data-[slot=icon]:fill-zinc-500 *:last:data-[slot=icon]:ml-auto *:last:data-[slot=icon]:size-5 data-active:*:data-[slot=icon]:fill-zinc-950 data-current:*:data-[slot=icon]:fill-zinc-950 data-hover:*:data-[slot=icon]:fill-zinc-950 sm:py-2 sm:text-sm/5 sm:*:data-[slot=avatar]:size-6 sm:*:data-[slot=icon]:size-5 sm:*:last:data-[slot=icon]:size-4 dark:text-zinc-300 dark:data-active:bg-white/5 dark:data-current:bg-white/10 dark:data-current:text-white dark:data-hover:bg-white/5 dark:data-hover:text-white dark:*:data-[slot=icon]:fill-zinc-400 dark:data-active:*:data-[slot=icon]:fill-white dark:data-current:*:data-[slot=icon]:fill-white dark:data-hover:*:data-[slot=icon]:fill-white;
-}
-
-/* A sidebar location region's open/close button: chevron, region name, then the count of its locations. */
-@utility sidebar-region-toggle {
-  @apply flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm/5 font-medium text-zinc-700 hover:bg-zinc-950/5 hover:text-zinc-950 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 sm:py-1.5 dark:text-zinc-300 dark:hover:bg-white/5 dark:hover:text-white;
-  & > svg {
-    @apply size-4 shrink-0 fill-zinc-500 transition-transform motion-reduce:transition-none dark:fill-zinc-400;
-  }
-  &[aria-expanded='true'] > svg {
-    @apply rotate-90;
-  }
-  & > :nth-child(2) {
-    @apply flex-1 truncate;
-  }
-  & > :nth-child(3) {
-    @apply text-xs text-zinc-600 tabular-nums dark:text-zinc-400;
-  }
-}
-
-@utility navbar-item {
-  /*
-   * One @apply, so Tailwind orders the rules as it did for the class list (see sidebar-item).
-   * Groups, in order: base, leading icon, trailing icon, avatar, hover, active, dark mode.
-   */
-  @apply relative flex min-w-0 items-center gap-3 rounded-lg p-2 text-left text-base/6 font-medium text-zinc-950 data-active:bg-zinc-950/5 data-hover:bg-zinc-950/5 *:data-[slot=avatar]:-m-0.5 *:data-[slot=avatar]:size-7 *:data-[slot=avatar]:[--avatar-radius:var(--radius-md)] *:data-[slot=icon]:size-6 *:data-[slot=icon]:shrink-0 *:data-[slot=icon]:fill-zinc-500 *:not-nth-2:last:data-[slot=icon]:ml-auto *:not-nth-2:last:data-[slot=icon]:size-5 data-active:*:data-[slot=icon]:fill-zinc-950 data-hover:*:data-[slot=icon]:fill-zinc-950 sm:text-sm/5 sm:*:data-[slot=avatar]:size-6 sm:*:data-[slot=icon]:size-5 sm:*:not-nth-2:last:data-[slot=icon]:size-4 dark:text-white dark:data-active:bg-white/5 dark:data-hover:bg-white/5 dark:*:data-[slot=icon]:fill-zinc-400 dark:data-active:*:data-[slot=icon]:fill-white dark:data-hover:*:data-[slot=icon]:fill-white;
 }
 
 @utility tool-card {

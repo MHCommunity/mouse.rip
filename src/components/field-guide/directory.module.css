@@ -29,32 +29,6 @@
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
-.tabs {
-  display: flex;
-  align-items: center;
-  margin-top: 1.25rem;
-  flex-wrap: wrap;
-  column-gap: 1.75rem;
-  border-bottom: 1px solid var(--line);
-}
-.tabs :is(button, a) {
-  font-size: 0.95rem;
-  font-weight: 600;
-  padding: 0.65rem 0.05rem;
-  border-bottom: 3px solid transparent;
-}
-.tabs :is(button[aria-pressed='true'], a[aria-current='page'], button:hover, a:hover) {
-  color: var(--plum);
-  border-color: currentColor;
-}
-/* A count beside a tab's name, as on the userscript tags. */
-.tabs small {
-  margin-left: 0.35rem;
-  font-size: 0.8rem;
-  font-weight: 400;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
 .directory section {
   margin-top: 2rem;
 }
@@ -80,14 +54,6 @@
   }
   .region {
     width: 100%;
-  }
-  .tabs {
-    column-gap: 1.15rem;
-    margin-top: 0.8rem;
-  }
-  .tabs :is(button, a) {
-    font-size: 0.875rem;
-    padding: 0.5rem 0;
   }
   .grid {
     grid-template-columns: minmax(0, 1fr);

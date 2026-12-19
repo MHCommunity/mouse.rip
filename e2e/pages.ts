@@ -2,6 +2,7 @@
 export const PAGES = [
   '/',
   '/style-guide',
+  '/style-guide/components',
   '/mice',
   '/mice/glazed',
   '/mice/rankings',

@@ -46,6 +46,7 @@ export function ItemPicker({
   disabled = false,
   hideLabel = false,
   inlineLabel = false,
+  optionsStyle,
 }: {
   label: string;
   powerType?: string;
@@ -66,6 +67,8 @@ export function ItemPicker({
   disabled?: boolean;
   hideLabel?: boolean;
   inlineLabel?: boolean;
+  /** Carry a local theme into the portalled list. */
+  optionsStyle?: React.CSSProperties;
 }) {
   const [query, setQuery] = useState('');
   const showAllRef = useRef<HTMLButtonElement>(null);
@@ -184,6 +187,7 @@ export function ItemPicker({
         </span>
         <Headless.ComboboxOptions
           anchor="bottom start"
+          style={optionsStyle}
           // Leaves the rest of the page reachable by screen readers while the list is open. Focus returns to this
           // field a moment after an option is clicked, which the browser tests wait for (picked() in e2e/fixtures.ts).
           modal={false}

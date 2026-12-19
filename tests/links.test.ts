@@ -89,6 +89,7 @@ describe('the link checker', () => {
     expect(resolves('/images/stats/luck.png')).toBe(true);
     expect(resolves('/mice/not-a-mouse')).toBe(false);
     expect(resolves('/style-guide')).toBe(true);
+    expect(resolves('/style-guide/components')).toBe(true);
     expect(resolves('/field-guide/bark')).toBe(false);
     expect(resolves('/nowhere')).toBe(false);
     expect(resolves('/items/type/nothing')).toBe(false);
@@ -271,6 +272,7 @@ describe('links', () => {
       // The estimator's share path: the same page as /catch-rate-estimator, which is the one listed.
       '/catch-rate-estimator/s',
       '/style-guide',
+      '/style-guide/components',
     ]);
     expect([...listed].filter((page) => page.startsWith('/field-guide/'))).toEqual([]);
   });

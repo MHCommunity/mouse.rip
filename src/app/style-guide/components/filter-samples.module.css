@@ -1,0 +1,134 @@
+.samples > div + div {
+  margin-top: 1.75rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+.samples h3 {
+  font-size: 1.05rem;
+}
+.samples h3 + p,
+.samples [role='status'] {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.samples h3 + p {
+  margin: 0.3rem 0 0.85rem;
+}
+.samples [role='status'] {
+  margin-top: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  min-height: 2.5rem;
+  margin-bottom: 0.5rem;
+  cursor: pointer;
+  width: fit-content;
+}
+.toggle input {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--plum);
+}
+
+.comparison {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1.5rem;
+}
+.comparison [role='group'] {
+  width: min(100%, 38rem);
+  container-type: inline-size;
+  flex-wrap: wrap;
+  margin: 0;
+}
+.comparison [role='group'] button {
+  flex: 1 0 auto;
+  padding-inline: 0.4rem;
+  white-space: nowrap;
+}
+@container (max-width: 34rem) {
+  .comparison [role='group'] button {
+    flex-basis: 30%;
+  }
+}
+@container (max-width: 24rem) {
+  .comparison [role='group'] button {
+    flex-basis: 45%;
+  }
+}
+.preview {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  padding-block: 0.75rem;
+  width: min(88%, var(--page-width));
+  margin-inline: auto;
+  font-size: 0.875rem;
+}
+.preview .comparison {
+  flex: 1 1 45rem;
+  min-width: 0;
+  margin: 0 auto 0 0;
+}
+.preview select,
+.preview > button {
+  padding: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--panel);
+}
+.preview > button:hover {
+  background: var(--wash);
+}
+/* Change every row together without changing the live directory components. */
+:is(.square, .pills) :has(> [data-slot='directory-option']) {
+  gap: 0.5rem;
+  border: 0;
+}
+:is(.square, .pills) :has(> [data-slot='directory-option']) + :has(> [data-slot='directory-option']) {
+  border-top: 1px solid var(--line);
+  padding-top: 0.85rem;
+  margin-top: 0.85rem;
+}
+/* Match ChoiceGroup. Keep the border in every state so selecting a filter never moves the row. */
+.square [data-slot='directory-option'] {
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--filter-edge, var(--line));
+  border-radius: var(--radius-control);
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+.square.quiet {
+  --filter-edge: transparent;
+}
+.square [data-slot='directory-option']:is(:hover, :focus-visible, [aria-pressed='true'], [aria-current='page']) {
+  /* Power types supply their own hover fill in Tailwind's utilities layer. */
+  background-color: var(--option-fill, revert-layer);
+  border-color: currentColor;
+}
+.square [data-slot='directory-option']:is([aria-pressed='true'], [aria-current='page']) {
+  box-shadow: inset 0 -2px currentColor;
+}
+.pills [data-slot='directory-option'] {
+  padding: 0.5rem 1.1rem;
+  border: 0;
+  border-radius: 999px;
+  font-size: 0.9rem;
+}
+:is(.square, .pills):not(.quiet)
+  [data-slot='directory-option']:not(:hover, :focus-visible, [aria-pressed='true'], [aria-current='page']) {
+  background: var(--wash);
+}
+.pills [data-slot='directory-option']:is([aria-pressed='true'], [aria-current='page']) {
+  background: color-mix(in srgb, currentColor 15%, var(--paper));
+}
+:is(.square, .pills) [data-slot='directory-option']:is([aria-pressed='true'], [aria-current='page']) small {
+  color: inherit;
+}

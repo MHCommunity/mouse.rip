@@ -1,6 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { parse } from 'postcss';
 import Image from 'next/image';
 import { ArrowDownTrayIcon, ArrowRightIcon } from '@heroicons/react/20/solid';
 import controls from '@/components/field-guide/controls.module.css';
@@ -9,10 +6,11 @@ import { Link } from '@/components/site-link';
 import { SearchExamples } from '@/components/search/search-button';
 import { getMouseBySlug, getMouseAttraction } from '@/lib/game-data';
 import { mouseImageUrl } from '@/lib/image-urls';
-import { compareCheeseOrder } from '@/lib/cheese-order';
-import { MIN_SAMPLE } from '@/lib/attraction';
+import { POWER_TYPES, powerTypeLabel } from '@/lib/power-types';
+import { gardenBaits } from './garden-baits';
 import { BaitComparison } from './bait-comparison';
 import styles from './guide.module.css';
+import { readTokens } from './tokens';
 import { Palette } from './palette';
 
 export const metadata = {
@@ -21,36 +19,6 @@ export const metadata = {
   alternates: { canonical: '/style-guide' },
 };
 
-// Read the stylesheet once at build time. The download, color values and measurements follow the same file.
-function readTokens() {
-  const css = readFileSync(join(process.cwd(), 'src/components/field-guide/tokens.module.css'), 'utf8');
-  const light: Record<string, string> = {};
-  const dark: Record<string, string> = {};
-  const sizes: Record<string, string> = {};
-  const overrides: Record<string, string> = {};
-  parse(css).walkDecls(({ prop, value, parent }) => {
-    // The dark values come twice: under the system's preference, and under Dark chosen in the footer.
-    const selector = parent?.type === 'rule' ? (parent as { selector: string }).selector : '';
-    const conditional = parent?.parent?.type === 'atrule' || selector.includes("[data-theme='dark']");
-    if (value.startsWith('#')) (conditional ? dark : light)[prop] = value;
-    else (conditional ? overrides : sizes)[prop] = value;
-  });
-  return { css, light, dark: { ...light, ...dark }, sizes, overrides };
-}
-
-function gardenBaits(attraction: ReturnType<typeof getMouseAttraction>) {
-  const garden = attraction.filter(
-    (row) => row.location === 'Living Garden' && row.stage && !row.charm && (row.total_hunts ?? 0) >= MIN_SAMPLE,
-  );
-  return Array.from(new Set(garden.map((row) => row.stage!))).map((stage) => ({
-    stage,
-    baits: garden
-      .filter((row) => row.stage === stage)
-      .sort((a, b) => compareCheeseOrder(a.cheese, b.cheese))
-      .map((row) => ({ cheese: row.cheese, rate: row.rate, hunts: row.total_hunts! })),
-  }));
-}
-
 const contents = [
   ['brand', 'Brand & artwork'],
   ['palette', 'Color'],
@@ -58,11 +26,12 @@ const contents = [
   ['layout', 'Layout & motion'],
   ['components', 'Components'],
   ['words', 'Writing & data'],
+  ['data-order', 'Data order'],
   ['examples', 'Page examples'],
 ];
 
 export default function StyleGuide() {
-  const { css, light, dark, sizes, overrides } = readTokens();
+  const { current, wild, sizes, overrides } = readTokens();
   const bark = getMouseBySlug('bark');
   const stages = bark ? gardenBaits(getMouseAttraction(bark.id)) : [];
   const sample = stages[0]?.baits[0];
@@ -71,11 +40,14 @@ export default function StyleGuide() {
       <header className={styles.masthead}>
         <h1>Style guide</h1>
         <div>
+          <Link href="/style-guide/components">
+            Component guide <ArrowRightIcon width={17} />
+          </Link>
           <a href="/favicon.svg" download="mouse-rip-star.svg">
             Star SVG <ArrowDownTrayIcon width={16} />
           </a>
           <a
-            href={`data:text/css;charset=utf-8,${encodeURIComponent(css)}`}
+            href={`data:text/css;charset=utf-8,${encodeURIComponent(current.css)}`}
             download="mouse-rip-tokens.css"
             className={controls.cta}
           >
@@ -122,13 +94,21 @@ export default function StyleGuide() {
               </p>
             </div>
           </section>
-          <Palette light={light} dark={dark} />
+          <Palette current={current} wild={wild} />
           <section id="type">
             <h2>Typography</h2>
             <p>
               Use the system font for headings and body text. Set short headings at weight 900 and use tabular figures
               for comparisons. Use the system monospace font for code.
             </p>
+            <div className={styles.headings}>
+              <div>
+                Current · System sans<strong>Living Garden</strong>
+              </div>
+              <div>
+                Proposed · Georgia<strong>Living Garden</strong>
+              </div>
+            </div>
             <dl className={styles.type}>
               {[
                 ['--size-title', 'Living Garden', 'Page title'],
@@ -198,6 +178,10 @@ export default function StyleGuide() {
           </section>
           <section id="components">
             <h2>Components</h2>
+            <p>
+              Try the <Link href="/style-guide/components">component guide</Link> for working examples, import paths and
+              the proposed Wild Rose controls.
+            </p>
             <div className={styles.demo}>
               <div>
                 <h3>Directory headers</h3>
@@ -311,6 +295,88 @@ export default function StyleGuide() {
               <div>
                 <dt>Give a way back</dt>
                 <dd>“No matching containers. Try a shorter name.” Keep the query editable.</dd>
+              </div>
+            </dl>
+          </section>
+          <section id="data-order">
+            <h2>Data order</h2>
+            <p>
+              Keep the same fields in the same places when a hunter switches mice, locations or setups. Let the question
+              determine which row comes first.
+            </p>
+            <dl className={styles.copy}>
+              <div>
+                <dt>
+                  <Link href="/style-guide/components#cards">Cards and lists</Link>
+                </dt>
+                <dd>
+                  Lead with the portrait and name. Add group, then subgroup, once. Put the comparison value at the
+                  right. Browse by name A–Z, keep search in relevance order and follow the game’s order for regions and
+                  stages.
+                </dd>
+              </div>
+              <div>
+                <dt>
+                  <Link href="/style-guide/components#filters">Filters and subtabs</Link>
+                </dt>
+                <dd>
+                  Use the same tab style for every directory. Put “All” first when available. Keep counts and icons
+                  beside their labels. Keep search and independent filters when switching categories. Reset the subgroup
+                  when its parent changes. Use links for pages, pressed buttons for filters and tabs for separate
+                  panels.
+                </dd>
+              </div>
+              <div>
+                <dt>
+                  <Link href="/style-guide/components#power-types">Power types</Link>
+                </dt>
+                <dd>
+                  Use {POWER_TYPES.map(powerTypeLabel).join(', ')} in filters and ties. Show the icon with its name. Use
+                  “Any” for all nine and “All but …” when one or two are missing.
+                </dd>
+              </div>
+              <div>
+                <dt>Mouse profiles</dt>
+                <dd>
+                  Read across from power type to effectiveness to minluck. Highest effectiveness first. Group only
+                  identical pairs. Alchemist Mouse shows Hydro at 175% and 23 luck, then Physical and Tactical together
+                  at 100% and 32 luck.
+                </dd>
+              </div>
+              <div>
+                <dt>
+                  <Link href="/style-guide/components#minlucks">Minlucks</Link>
+                </dt>
+                <dd>
+                  Group types by equal positive luck, lowest first. A location can show just the lowest group. With one
+                  type selected, sort mice by luck, then name. A missing or zero entry in the mouse directory means no
+                  listed threshold.
+                </dd>
+              </div>
+              <div>
+                <dt>
+                  <Link href="/style-guide/components#stats">Rewards and traps</Link>
+                </dt>
+                <dd>
+                  Show points, gold, wisdom. Rank the selected reward from high to low, then by name. Keep tied ranks
+                  when filtering. For a trap, show type, power, luck, then attraction bonus.
+                </dd>
+              </div>
+              <div>
+                <dt>
+                  <Link href="/style-guide/components#tables">Rates and evidence</Link>
+                </dt>
+                <dd>
+                  Give location, stage, cheese and charm before the rate. Label the sample in hunts or catches. Sort by
+                  the underlying value before rounding. Put unknowns last and keep measured zeroes visible.
+                </dd>
+              </div>
+              <div>
+                <dt>Alignment</dt>
+                <dd>
+                  Left-align names and right-align numbers with tabular digits. Keep units with values. On a phone, wrap
+                  the name or move the whole comparison below it. Keep the same reading order.
+                </dd>
               </div>
             </dl>
           </section>

@@ -44,3 +44,22 @@ export function MouseGrid({
     </ul>
   );
 }
+
+/** Portrait-first link in the related mice strip on a profile. */
+export function RelatedMouseCard({ mouse }: { mouse: Pick<Mouse, 'name' | 'type'> }) {
+  const otherSlug = mouseSlug(mouse.type);
+  return (
+    <Link href={`/mice/${otherSlug}`} className="group mouse-card">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={mouseImageUrl(otherSlug)}
+        alt=""
+        loading="lazy"
+        className="size-14 shrink-0 bg-white object-contain p-1"
+      />
+      <span className="text-sm/5 font-medium text-zinc-800 group-hover:text-pink-700 dark:text-zinc-200 dark:group-hover:text-pink-300">
+        {mouse.name}
+      </span>
+    </Link>
+  );
+}

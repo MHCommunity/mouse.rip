@@ -1,6 +1,6 @@
 'use client';
 
-import { PowerTypeName } from '@/components/power-type';
+import { PowerFilter } from '@/components/field-guide/power-filter';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import { Link } from '@/components/site-link';
@@ -9,7 +9,7 @@ import { compactSearchText } from '@/lib/normalize-search-text';
 import { SearchField } from '@/components/field-guide/search-field';
 
 import { loadMouseIndex, type IndexedMouse } from '@/lib/client-index';
-import { POWER_TYPES, POWER_TYPE_CHIP, isWeakTo, powerTypeLabel } from '@/lib/power-types';
+import { POWER_TYPES, isWeakTo, powerTypeLabel } from '@/lib/power-types';
 import { mouseGroupImageUrl, mouseImageUrl } from '@/lib/image-urls';
 import { GameImage } from '@/components/game-image';
 import { SectionHeading } from '@/components/section-heading';
@@ -149,29 +149,8 @@ export function MiceBrowser({
         </span>
       </SearchField>
 
-      <div role="group" aria-labelledby="weak-to-label" className="mt-4 flex flex-wrap items-center gap-1.5">
-        <span id="weak-to-label" className="mr-1 text-sm text-zinc-600 dark:text-zinc-400">
-          Weak to
-        </span>
-        {POWER_TYPES.map((type) => {
-          const active = activePower === type;
-          return (
-            <button
-              key={type}
-              type="button"
-              aria-pressed={active}
-              onClick={() => setActivePower((current) => (current === type ? null : type))}
-              // The same pill as the Minlucks page's power type filter. The chosen type gets a dark ring and an offset,
-              // so it doesn't read as the pink focus ring; the others stay at full strength, because dimmed they
-              // dropped below readable contrast.
-              className={`min-h-9 rounded-full px-3.5 text-sm font-medium transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-900 ${
-                POWER_TYPE_CHIP[type]
-              } ${active ? 'ring-2 ring-zinc-900 dark:ring-white' : 'hover:brightness-95 dark:hover:brightness-110'}`}
-            >
-              <PowerTypeName type={type} />
-            </button>
-          );
-        })}
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <PowerFilter value={activePower} onChange={setActivePower} />
         {filtering && (
           <button
             type="button"

@@ -96,3 +96,50 @@ export function powerTypeSetLabel(types: readonly string[]): string {
     .map(powerTypeLabel)
     .join(', ');
 }
+
+type PowerValues = Partial<Record<PowerType, number>>;
+
+/** The lookup and search combine types with the same positive threshold. */
+export function minlucksByValue(minlucks?: PowerValues) {
+  const groups = new Map<number, PowerType[]>();
+  for (const type of POWER_TYPES) {
+    const value = minluckFor(minlucks, type);
+    if (value === null) continue;
+    const group = groups.get(value);
+    if (group) group.push(type);
+    else groups.set(value, [type]);
+  }
+  return [...groups].sort(([a], [b]) => a - b).map(([value, types]) => ({ value, types }));
+}
+
+/** A profile compares both columns. Equal luck alone needn't mean equal effectiveness. */
+export function effectivePowerRows(effectivenesses?: PowerValues, minlucks?: PowerValues) {
+  const groups = new Map<string, { types: PowerType[]; effectiveness: number; minluck: number }>();
+  for (const type of POWER_TYPES) {
+    const effectiveness = effectivenesses?.[type] ?? 0;
+    if (!Number.isFinite(effectiveness) || effectiveness <= 0) continue;
+    const minluck = minluckFor(minlucks, type) ?? 0;
+    const key = `${effectiveness}:${minluck}`;
+    const row = groups.get(key) ?? { types: [], effectiveness, minluck };
+    row.types.push(type);
+    groups.set(key, row);
+  }
+  return [...groups.values()].sort((a, b) => b.effectiveness - a.effectiveness);
+}
+
+export function minluckFor(minlucks: PowerValues | undefined, type: string) {
+  const value = minlucks?.[type as PowerType];
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null;
+}
+
+/** Sort a copy so filtering the lookup never changes the shared search index. */
+export function miceForPower<T extends { name: string; minlucks?: PowerValues }>(
+  mice: readonly T[],
+  power: string | null,
+) {
+  const byName = (a: T, b: T) => a.name.localeCompare(b.name);
+  if (!power) return [...mice].sort(byName);
+  return mice
+    .filter((mouse) => minluckFor(mouse.minlucks, power) !== null)
+    .sort((a, b) => (minluckFor(a.minlucks, power) ?? 0) - (minluckFor(b.minlucks, power) ?? 0) || byName(a, b));
+}

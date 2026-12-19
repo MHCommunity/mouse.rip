@@ -1,3 +1,4 @@
+import { RelatedMouseCard } from '@/components/mouse-grid';
 import { PowerTypeName } from '@/components/power-type';
 import { notFound } from 'next/navigation';
 import React from 'react';
@@ -27,6 +28,7 @@ import {
   POWER_TYPES,
   POWER_TYPE_CHIP,
   bestPowerTypes,
+  effectivePowerRows,
   descriptionToParagraphs,
   powerTypeLabel,
   powerTypeSetLabel,
@@ -138,21 +140,7 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
   const subgroupMice = mouse.subgroup ? groupMice.filter((other) => other.subgroup === mouse.subgroup) : [];
   const relatedMice = (subgroupMice.length >= 4 ? subgroupMice : groupMice).slice(0, 8);
 
-  // Group ties so identical power types share their effectiveness and minluck.
-  const eff = (mouse.effectivenesses ?? {}) as Record<string, number | undefined>;
-  const minlucks = (mouse.minlucks ?? {}) as Record<string, number | undefined>;
-  const typeRowMap = new Map<string, { types: string[]; effectiveness: number; minluck: number }>();
-  for (const type of POWER_TYPES) {
-    const effectiveness = eff[type] ?? 0;
-    const minluck = minlucks[type] ?? 0;
-    if (effectiveness <= 0) continue;
-    const key = `${effectiveness}:${minluck}`;
-    const row = typeRowMap.get(key) ?? { types: [], effectiveness, minluck };
-    row.types.push(type);
-    typeRowMap.set(key, row);
-  }
-  const typeRows = [...typeRowMap.values()].sort((a, b) => b.effectiveness - a.effectiveness);
-
+  const typeRows = effectivePowerRows(mouse.effectivenesses, mouse.minlucks);
   const lowest = Math.min(...typeRows.map((row) => row.minluck).filter((value) => value > 0));
 
   const attraction = getMouseAttraction(mouse.id);
@@ -360,25 +348,11 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
         <section className="mt-10">
           <SectionHeading>More from {mouse.group}</SectionHeading>
           <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {relatedMice.map((other) => {
-              const otherSlug = mouseSlug(other.type);
-              return (
-                <li key={other.id}>
-                  <Link href={`/mice/${otherSlug}`} className="group mouse-card">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={mouseImageUrl(otherSlug)}
-                      alt=""
-                      loading="lazy"
-                      className="size-14 shrink-0 bg-white object-contain p-1"
-                    />
-                    <span className="text-sm/5 font-medium text-zinc-800 group-hover:text-pink-700 dark:text-zinc-200 dark:group-hover:text-pink-300">
-                      {other.name}
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
+            {relatedMice.map((other) => (
+              <li key={other.id}>
+                <RelatedMouseCard mouse={other} />
+              </li>
+            ))}
           </ul>
           {group && groupMice.length > relatedMice.length && (
             <p className="mt-3 text-sm">

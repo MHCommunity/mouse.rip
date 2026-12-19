@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
+import { POWER_TYPE_ORDER } from '@/lib/catch-rate/data';
 import { MIN_SAMPLE, bestAttractionRow } from '@/lib/attraction';
 import { itemImageUrl, locationImageUrl, mouseGroupImageUrl, mouseImageUrl, titleImageUrl } from '@/lib/image-urls';
 import {
@@ -7,6 +8,9 @@ import {
   bestPowerTypes,
   descriptionToParagraphs,
   isWeakTo,
+  effectivePowerRows,
+  minlucksByValue,
+  miceForPower,
   powerTypeLabel,
   powerTypeSetLabel,
 } from '@/lib/power-types';
@@ -98,6 +102,42 @@ describe('links', () => {
 });
 
 describe('power types', () => {
+  test('the display order agrees with the catch-rate columns', () => {
+    expect(POWER_TYPES).toEqual(POWER_TYPE_ORDER);
+  });
+
+  test('a lookup groups equal thresholds while a profile keeps unequal effectiveness or luck apart', () => {
+    const luck = { tactical: 32, physical: 32, hydro: 23, law: 32, shadow: 0, arcane: -1 };
+    expect(minlucksByValue(luck)).toEqual([
+      { value: 23, types: ['hydro'] },
+      { value: 32, types: ['law', 'physical', 'tactical'] },
+    ]);
+    expect(
+      effectivePowerRows({ tactical: 100, physical: 100, hydro: 175, law: 175, shadow: 25, rift: 0 }, luck),
+    ).toEqual([
+      { types: ['hydro'], effectiveness: 175, minluck: 23 },
+      { types: ['law'], effectiveness: 175, minluck: 32 },
+      { types: ['physical', 'tactical'], effectiveness: 100, minluck: 32 },
+      { types: ['shadow'], effectiveness: 25, minluck: 0 },
+    ]);
+    expect(minlucksByValue()).toEqual([]);
+    expect(effectivePowerRows()).toEqual([]);
+  });
+
+  test('filtering by power orders known thresholds then names and leaves the index intact', () => {
+    const mice = [
+      { name: 'C', minlucks: { hydro: 32 } },
+      { name: 'B', minlucks: { hydro: 32 } },
+      { name: 'Z', minlucks: { hydro: 1 } },
+      { name: 'A', minlucks: { hydro: 0 } },
+      { name: 'D' },
+    ];
+    expect(miceForPower(mice, null).map((m) => m.name)).toEqual(['A', 'B', 'C', 'D', 'Z']);
+    expect(miceForPower(mice, 'hydro').map((m) => m.name)).toEqual(['Z', 'B', 'C']);
+    expect(miceForPower(mice, 'rift')).toEqual([]);
+    expect(mice.map((m) => m.name)).toEqual(['C', 'B', 'Z', 'A', 'D']);
+  });
+
   test('isWeakTo counts a mouse only one power type works on, and skips a mouse every type hits equally', () => {
     expect(isWeakTo({ rift: 100, power: 999 }, 'rift')).toBe(true);
     expect(isWeakTo({ arcane: 100, shadow: 150 }, 'shadow')).toBe(true);
