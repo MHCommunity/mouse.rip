@@ -11,9 +11,9 @@ import { pageMetadata } from '@/seo';
 
 import styles from './page.module.css';
 
-const TAGLINE = 'Customizable MouseHunt quality-of-life browser extension';
+const TAGLINE = 'A browser extension for Chrome and Firefox';
 const DESCRIPTION =
-  'MouseHunt Improved is a customizable browser extension for MouseHunt. It adds catch rates, minlucks, drop rates, and sorted treasure maps, and every feature can be turned on or off.';
+  'MouseHunt Improved adds catch rates, minlucks, drop rates, and sorted treasure maps to your browser. Turn each feature on or off in settings.';
 
 const USERSCRIPT = 'https://greasyfork.org/en/scripts/465139-mousehunt-improved';
 const REPOSITORY = 'https://github.com/MHCommunity/mousehunt-improved';
@@ -27,7 +27,7 @@ export const metadata = pageMetadata({
 const features: { title: string; body: string; image: string; alt: string }[] = [
   {
     title: 'Catch rates and minlucks at Camp',
-    body: 'The Camp page lists each mouse your bait attracts, with your catch rate, the attraction rate, and the minluck. The last row is your overall catch rate. Mouse popups show minlucks and loot too, and item popups show where the item drops and how often, with links to MHCT and MHWiki.',
+    body: 'At Camp, check attraction rate, catch rate, and minluck for each mouse your bait attracts. The last row shows your overall catch rate. Mouse popups list minlucks and loot. Item popups show where the item drops and how often, with links to MHCT and MHWiki.',
     image: 'item-drop-rates',
     alt: 'The Rare Map Dust item popup with a table of drop rates by location and stage.',
   },
@@ -39,13 +39,13 @@ const features: { title: string; body: string; image: string; alt: string }[] = 
   },
   {
     title: 'A shorter journal',
-    body: 'The journal shortens wordy entries and shows loot as a list with item icons. Gift entries start collapsed. It also saves your progress logs and counts down to the next one.',
+    body: 'The extension shortens journal entries, lists loot with item icons, and collapses gift entries by default. It also saves your progress logs and counts down to the next one.',
     image: 'journal',
     alt: 'A journal with catches shown as short entries and loot as a list with item icons.',
   },
   {
     title: 'Marketplace price history',
-    body: 'Marketplace items show a Markethunt price chart with trade volume, from the last month to all time. There’s a Quick Sell button, and you can sort by value.',
+    body: 'Check prices and trade volume on a Markethunt chart. Choose a time range from one month to all time. Sort items by value or use Quick Sell.',
     image: 'marketplace',
     alt: 'A Marketplace item with a one-year price history chart, trade volume, and a Quick Sell button.',
   },
@@ -63,7 +63,7 @@ const features: { title: string; body: string; image: string; alt: string }[] = 
   },
   {
     title: 'Dark mode and customization',
-    body: 'There’s a dark mode for the whole game. You can change your shield, horn, and backgrounds, including the event ones, rearrange the top menu, and hide things like the sidebar, ads, and the news ticker.',
+    body: 'Use dark mode throughout the game. Change your shield, horn, and backgrounds, including event backgrounds. Rearrange the top menu or hide the sidebar, ads, and news ticker.',
     image: 'settings',
     alt: 'MouseHunt Improved settings, with choices for page background, camp background, horn, HUD, and shield.',
   },
@@ -134,10 +134,10 @@ export default function MouseHuntImproved() {
       <div className={styles.page}>
         <section className={styles.hero}>
           <h1>MouseHunt Improved</h1>
-          <p className={styles.tagline}>{TAGLINE.replaceAll('-', '\u2011')}</p>
+          <p className={styles.tagline}>{TAGLINE}</p>
           <p className={styles.lede}>
-            It adds catch rates, minlucks, and drop rates to the game, sorts your treasure maps, and makes gifts and
-            travel take fewer clicks. There are 150+ features, and each one can be turned off in settings.
+            Check catch rates, minlucks, and drop rates in the game. Sort treasure maps, send gifts, and travel in fewer
+            clicks. Choose which of the 150+ features to use in settings.
           </p>
           <InstallButtons install={install} />
           <p className={styles.fine}>
@@ -196,8 +196,7 @@ export default function MouseHuntImproved() {
             <details>
               <summary>Can I turn features off?</summary>
               <p className={styles.answer}>
-                Yes. Each feature has its own toggle in the MH Improved tab of the game’s settings, and you can search
-                the settings by name.
+                Yes. Open the MH Improved tab in the game’s settings. Search for a feature by name and switch it off.
               </p>
             </details>
             <details>
@@ -210,7 +209,7 @@ export default function MouseHuntImproved() {
             <details>
               <summary>I already use userscripts. Do I need to remove them?</summary>
               <p className={styles.answer}>
-                MouseHunt Improved has many of the popular ones built in, so you can remove those. They’re listed on the{' '}
+                You can remove scripts that MouseHunt Improved already includes. Check the{' '}
                 <Out href={`${REPOSITORY}/wiki/Superseded-Userscripts`}>Superseded Userscripts</Out> wiki page.
               </p>
             </details>

@@ -26,7 +26,6 @@
     transform var(--speed);
 }
 
-/* Hero */
 .hero {
   margin-top: var(--space-4);
 }
@@ -84,7 +83,6 @@
   box-shadow: 0 4px var(--shade);
 }
 
-/* Features */
 .features {
   display: grid;
   gap: clamp(2.5rem, 6vw, 4.5rem);
@@ -110,7 +108,6 @@
   text-wrap: pretty;
 }
 
-/* Smaller features */
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.5rem), 1fr));
@@ -138,7 +135,6 @@
   line-height: 1.6;
 }
 
-/* Questions */
 .questions {
   max-width: 46rem;
   margin-top: var(--space-6);
@@ -161,7 +157,6 @@
   line-height: 1.6;
 }
 
-/* Closing call */
 .closing {
   padding: clamp(2rem, 6vw, 4rem) clamp(1.25rem, 5vw, 3rem);
   background: var(--blush);
