@@ -1,24 +1,63 @@
 import clsx from 'clsx';
 import type { ReactNode } from 'react';
 import { ArrowDownIcon, ArrowUpIcon } from '@heroicons/react/16/solid';
+import { Announce } from '@/components/announce';
 import { GameImage } from '@/components/game-image';
 import { locationMapImageUrl } from '@/lib/image-urls';
 import styles from './calculator.module.css';
-import { buttonVariants } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button-variants';
+import { BONUS_LIMITS, EXTRA_LIMITS } from '@/lib/catch-rate/limits';
 
 export const labelClasses = 'flex flex-col gap-1.5 text-sm font-medium text-zinc-950 dark:text-white';
+/** A note beside a label or under a field. */
+export const hintClasses = 'text-xs font-normal text-zinc-600 dark:text-zinc-400';
 
 export const checkboxClasses = 'size-4 shrink-0 accent-primary disabled:opacity-60';
 
-export function GearPrompt({ required }: { required: Record<string, string> }) {
+/** Cells of the calculators' breakdown tables: numbers on the right, with the row's subject in the first column. */
+export const thClasses = 'px-3 py-3 text-right text-sm font-semibold text-zinc-950 dark:text-white';
+export const leftThClasses = 'px-3 py-3 text-left text-sm font-semibold text-zinc-950 dark:text-white';
+export const firstThClasses = 'py-3 pr-3 pl-4 text-left text-sm font-semibold text-zinc-950 sm:pl-6 dark:text-white';
+export const tdClasses = 'whitespace-nowrap px-3 py-3 text-right text-sm tabular-nums text-zinc-600 dark:text-zinc-400';
+export const firstTdClasses = 'py-3 pr-3 pl-4 text-sm text-zinc-950 sm:pl-6 dark:text-white';
+/** A row's first cell, marked up as its header. */
+export const rowHeaderClasses = `${firstTdClasses} text-left font-normal`;
+export const totalRowClasses = 'border-t-2 border-zinc-300 font-semibold dark:border-zinc-700';
+export const strongClasses = 'font-semibold text-zinc-950 dark:text-white';
+
+/** The page for a mouse, as `itemPath` in `@/lib/crafting` is for an item. */
+export const mousePath = (type: string) => '/mice/' + type.replaceAll('_', '-');
+
+/** What a gear calculator says before it can estimate anything, for the page and for CalculatorWorkspace's `message`. */
+export function gearPrompt(required: Record<string, string>) {
   const missing = Object.keys(required).filter((name) => !required[name]);
-  return (
-    <p>
-      {missing.length
-        ? `Choose ${new Intl.ListFormat('en', { style: 'long' }).format(missing)}.`
-        : 'No estimate for this setup. Try a different weapon.'}
-    </p>
-  );
+  return missing.length
+    ? `Choose ${new Intl.ListFormat('en', { style: 'long' }).format(missing)}.`
+    : 'No estimate for this setup. Try a different weapon.';
+}
+
+export function GearPrompt({ required }: { required: Record<string, string> }) {
+  return <p>{gearPrompt(required)}</p>;
+}
+
+/**
+ * A saved number held to its field's range. The field does this as it's typed in, but a link or an older visit can
+ * carry a number the field would never have let through.
+ */
+export function withinRange(value: number | undefined, min: number, max: number) {
+  return value === undefined ? undefined : Math.min(max, Math.max(min, value));
+}
+
+/** Saved trap bonuses held to the ranges RegionalBonusFields allows. */
+export function bonusesWithinRange<
+  T extends { bonusPower: number | undefined; bonusLuck: number | undefined; umbraFloor: number | undefined },
+>(entries: T): T {
+  return {
+    ...entries,
+    bonusPower: withinRange(entries.bonusPower, BONUS_LIMITS.power.min, BONUS_LIMITS.power.max),
+    bonusLuck: withinRange(entries.bonusLuck, BONUS_LIMITS.luck.min, BONUS_LIMITS.luck.max),
+    umbraFloor: withinRange(entries.umbraFloor, 0, EXTRA_LIMITS.umbra),
+  };
 }
 
 export function Metrics({ items }: { items: [label: string, value: ReactNode][] }) {
@@ -34,13 +73,17 @@ export function Metrics({ items }: { items: [label: string, value: ReactNode][] 
   );
 }
 
-/** Only announce the primary figure. The full summary stays available at the results anchor. */
+/**
+ * Announces the primary figure, or `message` when there is none. The full summary stays available at the results
+ * anchor.
+ */
 export function CalculatorWorkspace({
   children,
   title,
   location,
   summary,
   figure,
+  message,
   breakdown,
   longForm = false,
 }: {
@@ -49,6 +92,8 @@ export function CalculatorWorkspace({
   location: string;
   summary: ReactNode;
   figure: string | undefined;
+  /** The outcome in a sentence when there is no figure, such as why there is no estimate. */
+  message?: string;
   breakdown?: string;
   longForm?: boolean;
 }) {
@@ -70,9 +115,7 @@ export function CalculatorWorkspace({
           {map && <GameImage src={map} width={420} height={140} className={styles.map} />}
           <div className={styles.body}>
             <h2 id="result-title">{title}</h2>
-            <p className="sr-only" role="status">
-              {figure ? title + ', ' + figure + '.' : ''}
-            </p>
+            <Announce>{figure ? title + ', ' + figure + '.' : (message ?? '')}</Announce>
             <div>{summary}</div>
             <div className={styles.actions}>
               {breakdown && (

@@ -5,6 +5,7 @@ import { useRef, useState } from 'react';
 import { ItemPicker } from '@/components/item-picker';
 import { itemImageUrl } from '@/lib/image-urls';
 import { hasTrap } from '@/lib/catch-rate/options';
+import { sameEntries } from '@/lib/saved-entries';
 import type { Setup } from '@/lib/catch-rate/engine';
 import { deleteSetup, readSetup, saveSetup, useNotes } from '@/lib/field-notes';
 import styles from './actions.module.css';
@@ -56,6 +57,7 @@ export function GearLoader<T extends object>({
   accepts,
   label = 'Load saved gear',
   note,
+  invalidatedBy,
 }: {
   entries: T;
   example: Partial<T>;
@@ -64,16 +66,31 @@ export function GearLoader<T extends object>({
   accepts?: (setup: Setup) => boolean;
   label?: string;
   note?: string;
+  /**
+   * Fields a load may leave alone, but whose later change makes what "Undo" would put back out of date. Furoma's
+   * measured Enerchi rate was measured with one trap, so any change to the trap is one.
+   */
+  invalidatedBy?: readonly (keyof T)[];
 }) {
   const [message, setMessage] = useState('');
-  const [undo, setUndo] = useState<Partial<T>>();
+  // `kept` is what the loaded fields, and the `invalidatedBy` ones, held once the load was done.
+  const [undo, setUndo] = useState<{ previous: Partial<T>; kept: Partial<T> }>();
   const exampleButton = useRef<HTMLButtonElement>(null);
   const [busy, setBusy] = useState(false);
+
+  // One of those fields no longer holds that: the form was started over, or the field was changed by hand. "Undo"
+  // would then replace something other than the load, so it is removed with the message about the load.
+  if (undo && Object.keys(undo.kept).some((key) => !sameEntries(entries[key as keyof T], undo.kept[key as keyof T]))) {
+    setUndo(undefined);
+    setMessage('');
+  }
 
   function load(changes: Partial<T>, name: string) {
     const previous: Partial<T> = {};
     for (const key in changes) previous[key] = entries[key];
-    setUndo(previous);
+    const kept: Partial<T> = { ...changes };
+    for (const key of invalidatedBy ?? []) if (!(key in changes)) kept[key] = entries[key];
+    setUndo({ previous, kept });
     onChange(changes);
     setMessage('Loaded ' + name + '.' + (note ? ' ' + note : ''));
   }
@@ -110,7 +127,7 @@ export function GearLoader<T extends object>({
           <button
             type="button"
             onClick={() => {
-              onChange(undo);
+              onChange(undo.previous);
               setUndo(undefined);
               setMessage('Restored previous gear.');
               exampleButton.current?.focus();

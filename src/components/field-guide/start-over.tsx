@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { CopyPlanLink } from './copy-plan-link';
 
@@ -34,15 +34,29 @@ export function StartOver<T>({
   // Once something new is entered, the cleared entries are no longer on offer.
   if (cleared && !empty) setCleared(undefined);
 
+  // Each button is removed when it's pressed, and keyboard focus is removed with it. Focus moves to the button that
+  // replaces it, unless the form put focus somewhere itself in `onClear`, such as on its first field.
+  const undoButton = useRef<HTMLButtonElement>(null);
+  const startOverButton = useRef<HTMLButtonElement>(null);
+  const pressed = useRef(false);
+  useEffect(() => {
+    if (!pressed.current) return;
+    pressed.current = false;
+    if (document.activeElement && document.activeElement !== document.body) return;
+    (undoButton.current ?? startOverButton.current)?.focus();
+  });
+
   if (empty) {
     if (!cleared) return null;
     return (
       <p role="status" className={`text-sm text-zinc-600 dark:text-zinc-400 ${className ?? ''}`}>
         Cleared.{' '}
         <button
+          ref={undoButton}
           type="button"
           className={linkClasses}
           onClick={() => {
+            pressed.current = true;
             onRestore(cleared.value);
             setCleared(undefined);
           }}
@@ -56,9 +70,11 @@ export function StartOver<T>({
     <div className={`flex flex-wrap items-center gap-x-5 gap-y-2 ${className ?? ''}`}>
       {plan !== undefined && <CopyPlanLink plan={plan} />}
       <button
+        ref={startOverButton}
         type="button"
         className={linkClasses}
         onClick={() => {
+          pressed.current = true;
           setCleared({ value });
           onClear();
         }}
