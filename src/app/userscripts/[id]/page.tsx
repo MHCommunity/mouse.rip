@@ -8,10 +8,10 @@ import React from 'react';
 
 import { ArrowRightIcon, SwatchIcon } from '@heroicons/react/20/solid';
 import { Badge } from '@/components/badge';
-import { BadgeButton } from '@/components/badge-button';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { PageHeader } from '@/components/page-header';
 import { PageLink } from '@/components/page-link';
+import { Link } from '@/components/site-link';
 import { pageMetadata } from '@/seo';
 import { userscriptTagName, userscriptTagPages } from '@/lib/userscript-tags';
 
@@ -67,7 +67,7 @@ export default async function UserscriptPage({ params }: { params: Promise<{ id:
       />
 
       <div className="mt-6">
-        <PageHeader icon={SwatchIcon} iconColor="purple" title={item.name} description={item.description} />
+        <PageHeader icon={SwatchIcon} title={item.name} description={item.description} />
       </div>
 
       {/* Tags */}
@@ -75,9 +75,15 @@ export default async function UserscriptPage({ params }: { params: Promise<{ id:
         <div className="flex flex-wrap gap-2">
           {[...new Set(item.tags)].map((tag) =>
             tagPages.has(tag) ? (
-              <BadgeButton key={tag} href={`/userscripts/tags/${encodeURIComponent(tag)}`} color="zinc">
-                {userscriptTagName(tag)}
-              </BadgeButton>
+              <Link
+                key={tag}
+                href={`/userscripts/tags/${encodeURIComponent(tag)}`}
+                className="group relative inline-flex rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                {/* At least 44×44px to tap on a touch screen. */}
+                <span className="touch-target" aria-hidden="true" />
+                <Badge color="zinc">{userscriptTagName(tag)}</Badge>
+              </Link>
             ) : (
               <Badge key={tag} color="zinc">
                 {userscriptTagName(tag)}
