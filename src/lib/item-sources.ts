@@ -100,10 +100,12 @@ for (const recipe of recipes) {
 }
 
 for (const pack of store) {
+  // The game breaks some pack names over two lines.
+  const name = pack.name.replace(/\s*<br\s*\/?>\s*/gi, ' ');
   for (const reward of pack.items) {
     const rows = entry(reward.type).store;
-    if (!rows.some((row) => row.name === pack.name && row.quantity === reward.quantity))
-      rows.push({ name: pack.name, quantity: reward.quantity });
+    if (!rows.some((row) => row.name === name && row.quantity === reward.quantity))
+      rows.push({ name, quantity: reward.quantity });
   }
 }
 for (const row of conversions) {

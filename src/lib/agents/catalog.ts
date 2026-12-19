@@ -121,13 +121,12 @@ function itemPage(item: GameItem): Page {
   const research = researchQuests.get(type) ?? researchEnvelopes.get(type);
   const potion = (row: (typeof src.potionUses)[number]) =>
     partText([row.potion, row.input]) +
-    ' + ' +
-    row.gold_cost +
-    ' gold → ' +
+    (row.gold_cost > 0 ? ' + ' + row.gold_cost + ' gold' : '') +
+    ' → ' +
     partText([row.output]) +
     ' (' +
-    row.title_required +
-    ')';
+    (row.title?.name ?? row.title_required) +
+    ' and up)';
   const records = api + '/items/' + id;
   return {
     path: '/items/' + itemSlug(type),

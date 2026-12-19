@@ -44,6 +44,16 @@ test('catalog coverage matches public routes and preserves rate units', () => {
   expect(render({ path: '/', title: 'Home', body: '[Old basket](/items/excluded)' }, paths)).toEndWith('Old basket\n');
 });
 
+test('item rows carry no markup and name titles the way the item pages do', () => {
+  const pages = catalogPages();
+  expect(pages.filter((p) => /<br/i.test(p.body)).map((p) => p.path)).toEqual([]);
+  const essence = pages.find((p) => p.path === '/items/magic-essence-craft-item')!.body;
+  expect(essence).toContain("1 × Brewer's Boon Potion, 3 × Magic Essence → 6 × Magic Essence (Novice and up)");
+  expect(pages.find((p) => p.path === '/items/super-brie-cheese')!.body).toContain(
+    'Paid store listing · 1,200 SUPER|brie+ Plus 600 Mobile Charms! × 1200',
+  );
+});
+
 test('missing quantities and odds stay distinct from observed rewards', () => {
   expect(formatQuantity(0, 0)).toBe('');
   expect(formatChance('0.00')).toBe('');
