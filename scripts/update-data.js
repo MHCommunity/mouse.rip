@@ -270,8 +270,7 @@ const updateDataFiles = async () => {
   let gameItems = [];
   let mice = [];
 
-  // Fetch and validate every source before replacing any generated file.
-  // 'game-items' is the full game item catalog (served at /items).
+  // Staging keeps the previous snapshot intact if a required feed fails validation.
   for (const config of files) {
     const { file } = config;
     const endpoint = 'game-items' === file ? 'items' : file;

@@ -15,7 +15,7 @@ async function addItem() {
             required: true,
             validate: (value) => {
               if (!value || value.trim() === '') {
-                return 'Title cannot be empty.';
+                return 'Enter a title.';
               }
             },
           }),
@@ -44,7 +44,7 @@ async function addItem() {
 
           return text({
             message: 'Source',
-            placeholder: 'Google Sheets, Reddit, etc.',
+            placeholder: 'Google Sheets or Reddit',
             initialValue,
           });
         },
@@ -194,7 +194,7 @@ ${JSON.stringify(newItem, null, 2)}`;
 
     outro(`Added "${item.title}" (ID: ${newItem.id}).`);
   } catch (error) {
-    cancel(`Error adding item: ${error.message}`);
+    cancel(`Could not add item: ${error.message}`);
     process.exit(1);
   }
 }

@@ -49,7 +49,7 @@ if (mapWidth !== MAP_SIZE.width || mapHeight !== MAP_SIZE.height) {
 const only = process.argv.slice(2);
 const ids = only.length ? only : Object.keys(POSITIONS);
 const unknown = ids.filter((id) => !Object.hasOwn(POSITIONS, id));
-if (unknown.length) throw new Error(`No map position for: ${unknown.join(', ')}.`);
+if (unknown.length) throw new Error(`No map position for ${unknown.join(', ')}.`);
 
 await fs.promises.mkdir(OUT_DIR, { recursive: true });
 
