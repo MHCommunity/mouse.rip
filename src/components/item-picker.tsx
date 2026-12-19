@@ -29,6 +29,13 @@ const lowerFirst = (label: string) => label.charAt(0).toLowerCase() + label.slic
 const LIST_LIMIT = 80;
 
 /**
+ * The value of a row that only says something ("Loading…", "12 more"). Headless UI compares values by their
+ * `value`, so a row holding null equals "nothing picked": on an empty picker it became the selected and active
+ * option, the list opened scrolled down to it, and Enter picked nothing. No real option has this value.
+ */
+const HINT_ROW: PickerOption = { value: '\u0000hint', name: '' };
+
+/**
  * Pick one item from a long list by typing part of its name, with the game's art beside each.
  * Built on Headless UI's Combobox, so it works with a keyboard and screen readers.
  */
@@ -87,7 +94,14 @@ export function ItemPicker({
       : options;
     const limit = options[0]?.group ? matches.length : LIST_LIMIT;
     const filtered = matches.slice(0, limit);
-    return { filtered, hidden: matches.length - filtered.length, groups: Map.groupBy(filtered, (item) => item.group) };
+    // A plain loop: Safari before 17.4 has no Map.groupBy.
+    const groups = new Map<string | undefined, PickerOption[]>();
+    for (const option of filtered) {
+      const group = groups.get(option.group);
+      if (group) group.push(option);
+      else groups.set(option.group, [option]);
+    }
+    return { filtered, hidden: matches.length - filtered.length, groups };
   }, [options, query]);
 
   return (
@@ -109,6 +123,7 @@ export function ItemPicker({
       <Headless.Combobox
         value={selected}
         onChange={(option: PickerOption | null) => {
+          if (option?.value === HINT_ROW.value) return;
           if (option || !required) onChange(option?.value ?? '');
           setQuery('');
         }}
@@ -210,7 +225,7 @@ export function ItemPicker({
           )}
           {loading && options.length === 0 && (
             <Headless.ComboboxOption
-              value={null}
+              value={HINT_ROW}
               disabled
               className="px-2.5 py-1.5 text-sm text-zinc-600 dark:text-zinc-400"
             >
@@ -252,7 +267,7 @@ export function ItemPicker({
           })}
           {failed && options.length === 0 && (
             <Headless.ComboboxOption
-              value={null}
+              value={HINT_ROW}
               disabled
               className="px-2.5 py-1.5 text-sm text-zinc-600 dark:text-zinc-400"
             >
@@ -261,7 +276,7 @@ export function ItemPicker({
           )}
           {filtered.length === 0 && query.trim() !== '' && options.length > 0 && (
             <Headless.ComboboxOption
-              value={null}
+              value={HINT_ROW}
               disabled
               className="px-2.5 py-2 text-sm text-zinc-600 dark:text-zinc-400"
             >
@@ -270,7 +285,7 @@ export function ItemPicker({
           )}
           {hidden > 0 && (
             <Headless.ComboboxOption
-              value={null}
+              value={HINT_ROW}
               disabled
               className="px-2.5 py-2 text-xs text-zinc-500 dark:text-zinc-400"
             >

@@ -16,7 +16,7 @@ import { Metrics, CatchRateBadge } from '@/components/field-guide/calculator';
 import styles from './setup.module.css';
 import { SectionHeading } from '@/components/section-heading';
 import clsx from 'clsx';
-import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 
 import { Announce } from '@/components/announce';
@@ -26,16 +26,19 @@ import { Link } from '@/components/site-link';
 import type { Catalog } from '@/lib/catch-rate/data';
 import { estimate, trapStats, matchShownTotals, type Extras, type Setup } from '@/lib/catch-rate/engine';
 import {
+  BONUS_LIMITS,
   EMPTY_SETUP,
   applyChanges,
   hasTrap,
   cheeseType,
   ESTIMATOR_STORAGE_KEY,
+  manualTotals,
   overlayOnSaved,
   resolveStage,
   setupFromParams,
   setupToParams,
 } from '@/lib/catch-rate/options';
+import { ON_SERVER, useAddressOnce, useSaved, writeSaved } from '@/lib/catch-rate/saved';
 import { percent } from '@/lib/catch-rate/share';
 import { mouseImageUrl } from '@/lib/image-urls';
 import { WHOLE_NUMBERS_ONLY, useWholeNumbers } from '@/lib/whole-number';
@@ -56,18 +59,6 @@ import {
   NoDataHint,
 } from './fields';
 
-const ON_SERVER = 'server';
-
-function readStorage(): string {
-  try {
-    return window.localStorage.getItem(ESTIMATOR_STORAGE_KEY) ?? '';
-  } catch {
-    // Storage is blocked (private browsing, say); start fresh.
-    return '';
-  }
-}
-const noSubscribe = () => () => {};
-
 /** "+6" or "−7", for a bonus that can go either way. */
 function signed(value: number): string {
   return value < 0 ? `−${Math.abs(value)}` : `+${value}`;
@@ -76,7 +67,7 @@ function signed(value: number): string {
 /** A shared link wins; without one, pick up the setup this device used last. */
 export function CatchRateEstimatorFromUrl() {
   const params = useSearchParams();
-  const stored = useSyncExternalStore(noSubscribe, readStorage, () => ON_SERVER);
+  const stored = useSaved(ESTIMATOR_STORAGE_KEY);
   const link = new URLSearchParams(params.toString());
   const linked = ['location', 'weapon', 'base', 'charm', 'type'].some((param) => link.has(param));
   // A link with no trap in it (a location page's "Catch rates here") keeps the hunter's own trap, and one with no
@@ -104,12 +95,7 @@ export function CatchRateEstimator({ initial = EMPTY_SETUP, syncUrl }: { initial
 
   // Remember the setup on screen, including one opened from a link, for the next visit.
   useEffect(() => {
-    if (!syncUrl) return;
-    try {
-      window.localStorage.setItem(ESTIMATOR_STORAGE_KEY, setupToParams(setup).toString());
-    } catch {
-      // Blocked storage only means the next visit starts fresh.
-    }
+    if (syncUrl) writeSaved(ESTIMATOR_STORAGE_KEY, setupToParams(setup).toString());
   }, [setup, syncUrl]);
 
   const update = (next: Setup) => {
@@ -122,15 +108,7 @@ export function CatchRateEstimator({ initial = EMPTY_SETUP, syncUrl }: { initial
 
   // A setup picked up from the last visit, or filled out from a link that only named a location, isn't in the
   // address yet. Put it there once, so the address can be copied and shared without touching the form first.
-  const addressed = useRef(false);
-  useEffect(() => {
-    if (!syncUrl || addressed.current) return;
-    addressed.current = true;
-    const query = setupToParams(setup).toString();
-    if (query && query !== window.location.search.slice(1)) {
-      window.history.replaceState(null, '', `${pathname}?${query}`);
-    }
-  }, [syncUrl, setup, pathname]);
+  useAddressOnce(syncUrl, setupToParams(setup).toString(), pathname);
 
   if (!catalog) return <CatalogStatus failed={failed} />;
   // A link may name only a location (a location page, or another tool); fill in a valid stage and cheese.
@@ -141,7 +119,7 @@ export function CatchRateEstimator({ initial = EMPTY_SETUP, syncUrl }: { initial
 function EstimatorForm({
   catalog,
   setup,
-  onChange,
+  onChange: commit,
 }: {
   catalog: Catalog;
   setup: Setup;
@@ -149,8 +127,8 @@ function EstimatorForm({
 }) {
   const options = useItemOptions(catalog, setup);
 
-  // A link can name a location or an item the data doesn't have: an old link, or a mistyped one. Say so, and take
-  // them out, so the form doesn't sit empty with the unknown names still in the address.
+  // A link or a saved setup can name a location or an item the data doesn't have: an old one, or a mistyped one.
+  // Say so, and take them out, so the form doesn't sit empty with the unknown names still in the address.
   const unknown = [
     setup.location && !catalog.locationName.has(setup.location) && 'location',
     setup.weapon && !catalog.weapons.has(setup.weapon) && 'weapon',
@@ -159,9 +137,14 @@ function EstimatorForm({
   ].filter((name): name is string => Boolean(name));
   const [dropped, setDropped] = useState<string[]>([]);
   if (unknown.length > 0 && unknown.join() !== dropped.join()) setDropped(unknown);
+  // The notice has done its job once the hunter changes anything.
+  const onChange = (next: Setup) => {
+    if (dropped.length > 0) setDropped([]);
+    commit(next);
+  };
   useEffect(() => {
     if (unknown.length === 0) return;
-    onChange({
+    commit({
       ...setup,
       ...(unknown.includes('location') && { location: '', stage: '-', cheese: '' }),
       ...(unknown.includes('weapon') && { weapon: '' }),
@@ -197,11 +180,7 @@ function EstimatorForm({
     if (mode === 'manual') {
       gear.current = setup;
       const trap = result?.trap ?? trapStats(resolved, catalog);
-      const manual =
-        totals.current ??
-        (trap
-          ? { powerType: trap.powerType, power: trap.power, luck: trap.luck, attraction: trap.attraction }
-          : { powerType: '' });
+      const manual = totals.current ?? (trap ? manualTotals(trap) : { powerType: '' });
       const { ballista, cannon, meteorWidth, salt, zokorWidth, zokorBossDefeated, warpathGuards, acolyteSand } =
         setup.extras;
       onChange({
@@ -243,7 +222,7 @@ function EstimatorForm({
       >
         {dropped.length > 0 && (
           <p role="alert" className="text-sm text-zinc-700 dark:text-zinc-300">
-            This link’s {new Intl.ListFormat('en', { type: 'conjunction' }).format(dropped)}{' '}
+            The {new Intl.ListFormat('en', { type: 'conjunction' }).format(dropped)} in this setup{' '}
             {dropped.length === 1 ? 'isn’t' : 'aren’t'} in the game data, so{' '}
             {dropped.length === 1 ? 'it was' : 'they were'} left out. Choose again below.
           </p>
@@ -380,15 +359,15 @@ function BonusCard({ catalog, setup, onChange }: { catalog: Catalog; setup: Setu
           <NumberField
             label="Power bonus %"
             value={setup.bonusPower || undefined}
-            min={-100}
-            max={10000}
+            min={BONUS_LIMITS.power.min}
+            max={BONUS_LIMITS.power.max}
             onChange={(v) => onChange({ ...setup, bonusPower: v ?? 0 })}
           />
           <NumberField
             label="Luck"
             value={setup.bonusLuck || undefined}
-            min={-100}
-            max={1000}
+            min={BONUS_LIMITS.luck.min}
+            max={BONUS_LIMITS.luck.max}
             onChange={(v) => onChange({ ...setup, bonusLuck: v ?? 0 })}
           />
         </div>

@@ -1,7 +1,7 @@
 import { PRESTIGE_BASES } from '@/lib/catch-rate/special';
 import { BONUSES } from '@/lib/catch-rate/bonuses';
 import type { Setup } from '@/lib/catch-rate/engine';
-import { EMPTY_SETUP } from '@/lib/catch-rate/options';
+import { BONUS_LIMITS, EMPTY_SETUP, EXTRA_LIMITS } from '@/lib/catch-rate/options';
 import { Bonuses } from './bonuses';
 import { NumberField } from './fields';
 
@@ -64,7 +64,7 @@ export function RegionalBonusFields({
           label="Highest Umbra floor"
           value={entries.umbraFloor}
           min={0}
-          max={200}
+          max={EXTRA_LIMITS.umbra}
           onChange={(umbraFloor) => onChange({ umbraFloor })}
         />
       )}
@@ -86,16 +86,16 @@ export function RegionalBonusFields({
           stat="power_bonus"
           label="Power bonus %"
           value={bonusPower}
-          min={-100}
-          max={10000}
+          min={BONUS_LIMITS.power.min}
+          max={BONUS_LIMITS.power.max}
           onChange={(value) => onChange({ bonusPower: value })}
         />
         <NumberField
           stat="luck"
           label="Luck"
           value={bonusLuck}
-          min={-100}
-          max={1000}
+          min={BONUS_LIMITS.luck.min}
+          max={BONUS_LIMITS.luck.max}
           onChange={(value) => onChange({ bonusLuck: value })}
         />
       </div>

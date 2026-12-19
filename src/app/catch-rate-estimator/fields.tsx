@@ -33,13 +33,13 @@ import { GOLEM_GUARDIAN, ISLE_IDOL, PRESTIGE_BASES } from '@/lib/catch-rate/spec
 import { GameImage } from '@/components/game-image';
 import { StatIcon, type Stat } from '@/components/trap-stat';
 import { itemImageUrl, locationImageUrl, mouseImageUrl } from '@/lib/image-urls';
+import { hintClasses, labelClasses } from '@/components/field-guide/calculator';
 import { powerTypeLabel } from '@/lib/power-types';
 
 export const cardClasses =
   // min-w-0: a fieldset otherwise never shrinks below its widest line, and pushes off a phone's screen.
   `${HEADLINE_PANEL} min-w-0 p-4 sm:p-5`;
-export const labelClasses = 'flex flex-col gap-1.5 text-sm font-medium text-zinc-950 dark:text-white';
-export const hintClasses = 'text-xs font-normal text-zinc-600 dark:text-zinc-400';
+export { labelClasses, hintClasses };
 
 /** The catch rate data, loaded once the page is in the browser. */
 export function useCatchRateCatalog(): { catalog: Catalog | null; failed: boolean } {

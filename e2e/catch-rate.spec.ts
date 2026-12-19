@@ -360,3 +360,143 @@ test('column headers sort, reverse and reset the picker and mouse rows', async (
   // Saving sits with loading, at the top of the form.
   await expect(page.locator('#setup').getByRole('button', { name: 'Save setup', exact: true })).toBeVisible();
 });
+
+test('an empty picker opens at its first option, and Enter picks the first match while more are hidden', async ({
+  page,
+}) => {
+  await page.goto('/catch-rate-estimator?location=meadow&cheese=cheddar_cheese');
+  const weapon = page.getByRole('combobox', { name: 'Weapon' });
+  await expect(weapon).toHaveValue('');
+  await weapon.focus();
+  const list = page.getByRole('listbox');
+  const options = list.getByRole('option');
+  const more = options.filter({ hasText: /\d+ more\. Type part of a name to find them\./ });
+  await expect(more).toHaveCount(1);
+  // The row that says how many more there are is not a choice: it used to count as the one picked, so the list
+  // opened scrolled down to it.
+  await expect(more).not.toHaveAttribute('aria-selected', 'true');
+  await expect(options.first()).toHaveAttribute('data-focus');
+  await expect(weapon).toHaveAttribute('aria-activedescendant', (await options.first().getAttribute('id'))!);
+  expect(await list.evaluate((element) => element.scrollTop)).toBe(0);
+
+  // "Trap" is in most weapon names, so the list still ends with the row that says how many more there are.
+  await page.keyboard.type('trap');
+  await expect(more).toHaveCount(1);
+  // The option's text is its name and then its power type.
+  const first = (await options.first().innerText()).split('\n')[0].trim();
+  expect(first).toMatch(/trap/i);
+  await expect(options.first()).toHaveAttribute('data-focus');
+  await page.keyboard.press('Enter');
+  await expect(weapon).toHaveValue(first);
+  await expect(page).toHaveURL(/weapon=\w+/);
+});
+
+test('the notice about an item the data does not have goes once a replacement is picked', async ({ page }) => {
+  await page.goto('/catch-rate-estimator?location=meadow&cheese=cheddar_cheese&weapon=next_week_weapon&base=rift_base');
+  const notice = page.getByText(
+    'The weapon in this setup isn’t in the game data, so it was left out. Choose again below.',
+  );
+  await expect(notice).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Base' })).toHaveValue('Rift Base');
+  await expect(page).not.toHaveURL(/next_week_weapon/);
+  await page.getByRole('combobox', { name: 'Weapon' }).fill('S.T.I.N');
+  await page.getByRole('option', { name: /S\.T\.I\.N\.G\.E\.R\. Trap/ }).click();
+  await picked(page);
+  await expect(notice).toHaveCount(0);
+  await expect(page.getByRole('term').filter({ hasText: /^Catch rate$/ })).toBeVisible();
+});
+
+test('a skin name the Golem Guardian does not have gives a normal result', async ({ page }) => {
+  // "constructor" is on every JavaScript object. It used to be read as a skin with no stats, and every figure
+  // on the page was NaN.
+  await page.goto(
+    '/catch-rate-estimator?location=meadow&cheese=cheddar_cheese&weapon=snow_golem_trap_weapon&base=rift_base&golem_type=constructor',
+  );
+  await expect(page.getByRole('combobox', { name: 'Weapon' })).toHaveValue('Golem Guardian Trap');
+  const results = page.locator('#results');
+  await expect(results.locator('dl dd')).toHaveText([/^[\d.]+%$/, /^[\d.]+%$/]);
+  await expect(results).not.toContainText('NaN');
+  await expect(page.locator('#setup')).not.toContainText('NaN');
+  await expect(page).toHaveTitle(/^[\d.]+% catch rate in Meadow/);
+  // The skin picker shows the skin the numbers use, and the unknown name is out of the address after a change.
+  await expect(page.getByRole('combobox', { name: 'Golem Guardian skin' })).toHaveValue('Arcane');
+  await expect(page).not.toHaveURL(/constructor/);
+});
+
+test('the best gear menu holds its place while it compares every trap, and works by keyboard', async ({ page }) => {
+  await page.goto(
+    '/catch-rate-estimator?location=fort_rox&stage=Midnight&cheese=crescent_cheese&weapon=tacky_glue_trap_weapon&base=rift_base',
+  );
+  const trigger = page.getByRole('button', { name: 'More best gear options' });
+  await expect(trigger).toBeVisible();
+  // The menu as it first appears, before the search has had time to finish, and a way to measure it again.
+  type MenuLayout = { searching: boolean; rates: number; height: number; weaponFromTop: number | null };
+  type Measured = { menuLayout: () => MenuLayout | null; firstMenu?: MenuLayout };
+  await page.evaluate(() => {
+    const page = window as unknown as Measured;
+    page.menuLayout = () => {
+      const menu = document.querySelector<HTMLElement>('[role="dialog"]');
+      if (!menu) return null;
+      const weapon = Array.from(menu.querySelectorAll('button')).find((button) => button.textContent === 'Best weapon');
+      return {
+        searching: menu.innerText.includes('Comparing every weapon and base…'),
+        rates: menu.querySelectorAll('[data-best-rate]').length,
+        height: menu.offsetHeight,
+        weaponFromTop: weapon ? weapon.getBoundingClientRect().top - menu.getBoundingClientRect().top : null,
+      };
+    };
+    new MutationObserver((_, observer) => {
+      const first = page.menuLayout();
+      if (!first) return;
+      observer.disconnect();
+      page.firstMenu = first;
+    }).observe(document.body, { childList: true, subtree: true });
+  });
+
+  await trigger.focus();
+  await page.keyboard.press('Enter');
+  const menu = page.getByRole('dialog', { name: 'Best gear options' });
+  const rates = menu.locator('[data-best-rate]');
+  // Focus goes to the first rate once there is one.
+  await expect(rates.first()).toBeFocused();
+  await expect(
+    page.getByRole('status').filter({ hasText: /^Catch rates are ready for \d+ power types?\.$/ }),
+  ).toHaveCount(1);
+  const first = await page.evaluate(() => (window as unknown as Measured).firstMenu);
+  const now = await page.evaluate(() => (window as unknown as Measured).menuLayout());
+  expect(first).toMatchObject({ searching: true, rates: 0 });
+  expect(now).toMatchObject({ searching: false, height: first!.height, weaponFromTop: first!.weaponFromTop });
+  expect(now!.rates).toBeGreaterThan(0);
+
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('Changed to the best weapon and base for catch rate.')).toBeVisible();
+  await expect(menu).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+});
+
+test('the best weapon and base button says it is searching, and drops an answer for a setup that has changed', async ({
+  page,
+}) => {
+  await page.goto('/catch-rate-estimator?location=fort_rox&stage=Midnight&cheese=crescent_cheese');
+  const button = page.getByRole('button', { name: 'Use the best weapon and base', exact: true });
+  const weapon = page.getByRole('combobox', { name: 'Weapon' });
+  await expect(button).toBeVisible();
+  // Slow enough for the search to still be running when the setup changes.
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 20 });
+  await button.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('status').filter({ hasText: 'Comparing every weapon and base…' })).toBeVisible();
+  await expect(button).toHaveAttribute('aria-disabled', 'true');
+  await expect(button).toBeFocused();
+  await page.getByRole('checkbox', { name: /Golden Shield/ }).uncheck();
+  await expect(page.getByRole('status').filter({ hasText: 'Comparing every weapon and base…' })).toHaveCount(0);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+  await expect(button).not.toHaveAttribute('aria-disabled', 'true');
+  await expect(weapon).toHaveValue('');
+
+  // Pressed again for the setup as it is now, it finishes.
+  await button.click();
+  await expect(page.getByText('Changed to the best weapon and base for catch rate.')).toBeVisible();
+  await expect(weapon).not.toHaveValue('');
+});
