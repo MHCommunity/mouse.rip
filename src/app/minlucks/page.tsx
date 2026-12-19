@@ -224,7 +224,7 @@ function MinLucks({
         <SearchField
           id="minluck-search"
           type="search"
-          placeholder="Search mice or groups…"
+          placeholder="Search mice or groups"
           ref={inputRef}
           onChange={(e) => setFilter(e.target.value)}
           value={filter}

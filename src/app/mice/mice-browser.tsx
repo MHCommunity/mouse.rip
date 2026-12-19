@@ -140,7 +140,7 @@ export function MiceBrowser({
         type="text"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
-        placeholder="Search mice by name…"
+        placeholder="Search mice by name"
         aria-label="Search mice by name"
       >
         {/* Always there, so a screen reader hears the count change as the filters do. */}

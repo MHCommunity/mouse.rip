@@ -257,7 +257,7 @@ export function ItemsBrowser({
         type="text"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
-        placeholder="Search items by name…"
+        placeholder="Search items by name"
         aria-label="Search items by name"
       >
         {/* Always there, so a screen reader hears the count change as the filters do. */}

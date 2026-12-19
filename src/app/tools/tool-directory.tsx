@@ -41,8 +41,8 @@ export function ToolDirectory({ items, groups }: { items: Entry[]; groups: strin
       <SearchField
         ref={search}
         className={styles.search}
-        aria-label="Find a tool"
-        placeholder="Tool name or abbreviation"
+        aria-label="Search tools by name or abbreviation"
+        placeholder="Search tools by name or abbreviation"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />

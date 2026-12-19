@@ -177,8 +177,8 @@ export function RankingsTable({
           <div ref={searchRef} className="w-full sm:w-56">
             <SearchField
               type="search"
-              aria-label="Find a mouse"
-              placeholder="Find a mouse"
+              aria-label="Search mice by name"
+              placeholder="Search mice by name"
               autoComplete="off"
               value={query}
               onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
