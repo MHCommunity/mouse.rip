@@ -5,15 +5,25 @@ import { discovery, documentResponse, isDocumentRequest, matchDocument } from '.
 
 let files: Set<string> | undefined;
 
+/** The public document paths. Undefined when they can't be read, and read again on the next request. */
+async function documents() {
+  if (files) return files;
+  try {
+    files = new Set<string>(JSON.parse(await readAsset('/manifest.json')));
+    console.info({ message: 'Agent index loaded', index: 'manifest', entries: files.size });
+  } catch (error) {
+    console.error({ message: 'Agent index unavailable', index: 'manifest', error: String(error) });
+  }
+  return files;
+}
+
 export async function proxy(request: Request) {
   const url = new URL(request.url);
   // Dynamic search supplies its own discovery headers and needs only the search index.
   if (!isDocumentRequest(request, url) || url.pathname === '/.well-known/search') return NextResponse.next();
-  if (!files) {
-    files = new Set<string>(JSON.parse(await readAsset('/manifest.json')));
-    console.info({ message: 'Agent index loaded', index: 'manifest', entries: files.size });
-  }
-  const route = matchDocument(request, files, url);
+  const paths = await documents();
+  // Without the index nothing can be matched to a document. The pages themselves don't need it, so serve them.
+  const route = paths && matchDocument(request, paths, url);
   if (!route) {
     const response = NextResponse.next();
     response.headers.set('Link', discovery);
