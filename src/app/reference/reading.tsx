@@ -162,9 +162,6 @@ export function Methods() {
     </>
   );
 }
-// Checked against archived news posts: the 2010 Halloween card (post 33), Year of the Rat (427) and the 2024 Spring
-// Egg Hunt (828). Not yet checked in game: news posts 884, 988 and 1000, and the day-level dates in the 2025 and 2026
-// cards (March 3–24, March 17, January 6, January 13). See TODO.md, item 147.
 const events = [
   [
     '18th Birthday',
