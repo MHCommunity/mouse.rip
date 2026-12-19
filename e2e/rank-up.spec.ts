@@ -1,4 +1,5 @@
 import { expect, picked, test } from './fixtures';
+import { hydrated } from './hydrated';
 
 const result = (page: import('@playwright/test').Page) => page.getByRole('region', { name: 'Result' });
 
@@ -14,6 +15,7 @@ async function fillBaronToCount(page: import('@playwright/test').Page) {
 
 test('works out the wisdom and catches needed', async ({ page }) => {
   await page.goto('/rank-up-calculator');
+  await hydrated(page);
   await fillBaronToCount(page);
   await expect(result(page)).toContainText('4,900,621');
   await page.getByLabel(/Mouse to count catches for/).fill('Glazy');
@@ -25,21 +27,25 @@ test('works out the wisdom and catches needed', async ({ page }) => {
 
 test('a shared link opens with its entries', async ({ page }) => {
   await page.goto('/rank-up-calculator?title=baron_baroness&target=count_countess&progress=42.5&mouse=Glazy');
+  await hydrated(page);
   await expect(result(page)).toContainText('4,900,621');
   await expect(result(page)).toContainText('1,362 catches of Glazy Mouse');
 });
 
 test('a return visit picks up where it left off', async ({ page }) => {
   await page.goto('/rank-up-calculator');
+  await hydrated(page);
   await fillBaronToCount(page);
   await expect(result(page)).toContainText('4,900,621');
   await page.goto('/rank-up-calculator');
+  await hydrated(page);
   await expect(result(page)).toContainText('4,900,621');
   await expect(page.getByLabel('Current title')).toHaveValue('Baron/Baroness');
 });
 
 test('exact wisdom replaces the title and progress', async ({ page }) => {
   await page.goto('/rank-up-calculator');
+  await hydrated(page);
   await page.getByLabel(/Exact wisdom/).fill('7500000');
   await expect(page.getByLabel(/Exact wisdom/)).toHaveValue('7,500,000');
   await expect(page.getByLabel('Progress to the next title (%)')).toBeDisabled();
@@ -54,6 +60,7 @@ test('the mouse list only loads when it is wanted', async ({ page }) => {
   const requested: string[] = [];
   page.on('request', (request) => requested.push(request.url()));
   await page.goto('/rank-up-calculator', { waitUntil: 'networkidle' });
+  await hydrated(page);
   const before = requested.length;
   await page.getByLabel(/Mouse to count catches for/).fill('Glaz');
   await expect(page.getByRole('option', { name: 'Glazy Mouse' })).toBeVisible();
@@ -62,9 +69,11 @@ test('the mouse list only loads when it is wanted', async ({ page }) => {
 
 test('entries from the last visit go into the address, and Start over clears them', async ({ page }) => {
   await page.goto('/rank-up-calculator');
+  await hydrated(page);
   await fillBaronToCount(page);
   await expect(result(page)).toContainText('4,900,621');
   await page.goto('/rank-up-calculator');
+  await hydrated(page);
   await expect(page).toHaveURL(/title=baron_baroness.*progress=42\.5/);
 
   await page.getByRole('button', { name: 'Start over' }).click();
@@ -76,9 +85,11 @@ test('entries from the last visit go into the address, and Start over clears the
 
 test('wisdom per hunt from the estimator goes on top of the saved entries', async ({ page }) => {
   await page.goto('/rank-up-calculator');
+  await hydrated(page);
   await fillBaronToCount(page);
   await expect(result(page)).toContainText('4,900,621');
   await page.goto('/rank-up-calculator?perhunt=500');
+  await hydrated(page);
   await expect(result(page)).toContainText('4,900,621');
   await expect(result(page)).toContainText('About 9,802 hunts at 500 wisdom per hunt.');
   await expect(page).toHaveURL(/title=baron_baroness.*perhunt=500/);

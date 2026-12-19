@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures';
+import { hydrated } from './hydrated';
 
 test('the search box finds a mouse and opens its page', async ({ page }) => {
   await page.goto('/');
@@ -46,6 +47,8 @@ test('searching from the phone header closes the open navigation menu', async ({
 
 test('"timers" opens the site\'s own timers', async ({ page }) => {
   await page.goto('/about');
+  // The shortcut is handled by the page's script, so it does nothing until that has loaded.
+  await hydrated(page, 'header button');
   await page.keyboard.press('ControlOrMeta+k');
   await page.getByRole('combobox').fill('timers');
   await expect(page.getByRole('option').first()).toContainText('Location timers');
@@ -57,6 +60,8 @@ test('"timers" opens the site\'s own timers', async ({ page }) => {
 test('clearing a phone search keeps the dialog ready for a second search', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto('/about');
+  // The shortcut is handled by the page's script, so it does nothing until that has loaded.
+  await hydrated(page, 'header button');
   await page.keyboard.press('ControlOrMeta+k');
   const dialog = page.getByRole('dialog');
   const box = dialog.getByRole('combobox');
