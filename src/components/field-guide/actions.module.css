@@ -64,9 +64,7 @@
   font-size: 0.8rem;
 }
 .pair strong {
-  font:
-    900 1.65rem/1.15 var(--field-type),
-    sans-serif;
+  font: 900 1.65rem/1.15 var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
 .change {

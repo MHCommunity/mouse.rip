@@ -1,6 +1,18 @@
 .guide {
+  overflow-wrap: anywhere;
   --rule: 1px solid var(--line);
   padding-top: var(--space-12);
+}
+.guide section {
+  scroll-margin-top: 1.5rem;
+}
+.guide :is(a, button):hover {
+  text-underline-offset: 0.2rem;
+  text-decoration: underline;
+}
+.guide a:not([class]) {
+  color: var(--plum);
+  font-weight: 650;
 }
 .masthead,
 .masthead > div,
@@ -201,7 +213,7 @@
 .scale,
 .book code,
 .values {
-  font-family: var(--font-geist-mono), monospace;
+  font-family: var(--font-mono);
   font-size: 0.83rem;
 }
 .swatches button {
@@ -244,7 +256,7 @@
   line-height: 1.25;
 }
 .type > div:nth-child(-n + 2) dd {
-  font-family: var(--field-type), sans-serif;
+  font-family: var(--font-sans);
   font-weight: 900;
   line-height: 1.15;
 }
@@ -312,9 +324,7 @@
   font-size: 0.88rem;
 }
 .odds h3 {
-  font:
-    900 1.35rem/1.25 var(--field-type),
-    sans-serif;
+  font: 900 1.35rem/1.25 var(--font-sans);
 }
 .search.search {
   color: var(--muted);

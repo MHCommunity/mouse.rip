@@ -5,6 +5,7 @@ import type { NextConfig } from 'next';
 
 /** The folder the daily Update Data run rewrites. Everything else counts as code. */
 const GENERATED_DATA_DIR = 'src/data/generated/';
+const LOCAL_ITEM_ICONS = process.env.LOCAL_ITEM_ICONS === '1' ? '1' : '0';
 
 /**
  * A build ID that changes only when the code does.
@@ -33,6 +34,7 @@ function codeBuildId(): string | null {
     hash.update(`${file}\0`).update(readFileSync(file)).update('\0');
   }
   // These are written into the client code at build time.
+  hash.update(`LOCAL_ITEM_ICONS=${LOCAL_ITEM_ICONS}\0`);
   for (const [key, value] of Object.entries(process.env).toSorted(([a], [b]) => a.localeCompare(b))) {
     if (key.startsWith('NEXT_PUBLIC_')) hash.update(`${key}=${value}\0`);
   }
@@ -66,8 +68,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   generateBuildId: () => BUILD_ID,
   env: {
-    // A local icon build can be checked before publishing any files to the image bucket.
-    LOCAL_ITEM_ICONS: existsSync('public/images/items/icons') ? '1' : '0',
+    LOCAL_ITEM_ICONS,
     // The sprite's version (see src/components/icon.tsx). Without git, a version per build: pages change every
     // build then anyway, as Next.js makes up its own build ID.
     ICONS_VERSION: (BUILD_ID ?? Date.now().toString(36)).slice(0, 8),
@@ -77,6 +78,8 @@ const nextConfig: NextConfig = {
       // A short link hunters pass around. It used to live in a Cloudflare Pages _redirects file, which Workers
       // doesn't read.
       { source: '/cre', destination: '/catch-rate-estimator', permanent: true },
+      // The style guide moved out of the retired /field-guide section.
+      { source: '/field-guide/style-guide', destination: '/style-guide', permanent: true },
       // Prices are on each item's page now.
       { source: '/marketplace', destination: '/items?tradable=1', permanent: true },
       // The groups overview is on the combined /mice page; each group keeps its own /groups/<slug> page.
@@ -92,6 +95,11 @@ const nextConfig: NextConfig = {
       {
         source: '/userscripts/449489-mousehunt-better-gifts-gift-buttons',
         destination: '/userscripts/gifting-buttons',
+        permanent: true,
+      },
+      {
+        source: '/userscripts/floting-islands-priority-calculator',
+        destination: '/userscripts/floating-islands-priority-calculator',
         permanent: true,
       },
       // Old guide slugs kept as permanent redirects so existing links and bookmarks keep working.
@@ -118,7 +126,11 @@ const nextConfig: NextConfig = {
         // src/app/data's files keep their URLs between data updates, so browsers may only keep them a while. Data
         // changes at most daily, so an hour, then one more day while a fresh copy loads in the background.
         source: '/data/:file',
-        headers: [{ key: 'Cache-Control', value: 'public, max-age=3600, stale-while-revalidate=86400' }],
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=3600, stale-while-revalidate=86400' },
+          // Raw JSON for the site's own pages, not something to show in search results.
+          { key: 'X-Robots-Tag', value: 'noindex' },
+        ],
       },
       {
         // Its address changes whenever the code does (see src/components/icon.tsx), so a deploy reaches browsers at
