@@ -3,8 +3,9 @@ import clsx from 'clsx';
 import React from 'react';
 
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import { pageIcons } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
-import { itemImageUrl } from '@/lib/image-urls';
+import { Link } from '@/components/site-link';
 import { getResourcesByCategory } from '@/lib/site-data';
 import { pageMetadata } from '@/seo';
 
@@ -37,12 +38,13 @@ export default async function Extensions() {
         title="MouseHunt browser extensions"
         count={items.length}
         countLabel="extensions"
-        image={itemImageUrl('chrome_acronym_weapon', 'large')}
+        {...pageIcons['/extensions']}
       />
       <ul className="space-y-4">
         {items.map((item) => (
           <li
             key={item.id}
+            id={item.id}
             className="rounded-2xl bg-white p-5 shadow-xs ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800"
           >
             <h2 className="text-base font-semibold text-zinc-950 dark:text-white">{item.name}</h2>
@@ -66,6 +68,17 @@ export default async function Extensions() {
               >
                 {item.install?.length ? `Source on ${item.source ?? 'GitHub'}` : `Get it on ${item.source ?? 'GitHub'}`}
               </OutLink>
+              {item.id === 'mousehunt-improved' && (
+                <Link
+                  href="/mousehunt-improved"
+                  className={clsx(
+                    button,
+                    'text-pink-700 underline underline-offset-2 hover:text-pink-800 dark:text-pink-300 dark:hover:text-pink-200',
+                  )}
+                >
+                  See what it adds
+                </Link>
+              )}
             </div>
           </li>
         ))}

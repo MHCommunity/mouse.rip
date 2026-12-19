@@ -1,5 +1,7 @@
 'use client';
 
+import { PageIcon } from '@/components/page-header';
+import { relicHunterIcon } from '@/components/page-icons';
 import { PowerTypeName } from '@/components/power-type';
 import Image from 'next/image';
 import { useRelicHunter } from '@/lib/use-relic-hunter';
@@ -50,10 +52,12 @@ function Rotation({ timer, now }: { timer: LocationTimer; now: number }) {
             </p>
           </div>
         </div>
-        <progress value={elapsed} max={1} aria-label={`${current.name} elapsed`} />
-        <div className={styles.end}>
-          ends in <b>{formatCountdown(end - now)}</b>{' '}
-          <time dateTime={current.ends_at}>({formatLocalTime(current.ends_at)})</time>
+        <div className={styles.timing}>
+          <progress value={elapsed} max={1} aria-label={`${current.name} elapsed`} />
+          <div className={styles.end}>
+            ends in <b>{formatCountdown(end - now)}</b>{' '}
+            <time dateTime={current.ends_at}>({formatLocalTime(current.ends_at)})</time>
+          </div>
         </div>
         {next[0] && <p className={styles.next}>Next: {stageLabel(next[0])}</p>}
       </Link>
@@ -67,7 +71,7 @@ export function TimersStrip() {
   return (
     <section aria-labelledby="timers-heading" className={styles.timers}>
       <div className={styles.sectionHead}>
-        <h2 id="timers-heading">Right now</h2>
+        <h2 id="timers-heading">Location timers</h2>
         {reset && (
           <p className={styles.reset}>
             <ArrowPathIcon width={16} />{' '}
@@ -97,7 +101,7 @@ export function RelicTracker() {
   const { state } = useRelicHunter();
   return (
     <Link href="/relic-hunter" className={styles.tracker}>
-      <Image alt="" src="/images/relic-hunter.jpg" width={70} height={76} />
+      <PageIcon {...relicHunterIcon} />
       <div>
         <strong>Relic Hunter</strong>
         {state.status === 'found' ? (

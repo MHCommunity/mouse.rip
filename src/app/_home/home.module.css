@@ -22,9 +22,7 @@
   min-width: 0;
 }
 .content h1 {
-  font:
-    900 var(--size-title)/1.12 var(--field-type),
-    sans-serif;
+  font: 900 var(--size-title)/1.12 var(--font-sans);
   letter-spacing: -0.025em;
   overflow-wrap: anywhere;
   color: var(--ink);
@@ -68,10 +66,7 @@
 .sectionHead > a,
 .reset,
 .place,
-.pager,
-.portrait,
-.baits p,
-.portrait h3,
+.timing,
 .tracker,
 .beginner,
 .directory a {
@@ -85,7 +80,7 @@
 }
 .hero h1,
 .home h2 {
-  font-family: var(--field-type), sans-serif;
+  font-family: var(--font-sans);
   font-weight: 900;
   line-height: 1.25;
   letter-spacing: -0.025em;
@@ -173,6 +168,9 @@
   border-radius: 0.6rem;
   min-width: 13rem;
 }
+.desktop .dropdown {
+  top: calc(100% - 0.5rem);
+}
 .atlas {
   /* As wide as the header, so six columns fit every region without scrolling at 1280×800. */
   left: 0;
@@ -180,13 +178,14 @@
 }
 .locations {
   columns: 6 9rem;
+  column-gap: 0.625rem;
   font-size: 0.875rem;
   padding: 0.6rem;
   font-weight: 450;
 }
 .locations > div {
   break-inside: avoid;
-  padding-bottom: 1rem;
+  padding-bottom: 0.75rem;
 }
 .dropdown > a,
 .dropdown summary,
@@ -196,7 +195,21 @@
   border-radius: 0.3rem;
 }
 .locations a {
-  padding-block: 0.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.3rem;
+  line-height: 1.3;
+  break-inside: avoid;
+}
+.locations :is(img, svg) {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+}
+.locations img {
+  border-radius: 0.25rem;
+  object-fit: cover;
 }
 .locations a:first-child {
   font-weight: 750;
@@ -295,6 +308,50 @@
 .examples button:hover {
   text-decoration-thickness: 2px;
 }
+.improved {
+  display: flex;
+  align-items: center;
+  background: var(--blush);
+  border-bottom: 1px solid var(--line);
+  color: var(--plum);
+  transition: background-color var(--speed);
+}
+.improved a {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.75rem 0.4rem 4rem;
+  font-size: 0.92rem;
+  outline-offset: -3px;
+}
+.improved button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-right: 0.5rem;
+  border-radius: var(--radius-control);
+  outline-offset: -3px;
+}
+.improved img {
+  transform: rotate(-20deg);
+  margin-right: 0.25rem;
+}
+.improved strong {
+  color: var(--ink);
+  font-size: 1rem;
+  margin-right: 0.4rem;
+}
+.improved:has(> a:is(:hover, :focus-visible)),
+.improved button:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--blush), var(--plum) 8%);
+}
+.improved a:is(:hover, :focus-visible) strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .timers {
   margin-block: 2rem 2.3rem;
 }
@@ -315,7 +372,6 @@
   gap: 0.45rem;
 }
 .sectionHead > a:hover,
-.baits a:hover,
 .tracker:hover,
 .beginner:hover {
   text-decoration: underline;
@@ -337,7 +393,6 @@
   font-weight: 650;
 }
 .rotations,
-.profile,
 .tools a,
 .beginner,
 .directory {
@@ -356,9 +411,6 @@
   --status: #7240a6;
   padding: 0 clamp(0.85rem, 1.6vw, 1.5rem);
 }
-.rotations li + li {
-  border-left: 1px dashed var(--line);
-}
 .rotations [data-location='balacks_cove'] {
   --fill: #2998c2;
   --status: #086e9e;
@@ -371,8 +423,11 @@
   --fill: #84af36;
   --status: #527215;
 }
+.rotations li,
 .rotations a {
-  display: block;
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
 }
 .pending {
   min-height: 8.4rem;
@@ -386,12 +441,12 @@
   box-shadow: 0 0 0 1px var(--brass);
 }
 .place > img,
-.tools img {
+.toolIcon {
   transition: transform 0.2s;
   flex: none;
 }
 .rotations a:hover .place > img,
-.tools a:hover img {
+.tools a:hover .toolIcon {
   transform: translateY(-3px) rotate(-4deg);
 }
 .place h3,
@@ -407,16 +462,19 @@
   color: var(--status);
   margin-top: 0.2rem;
 }
+.timing {
+  gap: 0.75rem;
+  margin-top: 0.6rem;
+}
 .rotations progress {
-  display: block;
-  width: 100%;
+  flex: 1;
+  width: 0;
   height: 7px;
   appearance: none;
   background: var(--shade);
   border: none;
   border-radius: 2px;
   overflow: hidden;
-  margin: 0.85rem 0 0.55rem;
 }
 .rotations progress::-webkit-progress-bar {
   background: transparent;
@@ -429,6 +487,13 @@
 }
 .reset b {
   white-space: nowrap;
+}
+.end {
+  min-width: 8.6em;
+  text-align: right;
+}
+.end time {
+  display: block;
 }
 .end::first-letter {
   text-transform: uppercase;
@@ -454,18 +519,17 @@
   height: 100%;
   padding: 1.1rem 0.5rem;
 }
-.tools img {
+.toolIcon {
   margin-bottom: 0.7rem;
 }
-.tools span,
-.portrait p {
+.tools strong + span,
+.directory p {
   color: var(--muted);
   font-size: 0.88rem;
   margin-top: 0.25rem;
 }
 .tools a:hover,
-.beginner:hover,
-.pager button:hover {
+.beginner:hover {
   background: var(--blush);
   border-color: var(--plum);
   box-shadow: 0 3px var(--plum);
@@ -476,17 +540,10 @@
   background: var(--panel);
   border-radius: var(--radius-panel);
   box-shadow: var(--lift);
-  padding-right: 1rem;
-  overflow: hidden;
+  padding: 1rem;
   gap: 1rem;
 }
-.tracker img {
-  width: 5.5rem;
-  height: 6rem;
-  object-fit: cover;
-  object-position: top;
-}
-.tracker svg {
+.tracker > svg {
   margin-left: auto;
   flex: none;
 }
@@ -504,121 +561,139 @@
   color: var(--plum);
 }
 
-.beginner span {
+.beginner strong {
   color: var(--ink);
   margin-right: 0.25rem;
-}
-.pager {
-  gap: 0.5rem;
-}
-.pager button {
-  padding: 0.36rem;
-  border-radius: 6px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  box-shadow: 0 2px var(--shade);
-}
-.portrait {
-  gap: 1.3rem;
-  padding: 1.15rem;
-  border-bottom: 1px dashed var(--line);
-  background: var(--wash);
-  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
-}
-.portrait img {
-  background: white;
-  border: 1px solid var(--line);
-  border-radius: 0.55rem;
-}
-.portrait h3 {
-  font-size: 1.3rem;
-  font-weight: 750;
-  gap: 0.5rem;
-  letter-spacing: -0.025em;
-  line-height: 1.2;
-  margin-bottom: 0.5rem;
-}
-.portrait b {
-  color: var(--ink);
-}
-.baits {
-  padding: 1.15rem 1.3rem;
-  font-size: 0.86rem;
-}
-.baits p {
-  gap: 0.3rem;
-  font-weight: 550;
-  margin-bottom: 1rem;
-}
-.baits a {
-  color: var(--plum);
-  font-weight: 700;
 }
 .beginner {
   padding: 0.75rem 1.5rem;
   margin: 2.5rem 0;
   background: var(--wash);
 }
-.beginner span {
+.beginner strong {
   font-size: 1.1rem;
   font-weight: 700;
   margin-left: 0.6rem;
 }
 .directory {
   margin-top: 1rem;
+  overflow: clip;
 }
 .directory a {
-  padding: 0.9rem 1.2rem;
-  gap: 1rem;
+  padding: 0.65rem 1rem;
+  gap: 0.75rem;
   font-weight: 600;
+  outline-offset: -3px;
+}
+.directory a:is(:hover, :focus-visible) {
+  background-color: var(--wash);
 }
 .directory li + li {
   border-top: 1px solid var(--line);
 }
-.directory span {
+.itemIcon {
+  flex: none;
+  width: 3.25rem;
+  height: 3.25rem;
+  object-fit: contain;
+}
+.directory a > div {
+  flex: 1;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.directory svg {
+  flex: none;
+}
+.directory p {
+  font-weight: 400;
+}
+.count {
   margin-left: auto;
   color: var(--muted);
   font-weight: 400;
 }
 
+/* Dark, when the system asks for it and Light hasn’t been chosen in the footer. */
 @media (prefers-color-scheme: dark) {
-  .hero {
+  :global(:root:not([data-theme='light'])) .hero {
     background: var(--panel);
     color: #fff8d6;
     --plum: #f3bde3;
   }
-  .hero::before {
+  :global(:root:not([data-theme='light'])) .hero::before {
     opacity: 0.7;
   }
-  .intro .search {
+  :global(:root:not([data-theme='light'])) .intro .search {
     background: #261d32;
     border-color: #dfbad8;
     box-shadow: 0 4px #704466;
   }
-  .intro .search:is(:hover, :focus-within) {
+  :global(:root:not([data-theme='light']))
+    .intro
+    .search:is(:hover, :global(:root:not([data-theme='light'])) :focus-within) {
     border-color: var(--plum);
     box-shadow: 0 4px #ad699a;
   }
-  .intro .search svg,
-  .search input,
-  .intro .examples,
-  .examples button {
+  :global(:root:not([data-theme='light'])) .intro .search svg,
+  :global(:root:not([data-theme='light'])) .search input,
+  :global(:root:not([data-theme='light'])) .intro .examples,
+  :global(:root:not([data-theme='light'])) .examples button {
     color: #fff0fa;
   }
-  .search input::placeholder {
+  :global(:root:not([data-theme='light'])) .search input::placeholder {
     color: #e6c9dc;
   }
-  .search kbd {
+  :global(:root:not([data-theme='light'])) .search kbd {
     background: var(--wash);
     border-color: var(--line);
     color: var(--ink);
   }
-  .examples button {
+  :global(:root:not([data-theme='light'])) .examples button {
     text-decoration-color: var(--plum);
   }
-  .place p {
+  :global(:root:not([data-theme='light'])) .place p {
     color: color-mix(in srgb, var(--fill), white 52%);
   }
+}
+
+/* The same again for Dark chosen in the footer. Keep the two in step. */
+:global(:root[data-theme='dark']) .hero {
+  background: var(--panel);
+  color: #fff8d6;
+  --plum: #f3bde3;
+}
+:global(:root[data-theme='dark']) .hero::before {
+  opacity: 0.7;
+}
+:global(:root[data-theme='dark']) .intro .search {
+  background: #261d32;
+  border-color: #dfbad8;
+  box-shadow: 0 4px #704466;
+}
+:global(:root[data-theme='dark']) .intro .search:is(:hover, :global(:root[data-theme='dark']) :focus-within) {
+  border-color: var(--plum);
+  box-shadow: 0 4px #ad699a;
+}
+:global(:root[data-theme='dark']) .intro .search svg,
+:global(:root[data-theme='dark']) .search input,
+:global(:root[data-theme='dark']) .intro .examples,
+:global(:root[data-theme='dark']) .examples button {
+  color: #fff0fa;
+}
+:global(:root[data-theme='dark']) .search input::placeholder {
+  color: #e6c9dc;
+}
+:global(:root[data-theme='dark']) .search kbd {
+  background: var(--wash);
+  border-color: var(--line);
+  color: var(--ink);
+}
+:global(:root[data-theme='dark']) .examples button {
+  text-decoration-color: var(--plum);
+}
+:global(:root[data-theme='dark']) .place p {
+  color: color-mix(in srgb, var(--fill), white 52%);
 }
 @media (min-width: 100rem) {
   .hero::before {
@@ -701,8 +776,7 @@
   .tools a {
     padding-block: 0.7rem;
   }
-  .tools img {
-    width: 3rem;
+  .toolIcon {
     margin-bottom: 0.4rem;
   }
   .rotations {
@@ -711,9 +785,6 @@
   }
   .rotations li {
     padding: 1rem 1.3rem;
-  }
-  .rotations li:nth-child(odd) {
-    border-left: none;
   }
   .rotations li:nth-child(n + 3) {
     border-top: 1px dashed var(--line);
@@ -724,11 +795,23 @@
   .place > img {
     width: 3.375rem;
   }
-  .rotations progress {
-    margin-top: 0.6rem;
-  }
 }
 @media (max-width: 52rem) {
+  .improved a {
+    font-size: 0.84rem;
+    line-height: 1.35;
+    padding: 0.65rem 0 0.65rem 4.5vw;
+    text-wrap: pretty;
+  }
+  .improved strong {
+    display: block;
+  }
+  .improved img {
+    flex: none;
+  }
+  .improved a > svg {
+    display: none;
+  }
   .columns {
     grid-template-columns: 1fr;
   }
@@ -755,9 +838,6 @@
   }
   .beginner {
     margin-block: 2rem;
-  }
-  .pager button {
-    padding: 0.6rem;
   }
 }
 @media (max-width: 42rem) {
@@ -829,9 +909,7 @@
     padding: 0.8rem;
   }
   .place {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 0.35rem;
+    gap: 0.6rem;
   }
   .place > img {
     width: 3rem;
@@ -846,16 +924,13 @@
   .end {
     font-size: 0.78rem;
   }
-  .end time {
-    display: block;
-  }
   .tools {
     grid-template-columns: repeat(2, 1fr);
   }
   .tools a {
     padding: 0.8rem 0.4rem;
   }
-  .tools span {
+  .tools strong + span {
     font-size: 0.79rem;
   }
   .tools strong {
@@ -868,23 +943,20 @@
     gap: 0 0.75rem;
     padding: 1rem;
   }
-  .beginner span {
+  .beginner strong {
     font-size: 1rem;
     grid-column: 2;
     margin: 0;
   }
-  .beginner img {
+  .beginner > span {
     grid-row: 1/3;
   }
-  .beginner svg {
+  .beginner > svg {
     grid-area: 1/3/3/4;
   }
   .tracker {
     gap: 0.65rem;
-    padding-right: 0.65rem;
-  }
-  .tracker img {
-    width: 4.2rem;
+    padding: 0.75rem;
   }
   .tracker p {
     font-size: 0.8rem;
@@ -892,18 +964,13 @@
   .tracker strong {
     font-size: 1rem;
   }
-  .portrait {
-    gap: 1rem;
-    padding: 1rem;
+}
+@media (max-width: 35rem) {
+  .rotations {
+    grid-template-columns: 1fr;
   }
-  .portrait img {
-    width: 5.5rem;
-  }
-  .portrait h3 {
-    font-size: 1.15rem;
-  }
-  .baits {
-    padding: 1rem;
+  .rotations li + li {
+    border-top: 1px dashed var(--line);
   }
 }
 @media (max-width: 23rem) {
@@ -932,14 +999,8 @@
   .home h2 {
     font-size: 1.22rem;
   }
-  .baits {
-    font-size: 0.78rem;
-  }
 }
 
-.tools img {
-  object-fit: contain;
-}
 .header .lookup {
   margin-left: auto;
   background: var(--paper);
@@ -955,54 +1016,16 @@
 .header .lookup:hover {
   border-color: var(--plum);
 }
+.header .lookup:focus-visible {
+  outline: 2px solid var(--plum);
+  outline-offset: 2px;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .rotations a:hover .place > img,
-  .tools a:hover img,
+  .tools a:hover .toolIcon,
   .header .dice:hover,
   .header .dice:active {
     transform: none;
   }
-}
-.site[data-compact='true'] .content {
-  margin-top: 1rem;
-}
-.site[data-compact='true'] .content > :is(header, nav),
-.site[data-compact='true'] .content :is(header, nav[aria-label='Breadcrumb']) {
-  margin-bottom: 0.85rem;
-}
-.site[data-compact='true'] .content header:has(h1) {
-  padding-bottom: 0.7rem;
-}
-.site[data-compact='true'] .content h1 {
-  font-size: clamp(1.65rem, 3vw, 2.3rem);
-}
-.site[data-compact='true'] .content header img:is([width='54'], [width='72']) {
-  max-height: 3rem;
-  width: auto;
-}
-.site[data-compact='true'] .content :is(td, th) {
-  padding-block: 0.3rem;
-}
-.site[data-compact='true'] .content td img {
-  max-height: 1.5rem;
-  width: auto;
-}
-.site[data-compact='true'] .content form :is(fieldset, details) {
-  padding: 0.7rem;
-}
-.site[data-compact='true'] .content form :is(select, input:not([type='checkbox'], [type='radio'])) {
-  padding-block: 0.28rem;
-}
-.site[data-compact='true'] .content form :is(fieldset, details) > *:not(:last-child) {
-  margin-bottom: 0.6rem;
-}
-.site[data-compact='true'] .content :is(form, section) > div:has(> dl) {
-  gap: 0.6rem;
-}
-.site[data-compact='true'] .content :is(section, div) dl:has(dd) {
-  padding-block: 0.5rem;
-}
-.site[data-compact='true'] .content dl dd {
-  font-size: 1.2rem;
 }

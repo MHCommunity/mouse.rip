@@ -1,19 +1,23 @@
-import Image from 'next/image';
-import { fieldTools, guideBook } from '@/components/field-guide/tools';
+import { PageIcon } from '@/components/page-header';
+import { pageIcons } from '@/components/page-icons';
+import { fieldTools } from '@/components/field-guide/tools';
 import { ArrowRightIcon, ArrowUpRightIcon } from '@heroicons/react/20/solid';
+import { preload } from 'react-dom';
 
+import { GameImage } from '@/components/game-image';
 import { Link } from '@/components/site-link';
 import { ItemList } from '@/components/item-list';
 import { SearchBar, SearchExamples } from '@/components/search/search-button';
-import { getAllGameItems, getAllMice, getMouseAttraction, getMouseBySlug } from '@/lib/game-data';
+import { getAllGameItems, getAllMice, itemSlug } from '@/lib/game-data';
 import { guideReferences, interactiveReferences } from '@/lib/reference';
 import { getLocations, getPopularResources, getResourcesByCategory } from '@/lib/site-data';
-import { bestAttractionRow, MIN_SAMPLE } from '@/lib/attraction';
+import { itemImageUrl } from '@/lib/image-urls';
+import { CLASSIFICATION_ORDER, classificationName } from '@/lib/item-classifications';
 import { pageMetadata } from '@/seo';
 import { formatNumber } from '@/utils';
 
+import { ImprovedBanner } from './_home/improved-banner';
 import { TimersStrip, RelicTracker } from './_home/timers';
-import { Spotlight } from './_home/spotlight';
 import styles from './_home/home.module.css';
 
 export const metadata = pageMetadata({
@@ -23,40 +27,38 @@ export const metadata = pageMetadata({
   path: '/',
 });
 
-function spotlightMice() {
-  const locations = getLocations().flatMap((region) => region.locations);
-  // Keep the full attraction tables on the server. Only compare baits under the same conditions.
-  return ['bark', 'white', 'ninja', 'dwarf', 'pirate', 'zombie', 'brown', 'icewing', 'frostwing-commander'].flatMap(
-    (slug) => {
-      const mouse = getMouseBySlug(slug);
-      if (!mouse) return [];
-      const rows = getMouseAttraction(mouse.id);
-      const best = bestAttractionRow(rows);
-      if (!best) return [];
-      const baits = rows
-        .filter(
-          (row) =>
-            row.location === best.location &&
-            row.stage === best.stage &&
-            !row.charm &&
-            (row.total_hunts ?? 0) >= MIN_SAMPLE,
-        )
-        .slice(0, 3)
-        .map((row) => ({ cheese: row.cheese, rate: row.rate, hunts: row.total_hunts! }));
-      if (baits.length < 2) return [];
-      return [
-        {
-          slug,
-          name: mouse.name,
-          gold: mouse.gold,
-          points: mouse.points,
-          location: best.location,
-          locationId: locations.find((l) => l.name === best.location)?.id,
-          stage: best.stage,
-          baits,
-        },
-      ];
-    },
+function NewItems() {
+  // The catalog has no release dates. Use the highest game IDs, skipping adventures and other non-inventory records.
+  const items = getAllGameItems()
+    .filter((item) => CLASSIFICATION_ORDER.includes(item.classification) && (!item.status || item.status === 'active'))
+    .sort((a, b) => b.id - a.id)
+    .slice(0, 5);
+
+  return (
+    <section aria-labelledby="new-items-heading">
+      <div className={styles.sectionHead}>
+        <h2 id="new-items-heading">New items</h2>
+        <Link href="/items">
+          All items <ArrowRightIcon width={16} />
+        </Link>
+      </div>
+      <ul className={styles.directory}>
+        {items.map((item) => (
+          <li key={item.id}>
+            <Link href={`/items/${itemSlug(item.type)}`}>
+              <GameImage className={styles.itemIcon} src={itemImageUrl(item.type)} width={52} height={52} />
+              <div>
+                <strong>{item.name}</strong>
+                <p>
+                  {item.skin_weapon_name ? `For ${item.skin_weapon_name}` : classificationName(item.classification)}
+                </p>
+              </div>
+              <ArrowRightIcon width={16} />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -72,6 +74,9 @@ export default function Home() {
     ['userscripts', 'Userscripts', getResourcesByCategory('userscript').length],
     ['spreadsheets', 'Spreadsheets', getResourcesByCategory('spreadsheet').length],
   ] as const;
+  // The hero's map is the largest thing on screen and comes from the stylesheet, so the browser wouldn't start on it
+  // until the CSS had loaded.
+  preload('/images/field-guide/gnawnia-map.webp', { as: 'image', fetchPriority: 'high' });
   return (
     <>
       <section className={styles.hero}>
@@ -87,21 +92,22 @@ export default function Home() {
           </div>
         </div>
       </section>
+      <ImprovedBanner />
       <div className={styles.wrap}>
         <TimersStrip />
         <div className={styles.columns}>
           <section aria-labelledby="tools-heading">
             <div className={styles.sectionHead}>
-              <h2 id="tools-heading">Hunter’s toolkit</h2>
+              <h2 id="tools-heading">Tools</h2>
               <Link href="/tools">
                 All tools <ArrowRightIcon width={16} />
               </Link>
             </div>
             <ul className={styles.tools}>
-              {fieldTools.map(({ href, art, name, detail }) => (
+              {fieldTools.map(({ href, name, detail }) => (
                 <li key={href}>
                   <Link href={href}>
-                    <Image src={art} width={64} height={64} alt="" />
+                    <PageIcon {...pageIcons[href]} className={styles.toolIcon} />
                     <strong>{name}</strong>
                     <span>{detail}</span>
                   </Link>
@@ -110,11 +116,11 @@ export default function Home() {
             </ul>
             <RelicTracker />
           </section>
-          <Spotlight mice={spotlightMice()} />
+          <NewItems />
         </div>
         <a href="https://guide.mouse.rip/" target="_blank" rel="noopener noreferrer" className={styles.beginner}>
-          <Image src={guideBook} width={54} height={54} alt="" />
-          <span>New to MouseHunt?</span> Start with the Essentials guide <ArrowUpRightIcon width={18} />
+          <PageIcon {...pageIcons['/guides']} />
+          <strong>New to MouseHunt?</strong> Start with the Essentials guide <ArrowUpRightIcon width={18} />
         </a>
         <div className={styles.columns}>
           {popular.length > 0 && (
@@ -124,13 +130,14 @@ export default function Home() {
             </section>
           )}
           <nav aria-labelledby="browse-heading">
-            <h2 id="browse-heading">Browse the guide</h2>
+            <h2 id="browse-heading">Browse by category</h2>
             <ul className={styles.directory}>
               {directory.map(([path, label, count]) => (
                 <li key={path}>
                   <Link href={`/${path}`}>
+                    <PageIcon {...pageIcons[`/${path}`]} small />
                     {label}
-                    <span>{formatNumber(count)}</span>
+                    <span className={styles.count}>{formatNumber(count)}</span>
                     <ArrowRightIcon width={16} />
                   </Link>
                 </li>

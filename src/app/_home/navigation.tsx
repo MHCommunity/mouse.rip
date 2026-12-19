@@ -4,8 +4,9 @@ import { Wordmark } from '@/components/field-guide/wordmark';
 import { useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { Popover, PopoverButton, PopoverPanel } from '@headlessui/react';
-import { Bars3Icon, ChevronDownIcon, XMarkIcon } from '@heroicons/react/20/solid';
+import { Bars3Icon, ChevronDownIcon, MapIcon, MapPinIcon, XMarkIcon } from '@heroicons/react/20/solid';
 import { SearchButton } from '@/components/search/search-button';
+import { GameImage } from '@/components/game-image';
 import { Icon } from '@/components/icon';
 import { Link } from '@/components/site-link';
 import { loadMouseIndex } from '@/lib/client-index';
@@ -19,13 +20,6 @@ const more = [
   ['/spreadsheets', 'Spreadsheets'],
   ['/mice/rankings', 'Mouse rankings'],
   ['/about', 'About'],
-  ...(process.env.NODE_ENV === 'development'
-    ? [
-        ['/field-guide/experiments', 'Homepage experiments'],
-        ['/field-guide/bark', 'Design previews'],
-        ['/field-guide/style-guide', 'Style guide'],
-      ]
-    : []),
 ];
 
 function Locations() {
@@ -37,11 +31,13 @@ function Locations() {
         aria-current={pathname === '/locations' ? 'page' : undefined}
         className="mb-2 [column-span:all]"
       >
+        <MapIcon aria-hidden="true" />
         All locations
       </Link>
       {regions.map((region) => (
         <div key={region.id}>
           <Link href={`/regions/${region.id}`} aria-current={pathname === `/regions/${region.id}` ? 'page' : undefined}>
+            <MapPinIcon aria-hidden="true" />
             {region.name}
           </Link>
           {region.locations.map((location) => (
@@ -50,6 +46,17 @@ function Locations() {
               href={`/locations/${location.id}`}
               aria-current={pathname === `/locations/${location.id}` ? 'page' : undefined}
             >
+              {/* Skyport has a local map crop but no standalone location icon. */}
+              <GameImage
+                src={
+                  location.id === 'cerulean_skyport'
+                    ? '/images/locations/map/cerulean-skyport.jpg'
+                    : `/images/locations/${location.id}.png`
+                }
+                width={20}
+                height={20}
+                fallback={<MapPinIcon aria-hidden="true" />}
+              />
               {location.name}
             </Link>
           ))}
@@ -82,7 +89,7 @@ function RandomMouse() {
         />
       </svg>
       <span aria-live="polite">
-        {status === 'loading' ? 'Rolling…' : status === 'failed' ? 'Retry' : 'Random mouse'}
+        {status === 'loading' ? 'Loading…' : status === 'failed' ? 'Retry' : 'Random mouse'}
       </span>
     </button>
   );
@@ -101,9 +108,9 @@ function currentSection(pathname: string) {
   return undefined;
 }
 
-export function Navigation({ section: preview }: { section?: 'items' | 'mice' | 'locations' | 'tools' | 'guide' }) {
+export function Navigation() {
   const pathname = usePathname();
-  const section = preview ?? currentSection(pathname);
+  const section = currentSection(pathname);
   const current = (name: string) => (section === name ? (pathname === `/${name}` ? 'page' : 'location') : undefined);
   return (
     <header className={styles.header}>

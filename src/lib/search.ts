@@ -103,6 +103,12 @@ const PAGE_RECORDS: SearchRecord[] = [
   ['/locations', 'Locations', 'Find a hunting area by region, mouse or drop', 'locations regions places hunting areas'],
   ['/guides', 'Guides', 'Walkthroughs and strategy', 'guides walkthrough strategy how to'],
   ['/extensions', 'Extensions', 'Browser add-ons', 'extensions browser add-ons addons'],
+  [
+    '/mousehunt-improved',
+    'MouseHunt Improved',
+    'What the extension adds to the game',
+    'mousehunt improved mhi mh improved extension install chrome firefox dark mode',
+  ],
   ['/tools', 'Tools', 'Calculators and lookups', 'tools calculators simulators lookups'],
   ['/spreadsheets', 'Spreadsheets', 'Community sheets', 'spreadsheets sheets google docs'],
   ['/userscripts', 'Userscripts', 'Scripts for the game UI', 'userscripts scripts tampermonkey'],
@@ -136,7 +142,7 @@ const PAGE_RECORDS: SearchRecord[] = [
     '/catch-rate-estimator',
     'Catch rate estimator',
     'Your catch rate for every mouse',
-    'catch rate estimator cre chance setup trap power luck minluck gold points wisdom per hunt',
+    'catch rate estimator cre chance setup trap power luck minluck gold points wisdom per hunt lgs lucky golden shield aura',
   ],
   [
     '/best-setup',
@@ -193,7 +199,7 @@ const PAGE_RECORDS: SearchRecord[] = [
     'Pagoda cycle, battery, and Enerchi planning',
     'furoma rift calculator pagoda battery enerchi battery fragments cycle droid repair',
   ],
-  // The home page's "Right now" strip is the one place every rotating location's timer is together.
+  // The home page's "Location timers" strip is the one place every rotating location's timer is together.
   [
     '/#timers-heading',
     'Location timers',
