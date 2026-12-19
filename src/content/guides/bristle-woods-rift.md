@@ -21,7 +21,7 @@ Every mouse here is a Rift mouse, so arm a Rift trap. The location's highest min
 
 **Bases.** The [Clockwork Base](/items/clockwork-base) (800 power, 13 luck, 20% power bonus) is the best Rift base for this area. It costs 8,400,000 gold, 25 Clockwork Cogs, and 1 Timesplit Rune, and you need the [Fissure Base](/items/fissure-base) from [Whisker Woods Rift](/locations/whisker-woods-rift) to buy it. Until then, the Fissure Base (450 power, 12 luck) is enough.
 
-**Charms.** Any Rift charm completes the set. The ones worth knowing:
+**Charms.** Any Rift charm completes the set.
 
 - [Rift Antiskele Charm](/items/rift-anti-skele-trinket): keeps the [Skeletal Champion](/mice/rift-skeleton) away while you hunt here. It's the usual charm for the Acolyte Chamber, where the Skeletal Champion would otherwise take a large share of your hunts. The shop sells it for 1,200 gold and 8 Tiny Sprockets.
 - [Timesplit Charm](/items/temporal-fusion-trinket): 3,000 power, 18 luck, and a 25% power bonus. It costs 30,000 gold and 1 Timesplit Rune, so save it for the Acolyte.
@@ -53,7 +53,7 @@ Timesplit Runes are also tradable on the Marketplace and come in the Acolyte's b
 
 Each chamber has a loot counter. It starts full and drops as you collect Rift loot there. When it reaches zero, new portals open and you choose where to go next. Only Rift loot counts: theme scraps, treasure map clues, and other non-Rift drops don't move the counter, and spending loot doesn't put it back.
 
-Every run starts in the Gearworks. The chambers fall into three groups:
+Every run starts in the Gearworks.
 
 | Group | Chamber | Loot needed |
 | --- | --- | --- |
@@ -107,7 +107,7 @@ Every hunt in the Acolyte Chamber costs one Time Sand. You can retreat whenever 
 
 1. **Charge the Obelisk.** The Rift loot you collect charges the Obelisk, and it needs 100. Until it's full, the Time Sand each hunt costs you goes to the Acolyte, so his sand grows by one every hunt. [Quantum Quartz](/items/rift-quantum-quartz-stat-item) and a vacuum charm speed this up, since their extra loot counts.
 2. **Drain the Acolyte.** Once the Obelisk is charged, each catch takes away one of his sand. Every hunt still costs one of yours.
-3. **Catch him.** With his sand gone, he's catchable. A [Rift Antiskele Charm](/items/rift-anti-skele-trinket) makes him show up more often, and a wealth charm such as the [Wealth Charm](/items/gold-bonus-trinket) adds to his 300,000 gold.
+3. **Catch him.** A [Rift Antiskele Charm](/items/rift-anti-skele-trinket) makes him show up more often, and a wealth charm such as the [Wealth Charm](/items/gold-bonus-trinket) adds to his 300,000 gold.
 
 Silvermane's advice was to go in with at least 40 Time Sand and 50 Runic String Cheese, with the Guard Barracks cleared; charging usually took him 14 to 22 hunts. For numbers that fit your own trap, use the [Bristle Woods Rift sand calculator](/bristle-woods-sand-calculator): it works out the hunts and sand to charge, drain, and catch with your setup, for one run or for every run up to a box tier.
 

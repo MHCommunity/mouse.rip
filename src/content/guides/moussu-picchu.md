@@ -48,7 +48,7 @@ At 3% a catch, Low takes 12 catches, Medium 15 more, and High another 7, so a cl
 
 **The Fire Bowl.** The bowl in the middle of the HUD stops intensity from falling while it's lit. It uses one [Fire Bowl Fuel](/items/tiki-fuel-stat-item) per hunt. Fuel drops from the [Homeopathic Apothecary](/mice/homeopathic-apothecary) (every catch), the [Windy Farmer](/mice/wind-harvester), the [Cloud Collector](/mice/cloud-collector), the Wind Warrior, and the Rainmancer, and the General Store sells it for 800 gold and 4 Dragon Scales each. It's also tradable on the Marketplace. Use it to hold one side at 100% while you raise the other, or to protect your climb on Dragonvine.
 
-**Storm Dragons follow the lower side.** With Dragonvine armed, the Storm Dragon level is whichever of wind and rain is lower. If wind is at 100% and rain is Low, you only see the Low dragons.
+With Dragonvine armed, the lower of the two weather meters sets the **Storm Dragon** level. If wind is at 100% and rain is Low, you only see the Low dragons.
 
 > Each meter on the HUD shows its percentage and level, with an arrow for whether a catch on the cheese you have armed will raise or lower it.
 

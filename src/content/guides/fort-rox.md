@@ -13,7 +13,7 @@
 
 ## How the area works
 
-Fort Rox has a day and a night. During the day, the mice are miners who drop [Meteorite Pieces](/items/meteorite-piece-craft-item), and you hunt them with a Law trap. When you're ready, click **Defend Fort** to start the night. Night mice attack your wall, and every hunt that doesn't catch its mouse damages it. If you last 130 hunts you reach Dawn, where the [Monster of the Meteor](/mice/monster-of-the-meteor) waits. If the wall falls first, you're sent back to the day with a broken wall.
+During the day, hunt miners with a Law trap for [Meteorite Pieces](/items/meteorite-piece-craft-item). When you're ready, click **Defend Fort** to start the night. Night mice attack your wall, and every hunt that doesn't catch its mouse damages it. If you last 130 hunts you reach Dawn, where the [Monster of the Meteor](/mice/monster-of-the-meteor) waits. If the wall falls first, you're sent back to the day with a broken wall.
 
 You can retreat from the night whenever you like, but retreating gives up the night's progress: you go back to the day, and the wall keeps whatever health it had. Travelling elsewhere and coming back costs you nothing.
 
@@ -57,11 +57,11 @@ What each part does:
 - **Moat** takes 1, 2, or 3 points off every hit your wall takes.
 - **Wall** sets how much damage you can take before the night ends.
 
-The Basic Ballista costs a single Howlite, and without it the weremice are twice as strong, so buy it the first time you come back from a night. After that, buy the Ballista and Cannon before the wall: they mean fewer misses, fewer misses mean less damage, and more catches earn the Howlite and Bloodstone for everything else. The [Fort Rox calculator](/fort-rox-calculator) starts from Ballista, Moat, Ballista, Cannon, Cannon, then the wall, and you can reorder the list to see how many nights each plan takes.
+The Basic Ballista costs a single Howlite, and without it the weremice are twice as strong, so buy it the first time you come back from a night. Upgrade the Ballista and Cannon before the wall. Catching more mice saves wall health and earns you Howlite and Bloodstone for the other upgrades. The [Fort Rox calculator](/fort-rox-calculator) starts from Ballista, Moat, Ballista, Cannon, Cannon, then the wall, and you can reorder the list to see how many nights each plan takes.
 
 ### The Mage Tower
 
-The fifth building, the Mage Tower, has four enchantments. Turn it on with the **Activate** button on the HUD: while it's active it uses 1 Tower Mana per hunt and applies every enchantment you've bought.
+The Mage Tower, the fort's fifth building, has four enchantments. Click **Activate** on the HUD to turn it on. It uses 1 Tower Mana per hunt and applies all the enchantments you've bought.
 
 | Enchantment | Cost | While the tower is active |
 | --- | --- | --- |

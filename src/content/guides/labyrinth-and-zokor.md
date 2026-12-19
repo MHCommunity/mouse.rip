@@ -36,7 +36,7 @@ Two bases from past [Relic Hunter](/mice/relic-hunter) seasons also help if you 
 ## What to bring into Labykor
 
 - [Scarlet Ember Root Trap](/items/queso-canyon-forgotten-weapon) and [Overgrown Ember Stone Base](/items/queso-canyon-base).
-- If you came through [Fungal Cavern](/locations/fungal-cavern), you might have noticed the [Crystal Crucible Trap](/items/gemstone-weapon). Skip it. Collecting its materials in Fungal Cavern takes a long time, and managing your clues and hallways in Labykor matters much more than a small trap upgrade.
+- In [Fungal Cavern](/locations/fungal-cavern), skip the [Crystal Crucible Trap](/items/gemstone-weapon). Collecting its materials takes a long time, and managing your clues and hallways in Labykor matters much more than a small trap upgrade.
 - Following the usual Duke route, travel to the Queso Region after [Fort Rox](/locations/fort-rox) and buy the Overgrown Ember Stone Base (the best non-Limited Edition base for luck at Count) and the Scarlet Ember Root Trap.
 
 ## How the 100-clue maze works

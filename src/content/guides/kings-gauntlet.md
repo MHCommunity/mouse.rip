@@ -2,8 +2,8 @@ The [King's Gauntlet](/locations/kings-gauntlet) has 8 tiers. Each favors a diff
 
 ## How to read this
 
-- Conversions show how many pieces of each cheese you can convert with one potion. The cost per craft is in parentheses.
-- The estimates start from 1,000 hunts on Tier 1 and show how many pieces of cheese that funds on each later tier, converting with [SUPER|brie+](/items/super-brie-cheese) or with the second-best cheese. The × figure is how many pieces of the next tier's cheese one hunt on this tier funds.
+- The number before each cheese is how many pieces you can convert with one potion. The cost is in parentheses after each cheese.
+- The estimates assume you start with 1,000 hunts on Tier 1. They show how much cheese you can make for each later tier using [SUPER|brie+](/items/super-brie-cheese) or the second-best cheese. The × figure is the average number of pieces you can make for the next tier per hunt on this one.
 
 ## Tier 1: Puppet (any power type, high luck)
 
