@@ -14,6 +14,8 @@ test('guide documents retain attribution, tables and links, with a matching skil
   expect(traps).toContain('| Unlock |');
   expect(files.get('/guides/llms-full.txt')).toContain(traps);
   expect(files.get('/guides/llms-full.txt')).not.toMatch(/<div|<span|01234567891011/);
+  const spec = JSON.parse(files.get('/.well-known/search/openapi.json')!);
+  expect(Object.keys(spec.paths['/.well-known/search'].get.responses)).toEqual(['200', '400']);
   const index = JSON.parse(files.get('/.well-known/agent-skills/index.json')!);
   expect(index.skills[0].digest).toBe('sha256:' + createHash('sha256').update(files.get(skillPath)!).digest('hex'));
 });
