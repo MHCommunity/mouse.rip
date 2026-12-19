@@ -105,7 +105,12 @@ test('slow artwork leaves room for item navigation and resumes after Back', asyn
     await link.scrollIntoViewIfNeeded();
     // With every thumbnail stalled, even a jump into a new section should
     // leave only one small batch in flight. The text link still works.
-    expect(await results.locator('img').count()).toBeLessThanOrEqual(16);
+    // Only thumbnails still loading count. One that the type cards already showed comes from the browser's cache at
+    // once, without a request, and frees its place for another.
+    const inFlight = await results
+      .locator('img')
+      .evaluateAll((images) => images.filter((image) => !(image as HTMLImageElement).complete).length);
+    expect(inFlight).toBeLessThanOrEqual(16);
     await link.click();
     await expect(page).toHaveURL(/\/items\/[a-z0-9-]+$/);
   } finally {
