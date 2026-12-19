@@ -1,5 +1,22 @@
 import { expect, picked, test } from './fixtures';
 
+test('the Guides filters lead to Mouse rankings from Game reference', async ({ page }) => {
+  await page.goto('/guides');
+  const filters = page.getByRole('group', { name: 'Filter guides' });
+  const hunters = page.getByRole('region', { name: 'Guides from hunters' });
+  const rankings = page.getByRole('region', { name: 'Game reference' }).getByRole('link', { name: /Mouse rankings/ });
+  await expect(hunters).toBeVisible();
+  await expect(rankings).toHaveAttribute('href', '/mice/rankings');
+  await filters.getByRole('button', { name: 'Game reference' }).click();
+  await expect(hunters).toBeHidden();
+  await expect(rankings).toBeVisible();
+  await filters.getByRole('button', { name: 'Guides from hunters' }).click();
+  await expect(rankings).toBeHidden();
+  await filters.getByRole('button', { name: 'All guides' }).click();
+  await expect(hunters).toBeVisible();
+  await expect(rankings).toBeVisible();
+});
+
 test('find a hunting area by mouse or drop and go straight to its records', async ({ page }) => {
   await page.goto('/locations');
   const search = page.getByRole('searchbox', { name: 'Find a location, mouse, or drop' });

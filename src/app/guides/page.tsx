@@ -1,11 +1,10 @@
 import { guideReferences as reference } from '@/lib/reference';
-import { SectionLinks } from '@/components/field-guide/section-links';
+import { GuideDirectory } from './guide-directory';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { CollectionJsonLd } from '@/components/json-ld';
 import { pageIcons } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
 import { ItemList } from '@/components/item-list';
-import { SectionHeading } from '@/components/section-heading';
 import { ToolCard } from '@/components/tool-card';
 
 import React from 'react';
@@ -20,8 +19,8 @@ export const metadata = pageMetadata({
   path: '/guides',
 });
 
-export default async function Guides() {
-  const items = await getResourcesByCategory('guide');
+export default function Guides() {
+  const items = getResourcesByCategory('guide');
 
   return (
     <>
@@ -35,26 +34,18 @@ export default async function Guides() {
         ]}
       />
       <PageHeader title="MouseHunt guides" {...pageIcons['/guides']} />
-      <SectionLinks
-        sections={[
-          ['guides-heading', 'Guides from hunters (' + items.length + ')'],
-          ['reference-heading', 'Game reference (' + reference.length + ')'],
-        ]}
+      <GuideDirectory
+        hunters={<ItemList items={items} headingLevel={3} showCategory={false} compact />}
+        reference={
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {reference.map(({ href, name, description, image }) => (
+              <li key={href}>
+                <ToolCard href={href} title={name} description={description} image={image} />
+              </li>
+            ))}
+          </ul>
+        }
       />
-      <div id="guides-heading" className="mt-10">
-        <SectionHeading>Guides from hunters</SectionHeading>
-        <ItemList items={items} showCategory={false} compact />
-      </div>
-      <section aria-labelledby="reference-heading" className="mt-10">
-        <SectionHeading id="reference-heading">Game reference</SectionHeading>
-        <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {reference.map(({ href, name, description, image }) => (
-            <li key={href}>
-              <ToolCard href={href} title={name} description={description} image={image} />
-            </li>
-          ))}
-        </ul>
-      </section>
     </>
   );
 }
