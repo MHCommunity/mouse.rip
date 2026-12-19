@@ -4,14 +4,14 @@ export const calculators = new Map<string, [string, string]>([
     'catch-rate-estimator',
     [
       'location=meadow&cheese=cheddar_cheese&type=physical&power=1000&luck=10',
-      'Use location and cheese game types, optional stage, and either total type, power, and luck or weapon and base types. Equipped setups can include charm, and count Golden Shield unless gs=0. Totals already include every bonus.',
+      'Enter the game types for location and cheese. Stage is optional. For total stats, enter power type, power, and luck with all bonuses included. For gear, enter weapon and base types and an optional charm. Gear includes the Lucky Golden Shield unless gs=0.',
     ],
   ],
   [
     'best-setup',
     [
       'location=meadow&cheese=cheddar_cheese&weapons=acronym_weapon,hot_tub_weapon&bases=rift_base',
-      'Supply location, cheese, and up to ten comma-separated weapon and base types each. Optionally supply stage and charm. Ranked by catch rate among the supplied gear.',
+      'Enter location and cheese, then list up to ten weapon types and ten base types, separated by commas. Stage and charm are optional. Results rank your setups by catch rate.',
     ],
   ],
   ['minlucks', ['mouse=acolyte', 'Supply the mouse type, page slug, or name. Thresholds apply after attraction.']],
@@ -26,32 +26,32 @@ export const calculators = new Map<string, [string, string]>([
     'rank-up-calculator',
     [
       'wisdom=4500&perhunt=25',
-      'Supply exact wisdom and optionally average wisdom per hunt (perhunt) and a higher target title id.',
+      'Enter your exact wisdom. Add your average wisdom per hunt (perhunt) to estimate hunts. Set target to choose a higher title by ID.',
     ],
   ],
   [
     'valour-rift-floors',
-    ['floor=17', 'Enter the current floor (1–9999999) to see the next eight floors and next Eclipse.'],
+    ['floor=17', 'Enter your floor (1–9,999,999) to see that floor, the next seven, and the next Eclipse.'],
   ],
   [
     'essence-calculator',
     [
       'amounts=27,0,0,0,0,0,0,0,0',
-      'Enter nine whole amounts from Aleth through Icuri. Assumes enough Essence Prisms to craft everything.',
+      'Enter nine whole numbers in order from Aleth through Icuri. The estimate assumes you have enough Essence Prisms to craft everything.',
     ],
   ],
   [
     'queso-pump-calculator',
     [
       'nachore=300&level=5',
-      'Supply target Nachore and pump level (1–10). Assumes every hunt catches, without pump bonuses or Magic Essence.',
+      'Enter your Nachore goal and pump level (1–10). The estimate assumes a catch on every hunt and excludes pump bonuses and Magic Essence.',
     ],
   ],
   [
     'moussu-picchu-calculator',
     [
       'dragonvine=30',
-      'Supply the number of Dragonvine Cheese to craft. Compare vine requirements with and without Magic Essence.',
+      'Enter how many pieces of Dragonvine Cheese you want to craft. Compare vine requirements with and without Magic Essence.',
     ],
   ],
   [
@@ -60,7 +60,10 @@ export const calculators = new Map<string, [string, string]>([
   ],
   [
     'bristle-woods-sand-calculator',
-    ['sand=43&catch=80', 'Supply remaining sand and expected catches per 100 hunts to estimate hunts to drain it.'],
+    [
+      'sand=43&catch=80',
+      'Enter the remaining Time Sand and expected catches per 100 hunts (1–100) to estimate the hunts needed to drain the sand.',
+    ],
   ],
   [
     'fort-rox-calculator',
@@ -73,7 +76,7 @@ export const calculators = new Map<string, [string, string]>([
     'floating-islands-calculator',
     [
       'tiles=glass,ore,curd,shrine&catch=85&boss=65&resource=60',
-      'Choose four tiles (-, glass, ore, curd, cache, pirates, shrine). Pass catch, boss catch, and resource catch percentages. Low altitude, 75 hunts, no Bottled Wind.',
+      'Choose four tiles (-, glass, ore, curd, cache, pirates, shrine). Enter catch, boss, and resource rates as percentages. The resource rate cannot exceed the overall catch rate. The simulation runs for 75 hunts at low altitude without Bottled Wind.',
     ],
   ],
 ]);
