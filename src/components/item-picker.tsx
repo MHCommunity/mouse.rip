@@ -181,8 +181,6 @@ export function ItemPicker({
         </span>
         <Headless.ComboboxOptions
           anchor="bottom start"
-          // Leaves the rest of the page reachable by screen readers while the list is open.
-          modal={false}
           transition
           className={clsx(
             theme.theme,
