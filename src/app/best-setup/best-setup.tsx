@@ -1,4 +1,5 @@
 'use client';
+import { Input } from '@/components/ui/input';
 import { CampImport } from '@/components/field-guide/camp-import';
 import type { OwnedItems } from '@/lib/catch-rate/camp';
 export type { OwnedItems } from '@/lib/catch-rate/camp';
@@ -56,7 +57,6 @@ import {
   EditSetup,
   cardClasses,
   hintClasses,
-  fieldClasses,
   useCatchRateCatalog,
   useItemOptions,
   JumpToResults,
@@ -853,11 +853,11 @@ function OwnedItemsCard({
               </button>
             ))}
           </div>
-          <input
+          <Input
             type="search"
             aria-label={`Find ${kind}`}
             placeholder={`Find ${kind}`}
-            className={fieldClasses}
+
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
@@ -1131,8 +1131,8 @@ function CharmComparison({
           {digits > 0 && <p className="text-xs text-(--muted)">Changes are in percentage points.</p>}
         </div>
         {options.length > 7 && (
-          <input
-            className={clsx(fieldClasses, 'max-w-56')}
+          <Input
+            className="max-w-56"
             value={query}
             type="search"
             aria-label="Filter charms"

@@ -1,9 +1,10 @@
+import { Input } from '@/components/ui/input';
 import { ItemPicker } from '@/components/item-picker';
 import { StatIcon } from '@/components/trap-stat';
 import { MANUAL_TYPES, STAT_LIMITS } from '@/lib/catch-rate/options';
 import type { TrapTotals } from '@/lib/catch-rate/engine';
 import { WHOLE_NUMBERS_ONLY, useWholeNumbers } from '@/lib/whole-number';
-import { fieldClasses, labelClasses, typeOption } from './fields';
+import { labelClasses, typeOption } from './fields';
 
 const types = MANUAL_TYPES.map(typeOption);
 
@@ -15,11 +16,11 @@ export function ManualTrap({ totals, onChange }: { totals: TrapTotals; onChange:
         <span>
           <StatIcon stat={key === 'attraction' ? 'attraction_bonus' : key} /> {label}
         </span>
-        <input
+        <Input
           type="text"
           inputMode="numeric"
           autoComplete="off"
-          className={fieldClasses}
+
           placeholder={key === 'attraction' ? '0' : undefined}
           value={totals[key] ?? ''}
           onChange={(event) => {
@@ -47,7 +48,7 @@ export function ManualTrap({ totals, onChange }: { totals: TrapTotals; onChange:
       </div>
       {field('attraction', 'Attraction bonus (%)')}
       {refused && (
-        <p role="alert" className="mt-1 text-xs text-rose-700 dark:text-rose-400">
+        <p role="alert" className="mt-1 text-xs text-destructive">
           {WHOLE_NUMBERS_ONLY}
         </p>
       )}

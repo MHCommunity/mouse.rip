@@ -1,5 +1,6 @@
 'use client';
 
+import { Input } from '@/components/ui/input';
 import { LinkIcon } from '@heroicons/react/16/solid';
 import { useState } from 'react';
 
@@ -35,15 +36,7 @@ export function CopyPlanLink({ plan }: { plan: unknown }) {
       <span role="status" className="text-sm text-zinc-600 empty:hidden dark:text-zinc-400">
         {status}
       </span>
-      {manual && (
-        <input
-          readOnly
-          aria-label="Setup link"
-          value={manual}
-          onFocus={(event) => event.target.select()}
-          className="w-full rounded-lg border border-zinc-950/45 bg-white px-3 py-2 text-sm dark:border-white/35 dark:bg-white/5"
-        />
-      )}
+      {manual && <Input readOnly aria-label="Setup link" value={manual} onFocus={(event) => event.target.select()} />}
     </>
   );
 }

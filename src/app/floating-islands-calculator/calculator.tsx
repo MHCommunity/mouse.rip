@@ -1,5 +1,6 @@
 'use client';
 
+import { NativeSelect } from '@/components/ui/native-select';
 import { StartOver } from '@/components/field-guide/start-over';
 import { GearLoader } from '@/components/field-guide/saved-setups';
 import { loadCatchRateData } from '@/lib/client-index';
@@ -13,11 +14,10 @@ import { WHOLE_NUMBERS_ONLY, useWholeNumbers } from '@/lib/whole-number';
 
 import { StatIcon } from '@/components/trap-stat';
 import { ItemPicker } from '@/components/item-picker';
-import { Input } from '@/components/input';
+import { Input } from '@/components/ui/input';
 import { PageLink } from '@/components/page-link';
 import {
   labelClasses,
-  selectClasses,
   checkboxClasses,
   CalculatorWorkspace,
   Metrics,
@@ -349,14 +349,13 @@ export function FloatingIslandsCalculator({ islands }: { islands: Island[] }) {
 
                 <label className={labelClasses}>
                   Altitude
-                  <select
-                    className={selectClasses}
+                  <NativeSelect
                     value={highAltitude ? 'high' : 'low'}
                     onChange={(e) => set('highAltitude')(e.target.value === 'high')}
                   >
                     <option value="low">Low altitude</option>
                     <option value="high">High altitude (double loot)</option>
-                  </select>
+                  </NativeSelect>
                 </label>
 
                 <label className={labelClasses}>
@@ -415,17 +414,13 @@ export function FloatingIslandsCalculator({ islands }: { islands: Island[] }) {
                   {tiles.map((tile, index) => (
                     <label key={index} className={clsx(labelClasses, 'font-normal text-zinc-600 dark:text-zinc-400')}>
                       Tile {index + 1}
-                      <select
-                        className={selectClasses}
-                        value={tile}
-                        onChange={(e) => setTile(index, e.target.value as Tile)}
-                      >
+                      <NativeSelect value={tile} onChange={(e) => setTile(index, e.target.value as Tile)}>
                         {TILES.map((t) => (
                           <option key={t} value={t}>
                             {TILE_LABELS[t]}
                           </option>
                         ))}
-                      </select>
+                      </NativeSelect>
                     </label>
                   ))}
                 </div>
@@ -601,23 +596,23 @@ export function FloatingIslandsCalculator({ islands }: { islands: Island[] }) {
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <label className={labelClasses}>
             Shrines
-            <select className={selectClasses} value={shrines} onChange={(e) => set('shrines')(Number(e.target.value))}>
+            <NativeSelect value={shrines} onChange={(e) => set('shrines')(Number(e.target.value))}>
               {[4, 3, 2, 1].map((count) => (
                 <option key={count} value={count}>
                   {count === 4 ? '4 (high altitude)' : count}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </label>
           <label className={labelClasses}>
             Oculus level
-            <select className={selectClasses} value={oculus} onChange={(e) => set('oculus')(Number(e.target.value))}>
+            <NativeSelect value={oculus} onChange={(e) => set('oculus')(Number(e.target.value))}>
               {OCULUS_LEVELS.map((level) => (
                 <option key={level} value={level}>
                   Level {level}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </label>
         </div>
         <TableRegion label="Board reroll odds" className="mt-4">

@@ -1,4 +1,6 @@
 'use client';
+import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
 import { StartOver } from '@/components/field-guide/start-over';
 import {
   RegionalBonusFields,
@@ -22,7 +24,7 @@ import { itemImageUrl } from '@/lib/image-urls';
 import { useStoredState } from '@/lib/use-stored-state';
 import { formatNumber } from '@/utils';
 
-import { NumberField, Toggle, fieldClasses, hintClasses, labelClasses } from '../catch-rate-estimator/fields';
+import { NumberField, Toggle, hintClasses, labelClasses } from '../catch-rate-estimator/fields';
 import {
   ATTUNED_INDUCTION_BASE,
   ENERCHI_PER_BRANCH,
@@ -549,24 +551,19 @@ function Calculator({
                 <legend className={styles.legend}>Training Grounds</legend>{' '}
                 <label className={labelClasses}>
                   Training Grounds cheese
-                  <select
-                    className={fieldClasses}
-                    value={outsideCheese}
-                    onChange={(e) => set('outsideCheese')(e.target.value)}
-                  >
+                  <NativeSelect value={outsideCheese} onChange={(e) => set('outsideCheese')(e.target.value)}>
                     {options.outsideCheese.map(({ type, name }) => (
                       <option key={type} value={type}>
                         {name}
                         {!trainingEnerchi[type] && ' (no sample)'}
                       </option>
                     ))}
-                  </select>
+                  </NativeSelect>
                 </label>
                 <div className="grid gap-1.5">
                   <label className={labelClasses}>
                     Enerchi per hunt
-                    <input
-                      className={fieldClasses}
+                    <Input
                       type="text"
                       inputMode="decimal"
                       value={measured}
@@ -643,13 +640,13 @@ function LevelPicker({
   return (
     <label className={labelClasses}>
       {label}
-      <select className={fieldClasses} value={value} onChange={(event) => onChange(Number(event.target.value))}>
+      <NativeSelect value={value} onChange={(event) => onChange(Number(event.target.value))}>
         {Array.from({ length: to - from + 1 }, (_, i) => to - i).map((n) => (
           <option key={n} value={n}>
             {n}
           </option>
         ))}
-      </select>
+      </NativeSelect>
     </label>
   );
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { Input } from '@/components/ui/input';
 import { useRef, useState } from 'react';
 import { ItemPicker } from '@/components/item-picker';
 import { itemImageUrl } from '@/lib/image-urls';
@@ -171,7 +172,7 @@ export function SetupLibrary({
             <>
               <strong>Save for {location}</strong>
               <div className={styles.actions}>
-                <input
+                <Input
                   aria-label="Setup name"
                   maxLength={48}
                   placeholder="Setup name"

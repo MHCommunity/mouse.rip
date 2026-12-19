@@ -1,4 +1,5 @@
 'use client';
+import { NativeSelect } from '@/components/ui/native-select';
 import { StartOver } from '@/components/field-guide/start-over';
 import {
   RegionalBonusFields,
@@ -20,7 +21,7 @@ import { itemImageUrl } from '@/lib/image-urls';
 import { useStoredState } from '@/lib/use-stored-state';
 import { formatNumber } from '@/utils';
 
-import { NumberField, Toggle, fieldClasses, labelClasses } from '../catch-rate-estimator/fields';
+import { NumberField, Toggle, labelClasses } from '../catch-rate-estimator/fields';
 import {
   ACOLYTE,
   BOXES,
@@ -326,8 +327,7 @@ function Calculator({
               <legend className={styles.legend}>Your run</legend>
               <label className={labelClasses}>
                 Acolyte Chamber
-                <select
-                  className={fieldClasses}
+                <NativeSelect
                   value={entries.chamber}
                   onChange={(event) => set('chamber')(event.target.value as Chamber)}
                 >
@@ -336,7 +336,7 @@ function Calculator({
                       {option.label}
                     </option>
                   ))}
-                </select>
+                </NativeSelect>
               </label>
               <div className="grid grid-cols-2 items-end gap-3">
                 <NumberField
@@ -371,17 +371,13 @@ function Calculator({
               </div>
               <label className={labelClasses}>
                 Goal
-                <select
-                  className={fieldClasses}
-                  value={entries.goal}
-                  onChange={(event) => set('goal')(Number(event.target.value))}
-                >
+                <NativeSelect value={entries.goal} onChange={(event) => set('goal')(Number(event.target.value))}>
                   {GOALS.map((option) => (
                     <option key={option.value} value={option.value}>
                       {option.label}
                     </option>
                   ))}
-                </select>
+                </NativeSelect>
               </label>
             </fieldset>
           </div>

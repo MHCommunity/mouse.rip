@@ -1,4 +1,5 @@
 'use client';
+import { NativeSelect } from '@/components/ui/native-select';
 import { StartOver } from '@/components/field-guide/start-over';
 import {
   RegionalBonusFields,
@@ -22,7 +23,7 @@ import { itemImageUrl } from '@/lib/image-urls';
 import { useStoredState } from '@/lib/use-stored-state';
 import { formatNumber } from '@/utils';
 
-import { NumberField, Toggle, fieldClasses, hintClasses, labelClasses } from '../catch-rate-estimator/fields';
+import { NumberField, Toggle, hintClasses, labelClasses } from '../catch-rate-estimator/fields';
 import {
   BOSS,
   CONDENSER_BASE,
@@ -493,17 +494,13 @@ function Calculator({
                 />
                 <label className={labelClasses}>
                   Light the Fire Bowl
-                  <select
-                    className={fieldClasses}
-                    value={entries.fuelAt}
-                    onChange={(event) => set('fuelAt')(Number(event.target.value))}
-                  >
+                  <NativeSelect value={entries.fuelAt} onChange={(event) => set('fuelAt')(Number(event.target.value))}>
                     {FUEL_OPTIONS.map((option) => (
                       <option key={option.value} value={option.value}>
                         {option.label}
                       </option>
                     ))}
-                  </select>
+                  </NativeSelect>
                 </label>
                 <div className="flex flex-col gap-2">
                   <Toggle checked={entries.magicEssence} onChange={set('magicEssence')}>

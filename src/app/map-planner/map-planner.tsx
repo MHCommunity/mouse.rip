@@ -1,5 +1,8 @@
 'use client';
 
+import { HEADLINE_PANEL } from '@/components/panel';
+import { Textarea } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
 import clsx from 'clsx';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -35,8 +38,6 @@ import { formatCount, formatNumber } from '@/utils';
 const INITIAL_SETUPS = 20;
 const OTHER_SETUPS_PER_MOUSE = 3;
 
-const selectClasses =
-  'rounded-lg border border-zinc-950/45 bg-white px-3 py-1.5 text-sm/6 text-zinc-950 shadow-sm hover:border-zinc-950/60 focus:border-pink-500 focus:outline-hidden focus:ring-2 focus:ring-pink-500 dark:border-white/35 dark:bg-white/5 dark:text-white dark:scheme-dark dark:hover:border-white/45';
 const linkClasses = 'font-medium text-pink-700 hover:text-pink-900 dark:text-pink-300 dark:hover:text-pink-200';
 
 function useDebouncedValue<T>(value: T, delay: number) {
@@ -167,7 +168,7 @@ export function MapPlanner({
         <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
           Separate names with commas or line breaks. You can leave off “Mouse”.
         </p>
-        <textarea
+        <Textarea
           ref={textRef}
           id="map-mice"
           rows={6}
@@ -178,11 +179,11 @@ export function MapPlanner({
           }}
           placeholder={'Glazy\nAbominable Snow\nRelic Hunter'}
           spellCheck={false}
-          className="mt-2 block w-full rounded-lg border border-zinc-950/45 bg-white px-3 py-2 text-base/6 text-zinc-950 shadow-sm placeholder:text-zinc-500 focus:border-pink-500 focus:ring-2 focus:ring-pink-500 focus:outline-hidden sm:text-sm/6 dark:border-white/35 dark:bg-zinc-900 dark:text-white dark:placeholder:text-zinc-400"
+          className="mt-2"
         />
 
         {loadFailed && (
-          <p role="alert" className="mt-3 text-sm text-red-700 dark:text-red-400">
+          <p role="alert" className="mt-3 text-sm text-destructive">
             The attraction data didn't load. Reload the page to try again.
           </p>
         )}
@@ -191,7 +192,9 @@ export function MapPlanner({
           <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Mice in the plan">
             {matched.map((mouse) => (
               <li key={mouse.id}>
-                <span className="inline-flex items-center gap-1.5 rounded-2xl bg-white py-0.5 pr-1 pl-1 text-sm text-zinc-800 shadow-xs ring-1 ring-zinc-200 dark:bg-zinc-900 dark:text-zinc-200 dark:ring-zinc-800">
+                <span
+                  className={`inline-flex items-center gap-1.5 py-0.5 pr-1 pl-1 text-sm text-zinc-800 dark:text-zinc-200 ${HEADLINE_PANEL}`}
+                >
                   <GameImage src={mouseImageUrl(mouse.type)} width={20} height={20} className="size-5 shrink-0" />
                   {mouse.name}
                   <button
@@ -253,7 +256,7 @@ export function MapPlanner({
               <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
                 These mice are attracted on at least {GUARANTEED_RATE}% of hunts at the location and cheese listed.
               </p>
-              <ul className="mt-3 divide-y divide-zinc-100 rounded-2xl bg-white shadow-xs ring-1 ring-zinc-200 dark:divide-zinc-800 dark:bg-zinc-900 dark:ring-zinc-800">
+              <ul className={`mt-3 divide-y divide-zinc-100 dark:divide-zinc-800 ${HEADLINE_PANEL}`}>
                 {plan.guaranteed.map((entry) => (
                   <li key={entry.mouse.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 text-sm">
                     <MouseName mouse={entry.mouse} />
@@ -297,8 +300,7 @@ export function MapPlanner({
               {ranked.length > 1 && (
                 <label className="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
                   Sort
-                  <select
-                    className={selectClasses}
+                  <NativeSelect
                     value={sort}
                     title={SORTS[sort].title}
                     onChange={(event) => setSort(event.target.value as SortKey)}
@@ -308,7 +310,7 @@ export function MapPlanner({
                         {SORTS[key].label}
                       </option>
                     ))}
-                  </select>
+                  </NativeSelect>
                 </label>
               )}
             </div>
@@ -329,7 +331,7 @@ export function MapPlanner({
           {(plan.hard.length > 0 || plan.noData.length > 0) && (
             <section aria-labelledby="leftover-heading">
               <SectionHeading id="leftover-heading">Low attraction or missing data</SectionHeading>
-              <ul className="mt-3 divide-y divide-zinc-100 rounded-2xl bg-white shadow-xs ring-1 ring-zinc-200 dark:divide-zinc-800 dark:bg-zinc-900 dark:ring-zinc-800">
+              <ul className={`mt-3 divide-y divide-zinc-100 dark:divide-zinc-800 ${HEADLINE_PANEL}`}>
                 {plan.hard.map((entry) => (
                   <li key={entry.mouse.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 text-sm">
                     <MouseName mouse={entry.mouse} />
@@ -409,7 +411,7 @@ function SetupCard({
   });
 
   return (
-    <li className="rounded-2xl bg-white shadow-xs ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">
+    <li className={HEADLINE_PANEL}>
       <div className="flex gap-3 px-4 pt-4 pb-3">
         {place?.image ? (
           <GameImage src={place.image} width={44} height={44} className="size-11 shrink-0 rounded-md object-cover" />
@@ -481,7 +483,7 @@ function SetupCard({
           >
             <GameImage src={mouseImageUrl(entry.mouse.type)} width={20} height={20} className="size-5 shrink-0" />
             {entry.mouse.name}
-            <span className={clsx('tabular-nums opacity-75', fewHunts(entry.hunts) && 'italic')}>
+            <span className={clsx('tabular-nums', fewHunts(entry.hunts) && 'italic')}>
               {formatRate(entry.rate)}
               {fewHunts(entry.hunts) && (
                 <>

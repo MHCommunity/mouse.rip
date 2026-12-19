@@ -1,4 +1,5 @@
 'use client';
+import { NativeSelect } from '@/components/ui/native-select';
 import { StartOver } from '@/components/field-guide/start-over';
 import {
   RegionalBonusFields,
@@ -22,14 +23,7 @@ import { itemImageUrl } from '@/lib/image-urls';
 import { useStoredState } from '@/lib/use-stored-state';
 import { formatNumber } from '@/utils';
 
-import {
-  LevelSelect,
-  NumberField,
-  Toggle,
-  fieldClasses,
-  hintClasses,
-  labelClasses,
-} from '../catch-rate-estimator/fields';
+import { LevelSelect, NumberField, Toggle, hintClasses, labelClasses } from '../catch-rate-estimator/fields';
 import {
   CHEESES,
   CHEESE_NAME,
@@ -79,7 +73,7 @@ function CheeseSelect({
   return (
     <label className={labelClasses}>
       {label}
-      <select className={fieldClasses} value={value} onChange={(event) => onChange(event.target.value as Cheese)}>
+      <NativeSelect value={value} onChange={(event) => onChange(event.target.value as Cheese)}>
         {!value && (
           <option value="" disabled>
             Mixed
@@ -90,7 +84,7 @@ function CheeseSelect({
             {CHEESE_NAME[type]}
           </option>
         ))}
-      </select>
+      </NativeSelect>
     </label>
   );
 }
@@ -524,8 +518,7 @@ function Calculator({
                 <div className="grid grid-cols-2 items-end gap-3">
                   <label className={labelClasses}>
                     Wall
-                    <select
-                      className={fieldClasses}
+                    <NativeSelect
                       value={entries.fort.wall}
                       onChange={(event) => setFort('wall')(Number(event.target.value))}
                     >
@@ -535,7 +528,7 @@ function Calculator({
                           {UPGRADE_COST.wall[level] && ` (${UPGRADE_COST.wall[level].name})`}
                         </option>
                       ))}
-                    </select>
+                    </NativeSelect>
                   </label>
                   <NumberField
                     label="Wall health now"

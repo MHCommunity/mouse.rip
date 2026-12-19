@@ -1,12 +1,13 @@
 'use client';
 
+import { NativeSelect } from '@/components/ui/native-select';
 import { StartOver } from '@/components/field-guide/start-over';
 import clsx from 'clsx';
 import React, { type ChangeEvent } from 'react';
 
 import { useStoredState } from '@/lib/use-stored-state';
 
-import { Input } from '@/components/input';
+import { Input } from '@/components/ui/input';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { pumpIcon } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
@@ -16,7 +17,6 @@ import { formatNumber } from '@/utils';
 
 import {
   labelClasses,
-  selectClasses,
   checkboxClasses,
   CalculatorWorkspace,
   Metrics,
@@ -100,7 +100,7 @@ function Rate({
       <Input
         type="text"
         inputMode="decimal"
-        invalid={!validRate(value)}
+        aria-invalid={!validRate(value)}
         placeholder={placeholder}
         value={value}
         onChange={(e) => change(e.target.value)}
@@ -231,17 +231,13 @@ export default function QuesoPumpCalculator() {
           <div className="grid gap-4 lg:grid-cols-2">
             <label className={labelClasses}>
               Pump level
-              <select
-                className={selectClasses}
-                value={pumpLevel}
-                onChange={(e) => setPumpLevel(Number(e.target.value))}
-              >
+              <NativeSelect value={pumpLevel} onChange={(e) => setPumpLevel(Number(e.target.value))}>
                 {PUMP_LEVELS.map((amount, idx) => (
                   <option key={idx + 1} value={idx + 1}>
                     Level {idx + 1} ({amount} per catch)
                   </option>
                 ))}
-              </select>
+              </NativeSelect>
             </label>
             <label className={labelClasses}>
               Nachore wanted
@@ -252,7 +248,7 @@ export default function QuesoPumpCalculator() {
                 autoComplete="off"
                 placeholder="e.g. 1000"
                 value={nachore}
-                invalid={!/^\d*$/.test(nachore)}
+                aria-invalid={!/^\d*$/.test(nachore)}
                 onChange={(e: ChangeEvent<HTMLInputElement>) => setNachore(e.target.value.trim())}
               />
             </label>
@@ -335,8 +331,7 @@ export default function QuesoPumpCalculator() {
             </label>
             <label className={labelClasses}>
               Pump charm
-              <select
-                className={selectClasses}
+              <NativeSelect
                 value={useQpc ? pumpCharm : ''}
                 onChange={(e) => {
                   const charm = e.target.value;
@@ -353,7 +348,7 @@ export default function QuesoPumpCalculator() {
                     {charm.name} ({charm.total}× Bland Queso per catch)
                   </option>
                 ))}
-              </select>
+              </NativeSelect>
             </label>
           </fieldset>
           <StartOver
@@ -407,7 +402,7 @@ export default function QuesoPumpCalculator() {
                     >
                       {s.name}
                       {isBest && (
-                        <span className="ml-2 rounded-md bg-pink-600 px-1.5 py-0.5 text-xs font-semibold text-white">
+                        <span className="ml-2 rounded-md bg-accent px-1.5 py-0.5 text-xs font-semibold text-accent-foreground">
                           Best
                         </span>
                       )}

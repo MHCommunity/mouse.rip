@@ -1,12 +1,13 @@
 'use client';
 
+import { HEADLINE_PANEL } from '@/components/panel';
 import { StartOver } from '@/components/field-guide/start-over';
 import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 
 import { Announce } from '@/components/announce';
 import { GameImage } from '@/components/game-image';
-import { Input } from '@/components/input';
+import { Input } from '@/components/ui/input';
 import { Link } from '@/components/site-link';
 import { PageLink } from '@/components/page-link';
 import { loadMouseIndex, type IndexedMouse } from '@/lib/client-index';
@@ -418,7 +419,7 @@ export function RankUpCalculator({
           <h2 id="rank-steps-heading" className="text-base/7 font-semibold text-zinc-900 dark:text-white">
             Titles on the way
           </h2>
-          <ol className="mt-3 divide-y divide-zinc-100 rounded-2xl bg-white shadow-xs ring-1 ring-zinc-200 dark:divide-zinc-800 dark:bg-zinc-900 dark:ring-zinc-800">
+          <ol className={`mt-3 divide-y divide-zinc-100 dark:divide-zinc-800 ${HEADLINE_PANEL}`}>
             {steps.map((title) => (
               <li key={title.id} className="flex items-center gap-3 px-4 py-2.5">
                 <GameImage src={title.image} width={28} height={28} className="size-7 shrink-0" />

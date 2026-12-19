@@ -1,4 +1,5 @@
 'use client';
+import { Textarea } from '@/components/ui/input';
 import { useState } from 'react';
 import { formatCount } from '@/utils';
 import { cheeseType } from '@/lib/catch-rate/options';
@@ -28,19 +29,23 @@ export function CampImport({
             At Camp, open the trap selector and choose mouse.rip → {rank ? 'Compare my gear' : 'Catch rates'} to load
             your {rank ? 'owned gear' : 'current setup'}. If you have an older export, paste it here.
           </p>
-          <textarea
+          <Textarea
             value={raw}
             aria-label="Camp export"
             rows={2}
             maxLength={100000}
             placeholder="Paste your camp export"
-            className="min-w-0 rounded-md border border-(--field-edge) bg-(--field) p-2"
+
             onChange={(event) => {
               setRaw(event.target.value);
               setMessage('');
             }}
           />
-          {raw && !parsed && <p role="alert">Couldn’t read that. Paste the whole export from MouseHunt Improved.</p>}
+          {raw && !parsed && (
+            <p role="alert" className="text-destructive">
+              Couldn’t read that. Paste the whole export from MouseHunt Improved.
+            </p>
+          )}
           {parsed && (
             <>
               <b>

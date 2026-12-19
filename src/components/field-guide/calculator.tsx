@@ -4,16 +4,11 @@ import { ArrowDownIcon, ArrowUpIcon } from '@heroicons/react/16/solid';
 import { GameImage } from '@/components/game-image';
 import { locationMapImageUrl } from '@/lib/image-urls';
 import styles from './calculator.module.css';
-import controls from './controls.module.css';
+import { buttonVariants } from '@/components/ui/button';
 
 export const labelClasses = 'flex flex-col gap-1.5 text-sm font-medium text-zinc-950 dark:text-white';
 
-export const selectClasses =
-  // min-h: a native select comes out shorter than an input with the same padding, so both are held to one height.
-  'min-h-11.5 w-full rounded-lg border border-zinc-950/45 bg-white px-3 py-2.5 text-base/6 text-zinc-950 shadow-sm hover:border-zinc-950/60 focus:border-pink-500 focus:outline-hidden focus:ring-2 focus:ring-pink-500 sm:min-h-10.5 sm:py-2 sm:text-sm/6 dark:border-white/35 dark:bg-white/5 dark:text-white dark:scheme-dark dark:hover:border-white/45';
-
-export const checkboxClasses =
-  'size-4 shrink-0 rounded border-zinc-300 accent-pink-600 text-pink-600 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 focus-visible:ring-offset-2 dark:border-zinc-700 dark:focus-visible:ring-offset-zinc-900';
+export const checkboxClasses = 'size-4 shrink-0 accent-primary disabled:opacity-60';
 
 export function GearPrompt({ required }: { required: Record<string, string> }) {
   const missing = Object.keys(required).filter((name) => !required[name]);
@@ -65,7 +60,7 @@ export function CalculatorWorkspace({
           {children}
           {figure && (
             <div className={styles.jumpBar}>
-              <a className={controls.cta} href="#results">
+              <a className={buttonVariants()} href="#results">
                 See results · {figure} <ArrowDownIcon width={16} aria-hidden />
               </a>
             </div>

@@ -1,3 +1,4 @@
+import { Textarea } from '@/components/ui/input';
 import { useMemo, useState } from 'react';
 import { GameImage } from '@/components/game-image';
 import { readSetup, useNotes } from '@/lib/field-notes';
@@ -8,7 +9,6 @@ import type { Setup } from '@/lib/catch-rate/engine';
 import { parseGearList } from '@/lib/catch-rate/gear-list';
 import { formatCount } from '@/utils';
 import actions from '@/components/field-guide/actions.module.css';
-import { fieldClasses } from '../catch-rate-estimator/fields';
 
 export function AddGear({
   catalog,
@@ -45,9 +45,9 @@ export function AddGear({
             Include gear from the estimator
           </label>
         )}
-        <textarea
+        <Textarea
           aria-label="Gear list"
-          className={fieldClasses}
+
           rows={3}
           maxLength={50000}
           value={text}

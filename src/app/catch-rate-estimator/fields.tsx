@@ -2,12 +2,15 @@
 
 /** The form pieces the catch rate estimator and Best Setup share. */
 
+import { HEADLINE_PANEL } from '@/components/panel';
+import { buttonVariants } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
 import events from '@/data/generated/environments-events.json';
 import regions from '@/data/locations.json';
 import { LOCATION_ALIASES } from '@/lib/event-locations';
 import { Link } from '@/components/site-link';
 import { PowerTypeName } from '@/components/power-type';
-import controls from '@/components/field-guide/controls.module.css';
 import clsx from 'clsx';
 import React, { useEffect, useId, useMemo, useState } from 'react';
 import { formatNumber } from '@/utils';
@@ -33,12 +36,9 @@ import { powerTypeLabel } from '@/lib/power-types';
 
 export const cardClasses =
   // min-w-0: a fieldset otherwise never shrinks below its widest line, and pushes off a phone's screen.
-  'min-w-0 rounded-2xl bg-white p-4 shadow-xs ring-1 ring-zinc-200 sm:p-5 dark:bg-zinc-900 dark:ring-zinc-800';
+  `${HEADLINE_PANEL} min-w-0 p-4 sm:p-5`;
 export const labelClasses = 'flex flex-col gap-1.5 text-sm font-medium text-zinc-950 dark:text-white';
 export const hintClasses = 'text-xs font-normal text-zinc-600 dark:text-zinc-400';
-export const fieldClasses =
-  // min-h: the same height as the calculators' selects and pickers (see selectClasses).
-  'min-h-11.5 w-full rounded-xl border border-zinc-950/45 bg-white px-3 py-2.5 text-base/6 text-zinc-950 shadow-xs placeholder:text-zinc-500 hover:border-zinc-950/60 focus:border-pink-500 focus:outline-hidden focus:ring-2 focus:ring-pink-500 sm:min-h-10.5 sm:py-2 sm:text-sm/6 dark:border-white/35 dark:bg-white/5 dark:text-white dark:placeholder:text-zinc-400 dark:scheme-dark dark:hover:border-white/45';
 
 /** The catch rate data, loaded once the page is in the browser. */
 export function useCatchRateCatalog(): { catalog: Catalog | null; failed: boolean } {
@@ -69,7 +69,7 @@ export function CatalogStatus({ failed }: { failed: boolean }) {
     <div
       role="status"
       aria-label="Loading"
-      className="h-96 animate-pulse rounded-2xl bg-zinc-100 dark:bg-zinc-800/60"
+      className="h-96 animate-pulse rounded-(--radius-panel) bg-muted motion-reduce:animate-none"
     />
   );
 }
@@ -293,7 +293,7 @@ export function NumberField({
       <span>
         {stat && <StatIcon stat={stat} />} {label} {hint && <span className={hintClasses}>({hint})</span>}
       </span>
-      <input
+      <Input
         type="number"
         placeholder={placeholder}
         // A decimal keypad on a phone. Fields that take a negative leave it to the browser, whose number keyboard
@@ -301,7 +301,7 @@ export function NumberField({
         inputMode={min < 0 ? undefined : 'decimal'}
         min={min}
         max={max}
-        className={fieldClasses}
+
         aria-invalid={outOfRange || undefined}
         aria-describedby={outOfRange ? messageId : undefined}
         value={typing ?? value ?? ''}
@@ -313,7 +313,7 @@ export function NumberField({
         onBlur={() => setTyping(null)}
       />
       {outOfRange && (
-        <span id={messageId} className="text-xs font-normal text-rose-700 dark:text-rose-400">
+        <span id={messageId} className="text-xs font-normal text-destructive">
           Enter a number from {formatNumber(min)} to {formatNumber(max)}.
         </span>
       )}
@@ -338,13 +338,13 @@ export function LevelSelect({
   return (
     <label className={labelClasses}>
       {label}
-      <select className={fieldClasses} value={value ?? 0} onChange={(event) => onChange(Number(event.target.value))}>
+      <NativeSelect value={value ?? 0} onChange={(event) => onChange(Number(event.target.value))}>
         {Array.from({ length: max + 1 }, (_, level) => (
           <option value={level} key={level}>
             {level ? 'Level ' + level + (names?.[level] ? ` (${names[level].name})` : '') : 'None'}
           </option>
         ))}
-      </select>
+      </NativeSelect>
     </label>
   );
 }
@@ -560,7 +560,7 @@ export function EditSetup({ catalog, setup }: { catalog: Catalog; setup: Setup }
 export function JumpToResults({ target, label }: { target: string; label?: string }) {
   return (
     <div className="sticky bottom-3 z-10 flex justify-center lg:hidden">
-      <a href={`#${target}`} className={controls.cta}>
+      <a href={`#${target}`} className={buttonVariants()}>
         {label && <span>{label} · </span>}See results
         <span aria-hidden="true">↓</span>
       </a>

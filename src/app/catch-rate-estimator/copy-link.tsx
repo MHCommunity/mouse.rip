@@ -1,3 +1,4 @@
+import { Input } from '@/components/ui/input';
 import { LinkIcon } from '@heroicons/react/20/solid';
 import { useState } from 'react';
 
@@ -25,7 +26,7 @@ export function CopyLink({ query, label = 'Copy setup link' }: { query: string; 
       <span role="status" className="empty:hidden">
         {status}
       </span>
-      {manual && <input readOnly aria-label="Setup link" value={manual} onFocus={(e) => e.target.select()} />}
+      {manual && <Input readOnly aria-label="Setup link" value={manual} onFocus={(e) => e.target.select()} />}
     </>
   );
 }

@@ -1,5 +1,7 @@
 'use client';
 
+import { HEADLINE_PANEL } from '@/components/panel';
+import { Input } from '@/components/ui/input';
 import { StartOver } from '@/components/field-guide/start-over';
 import { ChoiceGroup } from '@/components/field-guide/choice-group';
 import { StatIcon, TrapStats } from '@/components/trap-stat';
@@ -46,7 +48,6 @@ import {
   WhereFields,
   EditSetup,
   cardClasses,
-  fieldClasses,
   hintClasses,
   labelClasses,
   useCatchRateCatalog,
@@ -399,11 +400,11 @@ function BonusCard({ catalog, setup, onChange }: { catalog: Catalog; setup: Setu
                 <StatIcon stat="power" /> Power shown
               </span>
               {/* Text, not number: the camp shows "20,741", and a number field throws a pasted comma away. */}
-              <input
+              <Input
                 type="text"
                 inputMode="numeric"
                 autoComplete="off"
-                className={fieldClasses}
+
                 value={shownPower}
                 onChange={(event) => accept(event.target.value, setShownPower)}
               />
@@ -412,18 +413,18 @@ function BonusCard({ catalog, setup, onChange }: { catalog: Catalog; setup: Setu
               <span className={hintClasses}>
                 <StatIcon stat="luck" /> Luck shown
               </span>
-              <input
+              <Input
                 type="text"
                 inputMode="numeric"
                 autoComplete="off"
-                className={fieldClasses}
+
                 value={shownLuck}
                 onChange={(event) => accept(event.target.value, setShownLuck)}
               />
             </label>
           </div>
           {refused && (
-            <p role="alert" className="mt-1 text-xs text-rose-700 dark:text-rose-400">
+            <p role="alert" className="mt-1 text-xs text-destructive">
               {WHOLE_NUMBERS_ONLY}
             </p>
           )}
@@ -596,7 +597,7 @@ function Results({
           />
         </div>
       </div>
-      <div className="overflow-x-auto rounded-2xl bg-white shadow-xs ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">
+      <div className={`overflow-x-auto ${HEADLINE_PANEL}`}>
         <table className="w-full text-sm">
           <caption className="sr-only">Catch rate for each mouse</caption>
           <thead className="text-left text-xs text-zinc-600 dark:text-zinc-400">

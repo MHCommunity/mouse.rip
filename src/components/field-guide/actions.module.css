@@ -5,7 +5,7 @@
   flex-wrap: wrap;
   font-size: 0.85rem;
 }
-.actions :is(button, select, input),
+.actions :is(button, select),
 .action {
   font-weight: 600;
   color: var(--plum);
@@ -16,14 +16,13 @@
   cursor: pointer;
   max-width: 100%;
   min-width: 0;
+  min-height: 2.75rem;
 }
 .actions input {
-  cursor: text;
   flex: 1;
   min-width: 8rem;
-  color: var(--ink);
 }
-.actions button:hover,
+.actions button:enabled:hover,
 .actions button[aria-pressed='true'],
 .action:hover {
   border-color: var(--plum);
