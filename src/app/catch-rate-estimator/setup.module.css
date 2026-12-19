@@ -1,4 +1,6 @@
 .layout {
+  /* Tall enough for the footer to start off screen, so results arriving don't push it down. */
+  min-height: 100svh;
   display: grid;
   grid-template-columns: minmax(0, 21rem) minmax(0, 1fr);
   align-items: start;
