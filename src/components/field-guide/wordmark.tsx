@@ -4,7 +4,7 @@ import styles from './wordmark.module.css';
 export function Wordmark() {
   return (
     <span className={styles.mark}>
-      <Image src="/favicon.svg" width={36} height={36} alt="" />
+      <Image src="/images/logo-72.png" width={36} height={36} alt="" />
       mouse.rip
     </span>
   );
