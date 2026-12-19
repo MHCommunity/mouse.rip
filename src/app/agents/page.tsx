@@ -29,8 +29,8 @@ export default function Agents() {
           <PageLink target="_blank" rel="noopener noreferrer" href="/mice/acolyte.md">
             Acolyte Mouse
           </PageLink>
-          . You can also use <code>?format=markdown</code> or send <code>Accept: text/markdown</code>. The frontmatter
-          links back to the page to cite.
+          . You can also use <code>?format=markdown</code> or send <code>Accept: text/markdown</code>. Cite the HTML
+          page linked in the frontmatter.
         </p>
         <p>
           Browse the{' '}
@@ -41,7 +41,7 @@ export default function Agents() {
           <PageLink target="_blank" rel="noopener noreferrer" href="/guides/llms-full.txt">
             all hosted guides
           </PageLink>{' '}
-          together or start with the{' '}
+          together, or start with the{' '}
           <PageLink target="_blank" rel="noopener noreferrer" href="/.well-known/agent-skills/mousehunt/SKILL.md">
             MouseHunt skill
           </PageLink>

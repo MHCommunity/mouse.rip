@@ -11,7 +11,7 @@ export async function GET(request: Request) {
   const respond = (body: string, status = 200) =>
     documentResponse(request, body, json ? '/results.json' : '/results.md', undefined, status, true);
   if (!q || q.length > 100 || !['markdown', 'json'].includes(format)) {
-    const error = 'Supply q (1–100 characters) and optionally format=markdown or format=json.';
+    const error = 'Set q to 1–100 characters. Use format=markdown (the default) or format=json.';
     return respond(json ? JSON.stringify({ error }) : error, 400);
   }
   if (!records) {

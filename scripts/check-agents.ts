@@ -177,6 +177,9 @@ if (base) {
       !robots.includes('ai-train=yes'),
   );
   console.log(
-    'Verified HTTP representations, discovery, search, robots and ' + calculators.size + ' calculations at ' + base,
+    'Verified HTTP representations, discovery, search, robots rules, and ' +
+      calculators.size +
+      ' calculations at ' +
+      base,
   );
 }

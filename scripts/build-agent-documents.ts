@@ -18,7 +18,7 @@ const pages: Page[] = [
   {
     path: '/',
     title: 'mouse.rip',
-    body: 'Community guides, tools, and game data for MouseHunt. Browse [sections](/llms.txt), [guides](/guides), [mice](/mice), [items](/items), [locations](/locations) and [tools](/tools).',
+    body: 'Community guides, tools, and game data for MouseHunt. Browse [sections](/llms.txt), [guides](/guides), [mice](/mice), [items](/items), [locations](/locations), and [tools](/tools).',
   },
 ];
 const paths = new Set(pages.map((p) => p.path));

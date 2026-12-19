@@ -28,12 +28,12 @@ See [runnable examples](https://mouse.rip/agents.md) for inputs, units, and assu
 
 Use [game search](https://api.mouse.rip/search?q=sb) for names or abbreviations such as SB. Check the resource kind before choosing a match. API types use underscores. Mouse and item page slugs replace those underscores with hyphens. Use numeric game IDs for sources and uses. Consult the [API reference](https://api.mouse.rip/docs) for field units and required parameters.
 
-- Where can I get Magic Essence? Read [sources](https://api.mouse.rip/items/211/sources) and [uses](https://api.mouse.rip/items/211/uses). Check event dates, retirement, and requirements. A historical sighting does not establish current availability. Missing records mean unknown.
+- Where can I get Magic Essence? Read [sources](https://api.mouse.rip/items/211/sources) and [uses](https://api.mouse.rip/items/211/uses). Check event dates, retirement, and requirements. A historical sighting does not establish current availability. Treat missing records as unknown.
 - Where should I hunt Acolyte? Compare [recorded setups](https://mouse.rip/mice/acolyte.md) by cheese, stage, charm, and sample size. Treat small or inferred samples as estimates.
 - What should I buy next? Ask for rank, budget, and owned gear. Read [trap progression](https://mouse.rip/guides/trap-progression.md), compare setups, and check [market prices](https://api.mouse.rip/markethunt/prices) with trade dates. Guides reflect their authors' strategies and publication dates.
 - Can I guarantee a catch? Check minimum luck for the chosen power type. For example, [calculate against Acolyte](https://api.mouse.rip/catch-rate?mouse=acolyte&power=1000&luck=10&power_type=forgotten) using total equipped stats. The API catch_rate is a fraction.
 
-Attraction is the chance of encountering a mouse. Catch probability for one mouse is conditional on attracting it. Drop likelihood is conditional on catching it. Average quantity per catch can exceed one. The estimator reports catch rate per encounter. Multiply that fraction by encounters per 100 hunts to get catches per 100 hunts. The reported catches per 100 hunts already include attraction.
+Attraction is the chance of encountering a mouse. Catch rate measures how often you catch a mouse once you attract it. Drop chance measures how often a catch yields the item. Average quantity per catch can exceed one. The estimator reports catch rate per encounter. Multiply that fraction by encounters per 100 hunts to get catches per 100 hunts. The reported catches per 100 hunts already include attraction.
 
 The snapshot_date field marks the catalog revision. Individual hunt samples may be older. Check [API versions](https://api.mouse.rip/versions) for changes and use current API results when freshness matters. Never request account credentials or assume access to a hunter's inventory.
 `;
@@ -123,7 +123,7 @@ export function indexes(files: Map<string, string>, pages: Page[]) {
     '- [Game API](https://api.mouse.rip/docs) and [OpenAPI](https://api.mouse.rip/openapi)',
     '- [Sitemap](https://mouse.rip/sitemap.xml)',
     '',
-    'Hunt samples come from [MHCT](https://mhct.win/) and game data includes [MH-Tools](https://tsitu.github.io/MH-Tools/). Check [Markethunt](https://markethunt.win/) for price history.',
+    'Hunt samples come from [MHCT](https://mhct.win/). Some game data comes from [MH-Tools](https://tsitu.github.io/MH-Tools/). Check [Markethunt](https://markethunt.win/) for price history.',
     '',
   );
   files.set('/llms.txt', root.join('\n'));

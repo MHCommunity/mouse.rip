@@ -45,7 +45,7 @@ const mouseLink = (mouse: Mouse) => link(mouse.name, '/mice/' + mouseSlug(mouse.
 const itemLink = (item: { name: string; type: string }) => link(itemDisplayName(item), '/items/' + itemSlug(item.type));
 const api = 'https://api.mouse.rip';
 const sample =
-  'Game data includes [MH-Tools](https://tsitu.github.io/MH-Tools/). [MHCT](https://mhct.win/) samples are observations. Event access can change. Missing records mean unknown.';
+  'Some game data comes from [MH-Tools](https://tsitu.github.io/MH-Tools/). [MHCT](https://mhct.win/) samples reflect recorded hunts. Event access can change. Treat missing records as unknown.';
 function mousePage(m: Mouse): Page {
   const rows = getMouseAttraction(m.id);
   const best = bestAttractionRow(rows);
