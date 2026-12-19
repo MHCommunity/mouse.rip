@@ -1,4 +1,4 @@
-A rank-by-rank guide to what to work on from Baron onward. If you skipped anything from earlier ranks, take care of that first. The [MouseHunt Essentials Guide](https://guide.mouse.rip/) walks through those. If anything here is unclear, ask in the Discord.
+If you skipped anything before Baron, catch up first with the [MouseHunt Essentials Guide](https://guide.mouse.rip/). You can ask questions on Discord.
 
 This goes alongside the [Trap & Base Progression Guide](/guides/trap-progression) (your Limited Edition traps may let you skip a few steps) and the printable [Baron to Viceroy Progression Checklist](/guides/progression-checklist).
 
@@ -64,7 +64,7 @@ If you haven't reached Count after all that, you can stay in Fort Rox for the [M
 - Visit **[Bristle Woods Rift](/locations/bristle-woods-rift)** and buy the **[Riftstalker Codex](/items/rift-luck-codex-stat-item)**.
 - Travel to **[Furoma Rift](/locations/furoma-rift)**, repair Battery 4, and get the **[Attuned Enerchi Induction Base](/items/furoma-rift-energy-upgraded-base)**. Repair Batteries 7 and 8 and buy [MYNORCA](/items/rift-mynorca-weapon) (unless you already have Multi-Crystal Laser).
 
-In whatever order you prefer: collect 36,400,000 gold, 50 Clockwork Cogs and 10 Timesplit Runes in Bristle Woods Rift for the **[Timesplit Dissonance Trap](/items/temporal-dissonance-weapon)** (the shop sells runes for 50 cogs each); buy the **[Living Base](/items/living-base)** in [Gnawnia Rift](/locations/gnawnia-rift); finish the [Twisted Carmine](/mice/twisted-carmine) adventure with the Living Base; collect or buy Gauntlet potions to finish the [King's Gauntlet](/locations/kings-gauntlet) adventure; and finish repairing the remaining batteries until you reach Archduke.
+In whatever order you prefer: collect 36,400,000 gold, 50 Clockwork Cogs, and 10 Timesplit Runes in Bristle Woods Rift for the **[Timesplit Dissonance Trap](/items/temporal-dissonance-weapon)** (the shop sells runes for 50 cogs each); buy the **[Living Base](/items/living-base)** in [Gnawnia Rift](/locations/gnawnia-rift); finish the [Twisted Carmine](/mice/twisted-carmine) adventure with the Living Base; collect or buy Gauntlet potions to finish the [King's Gauntlet](/locations/kings-gauntlet) adventure; and finish repairing the remaining batteries until you reach Archduke.
 
 **Buy before the next rank:** Chrome Storm Wrought Ballista Trap, Riftstalker Codex, Attuned Enerchi Induction Base, and MYNORCA.
 **Save for the next rank:** [Champion's Fire](/items/rift-gauntlet-fuel-stat-item), [Gauntlet String Cheese](/items/gauntlet-string-cheese), Cyclone Stones, and [Bottled Wind](/items/bottled-wind-stat-item).

@@ -2,7 +2,7 @@ Cat's trap upgrade path, adapted from Zafiast's Traps and Bases 2.0 guide and me
 
 If you're a returning player, your old Limited Edition traps might still beat some of these. Enter them in the [catch rate estimator](/catch-rate-estimator) to compare.
 
-Read each table from top to bottom. The rank tells you when the gear unlocks. **BiS** means Best in Slot, the strongest trap for that power type.
+The tables list gear in upgrade order and show the rank you need for each piece. **BiS** means Best in Slot, the strongest trap for that power type.
 
 **Traps** · [Physical](#physical) · [Tactical](#tactical) · [Shadow](#shadow) · [Hydro](#hydro) · [Arcane](#arcane) · [Forgotten](#forgotten) · [Draconic](#draconic) · [Rift](#rift) · [Law](#law)
 
@@ -15,7 +15,7 @@ Read each table from top to bottom. The rank tells you when the gear unlocks. **
 | Unlock | Trap |
 | --- | --- |
 | Novice | [Mouse Hot Tub](/items/hot-tub-weapon) or [High Tension Spring](/items/high-tension-spring-weapon) |
-| Journeyman | [Swiss Army Mouse Trap](/items/swiss-army-mouse-trap-weapon), [NVMRC Forcefield Trap](/items/nvmrc-forcefield-trap-weapon) or [Shrink Ray](/items/shrink-ray-weapon) |
+| Journeyman | [Swiss Army Mouse Trap](/items/swiss-army-mouse-trap-weapon), [NVMRC Forcefield Trap](/items/nvmrc-forcefield-trap-weapon), or [Shrink Ray](/items/shrink-ray-weapon) |
 | Legendary | [Digby DrillBot](/items/digby-drillbot-weapon) |
 | Legendary | [RhinoBot](/items/rhinobot-weapon) |
 | Legendary | [Enraged RhinoBot](/items/enraged-rhinobot-weapon) |
@@ -39,7 +39,7 @@ Smoldering Stone Sentinel usually beats Chrome MonstroBot on price. You don't st
 | Legendary | [Thorned Venus Mouse Trap](/items/throned-venus-mouse-trap-weapon) |
 | Legendary | [Horrific Venus Mouse Trap](/items/horrific-venus-mouse-trap-weapon) |
 
-This is the cheaper, slightly weaker path (about 500,000 gold cheaper than Option 2). You'll need 40 sludge along the way from daily gifts or a pollution kit, and you can buy Ambush to use until then if you want.
+You save about 500,000 gold compared with Option 2, but your trap is slightly weaker. Collect 40 sludge from daily gifts or a pollution kit. You can buy Ambush to use while you wait.
 
 #### Option 2 · Higher catch rate
 
@@ -91,7 +91,7 @@ Bottomless Grave lasts all the way to [Fort Rox](/locations/fort-rox). Arm [Drea
 | Lord | [Steam Laser Mk. II](/items/steam-laser-mk-ii-weapon) *Optional* |
 | Lord | [Steam Laser Mk. III](/items/steam-laser-mk-iii-weapon) *Optional* |
 | Count | [Queso Fount Trap](/items/geyser-hydro-weapon) |
-| Count | [Rune Shark Trap](/items/rune-shark-weapon), [School of Sharks](/items/upgraded-rune-shark-weapon) or [Chrome School of Sharks](/items/chrome-school-of-sharks-weapon) *Optional* |
+| Count | [Rune Shark Trap](/items/rune-shark-weapon), [School of Sharks](/items/upgraded-rune-shark-weapon), or [Chrome School of Sharks](/items/chrome-school-of-sharks-weapon) *Optional* |
 | Viceroy | [Bionic Sea Turtle](/items/bionic-sea-turtle-weapon) |
 | Viceroy | [Massive Mecha Snapping Turtle](/items/mecha-snapping-turtle-weapon) **BiS** |
 
@@ -237,6 +237,6 @@ These bases give huge stat boosts at the cost of consuming their fuel.
 
 The Denture Bases are only sold during the annual Ronza event and run on [Ful'mina's Charged Toothlets](/items/fulmina-charged-tooth-stat-item). Trading [Chrome Bits](/items/chrome-bit-stat-item) from Ronza 1:1 for Toothlets is one of the best uses for them. Toothlets also drop occasionally from [Peggy the Plunderer](/mice/empyrean-pirate) and [Three'amat the Mother of Dragons](/mice/threeimat), or you can smash a [Ful'Mina's Tooth](/items/fulmina-tooth-crafting-item) with the Hunter's Hammer for 15 Toothlets (though that costs a lot). Save this base for places where a miss costs you progress.
 
-The Folklore Printing Press Base uses one [Prolific Printing Paper](/items/printing-press-charge-stat-item) per hunt to boost your stats in any Folklore Forest area. You can trade Folklore Forest materials for Printing Paper in the General Store. It's not meant to be your everyday base. Save it for tough mice where misses are costly, especially in later areas like [School of Sorcery](/locations/school-of-sorcery), [Epilogue Falls](/locations/epilogue-falls), [Afterword Acres](/locations/afterword-acres), and [Conclusion Cliffs](/locations/conclusion-cliffs).
+The Folklore Printing Press Base uses one [Prolific Printing Paper](/items/printing-press-charge-stat-item) per hunt to boost your stats in any Folklore Forest area. You can trade Folklore Forest materials for Printing Paper in the General Store. Save it for tough mice where misses are costly, especially in later areas like [School of Sorcery](/locations/school-of-sorcery), [Epilogue Falls](/locations/epilogue-falls), [Afterword Acres](/locations/afterword-acres), and [Conclusion Cliffs](/locations/conclusion-cliffs).
 
 Trading in eggs at [Bountiful Beanstalk](/locations/bountiful-beanstalk) is one of the quickest ways to collect paper.

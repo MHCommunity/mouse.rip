@@ -1,4 +1,4 @@
-Use it with the full [Baron to Viceroy Progression Guide](/guides/rank-progression).
+For details on each step, see the [Baron to Viceroy Progression Guide](/guides/rank-progression).
 
 ## Baron
 
