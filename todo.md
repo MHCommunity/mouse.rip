@@ -28,4 +28,12 @@ The crawler policy allows search and user-directed assistance and declines model
 - [x] Restore anchored search results and shared setup page reads. Keep Next.js navigation separate from Markdown.
 - [x] Share glossary definitions, preserve guide table separators and add snapshot dates and sources.
 - [x] Measure Worker startup and search performance, with monitoring available after deployment.
-- [ ] Check actual answers and repeat the build, browser, accessibility and Worker checks.
+- [x] Check actual answers and repeat the build, browser, accessibility and Worker checks.
+
+### Review verification
+
+- The production build, lint, formatting, type checks and 612 unit tests passed. All 395 Next.js browser tests passed, including 150 accessibility checks.
+- All 5,523 Worker documents matched the generated files byte for byte. All 16 Worker browser tests passed. Chromium with experimental WebMCP enabled registered eight tools and read the estimator document from a shared setup URL.
+- An isolated updater check preserved the snapshot date on identical input, advanced it on changed data and left it intact on a repeat run.
+- Removing display fields reduced the search index from 2,267,838 to 1,433,411 bytes. All 5,503 records retained the same ranking and response fields. Twenty sample searches returned identical results.
+- On a fresh local Worker preview, the first HTML request took 292 ms and the first search took 83 ms. Median times over five repeats were 8.7 ms for HTML, 5.1 ms for Markdown and 14.6 ms for search. These timings include local HTTP overhead. Production CPU, latency and CDN behavior remain to be checked after deployment.

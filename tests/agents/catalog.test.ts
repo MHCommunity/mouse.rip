@@ -1,6 +1,8 @@
 import { test, expect } from 'bun:test';
 import sitemap from '@/app/sitemap';
 import { catalogPages } from '@/lib/agents/catalog';
+import { getConvertibleContents } from '@/lib/game-data';
+import { formatChance, formatQuantity } from '@/lib/reward-values';
 import { render } from '@/lib/agents/documents';
 test('catalog coverage matches public routes and preserves rate units', () => {
   const pages = catalogPages();
@@ -17,10 +19,16 @@ test('catalog coverage matches public routes and preserves rate units', () => {
     expect(glossary).toContain(term);
   const doc = (slug: string) => pages.find((p) => p.path === '/items/' + slug)!.body;
   const gift = doc('2011-bday-gift-convertible');
-  expect(gift.match(/Attraction Charm/g)).toHaveLength(1);
-  expect(gift).not.toContain('0–0 · 0.00%');
-  expect(gift).toContain('quantity unknown · chance unknown');
-  expect(gift).toContain('3–4 · 40.00%');
+  const contents = getConvertibleContents(503);
+  expect(contents.length).toBeGreaterThan(0);
+  for (const row of contents) {
+    const lines = gift.split('\n').filter((line) => line.startsWith('- [' + row.name + ']'));
+    expect(lines).toHaveLength(1);
+    const quantity = row.min === row.max ? String(row.min) : row.min + '–' + row.max;
+    expect(lines[0]).toEndWith(
+      (row.max ? quantity : 'quantity unknown') + ' · ' + (Number(row.chance) ? row.chance + '%' : 'chance unknown'),
+    );
+  }
   expect(doc('cheddar-cheese')).toContain(
     '[Meadow](https://mouse.rip/catch-rate-estimator?location=meadow&cheese=cheddar_cheese',
   );
@@ -34,4 +42,11 @@ test('catalog coverage matches public routes and preserves rate units', () => {
   expect(mouse.body).toMatch(/\d+(\.\d+)?% attraction/);
   expect(mouse.body).not.toContain('0% effectiveness · 0 luck');
   expect(render({ path: '/', title: 'Home', body: '[Old basket](/items/excluded)' }, paths)).toEndWith('Old basket\n');
+});
+
+test('missing quantities and odds stay distinct from observed rewards', () => {
+  expect(formatQuantity(0, 0)).toBe('');
+  expect(formatChance('0.00')).toBe('');
+  expect(formatQuantity(3, 4)).toBe('3–4');
+  expect(formatChance('40.00')).toBe('40.00%');
 });

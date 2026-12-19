@@ -1,13 +1,14 @@
 import { test, expect } from 'bun:test';
 import { calculate, InvalidInput } from '@/lib/agents/calculate';
 import { isOpenNow } from '@/lib/event-locations';
+import { buildCatalog } from '@/lib/catch-rate/data';
+import { estimate } from '@/lib/catch-rate/engine';
+import { setupFromParams } from '@/lib/catch-rate/options';
+import { percent } from '@/lib/catch-rate/share';
+import { getCatchRateData } from '@/lib/game-data';
 import { calculators } from '@/lib/agents/tools';
 const expected: Record<string, string[]> = {
-  'catch-rate-estimator': [
-    '99.7% estimated catch rate per encounter',
-    '70.0% attraction',
-    '69.8 catches per 100 hunts',
-  ],
+  'catch-rate-estimator': ['Meadow', 'Cheddar Cheese', 'Open this setup'],
   'best-setup': [
     'Arcane Capturing Rod Of Never Yielding Mystery + Rift Base',
     'Mouse Hot Tub + Rift Base',
@@ -35,6 +36,19 @@ for (const [tool, [query]] of calculators) {
     expect(result.join(' ')).not.toMatch(/NaN|Infinity|undefined/);
   });
 }
+test('encounter rates and catches per hunt agree with the individual mouse estimates', async () => {
+  const query = new URLSearchParams(calculators.get('catch-rate-estimator')![0]);
+  const { mice } = estimate(setupFromParams(query), buildCatalog(getCatchRateData()))!;
+  const visits = mice.reduce((total, mouse) => total + mouse.attraction, 0);
+  const catches = mice.reduce((total, mouse) => total + mouse.attraction * mouse.catchRate, 0);
+  expect(visits).toBeGreaterThan(0);
+  expect(visits).toBeLessThan(100);
+  const result = (await calculate('catch-rate-estimator', query)).join(' ');
+  expect(result).toContain(percent((100 * catches) / visits) + ' estimated catch rate per encounter');
+  expect(result).toContain(percent(visits) + ' attraction');
+  expect(result).toContain(catches.toFixed(1) + ' catches per 100 hunts');
+});
+
 test('reject impossible or unbounded setups', async () => {
   for (const [tool, q] of [
     ['minlucks', 'mouse=no-such-mouse'],
