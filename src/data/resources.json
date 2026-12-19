@@ -178,7 +178,7 @@
   {
     "id": "markethunt",
     "name": "Markethunt",
-    "description": "Check price history for tradable Marketplace items. The prices on item pages here come from it.",
+    "description": "Check price history for tradable Marketplace items. Markethunt supplies the prices on mouse.rip item pages.",
     "url": "https://markethunt.win/",
     "source": "markethunt.win",
     "category": "tool",
@@ -195,7 +195,7 @@
   {
     "id": "mouse-and-item-drops",
     "name": "Mouse & Item Drops",
-    "description": "See what each mouse drops, how often, and how many.",
+    "description": "Check loot, drop rates, and quantities for each mouse.",
     "url": "https://public.tableau.com/app/profile/alex.claxton/viz/MH-by-mouse-ID2/MouseDroppingsandItemDroppers",
     "category": "tool",
     "source": "Tableau"
@@ -247,7 +247,7 @@
   {
     "id": "queso-pump-calculator",
     "name": "Queso pump calculator",
-    "description": "Find the fastest Queso cheese for collecting the Nachore that upgrades the Queso River pump.",
+    "description": "Compare cheeses by how many hunts you need to collect Nachore for a Queso River pump upgrade.",
     "url": "/queso-pump-calculator",
     "category": "tool",
     "tags": [
@@ -585,7 +585,7 @@
   {
     "id": "bristle-woods-rift-guide",
     "name": "Bristle Woods Rift Guide",
-    "description": "The chambers and their mini-games, Rift gear worth buying, and charging, draining, and catching the Absolute Acolyte.",
+    "description": "Choose chambers and Rift gear, play the mini-games, charge the Obelisk, and drain the Absolute Acolyte’s sand before catching him.",
     "url": "/guides/bristle-woods-rift",
     "sourceUrl": "https://web.archive.org/web/20251015114148/http://www.cherecwich.com/bristle-woods-rift.html",
     "originalAuthors": [

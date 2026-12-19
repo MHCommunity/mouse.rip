@@ -2,7 +2,7 @@
   {
     "id": "minluck-and-cre-tool",
     "name": "Minluck and catch rate tool",
-    "description": "Shows the minluck and your catch rate for each mouse at your location, on the Camp page.",
+    "description": "Shows minluck and catch rate at Camp for each mouse at your location.",
     "url": "https://greasyfork.org/en/scripts/447193-mh-minluck-cre-tool-v2-0-new",
     "category": "userscript",
     "tags": [
@@ -198,7 +198,7 @@
   {
     "id": "consolidated-map-colour-coder",
     "name": "Consolidated Map Colour Coder",
-    "description": "Colors the mice on a treasure map by group and counts the uncaught mice in each. Comes with groups for common maps, or make your own.",
+    "description": "Colors map mice by group and counts the uncaught mice in each. Use preset groups for common maps or make your own.",
     "url": "https://greasyfork.org/en/scripts/428959-mh-consolidated-map-colour-coder",
     "category": "userscript",
     "tags": [
@@ -210,7 +210,7 @@
   {
     "id": "mapping-helper",
     "name": "Mapping Helper",
-    "description": "Adds map improvements, like inviting by Hunter ID and sending SB+ directly.",
+    "description": "Invite hunters by Hunter ID and send SUPER|brie+ directly from a map.",
     "url": "https://greasyfork.org/en/scripts/384275-mousehunt-mapping-helper",
     "category": "userscript",
     "tags": [
@@ -369,7 +369,7 @@
   {
     "id": "censor-journal-names",
     "name": "Censor Journal Names",
-    "description": "Adds a toggle to the top of the journal that blurs names in journal entries, for sharing screenshots.",
+    "description": "Use the toggle at the top of the journal to blur names before sharing a screenshot.",
     "url": "https://greasyfork.org/en/scripts/445553-mh-censor-journal-names",
     "category": "userscript",
     "tags": [

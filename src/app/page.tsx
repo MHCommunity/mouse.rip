@@ -20,7 +20,7 @@ import { TimersStrip, RelicTracker } from './_home/timers';
 import styles from './_home/home.module.css';
 
 export const metadata = pageMetadata({
-  title: 'MouseHunt info, tools, guides, resources, and more',
+  title: 'MouseHunt guides, tools, and resources',
   description:
     'Look up a mouse’s minluck, compare bait, and check location timers. Find MouseHunt guides, calculators, and item prices.',
   path: '/',
