@@ -5,7 +5,7 @@ for (const path of PAGES) {
   test(`${path} renders and hydrates`, async ({ page }) => {
     const response = await page.goto(path, { waitUntil: 'networkidle' });
     expect(response?.status()).toBe(200);
-    if (path.startsWith('/field-guide/'))
+    if (path === '/style-guide')
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
     await expect(page.locator('h1').first()).toBeVisible();
     await expect(page).toHaveTitle(/\S/);
@@ -38,7 +38,9 @@ test('an unknown page is a 404 with a way back', async ({ page, consoleErrors })
 test('a mouse address typed from its name offers the mouse', async ({ page, consoleErrors }) => {
   await page.goto('/mice/glazy');
   const suggestions = page.getByRole('region', { name: 'Were you looking for one of these?' });
-  await expect(suggestions.getByRole('link', { name: /Glazy Mouse/ })).toHaveAttribute('href', '/mice/glazed');
+  const mouse = suggestions.getByRole('link', { name: /Glazy Mouse/ });
+  await expect(mouse).toHaveAttribute('href', '/mice/glazed');
+  await expect(mouse.locator('img')).toHaveCSS('border-radius', '0px');
   consoleErrors.splice(0);
 });
 
@@ -94,7 +96,9 @@ test('the items and mice pages arrive with their content, not waiting on JavaScr
   await stubOutsideServices(page);
   await page.goto('/items');
   await expect(page.getByRole('heading', { name: 'Browse by type' })).toBeVisible();
-  await expect(page.locator('a[href="/items/type/weapon"]')).toBeVisible();
+  const weapons = page.getByRole('link', { name: /^Weapon / });
+  await expect(weapons).toBeVisible();
+  await expect(weapons).toHaveAttribute('href', '/items/type/weapon');
   await page.goto('/mice');
   await expect(page.getByRole('heading', { name: 'Browse by group' })).toBeVisible();
   await context.close();
@@ -123,24 +127,44 @@ test('a trap effects link opens on its location, and the list is in the page wit
   }
 });
 
+test('item and mouse descriptions come first in the page and its jump links', async ({ page }) => {
+  for (const [path, id] of [
+    ['/items/acolyte-relic-125000-bonus-loot', 'about-item'],
+    ['/mice/lovely-sports', 'lore'],
+  ]) {
+    await page.goto(path);
+    const firstLink = page.getByRole('navigation', { name: 'On this page' }).getByRole('link').first();
+    await expect(firstLink).toHaveText('Description');
+    await expect(firstLink).toHaveAttribute('href', '#' + id);
+    await expect(page.locator('main h2').first()).toHaveText('Description');
+  }
+  const catchInfo = page.getByRole('region', { name: 'How to catch it' });
+  await expect(catchInfo).toContainText('17.3% attraction');
+  await expect(catchInfo).not.toContainText(/Attraction rate from|Data sources/);
+  await expect(catchInfo).toContainText('All power types');
+  await expect(catchInfo.getByText('19', { exact: true })).toBeVisible();
+});
+
 test('mouse profiles group effective power types and show their game art and minlucks', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 860 });
-  const powers = page.getByRole('list', { name: 'Effective power types' });
+  const powers = page.getByRole('table', { name: 'Effective power types' });
+  const groups = powers.locator('tbody').getByRole('row');
   await page.goto('/mice/bark');
   await expect(powers.locator('img')).toHaveCount(1);
   await expect(powers.locator('img')).toHaveAttribute('src', '/images/power-types/hydro.png');
-  await expect(powers).toContainText('100% effectiveness');
-  await expect(powers).toContainText('Minluck 50');
+  await expect(powers.getByRole('columnheader')).toHaveText(['Power type', 'Effectiveness', 'Minluck']);
+  await expect(groups).toHaveCount(1);
+  await expect(groups.getByRole('rowheader')).toHaveText('Hydro');
+  await expect(groups.getByRole('cell')).toHaveText(['100%', '50']);
   await expect(page.getByText(/can't catch this mouse/)).toHaveCount(0);
 
   await page.goto('/mice/acolyte');
-  const groups = powers.getByRole('listitem');
   await expect(groups).toHaveCount(2);
   await expect(groups.first()).toContainText('Forgotten');
-  await expect(groups.first()).toContainText('175% effectiveness');
+  await expect(groups.first().getByRole('cell')).toHaveText(['175%', '68']);
   await expect(groups.last()).toContainText('Arcane');
   await expect(groups.last()).toContainText('Shadow');
-  await expect(groups.last()).toContainText('Minluck 380');
+  await expect(groups.last().getByRole('cell')).toHaveText(['25%', '380']);
 
   await page.goto('/mice/abominable-snow');
   await expect(page.getByRole('heading', { name: 'Where to find it' })).toHaveCount(0);

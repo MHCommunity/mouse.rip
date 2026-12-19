@@ -7,11 +7,11 @@ import { PAGES } from './pages';
 /** Pages with their tools filled in, so the results get checked as well as the empty form. */
 const FILLED: { name: string; path: string; fill?: (page: Page) => Promise<void> }[] = [
   {
-    name: 'field-guide mouse lookup with no matches',
-    path: '/field-guide/minlucks',
+    name: 'minluck lookup with no matches',
+    path: '/minlucks',
     fill: async (page) => {
-      await page.getByRole('combobox', { name: 'Search for a mouse' }).fill('zyxqqq');
-      await expect(page.getByText(/No matching mice/)).toBeVisible();
+      await page.getByRole('searchbox', { name: 'Search mice or groups' }).fill('zyxqqq');
+      await expect(page.getByText(/No mice match/)).toBeVisible();
     },
   },
   {

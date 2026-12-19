@@ -13,7 +13,7 @@ const buttonClasses =
  * single bad value (a response that has changed shape, a script that failed to load after a deploy) blanks the
  * whole page behind the browser's "Application error".
  */
-export default function PageError({ error, retry }: { error: unknown; retry: () => void }) {
+export default function PageError({ error }: { error: unknown }) {
   useEffect(() => {
     console.error(error);
   }, [error]);
@@ -28,13 +28,6 @@ export default function PageError({ error, retry }: { error: unknown; retry: () 
           className={`${buttonClasses} bg-pink-600 text-white shadow-xs hover:bg-pink-700`}
         >
           Reload the page
-        </button>
-        <button
-          type="button"
-          onClick={() => retry()}
-          className={`${buttonClasses} text-zinc-800 ring-1 ring-zinc-300 hover:ring-zinc-400 dark:text-zinc-200 dark:ring-zinc-700`}
-        >
-          Try again
         </button>
         <Link
           href="/"

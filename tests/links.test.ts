@@ -8,8 +8,8 @@ import path from 'node:path';
 
 import { references, powerPages } from '@/lib/reference';
 import { POWER_TYPES } from '@/lib/power-types';
-import { guideBook, toolArt } from '@/components/field-guide/tools';
-import { previews } from '@/app/field-guide/previews';
+import { pageIconFor, pageIcons } from '@/components/page-icons';
+import { fieldTools, guideBook, toolArt } from '@/components/field-guide/tools';
 import sitemap from '@/app/sitemap';
 import miceGroups from '@/data/generated/mice-groups.json';
 import itemIndex from '@/data/generated/game-items-search.json';
@@ -33,7 +33,9 @@ const urlPath = (file: string) => `/${path.dirname(file)}`.replace(/\/\.$/, '') 
 const staticPages = new Set(pageFiles.map(urlPath));
 /** Pages that only send visitors somewhere else, which a sitemap leaves out. */
 const redirects = new Set(
-  pageFiles.filter((file) => /\bredirect\(/.test(fs.readFileSync(path.join(APP, file), 'utf8'))).map(urlPath),
+  pageFiles
+    .filter((file) => /\b(?:redirect|permanentRedirect)\(/.test(fs.readFileSync(path.join(APP, file), 'utf8')))
+    .map(urlPath),
 );
 
 const classifications = new Set((itemIndex as { classification: string }[]).map((item) => item.classification));
@@ -54,8 +56,6 @@ function resolves(href: string): boolean {
     return false;
   }
   switch (section) {
-    case 'field-guide':
-      return previews.some((example) => example.slug === slug);
     case 'mice':
       return Boolean(getMouseBySlug(slug));
     case 'items':
@@ -88,8 +88,8 @@ describe('the link checker', () => {
     expect(resolves('/locations/meadow')).toBe(true);
     expect(resolves('/images/stats/luck.png')).toBe(true);
     expect(resolves('/mice/not-a-mouse')).toBe(false);
-    expect(resolves('/field-guide/bark')).toBe(true);
-    expect(resolves('/field-guide/not-a-preview')).toBe(false);
+    expect(resolves('/style-guide')).toBe(true);
+    expect(resolves('/field-guide/bark')).toBe(false);
     expect(resolves('/nowhere')).toBe(false);
     expect(resolves('/items/type/nothing')).toBe(false);
   });
@@ -240,6 +240,24 @@ describe('links', () => {
     expect(broken(records.map((record) => record.href))).toEqual([]);
   });
 
+  test('search and the tools directory have icons for every internal destination', () => {
+    const pages = getStaticSearchRecords().filter((record) => record.kind === 'page');
+    const tools = getResourcesByCategory('tool').filter((item) => isInternalPath(item.url));
+    expect(pages.filter(({ href }) => !pageIconFor(href))).toEqual([]);
+    expect(tools.filter(({ url }) => !pageIconFor(url))).toEqual([]);
+    for (const { href } of fieldTools) expect(pageIconFor(href)).toBe(pageIcons[href]);
+    expect(pageIconFor('/catch-rate-estimator?location=meadow')).toBe(pageIcons['/catch-rate-estimator']);
+    expect(pageIconFor('/#timers-heading')).toBe(pageIcons['/#timers-heading']);
+    expect(pageIconFor('/reference/cheese')).toBe(pageIcons['/tools']);
+    expect(pageIconFor('/reference/mechanics')).toBe(pageIcons['/guides']);
+  });
+
+  test('homepage tools each have a distinct icon and color', () => {
+    const icons = fieldTools.map(({ href }) => pageIcons[href]);
+    expect(new Set(icons.map(({ icon }) => icon)).size).toBe(fieldTools.length);
+    expect(new Set(icons.map(({ iconColor }) => iconColor)).size).toBe(fieldTools.length);
+  });
+
   test('every page in the sitemap', () => {
     const entries = sitemap();
     expect(entries.length).toBeGreaterThan(5000);
@@ -247,17 +265,14 @@ describe('links', () => {
     for (const entry of entries) expect(entry.url.startsWith('https://mouse.rip')).toBe(true);
   });
 
-  test('the sitemap lists every public static page and leaves the design experiments out', () => {
+  test('the sitemap lists every public static page, leaving out the style guide and the estimator share path', () => {
     const listed = new Set(sitemap().map((entry) => new URL(entry.url).pathname.replace(/\/$/, '') || '/'));
     expect([...staticPages].filter((page) => !listed.has(page) && !redirects.has(page)).sort()).toEqual([
-      '/field-guide/cabinet',
-      '/field-guide/experiments',
-      '/field-guide/gazette',
-      '/field-guide/observatory',
-      '/field-guide/style-guide',
+      // The estimator's share path: the same page as /catch-rate-estimator, which is the one listed.
+      '/catch-rate-estimator/s',
+      '/style-guide',
     ]);
     expect([...listed].filter((page) => page.startsWith('/field-guide/'))).toEqual([]);
-    expect(broken(previews.map((example) => example.path))).toEqual([]);
   });
 
   test('links written into the pages and components', () => {

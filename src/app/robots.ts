@@ -7,6 +7,5 @@ export default function robots(): MetadataRoute.Robots {
       allow: '/',
     },
     sitemap: 'https://mouse.rip/sitemap.xml',
-    host: 'https://mouse.rip',
   };
 }

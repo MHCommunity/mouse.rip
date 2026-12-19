@@ -21,7 +21,7 @@ test("a page's own card link renders", async ({ page, request }) => {
 
 test('a shared setup has its own signed card and ignores an invented catch rate', async ({ page, request }) => {
   await page.goto(
-    '/catch-rate-estimator?location=fort_rox&stage=Midnight&cheese=crescent_cheese&weapon=dark_magic_mirror_weapon&base=clockwork_base&rate=999',
+    '/catch-rate-estimator/s?location=fort_rox&stage=Midnight&cheese=crescent_cheese&weapon=dark_magic_mirror_weapon&base=clockwork_base&rate=999',
   );
   const rate = await page.locator('#results dd').first().innerText();
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
