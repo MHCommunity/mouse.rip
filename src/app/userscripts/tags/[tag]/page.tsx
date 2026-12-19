@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import React from 'react';
 
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import { SwatchIcon } from '@heroicons/react/20/solid';
 import { PageHeader } from '@/components/page-header';
 import { ItemList } from '@/components/item-list';
 import { pageMetadata } from '@/seo';
@@ -10,7 +11,7 @@ import { pageMetadata } from '@/seo';
 import { getResourcesByCategory } from '@/lib/site-data';
 import { Resource } from '@/types';
 import { UserscriptTagBar } from '@/components/userscript-tag-bar';
-import { userscriptTagCounts, userscriptTagDescription, userscriptTagName } from '@/lib/userscript-tags';
+import { userscriptTagDescription, userscriptTagName, userscriptTagPages } from '@/lib/userscript-tags';
 
 function getUserscriptsByTag(tag: string): Resource[] {
   return getResourcesByCategory('userscript').filter((item) => item.tags?.includes(tag));
@@ -18,7 +19,7 @@ function getUserscriptsByTag(tag: string): Resource[] {
 
 export function generateStaticParams() {
   // Next encodes params when it builds the paths, so pass the tags as-is.
-  return userscriptTagCounts(getResourcesByCategory('userscript')).map(({ tag }) => ({ tag }));
+  return userscriptTagPages(getResourcesByCategory('userscript')).map(({ tag }) => ({ tag }));
 }
 
 export const dynamicParams = false;
@@ -40,7 +41,8 @@ export default async function UserscriptTagPage({ params }: { params: Promise<{ 
   const decoded = decodeURIComponent(tag);
   const items = getUserscriptsByTag(decoded);
 
-  if (!items.length) {
+  // Only tags on two or more scripts have a page (see userscriptTagPages).
+  if (items.length < 2) {
     notFound();
   }
 
@@ -55,6 +57,8 @@ export default async function UserscriptTagPage({ params }: { params: Promise<{ 
       />
 
       <PageHeader
+        icon={SwatchIcon}
+        iconColor="purple"
         title={`${userscriptTagName(decoded)} userscripts`}
         description={userscriptTagDescription(decoded)}
         count={items.length}

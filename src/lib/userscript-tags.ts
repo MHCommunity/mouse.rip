@@ -56,3 +56,8 @@ export function userscriptTagCounts(scripts: { tags?: string[] }[]): { tag: stri
     .map(([tag, count]) => ({ tag, count }))
     .sort((a, b) => b.count - a.count || userscriptTagName(a.tag).localeCompare(userscriptTagName(b.tag)));
 }
+
+/** The tags that get a page: those on two or more scripts. A page for a tag on one script repeats that script's page. */
+export function userscriptTagPages(scripts: { tags?: string[] }[]): { tag: string; count: number }[] {
+  return userscriptTagCounts(scripts).filter(({ count }) => count > 1);
+}

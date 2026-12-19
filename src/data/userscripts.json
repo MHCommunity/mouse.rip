@@ -233,7 +233,7 @@
     "mhImproved": true
   },
   {
-    "id": "floting-islands-priority-calculator",
+    "id": "floating-islands-priority-calculator",
     "name": "Floating Islands Priority Calculator",
     "description": "Scores each power type's islands on your Floating Islands board and highlights the best one.",
     "url": "https://greasyfork.org/en/scripts/411180-mousehunt-floting-islands-priority-calculator",

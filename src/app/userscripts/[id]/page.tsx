@@ -4,13 +4,14 @@ import { getResourcesByCategory } from '@/lib/site-data';
 
 import React from 'react';
 
-import { ArrowRightIcon } from '@heroicons/react/20/solid';
+import { ArrowRightIcon, SwatchIcon } from '@heroicons/react/20/solid';
+import { Badge } from '@/components/badge';
 import { BadgeButton } from '@/components/badge-button';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { PageHeader } from '@/components/page-header';
 import { PageLink } from '@/components/page-link';
 import { pageMetadata } from '@/seo';
-import { userscriptTagName } from '@/lib/userscript-tags';
+import { userscriptTagName, userscriptTagPages } from '@/lib/userscript-tags';
 
 /** Only userscripts get a page here; other resources share the same id space. */
 function getUserscript(id: string) {
@@ -55,6 +56,8 @@ export default async function UserscriptPage({ params }: { params: Promise<{ id:
     notFound();
   }
 
+  const tagPages = new Set(userscriptTagPages(getResourcesByCategory('userscript')).map(({ tag }) => tag));
+
   return (
     <div className="max-w-3xl">
       <Breadcrumbs
@@ -62,17 +65,23 @@ export default async function UserscriptPage({ params }: { params: Promise<{ id:
       />
 
       <div className="mt-6">
-        <PageHeader title={item.name} description={item.description} />
+        <PageHeader icon={SwatchIcon} iconColor="purple" title={item.name} description={item.description} />
       </div>
 
       {/* Tags */}
       {item.tags && item.tags.length > 0 && (
         <div className="flex flex-wrap gap-2">
-          {[...new Set(item.tags)].map((tag) => (
-            <BadgeButton key={tag} href={`/userscripts/tags/${encodeURIComponent(tag)}`} color="zinc">
-              {userscriptTagName(tag)}
-            </BadgeButton>
-          ))}
+          {[...new Set(item.tags)].map((tag) =>
+            tagPages.has(tag) ? (
+              <BadgeButton key={tag} href={`/userscripts/tags/${encodeURIComponent(tag)}`} color="zinc">
+                {userscriptTagName(tag)}
+              </BadgeButton>
+            ) : (
+              <Badge key={tag} color="zinc">
+                {userscriptTagName(tag)}
+              </Badge>
+            ),
+          )}
         </div>
       )}
 
