@@ -43,4 +43,16 @@ const records = [
   ...gameItemRecordsFor(items),
   ...(mice as IndexedMouse[]).map(toMouseRecord),
 ].filter(({ href, external }) => (external ? href.startsWith('https://') : paths.has(new URL(href, origin).pathname)));
-writeFileSync(root + '/search-records.json', JSON.stringify(records));
+// Ranking only needs the text, weights and grouping. Keep display assets and inline facts in the browser index.
+const index = records.map(({ id, group, kind, title, subtitle, href, external, keywords, weighting }) => ({
+  id,
+  group,
+  kind,
+  title,
+  subtitle,
+  href,
+  external,
+  keywords,
+  weighting,
+}));
+writeFileSync(root + '/search-records.json', JSON.stringify(index));

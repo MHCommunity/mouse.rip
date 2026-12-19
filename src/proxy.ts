@@ -7,8 +7,12 @@ let files: Set<string> | undefined;
 
 export async function proxy(request: Request) {
   const url = new URL(request.url);
-  if (!isDocumentRequest(request, url)) return NextResponse.next();
-  files ??= new Set<string>(JSON.parse(await readAsset('/manifest.json')));
+  // Dynamic search supplies its own discovery headers and needs only the search index.
+  if (!isDocumentRequest(request, url) || url.pathname === '/.well-known/search') return NextResponse.next();
+  if (!files) {
+    files = new Set<string>(JSON.parse(await readAsset('/manifest.json')));
+    console.info({ message: 'Agent index loaded', index: 'manifest', entries: files.size });
+  }
   const route = matchDocument(request, files, url);
   if (!route) {
     const response = NextResponse.next();

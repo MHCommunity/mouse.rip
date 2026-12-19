@@ -48,6 +48,9 @@ jobs:
         run: bun install --frozen-lockfile
       - name: Build and deploy
         run: bun run deploy
+      - name: Measure agent requests after deployment
+        continue-on-error: true
+        run: bun run measure:agents https://mouse.rip | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Verify agent responses after deployment
         run: |
           for attempt in 1 2 3; do

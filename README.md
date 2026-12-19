@@ -67,9 +67,14 @@ To check a running production build, use the printed preview URL in a second ter
 ```bash
 bun run check:agents
 bun run check:agents http://localhost:8787
+bun run measure:agents http://localhost:8787
 ```
 
 The HTTP check samples HTML and Markdown in alternating order, tests cache revalidation, and exercises discovery, search, robots rules and every calculator example. The browser suite runs it against the test server. The deploy workflow repeats it on mouse.rip after publishing. If the public responses differ, check Cloudflare cache rules, managed robots settings and automatic Markdown conversion before changing the generated files.
+
+The deploy summary reports the first request and the median of five repeats for HTML, Markdown and search. This includes network time. The first request can reach an existing Worker. For a local startup measurement, run the timing command against a fresh preview before any other requests.
+
+In Cloudflare Workers Logs, filter by `$workers.scriptVersion.id` and group by `$workers.event.request.path`. Compare `$workers.cpuTimeMs` and `$workers.wallTimeMs` for `/.well-known/search` across releases. Match `Agent index loaded` events to invocations by request ID to isolate requests that loaded the manifest or search index. These events contain only the index name and entry count.
 
 ## Field guide design
 

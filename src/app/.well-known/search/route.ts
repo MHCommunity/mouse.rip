@@ -14,7 +14,10 @@ export async function GET(request: Request) {
     const error = 'Supply q (1–100 characters) and optionally format=markdown or format=json.';
     return respond(json ? JSON.stringify({ error }) : error, 400);
   }
-  records ??= JSON.parse(await readAsset('/search-records.json')) as SearchRecord[];
+  if (!records) {
+    records = JSON.parse(await readAsset('/search-records.json')) as SearchRecord[];
+    console.info({ message: 'Agent index loaded', index: 'search', entries: records.length });
+  }
   const results = searchRecords(records, q, 10).map(({ title, kind, href, external, subtitle }) => ({
     title,
     kind,

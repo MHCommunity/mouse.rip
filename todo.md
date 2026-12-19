@@ -27,5 +27,5 @@ The crawler policy allows search and user-directed assistance and declines model
 - [x] Cover every map clue and flag closed event areas. Fix vine quantities and catch-rate units. Reject invalid calculator values.
 - [x] Restore anchored search results and shared setup page reads. Keep Next.js navigation separate from Markdown.
 - [x] Share glossary definitions, preserve guide table separators and add snapshot dates and sources.
-- [ ] Measure Worker startup and search performance, with monitoring available after deployment.
+- [x] Measure Worker startup and search performance, with monitoring available after deployment.
 - [ ] Check actual answers and repeat the build, browser, accessibility and Worker checks.
