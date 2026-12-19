@@ -128,7 +128,7 @@ export default async function ItemTypePage({ params }: { params: Promise<{ type:
             </>
           ) : (
             <>
-              {CLASSIFICATION_DESCRIPTIONS[type] ?? `All ${label.toLowerCase()} in MouseHunt.`}{' '}
+              {CLASSIFICATION_DESCRIPTIONS[type]}{' '}
               <Link href={`/items?type=${type}`} className="font-semibold text-(--plum) underline underline-offset-2">
                 Search or filter
               </Link>

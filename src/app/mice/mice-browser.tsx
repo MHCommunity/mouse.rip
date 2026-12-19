@@ -85,9 +85,7 @@ export function MiceBrowser({
     window.history.replaceState(null, '', next ? `?${next}` : window.location.pathname);
   }, [activePower, query, syncUrl]);
 
-  // A soft navigation (the sidebar's Mice link, a /mice?weakto= link) changes the
-  // URL out from under us; adopt it so the browser doesn't stay stuck on the
-  // filter the visitor navigated away from.
+  // Client-side navigation can change the URL filters without remounting this component.
   useEffect(() => {
     if (search === written.current) return;
     const next = filtersFromUrl(new URLSearchParams(search));
@@ -180,15 +178,16 @@ export function MiceBrowser({
           </div>
         ) : results.length === 0 ? (
           <p className="mt-10 text-sm text-zinc-600 dark:text-zinc-400">
-            No mice match
-            {query.trim() && <> "{query.trim()}"</>}
-            {activePower && <> weak to {powerTypeLabel(activePower)}</>}.
+            No matches
+            {query.trim() && <> for "{query.trim()}"</>}
+            {activePower && <> among mice weak to {powerTypeLabel(activePower)}</>}.
           </p>
         ) : (
           <>
             {activePower && (
               <p className="mt-6 text-sm text-zinc-600 dark:text-zinc-400">
-                Mice that every power type works on equally, such as Glazy Mouse and Brown Mouse, aren’t listed.
+                This filter skips mice like Glazy Mouse and Brown Mouse because every power type is equally effective
+                against them.
               </p>
             )}
             <ul className={activePower ? 'mt-4 flex flex-wrap gap-2' : 'mt-8 flex flex-wrap gap-2'}>

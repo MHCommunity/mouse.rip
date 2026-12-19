@@ -184,8 +184,8 @@ export function ConvertibleContents({ itemId, rows }: { itemId: number; rows: Co
               </>
             ) : (
               <>
-                , and it last sold for <span className="tabular-nums">{formatGold(own.price)} gold</span> on the
-                Marketplace, on {formatPriceDate(own.date!)}
+                . Its last Marketplace sale was <span className="tabular-nums">{formatGold(own.price)} gold</span> on{' '}
+                {formatPriceDate(own.date!)}
               </>
             ))}
           .{' '}

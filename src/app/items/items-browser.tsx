@@ -124,9 +124,7 @@ export function ItemsBrowser({
     return () => clearTimeout(timer);
   }, [active, query, tradableOnly, tag, sub, syncUrl]);
 
-  // A soft navigation (the sidebar's Items link, a /items?type= card) changes the
-  // URL out from under us; adopt it so the browser doesn't stay stuck on the
-  // filter the visitor navigated away from.
+  // Client-side navigation can change the URL filters without remounting this component.
   useEffect(() => {
     if (search === written.current) return;
     const next = filtersFromUrl(new URLSearchParams(search), classificationOrder);
@@ -212,9 +210,8 @@ export function ItemsBrowser({
     return out;
   }, [items, counts, matchingItems]);
 
-  // Broad filters (a whole type, tradable only) can match thousands of items, so
-  // render the first ROW_LIMIT until asked. Changing the filters re-caps it. The count is kept across a visit to
-  // an item's page and Back, so "Show all" doesn't have to be pressed again to return to the same item.
+  // Broad filters can match thousands of items. Remember the expanded count for Back,
+  // but start each new filter at ROW_LIMIT.
   const filterKey = [debouncedQuery.trim(), active, sub, tradableOnly, tag].join('|');
   const [limit, setLimit] = useRememberedCount(
     syncUrl ? `items|${filterKey}` : null,
