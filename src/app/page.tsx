@@ -2,7 +2,6 @@ import { PageIcon } from '@/components/page-header';
 import { pageIcons } from '@/components/page-icons';
 import { fieldTools } from '@/components/field-guide/tools';
 import { ArrowRightIcon, ArrowUpRightIcon } from '@heroicons/react/20/solid';
-import { preload } from 'react-dom';
 
 import { GameImage } from '@/components/game-image';
 import { Link } from '@/components/site-link';
@@ -74,12 +73,23 @@ export default function Home() {
     ['userscripts', 'Userscripts', getResourcesByCategory('userscript').length],
     ['spreadsheets', 'Spreadsheets', getResourcesByCategory('spreadsheet').length],
   ] as const;
-  // The hero's map is the largest thing on screen and comes from the stylesheet, so the browser wouldn't start on it
-  // until the CSS had loaded.
-  preload('/images/field-guide/gnawnia-map.webp', { as: 'image', fetchPriority: 'high' });
   return (
     <>
       <section className={styles.hero}>
+        {/* Decorative, and the largest thing on screen. Phones get a smaller file: the map is a faded strip there, so
+            the sizes below ask for less than the screen's full width. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          className={styles.map}
+          alt=""
+          fetchPriority="high"
+          decoding="async"
+          width={1260}
+          height={1020}
+          src="/images/field-guide/gnawnia-map.webp"
+          srcSet="/images/field-guide/gnawnia-map-640.webp 640w, /images/field-guide/gnawnia-map-960.webp 960w, /images/field-guide/gnawnia-map.webp 1260w"
+          sizes="(max-width: 42rem) 60vw, 55vw"
+        />
         <div className={styles.wrap}>
           <div className={styles.intro}>
             <h1>MouseHunt guides, tools and resources</h1>

@@ -224,12 +224,16 @@
   isolation: isolate;
   border-bottom: 1px solid var(--brass);
 }
-.hero::before {
-  content: '';
+/* The map is an <img>, so the browser can pick a size for the screen and start on it before the stylesheet loads. */
+.hero .map {
   position: absolute;
   z-index: -1;
-  inset: 0 0 0 45%;
-  background: url('/images/field-guide/gnawnia-map.webp') center 49% / cover no-repeat;
+  top: 0;
+  left: 45%;
+  width: 55%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 49%;
   mask-image: linear-gradient(to right, transparent, black 43%);
 }
 .hero .wrap {
@@ -622,7 +626,7 @@
     color: #fff8d6;
     --plum: #f3bde3;
   }
-  :global(:root:not([data-theme='light'])) .hero::before {
+  :global(:root:not([data-theme='light'])) .hero .map {
     opacity: 0.7;
   }
   :global(:root:not([data-theme='light'])) .intro .search {
@@ -664,7 +668,7 @@
   color: #fff8d6;
   --plum: #f3bde3;
 }
-:global(:root[data-theme='dark']) .hero::before {
+:global(:root[data-theme='dark']) .hero .map {
   opacity: 0.7;
 }
 :global(:root[data-theme='dark']) .intro .search {
@@ -697,9 +701,10 @@
   color: color-mix(in srgb, var(--fill), white 52%);
 }
 @media (min-width: 100rem) {
-  .hero::before {
+  .hero .map {
     left: calc(50% - 5rem);
-    background-position: center 48%;
+    width: calc(50% + 5rem);
+    object-position: center 48%;
   }
 }
 @media (max-width: 75rem) {
@@ -865,8 +870,11 @@
   .hero {
     --map-height: min(42vw, 14rem);
   }
-  .hero::before {
-    inset: auto 0 0;
+  .hero .map {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    width: 100%;
     height: var(--map-height);
     mask-image: linear-gradient(to bottom, transparent, black 28%);
   }
