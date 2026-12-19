@@ -54,17 +54,26 @@ export function MapPlannerFromUrl({ places }: { places: Record<string, Place> })
     .split(',')
     .map((id) => Number.parseInt(id, 10))
     .filter((id) => id > 0);
-  return <MapPlanner places={places} initialIds={initialIds} syncUrl />;
+  // Names the planner didn't recognize, kept so a reload or a shared link still shows what to correct.
+  const initialOther = (searchParams.get('other') ?? '')
+    .split(',')
+    .map((name) => name.trim().slice(0, 60))
+    .filter(Boolean)
+    .slice(0, 30);
+  return <MapPlanner places={places} initialIds={initialIds} initialOther={initialOther} syncUrl />;
 }
 
 export function MapPlanner({
   places,
   initialIds,
+  initialOther = [],
   syncUrl,
 }: {
   places: Record<string, Place>;
   /** Mice from a shared ?mice= link. */
   initialIds: number[];
+  /** Unrecognized names from the same link. */
+  initialOther?: string[];
   /** Off for the prerendered fallback, which mustn't rewrite a link it couldn't read. */
   syncUrl: boolean;
 }) {
@@ -77,6 +86,7 @@ export function MapPlanner({
 
   // A shared link's mice, kept from the first render so the load below fills them in once.
   const linkedIds = useRef(initialIds);
+  const linkedOther = useRef(initialOther);
   const textRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -87,7 +97,7 @@ export function MapPlanner({
         setMice(loadedMice);
         setData(loadedData);
         const byId = new Map(loadedMice.map((mouse) => [mouse.id, mouse]));
-        const names = linkedIds.current.map((id) => byId.get(id)?.name).filter(Boolean);
+        const names = [...linkedIds.current.map((id) => byId.get(id)?.name).filter(Boolean), ...linkedOther.current];
         if (names.length > 0) setText((current) => current || names.join('\n'));
       })
       .catch(() => alive && setLoadFailed(true));
@@ -107,9 +117,11 @@ export function MapPlanner({
     const params = new URLSearchParams(window.location.search);
     if (matched.length > 0) params.set('mice', matched.map((mouse) => mouse.id).join(','));
     else params.delete('mice');
+    if (unmatched.length > 0) params.set('other', unmatched.join(','));
+    else params.delete('other');
     const next = params.toString();
     window.history.replaceState(null, '', next ? `?${next}` : window.location.pathname);
-  }, [matched, mice, syncUrl]);
+  }, [matched, unmatched, mice, syncUrl]);
 
   // The closest mouse to each name that matched nothing, to offer in its place.
   const suggestions = useMemo(
