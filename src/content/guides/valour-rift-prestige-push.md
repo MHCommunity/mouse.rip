@@ -54,7 +54,7 @@ Where Ultimate Charms come from, so you can plan your [Ultimate Charm](/items/ul
 
 - [Sunken City](/locations/sunken-city) Lair of the Ancients (LotA) (5%)
 - [Retired Minotaur](/mice/retired-minotaur) (1.6%, 3 Ultimate Charms per drop)
-- Kalor (0–3 Ultimate Charms per tonic'd WF Nest)
+- Kalor'ignis of the Geyser (0–3 Ultimate Charms per Dragon Nest built with Wildfire Queso in an Epic Eruption, with Wild Tonic active)
 - [Consumed Charm Tinkerer](/mice/empyrean-charm-hoarder) (1%)
 - [Monster of the Meteor](/mice/monster-of-the-meteor) (0.5%) and [Heart of the Meteor](/mice/heart-of-the-meteor)
 - Ful'Mina (0.25%)
