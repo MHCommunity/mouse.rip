@@ -55,28 +55,6 @@
   gap: var(--space-3);
   margin-top: var(--space-6);
 }
-.primary.primary {
-  margin-top: 0;
-  padding: 0.8rem 1.2rem;
-  font-size: 1.05rem;
-}
-.secondary {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  padding: 0.8rem 1.2rem;
-  background: var(--panel);
-  color: var(--ink);
-  border: 2px solid var(--line);
-  border-radius: var(--radius-control);
-  box-shadow: 0 3px var(--shade);
-  font-size: 1.05rem;
-  font-weight: 700;
-}
-.secondary:hover {
-  color: var(--plum);
-  border-color: var(--plum);
-}
 .actions svg {
   width: 1.1rem;
   height: 1.1rem;

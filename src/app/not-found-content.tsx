@@ -1,5 +1,6 @@
 'use client';
 
+import { buttonVariants } from '@/components/ui/button';
 import { Link } from '@/components/site-link';
 
 import dynamic from 'next/dynamic';
@@ -74,11 +75,7 @@ export function NotFoundContent() {
         <SearchBar />
       </div>
 
-      {/* A plain link: the shared Button's link mode breaks prerendering. */}
-      <Link
-        href="/"
-        className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-pink-600 px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-pink-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-900"
-      >
+      <Link href="/" className={buttonVariants({ variant: 'outline', className: 'mt-6' })}>
         <Icon name="home" className="size-4" />
         Back to home
       </Link>

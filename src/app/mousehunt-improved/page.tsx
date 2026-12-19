@@ -1,11 +1,10 @@
+import { buttonVariants } from '@/components/ui/button';
 import { ArrowUpRightIcon } from '@heroicons/react/20/solid';
-import clsx from 'clsx';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import React from 'react';
 
 import { Breadcrumbs } from '@/components/breadcrumbs';
-import controls from '@/components/field-guide/controls.module.css';
 import { JsonLd } from '@/components/json-ld';
 import { getResourcesByCategory } from '@/lib/site-data';
 import { pageMetadata } from '@/seo';
@@ -95,7 +94,7 @@ function InstallButtons({ install }: { install: { browser: string; url: string }
   return (
     <div className={styles.actions}>
       {install.map(({ browser, url }, index) => (
-        <Out key={browser} href={url} className={index === 0 ? clsx(controls.cta, styles.primary) : styles.secondary}>
+        <Out key={browser} href={url} className={buttonVariants({ variant: index === 0 ? 'default' : 'outline' })}>
           Add to {browser}
           <ArrowUpRightIcon aria-hidden="true" />
         </Out>

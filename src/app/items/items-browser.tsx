@@ -1,5 +1,7 @@
 'use client';
 
+import { HEADLINE_PANEL } from '@/components/panel';
+import { buttonVariants } from '@/components/ui/button';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import { Link } from '@/components/site-link';
@@ -311,11 +313,7 @@ export function ItemsBrowser({
       )}
       {tag && (
         <div className="mt-3">
-          <button
-            type="button"
-            onClick={() => setTag(null)}
-            className="inline-flex items-center gap-1.5 rounded-md bg-pink-600 px-2 py-1 text-xs font-medium text-white transition hover:bg-pink-700"
-          >
+          <button type="button" onClick={() => setTag(null)} className={buttonVariants({ variant: 'outline' })}>
             Tagged "{tag.replaceAll('_', ' ')}"<span aria-hidden="true">×</span>
             <span className="sr-only">Clear tag filter</span>
           </button>
@@ -330,7 +328,7 @@ export function ItemsBrowser({
               <Link
                 key={key}
                 href={`/items/type/${key}`}
-                className="group flex flex-col rounded-2xl bg-white p-4 text-left shadow-xs ring-1 ring-zinc-200 transition hover:-translate-y-0.5 hover:shadow-md hover:ring-pink-300 motion-reduce:transform-none dark:bg-zinc-900 dark:ring-zinc-800 dark:hover:ring-pink-800"
+                className={`group flex flex-col p-4 text-left transition hover:-translate-y-0.5 hover:shadow-md hover:ring-pink-300 motion-reduce:transform-none dark:hover:ring-pink-800 ${HEADLINE_PANEL}`}
               >
                 <span className="flex items-start gap-3">
                   {TYPE_ART[key] && (

@@ -1,5 +1,6 @@
 'use client';
 
+import { HEADLINE_PANEL } from '@/components/panel';
 import { ArrowUpRightIcon } from '@heroicons/react/20/solid';
 import React, { useEffect, useMemo, useState } from 'react';
 
@@ -333,7 +334,7 @@ function MarketCard({ itemId, data }: { itemId: number; data: MarkethuntResponse
   const low = window.reduce((best, point) => (point.price < best.price ? point : best), window[0]);
 
   return (
-    <div className="mt-4 rounded-2xl bg-white p-4 shadow-xs ring-1 ring-zinc-200 sm:p-5 dark:bg-zinc-900 dark:ring-zinc-800">
+    <div className={`mt-4 p-4 sm:p-5 ${HEADLINE_PANEL}`}>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <div className="text-3xl font-semibold text-zinc-900 tabular-nums dark:text-white">

@@ -1,5 +1,6 @@
 'use client';
 
+import { HEADLINE_PANEL } from '@/components/panel';
 import React, { useState } from 'react';
 
 import { SearchField } from '@/components/field-guide/search-field';
@@ -67,7 +68,7 @@ export function RiddleFinder({ locations }: { locations: RiddleLocation[] }) {
           {shown.map((location) => (
             <div
               key={location.envId}
-              className="group flex flex-col rounded-2xl bg-white p-5 shadow-xs ring-1 ring-zinc-200 transition-shadow hover:shadow-md dark:bg-zinc-900 dark:ring-zinc-800"
+              className={`group flex flex-col p-5 transition-shadow hover:shadow-md ${HEADLINE_PANEL}`}
             >
               <div className="flex items-center gap-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}

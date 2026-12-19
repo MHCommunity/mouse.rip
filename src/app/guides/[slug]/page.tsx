@@ -1,3 +1,4 @@
+import { HEADLINE_PANEL } from '@/components/panel';
 import { notFound } from 'next/navigation';
 
 import { Breadcrumbs } from '@/components/breadcrumbs';
@@ -120,10 +121,7 @@ export default async function Guide({ params }: { params: Promise<{ slug: string
       <PageHeader title={guide.name} description={guide.description} icon={AcademicCapIcon} iconColor="pink" />
 
       {sections.length > 0 && (
-        <nav
-          aria-labelledby="contents-heading"
-          className="mb-8 rounded-2xl bg-white p-4 shadow-xs ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800"
-        >
+        <nav aria-labelledby="contents-heading" className={`mb-8 p-4 ${HEADLINE_PANEL}`}>
           <h2 id="contents-heading" className="text-sm font-semibold text-zinc-900 dark:text-white">
             Contents
           </h2>

@@ -1,5 +1,6 @@
 'use client';
 
+import { HEADLINE_PANEL } from '@/components/panel';
 import React, { useRef, useState, useSyncExternalStore } from 'react';
 import { ChevronDownIcon } from '@heroicons/react/20/solid';
 import { usePathname } from 'next/navigation';
@@ -126,7 +127,7 @@ export function EffectsBrowser({ locations, shared }: BrowserProps) {
           {shared.length > 0 && (
             <section aria-labelledby="shared-effects-heading">
               <SectionHeading id="shared-effects-heading">In many locations</SectionHeading>
-              <dl className="mt-4 divide-y divide-zinc-100 rounded-2xl bg-white px-5 shadow-xs ring-1 ring-zinc-200 dark:divide-zinc-800 dark:bg-zinc-900 dark:ring-zinc-800">
+              <dl className={`mt-4 divide-y divide-zinc-100 px-5 dark:divide-zinc-800 ${HEADLINE_PANEL}`}>
                 {shared.map((effect) => (
                   <div
                     key={effect.key}
@@ -178,10 +179,7 @@ export function EffectsBrowser({ locations, shared }: BrowserProps) {
                 if (cards.length === 0) return null;
                 const effectCount = cards.reduce((sum, { effects }) => sum + effects.length, 0);
                 return (
-                  <details
-                    key={region}
-                    className="group rounded-2xl bg-white shadow-xs ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800"
-                  >
+                  <details key={region} className={`group ${HEADLINE_PANEL}`}>
                     <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-5 py-3 hover:bg-pink-50/50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:hover:bg-pink-950/20 [&::-webkit-details-marker]:hidden">
                       <span>
                         <span className="block text-sm font-semibold text-zinc-900 dark:text-zinc-100">{region}</span>
@@ -221,7 +219,7 @@ function LocationCard({
   heading?: 'h2' | 'h3';
 }) {
   return (
-    <div className="rounded-2xl bg-white shadow-xs ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">
+    <div className={HEADLINE_PANEL}>
       <LocationEffects location={location} effects={effects} heading={heading} />
     </div>
   );

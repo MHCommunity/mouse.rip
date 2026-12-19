@@ -1,5 +1,6 @@
 'use client';
 
+import { HEADLINE_PANEL } from '@/components/panel';
 import clsx from 'clsx';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
@@ -203,7 +204,7 @@ export function RankingsTable({
         </div>
       </div>
 
-      <div className="mt-4 overflow-x-auto rounded-2xl bg-white shadow-xs ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">
+      <div className={`mt-4 overflow-x-auto ${HEADLINE_PANEL}`}>
         {/* Fixed column widths: more rows load as the page scrolls, and with widths taken from the content a longer
             name further down would re-flow every row already on screen. */}
         <table className="w-full table-fixed text-sm">

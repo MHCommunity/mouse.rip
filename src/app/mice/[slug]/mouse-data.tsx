@@ -1,3 +1,4 @@
+import { Table, TableHeader, TableBody } from '@/components/ui/table';
 import mapIds from '@/data/generated/map-ids.json';
 import lookup from '@/data/generated/name-lookup.json';
 import { eggsByMouse } from '@/lib/spring-eggs';
@@ -96,8 +97,8 @@ function AttractionTable({
       rows={rows.length}
       className="bg-white shadow-xs ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800"
     >
-      <table className="w-full text-sm">
-        <thead className="bg-zinc-50 text-left text-xs text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400">
+      <Table>
+        <TableHeader className="text-left text-xs text-muted-foreground">
           <tr>
             {showLocation && (
               <th scope="col" className="px-3 py-2 font-medium sm:px-4">
@@ -121,8 +122,8 @@ function AttractionTable({
               Sample
             </th>
           </tr>
-        </thead>
-        <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+        </TableHeader>
+        <TableBody className="divide-y divide-border">
           {rows.map((row, index) => (
             <tr key={`${row.location}-${row.stage}-${row.cheese}-${row.charm}-${index}`}>
               {showLocation && (
@@ -164,8 +165,8 @@ function AttractionTable({
               </td>
             </tr>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </ScrollTable>
   );
 }
@@ -214,8 +215,8 @@ function DropsTable({ rows, showLocation }: { rows: MouseDrop[]; showLocation: b
       rows={rows.length}
       className="bg-white shadow-xs ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800"
     >
-      <table className="w-full text-sm">
-        <thead className="bg-zinc-50 text-left text-xs text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400">
+      <Table>
+        <TableHeader className="text-left text-xs text-muted-foreground">
           <tr>
             <th scope="col" className="px-3 py-2 font-medium sm:px-4">
               Item
@@ -236,8 +237,8 @@ function DropsTable({ rows, showLocation }: { rows: MouseDrop[]; showLocation: b
               Sample
             </th>
           </tr>
-        </thead>
-        <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+        </TableHeader>
+        <TableBody className="divide-y divide-border">
           {rows.map((row) => (
             <tr key={row.id}>
               <td className="px-3 py-2 align-top sm:px-4">
@@ -277,8 +278,8 @@ function DropsTable({ rows, showLocation }: { rows: MouseDrop[]; showLocation: b
               <td className="cell-extra">{formatCount(row.catches, 'catch', 'catches')}</td>
             </tr>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </ScrollTable>
   );
 }

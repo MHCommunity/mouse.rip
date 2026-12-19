@@ -1,5 +1,6 @@
 'use client';
 
+import { HEADLINE_PANEL } from '@/components/panel';
 import { PowerFilter } from '@/components/field-guide/power-filter';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
@@ -229,7 +230,7 @@ export function MiceBrowser({
               <Link
                 key={group.slug}
                 href={`/groups/${group.slug}`}
-                className="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-xs ring-1 ring-zinc-200 transition-colors hover:ring-pink-300 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:bg-zinc-900 dark:ring-zinc-800 dark:hover:ring-pink-800"
+                className={`group flex flex-col overflow-hidden transition-colors hover:ring-pink-300 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:hover:ring-pink-800 ${HEADLINE_PANEL}`}
               >
                 {/* The game's banner for the group: its mice, painted together. */}
                 <GameImage

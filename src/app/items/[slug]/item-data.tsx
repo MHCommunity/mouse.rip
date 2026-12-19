@@ -1,3 +1,4 @@
+import { HEADLINE_PANEL } from '@/components/panel';
 import React from 'react';
 
 import { Link } from '@/components/site-link';
@@ -298,10 +299,7 @@ function MapRelations({
       <SectionHeading id="item-maps">{isScrollCase ? 'Maps it opens' : 'Which map awards it'}</SectionHeading>
       <div className="mt-4 space-y-3">
         {relations.map((relation) => (
-          <div
-            key={`${relation.map.mhctId}-${relation.scrollCase.id}`}
-            className="rounded-2xl bg-white p-4 shadow-xs ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800"
-          >
+          <div key={`${relation.map.mhctId}-${relation.scrollCase.id}`} className={`p-4 ${HEADLINE_PANEL}`}>
             <div className="flex flex-wrap items-baseline gap-x-2">
               <span className="font-semibold tracking-tight text-zinc-900 dark:text-white">{relation.map.name}</span>
               {!isScrollCase && (

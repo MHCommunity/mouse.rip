@@ -1,3 +1,4 @@
+import { HEADLINE_PANEL } from '@/components/panel';
 import { notFound } from 'next/navigation';
 import React from 'react';
 
@@ -311,7 +312,7 @@ export default async function Location({ params }: { params: Promise<{ id: strin
               Compare effects across locations
             </Link>
           </p>
-          <div className="mt-4 overflow-hidden rounded-2xl bg-white shadow-xs ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">
+          <div className={`mt-4 overflow-hidden ${HEADLINE_PANEL}`}>
             <table className="w-full text-sm">
               <thead className="border-b border-zinc-200 bg-zinc-50 text-left text-xs text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-400">
                 <tr>

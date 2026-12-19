@@ -1,3 +1,5 @@
+import { HEADLINE_PANEL } from '@/components/panel';
+import { buttonVariants } from '@/components/ui/button';
 import { notFound } from 'next/navigation';
 
 import { getResourcesByCategory } from '@/lib/site-data';
@@ -93,12 +95,7 @@ export default async function UserscriptPage({ params }: { params: Promise<{ id:
 
       <div className="mt-6">
         {/* The install page is another site, so a plain outbound link (the shared Button's link mode breaks prerendering). */}
-        <a
-          href={item.url || '#'}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-pink-600 px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-pink-700 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-900"
-        >
+        <a href={item.url || '#'} target="_blank" rel="noopener noreferrer" className={buttonVariants()}>
           {item.source ? `Install via ${item.source}` : 'Install script'}
           <ArrowRightIcon className="size-4" aria-hidden="true" />
           <span className="sr-only"> (opens in a new tab)</span>
@@ -107,7 +104,7 @@ export default async function UserscriptPage({ params }: { params: Promise<{ id:
 
       <section
         aria-labelledby="how-to-heading"
-        className="mt-10 rounded-2xl bg-white p-5 text-sm/6 text-zinc-700 shadow-xs ring-1 ring-zinc-200 sm:p-6 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-800"
+        className={`mt-10 p-5 text-sm/6 text-zinc-700 sm:p-6 dark:text-zinc-300 ${HEADLINE_PANEL}`}
       >
         <h2 id="how-to-heading" className="text-lg font-semibold text-zinc-950 dark:text-white">
           How to install this script

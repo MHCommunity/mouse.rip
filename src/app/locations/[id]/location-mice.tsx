@@ -1,3 +1,4 @@
+import { HEADLINE_PANEL } from '@/components/panel';
 import { PowerTypeSet } from '@/components/power-type';
 import 'server-only';
 
@@ -170,10 +171,7 @@ export function LocationMice({
 
         <div className="mt-4 space-y-4">
           {groups.map((group) => (
-            <div
-              key={group.cheese ?? 'none'}
-              className="overflow-hidden rounded-2xl bg-white shadow-xs ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800"
-            >
+            <div key={group.cheese ?? 'none'} className={`overflow-hidden ${HEADLINE_PANEL}`}>
               <div className="flex items-center justify-between gap-3 border-b border-zinc-200 bg-zinc-50 px-3 py-2 text-sm sm:px-4 dark:border-zinc-800 dark:bg-zinc-900/60">
                 <h3 className="flex min-w-0 flex-wrap items-center gap-x-2 font-semibold">
                   <CheeseTitle cheese={group.cheese} />
