@@ -48,7 +48,7 @@ For custom social cards on mouse, item, group, location, and tool pages, set `OG
 
 ## Field guide design
 
-The [style guide](STYLEGUIDE.md) covers branding, shared components and how to present hunting data. Run the development server and open the [interactive guide](http://localhost:3000/field-guide/style-guide) to try the components, download the tokens and compare page designs.
+The [style guide](STYLEGUIDE.md) covers branding, shared components and how to present hunting data. Run the development server and open the [interactive guide](http://localhost:3000/style-guide) to try the components, download the tokens and browse live examples.
 
 ## Updating the content
 
@@ -65,15 +65,16 @@ Each data refresh rebuilds [the list of missing sources, contents and rates](src
 - [Past sources](src/data/past-sources.json) link to announcements and guides. Entries without a link use that item's in-game description. Shop stock and event rewards can change. The optional `related` list links event steps. The `rewards` list identifies documented possibilities when opening data is missing. It never contributes to drop rates or prices.
 - The [MHCT archive](https://backups.mhct.win/) supplied the December 15, 2026 samples. [Item sightings](src/data/archive-sightings.json) match both loot ID and name. Each item was associated with one mouse across the archive. Counts cover distinct successful hunts with positive loot in the latest year with records. Bonuses can affect those counts.
 - [Past bait hunts](src/data/past-bait-hunts.json) show the busiest qualifying area in the most recent year with at least 50 uncharmed hunts. The sample includes misses. The three mice shown have the most recorded attractions. These samples never enter the estimator. M400 skin counts use distinct successful hunts in 2026 for MHCT mouse 160 and loot IDs 1389 and 1390.
-- The [availability index](scripts/item-availability.js) separates year-round shops from events. Limited edition comes from the game. Retired covers documented past map editions and vintage crafting items. A seasonal item can also be limited edition.
 
 ### Item icons
 
-Run `bun run generate:icons` before starting the site to preview the resized artwork locally. It reads the current catalog and writes WebP files to `public/images/items/icons/`, which Git ignores. It never uploads files. With a local copy of the image bucket, use `IMAGES_DIR=../i.mouse.rip bun run generate:icons` to work offline. Restart the dev server or rebuild after generating icons for the first time.
+The site loads item icons from `i.mouse.rip` by default, even when local copies exist. To preview unpublished icons, run `bun run generate:icons`, then start the dev server with `LOCAL_ITEM_ICONS=1 bun run dev`. Restart with `bun run dev` to switch back to the CDN.
+
+The generator reads the current catalog and writes WebP files to `public/images/items/icons/`, which Git ignores. It never uploads files. With a local copy of the image bucket, use `IMAGES_DIR=../i.mouse.rip bun run generate:icons` to work offline.
 
 The generator fits regular items inside 96 pixels and centers equipment in a transparent 192-pixel square. Equipment portraits reuse that square. Full-size artwork and original trap sprites stay unchanged.
 
-Builds without a local icon directory use the same paths on `i.mouse.rip`. Run `bun run update:images --dry-run` to list missing files. Run `bun run update:images` to generate missing icons and upload them along with other missing images, or `bun run update` to refresh the data first. The uploader uses the rclone remote `imouserip:i-mouse-rip` by default.
+Run `bun run update:images --dry-run` to list missing files. Run `bun run update:images` to generate missing icons and upload them along with other missing images, or `bun run update` to refresh the data first. The uploader uses the rclone remote `imouserip:i-mouse-rip` by default.
 
 The weekly **Update Data** workflow tests the refreshed data, uploads missing artwork, then commits and pushes the catalog. It uses the Actions secrets `CLOUDFLARE_ACCOUNT_ID`, `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY`. The R2 key needs object read and write access to the `i-mouse-rip` bucket. If an image is unavailable or an upload fails, the workflow stops before committing. Rerun **Update Data** once the problem is resolved. It skips files already in R2.
 

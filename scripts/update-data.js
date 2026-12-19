@@ -2,9 +2,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import chestAliases from '../src/data/chest-aliases.json' with { type: 'json' };
-import { availabilityIndex } from './item-availability.js';
 import { buildCatchRateData } from './catch-rate-data.js';
 import { preferOpen } from '../src/lib/event-locations.ts';
+import { minluck } from '../src/lib/catch-rate/engine.ts';
 
 const DATA_DIR = path.join(__dirname, '../src/data/generated');
 // Override to update from a local `wrangler dev` of the API.
@@ -14,6 +14,21 @@ const pendingFiles = new Map();
 // Written compact: only the build reads these, and it keeps the weekly diffs small.
 const stage = (file, data) => {
   pendingFiles.set(file, `${JSON.stringify(data)}\n`);
+};
+
+/**
+ * Works out each mouse's minlucks with the site's own formula. The upstream figures are one too high in a few cells,
+ * and this way the mouse pages, the minlucks table and the estimator all show the same number.
+ */
+const setMinlucks = (mice) => {
+  for (const mouse of mice) {
+    const power = mouse.effectivenesses?.power;
+    if (!mouse.minlucks || !(power > 0)) continue;
+    for (const type of Object.keys(mouse.minlucks)) {
+      if (!(type in mouse.effectivenesses)) continue;
+      mouse.minlucks[type] = minluck(mouse.effectivenesses[type] / 100, power) ?? 0;
+    }
+  }
 };
 
 const slugify = (value) => String(value).replaceAll('_', '-');
@@ -319,6 +334,8 @@ const updateDataFiles = async () => {
       stage('name-lookup', { cheese, location });
       continue;
     }
+
+    if ('mice' === file) setMinlucks(json);
 
     stage(file, json);
 
@@ -775,8 +792,6 @@ const updateRelationalData = async (items, mice) => {
     itemIds,
   );
   stage('map-relations', mapRelations);
-  const snapshot = (file) => (pendingFiles.has(file) ? JSON.parse(pendingFiles.get(file)) : readGenerated(file, []));
-  stage('item-availability', availabilityIndex(items, snapshot('shops'), snapshot('environments'), mapRelations));
 
   // Item -> the convertibles that contain it. Preserve catalog IDs when a
   // source still exists; historical/virtual sources remain unlinked names.
@@ -1017,6 +1032,12 @@ const updateRelationalData = async (items, mice) => {
     Object.keys(readGenerated('mouse-maps', {})).length,
   );
   stage('mouse-maps', mouseMaps);
+
+  // The reverse mapper gives us names, but Map clues looks up a map by its MHCT id.
+  const maps = requireArray(await fetchJson('mhct/ids/map'), 'mhct/ids/map');
+  const mapIds = Object.fromEntries(maps.map(({ name, mhct_id }) => [name, mhct_id]));
+  validateMinimumCoverage('map-ids', Object.keys(mapIds).length, Object.keys(readGenerated('map-ids', {})).length);
+  stage('map-ids', mapIds);
 };
 
 /** Below this, a setup can't help plan a map, so the planner never sees it. In hundredths of a percent. */
@@ -1062,7 +1083,7 @@ export function buildMapPlanner(attraction) {
           indexOf('stages', row.stage ?? ''),
           indexOf('cheeses', row.cheese),
           row.rate,
-          row.total_hunts ?? 0,
+          row.total_hunts ?? null,
         ];
         if (row.charm) entry.push(indexOf('charms', row.charm));
         return entry;

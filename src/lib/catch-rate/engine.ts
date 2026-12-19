@@ -378,9 +378,11 @@ export function catchRate(effectiveness: number, power: number, luck: number, mo
 export function minluck(effectiveness: number, mousePower: number): number | undefined {
   if (effectiveness <= 0) return undefined;
   if (mousePower <= 0) return 0;
-  const candidate = Math.ceil(Math.ceil(Math.sqrt(mousePower / 2)) / Math.min(effectiveness, 1.4));
-  // Floating point can leave the estimate one short.
-  return catchRate(effectiveness, 0, candidate, mousePower) < 1 ? candidate + 1 : candidate;
+  let luck = Math.ceil(Math.ceil(Math.sqrt(mousePower / 2)) / Math.min(effectiveness, 1.4));
+  // Floating point can leave the estimate one off in either direction: 84 / 1.4 comes out a hair over 60.
+  while (catchRate(effectiveness, 0, luck, mousePower) < 1) luck++;
+  while (luck > 0 && catchRate(effectiveness, 0, luck - 1, mousePower) >= 1) luck--;
+  return luck;
 }
 
 /** King Grub and King Scarab lose power with each salt in the Sand Crypts. */
@@ -626,19 +628,22 @@ export function matchShownTotals(
   setup: Setup,
   catalog: Catalog,
   shown: { power: number; luck: number },
-): { bonusPower: number; bonusLuck: number } | undefined {
+): { bonusPower: number; bonusLuck: number; exact: boolean } | undefined {
   const plain = trapStats({ ...setup, bonusPower: 0, bonusLuck: 0 }, catalog);
   if (!plain) return undefined;
   const bonusLuck = Math.round(shown.luck - plain.luck);
 
-  // Power is rounded up after the bonus, so take the estimate and step to the smallest tenth that hits it.
+  // Power is rounded up after the bonus, so several bonuses give the same total. Game bonuses are whole numbers, so
+  // try those first, then the tenths nearest the estimate.
   const perBonus = plain.power / (1 + plain.powerBonus / 100);
   if (!Number.isFinite(perBonus) || perBonus <= 0) return;
   const estimate = Math.round(((shown.power / perBonus - 1) * 100 - plain.powerBonus) * 10) / 10;
   const powerWith = (bonusPower: number) => trapStats({ ...setup, bonusPower, bonusLuck: 0 }, catalog)?.power;
-  for (let step = -10; step <= 10; step++) {
-    const candidate = Math.round((estimate + step / 10) * 10) / 10;
-    if (powerWith(candidate) === shown.power) return { bonusPower: candidate, bonusLuck };
+  const whole = Math.round(estimate);
+  const tenths = Array.from({ length: 21 }, (_, i) => Math.round((estimate + (i - 10) / 10) * 10) / 10);
+  tenths.sort((a, b) => Math.abs(a - estimate) - Math.abs(b - estimate));
+  for (const candidate of [whole, whole - 1, whole + 1, ...tenths]) {
+    if (powerWith(candidate) === shown.power) return { bonusPower: candidate, bonusLuck, exact: true };
   }
-  return { bonusPower: estimate, bonusLuck };
+  return { bonusPower: estimate, bonusLuck, exact: false };
 }

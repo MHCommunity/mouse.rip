@@ -1,17 +1,11 @@
 import { test, expect } from 'bun:test';
-import { availabilityIndex } from '../scripts/item-availability.js';
 import { indexConvertibles } from '../scripts/update-data.js';
 import { coverage } from '../scripts/coverage.js';
 import { archiveSightings, pastBaitHunts, pastSources } from '@/lib/past-sources';
-import { availabilityFromUrl, itemAvailability } from '@/lib/item-availability';
 import aliases from '@/data/chest-aliases.json';
 import history from '@/data/past-sources.json';
 import items from '@/data/generated/game-items.json';
 import mice from '@/data/generated/mice.json';
-import locations from '@/data/generated/environments.json';
-import shops from '@/data/generated/shops.json';
-import maps from '@/data/generated/map-relations.json';
-import availability from '@/data/generated/item-availability.json';
 
 const byType = new Map(items.map((i) => [i.type, i]));
 const mouseNames = new Map(mice.map((m) => [m.type, m.name]));
@@ -67,14 +61,4 @@ test('all new sources use catalog keys and recorded samples never inflate the es
     if (status === 'No recorded acquisition source')
       expect(pastSources.has(key) || archiveSightings.has(key)).toBe(false);
   }
-});
-test('availability preserves overlapping evidence and unknown items stay unclassified', () => {
-  expect(availability).toEqual(availabilityIndex(items, shops, locations, maps));
-  expect(availabilityFromUrl('toString')).toBe('');
-  expect(availabilityFromUrl('limited')).toBe('limited');
-  expect(itemAvailability(3526)).toEqual(['seasonal', 'limited']);
-  expect(itemAvailability(2234)).toContain('retired');
-  expect(itemAvailability(32)).toEqual(['permanent']);
-  expect(itemAvailability(byType.get('gouda_cheese')!.id)).toEqual(['permanent']);
-  expect(itemAvailability(-1)).toEqual(['unknown']);
 });
