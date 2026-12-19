@@ -126,30 +126,8 @@
   width: 1.4rem;
   height: 1.4rem;
 }
-.header .dice {
-  background: var(--gold);
-  color: var(--gold-ink);
-  border: 2px solid var(--gold-edge);
-  box-shadow:
-    inset 0 2px #ffe696,
-    0 3px var(--gold-edge);
-  gap: 0.55rem;
-  font-size: 0.89rem;
-  font-weight: 700;
-  border-radius: 7px;
-  padding: 0.48rem 0.9rem;
-  margin-bottom: 3px;
-}
 .dice svg {
   transform: rotate(-12deg);
-}
-.header .dice:hover {
-  background: var(--gold-hover);
-  transform: translateY(-1px);
-}
-.header .dice:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px var(--gold-edge);
 }
 .mobile {
   display: none;
@@ -162,10 +140,10 @@
   max-height: 75dvh;
   overflow: auto;
   background: var(--panel);
-  box-shadow: 0 6px 20px #3c1c3023;
+  box-shadow: var(--overlay-shadow);
   padding: 0.5rem;
   border: 1px solid var(--line);
-  border-radius: 0.6rem;
+  border-radius: var(--radius-panel);
   min-width: 13rem;
 }
 .desktop .dropdown {
@@ -258,27 +236,9 @@
   text-wrap: pretty;
 }
 .intro .search {
-  background: #fffef9;
-  color: #412b38;
-  border: 2px solid #51354b;
-  border-radius: 9px;
-  box-shadow: 0 4px #3f352a;
   margin-top: 1.65rem;
   padding: 0.95rem 1.1rem;
   gap: 0.85rem;
-}
-.intro .search:is(:hover, :focus-within) {
-  border-color: var(--plum);
-  box-shadow:
-    0 4px var(--plum),
-    0 0 0 4px #783e7020;
-}
-.search input {
-  color: var(--ink);
-  font-size: 1.05rem;
-}
-.search input::placeholder {
-  color: var(--muted);
 }
 .intro .search svg {
   color: var(--plum);
@@ -293,7 +253,7 @@
   font-family: inherit;
 }
 .intro .examples {
-  color: #523540;
+  color: var(--muted);
   margin-top: 1.05rem;
   gap: 0.85rem;
   font-weight: 500;
@@ -307,7 +267,7 @@
   min-height: 0;
   font-weight: 650;
   text-decoration: underline;
-  text-decoration-color: #b47798;
+  text-decoration-color: color-mix(in srgb, var(--plum) 55%, transparent);
   text-underline-offset: 4px;
 }
 .examples button:hover {
@@ -619,86 +579,19 @@
   font-weight: 400;
 }
 
-/* Dark, when the system asks for it and Light hasn’t been chosen in the footer. */
+.hero .map {
+  opacity: var(--hero-map-opacity, 1);
+}
+.place p {
+  color: light-dark(var(--status), color-mix(in srgb, var(--fill), white 52%));
+}
 @media (prefers-color-scheme: dark) {
   :global(:root:not([data-theme='light'])) .hero {
-    background: var(--panel);
-    color: #fff8d6;
-    --plum: #f3bde3;
-  }
-  :global(:root:not([data-theme='light'])) .hero .map {
-    opacity: 0.7;
-  }
-  :global(:root:not([data-theme='light'])) .intro .search {
-    background: #261d32;
-    border-color: #dfbad8;
-    box-shadow: 0 4px #704466;
-  }
-  :global(:root:not([data-theme='light']))
-    .intro
-    .search:is(:hover, :global(:root:not([data-theme='light'])) :focus-within) {
-    border-color: var(--plum);
-    box-shadow: 0 4px #ad699a;
-  }
-  :global(:root:not([data-theme='light'])) .intro .search svg,
-  :global(:root:not([data-theme='light'])) .search input,
-  :global(:root:not([data-theme='light'])) .intro .examples,
-  :global(:root:not([data-theme='light'])) .examples button {
-    color: #fff0fa;
-  }
-  :global(:root:not([data-theme='light'])) .search input::placeholder {
-    color: #e6c9dc;
-  }
-  :global(:root:not([data-theme='light'])) .search kbd {
-    background: var(--wash);
-    border-color: var(--line);
-    color: var(--ink);
-  }
-  :global(:root:not([data-theme='light'])) .examples button {
-    text-decoration-color: var(--plum);
-  }
-  :global(:root:not([data-theme='light'])) .place p {
-    color: color-mix(in srgb, var(--fill), white 52%);
+    --hero-map-opacity: 0.7;
   }
 }
-
-/* The same again for Dark chosen in the footer. Keep the two in step. */
 :global(:root[data-theme='dark']) .hero {
-  background: var(--panel);
-  color: #fff8d6;
-  --plum: #f3bde3;
-}
-:global(:root[data-theme='dark']) .hero .map {
-  opacity: 0.7;
-}
-:global(:root[data-theme='dark']) .intro .search {
-  background: #261d32;
-  border-color: #dfbad8;
-  box-shadow: 0 4px #704466;
-}
-:global(:root[data-theme='dark']) .intro .search:is(:hover, :global(:root[data-theme='dark']) :focus-within) {
-  border-color: var(--plum);
-  box-shadow: 0 4px #ad699a;
-}
-:global(:root[data-theme='dark']) .intro .search svg,
-:global(:root[data-theme='dark']) .search input,
-:global(:root[data-theme='dark']) .intro .examples,
-:global(:root[data-theme='dark']) .examples button {
-  color: #fff0fa;
-}
-:global(:root[data-theme='dark']) .search input::placeholder {
-  color: #e6c9dc;
-}
-:global(:root[data-theme='dark']) .search kbd {
-  background: var(--wash);
-  border-color: var(--line);
-  color: var(--ink);
-}
-:global(:root[data-theme='dark']) .examples button {
-  text-decoration-color: var(--plum);
-}
-:global(:root[data-theme='dark']) .place p {
-  color: color-mix(in srgb, var(--fill), white 52%);
+  --hero-map-opacity: 0.7;
 }
 @media (min-width: 100rem) {
   .hero .map {

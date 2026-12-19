@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { Wordmark } from '@/components/field-guide/wordmark';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
@@ -15,9 +16,8 @@ import styles from './home.module.css';
 
 const more = [
   ['/extensions', 'Extensions'],
-  ['/userscripts', 'Userscripts'],
   ['/spreadsheets', 'Spreadsheets'],
-  ['/mice/rankings', 'Mouse rankings'],
+  ['/userscripts', 'Userscripts'],
   ['/about', 'About'],
 ];
 
@@ -80,7 +80,7 @@ function RandomMouse() {
     }
   }
   return (
-    <button className={styles.dice} type="button" disabled={status === 'loading'} onClick={roll}>
+    <Button className={styles.dice} type="button" disabled={status === 'loading'} onClick={roll}>
       <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
         <path
           fillRule="evenodd"
@@ -90,7 +90,7 @@ function RandomMouse() {
       <span aria-live="polite">
         {status === 'loading' ? 'Loading…' : status === 'failed' ? 'Retry' : 'Random mouse'}
       </span>
-    </button>
+    </Button>
   );
 }
 
@@ -206,13 +206,15 @@ export function Navigation() {
   return (
     <header className={styles.header}>
       <div className={styles.wrap}>
-        <Link href="/" aria-label="mouse.rip home" className={styles.brand}>
+        <Link
+          href="/"
+          aria-label="mouse.rip home"
+          aria-current={section === 'home' ? 'page' : undefined}
+          className={styles.brand}
+        >
           <Wordmark />
         </Link>
         <nav aria-label="Main" className={styles.desktop}>
-          <Link href="/" aria-current={section === 'home' ? 'page' : undefined}>
-            Home
-          </Link>
           <Link href="/mice" aria-current={current('mice')}>
             Mice
           </Link>
@@ -281,9 +283,6 @@ export function Navigation() {
             content: open ? <XMarkIcon width={26} aria-hidden="true" /> : <Bars3Icon width={26} aria-hidden="true" />,
           })}
         >
-          <Link href="/" aria-current={section === 'home' ? 'page' : undefined}>
-            Home
-          </Link>
           <Link href="/mice" aria-current={current('mice')}>
             Mice
           </Link>

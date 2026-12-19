@@ -136,7 +136,7 @@ export default function Home() {
           {popular.length > 0 && (
             <section aria-labelledby="favorites-heading">
               <h2 id="favorites-heading">Community favorites</h2>
-              <ItemList items={popular} headingLevel={3} compact />
+              <ItemList items={popular} headingLevel={3} showCategory={false} compact />
             </section>
           )}
           <nav aria-labelledby="browse-heading">
