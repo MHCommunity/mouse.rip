@@ -71,7 +71,7 @@ function Example({
       <div className={guide.bar}>
         <h2>{sections[id]}</h2>
         <span className={styles.status}>
-          {preview ? `shadcn/ui preview · ${preview}` : pattern ? 'Field Guide pattern' : 'Current components'}
+          {preview ? `Library · ${preview}` : pattern ? 'Field Guide pattern' : 'Current components'}
         </span>
       </div>
       <p>{description}</p>
@@ -326,7 +326,7 @@ import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@
               preview="Popover, Command"
               href="/mice"
               link="Mouse directory"
-              description="Choose a mouse without leaving its profile. Search by name, press Enter to select or Escape to keep the current mouse. This picker uses the four sample mice."
+              description="Search four sample mice by name. Press Enter to select or Escape to keep the current mouse."
               code={`import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Command, CommandInput, CommandList, CommandEmpty, CommandItem } from '@/components/ui/command';

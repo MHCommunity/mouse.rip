@@ -24,7 +24,7 @@ test('a Night sample keeps its picker, fields and copied example together on a D
   await mouse.click();
   await expect(page.getByRole('listbox')).toHaveCSS('background-color', 'rgb(36, 29, 26)');
   await mouse.fill('cluttergrin');
-  await expect(page.getByRole('option', { name: /Cluttergrin/ })).toBeVisible();
+  await expect(page.getByRole('listbox').getByRole('option', { name: /Cluttergrin/ })).toBeVisible();
   await mouse.press('Enter');
   await expect(mouse).toHaveValue(/Cluttergrin/);
   await hunts.fill('0');

@@ -10,6 +10,7 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
+import { compactSearchText } from '@/lib/normalize-search-text';
 import { minluckFor } from '@/lib/power-types';
 import { usePreviewTheme } from './preview';
 import type { MouseSample } from './demos';
@@ -88,7 +89,13 @@ export function MousePicker({ mice }: { mice: MouseSample[] }) {
           </Button>
         </PopoverTrigger>
         <PopoverContent aria-label="Choose a mouse" align="end" className="p-0" style={theme}>
-          <Command label="Find a sample mouse">
+          <Command
+            label="Find a sample mouse"
+            filter={(value, query, keywords = []) => {
+              const needle = compactSearchText(query);
+              return [value, ...keywords].some((name) => compactSearchText(name).includes(needle)) ? 1 : 0;
+            }}
+          >
             <CommandInput placeholder="Search sample mice" />
             <CommandList>
               <CommandEmpty>No matches. Try a shorter name.</CommandEmpty>
