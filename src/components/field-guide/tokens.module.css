@@ -45,8 +45,9 @@
   --size-note: 0.85rem;
 }
 
+/* Dark, when the system asks for it and Light hasn’t been chosen in the footer. */
 @media (prefers-color-scheme: dark) {
-  .tokens {
+  :global(:root:not([data-theme='light'])) .tokens {
     --paper: #191822;
     --panel: #252431;
     --wash: #34313f;
@@ -66,6 +67,28 @@
     --negative: #ffb6b5;
     --negative-bg: #492c38;
   }
+}
+
+/* The same again for Dark chosen in the footer. Keep the two in step. */
+:global(:root[data-theme='dark']) .tokens {
+  --paper: #191822;
+  --panel: #252431;
+  --wash: #34313f;
+  --ink: #fcf3e3;
+  --muted: #cfc4c4;
+  --plum: #efb2da;
+  --blush: #482e46;
+  --brass: #c79d62;
+  --line: #574c54;
+  --shade: #393444;
+  --field: #201f2a;
+  --field-edge: #928691;
+  --positive: #ace2c0;
+  --positive-bg: #213c35;
+  --caution: #ffd796;
+  --caution-bg: #4b3626;
+  --negative: #ffb6b5;
+  --negative-bg: #492c38;
 }
 
 @media (max-width: 42rem) {

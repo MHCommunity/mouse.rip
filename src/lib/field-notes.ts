@@ -6,8 +6,8 @@ import type { Setup } from './catch-rate/engine';
 
 export type Shortcut = { name: string; href: string };
 export type SavedSetup = Shortcut & { location: string };
-type Notes = { recent: Shortcut[]; setups: SavedSetup[]; compact: boolean; remember: boolean };
-const defaults: Notes = { recent: [], setups: [], compact: false, remember: true };
+type Notes = { recent: Shortcut[]; setups: SavedSetup[] };
+const defaults: Notes = { recent: [], setups: [] };
 const key = 'mouse.rip:field-notes';
 let temporary: string | undefined;
 function read() {
@@ -41,8 +41,6 @@ function parse(raw: string): Notes {
         : [];
     return {
       recent: links(value.recent),
-      compact: value.compact === true,
-      remember: value.remember !== false,
       setups: Array.isArray(value.setups)
         ? value.setups.filter(
             (item: SavedSetup) =>

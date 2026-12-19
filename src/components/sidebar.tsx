@@ -81,19 +81,10 @@ export const SidebarItem = forwardRef(function SidebarItem(
   ref: React.ForwardedRef<HTMLAnchorElement | HTMLButtonElement>,
 ) {
   // The class list lives in styles.css: written out here it was a thousand characters on every row of every page.
-  const classes = 'sidebar-item';
+  const classes = clsx('sidebar-item', current && 'outline-2 -outline-offset-2 outline-(--plum)');
 
   return (
     <span className={clsx(className, 'relative')}>
-      {current && (
-        // Named for the View Transitions API, which slides it to the new item as the page changes. It used to
-        // take an animation library in every page's JavaScript to do the same.
-        <span
-          aria-hidden="true"
-          style={{ viewTransitionName: 'current-indicator' }}
-          className="absolute inset-y-2 -left-4 w-0.5 rounded-full bg-zinc-950 dark:bg-white"
-        />
-      )}
       {'href' in props ? (
         <Headless.CloseButton
           as={Link}

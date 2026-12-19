@@ -1,5 +1,28 @@
 @import 'tailwindcss';
 
+/*
+  `dark:` follows the system unless the footer's theme switch has set data-theme on <html>: then it follows that.
+  The switch is src/components/theme-switch.tsx, and layout.tsx applies a saved choice before the first paint.
+*/
+@custom-variant dark {
+  &:where([data-theme='dark'], [data-theme='dark'] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:not([data-theme='light'], [data-theme='light'] *)) {
+      @slot;
+    }
+  }
+}
+
+/* Form controls and scrollbars follow the chosen theme too. */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
 :root {
   --background: #fbfaf8;
   --foreground: #1c1917;
@@ -15,6 +38,8 @@
  * the hue moves from blue-grey to a warm stone. Every zinc utility on the site picks these up.
  */
 @theme {
+  --font-sans: system-ui, sans-serif;
+
   --color-zinc-50: oklch(98.5% 0.002 75);
   --color-zinc-100: oklch(97% 0.003 75);
   --color-zinc-200: oklch(92.3% 0.005 60);
@@ -35,12 +60,11 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
+/* Dark, when the system asks for it and Light hasn’t been chosen in the footer. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme='light']) {
     --background: #0c0a09;
     --foreground: #f5f4f1;
     --surface: #1c1917;
@@ -50,18 +74,42 @@
     --accent-strong: #f9a8d4;
   }
 
-  ::-webkit-scrollbar-track {
+  :root:not([data-theme='light']) ::-webkit-scrollbar-track {
     background: rgba(255, 255, 255, 0.1);
   }
 
-  ::-webkit-scrollbar-thumb {
+  :root:not([data-theme='light']) ::-webkit-scrollbar-thumb {
     background: rgba(255, 255, 255, 0.2);
     border-radius: 6px;
   }
 
-  ::-webkit-scrollbar-thumb:hover {
+  :root:not([data-theme='light']) ::-webkit-scrollbar-thumb:hover {
     background: rgba(255, 255, 255, 0.3);
   }
+}
+
+/* The same again for Dark chosen in the footer. Keep the two in step. */
+:root[data-theme='dark'] {
+  --background: #0c0a09;
+  --foreground: #f5f4f1;
+  --surface: #1c1917;
+  --surface-subtle: #292524;
+  --border: #44403c;
+  --accent: #f472b6;
+  --accent-strong: #f9a8d4;
+}
+
+:root[data-theme='dark'] ::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+:root[data-theme='dark'] ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+}
+
+:root[data-theme='dark'] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
 }
 
 /* A long unbroken string or a wide table would otherwise make the whole page scroll sideways on a phone. */
@@ -97,9 +145,7 @@ body {
 }
 
 @utility section-title {
-  font:
-    900 var(--size-heading)/1.25 var(--field-type),
-    sans-serif;
+  font: 900 var(--size-heading)/1.25 var(--font-sans);
   letter-spacing: -0.025em;
   color: var(--ink);
 }
@@ -114,9 +160,9 @@ table,
   width: 10px;
 }
 
-/* Smooth cross-fade between pages via the View Transitions API. */
-::view-transition-old(root),
-::view-transition-new(root) {
+/* Cross-fade between pages. The class comes from the <ViewTransition> in application-layout.tsx. */
+::view-transition-old(.page-fade),
+::view-transition-new(.page-fade) {
   animation-duration: 0.3s;
   animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
 }
@@ -187,9 +233,7 @@ table,
 @utility tool-card {
   @apply flex h-full items-center gap-4 rounded-(--radius-panel) border border-(--line) bg-(--panel) p-3.5 shadow-(--lift) transition-colors hover:border-(--plum) sm:p-4;
   & :is(h2, h3, h4) {
-    font:
-      900 1.1rem/1.25 var(--field-type),
-      sans-serif;
+    font: 900 1.1rem/1.25 var(--font-sans);
     letter-spacing: -0.015em;
   }
 }
@@ -256,7 +300,7 @@ table,
     linear-gradient(to left, var(--scroll-cover) 30%, transparent) right / 2.5rem 100% no-repeat local,
     radial-gradient(farthest-side at 0 50%, var(--scroll-shade), transparent) left / 0.75rem 100% no-repeat scroll,
     radial-gradient(farthest-side at 100% 50%, var(--scroll-shade), transparent) right / 0.75rem 100% no-repeat scroll;
-  @media (prefers-color-scheme: dark) {
+  @variant dark {
     --scroll-cover: var(--color-zinc-900);
     --scroll-shade: rgb(0 0 0 / 0.5);
   }

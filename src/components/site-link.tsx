@@ -1,4 +1,4 @@
-import { Link as ViewTransitionLink } from 'next-view-transitions';
+import NextLink from 'next/link';
 import React from 'react';
 
 /**
@@ -9,6 +9,6 @@ import React from 'react';
  * nobody opened. These links wait instead: PrefetchOnIntent, in the layout, fetches a page when a visitor points
  * at, touches or tabs to its link.
  */
-export function Link({ prefetch = false, ...props }: React.ComponentProps<typeof ViewTransitionLink>) {
-  return <ViewTransitionLink prefetch={prefetch} {...props} />;
+export function Link({ prefetch = false, ...props }: React.ComponentProps<typeof NextLink>) {
+  return <NextLink prefetch={prefetch} {...props} />;
 }

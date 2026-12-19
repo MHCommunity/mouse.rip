@@ -5,8 +5,7 @@
 // "Passing props on Fragment").
 import * as Headless from '@headlessui/react';
 import React, { forwardRef } from 'react';
-import { type LinkProps } from 'next/link';
-import { Link as ViewTransitionLink } from 'next-view-transitions';
+import NextLink, { type LinkProps } from 'next/link';
 
 export const Link = forwardRef(function Link(
   // No prefetching on sight; see site-link.tsx.
@@ -15,7 +14,7 @@ export const Link = forwardRef(function Link(
 ) {
   return (
     <Headless.DataInteractive>
-      <ViewTransitionLink prefetch={prefetch} {...props} ref={ref} />
+      <NextLink prefetch={prefetch} {...props} ref={ref} />
     </Headless.DataInteractive>
   );
 });

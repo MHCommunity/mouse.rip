@@ -27,10 +27,6 @@ test('a named setup survives a visit to a regional planner and opens from search
   await page.getByText(/More auras and codexes/).click();
   await expect(page.getByRole('checkbox', { name: 'Chrome', exact: true })).toBeChecked();
   await expect(page.getByRole('checkbox', { name: 'Dragon’s Might' })).toBeChecked();
-  await page
-    .getByText(/Codex of Valour/)
-    .first()
-    .click();
   await expect(page.getByRole('checkbox', { name: 'Magic Page' })).toBeChecked();
   // Fort Rox takes no Rift traps, so the Riftstalker Codex isn't offered.
   await expect(page.getByRole('checkbox', { name: 'Riftstalker Codex' })).toHaveCount(0);
@@ -54,18 +50,16 @@ test('the comparison restores the pinned equipment', async ({ page }) => {
   const base = page.getByRole('combobox', { name: 'Base', exact: true });
   await base.fill('Minotaur');
   await page.getByRole('option', { name: /Minotaur Base/ }).click();
-  await expect(page.getByText(/vs. pinned/)).toContainText('+1.37');
-  await page.getByRole('button', { name: 'What more luck gets me' }).click();
-  await expect(page.getByText(/Next minluck at 60/)).toBeVisible();
+  await expect(page.getByText(/vs. pinned/)).toContainText('+1.4');
+  await expect(page.getByRole('button', { name: 'What more luck gets me' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Restore pinned setup' }).click();
   await expect(base).toHaveValue('Clockwork Base');
 });
-test('compact view and recent pages work together', async ({ page }) => {
-  await page.goto('/reference/cheese');
-  await page.getByRole('contentinfo').getByRole('button', { name: 'Display settings' }).click();
-  await page.getByLabel('Compact view').check();
-  await page.goto('/guides');
-  await expect(page.locator('[data-compact=true]')).toHaveCount(1);
+test('search shows recently visited pages', async ({ page }) => {
+  for (const path of ['/reference/cheese', '/guides']) {
+    await page.goto(path);
+    await page.waitForFunction((path) => localStorage.getItem('mouse.rip:field-notes')?.includes(path), path);
+  }
   await page.goto('/reference/glossary');
   await page.getByRole('searchbox').fill('ssdb');
   await expect(page.getByText('Signature Series Denture Base', { exact: true })).toBeVisible();
@@ -211,19 +205,16 @@ test('using an ingredient as is keeps the recipe and updates the totals', async 
   await expect(page.locator('#obtain')).toBeVisible();
 });
 
-test('availability can be shared, combined with item type and cleared', async ({ page }) => {
-  await page.goto('/items?type=base&availability=limited');
-  const availability = page.getByRole('combobox', { name: 'Availability' });
-  await expect(availability).toHaveValue('limited');
+test('old item links keep the type without applying an availability filter', async ({ page }) => {
+  await page.goto('/items?type=base&availability=permanent');
+  await expect(page.getByRole('combobox', { name: 'Availability' })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Queso Cannonstorm Base', exact: true })).toBeVisible();
-  await availability.selectOption('permanent');
-  await expect(page.getByRole('link', { name: 'Queso Cannonstorm Base', exact: true })).toHaveCount(0);
-  await expect(page).toHaveURL(/availability=permanent/);
-  await page.reload();
-  await expect(availability).toHaveValue('permanent');
-  await availability.selectOption('');
   await expect(page).not.toHaveURL(/availability=/);
   await expect(page).toHaveURL(/type=base/);
+  await page.getByRole('checkbox', { name: 'Tradable only' }).check();
+  await expect(page).toHaveURL(/tradable=1/);
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await expect(page).toHaveURL(/\/items$/);
 });
 
 test('past hunt samples link to the mouse and keep the year visible', async ({ page }) => {

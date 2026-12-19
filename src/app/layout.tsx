@@ -1,24 +1,9 @@
+import { THEME_KEY } from '@/lib/theme';
 import React, { type ReactNode } from 'react';
-
-import { Geist, Geist_Mono } from 'next/font/google';
-
-import { ViewTransitions } from 'next-view-transitions';
 
 import { ApplicationLayout } from './application-layout';
 
 import './styles.css';
-
-const geistSans = Geist({
-  variable: '--font-geist-sans',
-  subsets: ['latin'],
-});
-
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
-  subsets: ['latin'],
-  // Only keyboard hints and code in guides use it, so it loads when one of those is on the page.
-  preload: false,
-});
 
 import type { Metadata, Viewport } from 'next';
 import { scriptJson } from '@/components/json-ld';
@@ -43,9 +28,6 @@ export const metadata: Metadata = {
     'MouseHunt userscripts',
     'MouseHunt spreadsheets',
   ],
-  alternates: {
-    canonical: '/',
-  },
   openGraph: {
     type: 'website',
     siteName: 'mouse.rip',
@@ -91,8 +73,18 @@ export default async function RootLayout({ children }: RootLayoutProps) {
       lang="en"
       // Lets Next keep smooth scrolling for in-page links while jumping instantly between pages.
       data-scroll-behavior="smooth"
-      className={`${geistSans.variable} ${geistMono.variable} scroll-smooth bg-white text-zinc-950 antialiased transition-colors duration-300 dark:bg-zinc-900 dark:text-zinc-50`}
+      className="scroll-smooth bg-white text-zinc-950 antialiased transition-colors duration-300 dark:bg-zinc-900 dark:text-zinc-50"
+      // The script below sets data-theme before React starts, which the server's HTML doesn't have.
+      suppressHydrationWarning
     >
+      <head>
+        {/* Applies a theme chosen in the footer before anything is painted, so the page doesn't flash the other one. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem(${JSON.stringify(THEME_KEY)});if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}`,
+          }}
+        />
+      </head>
       <body className="flex min-h-screen flex-col">
         <a
           href="#main-content"
@@ -118,9 +110,7 @@ export default async function RootLayout({ children }: RootLayoutProps) {
             }),
           }}
         />
-        <ViewTransitions>
-          <ApplicationLayout>{children}</ApplicationLayout>
-        </ViewTransitions>
+        <ApplicationLayout>{children}</ApplicationLayout>
       </body>
     </html>
   );
