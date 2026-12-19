@@ -63,9 +63,10 @@ export function AgentTools() {
     );
     // During client navigation the previous page's metadata may still be in the document.
     // Only request the public path. Never forward query parameters or fragments from the tab.
-    register('get_page_markdown', 'Read the current public page as Markdown.', {}, () =>
-      location.pathname === '/' ? '/index.md' : location.pathname + '.md',
-    );
+    register('get_page_markdown', 'Read the current public page as Markdown.', {}, () => {
+      if (location.pathname === '/catch-rate-estimator/s') return '/catch-rate-estimator.md';
+      return location.pathname === '/' ? '/index.md' : location.pathname + '.md';
+    });
     register(
       'get_mouse',
       'Read recorded hunts, loot and minimum luck.',

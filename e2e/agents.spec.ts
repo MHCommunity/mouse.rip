@@ -66,4 +66,11 @@ test('read-only tools follow navigation and use public data', async ({ page }) =
   ).toContain('estimated catch rate');
   await page.setViewportSize({ width: 360, height: 780 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  await page.goto(
+    '/catch-rate-estimator/s?location=meadow&cheese=cheddar_cheese&type=physical&power=1234&luck=9#setup',
+  );
+  await page.waitForFunction(() => Boolean(window.registeredTools.get_page_markdown));
+  const requested = page.waitForRequest((r) => new URL(r.url()).pathname.endsWith('.md'));
+  expect(await read('get_page_markdown')).toContain('# Catch rate estimator');
+  expect(new URL((await requested).url()).search).toBe('');
 });

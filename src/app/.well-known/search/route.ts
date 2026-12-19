@@ -19,7 +19,8 @@ export async function GET(request: Request) {
     title,
     kind,
     url: new URL(href, origin).href,
-    markdown: external ? undefined : origin + markdownPath(href),
+    // A fragment like /#timers-heading refers to the interactive page.
+    markdown: external || /[?#]/.test(href) ? undefined : origin + markdownPath(href),
     description: subtitle,
   }));
   if (json) return respond(JSON.stringify(results));

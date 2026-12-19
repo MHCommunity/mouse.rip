@@ -70,16 +70,18 @@ export async function documentResponse(
   return new Response(request.method === 'HEAD' ? null : body, { status, headers });
 }
 
-export function matchDocument(request: Request, files: Set<string>) {
-  const url = new URL(request.url);
+export function isDocumentRequest(request: Request, url: URL) {
+  return (
+    ['GET', 'HEAD'].includes(request.method) &&
+    !request.headers.has('rsc') &&
+    !request.headers.has('next-router-prefetch') &&
+    !url.searchParams.has('_rsc')
+  );
+}
+
+export function matchDocument(request: Request, files: Set<string>, url = new URL(request.url)) {
+  if (!isDocumentRequest(request, url)) return;
   const path = url.pathname;
-  if (
-    !['GET', 'HEAD'].includes(request.method) ||
-    request.headers.has('rsc') ||
-    request.headers.has('next-router-prefetch') ||
-    url.searchParams.has('_rsc')
-  )
-    return;
   if (files.has(path) && (!path.endsWith('.md') || path.startsWith('/.well-known/'))) return { file: path };
   const direct = path.endsWith('.md');
   const canonical = direct ? (path === '/index.md' ? '/' : path.slice(0, -3)) : path;

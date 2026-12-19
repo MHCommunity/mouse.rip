@@ -55,7 +55,7 @@ if (base) {
   ]) {
     const file = markdownPath(path);
     const direct = await probe(file);
-    assert.equal(direct.text, read(file), file);
+    assert(direct.text === read(file), file);
     assert.match(direct.headers.get('content-type') ?? '', /^text\/markdown/);
     assert.equal(Number(direct.headers.get('x-markdown-tokens')), Math.ceil(Buffer.byteLength(direct.text) / 4));
     const etag = direct.headers.get('etag');
@@ -65,18 +65,22 @@ if (base) {
     for (const accept of ['text/html', 'text/markdown', '*/*', 'text/markdown;q=0', 'text/html;q=0.3,text/markdown']) {
       const result = await probe(path, 200, { Accept: accept });
       assert.match(result.headers.get('vary') ?? '', /\bAccept\b/i, path);
-      if (accept.endsWith('markdown')) assert.equal(result.text, direct.text, path);
+      if (accept.endsWith('markdown')) assert(result.text === direct.text, path);
       else {
         assert.match(result.headers.get('vary') ?? '', /\brsc\b/i, path);
         assert(result.headers.get('link')?.includes('<' + file + '>'), path + ' HTTP alternate');
         assert(result.text.includes('type="text/markdown" href="' + origin + file + '"'), path + ' HTML alternate');
       }
     }
-    assert.equal((await probe(path + '?format=markdown')).text, direct.text);
+    assert((await probe(path + '?format=markdown')).text === direct.text, path);
   }
   for (const path of files)
     if (path.endsWith('.txt') || path.startsWith('/.well-known/'))
       assert.equal((await probe(path)).text, read(path), path);
+  for (const suffix of ['?_rsc', '?format=markdown&_rsc']) {
+    const flight = await probe('/agents' + suffix, 200, { RSC: '1', Accept: 'text/markdown' });
+    assert.match(flight.headers.get('content-type') ?? '', /^text\/x-component/, 'Flight request ' + suffix);
+  }
   await probe('/style-guide.md', 404);
   await probe('/mice/unknown-mouse.md', 404);
   assert(
@@ -86,6 +90,10 @@ if (base) {
   );
   await probe('/.well-known/search', 400);
   assert.match((await probe('/.well-known/search?q=sb')).text, /super-brie-cheese.md/);
+  const timers = JSON.parse((await probe('/.well-known/search?q=timers&format=json')).text);
+  assert.equal(timers[0].url, origin + '/#timers-heading');
+  assert.equal(timers[0].markdown, undefined);
+  assert.match((await probe('/.well-known/search?q=timers')).text, /Location timers.*#timers-heading/);
   const results = JSON.parse((await probe('/.well-known/search?q=valour+rift&format=json')).text);
   assert(results.some((r: { kind: string }) => r.kind === 'guide'));
   for (const [key, [query]] of calculators) {
@@ -95,6 +103,12 @@ if (base) {
     assert.equal((await probe('/' + key + '?' + query, 200, { accept: 'text/markdown' })).text, result.text);
   }
   await probe('/minlucks.md?mouse=missing', 400);
+  await probe(
+    '/catch-rate-estimator.md?location=meadow&cheese=cheddar_cheese&weapon=acronym_weapon&base=rift_base&bonus_luck=900000',
+    400,
+  );
+  const map = await probe('/map-planner.md?mice=white,grey,brown,acolyte');
+  for (const name of ['White', 'Grey', 'Brown', 'Acolyte']) assert(map.text.includes(name + ' Mouse'), name);
   assert.equal(
     (await probe('/minlucks.md?utm_source=test&utm_medium=sample&mouse=acolyte')).text,
     (await probe('/minlucks.md?mouse=acolyte')).text,

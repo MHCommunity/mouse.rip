@@ -1,13 +1,15 @@
 import { calculators } from './lib/agents/tools';
 import { readAsset } from './lib/agents/assets';
 import { NextResponse } from 'next/server';
-import { discovery, documentResponse, matchDocument } from './lib/agents/http';
+import { discovery, documentResponse, isDocumentRequest, matchDocument } from './lib/agents/http';
 
 let files: Set<string> | undefined;
 
 export async function proxy(request: Request) {
+  const url = new URL(request.url);
+  if (!isDocumentRequest(request, url)) return NextResponse.next();
   files ??= new Set<string>(JSON.parse(await readAsset('/manifest.json')));
-  const route = matchDocument(request, files);
+  const route = matchDocument(request, files, url);
   if (!route) {
     const response = NextResponse.next();
     response.headers.set('Link', discovery);
@@ -17,14 +19,12 @@ export async function proxy(request: Request) {
   if (route.missing) return documentResponse(request, '# Page not found\n', '/404.md', undefined, 404);
   const tool = route.canonical?.slice(1);
   if (tool && calculators.has(tool)) {
-    const url = new URL(request.url);
     if ([...url.searchParams.keys()].some((key) => key !== 'format' && !key.startsWith('utm_'))) {
       url.pathname = '/.well-known/calculate/' + tool;
       return NextResponse.rewrite(url);
     }
   }
-  if (route.file)
-    return documentResponse(request, await readAsset(route.file), new URL(request.url).pathname, route.canonical);
+  if (route.file) return documentResponse(request, await readAsset(route.file), url.pathname, route.canonical);
   const response = NextResponse.next();
   response.headers.set('Link', discovery + ', <' + route.alternate + '>; rel="alternate"; type="text/markdown"');
   // OpenNext replaces the framework Vary field with the proxy value. Keep all navigation variants.

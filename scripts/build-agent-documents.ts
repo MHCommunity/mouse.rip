@@ -8,7 +8,7 @@ import { catalogPages } from '../src/lib/agents/catalog';
 import { guides, indexes } from '../src/lib/agents/discovery';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { markdownPath } from '../src/lib/agents/http';
+import { markdownPath, origin } from '../src/lib/agents/http';
 import { render, type Page } from '../src/lib/agents/documents';
 
 const pages: Page[] = [
@@ -42,5 +42,5 @@ const records = [
   ...getStaticSearchRecords(),
   ...gameItemRecordsFor(items),
   ...(mice as IndexedMouse[]).map(toMouseRecord),
-].filter((record) => paths.has(record.href) || (record.external && record.href.startsWith('https://')));
+].filter(({ href, external }) => (external ? href.startsWith('https://') : paths.has(new URL(href, origin).pathname)));
 writeFileSync(root + '/search-records.json', JSON.stringify(records));

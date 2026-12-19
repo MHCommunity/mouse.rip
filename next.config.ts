@@ -68,6 +68,8 @@ const CONTENT_SECURITY_POLICY = [
 const nextConfig: NextConfig = {
   // Nobody needs to be told which framework this is.
   poweredByHeader: false,
+  // Preserve Flight headers and _rsc until the proxy can exclude navigation requests.
+  skipProxyUrlNormalize: true,
   generateBuildId: () => BUILD_ID,
   env: {
     LOCAL_ITEM_ICONS,
