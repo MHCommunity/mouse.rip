@@ -211,7 +211,7 @@ export function MapPlanner({
         {/* Always there, so a screen reader hears what the planner made of the list. */}
         <p role="status" className="sr-only">
           {plan
-            ? `${formatNumber(ranked.length)} ${ranked.length === 1 ? 'setup' : 'setups'} for ${matched.length} ${
+            ? `${formatNumber(ranked.length)} ${ranked.length === 1 ? 'hunting spot' : 'hunting spots'} for ${matched.length} ${
                 matched.length === 1 ? 'mouse' : 'mice'
               }.${unmatched.length > 0 ? ` ${unmatched.length} ${unmatched.length === 1 ? "name wasn't" : "names weren't"} recognized.` : ''}`
             : ''}
@@ -272,8 +272,8 @@ export function MapPlanner({
                 <SectionHeading id="setups-heading">Where to hunt</SectionHeading>
                 <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
                   {ranked.length > 0
-                    ? `${formatNumber(ranked.length)} ${ranked.length === 1 ? 'setup attracts' : 'setups attract'} at least one of your mice at ${RATE_FLOOR}% or more.`
-                    : `No setups to rank. This list covers mice whose best attraction rate is at least ${RATE_FLOOR}% but below ${GUARANTEED_RATE}%.`}
+                    ? `${formatNumber(ranked.length)} ${ranked.length === 1 ? 'hunting spot attracts' : 'hunting spots attract'} at least one of your mice at ${RATE_FLOOR}% or more.`
+                    : `No hunting spots to rank. This list covers mice whose best attraction rate is at least ${RATE_FLOOR}% but below ${GUARANTEED_RATE}%.`}
                 </p>
                 {ranked.length > 0 && (
                   <details className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
@@ -321,7 +321,7 @@ export function MapPlanner({
 
             {!showAll && ranked.length > initial.length && (
               <button type="button" onClick={() => setShowAll(true)} className={clsx(linkClasses, 'mt-4 text-sm')}>
-                Show all {formatNumber(ranked.length)} setups
+                Show all {formatNumber(ranked.length)} hunting spots
               </button>
             )}
           </section>

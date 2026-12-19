@@ -91,8 +91,11 @@ export const SORTS: Record<SortKey, { label: string; title: string }> = {
     label: 'Best overall',
     title: "Total attraction, with each mouse capped so one easy mouse doesn't dominate.",
   },
-  mice: { label: 'Most mice', title: 'Setups that attract the most of your mice first.' },
-  hunts: { label: 'Quickest to clear', title: 'Fewest expected hunts to attract every mouse listed for the setup.' },
+  mice: { label: 'Most mice', title: 'Hunting spots that attract the most of your mice first.' },
+  hunts: {
+    label: 'Quickest to clear',
+    title: 'Fewest expected hunts to attract every mouse listed for the hunting spot.',
+  },
 };
 
 /** A setup only counts for a mouse at or above this rate. */

@@ -7,14 +7,14 @@ test('plans a pasted map, and the link brings it back', async ({ page }) => {
   await page.getByRole('textbox').first().fill(MAP.join('\n'));
   await expect(page.getByText(/Not recognized: Not a mouse/)).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Attracted on 99% of hunts or more' })).toBeVisible();
-  await expect(page.getByText(/setups? attracts? at least one of your mice/)).toBeVisible();
+  await expect(page.getByText(/hunting spots? attracts? at least one of your mice/)).toBeVisible();
   await expect(page).toHaveURL(/mice=/);
 
   const shared = page.url();
   await page.goto('about:blank');
   await page.goto(shared);
   await expect(page.getByText('Abominable Snow Mouse').first()).toBeVisible();
-  await expect(page.getByText(/setups? attracts? at least one of your mice/)).toBeVisible();
+  await expect(page.getByText(/hunting spots? attracts? at least one of your mice/)).toBeVisible();
 });
 
 test('sorting reorders the setups', async ({ page }) => {

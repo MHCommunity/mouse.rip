@@ -19,7 +19,7 @@ const FILLED: { name: string; path: string; fill?: (page: Page) => Promise<void>
     path: '/map-planner',
     fill: async (page) => {
       await page.getByRole('textbox').first().fill('Glazy\nAbominable Snow\nZombie\nBurglar\nNot a mouse');
-      await expect(page.getByText(/setups? attracts? at least one of your mice/)).toBeVisible();
+      await expect(page.getByText(/hunting spots? attracts? at least one of your mice/)).toBeVisible();
     },
   },
   {
