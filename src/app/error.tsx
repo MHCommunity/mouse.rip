@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, buttonVariants } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button-variants';
 import React, { useEffect } from 'react';
 
 import { Heading } from '@/components/heading';
@@ -20,7 +20,9 @@ export default function PageError({ error }: { error: unknown }) {
     <div className="max-w-2xl">
       <Heading>Something went wrong on this page</Heading>
       <div className="mt-6 flex flex-wrap items-center gap-3">
-        <Button onClick={() => window.location.reload()}>Reload the page</Button>
+        <button type="button" className={buttonVariants()} onClick={() => window.location.reload()}>
+          Reload the page
+        </button>
         <Link href="/" className={buttonVariants({ variant: 'link' })}>
           Back to home
         </Link>

@@ -1,6 +1,5 @@
 'use client';
 
-import { Button } from '@/components/ui/button';
 import clsx from 'clsx';
 import React, { useState, useSyncExternalStore } from 'react';
 
@@ -127,14 +126,18 @@ export function SearchButton({ className }: { className?: string }) {
   const shortcut = useShortcutLabel();
 
   return (
-    <Button
-      variant="outline"
+    <button
       type="button"
       // Pointing at or tabbing to the button starts loading search, so it's ready by the click.
       onPointerEnter={preload}
       onFocus={preload}
       onClick={() => open()}
-      className={clsx('shrink-0 justify-start gap-2.5 px-3 text-left font-medium', className)}
+      // The outline button's classes, written out: this is in the header, and importing ui/button would put
+      // tailwind-merge in every page's scripts.
+      className={clsx(
+        'inline-flex min-h-11 shrink-0 items-center justify-start gap-2.5 rounded-(--radius-control) border border-input bg-card px-3 py-2 text-left text-sm font-medium text-card-foreground transition-colors duration-(--speed) hover:border-ring hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:bg-accent disabled:cursor-not-allowed disabled:opacity-60 [&_svg]:size-4',
+        className,
+      )}
     >
       <Icon name="magnifying-glass" className="size-4 shrink-0 text-muted-foreground" />
       <span className="flex-1 text-muted-foreground max-[359px]:sr-only">Search…</span>
@@ -145,6 +148,6 @@ export function SearchButton({ className }: { className?: string }) {
       >
         {shortcut}
       </kbd>
-    </Button>
+    </button>
   );
 }
