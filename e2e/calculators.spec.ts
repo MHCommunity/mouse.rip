@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, picked, test } from './fixtures';
+import { hydrated } from './hydrated';
 
 test('a pump upgrade fills the goal, compares cheeses and keeps a custom goal when changing levels', async ({
   page,
@@ -289,4 +290,99 @@ test('undoing island gear restores the entered boss rate and keeps later tile ed
   await expect(page.getByLabel('Trap power')).toHaveValue('');
   await expect(rate).toHaveValue('48');
   await expect(tile).toHaveValue('ore');
+});
+
+test('Start over hands keyboard focus to Undo, Undo hands it back, and a gear load leaves no second Undo', async ({
+  page,
+}) => {
+  await page.goto('/fort-rox-calculator', { waitUntil: 'networkidle' });
+  await hydrated(page);
+  const undo = page.getByRole('button', { name: 'Undo', exact: true });
+  const shadow = page.getByRole('combobox', { name: 'Shadow weapon', exact: true });
+  await page.getByRole('button', { name: 'Try an example' }).click();
+  await expect(page.getByText('Loaded example gear.')).toBeVisible();
+  await expect(shadow).toHaveValue(/^Dark Magic Mirror/);
+  await expect(undo).toHaveCount(1);
+
+  const startOver = page.getByRole('button', { name: 'Start over' });
+  await startOver.focus();
+  await page.keyboard.press('Enter');
+  await expect(shadow).toHaveValue('');
+  // The gear loader's own Undo would only put back the gear from before the example, so it goes with the gear.
+  await expect(page.getByText('Loaded example gear.')).toHaveCount(0);
+  await expect(undo).toHaveCount(1);
+  await expect(page.getByRole('status').filter({ hasText: 'Cleared.' })).toBeVisible();
+  await expect(undo).toBeFocused();
+
+  await page.keyboard.press('Enter');
+  await expect(shadow).toHaveValue(/^Dark Magic Mirror/);
+  await expect(startOver).toBeFocused();
+  await expect(undo).toHaveCount(0);
+});
+
+test('a Furoma Rift gear load can’t be undone once the trap has changed', async ({ page }) => {
+  await page.goto('/furoma-rift-calculator', { waitUntil: 'networkidle' });
+  await hydrated(page);
+  const rate = page.getByLabel('Enerchi per hunt', { exact: true });
+  const undo = page.getByRole('button', { name: 'Undo', exact: true });
+  await rate.fill('3,8');
+  await expect(rate).toHaveValue('3.8');
+  await page.getByRole('button', { name: 'Try an example' }).click();
+  await expect(rate).toHaveValue('');
+  await expect(undo).toHaveCount(1);
+  // Undo would put back 3.8 Enerchi per hunt, which was measured without this charm.
+  await pick(page, 'Charm', 'Rift Vacuum');
+  await expect(undo).toHaveCount(0);
+  await expect(page.getByText('Loaded example gear.')).toHaveCount(0);
+  await expect(rate).toHaveValue('');
+});
+
+test('Queso rates by cheese stay open while the last one is cleared, and a goal of 1,000 is kept', async ({ page }) => {
+  await page.goto('/queso-pump-calculator', { waitUntil: 'networkidle' });
+  await hydrated(page);
+  const rates = page.locator('details').filter({ hasText: 'Rates by cheese' });
+  await page.getByText('Rates by cheese', { exact: true }).click();
+  const mild = page.getByRole('group', { name: 'Prickly Plains' }).getByLabel('Mild Queso', { exact: true });
+  await mild.fill('5');
+  await mild.press('Backspace');
+  await expect(mild).toHaveValue('');
+  await expect(rates).toHaveAttribute('open', '');
+  await expect(mild).toBeVisible();
+  await expect(mild).toBeFocused();
+  await mild.fill('72,5');
+  await expect(mild).toHaveValue('72.5');
+
+  const goal = page.getByLabel('Nachore wanted');
+  await goal.fill('1,000');
+  await expect(goal).toHaveValue('1000');
+  await expect(page.locator('#results').getByRole('heading')).toHaveText(/^Use /);
+  await goal.fill('12.5');
+  await expect(goal).toHaveValue('1000');
+  await expect(page.getByRole('alert').filter({ hasText: 'Whole numbers only.' })).toBeVisible();
+
+  await page.reload({ waitUntil: 'networkidle' });
+  await expect(goal).toHaveValue('1000');
+  await expect(mild).toHaveValue('72.5');
+  // Opened for the rate saved on the last visit.
+  await expect(rates).toHaveAttribute('open', '');
+});
+
+test('essences put back from the last visit are not read out until the first edit', async ({ page }) => {
+  await page.goto('/essence-calculator', { waitUntil: 'networkidle' });
+  await hydrated(page);
+  const aleth = page.getByLabel('Aleth', { exact: true });
+  await aleth.fill('10');
+  const result = page.getByRole('region', { name: 'After crafting' });
+  await expect(result.getByRole('status')).toHaveText('1 Cynd, 1 Aleth');
+
+  await page.reload({ waitUntil: 'networkidle' });
+  await expect(aleth).toHaveValue('10');
+  // The sentence is on the page, but its paragraph is not a live region yet, so putting it there said nothing.
+  const sentence = result.locator('p.sr-only');
+  await expect(sentence).toHaveText('1 Cynd, 1 Aleth');
+  await expect(sentence).not.toHaveAttribute('role');
+  await expect(result.getByRole('status')).toHaveCount(0);
+
+  await aleth.fill('12');
+  await expect(result.getByRole('status')).toHaveText('1 Cynd, 1 Ber');
 });
