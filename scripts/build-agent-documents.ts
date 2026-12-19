@@ -18,7 +18,7 @@ const pages: Page[] = [
   {
     path: '/',
     title: 'mouse.rip',
-    body: 'Community guides, tools and game data for MouseHunt. Browse [sections](/llms.txt), [guides](/guides), [mice](/mice), [items](/items), [locations](/locations) and [tools](/tools).',
+    body: 'Community guides, tools, and game data for MouseHunt. Browse [sections](/llms.txt), [guides](/guides), [mice](/mice), [items](/items), [locations](/locations) and [tools](/tools).',
   },
 ];
 const paths = new Set(pages.map((p) => p.path));
@@ -43,7 +43,7 @@ const records = [
   ...gameItemRecordsFor(items),
   ...(mice as IndexedMouse[]).map(toMouseRecord),
 ].filter(({ href, external }) => (external ? href.startsWith('https://') : paths.has(new URL(href, origin).pathname)));
-// Ranking only needs the text, weights and grouping. Keep display assets and inline facts in the browser index.
+// Ranking only needs the text, weights, and grouping. Keep display assets and inline facts in the browser index.
 const index = records.map(({ id, group, kind, title, subtitle, href, external, keywords, weighting }) => ({
   id,
   group,

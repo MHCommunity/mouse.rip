@@ -8,7 +8,7 @@ export function Mechanics() {
         <h2>What happens on a hunt?</h2>
         <p>
           Suppose you attract a mouse on 90% of hunts and catch 80% of the mice that turn up. Over 100 hunts, expect
-          about 90 visits, 72 catches and 18 escapes. The remaining 10 hunts have no visitor.
+          about 90 visits, 72 catches, and 18 escapes. The remaining 10 hunts have no visitor.
         </p>
         <p>
           <Link href="/catch-rate-estimator">Try a setup</Link> and pin it. Change one piece of gear to see which mice

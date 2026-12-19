@@ -9,18 +9,18 @@ import { pageTitle } from '@/lib/search';
 
 export const metadata = pageMetadata({
   title: 'Data and agents',
-  description: 'Search mouse.rip, read guides in Markdown and run MouseHunt calculations from a URL.',
+  description: 'Search mouse.rip, read guides in Markdown, and run MouseHunt calculations from a URL.',
   path: '/agents',
 });
 
 export default function Agents() {
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="max-w-3xl space-y-6">
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Data and agents' }]} />
       <PageHeader
         {...pageIcons['/agents']}
         title="Data and agents"
-        description="Read guides, search game records and run calculations without a MouseHunt account."
+        description="Read guides, search game records, and run calculations without a MouseHunt account."
       />
       <section className="space-y-3">
         <Subheading>Read a page</Subheading>
@@ -56,11 +56,11 @@ export default function Agents() {
           <PageLink target="_blank" rel="noopener noreferrer" href="https://api.mouse.rip/docs/mcp">
             setup guide
           </PageLink>{' '}
-          covers questions about where to hunt, how to get an item and what it sold for.
+          covers questions about where to hunt, how to get an item, and what it sold for.
         </p>
         <p>
-          In browsers with WebMCP, this site also offers read-only tools for page content, search, game records and trap
-          comparisons. They use public data and the inputs you supply.
+          In browsers with WebMCP, this site also offers read-only tools for page content, search, game records, and
+          trap comparisons. They use public data and the inputs you supply.
         </p>
       </section>
       <section className="space-y-3">
@@ -81,11 +81,11 @@ export default function Agents() {
           .
         </p>
         <p>
-          For game IDs, current data and item sources, use the{' '}
+          For game IDs, current data, and item sources, use the{' '}
           <PageLink target="_blank" rel="noopener noreferrer" href="https://api.mouse.rip/docs">
             game API
           </PageLink>
-          . Pages here use saved samples. Prices, event access and hunt records can change between updates.
+          . Pages here use saved samples. Prices, event access, and hunt records can change between updates.
         </p>
       </section>
       <section className="space-y-3">

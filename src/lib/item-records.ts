@@ -172,7 +172,7 @@ export const openingEffects: Record<string, string> = {
   cursed_skull_convertible:
     'Crushing this skull gives you a week of Spooky Aura. You gain 30% power and a chance to find Wealth Charms and Cursed Gold.',
   jet_stream_crate_convertible:
-    'Gain 24 hours of Jet Stream in the Floating Islands. You get 1 extra exploration step, 4 extra Storm Cells from Sky Wardens and 8 extra from Sky Paragons.',
+    'Gain 24 hours of Jet Stream in the Floating Islands. You get 1 extra exploration step, 4 extra Storm Cells from Sky Wardens, and 8 extra from Sky Paragons.',
   kilohertz_processor_convertible: 'Get one hour of Millenniaura, which adds 30% power and 10 luck.',
   dragon_skull_convertible:
     'Crushing this skull gives you five days of Dragon’s Might. You gain 25% power against all mice and an extra 300% against the dragons listed below.',

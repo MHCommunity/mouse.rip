@@ -57,7 +57,7 @@ export function AgentTools() {
     };
     register(
       'search_site',
-      'Find MouseHunt guides, tools and records.',
+      'Find MouseHunt guides, tools, and records.',
       { query: 'Name or abbreviation' },
       ({ query }) => '/.well-known/search?q=' + encodeURIComponent(query),
     );
@@ -69,13 +69,13 @@ export function AgentTools() {
     });
     register(
       'get_mouse',
-      'Read recorded hunts, loot and minimum luck.',
+      'Read recorded hunts, loot, and minimum luck.',
       { mouse: 'Mouse type or slug' },
       ({ mouse }) => '/mice/' + slug(mouse) + '.md',
     );
     register(
       'get_item',
-      'Read an item’s stats, sources and uses.',
+      'Read an item’s stats, sources, and uses.',
       { item: 'Item type or slug' },
       ({ item }) => '/items/' + slug(item) + '.md',
     );

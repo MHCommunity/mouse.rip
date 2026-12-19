@@ -15,7 +15,7 @@ function lookupDetails(slug: string, kind?: string) {
       '[Look up names and IDs](/hunt-data/records?kind=' +
       lookup +
       ') in MHCT. Find a matching name and append `&id=` followed by its numeric `value` to that URL for records.' +
-      (kind === 'scavenger' ? ' Repeat for each item and compare locations, stages and cheeses.' : '')
+      (kind === 'scavenger' ? ' Repeat for each item and compare locations, stages, and cheeses.' : '')
     );
   }
   if (slug === 'trap-special-effects')

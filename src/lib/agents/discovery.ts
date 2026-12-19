@@ -7,14 +7,14 @@ import type { Page } from './documents';
 
 export const skillPath = '/.well-known/agent-skills/mousehunt/SKILL.md';
 const description =
-  'Find MouseHunt strategies, look up mice and items, interpret hunt samples and calculate catch rates.';
+  'Find MouseHunt strategies, look up mice and items, interpret hunt samples, and calculate catch rates.';
 const skill = `---
 name: mousehunt
 description: ${description}
 ---
 # MouseHunt on mouse.rip
 
-Use [site search](https://mouse.rip/.well-known/search?q=valour+rift) for guides, tools and resources. Set format=json for structured results. Start with [the index](https://mouse.rip/llms.txt) or [the sitemap](https://mouse.rip/sitemap.xml). Append .md to a page path, send Accept: text/markdown, or use ?format=markdown. The home document is /index.md. Cite the HTML URL in the frontmatter.
+Use [site search](https://mouse.rip/.well-known/search?q=valour+rift) for guides, tools, and resources. Set format=json for structured results. Start with [the index](https://mouse.rip/llms.txt) or [the sitemap](https://mouse.rip/sitemap.xml). Append .md to a page path, send Accept: text/markdown, or use ?format=markdown. The home document is /index.md. Cite the HTML URL in the frontmatter.
 
 ## Connect to the game API
 
@@ -22,15 +22,15 @@ If your client supports remote MCP, use Streamable HTTP at https://api.mouse.rip
 
 ## Calculate and compare
 
-See [runnable examples](https://mouse.rip/agents.md) for inputs, units and assumptions. In browsers with WebMCP use search_site, get_page_markdown, get_mouse, get_item, find_item_sources, get_minimum_luck, calculate_catch_rate and compare_setups. Supply public identifiers and explicit stats.
+See [runnable examples](https://mouse.rip/agents.md) for inputs, units, and assumptions. In browsers with WebMCP use search_site, get_page_markdown, get_mouse, get_item, find_item_sources, get_minimum_luck, calculate_catch_rate, and compare_setups. Supply public identifiers and explicit stats.
 
 ## Look up a record
 
 Use [game search](https://api.mouse.rip/search?q=sb) for names or abbreviations such as SB. Check the resource kind before choosing a match. API types use underscores. Mouse and item page slugs replace those underscores with hyphens. Use numeric game IDs for sources and uses. Consult the [API reference](https://api.mouse.rip/docs) for field units and required parameters.
 
-- Where can I get Magic Essence? Read [sources](https://api.mouse.rip/items/211/sources) and [uses](https://api.mouse.rip/items/211/uses). Check event dates, retirement and requirements. A historical sighting does not establish current availability. Missing records mean unknown.
-- Where should I hunt Acolyte? Compare [recorded setups](https://mouse.rip/mice/acolyte.md) by cheese, stage, charm and sample size. Treat small or inferred samples as estimates.
-- What should I buy next? Ask for rank, budget and owned gear. Read [trap progression](https://mouse.rip/guides/trap-progression.md), compare setups and check [market prices](https://api.mouse.rip/markethunt/prices) with trade dates. Guides reflect their authors' strategies and publication dates.
+- Where can I get Magic Essence? Read [sources](https://api.mouse.rip/items/211/sources) and [uses](https://api.mouse.rip/items/211/uses). Check event dates, retirement, and requirements. A historical sighting does not establish current availability. Missing records mean unknown.
+- Where should I hunt Acolyte? Compare [recorded setups](https://mouse.rip/mice/acolyte.md) by cheese, stage, charm, and sample size. Treat small or inferred samples as estimates.
+- What should I buy next? Ask for rank, budget, and owned gear. Read [trap progression](https://mouse.rip/guides/trap-progression.md), compare setups, and check [market prices](https://api.mouse.rip/markethunt/prices) with trade dates. Guides reflect their authors' strategies and publication dates.
 - Can I guarantee a catch? Check minimum luck for the chosen power type. For example, [calculate against Acolyte](https://api.mouse.rip/catch-rate?mouse=acolyte&power=1000&luck=10&power_type=forgotten) using total equipped stats. The API catch_rate is a fraction.
 
 Attraction is the chance of encountering a mouse. Catch probability for one mouse is conditional on attracting it. Drop likelihood is conditional on catching it. Average quantity per catch can exceed one. The estimator reports catch rate per encounter. Multiply that fraction by encounters per 100 hunts to get catches per 100 hunts. The reported catches per 100 hunts already include attraction.
@@ -65,7 +65,7 @@ export function indexes(files: Map<string, string>, pages: Page[]) {
   const root = [
     '# mouse.rip',
     '',
-    '> MouseHunt guides, tools and community game data. Use .md or Accept: text/markdown for public pages.',
+    '> MouseHunt guides, tools, and community game data. Use .md or Accept: text/markdown for public pages.',
     '',
     '## Start here',
     '',
@@ -149,7 +149,7 @@ export function indexes(files: Map<string, string>, pages: Page[]) {
       '/.well-known/search': {
         get: {
           operationId: 'searchSite',
-          summary: 'Search guides, tools and game records',
+          summary: 'Search guides, tools, and game records',
           parameters: [
             { name: 'q', in: 'query', required: true, schema: { type: 'string', minLength: 1, maxLength: 100 } },
             { name: 'format', in: 'query', schema: { type: 'string', enum: ['markdown', 'json'] } },

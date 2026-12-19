@@ -67,7 +67,7 @@ export function CampImport({
               {rank && parsed.owned && (
                 <p>
                   Replace your item list with {formatCount(parsed.owned.weapons.length, 'weapon', 'weapons')},{' '}
-                  {formatCount(parsed.owned.bases.length, 'base', 'bases')} and{' '}
+                  {formatCount(parsed.owned.bases.length, 'base', 'bases')}, and{' '}
                   {formatCount(parsed.owned.charms.length, 'charm', 'charms')}.
                 </p>
               )}

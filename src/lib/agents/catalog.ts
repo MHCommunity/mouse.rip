@@ -372,7 +372,7 @@ export function catalogPages(): Page[] {
   add(
     '/about',
     'About mouse.rip',
-    'Community-built MouseHunt guides, tools and hunt records. [Source and feedback](https://github.com/MHCommunity/mouse.rip). ' +
+    'Community-built MouseHunt guides, tools, and hunt records. [Source and feedback](https://github.com/MHCommunity/mouse.rip). ' +
       sample,
   );
   add(
@@ -388,7 +388,7 @@ export function catalogPages(): Page[] {
     'trap-progression':
       '[Trap and base progression by rank](/guides/trap-progression) · [Weapons](/items/type/weapon) · [Bases](/items/type/base)',
     mechanics:
-      'Cheese, stage, location and some charms affect which mouse visits. If 90% of hunts attract a mouse and 80% of those visits end in catches, expect about 72 catches per 100 hunts. Power, effectiveness and luck determine catch probability. Freshness affects bait spoilage after an empty hunt. [Compare setups](/catch-rate-estimator).',
+      'Cheese, stage, location, and some charms affect which mouse visits. If 90% of hunts attract a mouse and 80% of those visits end in catches, expect about 72 catches per 100 hunts. Power, effectiveness, and luck determine catch probability. Freshness affects bait spoilage after an empty hunt. [Compare setups](/catch-rate-estimator).',
     crafting: list(
       recipes.map((r) => r.quantity + ' × ' + itemLink(r.result) + ' requires ' + partText(r.ingredients)),
     ),
