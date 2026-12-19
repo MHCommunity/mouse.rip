@@ -6,10 +6,10 @@ import { hydrated } from './hydrated';
 const rows = 'main tbody tr';
 
 /**
- * Scrolls to the foot of the page and waits for the list to grow to `count` rows. The page prerenders a stand-in table
- * that React swaps for the real one just after it loads, so a button found before the swap can be taken out of the
- * page before it's scrolled to. Scrolling the window holds on to no element, and the real table loads more as soon
- * as it sees its button near the bottom.
+ * Scrolls to the bottom and waits for `count` rows.
+ *
+ * React replaces the prerendered table during hydration, so a reference to its button can go stale.
+ * Scrolling the window brings the new button into view and triggers the next batch.
  */
 async function loadMoreUntil(page: Page, count: number) {
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));

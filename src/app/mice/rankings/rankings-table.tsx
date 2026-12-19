@@ -108,7 +108,7 @@ export function RankingsTable({
 
   const rows = useMemo(() => filterRanked(ranked, group, query), [ranked, group, query]);
 
-  // Render far enough down to reach the mouse a mouse page linked here for, with some rows below it to centre it.
+  // Extra rows below the linked mouse let the browser center it in the viewport.
   const focusIndex = focus ? rows.findIndex(({ mouse }) => mouse.slug === focus) : -1;
   const shown = rows.slice(0, Math.max(limit, focusIndex + 1 + PAGE_SIZE / 4));
   const remaining = rows.length - shown.length;
