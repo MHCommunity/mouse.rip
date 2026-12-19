@@ -175,6 +175,17 @@ describe('vine farming', () => {
     expect(farmScales(140, { low: high, medium: high, high, max }, true, perCatch).hunts).toBeCloseTo(100, 8);
   });
 
+  test('with the odds known, counts the hunts each miss at max takes to undo', () => {
+    // High always catches, so any drop from max is back at 100% in one hunt. Max misses one hunt in five.
+    // Out of every 1.2 hunts, 0.2 are spent below max.
+    const high = toStep({ catch: 1, bossMiss: 0, miss: 0, noAttraction: 0 }, CATCH_GAIN);
+    const max = toStep({ catch: 0.8, bossMiss: 0, miss: 0.2, noAttraction: 0 }, CATCH_GAIN);
+    expect(highShareAtTop(high, max)).toBeCloseTo(0.2 / 1.2, 9);
+    // A boss miss costs 10%, which takes four catches at 3% to undo.
+    const boss = toStep({ catch: 0.8, bossMiss: 0.2, miss: 0, noAttraction: 0 }, CATCH_GAIN);
+    expect(highShareAtTop(high, boss)).toBeCloseTo(0.8 / 1.8, 9);
+  });
+
   test('stops early once there are enough vines, unless the element has to reach 100%', () => {
     const early = farmVines(1, WIND, VINES_PER_CATCH.arcane);
     expect(early.reachedMax).toBe(false);

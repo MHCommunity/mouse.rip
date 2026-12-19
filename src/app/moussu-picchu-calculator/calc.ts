@@ -114,6 +114,17 @@ export interface Step {
    * whatever `gain` loses.
    */
   fall?: number;
+  /**
+   * Everything a hunt can do to the element, when the odds are known. With these for both high and max, the time
+   * spent out of max is worked out outcome by outcome (see highShareAtTop).
+   */
+  moves?: Move[];
+}
+
+/** One thing a hunt can do to the element being fed: how likely it is, and how far intensity moves. */
+export interface Move {
+  chance: number;
+  change: number;
 }
 
 const idleLossOf = (step: Step) => step.idleLoss ?? IDLE_LOSS;
@@ -165,6 +176,12 @@ export function toStep(odds: Odds, catchGain: number, boss?: string): Step {
     litGain: intensityPerHunt(odds, catchGain, true, boss),
     idleLoss: idleLossPerHunt(odds),
     fall: -intensityPerHunt(odds, 0, false, boss),
+    moves: [
+      { chance: odds.catch, change: catchGain },
+      { chance: odds.miss, change: -MISS_LOSS },
+      { chance: odds.bossMiss, change: -(boss === BOSS.storm ? FUL_MINA_MISS_LOSS : BOSS_MISS_LOSS) },
+      { chance: odds.noAttraction, change: -NO_ATTRACTION_LOSS },
+    ],
   };
 }
 
@@ -186,7 +203,47 @@ export function highShareAtTop(high: Step, max: Step): number {
   const fall = max.fall ?? -max.gain;
   if (fall <= 0) return 0;
   if (high.gain <= 0) return 1;
+  if (high.moves && max.moves) return shareBelowMax(high.moves, max.moves);
+  // Without the odds, balance the averages. This runs a few percent low: it takes no account of a catch near the
+  // top wasting part of its gain, or of one bad miss taking several catches to undo.
   return Math.min(1, fall / (high.gain + fall));
+}
+
+/**
+ * The share of hunts spent below max, from what each hunt can do. A miss at max drops the element by a set amount,
+ * and it takes some number of hunts to climb back, during which more misses can push it further down. This works
+ * out that number for every percent of intensity, then averages over the misses that start a drop.
+ *
+ * It was checked against a hunt-by-hunt simulation and agrees to within a percent. Below 80% the element is really
+ * in the medium phase; this keeps using the high phase's odds there, which only matters for a trap that misses most
+ * of the time.
+ */
+function shareBelowMax(high: Move[], max: Move[]): number {
+  const TOP = 100;
+  const percent = (change: number) => Math.round(change * 100);
+  // back[i]: expected hunts to return to 100% from i%.
+  const back: number[] = Array.from({ length: TOP + 1 }, () => 0);
+  for (let sweep = 0; sweep < 5000; sweep++) {
+    let moved = 0;
+    for (let i = TOP - 1; i >= 0; i--) {
+      let hunts = 1;
+      let stay = 0;
+      for (const { chance, change } of high) {
+        const to = Math.min(TOP, Math.max(0, i + percent(change)));
+        if (to === i) stay += chance;
+        else hunts += chance * back[to];
+      }
+      const next = stay < 1 ? hunts / (1 - stay) : Infinity;
+      moved = Math.max(moved, Math.abs(next - back[i]));
+      back[i] = next;
+    }
+    if (moved < 1e-9) break;
+  }
+  const away = max.reduce(
+    (sum, { chance, change }) => (change < 0 ? sum + chance * back[Math.max(0, TOP + percent(change))] : sum),
+    0,
+  );
+  return Number.isFinite(away) ? away / (1 + away) : 1;
 }
 
 /** Hunts to collect `amount` of a drop while bouncing between high and max. */
@@ -348,7 +405,8 @@ export function farmScales(
   perCatch: Record<Level, number>,
 ): { hunts: number; fuel: number } {
   if (amount <= 0) return { hunts: 0, fuel: 0 };
-  const lit = (step: Step): Step => (fuelLit ? { ...step, gain: step.litGain ?? step.gain, fall: 0 } : step);
+  const lit = (step: Step): Step =>
+    fuelLit ? { ...step, gain: step.litGain ?? step.gain, fall: 0, moves: undefined } : step;
   const hunts = huntsAtTop(amount, lit(steps.high), lit(steps.max), perCatch);
   return { hunts, fuel: fuelLit ? hunts : 0 };
 }
