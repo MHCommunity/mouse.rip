@@ -12,7 +12,7 @@ import { ogCard, pageMetadata } from '@/seo';
 import { SectionHeading } from '@/components/section-heading';
 
 export const metadata = pageMetadata({
-  title: 'Relic Hunter Location & Hints',
+  title: 'Relic Hunter Location & Riddles',
   description: 'Check the latest Relic Hunter sighting in MouseHunt or look up her hiding place by riddle.',
   path: '/relic-hunter',
   image: ogCard({ title: 'Relic Hunter', icon: 'map-pin', accent: 'rose' }),

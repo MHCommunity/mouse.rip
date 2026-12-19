@@ -110,7 +110,7 @@ export function RelicTracker() {
             {state.sighting.seen && ', ' + state.sighting.seen}
           </p>
         ) : (
-          <p>{state.status === 'loading' ? 'Checking sightings…' : 'Check sightings and clues'}</p>
+          <p>{state.status === 'loading' ? 'Checking sightings…' : 'Check sightings and riddles'}</p>
         )}
       </div>
       <ArrowRightIcon width={19} />

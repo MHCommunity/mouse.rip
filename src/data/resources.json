@@ -437,7 +437,7 @@
   {
     "id": "relic-hunter",
     "name": "Relic Hunter",
-    "description": "See the Relic Hunter’s last reported location and the clues for each hiding place.",
+    "description": "See the Relic Hunter’s last reported location and the riddles for each hiding place.",
     "url": "/relic-hunter",
     "category": "tool",
     "tags": [
