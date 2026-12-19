@@ -253,6 +253,11 @@ export function RankUpCalculator({
                   change({ progress: cleanNumber(e.target.value, true, true) })
                 }
               />
+              {Number(progress) > 100 && (
+                <span role="alert" className="text-xs font-normal text-rose-700 dark:text-rose-400">
+                  Enter a percentage from 0 to 100.
+                </span>
+              )}
             </label>
 
             <div className={labelClasses}>

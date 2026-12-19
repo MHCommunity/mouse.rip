@@ -148,6 +148,29 @@ function EstimatorForm({
 }) {
   const options = useItemOptions(catalog, setup);
 
+  // A link can name a location or an item the data doesn't have: an old link, or a mistyped one. Say so, and take
+  // them out, so the form doesn't sit empty with the unknown names still in the address.
+  const unknown = [
+    setup.location && !catalog.locationName.has(setup.location) && 'location',
+    setup.weapon && !catalog.weapons.has(setup.weapon) && 'weapon',
+    setup.base && !catalog.bases.has(setup.base) && 'base',
+    setup.charm && !catalog.charms.has(setup.charm) && 'charm',
+  ].filter((name): name is string => Boolean(name));
+  const [dropped, setDropped] = useState<string[]>([]);
+  if (unknown.length > 0 && unknown.join() !== dropped.join()) setDropped(unknown);
+  useEffect(() => {
+    if (unknown.length === 0) return;
+    onChange({
+      ...setup,
+      ...(unknown.includes('location') && { location: '', stage: '-', cheese: '' }),
+      ...(unknown.includes('weapon') && { weapon: '' }),
+      ...(unknown.includes('base') && { base: '' }),
+      ...(unknown.includes('charm') && { charm: '' }),
+    });
+    // `unknown` is rebuilt every render; its contents are what matter.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [unknown.join()]);
+
   const choose = (changes: Partial<Setup>) => onChange(applyChanges(catalog, setup, changes));
   const setExtra = <K extends keyof Extras>(key: K, value: Extras[K]) =>
     onChange({ ...setup, extras: { ...setup.extras, [key]: value } });
@@ -217,6 +240,13 @@ function EstimatorForm({
         aria-label="Your setup"
         onSubmit={(event) => event.preventDefault()}
       >
+        {dropped.length > 0 && (
+          <p role="alert" className="text-sm text-zinc-700 dark:text-zinc-300">
+            This link’s {new Intl.ListFormat('en-GB', { type: 'conjunction' }).format(dropped)}{' '}
+            {dropped.length === 1 ? 'isn’t' : 'aren’t'} in the game data, so{' '}
+            {dropped.length === 1 ? 'it was' : 'they were'} left out. Choose again below.
+          </p>
+        )}
         <CampImport catalog={catalog} onApply={loadSetup} />
         <SavedPicker onPick={loadSetup} />
         {!result && <SetupLibrary setup={setup} location={place ?? ''} onPick={loadSetup} />}
