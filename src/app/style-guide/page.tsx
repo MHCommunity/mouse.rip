@@ -179,7 +179,7 @@ export default function StyleGuide() {
                 <h3>Directory headers</h3>
                 <p>
                   Use PageHeader for the title and icon. Put SearchField across the row below it. Label the search,
-                  announce the match count and give hunters a way to clear filters.
+                  announce the match count, and give hunters a way to clear filters.
                 </p>
                 <Link href="/items">Browse items</Link>
               </div>
@@ -351,8 +351,8 @@ export default function StyleGuide() {
                   <Link href="/style-guide/components#stats">Rewards and traps</Link>
                 </dt>
                 <dd>
-                  Show points, gold, wisdom. Rank the selected reward from high to low, then by name. Keep tied ranks
-                  when filtering. For a trap, show type, power, luck, then attraction bonus.
+                  Show points, gold, and wisdom. Rank the selected reward from high to low, then by name. Keep tied
+                  ranks when filtering. For a trap, show type, power, luck, then attraction bonus.
                 </dd>
               </div>
               <div>
