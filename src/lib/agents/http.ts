@@ -4,8 +4,13 @@ export const contentSignal = 'search=yes, ai-input=yes, ai-train=no';
 export const origin = 'https://mouse.rip';
 export const markdownPath = (path: string) => (path === '/' ? '/index.md' : path + '.md');
 export const assetRoot = 'cdn-cgi/_agent_data';
+export const catalogPath = '/.well-known/ai-catalog.json';
 export const discovery =
-  '</llms.txt>; rel="describedby"; type="text/plain", </.well-known/api-catalog>; rel="api-catalog"';
+  '</llms.txt>; rel="describedby"; type="text/plain", </.well-known/api-catalog>; rel="api-catalog", <' +
+  catalogPath +
+  '>; rel="ai-catalog"; type="application/ai-catalog+json"';
+// "Copy setup link" gives out this address: the estimator with a setup in the query.
+const sharedSetup = /^\/catch-rate-estimator\/s(?=\.md$|$)/;
 
 /** A wildcard alone must never turn a browser navigation into Markdown. */
 export function prefersMarkdown(accept: string) {
@@ -36,11 +41,13 @@ export async function documentResponse(
   const type =
     path === '/.well-known/api-catalog'
       ? 'application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"'
-      : json
-        ? 'application/json'
-        : path.endsWith('.txt')
-          ? 'text/plain'
-          : 'text/markdown';
+      : path === catalogPath
+        ? 'application/ai-catalog+json'
+        : json
+          ? 'application/json'
+          : path.endsWith('.txt')
+            ? 'text/plain'
+            : 'text/markdown';
   const headers = new Headers({
     'Content-Type': type + '; charset=utf-8',
     'Cache-Control': dynamic || status !== 200 ? 'no-store' : 'public, max-age=0, must-revalidate',
@@ -50,8 +57,8 @@ export async function documentResponse(
     Link: canonical ? discovery + ', <' + origin + canonical + '>; rel="canonical"' : discovery,
     Vary: 'Accept',
   });
-  if ((!canonical && path.endsWith('.md')) || path === markdownPath(canonical ?? '/'))
-    headers.set('X-Robots-Tag', 'noindex');
+  // Search engines index the page a document describes, and never a search or calculation result.
+  if (dynamic || path.endsWith('.md')) headers.set('X-Robots-Tag', 'noindex');
   if (type === 'text/markdown')
     headers.set('X-Markdown-Tokens', String(Math.ceil(new TextEncoder().encode(body).length / 4)));
 
@@ -81,7 +88,7 @@ export function isDocumentRequest(request: Request, url: URL) {
 
 export function matchDocument(request: Request, files: Set<string>, url = new URL(request.url)) {
   if (!isDocumentRequest(request, url)) return;
-  const path = url.pathname;
+  const path = url.pathname.replace(sharedSetup, '/catch-rate-estimator');
   if (files.has(path) && (!path.endsWith('.md') || path.startsWith('/.well-known/'))) return { file: path };
   const direct = path.endsWith('.md');
   const canonical = direct ? (path === '/index.md' ? '/' : path.slice(0, -3)) : path;
@@ -101,7 +108,8 @@ export function matchDocument(request: Request, files: Set<string>, url = new UR
   if (path === '/index' || !files.has(file)) return;
   if (direct || url.searchParams.get('format') === 'markdown' || prefersMarkdown(request.headers.get('accept') ?? ''))
     return { file, canonical };
-  return { alternate: file };
+  // A shared setup's Markdown is its result, so the link keeps the setup.
+  return { alternate: path === url.pathname ? file : file + url.search };
 }
 
 // Stable buckets keep the Worker asset count low without shifting every document when an item is added.

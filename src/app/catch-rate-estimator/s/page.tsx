@@ -36,7 +36,12 @@ export async function generateMetadata({
   const sig = signOgCard({ title: data }, 'catch-rate');
   const image = sig ? '/og/catch-rate?' + new URLSearchParams({ data, sig }) : undefined;
   const metadata = pageMetadata({ title, description, path: tool.path, image });
-  return { ...metadata, openGraph: { ...metadata.openGraph, url: ESTIMATOR_SHARE_PATH + '?' + query } };
+  return {
+    ...metadata,
+    // The Markdown for a shared setup is its result, where the estimator's own is a description of the tool.
+    alternates: { ...metadata.alternates, types: { 'text/markdown': tool.path + '.md?' + query } },
+    openGraph: { ...metadata.openGraph, url: ESTIMATOR_SHARE_PATH + '?' + query },
+  };
 }
 
 export default function SharedEstimatorPage() {

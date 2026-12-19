@@ -26,6 +26,31 @@ test('only registered public pages negotiate', () => {
   expect(match('/style-guide', { accept: 'text/markdown' })).toBeUndefined();
   expect(match('/', { rsc: '1', accept: 'text/markdown' })).toBeUndefined();
 });
+test('a shared setup reads as the estimator and keeps its inputs', () => {
+  const routes = new Set(['/catch-rate-estimator.md']);
+  const match = (path: string, headers = {}) =>
+    matchDocument(new Request('https://mouse.rip' + path, { headers }), routes);
+  const shared = '/catch-rate-estimator/s?location=meadow&cheese=cheddar_cheese';
+  expect(match(shared, { accept: 'text/markdown' })).toEqual({
+    file: '/catch-rate-estimator.md',
+    canonical: '/catch-rate-estimator',
+  });
+  expect(match(shared.replace('/s?', '/s.md?'))?.canonical).toBe('/catch-rate-estimator');
+  expect(match(shared)?.alternate).toBe('/catch-rate-estimator.md?location=meadow&cheese=cheddar_cheese');
+  expect(match('/catch-rate-estimator?location=meadow')?.alternate).toBe('/catch-rate-estimator.md');
+  expect(match('/catch-rate-estimator/sample.md')?.missing).toBe(true);
+});
+test('only the pages themselves are left for search engines to index', async () => {
+  const robots = async (path: string, canonical?: string, dynamic = false) =>
+    (await documentResponse(new Request('https://mouse.rip' + path), '[]', path, canonical, 200, dynamic)).headers.get(
+      'x-robots-tag',
+    );
+  expect(await robots('/results.json', undefined, true)).toBe('noindex');
+  expect(await robots('/results.md', undefined, true)).toBe('noindex');
+  expect(await robots('/mice/acolyte.md', '/mice/acolyte')).toBe('noindex');
+  expect(await robots('/mice/acolyte', '/mice/acolyte')).toBeNull();
+  expect(await robots('/llms.txt')).toBeNull();
+});
 test('HEAD and validators use the same UTF-8 representation', async () => {
   const response = (init?: RequestInit) => documentResponse(new Request('https://mouse.rip/', init), '🐭!', '/', '/');
   const head = await response({ method: 'HEAD' });
