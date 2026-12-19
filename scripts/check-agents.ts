@@ -104,6 +104,10 @@ if (base) {
   assert.equal(timers[0].url, origin + '/#timers-heading');
   assert.equal(timers[0].markdown, undefined);
   assert.match((await probe('/.well-known/search?q=timers')).text, /Location timers.*#timers-heading/);
+  const rank = JSON.parse((await probe('/.well-known/search?q=knight+rank&format=json')).text).find(
+    (r: { url: string }) => r.url === origin + '/titles#knight',
+  );
+  assert.equal(rank?.markdown, origin + '/titles.md', 'A rank links to the titles document');
   const results = JSON.parse((await probe('/.well-known/search?q=valour+rift&format=json')).text);
   assert(results.some((r: { kind: string }) => r.kind === 'guide'));
   for (const [key, [query]] of calculators) {
@@ -113,6 +117,17 @@ if (base) {
     assert.equal((await probe('/' + key + '?' + query, 200, { accept: 'text/markdown' })).text, result.text);
   }
   await probe('/minlucks.md?mouse=missing', 400);
+  // A page address with state the calculation doesn't take is the page's document, and its .md address an error.
+  for (const [path, query] of [
+    ['/catch-rate-estimator', '?location=meadow&cheese=cheddar_cheese'],
+    ['/minlucks', '?power=draconic&fbclid=sample'],
+  ]) {
+    assert.equal((await probe(path + query, 200, { accept: 'text/markdown' })).text, read(path + '.md'), path + query);
+    await probe(path + '.md' + query, 400);
+  }
+  const chosen = await probe('/mice/acolyte?format=markdown');
+  assert.equal(chosen.headers.get('x-robots-tag'), 'noindex');
+  assert.equal((await probe('/mice/acolyte', 200, { accept: 'text/markdown' })).headers.get('x-robots-tag'), null);
   await probe(
     '/catch-rate-estimator.md?location=meadow&cheese=cheddar_cheese&weapon=acronym_weapon&base=rift_base&bonus_luck=900000',
     400,
@@ -130,6 +145,29 @@ if (base) {
   const setupPage = await probe('/catch-rate-estimator/s' + shared, 200, { Accept: 'text/html' });
   assert(setupPage.headers.get('link')?.includes('</catch-rate-estimator.md' + shared + '>'), 'shared setup alternate');
   assert.equal((await probe('/.well-known/search?q=sb&format=json')).headers.get('x-robots-tag'), 'noindex');
+  // These two routes fetch from other sites, which the Worker does under its own rules. Next's server can't show a
+  // fault there, and the browser tests answer the first route themselves.
+  if (!nextServer) {
+    const records = await fetch(new URL('/hunt-data/records?kind=periods', base), {
+      signal: AbortSignal.timeout(20000),
+    });
+    if (records.ok) {
+      assert(Array.isArray(await records.json()), 'Hunt record periods must be a list');
+    } else {
+      const upstream = await fetch('https://www.mhct.win/attractions.php', { signal: AbortSignal.timeout(20000) }).then(
+        (response) => response.ok,
+        () => false,
+      );
+      assert(!upstream, '/hunt-data/records returned ' + records.status + ' while MHCT answers');
+      console.warn('MHCT is not answering, so the hunt records route was not checked.');
+    }
+    // A card the Worker can't verify redirects to the site-wide one: the build and the Worker hold different keys.
+    const card = (await probe('/mice/acolyte')).text.match(/property="og:image" content="([^"]+)"/)?.[1];
+    assert(card, 'Mouse page social card');
+    const { pathname, search } = new URL(card.replaceAll('&amp;', '&'));
+    const image = await probe(pathname + search);
+    assert.match(image.headers.get('content-type') ?? '', /^image\/png/, 'Social card ' + pathname);
+  }
   const robots = (await probe('/robots.txt')).text;
   assert(
     robots.includes('Agentmap: ' + origin + catalogPath) &&

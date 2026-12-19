@@ -39,9 +39,14 @@ jobs:
         run: bun run update:data
 
       # The push below goes straight to main, and a push made with GITHUB_TOKEN doesn't start the Code Quality
-      # workflow. So this is the only check the new data gets: the unit tests read it (links, names, catch rates).
+      # workflow. So these are the only checks the new data gets. The unit tests read it (links, names, catch rates).
       - name: Check the new data
         run: bun run test
+
+      # The deploy's build stops when a generated document fails this check, which would leave the site on old data
+      # with the commit already on main.
+      - name: Check the documents made from the new data
+        run: bun run build:agents && bun run check:agents
 
       - name: Install rclone
         run: |
