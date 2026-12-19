@@ -139,11 +139,27 @@ export function results(kind: Exclude<Lookup, 'loot'>, data: unknown): DataSet {
       .object({ ...counts, ...(kind === 'map' ? { mouse: name } : { map: name }) })
       .array()
       .parse(data);
+    // A map's clues all come from the same sample of maps, so its size goes in the note, not on every row.
+    const sampled =
+      kind === 'map' && rows.length && rows.every((r) => r.total_maps === rows[0].total_maps)
+        ? rows[0].total_maps
+        : null;
     return {
       title: kind === 'map' ? 'Clues on this map' : 'Maps with this clue',
-      columns: [kind === 'map' ? 'Mouse or item' : 'Map', 'Frequency %', 'Maps with clue', 'Maps sampled'],
+      note: sampled === null ? undefined : `Based on ${sampled.toLocaleString('en-US')} maps.`,
+      columns: [
+        kind === 'map' ? 'Mouse or item' : 'Map',
+        'Frequency %',
+        'Maps with clue',
+        ...(sampled === null ? ['Maps sampled'] : []),
+      ],
       sort: 1,
-      rows: rows.map((r) => ['mouse' in r ? r.mouse : r.map, r.rate / 100, r.seen_maps, r.total_maps]),
+      rows: rows.map((r) => [
+        'mouse' in r ? r.mouse : r.map,
+        r.rate / 100,
+        r.seen_maps,
+        ...(sampled === null ? [r.total_maps] : []),
+      ]),
     };
   }
   const forward = kind === 'convertible';
@@ -167,13 +183,12 @@ export function results(kind: Exclude<Lookup, 'loot'>, data: unknown): DataSet {
     sb += brie ?? 0;
     return [r.item, avg, chance, range, ...(opens ? [] : [r.total, r.single_opens]), ...(forward ? [value, brie] : [])];
   });
-  const format = new Intl.NumberFormat('en-US', { maximumSignificantDigits: 4 });
+  const whole = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+  const cheese = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
   const count = (n: number) => n.toLocaleString('en-US');
   return {
     title: forward ? 'Contents per open' : 'Sources of this item',
-    summary: gold
-      ? `Average value per open: ${format.format(gold)} gold (${format.format(sb)} SUPER|brie+)`
-      : undefined,
+    summary: gold ? `Average value per open: ${whole.format(gold)} gold (${cheese.format(sb)} SUPER|brie+)` : undefined,
     note:
       (opens
         ? `Based on ${count(opens.total)} ${opens.total === 1 ? 'open' : 'opens'}, ${count(opens.single_opens)} of them one at a time. `

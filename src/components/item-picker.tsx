@@ -14,6 +14,8 @@ export interface PickerOption {
   name: string;
   image?: string;
   aliases?: string;
+  /** Grouped lists have a heading above each set of related options. */
+  group?: string;
   /** A short note beside the name, such as a power type. */
   hint?: React.ReactNode;
 }
@@ -64,16 +66,20 @@ export function ItemPicker({
 }) {
   const [query, setQuery] = useState('');
   const showAllRef = useRef<HTMLButtonElement>(null);
+  // Whether the hunter has typed or moved through the list since the field took focus.
+  const choosing = useRef(false);
   const selected = options.find((option) => option.value === value) ?? null;
 
-  const { filtered, hidden } = useMemo(() => {
+  const { filtered, hidden, groups } = useMemo(() => {
     const needle = compactSearchText(query);
     const matches = needle
       ? options.filter((option) =>
-          [option.name, option.aliases].some((text) => text && compactSearchText(text).includes(needle)),
+          [option.name, option.aliases, option.group].some((text) => text && compactSearchText(text).includes(needle)),
         )
       : options;
-    return { filtered: matches.slice(0, LIST_LIMIT), hidden: Math.max(0, matches.length - LIST_LIMIT) };
+    const limit = options[0]?.group ? matches.length : LIST_LIMIT;
+    const filtered = matches.slice(0, limit);
+    return { filtered, hidden: matches.length - filtered.length, groups: Map.groupBy(filtered, (item) => item.group) };
   }, [options, query]);
 
   return (
@@ -102,7 +108,15 @@ export function ItemPicker({
         by="value"
         immediate
       >
-        <div className="relative min-w-0">
+        <div
+          className="relative min-w-0"
+          onKeyDownCapture={(event) => {
+            // The list opens when the field takes focus, with its first option ready to pick, and Tab picks it.
+            // Someone tabbing past the field hasn't chosen anything, so Tab only moves on.
+            if (event.key === 'Tab' && !choosing.current) event.stopPropagation();
+            else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') choosing.current = true;
+          }}
+        >
           {selected?.image && (
             <GameImage
               src={selected.image}
@@ -121,6 +135,7 @@ export function ItemPicker({
             displayValue={(option: PickerOption | null) => option?.name ?? ''}
             onChange={(event) => {
               setQuery(event.target.value);
+              choosing.current = true;
               onUse?.();
             }}
             placeholder={placeholder}
@@ -129,6 +144,7 @@ export function ItemPicker({
               // The field holds the picked item's name, so select it: typing then replaces it instead of adding to
               // the end. Deferred, because a click puts the cursor down after the focus event and would undo it.
               const input = event.target;
+              choosing.current = false;
               requestAnimationFrame(() => {
                 if (document.activeElement === input) input.select();
               });
@@ -165,6 +181,8 @@ export function ItemPicker({
         </span>
         <Headless.ComboboxOptions
           anchor="bottom start"
+          // Leaves the rest of the page reachable by screen readers while the list is open.
+          modal={false}
           transition
           className={clsx(
             theme.theme,
@@ -189,25 +207,39 @@ export function ItemPicker({
               Loading…
             </Headless.ComboboxOption>
           )}
-          {filtered.map((option) => (
-            <Headless.ComboboxOption
-              key={option.value}
-              value={option}
-              className="group flex cursor-default items-center gap-2.5 rounded-(--radius-control) px-2.5 py-2 text-sm select-none"
-            >
-              {option.image ? (
-                <GameImage
-                  src={option.image}
-                  width={24}
-                  height={24}
-                  className="size-6 shrink-0 rounded object-contain"
-                />
-              ) : null}
-              <span className="min-w-0 flex-1 wrap-anywhere">{option.name}</span>
-              {option.hint && <span className="shrink-0 text-xs text-zinc-600 dark:text-zinc-400">{option.hint}</span>}
-              <CheckIcon className="invisible size-4 shrink-0 group-data-selected:visible" aria-hidden="true" />
-            </Headless.ComboboxOption>
-          ))}
+          {Array.from(groups, ([group, items]) => {
+            const choices = items.map((option) => (
+              <Headless.ComboboxOption
+                key={option.value}
+                value={option}
+                className="group flex cursor-default items-center gap-2.5 rounded-(--radius-control) px-2.5 py-2 text-sm select-none"
+              >
+                {option.image ? (
+                  <GameImage
+                    src={option.image}
+                    width={24}
+                    height={24}
+                    className="size-6 shrink-0 rounded object-contain"
+                  />
+                ) : null}
+                <span className="min-w-0 flex-1 wrap-anywhere">{option.name}</span>
+                {option.hint && (
+                  <span className="shrink-0 text-xs text-zinc-600 dark:text-zinc-400">{option.hint}</span>
+                )}
+                <CheckIcon className="invisible size-4 shrink-0 group-data-selected:visible" aria-hidden="true" />
+              </Headless.ComboboxOption>
+            ));
+            return group ? (
+              <div key={group} role="group" aria-label={group}>
+                <div aria-hidden="true" className="bg-(--wash) px-2.5 py-1.5 text-xs font-semibold text-(--plum)">
+                  {group}
+                </div>
+                {choices}
+              </div>
+            ) : (
+              choices
+            );
+          })}
           {failed && options.length === 0 && (
             <Headless.ComboboxOption
               value={null}

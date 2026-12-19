@@ -1,7 +1,7 @@
 import React, { Suspense } from 'react';
 import { Breadcrumbs } from '@/components/breadcrumbs';
-import { toolArt } from '@/components/field-guide/tools';
 import { ToolJsonLd } from '@/components/json-ld';
+import { pageIcons } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
 import { PageLink } from '@/components/page-link';
 import type { View } from '@/lib/hunt-data';
@@ -10,8 +10,8 @@ import { pageMetadata } from '@/seo';
 import { Records } from './records';
 
 export function huntMetadata(kind: View) {
-  const { title, description, slug } = huntTools[kind];
-  return pageMetadata({ title: 'MouseHunt ' + title, description, path: '/' + slug });
+  const { metaTitle, metaDescription, slug } = huntTools[kind];
+  return pageMetadata({ title: metaTitle, description: metaDescription, path: '/' + slug });
 }
 
 const related: Partial<Record<View, { view: View; lead: string }>> = {
@@ -32,7 +32,7 @@ export function HuntTool({ kind }: { kind: View }) {
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Tools', href: '/tools' }, { name: title }]} />
       <PageHeader
         title={title}
-        image={toolArt[slug]}
+        {...pageIcons[`/${slug}`]}
         description={
           <>
             {description}{' '}
@@ -50,7 +50,8 @@ export function HuntTool({ kind }: { kind: View }) {
           </>
         }
       />
-      <div className="space-y-7">
+      {/* Tall enough for the footer to start off screen, so results arriving don't push it down. */}
+      <div className="min-h-[70svh] space-y-7">
         <Suspense fallback={<p role="status">Loading records…</p>}>
           <Records kind={kind} />
         </Suspense>

@@ -21,7 +21,10 @@ test('rates keep hunt, catch and quantity denominators separate', () => {
 
 test('reverse and forward map results use different fields', () => {
   const counts = { rate: 2500, seen_maps: 25, total_maps: 100 };
-  expect(results('map', [{ ...counts, mouse: 'Bark' }]).rows[0]).toEqual(['Bark', 25, 25, 100]);
+  // A map's clues share one sample, so its size is said once in the note.
+  const clues = results('map', [{ ...counts, mouse: 'Bark' }]);
+  expect(clues.rows[0]).toEqual(['Bark', 25, 25]);
+  expect(clues.note).toBe('Based on 100 maps.');
   expect(results('mousemaps', [{ ...counts, map: 'Garden' }]).rows[0]).toEqual(['Garden', 25, 25, 100]);
 });
 

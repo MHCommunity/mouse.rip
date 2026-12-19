@@ -66,9 +66,14 @@ export function lootTable(drops: Drop[]): DataSet {
   };
 }
 
+/**
+ * The 95% margin of error on a rate, in percentage points. At 0% or 100% the usual formula gives no margin at all,
+ * however few the hunts, so those use the "rule of three": 3 / n.
+ */
 export function margin(percent: number, count: number) {
   const p = percent / 100;
-  return count > 0 && p >= 0 && p <= 1 ? 196 * Math.sqrt((p * (1 - p)) / count) : null;
+  if (!(count > 0 && p >= 0 && p <= 1)) return null;
+  return p === 0 || p === 1 ? Math.min(100, 300 / count) : 196 * Math.sqrt((p * (1 - p)) / count);
 }
 
 export function quantity(low: number | null, high: number | null) {

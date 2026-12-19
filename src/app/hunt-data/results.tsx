@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { compareCheeseOrder } from '@/lib/cheese-order';
 import { normalizeSearchText } from '@/lib/normalize-search-text';
 import { formatCount } from '@/utils';
 import { SearchField } from '@/components/field-guide/search-field';
@@ -12,6 +13,8 @@ export const control =
 export const action =
   'font-medium text-pink-700 underline underline-offset-2 hover:text-pink-900 dark:text-pink-300 dark:hover:text-pink-200';
 const formatter = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
+/** For rates too small for two decimals: 0.0000002, never 2.0e-7. */
+const small = new Intl.NumberFormat('en-US', { maximumSignificantDigits: 2 });
 const day = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 /** Below this many hunts a rate can swing a long way, so those rows go last when ranked by rate. */
 const SMALL_SAMPLE = 100;
@@ -19,7 +22,7 @@ function display(value: Cell, percent: boolean) {
   // MHCT sends dates as 2026-12-18. They stay that way in the rows so they sort, and read as Dec 18, 2026.
   if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) return day.format(new Date(value));
   if (typeof value !== 'number') return value || '—';
-  const amount = value > 0 && value < 0.01 ? value.toPrecision(2) : formatter.format(value);
+  const amount = value > 0 && value < 0.01 ? small.format(value) : formatter.format(value);
   return percent ? amount + '%' : amount;
 }
 
@@ -114,6 +117,10 @@ export function Results({
       if (small(a) !== small(b)) return small(a) - small(b);
       if (x === y) return 0;
       if (x === null || y === null) return x === null ? 1 : -1;
+      if (columns[sort.column] === 'Cheese') {
+        const order = compareCheeseOrder(String(x), String(y));
+        if (order) return sort.direction * order;
+      }
       return (
         sort.direction *
         (typeof x === 'number' && typeof y === 'number'

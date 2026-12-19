@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Place } from './place';
 import { SectionHeading } from '@/components/section-heading';
+import { compareCheeseOrder } from '@/lib/cheese-order';
 import { groupDrops, matchItems, type Choice, type Drop } from '@/lib/hunt-data';
 import { control, action } from './results';
 
@@ -154,6 +155,7 @@ export function Scavenger({ options }: { options: Choice[] }) {
                     </summary>
                     {[...found].map(([name, drops]) => {
                       const [best, ...others] = drops.toSorted((a, b) => b.drop_pct - a.drop_pct);
+                      others.sort((a, b) => compareCheeseOrder(a.cheese, b.cheese));
                       return (
                         <div key={name} className="mt-4 border-t border-(--line) pt-3">
                           <h3 className="font-bold">{name}</h3>

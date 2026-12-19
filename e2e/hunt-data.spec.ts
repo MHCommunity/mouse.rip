@@ -36,7 +36,7 @@ test('filter tools by purpose and search the MHCT names', async ({ page }) => {
   await expect(page.locator('main .tool-card')).toHaveCount(1);
   await expect(page.locator('main .tool-card')).toHaveAttribute('href', '/maps-by-clue');
   await query.fill('looter');
-  await page.getByRole('button', { name: 'Show all tools' }).click();
+  await page.getByRole('button', { name: 'Clear filters' }).click();
   await expect(query).toHaveValue('');
   await expect(page.getByRole('heading', { name: 'Loot drops' })).toBeVisible();
 });
@@ -91,6 +91,26 @@ test('narrow screens show rates alongside the location without horizontal scroll
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Tools' }).click();
   await expect(page).toHaveURL(/\/tools$/);
+});
+
+test('a map on a mouse page opens its clues with the map selected', async ({ page }) => {
+  await page.route('**/hunt-data/records?kind=map', (route) =>
+    route.fulfill({ json: [{ value: '146', name: 'Nice List' }] }),
+  );
+  await page.route('**/hunt-data/records?kind=map&id=146', (route) =>
+    route.fulfill({
+      json: {
+        title: 'Clues on this map',
+        columns: ['Mouse or item', 'Frequency %', 'Maps with clue', 'Maps sampled'],
+        rows: [['Toy', 39.3, 393, 1000]],
+      },
+    }),
+  );
+  await page.goto('/mice/toy');
+  await page.getByRole('link', { name: /^Nice List .*%/ }).click();
+  await expect(page).toHaveURL(/\/map-clues\?id=146$/);
+  await expect(page.getByRole('combobox', { name: 'Map', exact: true })).toHaveValue('Nice List');
+  await expect(page.locator('main table')).toContainText('Toy');
 });
 
 test('a map found by its clue links to that map’s clues', async ({ page }) => {

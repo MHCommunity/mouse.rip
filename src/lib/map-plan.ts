@@ -11,13 +11,16 @@ import { LOCATION_ALIASES, preferOpen } from '@/lib/event-locations';
 
 export { LOCATION_ALIASES };
 
-/** map-planner.json: name tables, and per mouse id, rows of [location, stage, cheese, rate, hunts, charm?]. */
+/**
+ * map-planner.json: name tables, and per mouse id, rows of [location, stage, cheese, rate, hunts, charm?]. `hunts` is
+ * null when the source doesn't say how many hunts the rate comes from.
+ */
 export interface PlannerData {
   locations: string[];
   stages: string[];
   cheeses: string[];
   charms: string[];
-  mice: Record<string, [number, number, number, number, number, number?][]>;
+  mice: Record<string, [number, number, number, number, number | null, number?][]>;
 }
 
 export interface PlanMouse {
@@ -41,13 +44,14 @@ export interface Row {
   charm: string;
   /** Percent. */
   rate: number;
-  hunts: number;
+  /** Hunts the rate comes from; null when unknown. */
+  hunts: number | null;
 }
 
 export interface SetupMouse {
   mouse: PlanMouse;
   rate: number;
-  hunts: number;
+  hunts: number | null;
   /** The only location this mouse can be planned at. */
   onlyHere: boolean;
 }
@@ -99,6 +103,8 @@ const RATE_CAP = 33;
 export const GUARANTEED_RATE = 99;
 /** MHCT setups with fewer hunts are only used when a mouse has nothing better sampled. */
 export const MIN_HUNTS = 250;
+/** A sample known to be small. An unknown sample size isn't one: those rates come from a source without counts. */
+export const fewHunts = (hunts: number | null) => hunts !== null && hunts < MIN_HUNTS;
 
 /** Each location the planner can suggest, resolved to its page. Anything without one is an event area. */
 export function plannerPlaces(
@@ -175,7 +181,7 @@ export function buildPlan(mice: PlanMouse[], data: PlannerData): Plan {
       continue;
     }
 
-    const trusted = viable.filter((row) => row.hunts >= MIN_HUNTS);
+    const trusted = viable.filter((row) => !fewHunts(row.hunts));
     const usable = (trusted.length > 0 ? trusted : viable).sort((a, b) => b.rate - a.rate);
     rowsByMouse.set(mouse.id, usable);
     locationCount.set(mouse.id, new Set(usable.map((row) => row.location)).size);
@@ -286,6 +292,51 @@ export function parseMice<T extends PlanMouse & { abbreviated_name?: string }>(
     matched.push(mouse);
   }
   return { matched, unmatched };
+}
+
+/** Letters to add, drop or swap to turn one name into the other. Stops counting past `limit`. */
+function editDistance(a: string, b: string, limit: number): number {
+  if (Math.abs(a.length - b.length) > limit) return limit + 1;
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    let least = i;
+    for (let j = 1; j <= b.length; j++) {
+      next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      least = Math.min(least, next[j]);
+    }
+    if (least > limit) return limit + 1;
+    row = next;
+  }
+  return row[b.length];
+}
+
+/**
+ * The mouse a misspelt name most likely meant: the one whose name is fewest letters away, allowing a letter wrong in
+ * every five. Undefined when nothing is that close, or when two mice are equally close.
+ */
+export function suggestMouse<T extends PlanMouse & { abbreviated_name?: string }>(
+  typed: string,
+  mice: T[],
+): T | undefined {
+  const name = normalizeMouseName(typed);
+  if (name.length < 4) return undefined;
+  const limit = Math.max(1, Math.floor(name.length / 5));
+  let best: T | undefined;
+  let bestDistance = limit + 1;
+  let tied = false;
+  for (const mouse of mice) {
+    const distance = Math.min(
+      editDistance(name, normalizeMouseName(mouse.name), limit),
+      mouse.abbreviated_name ? editDistance(name, normalizeMouseName(mouse.abbreviated_name), limit) : limit + 1,
+    );
+    if (distance < bestDistance) {
+      best = mouse;
+      bestDistance = distance;
+      tied = false;
+    } else if (distance === bestDistance && distance <= limit && mouse !== best) tied = true;
+  }
+  return tied ? undefined : best;
 }
 
 export function formatRate(rate: number): string {

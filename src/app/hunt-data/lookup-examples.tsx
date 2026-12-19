@@ -4,17 +4,17 @@ import { itemImageUrl, locationImageUrl, mouseImageUrl } from '@/lib/image-urls'
 import type { Choice, Lookup } from '@/lib/hunt-data';
 
 const scrap = ['Scrap Metal', itemImageUrl('scrap-metal-craft-item', 'large')];
-const bark = ['Bark', mouseImageUrl('bark', 'square')];
+const bark = ['Bark', mouseImageUrl('bark')];
 const relic = ['Ancient Relic', itemImageUrl('ancient-relic-collectible', 'large')];
 const suggestions: Record<Lookup, string[][]> = {
-  mouse: [bark, ['Zombie', mouseImageUrl('zombie', 'square')], ['Glazy', mouseImageUrl('glazed', 'square')]],
+  mouse: [bark, ['Zombie', mouseImageUrl('zombie')], ['Glazy', mouseImageUrl('glazed')]],
   loot: [scrap, relic, ['Radioactive Sludge', itemImageUrl('radioactive-sludge-craft-item', 'large')]],
   map: [
     ['Fort Rox Map', locationImageUrl('fort-rox')],
     ['Living Garden Map', locationImageUrl('living-garden')],
     ['Moussu Picchu Map', locationImageUrl('moussu-picchu')],
   ],
-  mousemaps: [bark, scrap, ['Glazy', mouseImageUrl('glazed', 'square')]],
+  mousemaps: [bark, scrap, ['Glazy', mouseImageUrl('glazed')]],
   convertible: [
     ['Unstable Curd', itemImageUrl('unstable-curd-convertible', 'large')],
     ['Arduous Treasure Chest', itemImageUrl('arduous-treasure-chest-convertible', 'large')],

@@ -13,6 +13,7 @@ import { mouseImageUrl } from '@/lib/image-urls';
 import {
   GUARANTEED_RATE,
   MIN_HUNTS,
+  fewHunts,
   RATE_FLOOR,
   SORTS,
   buildPlan,
@@ -21,6 +22,7 @@ import {
   initialSetups,
   normalizeMouseName,
   parseMice,
+  suggestMouse,
   rankSetups,
   type PlannerData,
   type Place,
@@ -108,6 +110,19 @@ export function MapPlanner({
     const next = params.toString();
     window.history.replaceState(null, '', next ? `?${next}` : window.location.pathname);
   }, [matched, mice, syncUrl]);
+
+  // The closest mouse to each name that matched nothing, to offer in its place.
+  const suggestions = useMemo(
+    () => new Map(unmatched.map((name) => [name, mice ? suggestMouse(name, mice) : undefined])),
+    [unmatched, mice],
+  );
+  const applySuggestion = (typed: string, name: string) =>
+    setText((current) =>
+      current
+        .split(/([\n,;\t]+)/)
+        .map((part) => (part.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '').trim() === typed ? name : part))
+        .join(''),
+    );
 
   const plan = useMemo(() => (data && matched.length > 0 ? buildPlan(matched, data) : null), [matched, data]);
   const ranked = useMemo(() => (plan ? rankSetups(plan.setups, sort) : []), [plan, sort]);
@@ -197,6 +212,20 @@ export function MapPlanner({
               <React.Fragment key={`${name}-${index}`}>
                 {index > 0 && ', '}
                 <span className="text-zinc-900 dark:text-zinc-100">{name}</span>
+                {suggestions.get(name) && (
+                  <>
+                    {' '}
+                    (
+                    <button
+                      type="button"
+                      className="font-medium text-pink-700 underline underline-offset-2 hover:text-pink-900 dark:text-pink-300"
+                      onClick={() => applySuggestion(name, suggestions.get(name)!.name)}
+                    >
+                      use {suggestions.get(name)!.name}
+                    </button>
+                    )
+                  </>
+                )}
               </React.Fragment>
             ))}
             . Check the spelling on your map.
@@ -208,9 +237,9 @@ export function MapPlanner({
         <>
           {plan.guaranteed.length > 0 && (
             <section aria-labelledby="guaranteed-heading">
-              <SectionHeading id="guaranteed-heading">Always attracted with this cheese</SectionHeading>
+              <SectionHeading id="guaranteed-heading">Attracted on 99% of hunts or more</SectionHeading>
               <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-                These mice show up on at least {GUARANTEED_RATE}% of hunts at the place and cheese listed.
+                These mice are attracted on at least {GUARANTEED_RATE}% of hunts at the location and cheese listed.
               </p>
               <ul className="mt-3 divide-y divide-zinc-100 rounded-2xl bg-white shadow-xs ring-1 ring-zinc-200 dark:divide-zinc-800 dark:bg-zinc-900 dark:ring-zinc-800">
                 {plan.guaranteed.map((entry) => (
@@ -425,7 +454,9 @@ function SetupCard({
             key={entry.mouse.id}
             title={[
               entry.onlyHere ? 'The only location in this plan for this mouse' : '',
-              entry.hunts < MIN_HUNTS ? `Only ${formatCount(entry.hunts, 'hunt')} recorded on MHCT` : '',
+              entry.hunts !== null && fewHunts(entry.hunts)
+                ? `Only ${formatCount(entry.hunts, 'hunt')} recorded on MHCT`
+                : '',
             ]
               .filter(Boolean)
               .join('. ')}
@@ -438,9 +469,9 @@ function SetupCard({
           >
             <GameImage src={mouseImageUrl(entry.mouse.type)} width={20} height={20} className="size-5 shrink-0" />
             {entry.mouse.name}
-            <span className={clsx('tabular-nums opacity-75', entry.hunts < MIN_HUNTS && 'italic')}>
+            <span className={clsx('tabular-nums opacity-75', fewHunts(entry.hunts) && 'italic')}>
               {formatRate(entry.rate)}
-              {entry.hunts < MIN_HUNTS && (
+              {fewHunts(entry.hunts) && (
                 <>
                   <span aria-hidden="true">*</span>
                   <span className="sr-only"> (few hunts recorded)</span>

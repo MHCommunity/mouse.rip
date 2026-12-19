@@ -256,6 +256,16 @@ describe('buildPlan', () => {
     const thin = data({ 1: [[0, 0, 0, 4000, 10]] });
     expect(buildPlan([mouse(1)], thin).setups.map((s) => s.location)).toEqual(['Meadow']);
   });
+
+  test("a rate with no hunt count isn't treated as a small sample", () => {
+    const uncounted = data({
+      1: [
+        [0, 0, 0, 4000, null],
+        [1, 0, 0, 1000, MIN_HUNTS],
+      ],
+    });
+    expect(buildPlan([mouse(1)], uncounted).setups[0].location).toBe('Meadow');
+  });
 });
 
 describe('rankSetups', () => {
@@ -321,7 +331,7 @@ describe('the real planner data', () => {
           bad.push(id);
         }
         if (charm !== undefined && !planner.charms[charm]) bad.push(id);
-        if (!(rate >= 100 && rate <= 10_000) || hunts < 0) bad.push(id);
+        if (!(rate >= 100 && rate <= 10_000) || (hunts ?? 0) < 0) bad.push(id);
       }
     }
     expect([...new Set(bad)]).toEqual([]);
