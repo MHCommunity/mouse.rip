@@ -1,0 +1,161 @@
+import { createHash } from 'node:crypto';
+import { getGuideBody } from '@/app/guides/[slug]/guide-content';
+import { getOnSiteGuides } from '../site-data';
+import { TOOL_PATHS } from '../tool-paths';
+import { markdownPath, origin } from './http';
+import type { Page } from './documents';
+
+export const skillPath = '/.well-known/agent-skills/mousehunt/SKILL.md';
+const description =
+  'Find MouseHunt strategies, look up mice and items, interpret hunt samples and calculate catch rates.';
+const skill = `---
+name: mousehunt
+description: ${description}
+---
+# MouseHunt on mouse.rip
+
+Start with [the index](https://mouse.rip/llms.txt) or [the sitemap](https://mouse.rip/sitemap.xml). Append .md to a page path, send Accept: text/markdown, or use ?format=markdown. The home document is /index.md. Cite the HTML URL in the frontmatter.
+
+## Look up a record
+
+Use [game search](https://api.mouse.rip/search?q=sb) for names or abbreviations such as SB. Check the resource kind before choosing a match. API types use underscores. Mouse and item page slugs replace those underscores with hyphens. Use numeric game IDs for sources and uses. Consult the [API reference](https://api.mouse.rip/docs) for field units and required parameters.
+
+- Where can I get Magic Essence? Read [sources](https://api.mouse.rip/items/211/sources) and [uses](https://api.mouse.rip/items/211/uses). Check event dates, retirement and requirements. A historical sighting does not establish current availability. Missing records mean unknown.
+- Where should I hunt Acolyte? Compare [recorded setups](https://mouse.rip/mice/acolyte.md) by cheese, stage, charm and sample size. Treat small or inferred samples as estimates.
+- What should I buy next? Ask for rank, budget and owned gear. Read [trap progression](https://mouse.rip/guides/trap-progression.md), compare setups and check [market prices](https://api.mouse.rip/markethunt/prices) with trade dates. Guides reflect their authors' strategies and publication dates.
+- Can I guarantee a catch? Check minimum luck for the chosen power type. For example, [calculate against Acolyte](https://api.mouse.rip/catch-rate?mouse=acolyte&power=1000&luck=10&power_type=forgotten) using total equipped stats. The API catch_rate is a fraction.
+
+Attraction is the chance of encountering a mouse. Catch probability for one mouse is conditional on attracting it. Drop likelihood is conditional on catching it. Average quantity per catch can exceed one. Do not multiply an already attraction-weighted overall rate by attraction again.
+
+Site data is a snapshot. Check [API versions](https://api.mouse.rip/versions) for changes and use current API results when freshness matters. Never request account credentials or assume access to a hunter's inventory.
+`;
+
+export function guides(): Page[] {
+  return getOnSiteGuides().map(
+    ({ name, url, authors, originalAuthors, sourceUrl, published, updated, description }) => {
+      const body = getGuideBody(url.slice('/guides/'.length));
+      if (!body) throw new Error('Missing guide ' + url);
+      return {
+        path: url,
+        title: name,
+        meta: { authors, original_authors: originalAuthors, source: sourceUrl, published, updated, description },
+        body: body
+          .replace(/^<div aria-hidden="true".*$/gm, '')
+          .replace(/<img\b[^>]*alt=""[^>]*>|<\/?(?:div|span)\b[^>]*>/g, '')
+          .replace(/<br\s*\/?>/gi, ' · '),
+      };
+    },
+  );
+}
+
+const sections = ['guides', 'mice', 'items', 'locations', 'regions', 'groups', 'tools', 'reference', 'userscripts'];
+export function indexes(files: Map<string, string>, pages: Page[]) {
+  const link = (p: Page) => '- [' + p.title + '](' + origin + markdownPath(p.path) + ')';
+  const list = (rows: Page[]) => rows.map(link).join('\n');
+  const root = [
+    '# mouse.rip',
+    '',
+    '> MouseHunt guides, tools and community game data. Use .md or Accept: text/markdown for public pages.',
+    '',
+    '## Start here',
+    '',
+    ...[
+      '/guides/trap-progression',
+      '/guides/rank-progression',
+      '/catch-rate-estimator',
+      '/best-setup',
+      '/minlucks',
+      '/agents',
+      '/about',
+    ].flatMap((path) => pages.filter((p) => p.path === path).map(link)),
+    '',
+    '## Browse',
+    '',
+  ];
+  for (const section of sections) {
+    const rows = pages.filter((p) =>
+      section === 'tools' ? TOOL_PATHS.includes(p.path) : p.path.startsWith('/' + section + '/'),
+    );
+    if (!rows.length) continue;
+    const path = '/' + section + '/llms.txt';
+    const title = section[0].toUpperCase() + section.slice(1);
+    root.push('- [' + title + '](' + origin + path + ')');
+    files.set(path, '# ' + title + '\n\n' + list(rows) + '\n');
+    if (section === 'guides') {
+      files.set('/guides/llms-full.txt', rows.map((p) => files.get(markdownPath(p.path))).join('\n---\n\n'));
+      root.push('- [All hosted guides in full](https://mouse.rip/guides/llms-full.txt)');
+    }
+  }
+  for (const page of pages.filter((p) => p.path.startsWith('/items/type/'))) {
+    const path = page.path + '/llms.txt';
+    files.set(
+      path,
+      '# ' +
+        page.title +
+        '\n\n' +
+        list(pages.filter((p) => p.meta?.classification === page.path.split('/').at(-1))) +
+        '\n',
+    );
+    files.set(
+      '/items/llms.txt',
+      files.get('/items/llms.txt')!.replace(link(page), link(page) + ' ([Index](' + origin + path + '))'),
+    );
+  }
+  root.push(
+    '',
+    '## Data and instructions',
+    '',
+    '- [MouseHunt agent skill](' + origin + skillPath + ')',
+    '- [Game API](https://api.mouse.rip/docs) and [OpenAPI](https://api.mouse.rip/openapi)',
+    '- [Sitemap](https://mouse.rip/sitemap.xml)',
+    '',
+    'Hunt samples come from [MHCT](https://mhct.win/) and game data includes [MH-Tools](https://tsitu.github.io/MH-Tools/). Check [Markethunt](https://markethunt.win/) for price history.',
+    '',
+  );
+  files.set('/llms.txt', root.join('\n'));
+  const json = (path: string, data: unknown) => files.set('/.well-known/' + path, JSON.stringify(data, null, 2) + '\n');
+  files.set(skillPath, skill);
+  json('agent-skills/index.json', {
+    $schema: 'https://schemas.agentskills.io/discovery/0.2.0/schema.json',
+    skills: [
+      {
+        name: 'mousehunt',
+        type: 'skill-md',
+        description,
+        url: origin + skillPath,
+        digest: 'sha256:' + createHash('sha256').update(skill).digest('hex'),
+      },
+    ],
+  });
+  json('api-catalog', {
+    linkset: [
+      {
+        anchor: 'https://api.mouse.rip/',
+        'service-desc': [{ href: 'https://api.mouse.rip/openapi', type: 'application/json' }],
+        'service-doc': [{ href: 'https://api.mouse.rip/docs', type: 'text/html' }],
+      },
+    ],
+  });
+  json('ai-catalog.json', {
+    specVersion: '1.0',
+    host: { displayName: 'mouse.rip', identifier: 'did:web:mouse.rip' },
+    entries: [
+      ['Site index', '/llms.txt', 'text/plain', 'Where are the MouseHunt guides?'],
+      ['Game API', '/.well-known/api-catalog', 'application/linkset+json', 'Which mice drop this item?'],
+      [
+        'MouseHunt skill',
+        '/.well-known/agent-skills/index.json',
+        'application/json',
+        'How do I calculate a catch rate?',
+      ],
+    ].map(([displayName, path, type, query]) => ({
+      identifier: 'urn:air:mouse.rip:' + displayName.toLowerCase().replaceAll(' ', '-'),
+      displayName,
+      description: query,
+      type,
+      url: origin + path,
+      representativeQueries: [query],
+    })),
+  });
+  json('poppy.json', { protocol_version: '0.1', organization: { name: 'mouse.rip', domain: 'mouse.rip' }, web: {} });
+}
