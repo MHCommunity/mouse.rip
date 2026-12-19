@@ -346,7 +346,10 @@ function ItemStats({ stats }: { stats: GameItemStats }) {
   if (rows.length === 0) return null;
 
   return (
-    <dl aria-label="Stats" className="mt-5 grid grid-cols-2 gap-4 border-t border-(--line) pt-4 sm:grid-cols-3">
+    <dl
+      aria-label="Stats"
+      className="mt-5 grid grid-cols-2 gap-4 border-t border-(--line) pt-4 sm:grid-cols-[repeat(auto-fit,minmax(7.5rem,1fr))]"
+    >
       {rows}
     </dl>
   );
@@ -535,7 +538,7 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
         }
       >
         {(stats || ranks || estimatorParam) && (
-          <div className="max-w-lg">
+          <div>
             {stats && <ItemStats stats={stats} />}
             {ranks && <p className="mt-2 text-xs text-zinc-600 tabular-nums dark:text-zinc-400">{ranks}</p>}
             {estimatorParam && (
@@ -611,7 +614,7 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
                 {!egg.mouse && 'Hunters found this egg in '}
                 {egg.areas.map((area, i, list) => (
                   <React.Fragment key={area}>
-                    {i > 0 && (i === list.length - 1 ? ' and ' : ', ')}
+                    {i > 0 && (i < list.length - 1 ? ', ' : list.length > 2 ? ', and ' : ' and ')}
                     <LocationCell location={area} />
                   </React.Fragment>
                 ))}{' '}

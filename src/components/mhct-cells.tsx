@@ -4,6 +4,8 @@ import { Link } from '@/components/site-link';
 
 import lookup from '@/data/generated/name-lookup.json';
 import { LOCATION_ALIASES } from '@/lib/map-plan';
+import { formatQuantity } from '@/lib/reward-values';
+import { formatCount } from '@/utils';
 
 const cheeseLookup = lookup.cheese as Record<string, string>;
 const locationLookup = lookup.location as Record<string, string>;
@@ -39,5 +41,70 @@ export function LocationCell({ location, stage }: { location: string; stage?: st
       )}
       {stage && <span className="text-zinc-600 dark:text-zinc-400"> ({stage})</span>}
     </span>
+  );
+}
+
+/**
+ * The cells the item and mouse pages' drops tables share. Each table keeps its own first column and its own frame.
+ */
+
+/** The Location cell of a drops table: the first location, with any others behind "+N more". */
+export function DropLocations({ locations }: { locations: string[] }) {
+  return (
+    <td className="px-3 py-2 align-top sm:px-4">
+      <LocationCell location={locations[0]} />
+      {locations.length > 1 && (
+        <details className="group">
+          <summary className="mt-1 cursor-pointer py-1 text-xs text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200">
+            <span className="group-open:hidden">+{locations.length - 1} more</span>
+            <span className="hidden group-open:inline">Fewer</span>
+          </summary>
+          <ul className="mt-1 space-y-0.5">
+            {locations.slice(1).map((location) => (
+              <li key={location}>
+                <LocationCell location={location} />
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </td>
+  );
+}
+
+/** The headings for the cells DropFigures adds to a row. */
+export function DropFigureHeadings() {
+  return (
+    <>
+      <th scope="col" className="hidden px-3 py-2 text-right font-medium sm:table-cell sm:px-4">
+        Qty
+      </th>
+      <th scope="col" className="py-2 pr-3 pl-1 text-right font-medium sm:px-4">
+        <span className="sm:hidden">Rate</span>
+        <span className="hidden sm:inline">Drop rate</span>
+      </th>
+      <th scope="col" className="hidden px-3 py-2 text-right font-medium sm:table-cell sm:px-4">
+        Sample
+      </th>
+    </>
+  );
+}
+
+/** The cells that end a row of a drops table: the quantity, the drop rate, and the number of catches it is from. */
+export function DropFigures({
+  row,
+}: {
+  row: { min: number; max: number; drop_likelihood: number | string; catches: number };
+}) {
+  const sample = formatCount(row.catches, 'catch', 'catches');
+  return (
+    <>
+      <td className="cell-extra">{formatQuantity(row.min, row.max) || '—'}</td>
+      <td className="py-2 pr-3 pl-1 cell-figure sm:px-4">
+        {row.drop_likelihood}%{/* On phones Qty and Sample are hidden, so the sample goes under the rate. */}
+        <span className="cell-note">{sample}</span>
+      </td>
+      <td className="cell-extra">{sample}</td>
+    </>
   );
 }

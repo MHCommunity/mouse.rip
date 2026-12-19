@@ -6,7 +6,7 @@ import { Link } from '@/components/site-link';
 import { packListings, openingEffects } from '@/lib/item-records';
 import { researchEnvelopes } from '@/lib/research-assignments';
 import { AssignmentOptions, ResearchSource } from '@/components/research-assignments';
-import { LocationCell } from '@/components/mhct-cells';
+import { DropFigureHeadings, DropFigures, DropLocations } from '@/components/mhct-cells';
 import type { ConvertibleRow, FoundInConvertible, ItemDropper, MapRelation } from '@/types';
 import { formatCount, formatNumber } from '@/utils';
 import { itemImageUrl } from '@/lib/image-urls';
@@ -25,12 +25,6 @@ import { GameImage } from '@/components/game-image';
 // Shown before the "Show all" disclosure, so the ranked drop table isn't pushed down.
 const FOUND_IN_PREVIEW = 8;
 
-function formatQuantity(min: number, max: number): string {
-  if (!min && !max) return '';
-  if (min === max) return `${min}`;
-  return `${min}–${max}`;
-}
-
 function DropsTable({ rows }: { rows: ItemDropper[] }) {
   return (
     <ScrollTable
@@ -47,16 +41,7 @@ function DropsTable({ rows }: { rows: ItemDropper[] }) {
             <th scope="col" className="px-3 py-2 font-medium sm:px-4">
               Location
             </th>
-            <th scope="col" className="hidden px-3 py-2 text-right font-medium sm:table-cell sm:px-4">
-              Qty
-            </th>
-            <th scope="col" className="py-2 pr-3 pl-1 text-right font-medium sm:px-4">
-              <span className="sm:hidden">Rate</span>
-              <span className="hidden sm:inline">Drop rate</span>
-            </th>
-            <th scope="col" className="hidden px-3 py-2 text-right font-medium sm:table-cell sm:px-4">
-              Sample
-            </th>
+            <DropFigureHeadings />
           </tr>
         </thead>
         <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
@@ -67,30 +52,8 @@ function DropsTable({ rows }: { rows: ItemDropper[] }) {
                   {row.mouse_name}
                 </Link>
               </td>
-              <td className="px-3 py-2 align-top sm:px-4">
-                <LocationCell location={row.locations[0]} />
-                {row.locations.length > 1 && (
-                  <details className="group">
-                    <summary className="mt-1 cursor-pointer py-1 text-xs text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200">
-                      <span className="group-open:hidden">+{row.locations.length - 1} more</span>
-                      <span className="hidden group-open:inline">Fewer</span>
-                    </summary>
-                    <ul className="mt-1 space-y-0.5">
-                      {row.locations.slice(1).map((location) => (
-                        <li key={location}>
-                          <LocationCell location={location} />
-                        </li>
-                      ))}
-                    </ul>
-                  </details>
-                )}
-              </td>
-              <td className="cell-extra">{formatQuantity(row.min, row.max) || '—'}</td>
-              <td className="py-2 pr-3 pl-1 cell-figure sm:px-4">
-                {row.drop_likelihood}%{/* On phones Qty and Sample are hidden, so the sample rides under the rate. */}
-                <span className="cell-note">{formatCount(row.catches, 'catch', 'catches')}</span>
-              </td>
-              <td className="cell-extra">{formatCount(row.catches, 'catch', 'catches')}</td>
+              <DropLocations locations={row.locations} />
+              <DropFigures row={row} />
             </tr>
           ))}
         </tbody>
@@ -199,7 +162,11 @@ export function ItemData({
         <section>
           <SectionHeading id="obtain">How to get it</SectionHeading>
 
-          {obtainHint && <p className="mt-3 max-w-prose text-sm/6 text-(--ink)">{obtainHint}</p>}
+          {obtainHint && (
+            <p className="mt-3 max-w-prose rounded-lg bg-(--caution-bg) px-4 py-3 text-sm/6 text-(--caution) ring-1 ring-(--caution)/20">
+              {obtainHint}
+            </p>
+          )}
 
           <ResearchSource type={itemType} />
           {past && (

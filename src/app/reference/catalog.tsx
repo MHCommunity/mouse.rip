@@ -258,7 +258,15 @@ export function Currencies() {
   return (
     <Directory
       label="currencies, shops, or purchases"
-      entries={entries.slice(0, PAGE_SIZE)}
+      // Without their trade links, which were most of the page: 751 links for these 24 currencies. Opening an
+      // entry loads the full list, and the item page has the same trades for a visitor without JavaScript.
+      entries={entries.slice(0, PAGE_SIZE).map((entry) => ({
+        ...entry,
+        links: undefined,
+        linksAt: entry.href
+          ? { href: entry.href + '#uses', name: `See the trades on the ${entry.name} page` }
+          : undefined,
+      }))}
       rest={{ file: 'reference-currencies.json', total: entries.length }}
     />
   );

@@ -11,7 +11,7 @@ import { GameImage } from '@/components/game-image';
 import { Link } from '@/components/site-link';
 import { StatIcon } from '@/components/trap-stat';
 import { PowerTypeName } from '@/components/power-type';
-import { normalizeSearchText } from '@/lib/normalize-search-text';
+import { compactSearchParts, hasSearchWords, searchWords } from '@/lib/normalize-search-text';
 import styles from './reference.module.css';
 
 export type Entry = {
@@ -26,26 +26,32 @@ export type Entry = {
   type?: string;
   group?: string;
   links?: { name: string; href?: string }[];
+  /**
+   * For an entry sent without its links, which arrive with the full list (see `rest`): a page that already shows
+   * the same list. It is what the entry offers until the links load, and all it offers without JavaScript.
+   */
+  linksAt?: { href: string; name: string };
   more?: string;
   search?: string;
 };
 
-/** Each entry's text as the search reads it, worked out once: normalizing every entry again on each key was slow. */
+/**
+ * Each entry's text as the search reads it, worked out once: normalizing every entry again on each key was slow.
+ * Each part is compacted by itself, so "zugzwangs" finds Zugzwang's Tower and a word can't match across two parts.
+ */
 const searchText = new WeakMap<Entry, string>();
 function textOf(item: Entry): string {
   let text = searchText.get(item);
   if (text === undefined) {
-    text = normalizeSearchText(
-      [
-        item.name,
-        item.type,
-        item.text,
-        item.group,
-        item.detail,
-        item.search,
-        ...(item.links ?? []).map((link) => link.name),
-      ].join(' '),
-    );
+    text = compactSearchParts([
+      item.name,
+      item.type,
+      item.text,
+      item.group,
+      item.detail,
+      item.search,
+      ...(item.links ?? []).map((link) => link.name),
+    ]);
     searchText.set(item, text);
   }
   return text;
@@ -88,20 +94,21 @@ export function Directory({
   const [group, setGroup] = useState('');
   const [power, setPower] = useState('');
   const [limit, setLimit] = useState(24);
-  const [others, setOthers] = useState<Entry[]>();
+  // The whole list once it has loaded. It replaces the page's first entries, so the two can't disagree on order.
+  const [all, setAll] = useState<Entry[]>();
   const [restFailed, setRestFailed] = useState(false);
-  const entries = others ? [...first, ...others] : first;
-  const total = rest && !others ? rest.total : entries.length;
-  const waiting = Boolean(rest) && !others && !restFailed;
+  // Only once the full list has been asked for, so a page without JavaScript never says it's loading.
+  const [asked, setAsked] = useState(false);
+  const entries = all ?? first;
+  const total = rest && !all ? rest.total : entries.length;
+  const waiting = Boolean(rest) && !all && !restFailed;
   function loadRest() {
-    if (!rest || others) return;
+    if (!rest || all) return;
+    setAsked(true);
     setRestFailed(false);
-    loadReferenceEntries<Entry>(rest.file).then(
-      (all) => setOthers(all.slice(first.length)),
-      () => setRestFailed(true),
-    );
+    loadReferenceEntries<Entry>(rest.file).then(setAll, () => setRestFailed(true));
   }
-  const terms = normalizeSearchText(query).split(' ').filter(Boolean);
+  const terms = searchWords(query);
   const rank = ranks?.find((r) => r.name === group);
   const options = ranks?.map((r) => r.name) ?? [
     ...new Set(entries.map((item) => item.group).filter((value): value is string => !!value)),
@@ -111,9 +118,7 @@ export function Directory({
     if (rank && upToRank) {
       if (item.rank === undefined || item.rank > rank.order) return false;
     } else if (group && item.group !== group) return false;
-    if (!terms.length) return true;
-    const text = textOf(item);
-    return terms.every((term) => text.includes(term));
+    return hasSearchWords(textOf(item), terms);
   });
   const filtered = limited ? matching : matching.filter((item) => !item.limited);
   if (sort === 'power' || sort === 'luck') {
@@ -342,14 +347,24 @@ export function Directory({
                   </div>
                 ))}
               {item.detail && <small>{item.detail}</small>}
-              {!inlineLinks && item.links && item.links.length > 0 && (
-                <details>
+              {!inlineLinks && (item.links?.length || item.linksAt) && (
+                // One element for both states, so an entry opened while its links load stays open when they arrive.
+                <details onToggle={item.links ? undefined : (event) => event.currentTarget.open && loadRest()}>
                   <summary>{item.more ?? 'Details'}</summary>
-                  <ul>
-                    {item.links.map((link, i) => (
-                      <li key={i}>{link.href ? <Link href={link.href}>{link.name}</Link> : link.name}</li>
-                    ))}
-                  </ul>
+                  {item.links ? (
+                    <ul>
+                      {item.links.map((link, i) => (
+                        <li key={i}>{link.href ? <Link href={link.href}>{link.name}</Link> : link.name}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    item.linksAt && (
+                      <p>
+                        <Link href={item.linksAt.href}>{item.linksAt.name}</Link>
+                        {asked && !restFailed && <span role="status"> Loading the list…</span>}
+                      </p>
+                    )
+                  )}
                 </details>
               )}
             </div>

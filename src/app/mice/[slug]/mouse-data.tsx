@@ -10,7 +10,7 @@ import React from 'react';
 
 import { Link } from '@/components/site-link';
 
-import { CheeseCell, LocationCell } from '@/components/mhct-cells';
+import { CheeseCell, DropFigureHeadings, DropFigures, DropLocations, LocationCell } from '@/components/mhct-cells';
 import type { AttractionRow, MouseDrop, MouseMapRow } from '@/types';
 import { formatCount, formatNumber } from '@/utils';
 import { SectionHeading } from '@/components/section-heading';
@@ -202,12 +202,6 @@ function MapChips({ rows }: { rows: MouseMapRow[] }) {
   );
 }
 
-function formatQuantity(min: number, max: number): string {
-  if (!min && !max) return '';
-  if (min === max) return `${min}`;
-  return `${min}–${max}`;
-}
-
 function DropsTable({ rows, showLocation }: { rows: MouseDrop[]; showLocation: boolean }) {
   return (
     <ScrollTable
@@ -226,16 +220,7 @@ function DropsTable({ rows, showLocation }: { rows: MouseDrop[]; showLocation: b
                 Location
               </th>
             )}
-            <th scope="col" className="hidden px-3 py-2 text-right font-medium sm:table-cell sm:px-4">
-              Qty
-            </th>
-            <th scope="col" className="py-2 pr-3 pl-1 text-right font-medium sm:px-4">
-              <span className="sm:hidden">Rate</span>
-              <span className="hidden sm:inline">Drop rate</span>
-            </th>
-            <th scope="col" className="hidden px-3 py-2 text-right font-medium sm:table-cell sm:px-4">
-              Sample
-            </th>
+            <DropFigureHeadings />
           </tr>
         </TableHeader>
         <TableBody className="divide-y divide-border">
@@ -250,32 +235,8 @@ function DropsTable({ rows, showLocation }: { rows: MouseDrop[]; showLocation: b
                   <span className="text-zinc-900 dark:text-white">{row.name}</span>
                 )}
               </td>
-              {showLocation && (
-                <td className="px-3 py-2 align-top sm:px-4">
-                  <LocationCell location={row.locations[0]} />
-                  {row.locations.length > 1 && (
-                    <details className="group">
-                      <summary className="mt-1 cursor-pointer py-1 text-xs text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200">
-                        <span className="group-open:hidden">+{row.locations.length - 1} more</span>
-                        <span className="hidden group-open:inline">Fewer</span>
-                      </summary>
-                      <ul className="mt-1 space-y-0.5">
-                        {row.locations.slice(1).map((location) => (
-                          <li key={location}>
-                            <LocationCell location={location} />
-                          </li>
-                        ))}
-                      </ul>
-                    </details>
-                  )}
-                </td>
-              )}
-              <td className="cell-extra">{formatQuantity(row.min, row.max) || '—'}</td>
-              <td className="py-2 pr-3 pl-1 cell-figure sm:px-4">
-                {row.drop_likelihood}%{/* On phones Qty and Sample are hidden, so the sample rides under the rate. */}
-                <span className="cell-note">{formatCount(row.catches, 'catch', 'catches')}</span>
-              </td>
-              <td className="cell-extra">{formatCount(row.catches, 'catch', 'catches')}</td>
+              {showLocation && <DropLocations locations={row.locations} />}
+              <DropFigures row={row} />
             </tr>
           ))}
         </TableBody>
@@ -433,7 +394,7 @@ export function MouseData({
                   ].map(({ type, name, count }) => (
                     <li key={type} className="flex items-center justify-between gap-3 py-2">
                       <Link
-                        className="flex items-center gap-2 font-bold text-(--plum) hover:underline"
+                        className="flex items-center gap-2 font-semibold text-(--plum) hover:underline"
                         href={itemPath(type)}
                       >
                         <GameImage className="shrink-0" width={36} height={36} src={itemImageUrl(type)} />

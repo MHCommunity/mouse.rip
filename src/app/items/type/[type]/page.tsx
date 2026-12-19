@@ -23,7 +23,6 @@ import {
 } from '@/lib/item-classifications';
 import { pageMetadata, ogCard } from '@/seo';
 import { formatNumber } from '@/utils';
-import { GameImage } from '@/components/game-image';
 import { itemImageUrl } from '@/lib/image-urls';
 
 export const dynamicParams = false;
@@ -121,7 +120,6 @@ export default async function ItemTypePage({ params }: { params: Promise<{ type:
       <PageHeader
         title={label}
         icon={CheeseIcon}
-        iconColor="amber"
         description={
           book.length ? (
             <>
@@ -164,7 +162,7 @@ export default async function ItemTypePage({ params }: { params: Promise<{ type:
           </nav>
           <div className="mt-7 space-y-8">
             {groups.map(({ id, items: inGroup }) => (
-              <section key={id} id={id} aria-labelledby={`${id}-heading`} className="scroll-mt-20">
+              <section key={id} id={id} aria-labelledby={`${id}-heading`} className="scroll-mt-4">
                 <h2 id={`${id}-heading`} className="section-title">
                   {subgroupLabel(type, id)}
                   <span className="ml-2 text-xs font-normal text-zinc-500 tabular-nums dark:text-zinc-400">
@@ -183,21 +181,30 @@ export default async function ItemTypePage({ params }: { params: Promise<{ type:
   );
 }
 
+/**
+ * The row styles are written once, on the list: a type can have 1,394 rows, and classes repeated on every link,
+ * picture, and name were a third of the page.
+ */
+const ROWS = [
+  '[&>li]:break-inside-avoid',
+  '[&_a]:flex [&_a]:items-center [&_a]:gap-2 [&_a]:py-1 [&_a]:text-sm [&_a]:text-zinc-600 [&_a]:transition',
+  '[&_a:hover]:text-pink-700 dark:[&_a]:text-zinc-400 dark:[&_a:hover]:text-pink-300',
+  '[&_img]:size-5 [&_img]:shrink-0 [&_img]:rounded [&_span]:wrap-anywhere',
+].join(' ');
+
 function ItemColumns({ items, className }: { items: ReturnType<typeof itemsOfType>; className?: string }) {
   return (
-    <ul className={`${className ?? 'mt-3'} columns-1 gap-x-6 min-[28rem]:columns-2 sm:columns-3 lg:columns-4`}>
+    <ul className={`${className ?? 'mt-3'} columns-1 gap-x-6 min-[28rem]:columns-2 sm:columns-3 lg:columns-4 ${ROWS}`}>
       {items.map((item) => {
         const slug = itemSlug(item.type);
         return (
-          <li key={item.id} className="break-inside-avoid">
-            <Link
-              href={`/items/${slug}`}
-              className="flex items-center gap-2 py-1 text-sm text-zinc-600 transition hover:text-pink-700 dark:text-zinc-400 dark:hover:text-pink-300"
-            >
-              <GameImage src={itemImageUrl(slug)} className="size-5 shrink-0 rounded" />
-              <span className="wrap-anywhere" title={itemDisplayName(item)}>
-                {itemDisplayName(item)}
-              </span>
+          <li key={item.id}>
+            <Link href={`/items/${slug}`}>
+              {/* A plain image, not GameImage: at 20px there is no moving version to swap in, and a component in
+                  every row is a lot for the browser to start up. A missing icon leaves its space empty. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={itemImageUrl(slug)} alt="" loading="lazy" />
+              <span>{itemDisplayName(item)}</span>
             </Link>
           </li>
         );

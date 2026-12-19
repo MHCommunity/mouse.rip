@@ -1,4 +1,6 @@
+import eggs from '../src/data/spring-egg-hunt.json';
 import { expect, test } from './fixtures';
+import { hydrated } from './hydrated';
 
 test('the hammer lookup finds the broken Steam Laser by its output and links both ways', async ({ page }) => {
   await page.goto('/reference/hunters-hammer');
@@ -45,4 +47,51 @@ test('library envelopes lead to the actual assignment and its points', async ({ 
     'href',
     '/items/library-research-assignment-convertible',
   );
+});
+
+test('trap progression finds a trap when its apostrophe or periods are left out', async ({ page }) => {
+  await page.goto('/reference/trap-progression');
+  await hydrated(page);
+  const guide = page.getByRole('region', { name: 'weapons and bases' });
+  const search = guide.getByRole('searchbox');
+  await search.fill('zugzwangs');
+  await expect(guide.getByRole('link', { name: "Zugzwang's Last Move", exact: true })).toBeVisible();
+  await search.fill('super scum');
+  await expect(guide.locator('li strong')).toHaveText(['S.U.P.E.R. Scum Scrubber']);
+  // Initials are one word, not a search for each letter, which matched nearly everything.
+  await search.fill('S.U.P.E.R. scrubber');
+  await expect(guide.locator('li strong')).toHaveText(['S.U.P.E.R. Scum Scrubber']);
+});
+
+test('currencies load their trades when opened and list each currency once', async ({ page }) => {
+  await page.goto('/reference/currencies');
+  await hydrated(page);
+  const guide = page.getByRole('region', { name: 'currencies, shops, or purchases' });
+  const entries = guide.locator(':scope > ul > li');
+  await expect(entries).toHaveCount(24);
+
+  // The page arrives without the trade links. Opening an entry loads them, and the entry stays open.
+  const first = entries.first().locator('details');
+  // Until then it holds one link, to the item page that lists the same trades. Closed, so found by its tag.
+  await expect(first.locator('a')).toHaveCount(1);
+  await expect(first.locator('a')).toHaveAttribute('href', /^\/items\/[a-z0-9-]+#uses$/);
+  const count = Number((await first.locator('summary').innerText()).match(/\((\d+)\)/)?.[1]);
+  expect(count).toBeGreaterThan(1);
+  await first.locator('summary').click();
+  await expect(first.locator('ul > li')).toHaveCount(count);
+  expect(await first.evaluate((details: HTMLDetailsElement) => details.open)).toBe(true);
+
+  await guide.getByRole('button', { name: 'Show 24 more' }).click();
+  await expect(entries).toHaveCount(48);
+  const names = await entries.locator('strong').allInnerTexts();
+  expect(new Set(names).size).toBe(names.length);
+});
+
+test('an egg found in three places lists them with a comma before "and"', async ({ page }) => {
+  const egg = eggs.find((record) => record.areas.length === 3 && record.mouse);
+  expect(egg).toBeDefined();
+  const { type, areas, year } = egg!;
+  await page.goto('/items/' + type.replaceAll('_', '-'));
+  const section = page.locator('section').filter({ has: page.locator('#spring-hunt') });
+  await expect(section).toContainText(`in ${areas[0]}, ${areas[1]}, and ${areas[2]} during the ${year} event.`);
 });
