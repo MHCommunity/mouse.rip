@@ -10,7 +10,6 @@ import { ItemPicker, type PickerOption } from '@/components/item-picker';
 import { Link } from '@/components/site-link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { NEXT_PUMP_NACHORE, PUMP_LEVELS } from '@/app/queso-pump-calculator/calc';
 import { planFromLink } from '@/lib/result-export';
@@ -67,7 +66,9 @@ export function Fields({ options }: { options: PickerOption[] }) {
           required
         />
         <div className={styles.field}>
-          <Label htmlFor="hunts">Hunts</Label>
+          <label htmlFor="hunts" className="text-sm font-medium">
+            Hunts
+          </label>
           <Input
             id="hunts"
             type="number"
@@ -81,7 +82,9 @@ export function Fields({ options }: { options: PickerOption[] }) {
           />
         </div>
         <div className={styles.field}>
-          <Label htmlFor="power">Power type</Label>
+          <label htmlFor="power" className="text-sm font-medium">
+            Power type
+          </label>
           <NativeSelect id="power" disabled={disabled}>
             <option>Hydro</option>
             <option>Physical</option>
@@ -168,7 +171,9 @@ export function Pump() {
         }
       >
         <div className={styles.field}>
-          <Label htmlFor="pump">Pump level</Label>
+          <label htmlFor="pump" className="text-sm font-medium">
+            Pump level
+          </label>
           <NativeSelect id="pump" value={level} onChange={(e) => setLevel(Number(e.target.value))}>
             {PUMP_LEVELS.map((n, i) => (
               <option key={n} value={i + 1}>

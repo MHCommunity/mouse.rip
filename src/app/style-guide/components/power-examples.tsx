@@ -7,7 +7,6 @@ import { PowerTypeSet } from '@/components/power-type';
 import { MinluckLegend } from '@/components/color-scale-badge';
 import { MinluckRow } from '@/components/minluck-row';
 import { Link } from '@/components/site-link';
-import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { mouseImageUrl } from '@/lib/image-urls';
 import { POWER_TYPES, effectivePowerRows, miceForPower, powerTypeLabel } from '@/lib/power-types';
@@ -27,7 +26,9 @@ export function PowerExamples({ mice }: { mice: ProfileMouse[] }) {
         <WeaknessLinks />
       </div>
       <div className={styles.sampleField}>
-        <Label htmlFor="profile-mouse">Compare power types for</Label>
+        <label htmlFor="profile-mouse" className="text-sm font-medium">
+          Compare power types for
+        </label>
         <NativeSelect id="profile-mouse" value={mouse?.type} onChange={(e) => setType(e.target.value)}>
           {mice.map((m) => (
             <option key={m.id} value={m.type}>
@@ -90,7 +91,9 @@ export function MinluckExamples({ mice }: { mice: SlimMouse[] }) {
   return (
     <div className={styles.luck}>
       <div className={styles.sampleField}>
-        <Label htmlFor="luck-power">Minluck by power type</Label>
+        <label htmlFor="luck-power" className="text-sm font-medium">
+          Minluck by power type
+        </label>
         <NativeSelect id="luck-power" value={power} onChange={(e) => setPower(e.target.value)}>
           <option value="">All types</option>
           {POWER_TYPES.map((type) => (

@@ -96,7 +96,7 @@
   white-space: nowrap;
 }
 .frame [data-slot='table'] th button {
-  font-weight: 650;
+  font-weight: 600;
   color: var(--link);
 }
 .frame [role='region'] {
@@ -116,7 +116,7 @@
   align-items: center;
   min-height: 2.75rem;
   color: var(--plum);
-  font-weight: 650;
+  font-weight: 600;
 }
 .source {
   min-width: 0;
@@ -227,78 +227,5 @@
   }
   .frame [role='group'] {
     flex-wrap: wrap;
-  }
-}
-
-.pair {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-  gap: 1rem;
-}
-.profile,
-.place {
-  display: grid;
-  align-items: center;
-  gap: 1rem;
-}
-.place {
-  grid-template-columns: min(40%, 11rem) minmax(0, 1fr);
-  margin-top: 1.25rem;
-}
-.profile {
-  grid-template-columns: 5.25rem minmax(0, 1fr) auto;
-}
-.summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.4rem;
-  flex-wrap: wrap;
-}
-.summary span {
-  color: var(--link);
-  font-weight: 650;
-  font-size: 0.9rem;
-}
-.clue {
-  min-height: 3.25rem;
-  border-bottom: 1px solid var(--line);
-  cursor: pointer;
-  line-height: 1.4;
-  gap: 0.75rem;
-}
-.clue:has([aria-checked='true']) > span:last-child {
-  text-decoration: line-through;
-  color: var(--muted);
-}
-.evidence {
-  width: 100%;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-.evidence :is(td, th) {
-  padding-block: 0.4rem;
-}
-.evidence :is(td, th):first-child {
-  text-align: left;
-}
-.evidence th {
-  font-weight: 500;
-  color: var(--muted);
-  border-bottom: 1px solid var(--line);
-}
-.evidence td:last-child {
-  font-weight: 650;
-}
-@media (max-width: 42rem) {
-  .profile {
-    grid-template-columns: 4rem minmax(0, 1fr);
-    gap: 0.75rem;
-  }
-  .profile > button {
-    grid-column: 1/-1;
-  }
-  .evidence {
-    font-size: 0.82rem;
   }
 }

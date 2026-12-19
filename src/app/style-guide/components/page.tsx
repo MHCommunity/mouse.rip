@@ -3,10 +3,7 @@ import { ArrowLeftIcon } from '@heroicons/react/20/solid';
 import { Link } from '@/components/site-link';
 import { SearchExamples } from '@/components/search/search-button';
 import { getMouseBySlug, getMouseAttraction, getMouseDrops } from '@/lib/game-data';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { getLocations } from '@/lib/site-data';
-import { formatNumber } from '@/utils';
-import { locationMapImageUrl, mouseImageUrl } from '@/lib/image-urls';
+import { mouseImageUrl } from '@/lib/image-urls';
 import { formatAttractionRate } from '@/lib/attraction';
 import { BaitComparison } from '../bait-comparison';
 import { gardenBaits } from '../garden-baits';
@@ -15,8 +12,6 @@ import guide from '../guide.module.css';
 import styles from './components.module.css';
 import { Actions, Fields, Minlucks, Pump } from './demos';
 import { Preview, PreviewTheme, Snippet } from './preview';
-import { LocationSelects, MousePicker } from './pickers';
-import { MapChecklist, SetupDialog } from './planning';
 import { CardSamples, comparisonMice, StatSamples } from './game-examples';
 import { MinluckExamples, PowerExamples } from './power-examples';
 import { FilterSamples } from './filter-samples';
@@ -36,21 +31,15 @@ const sections = {
   stats: 'Rewards & trap stats',
   actions: 'Actions',
   fields: 'Fields',
-  locations: 'Location selects',
-  picker: 'Mouse picker',
   choices: 'Choices',
   search: 'Search',
-  checklist: 'Map checklist',
   tables: 'Results',
-  details: 'Hunt details',
   calculators: 'Calculators',
-  dialog: 'Setup dialog',
 };
 
 function Example({
   id,
   preview,
-  pattern,
   description,
   href,
   link,
@@ -58,8 +47,8 @@ function Example({
   children,
 }: {
   id: keyof typeof sections;
+  /** The src/components/ui components the example shows. */
   preview?: string;
-  pattern?: boolean;
   description: string;
   href: string;
   link: string;
@@ -70,9 +59,7 @@ function Example({
     <section id={id}>
       <div className={guide.bar}>
         <h2>{sections[id]}</h2>
-        <span className={styles.status}>
-          {preview ? `Library · ${preview}` : pattern ? 'Field Guide pattern' : 'Current components'}
-        </span>
+        {preview && <span className={styles.status}>ui · {preview}</span>}
       </div>
       <p>{description}</p>
       {id === 'search' ? children : <Preview>{children}</Preview>}
@@ -103,11 +90,6 @@ export default function Components() {
   });
   const bark = getMouseBySlug('bark');
   const stages = bark ? gardenBaits(getMouseAttraction(bark.id)) : [];
-  const places = getLocations().flatMap((region) =>
-    region.locations
-      .filter((place) => ['living-garden', 'seasonal-garden', 'queso-river'].includes(place.id))
-      .map((place) => ({ ...place, region: region.name, image: locationMapImageUrl(place.id) })),
-  );
   const glazy = getMouseBySlug('glazed');
   const attraction = glazy
     ? getMouseAttraction(glazy.id)
@@ -173,9 +155,9 @@ import { toolArt } from '@/components/field-guide/tools';
             </Example>
             <Example
               id="filters"
-              description="Compare square buttons, pills and tabs without losing your selections. Try Scrolling pills to keep each group on one line. Swipe or use the arrows to see more."
-              href={process.env.NODE_ENV === 'development' ? '/items?type=stat&compare=scroll' : '/tools'}
-              link={process.env.NODE_ENV === 'development' ? 'Try on directory pages' : 'Tool directory'}
+              description="Compare square buttons, pills, and tabs without losing your selections. Try Scrolling pills to keep each group on one line. Swipe or use the arrows to see more."
+              href="/tools"
+              link="Tool directory"
               code={`import { DirectoryFilters, ToolCategories } from '@/components/field-guide/directory-filters';
 import { ItemFilters } from '@/components/field-guide/item-filters';
 import { PowerFilter } from '@/components/field-guide/power-filter';
@@ -197,7 +179,6 @@ import { UserscriptTagBar } from '@/components/userscript-tag-bar';
             </Example>
             <Example
               id="power-types"
-              pattern
               description="Each link finds mice weak to that type. In a profile, put the most effective type first. Combine types only when effectiveness and minluck both match. Try Glazy Mouse to see all nine share a row."
               href="/reference/power-types"
               link="Power type reference"
@@ -221,7 +202,6 @@ const rows = effectivePowerRows(mouse.effectivenesses, mouse.minlucks);
             </Example>
             <Example
               id="minlucks"
-              pattern
               description="A minluck guarantees a catch if you attract the mouse. Read each mouse’s thresholds from lowest to highest. Choose one power type to compare mice by the luck you need."
               href="/minlucks"
               link="All minlucks"
@@ -240,8 +220,7 @@ import { miceForPower } from '@/lib/power-types';
             </Example>
             <Example
               id="stats"
-              pattern
-              description="Keep each amount beside its overall rank. Select a rank to see which mice earn similar rewards. For a setup, name the equipment first, then show power type, power, luck and attraction bonus."
+              description="Keep each amount beside its overall rank. Select a rank to see which mice earn similar rewards. For a setup, name the equipment first, then show power type, power, luck, and attraction bonus."
               href="/mice/rankings"
               link="Mouse rankings"
               code={`import { MouseRewards } from '@/components/field-guide/mouse-rewards';
@@ -277,77 +256,23 @@ import { StartOver } from '@/components/field-guide/start-over';
             </Example>
             <Example
               id="fields"
-              preview="Input, Label, NativeSelect"
-              description="Keep a searchable picker for long names. Use a native select for a short list. Try Cluttergrin, enter zero hunts or disable the row to check the field states."
+              preview="Input, NativeSelect"
+              description="Keep a searchable picker for long names. Use a native select for a short list. Try Cluttergrin, enter zero hunts, or disable the row to check the field states."
               href="/catch-rate-estimator"
               link="Catch rate estimator"
               code={`import { ItemPicker } from '@/components/item-picker';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 
 <>
   <ItemPicker label="Mouse" options={options} value={mouse} onChange={setMouse} />
-  <Label htmlFor="hunts">Hunts</Label>
+  <label htmlFor="hunts">Hunts</label>
   <Input id="hunts" type="number" min={1} defaultValue={10} />
-  <Label htmlFor="power">Power type</Label>
+  <label htmlFor="power">Power type</label>
   <NativeSelect id="power"><option>Hydro</option><option>Physical</option></NativeSelect>
 </>`}
             >
               <Fields options={mice.map(({ slug, name, image }) => ({ value: slug, name, image }))} />
-            </Example>
-            <Example
-              id="locations"
-              preview="Select, NativeSelect"
-              href="/locations"
-              link="Locations"
-              description="Choose a location in either field. A native select keeps the phone’s own controls. The custom list adds the region beside each destination."
-              code={`import { NativeSelect } from '@/components/ui/native-select';
-import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
-
-<>
-  <NativeSelect aria-label="Location" value={id} onChange={e => setId(e.target.value)}>
-    {places.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-  </NativeSelect>
-  <Select value={id} onValueChange={setId}>
-    <SelectTrigger aria-label="Location with region"><SelectValue>{current.name}</SelectValue></SelectTrigger>
-    <SelectContent>
-      {places.map(p => <SelectItem key={p.id} value={p.id} textValue={p.name}>
-        {p.name} · {p.region}
-      </SelectItem>)}
-    </SelectContent>
-  </Select>
-</>`}
-            >
-              <LocationSelects places={places} />
-            </Example>
-            <Example
-              id="picker"
-              preview="Popover, Command"
-              href="/mice"
-              link="Mouse directory"
-              description="Search four sample mice by name. Press Enter to select or Escape to keep the current mouse."
-              code={`import { Button } from '@/components/ui/button';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Command, CommandInput, CommandList, CommandEmpty, CommandItem } from '@/components/ui/command';
-
-<Popover open={open} onOpenChange={setOpen}>
-  <PopoverTrigger asChild><Button variant="outline">Choose mouse</Button></PopoverTrigger>
-  <PopoverContent aria-label="Choose a mouse" className="p-0">
-    <Command label="Find a mouse">
-      <CommandInput placeholder="Search mice" />
-      <CommandList>
-        <CommandEmpty>No matches. Try a shorter name.</CommandEmpty>
-        {mice.map(mouse => <CommandItem key={mouse.id} value={mouse.name}
-          onSelect={() => { setSlug(mouse.slug); setOpen(false); }}>
-          {mouse.name}
-        </CommandItem>)}
-      </CommandList>
-    </Command>
-  </PopoverContent>
-</Popover>`}
-            >
-              <MousePicker mice={mice} />
             </Example>
             <Example
               id="choices"
@@ -371,7 +296,7 @@ import { SearchField } from '@/components/field-guide/search-field';
             </Example>
             <Example
               id="search"
-              description="Open the site search with a mouse name, an abbreviation or a query with no matches. Try the arrow keys and Escape. The live search dialog follows the site theme."
+              description="Open the site search with a mouse name, an abbreviation, or a query with no matches. Try the arrow keys and Escape. The live search dialog follows the site theme."
               href="/"
               link="Home"
               code={`import { SearchExamples } from '@/components/search/search-button';
@@ -381,114 +306,39 @@ import { SearchField } from '@/components/field-guide/search-field';
               <SearchExamples className={guide.search} examples={['Glazy', 'CRE', 'no-such-mouse']} />
             </Example>
             <Example
-              id="checklist"
-              preview="Checkbox, Progress"
-              href="/map-planner"
-              link="Map planner"
-              description="Check off the mice you’ve caught on this sample map. The count and progress bar update together. Open the planner to hunt the remaining mice."
-              code={`import { Checkbox } from '@/components/ui/checkbox';
-import { Label } from '@/components/ui/label';
-import { Progress } from '@/components/ui/progress';
-
-<>
-  <Progress aria-label="Mice caught" value={caught.length} max={mice.length} />
-  {mice.map(mouse => <Label key={mouse.id} htmlFor={mouse.slug}>
-    <Checkbox id={mouse.slug} checked={caught.includes(mouse.id)}
-      onCheckedChange={checked => toggleCatch(mouse.id, checked)} />
-    {mouse.name}
-  </Label>)}
-</>`}
-            >
-              <MapChecklist mice={mice} />
-            </Example>
-            <Example
               id="tables"
-              preview="Tabs, Table"
-              description="Use tabs for related panels. Sort by rate and expand the loot table. These samples come from MHCT. The loading, empty and error states are simulated."
+              preview="Table"
+              description="Use pressed buttons to switch between related tables. Sort by rate and expand the loot table. These samples come from MHCT. The loading, empty, and error states are simulated."
               href="/mice/glazed"
               link="Glazy Mouse"
-              code={`import { ScrollTable } from '@/components/scroll-table';
+              code={`import { ChoiceGroup } from '@/components/field-guide/choice-group';
+import { ScrollTable } from '@/components/scroll-table';
 import { Table, TableBody, TableRow, TableCell, TableHead, TableHeader } from '@/components/ui/table';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 
-<Tabs defaultValue="loot">
-  <TabsList aria-label="Glazy Mouse">
-    <TabsTrigger value="loot">Loot drops</TabsTrigger>
-    <TabsTrigger value="attraction">Attraction</TabsTrigger>
-  </TabsList>
-  <TabsContent value="loot">
-    <ScrollTable label="Glazy loot" rows={loot.length}>
-      <Table aria-label="Glazy loot">
-        <TableHeader><TableRow>
-          <TableHead scope="col">Item</TableHead>
-          <TableHead scope="col">Rate</TableHead>
-        </TableRow></TableHeader>
-        <TableBody>
-          {loot.map(row => <TableRow key={row.name}>
-            <TableCell>{row.name}</TableCell><TableCell>{row.display}</TableCell>
-          </TableRow>)}
-        </TableBody>
-      </Table>
-    </ScrollTable>
-  </TabsContent>
-  <TabsContent value="attraction">{attractionTable}</TabsContent>
-</Tabs>`}
+<>
+  <ChoiceGroup label="Glazy Mouse samples" value={view} onChange={setView}
+    options={[{ label: 'Attraction', value: 'attraction' }, { label: 'Loot drops', value: 'loot' }]} />
+  <ScrollTable label="Glazy loot" rows={rows.length}>
+    <Table aria-label="Glazy loot">
+      <TableHeader><TableRow>
+        <TableHead scope="col">Item</TableHead>
+        <TableHead scope="col">Rate</TableHead>
+      </TableRow></TableHeader>
+      <TableBody>
+        {rows.map(row => <TableRow key={row.name}>
+          <TableCell>{row.name}</TableCell><TableCell>{row.display}</TableCell>
+        </TableRow>)}
+      </TableBody>
+    </Table>
+  </ScrollTable>
+</>`}
             >
               <Results attraction={attraction} loot={loot} />
             </Example>
             <Example
-              id="details"
-              preview="Accordion"
-              href="/mice/bark"
-              link="Bark Mouse"
-              description="Compare Bark Mouse attraction rates in the Living Garden. Open both stages to see the MHCT hunt counts behind each rate."
-              code={`import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion';
-
-<Accordion type="multiple">
-  {stages.map(({ stage, baits }) => (
-    <AccordionItem key={stage} value={stage}>
-      <AccordionTrigger>{stage}</AccordionTrigger>
-      <AccordionContent>{renderBaits(baits)}</AccordionContent>
-    </AccordionItem>
-  ))}
-</Accordion>`}
-            >
-              {stages.length ? (
-                <Accordion type="multiple" defaultValue={[stages[0].stage]}>
-                  {stages.map(({ stage, baits }) => (
-                    <AccordionItem key={stage} value={stage}>
-                      <AccordionTrigger>{stage}</AccordionTrigger>
-                      <AccordionContent>
-                        <table aria-label={stage + ' attraction rates'} className={styles.evidence}>
-                          <thead>
-                            <tr>
-                              <th scope="col">Cheese</th>
-                              <th scope="col">Hunts</th>
-                              <th scope="col">Rate</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {baits.map((bait) => (
-                              <tr key={bait.cheese}>
-                                <td>{bait.cheese.replace(/ Cheese$/, '')}</td>
-                                <td>{formatNumber(bait.hunts)}</td>
-                                <td>{formatAttractionRate(bait.rate)}</td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </AccordionContent>
-                    </AccordionItem>
-                  ))}
-                </Accordion>
-              ) : (
-                <p>No comparable bait samples.</p>
-              )}
-            </Example>
-            <Example
               id="calculators"
               preview="NativeSelect, Button"
-              description="Keep the main result and its unit together. Save a level, change it and load the saved level. Catch-rate badges change at 40% and 80%."
+              description="Keep the main result and its unit together. Save a level, change it, and load the saved level. Catch-rate badges change at 40% and 80%."
               href="/queso-pump-calculator"
               link="Queso pump calculator"
               code={`import { CalculatorWorkspace, Metrics, CatchRateBadge } from '@/components/field-guide/calculator';
@@ -503,33 +353,6 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 </>`}
             >
               <Pump />
-            </Example>
-            <Example
-              id="dialog"
-              preview="Dialog"
-              href="/catch-rate-estimator"
-              link="Catch rate estimator"
-              description="Use a dialog for a short edit. Rename this sample setup, cancel a change or try a blank name. Nothing is written to your saved setups."
-              code={`import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription, DialogClose } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-
-<Dialog open={open} onOpenChange={setOpen}>
-  <DialogTrigger asChild><Button variant="outline">Rename setup</Button></DialogTrigger>
-  <DialogContent>
-    <DialogTitle>Rename setup</DialogTitle>
-    <DialogDescription>Choose a name for this setup.</DialogDescription>
-    <form onSubmit={saveName}>
-      <Label htmlFor="setup-name">Setup name</Label>
-      <Input id="setup-name" name="name" defaultValue={name} required />
-      <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
-      <Button type="submit">Save name</Button>
-    </form>
-  </DialogContent>
-</Dialog>`}
-            >
-              <SetupDialog />
             </Example>
           </article>
         </div>

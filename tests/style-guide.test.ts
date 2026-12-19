@@ -3,13 +3,12 @@ import { parse } from 'postcss';
 import { THEME_COLORS } from '../src/lib/theme';
 import { readTokens } from '../src/app/style-guide/tokens';
 
-const { legacy, wild, sizes, overrides } = readTokens();
+const { wild, sizes, overrides } = readTokens();
 
-test('the guides separate literal color swatches from layout, motion and aliases', () => {
+test('the guides separate literal color swatches from layout, motion, and aliases', () => {
   expect(sizes['--speed']).toBe('150ms');
   expect(overrides['--speed']).toBe('0ms');
   expect(overrides['--size-heading']).toBe('1.35rem');
-  expect(legacy.dark['--gold']).toBe(legacy.light['--gold']);
   expect(wild.light['--paper']).toBe(THEME_COLORS.light);
   expect(wild.dark['--paper']).toBe(THEME_COLORS.dark);
   expect(wild.light['--primary']).toBe('#ca3b63');
@@ -21,32 +20,30 @@ test('the guides separate literal color swatches from layout, motion and aliases
   }
 });
 
-test('each stylesheet exports the swatches for Day, system dark and explicit dark', () => {
-  for (const palette of [legacy, wild]) {
-    expect(palette.css).not.toContain(':global(');
-    const colors: Record<string, string>[] = [];
-    parse(palette.css).walkRules((rule) => {
-      const values: Record<string, string> = {};
-      rule.walkDecls(({ prop, value }) => {
-        if (value.startsWith('#')) values[prop] = value;
-      });
-      if (!Object.keys(values).length) return;
-      colors.push(values);
-      if (palette === wild && colors.length === 1) {
-        const aliases: Record<string, string> = {};
-        rule.walkDecls(({ prop, value }) => {
-          if (prop in wild.aliases) aliases[prop] = value;
-        });
-        expect(aliases).toEqual(wild.aliases);
-      }
+test('the stylesheet exports the swatches for Day, system dark, and explicit dark', () => {
+  expect(wild.css).not.toContain(':global(');
+  const colors: Record<string, string>[] = [];
+  parse(wild.css).walkRules((rule) => {
+    const values: Record<string, string> = {};
+    rule.walkDecls(({ prop, value }) => {
+      if (value.startsWith('#')) values[prop] = value;
     });
-    expect(colors).toHaveLength(3);
-    expect(colors[0]).toEqual(palette.light);
-    expect({ ...colors[0], ...colors[1] }).toEqual(palette.dark);
-    expect({ ...colors[0], ...colors[2] }).toEqual(palette.dark);
-    expect(palette.css).toContain('prefers-reduced-motion: reduce');
-    expect(palette.css).toContain('max-width: 42rem');
-  }
+    if (!Object.keys(values).length) return;
+    colors.push(values);
+    if (colors.length === 1) {
+      const aliases: Record<string, string> = {};
+      rule.walkDecls(({ prop, value }) => {
+        if (prop in wild.aliases) aliases[prop] = value;
+      });
+      expect(aliases).toEqual(wild.aliases);
+    }
+  });
+  expect(colors).toHaveLength(3);
+  expect(colors[0]).toEqual(wild.light);
+  expect({ ...colors[0], ...colors[1] }).toEqual(wild.dark);
+  expect({ ...colors[0], ...colors[2] }).toEqual(wild.dark);
+  expect(wild.css).toContain('prefers-reduced-motion: reduce');
+  expect(wild.css).toContain('max-width: 42rem');
 });
 
 function luminance(hex: string) {
@@ -56,7 +53,7 @@ function luminance(hex: string) {
   return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
 }
 
-test('Wild Rose keeps labels, selections, status text and field edges legible', () => {
+test('Wild Rose keeps labels, selections, status text, and field edges legible', () => {
   for (const colors of [wild.light, wild.dark]) {
     for (const [a, b] of [
       ['primary', 'primary-foreground'],

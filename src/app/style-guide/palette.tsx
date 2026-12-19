@@ -1,9 +1,8 @@
 'use client';
 
 import { useState, type CSSProperties } from 'react';
-import { ArrowDownTrayIcon, ClipboardIcon } from '@heroicons/react/20/solid';
+import { ClipboardIcon } from '@heroicons/react/20/solid';
 import { ChoiceGroup } from '@/components/field-guide/choice-group';
-import { Wordmark } from '@/components/field-guide/wordmark';
 import { Metrics, CatchRateBadge } from '@/components/field-guide/calculator';
 import { PUMP_LEVELS, NEXT_PUMP_NACHORE } from '@/app/queso-pump-calculator/calc';
 import { formatNumber } from '@/utils';
@@ -22,14 +21,10 @@ const uses: Record<string, string> = {
   '--paper': 'Page',
   '--panel': 'Raised surface',
   '--wash': 'Inset area',
-  '--ink': 'Headings and text',
+  '--ink': 'Text',
+  '--heading': 'Titles and headings',
   '--muted': 'Captions',
-  '--plum': 'Links and selection',
-  '--blush': 'Highlighted row',
-  '--brass': 'Frame and trim',
   '--line': 'Dividers',
-  '--shade': 'Depth and tracks',
-  '--field': 'Input surface',
   '--field-edge': 'Input outline',
   '--positive': 'High catch rate',
   '--positive-bg': 'High rate fill',
@@ -37,30 +32,18 @@ const uses: Record<string, string> = {
   '--caution-bg': 'Medium rate fill',
   '--negative': 'Low catch rate',
   '--negative-bg': 'Low rate fill',
-  '--gold': 'Primary action',
-  '--gold-hover': 'Action on hover',
-  '--gold-ink': 'Action text',
-  '--gold-edge': 'Action outline',
 };
 const modes = [
   { label: 'Day', value: 'light' },
   { label: 'Night', value: 'dark' },
 ] as const;
 
-export function Palette({
-  legacy,
-  wild,
-}: {
-  legacy: PaletteTokens;
-  wild: PaletteTokens & { aliases: Record<string, string> };
-}) {
-  const [palette, setPalette] = useState<'legacy' | 'wild'>('wild');
+export function Palette({ wild }: { wild: PaletteTokens & { aliases: Record<string, string> } }) {
   const [mode, setMode] = useState<'light' | 'dark'>('light');
   const [level, setLevel] = useState(5);
   const nachore = NEXT_PUMP_NACHORE[level - 1];
   const [message, setMessage] = useState('');
-  const colors = (palette === 'wild' ? wild : legacy)[mode];
-  const selected = palette === 'wild' ? 'Wild Rose' : 'Field Guide (previous)';
+  const colors = wild[mode];
   async function copy(value: string) {
     try {
       await navigator.clipboard.writeText(value);
@@ -87,66 +70,15 @@ export function Palette({
         Wild Rose keeps the pink detail separate from the darker button fill. Use the link color for focus and the soft
         pink behind a selected row.
       </p>
-      <div className={styles.compare}>
-        {(
-          [
-            ['legacy', 'Field Guide (previous)', legacy],
-            ['wild', 'Wild Rose', wild],
-          ] as const
-        ).map(([key, label, tokens]) => {
-          const values = tokens[mode];
-          return (
-            <button
-              key={key}
-              type="button"
-              className={styles.specimen}
-              style={
-                {
-                  ...values,
-                  '--link': values['--link'] ?? values['--plum'],
-                  '--primary': values['--primary'] ?? values['--gold'],
-                  '--primary-foreground': values['--primary-foreground'] ?? values['--gold-ink'],
-                  colorScheme: mode,
-                } as CSSProperties
-              }
-              aria-pressed={palette === key}
-              onClick={() => {
-                setPalette(key);
-                setMessage('');
-              }}
-            >
-              <span className={styles.caption}>
-                {label}
-                <span>{palette === key ? '✓ Selected' : 'View tokens'}</span>
-              </span>
-              <span className={styles.miniMap}>
-                <Wordmark />
-              </span>
-              <span className={styles.caption}>
-                <span>{values['--primary'] ?? values['--gold']}</span>
-                <span className={styles.chip}>Check your luck</span>
-              </span>
-            </button>
-          );
-        })}
-      </div>
       <div className={styles.export}>
-        <h3>
-          {selected} · {mode === 'dark' ? 'Night' : 'Day'}
-        </h3>
-        <a
-          href={`data:text/css;charset=utf-8,${encodeURIComponent(palette === 'wild' ? wild.css : legacy.css)}`}
-          download={palette === 'wild' ? 'mouse-rip-wild-rose.css' : 'mouse-rip-field-guide.css'}
-        >
-          Download {selected} <ArrowDownTrayIcon width={16} />
-        </a>
+        <h3>Wild Rose · {mode === 'dark' ? 'Night' : 'Day'}</h3>
       </div>
       <div
         style={
           {
             ...colors,
             colorScheme: mode,
-            ...(palette === 'wild' ? wild.aliases : {}),
+            ...wild.aliases,
             '--lift': '0 3px var(--shade, var(--wash))',
           } as CSSProperties
         }

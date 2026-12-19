@@ -45,8 +45,5 @@ export function readTokens() {
     sizes,
     overrides,
   } = readPalette(readFileSync(join(process.cwd(), 'src/components/field-guide/tokens.module.css'), 'utf8'));
-  const { palette: legacy } = readPalette(
-    readFileSync(join(process.cwd(), 'src/app/style-guide/field-guide-legacy.css'), 'utf8'),
-  );
-  return { legacy, wild, sizes, overrides };
+  return { wild, sizes, overrides };
 }

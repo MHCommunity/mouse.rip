@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures';
+import { hydrated } from './hydrated';
 
 test('a Night sample keeps its picker, fields and copied example together on a Day page', async ({ page }) => {
   await page.addInitScript(() => {
@@ -13,6 +14,7 @@ test('a Night sample keeps its picker, fields and copied example together on a D
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto('/style-guide/components', { waitUntil: 'networkidle' });
+  await hydrated(page, 'main button');
   const fields = page.locator('#fields');
   await page.getByRole('button', { name: 'Night', exact: true }).click();
   const mouse = fields.getByRole('combobox', { name: 'Mouse', exact: true });
@@ -46,6 +48,7 @@ test('a Night sample keeps its picker, fields and copied example together on a D
 
 test('the component guide filters, sorts and recovers without losing the setup', async ({ page }) => {
   await page.goto('/style-guide/components?plan=%7B%22luck%22%3A50%7D', { waitUntil: 'networkidle' });
+  await hydrated(page, 'main button');
   const actions = page.locator('#actions');
   await expect(actions.getByText('50 luck', { exact: true })).toBeVisible();
   await actions.getByRole('button', { name: 'Start over' }).click();
@@ -61,7 +64,7 @@ test('the component guide filters, sorts and recovers without losing the setup',
   await choices.getByRole('button', { name: 'Clear search' }).click();
   await expect(filter).toHaveValue('');
   const tables = page.locator('#tables');
-  await tables.getByRole('tab', { name: 'Attraction' }).press('ArrowRight');
+  await tables.getByRole('button', { name: 'Loot drops' }).click();
   await expect(tables.getByRole('region', { name: 'Glazy loot drops' })).toBeVisible();
   await tables.getByRole('button', { name: 'Rate' }).click();
   await expect(tables.locator('th[aria-sort]')).toHaveAttribute('aria-sort', 'ascending');
@@ -78,89 +81,10 @@ test('the component guide filters, sorts and recovers without losing the setup',
   await expect(page.locator('#calculators dd')).toHaveText(['200', 'Max']);
 });
 
-test('guide menus keep the Night palette while the native and custom controls agree', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 800 });
-  await page.emulateMedia({ colorScheme: 'light' });
-  await page.goto('/style-guide/components', { waitUntil: 'networkidle' });
-  await page.getByRole('button', { name: 'Night', exact: true }).click();
-  const native = page.getByLabel('Native select', { exact: true });
-  const select = page.getByRole('combobox', { name: /Select with regions/ });
-  await native.selectOption('living-garden');
-  await expect(select).toHaveText('Living Garden');
-  await select.press('Enter');
-  await expect(page.getByRole('listbox')).toHaveCSS('background-color', 'rgb(36, 29, 26)');
-  await page.getByRole('option', { name: /Queso River/ }).click();
-  await expect(native).toHaveValue('queso-river');
-  await expect(page.locator('#locations').getByRole('link', { name: /Queso River/ })).toHaveAttribute(
-    'href',
-    '/locations/queso-river',
-  );
-  const choose = page.getByRole('button', { name: 'Choose mouse' });
-  await choose.click();
-  const menu = page.getByRole('dialog', { name: 'Choose a mouse' });
-  await expect(menu).toHaveCSS('background-color', 'rgb(36, 29, 26)');
-  const search = menu.getByRole('combobox');
-  await expect(search).toBeFocused();
-  await search.fill('zzzz');
-  await expect(menu).toContainText('No matches');
-  await search.fill('Glazy');
-  await expect(menu.getByRole('option')).toContainText('Glazy Mouse');
-  await search.press('Enter');
-  await expect(choose).toBeFocused();
-  await expect(page.locator('#picker').getByRole('link', { name: 'Glazy Mouse' })).toHaveAttribute(
-    'href',
-    '/mice/glazed',
-  );
-  expect(await page.evaluate(() => document.body.scrollWidth)).toBe(320);
-});
-
-test('the map link carries only remaining clues and both hunt samples can stay open', async ({ page }) => {
-  await page.goto('/style-guide/components', { waitUntil: 'networkidle' });
-  const map = page.locator('#checklist');
-  const link = map.getByRole('link', { name: 'Plan remaining hunts' });
-  const count = map.getByRole('progressbar');
-  await expect(count).toHaveAttribute('aria-valuenow', '1');
-  const clues = map.getByRole('checkbox');
-  const ids = await clues.evaluateAll((nodes) => nodes.map((node) => node.id.replace('clue-', '')));
-  await clues.nth(1).click();
-  await expect(link).toHaveAttribute('href', '/map-planner?mice=' + ids.slice(2).join(','));
-  await clues.nth(2).click();
-  await clues.nth(3).click();
-  await expect(map.getByRole('status')).toHaveText('Map complete');
-  await expect(link).toHaveCount(0);
-  await map.getByRole('button', { name: 'Clear catches' }).click();
-  await expect(count).toHaveAttribute('aria-valuenow', '0');
-  await expect(link).toHaveAttribute('href', '/map-planner?mice=' + ids.join(','));
-  const details = page.locator('#details');
-  await details.getByRole('button', { name: 'Poured', exact: true }).click();
-  await expect(details.getByRole('table')).toHaveCount(2);
-});
-
-test('the rename dialog validates drafts, cancels on Escape and saves locally', async ({ page }) => {
-  await page.goto('/style-guide/components', { waitUntil: 'networkidle' });
-  await page.getByRole('button', { name: 'Night', exact: true }).click();
-  const rename = page.getByRole('button', { name: 'Rename setup' });
-  await rename.click();
-  const dialog = page.getByRole('dialog', { name: 'Rename setup' });
-  await expect(dialog).toHaveCSS('background-color', 'rgb(36, 29, 26)');
-  const name = dialog.getByLabel('Setup name');
-  await name.fill('   ');
-  await expect(dialog.getByRole('button', { name: 'Save name' })).toBeDisabled();
-  await name.press('Escape');
-  await expect(rename).toBeFocused();
-  await rename.click();
-  await expect(name).toHaveValue('Garden run');
-  await name.fill('Night hunt');
-  await name.press('Enter');
-  await expect(rename).toBeFocused();
-  await expect(page.locator('#dialog').getByRole('status')).toContainText('Night hunt');
-  await page.reload();
-  await expect(page.locator('#dialog').getByRole('status')).toContainText('Garden run');
-});
-
 test('game examples group profiles and thresholds separately and link to their sources', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto('/style-guide/components', { waitUntil: 'networkidle' });
+  await hydrated(page, 'main button');
   await expect(page.locator('#cards a[href="/map-planner"]')).toHaveCount(1);
   await expect(page.locator('#cards a[href="/mice/glazed"]')).toHaveCount(1);
   const profile = page.locator('#power-types');
@@ -197,6 +121,7 @@ test('game examples group profiles and thresholds separately and link to their s
 test('directory examples distinguish page links from filters and reset only dependent choices', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto('/style-guide/components#filters', { waitUntil: 'networkidle' });
+  await hydrated(page, 'main button');
   const filters = page.locator('#filters');
   const maps = filters.getByRole('button', { name: 'Maps', exact: true });
   await maps.click();
@@ -222,13 +147,22 @@ test('directory examples distinguish page links from filters and reset only depe
   expect(await page.evaluate(() => document.body.scrollWidth)).toBe(320);
 });
 
-test('directory tabs share one shape and reserve the bottom bar for selection', async ({ page }) => {
+test('directory tabs share one shape, and power types are tinted pills', async ({ page }) => {
   await page.goto('/style-guide/components#filters', { waitUntil: 'networkidle' });
+  await hydrated(page, 'main button');
   const filters = page.locator('#filters');
   const selected = filters.locator('[data-slot="directory-option"]:is([aria-pressed="true"],[aria-current="page"])');
   await expect(selected).toHaveCount(6);
   await filters.getByRole('button', { name: 'Tabs', exact: true }).click();
-  for (const option of await selected.all()) {
+  const tabs = filters.locator(
+    ':not([data-pills]) > [data-slot="directory-option"]:is([aria-pressed="true"],[aria-current="page"])',
+  );
+  const pills = filters.locator(
+    '[data-pills] > [data-slot="directory-option"]:is([aria-pressed="true"],[aria-current="page"])',
+  );
+  expect((await tabs.count()) + (await pills.count())).toBe(6);
+  expect(await pills.count()).toBeGreaterThan(0);
+  for (const option of await tabs.all()) {
     await expect(option).toHaveCSS('border-radius', '0px');
     await expect(option).toHaveCSS('min-height', '44px');
     await expect(option).toHaveCSS('border-bottom-width', '3px');
@@ -238,27 +172,39 @@ test('directory tabs share one shape and reserve the bottom bar for selection', 
     const color = await option.evaluate((el) => getComputedStyle(el).color);
     await expect(option).toHaveCSS('border-bottom-color', color);
   }
+  // The chosen pill is ringed in its own colour.
+  for (const option of await pills.all()) {
+    await expect(option).toHaveCSS('border-radius', '999px');
+    await expect(option).toHaveCSS('border-bottom-width', '0px');
+    await expect(option).toHaveCSS('box-shadow', /0px 0px 0px 2px inset/);
+    await expect(option).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  }
   const maps = filters.getByRole('button', { name: 'Maps', exact: true });
   await maps.hover();
   await expect(maps).toHaveCSS('text-decoration-line', 'none');
   await expect(maps).toHaveCSS('border-bottom-color', 'rgba(0, 0, 0, 0)');
+  // Each power type keeps its own fill whether or not it's chosen or pointed at.
   const hydro = filters.getByRole('group', { name: 'Weak to' }).getByRole('button', { name: 'Hydro' });
   const arcane = filters.getByRole('group', { name: 'Weak to' }).getByRole('button', { name: 'Arcane' });
   await page.getByRole('button', { name: 'Night', exact: true }).click();
-  await arcane.hover();
-  const tone = await arcane.evaluate((el) => getComputedStyle(el).color);
-  await expect(arcane).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-  await expect(hydro).not.toHaveCSS('border-bottom-color', tone);
+  for (const pill of [arcane, hydro]) {
+    await expect(pill).toHaveCSS('border-radius', '999px');
+    await expect(pill).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  }
+  const fill = await arcane.evaluate((el) => getComputedStyle(el).backgroundColor);
+  await expect(hydro).not.toHaveCSS('background-color', fill);
   await arcane.click();
-  await hydro.hover();
-  await expect(arcane).toHaveCSS('border-bottom-color', tone);
-  await expect(arcane).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-  await expect(hydro).toHaveCSS('border-bottom-color', 'rgba(0, 0, 0, 0)');
+  await maps.hover();
+  await expect(arcane).toHaveAttribute('aria-pressed', 'true');
+  await expect(arcane).toHaveCSS('box-shadow', /0px 0px 0px 2px inset/);
+  await expect(arcane).toHaveCSS('background-color', fill);
+  await expect(hydro).toHaveCSS('box-shadow', 'none');
 });
 
 test('the guide compares directory styles without changing filters', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto('/style-guide/components#filters', { waitUntil: 'networkidle' });
+  await hydrated(page, 'main button');
   const filters = page.locator('#filters');
   const selected = filters.locator('[data-slot="directory-option"]:is([aria-pressed="true"],[aria-current="page"])');
   await expect(selected).toHaveCount(6);
@@ -311,6 +257,7 @@ test('the guide compares directory styles without changing filters', async ({ pa
 test('scrolling pills keep the active filter visible and each row independent', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto('/style-guide/components#filters', { waitUntil: 'networkidle' });
+  await hydrated(page, 'main button');
   const filters = page.locator('#filters');
   await filters.getByRole('button', { name: 'Scrolling pills', exact: true }).click();
   const types = filters.getByRole('group', { name: 'Item type' });

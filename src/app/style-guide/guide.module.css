@@ -12,7 +12,7 @@
 }
 .guide a:not([class]) {
   color: var(--plum);
-  font-weight: 650;
+  font-weight: 600;
 }
 .masthead,
 .masthead > div,
@@ -207,7 +207,7 @@
 .swatches button {
   overflow-wrap: anywhere;
   min-height: 1.6rem;
-  font-weight: 650;
+  font-weight: 600;
 }
 .swatches li > button {
   flex: none;
@@ -238,7 +238,7 @@
 }
 .type dt,
 .copy dt {
-  font-weight: 650;
+  font-weight: 600;
 }
 .type dd {
   line-height: 1.25;
@@ -277,7 +277,7 @@
 }
 .book details:not([class]) summary {
   color: var(--plum);
-  font-weight: 650;
+  font-weight: 600;
   padding-block: 0.6rem;
 }
 .values > div {
@@ -324,7 +324,7 @@
   border: none;
   text-decoration: underline;
   text-underline-offset: 0.2rem;
-  font-weight: 650;
+  font-weight: 600;
   padding: 0;
   min-height: 2.7rem;
 }
@@ -448,80 +448,9 @@
     print-color-adjust: exact;
   }
 }
-.compare,
-.headings {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-  gap: var(--space-4);
-  margin: var(--space-6) 0;
-}
-.specimen {
-  background: var(--panel);
-  color: var(--ink);
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-panel);
-  text-align: left;
-  font-weight: 650;
-}
-.specimen[aria-pressed='true'] {
-  box-shadow: 0 0 0 2px var(--link, var(--plum));
-}
-.specimen:focus-visible {
-  outline-offset: 5px;
-}
-.caption,
-.export,
-.export a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-.caption {
-  padding: 0.8rem 1rem;
-  font-size: 0.95rem;
-}
-.caption span:first-child,
-.caption span:last-child {
-  color: var(--link, var(--plum));
-  font-size: 0.83rem;
-}
-.caption .chip:last-child {
-  background: var(--primary, var(--gold));
-  color: var(--primary-foreground, var(--gold-ink));
-  border-radius: 0.35rem;
-  padding: 0.5rem 0.75rem;
-}
-.miniMap {
-  --mark-size: clamp(1.15rem, 2vw, 1.5rem);
-  display: flex;
-  align-items: center;
-  padding-left: 1rem;
-  min-height: 7rem;
-  background:
-    linear-gradient(to right, var(--soft, var(--wash)) 38%, transparent 73%),
-    url('/images/field-guide/gnawnia-map.webp') right center / 66% auto no-repeat,
-    var(--wash);
-}
-.export a {
-  font-size: 0.9rem;
+.export {
+  margin-top: var(--space-6);
 }
 .sample + p {
   margin-top: var(--space-4);
-}
-.headings > div {
-  font-size: 0.9rem;
-  color: var(--muted);
-}
-.headings strong {
-  display: block;
-  color: var(--ink);
-  font: var(--weight-heading) clamp(1.65rem, 3vw, 2.3rem)/1.3 var(--font-sans);
-  letter-spacing: -0.03em;
-}
-.headings div:last-child strong {
-  font-family: Georgia, serif;
-  font-weight: 700;
 }

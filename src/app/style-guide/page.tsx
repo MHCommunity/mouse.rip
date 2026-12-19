@@ -31,7 +31,7 @@ const contents = [
 ];
 
 export default function StyleGuide() {
-  const { legacy, wild, sizes, overrides } = readTokens();
+  const { wild, sizes, overrides } = readTokens();
   const bark = getMouseBySlug('bark');
   const stages = bark ? gardenBaits(getMouseAttraction(bark.id)) : [];
   const sample = stages[0]?.baits[0];
@@ -89,26 +89,18 @@ export default function StyleGuide() {
               />
               <p>
                 Use the Gnawnia travel map beside the homepage title and the game’s location icons beside the timers.
-                Keep the map clear of text and controls. Use the same page icons on the homepage, in search and in the
+                Keep the map clear of text and controls. Use the same page icons on the homepage, in search, and in the
                 tools directory.
               </p>
             </div>
           </section>
-          <Palette legacy={legacy} wild={wild} />
+          <Palette wild={wild} />
           <section id="type">
             <h2>Typography</h2>
             <p>
               Use the system font for headings and body text. Use <code>--weight-heading</code> for titles and headings
               and tabular figures for comparisons. Use the system monospace font for code.
             </p>
-            <div className={styles.headings}>
-              <div>
-                Current · System sans<strong>Living Garden</strong>
-              </div>
-              <div>
-                Proposed · Georgia<strong>Living Garden</strong>
-              </div>
-            </div>
             <dl className={styles.type}>
               {[
                 ['--size-title', 'Living Garden', 'Page title'],
@@ -148,7 +140,7 @@ export default function StyleGuide() {
                 ))}
             </ul>
             <p>
-              Use the tighter steps inside controls, 1rem between rows and 2–3rem between sections. On a phone, stack
+              Use the tighter steps inside controls, 1rem between rows, and 2–3rem between sections. On a phone, stack
               the controls above the results. Keep each step’s numbers together and repeat the units beside the values.
             </p>
             <p>
@@ -156,7 +148,7 @@ export default function StyleGuide() {
               someone hover to read a time or a rate.
             </p>
             <details>
-              <summary>Type, layout and motion tokens</summary>
+              <summary>Type, layout, and motion tokens</summary>
               <dl className={styles.values}>
                 {Object.entries(sizes)
                   .filter(([key]) => !key.startsWith('--space-'))
@@ -179,8 +171,8 @@ export default function StyleGuide() {
           <section id="components">
             <h2>Components</h2>
             <p>
-              Try the <Link href="/style-guide/components">component guide</Link> for working examples, import paths and
-              the proposed Wild Rose controls.
+              Try the <Link href="/style-guide/components">component guide</Link> for working examples, import paths,
+              and the Wild Rose controls.
             </p>
             <div className={styles.demo}>
               <div>
@@ -197,7 +189,7 @@ export default function StyleGuide() {
                   Use ChoiceGroup when the options fit side by side. For about six choices or fewer, or a sequence of
                   levels, use a native select. Use ItemPicker to search a longer list by name.
                 </p>
-                <Link href="/fort-rox-calculator">Try traps, cheese and fort levels</Link>
+                <Link href="/fort-rox-calculator">Try traps, cheese, and fort levels</Link>
               </div>
             </div>
             <div className={styles.demo}>
@@ -270,7 +262,8 @@ export default function StyleGuide() {
             <h2>Writing &amp; data</h2>
             <p>
               Write like a hunter answering a friend. Keep the game’s spelling, including SUPER|brie+. Skip
-              introductions, status dots and little labels above headings.
+              introductions, status dots, and little labels above headings. In a list of three or more, put a comma
+              before “and” or “or”.
             </p>
             <dl className={styles.copy}>
               <div>
@@ -284,7 +277,7 @@ export default function StyleGuide() {
               <div>
                 <dt>Keep the evidence close</dt>
                 <dd>
-                  Include bait, stage, charm, sample and source when available. Label projections and show their
+                  Include bait, stage, charm, sample, and source when available. Label projections and show their
                   assumptions.
                 </dd>
               </div>
@@ -301,8 +294,8 @@ export default function StyleGuide() {
           <section id="data-order">
             <h2>Data order</h2>
             <p>
-              Keep the same fields in the same places when a hunter switches mice, locations or setups. Let the question
-              determine which row comes first.
+              Keep the same fields in the same places when a hunter switches mice, locations, or setups. Let the
+              question determine which row comes first.
             </p>
             <dl className={styles.copy}>
               <div>
@@ -311,7 +304,7 @@ export default function StyleGuide() {
                 </dt>
                 <dd>
                   Lead with the portrait and name. Add group, then subgroup, once. Put the comparison value at the
-                  right. Browse by name A–Z, keep search in relevance order and follow the game’s order for regions and
+                  right. Browse by name A–Z, keep search in relevance order, and follow the game’s order for regions and
                   stages.
                 </dd>
               </div>
@@ -322,7 +315,7 @@ export default function StyleGuide() {
                 <dd>
                   Use the same tab style for every directory. Put “All” first when available. Keep counts and icons
                   beside their labels. Keep search and independent filters when switching categories. Reset the subgroup
-                  when its parent changes. Use links for pages, pressed buttons for filters and tabs for separate
+                  when its parent changes. Use links for pages, pressed buttons for filters, and tabs for separate
                   panels.
                 </dd>
               </div>
@@ -367,7 +360,7 @@ export default function StyleGuide() {
                   <Link href="/style-guide/components#tables">Rates and evidence</Link>
                 </dt>
                 <dd>
-                  Give location, stage, cheese and charm before the rate. Label the sample in hunts or catches. Sort by
+                  Give location, stage, cheese, and charm before the rate. Label the sample in hunts or catches. Sort by
                   the underlying value before rounding. Put unknowns last and keep measured zeroes visible.
                 </dd>
               </div>
@@ -384,7 +377,7 @@ export default function StyleGuide() {
             <h2>Page examples</h2>
             <div className={styles.index}>
               {[
-                { name: 'Home', href: '/', detail: 'Search, check timers and compare bait.' },
+                { name: 'Home', href: '/', detail: 'Search, check timers, and compare bait.' },
                 { name: 'Bark Mouse', href: '/mice/bark', detail: 'Compare hunting locations and bait.' },
                 { name: 'SUPER|brie+', href: '/items/super-brie-cheese', detail: 'Find sources and market prices.' },
                 {
@@ -398,7 +391,7 @@ export default function StyleGuide() {
                   detail: 'Estimate hunts to the next title.',
                 },
                 { name: 'Gnawnia', href: '/regions/gnawnia', detail: 'Browse hunting locations by region.' },
-                { name: 'Mouse rankings', href: '/mice/rankings', detail: 'Rank mice by points, gold or wisdom.' },
+                { name: 'Mouse rankings', href: '/mice/rankings', detail: 'Rank mice by points, gold, or wisdom.' },
                 { name: 'Minlucks', href: '/minlucks', detail: 'Look up a mouse by name or group.' },
               ].map(({ name, href, detail }) => (
                 <Link key={href} href={href}>

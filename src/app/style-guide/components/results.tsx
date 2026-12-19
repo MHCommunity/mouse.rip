@@ -1,11 +1,11 @@
 'use client';
 
 import { useState } from 'react';
+import { ChoiceGroup } from '@/components/field-guide/choice-group';
 import { ScrollTable } from '@/components/scroll-table';
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { formatNumber } from '@/utils';
 import styles from './components.module.css';
 
@@ -50,6 +50,7 @@ function Rates({ rows, loot = false }: { rows: Row[]; loot?: boolean }) {
 
 export function Results({ attraction, loot }: { attraction: Row[]; loot: Row[] }) {
   const [state, setState] = useState('ready');
+  const [view, setView] = useState<'attraction' | 'loot'>('attraction');
   return (
     <>
       <label className={styles.state}>
@@ -61,41 +62,41 @@ export function Results({ attraction, loot }: { attraction: Row[]; loot: Row[] }
           <option value="error">Error</option>
         </NativeSelect>
       </label>
-      <Tabs defaultValue="attraction">
-        <TabsList aria-label="Glazy Mouse">
-          <TabsTrigger value="attraction">Attraction</TabsTrigger>
-          <TabsTrigger value="loot">Loot drops</TabsTrigger>
-        </TabsList>
-        {['attraction', 'loot'].map((key) => (
-          <TabsContent key={key} value={key}>
-            {state === 'ready' ? (
-              <>
-                <p className={styles.note}>
-                  {key === 'loot'
-                    ? 'Glazy Mouse · Most frequent drops per catch across locations'
-                    : 'Glazy Mouse · Glazed Pecan Pecorino Cheese without a charm'}
-                </p>
-                <Rates loot={key === 'loot'} rows={key === 'loot' ? loot : attraction} />
-              </>
-            ) : (
-              <div className={styles.row}>
-                <p role="status">
-                  {state === 'loading'
-                    ? 'Loading samples…'
-                    : state === 'error'
-                      ? 'Samples couldn’t load.'
-                      : 'No samples for this setup.'}
-                </p>
-                {state === 'error' && (
-                  <Button variant="outline" onClick={() => setState('ready')}>
-                    Retry
-                  </Button>
-                )}
-              </div>
-            )}
-          </TabsContent>
-        ))}
-      </Tabs>
+      <ChoiceGroup
+        label="Glazy Mouse samples"
+        value={view}
+        onChange={setView}
+        options={[
+          { label: 'Attraction', value: 'attraction' },
+          { label: 'Loot drops', value: 'loot' },
+        ]}
+      />
+      {state === 'ready' ? (
+        <>
+          <p className={styles.note}>
+            {view === 'loot'
+              ? 'Glazy Mouse · Most frequent drops per catch across locations'
+              : 'Glazy Mouse · Glazed Pecan Pecorino Cheese without a charm'}
+          </p>
+          {/* Keyed, so each table starts in its own sort order. */}
+          <Rates key={view} loot={view === 'loot'} rows={view === 'loot' ? loot : attraction} />
+        </>
+      ) : (
+        <div className={styles.row}>
+          <p role="status">
+            {state === 'loading'
+              ? 'Loading samples…'
+              : state === 'error'
+                ? 'Samples couldn’t load.'
+                : 'No samples for this setup.'}
+          </p>
+          {state === 'error' && (
+            <Button variant="outline" onClick={() => setState('ready')}>
+              Retry
+            </Button>
+          )}
+        </div>
+      )}
     </>
   );
 }

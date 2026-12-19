@@ -62,31 +62,6 @@
     flex-basis: 45%;
   }
 }
-.preview {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.75rem 1.25rem;
-  padding-block: 0.75rem;
-  width: min(88%, var(--page-width));
-  margin-inline: auto;
-  font-size: 0.875rem;
-}
-.preview .comparison {
-  flex: 1 1 45rem;
-  min-width: 0;
-  margin: 0 auto 0 0;
-}
-.preview select,
-.preview > button {
-  padding: 0.5rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
-  background: var(--panel);
-}
-.preview > button:hover {
-  background: var(--wash);
-}
 /* Change every row together without changing the live directory components. */
 :is(.square, .pills) :has(> [data-slot='directory-option']) {
   gap: 0.5rem;
@@ -103,7 +78,7 @@
   border: 1px solid var(--filter-edge, var(--line));
   border-radius: var(--radius-control);
   font-size: 0.9rem;
-  font-weight: 650;
+  font-weight: 600;
 }
 .square.quiet {
   --filter-edge: transparent;

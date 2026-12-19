@@ -76,9 +76,11 @@ The deploy summary reports the first request and the median of five repeats for 
 
 In Cloudflare Workers Logs, filter by `$workers.scriptVersion.id` and group by `$workers.event.request.path`. Compare `$workers.cpuTimeMs` and `$workers.wallTimeMs` for `/.well-known/search` across releases. Match `Agent index loaded` events to invocations by request ID to isolate requests that loaded the manifest or search index. These events contain only the index name and entry count.
 
-## Field guide design
+## Design
 
-With the development server running, [compare Wild Rose with the current palette](http://localhost:3000/style-guide#palette) or [try the component guide](http://localhost:3000/style-guide/components) for working examples and copyable imports. The shadcn/ui previews are confined to the guides.
+With the development server running, open the [style guide](http://localhost:3000/style-guide) for the Wild Rose palette, type, and writing rules, or [try the component guide](http://localhost:3000/style-guide/components) for working examples and copyable imports. Both pages are public but unlisted: they are left out of the sitemap, search, and navigation, and ask search engines not to index them.
+
+`src/components/ui` holds the five shadcn/ui components the pages use: button, input, native select, popover, and table. Add another only when a page needs it.
 
 ## Updating the content
 
