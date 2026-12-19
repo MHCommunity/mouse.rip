@@ -8,11 +8,11 @@ import { Link } from '@/components/site-link';
 import { ColorScaleBadge } from '@/components/color-scale-badge';
 import { GameImage } from '@/components/game-image';
 import { SectionHeading } from '@/components/section-heading';
-import { SourceLink } from '@/components/source-link';
 import lookup from '@/data/generated/name-lookup.json';
 import { getMiceForRegionName, getMouseAttraction, mouseSlug } from '@/lib/game-data';
 import { itemImageUrl, mouseImageUrl } from '@/lib/image-urls';
 import { POWER_TYPES } from '@/lib/power-types';
+import { compareCheeseOrder } from '@/lib/cheese-order';
 import { bestAttractionRow, formatAttractionRate } from '@/lib/attraction';
 import { LiveStageLabel, LiveStageList, LiveStageNote, LiveStageProvider, LiveStageRow } from './live-stage';
 import type { AttractionRow, Mouse } from '@/types';
@@ -63,8 +63,8 @@ function lowestMinluck(mouse: Mouse): LocationMouse['minluck'] {
 
 /**
  * Every mouse the game lists for this location, grouped by the cheese that
- * attracts each one best here. Groups with the most mice come first; mice with
- * no attraction data go last.
+ * attracts each one best here. Common cheeses come first, then groups by size,
+ * then mice with no attraction data.
  */
 export function getLocationMiceByCheese(locationName: string): { groups: CheeseGroup[]; total: number } {
   const mice = getMiceForRegionName(locationName).map<LocationMouse>((mouse) => ({
@@ -88,7 +88,11 @@ export function getLocationMiceByCheese(locationName: string): { groups: CheeseG
   groups.sort((a, b) => {
     if (a.cheese === null) return 1;
     if (b.cheese === null) return -1;
-    return b.mice.length - a.mice.length || (b.mice[0].best?.rate ?? 0) - (a.mice[0].best?.rate ?? 0);
+    return (
+      compareCheeseOrder(a.cheese, b.cheese) ||
+      b.mice.length - a.mice.length ||
+      (b.mice[0].best?.rate ?? 0) - (a.mice[0].best?.rate ?? 0)
+    );
   });
 
   return { groups, total: mice.length };
@@ -170,20 +174,14 @@ export function LocationMice({
   return (
     <LiveStageProvider locationName={locationName}>
       <section className="mt-10">
-        <SectionHeading>
-          <span className="tabular-nums">{total}</span> {total === 1 ? 'mouse' : 'mice'} found here
-        </SectionHeading>
-        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-          Each mouse appears under its best cheese without a charm, alongside its lowest minluck. Attraction rates from{' '}
-          <SourceLink source="mhct" /> and <SourceLink source="mh-tools" />. See the{' '}
-          <Link
-            href="/minlucks"
-            className="underline decoration-zinc-300 underline-offset-2 hover:text-zinc-900 dark:decoration-zinc-600 dark:hover:text-zinc-200"
-          >
-            full minluck table
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <SectionHeading>
+            <span className="tabular-nums">{total}</span> {total === 1 ? 'mouse' : 'mice'} found here
+          </SectionHeading>
+          <Link href="/minlucks" className="text-sm source-link">
+            Full minluck table
           </Link>
-          .
-        </p>
+        </div>
         <LiveStageNote
           stages={[...new Set(groups.flatMap((group) => group.mice.flatMap((entry) => entry.best?.stage ?? [])))]}
         />

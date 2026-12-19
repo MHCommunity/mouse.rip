@@ -18,17 +18,7 @@ type Region = { id: string; name: string; locations: Area[] };
 function result(area: Area, region: string, query: string) {
   const matches = (name: string) => normalizeSearchText(name).includes(query);
   const path = '/locations/' + area.id;
-  if (!query || matches(area.name) || matches(region)) {
-    return {
-      href: path,
-      description: [
-        formatCount(area.mice.length, 'mouse', 'mice'),
-        area.drops.length > 0 && formatCount(area.drops.length, 'recorded drop'),
-      ]
-        .filter(Boolean)
-        .join(', '),
-    };
-  }
+  if (!query || matches(area.name) || matches(region)) return { href: path };
   for (const [entries, anchor] of [
     [area.mice, 'local-mice'],
     [area.drops, 'local-loot'],

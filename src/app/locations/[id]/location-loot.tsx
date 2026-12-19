@@ -5,7 +5,6 @@ import { Link } from '@/components/site-link';
 import { GameImage } from '@/components/game-image';
 import { ScrollTable } from '@/components/scroll-table';
 import { SectionHeading } from '@/components/section-heading';
-import { SourceLink } from '@/components/source-link';
 import { itemImageUrl } from '@/lib/image-urls';
 import type { LocationLootRow } from '@/types';
 import { formatNumber } from '@/utils';
@@ -56,8 +55,12 @@ function LootTable({ rows }: { rows: LocationLootRow[] }) {
       <table className="w-full text-sm">
         <thead className="border-b border-zinc-200 bg-zinc-50 text-left text-xs text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
           <tr>
-            <th className="px-3 py-2 font-medium sm:px-4">Item and best mouse</th>
-            <th className="px-3 py-2 text-right font-medium sm:px-4">Drop rate</th>
+            <th scope="col" className="px-3 py-2 font-medium sm:px-4">
+              Item and best mouse
+            </th>
+            <th scope="col" className="px-3 py-2 text-right font-medium sm:px-4">
+              Drop rate
+            </th>
           </tr>
         </thead>
         <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
@@ -81,9 +84,7 @@ export function LocationLoot({ rows }: { rows: LocationLootRow[] }) {
   return (
     <section className="mt-10">
       <SectionHeading>Loot found here</SectionHeading>
-      <p className="mt-1 max-w-prose text-sm text-zinc-600 dark:text-zinc-400">
-        From <SourceLink source="mhct" />. Event and site-wide drops are left out.
-      </p>
+      <p className="mt-1 max-w-prose text-sm text-zinc-600 dark:text-zinc-400">Excludes event and site-wide drops.</p>
       <div className="mt-4">
         <LootTable rows={rows} />
       </div>

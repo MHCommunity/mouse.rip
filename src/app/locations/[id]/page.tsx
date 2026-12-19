@@ -315,8 +315,12 @@ export default async function Location({ params }: { params: Promise<{ id: strin
             <table className="w-full text-sm">
               <thead className="border-b border-zinc-200 bg-zinc-50 text-left text-xs text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-400">
                 <tr>
-                  <th className="px-3 py-2 font-medium sm:px-4">Trap</th>
-                  <th className="px-3 py-2 font-medium sm:px-4">Effect</th>
+                  <th scope="col" className="px-3 py-2 font-medium sm:px-4">
+                    Trap
+                  </th>
+                  <th scope="col" className="px-3 py-2 font-medium sm:px-4">
+                    Effect
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">

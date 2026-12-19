@@ -4,6 +4,7 @@ import { Link } from '@/components/site-link';
 import { PowerTypeName } from '@/components/power-type';
 import { POWER_TYPES, isWeakTo } from '@/lib/power-types';
 import { itemImageUrl } from '@/lib/image-urls';
+import { compareCheeseOrder } from '@/lib/cheese-order';
 import { itemPath } from '@/lib/crafting';
 import { listings, partText } from '@/lib/item-sources';
 import type { Mouse } from '@/types';
@@ -58,7 +59,12 @@ export function LocationShop({ id }: { id: string }) {
   const stock = shopStock(id);
   const groups = [
     { name: 'Weapons and bases', items: stock.filter((item) => ['weapon', 'base'].includes(item.category)) },
-    { name: 'Bait and charms', items: stock.filter((item) => ['bait', 'trinket'].includes(item.category)) },
+    {
+      name: 'Bait and charms',
+      items: stock
+        .filter((item) => ['bait', 'trinket'].includes(item.category))
+        .sort((a, b) => compareCheeseOrder(a.name, b.name)),
+    },
     {
       name: 'Other items',
       items: stock.filter((item) => !['weapon', 'base', 'bait', 'trinket'].includes(item.category)),
