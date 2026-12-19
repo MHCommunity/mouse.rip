@@ -6,6 +6,7 @@ import rehypeRaw from 'rehype-raw';
 import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 
 import { GameImage } from '@/components/game-image';
+import { WideTable } from '@/components/wide-table';
 import { itemImageUrl } from '@/lib/image-urls';
 
 function guideIcon(src: React.ComponentProps<'img'>['src']) {
@@ -50,7 +51,7 @@ const components: Components = {
     <h2
       {...props}
       id={props.id ?? headingId(children)}
-      className={clsx(className, 'mt-10 mb-3 scroll-mt-20 pb-2 section-title first:mt-0')}
+      className={clsx(className, 'mt-10 mb-3 scroll-mt-4 pb-2 section-title first:mt-0')}
     >
       {children}
     </h2>
@@ -61,7 +62,7 @@ const components: Components = {
       id={props.id ?? headingId(children)}
       className={clsx(
         className,
-        'mt-8 mb-2 scroll-mt-20 text-xl font-semibold tracking-tight text-zinc-950 dark:text-white',
+        'mt-8 mb-2 scroll-mt-4 text-xl font-semibold tracking-tight text-zinc-950 dark:text-white',
       )}
     >
       {children}
@@ -163,19 +164,13 @@ const components: Components = {
       />
     ),
   table: ({ node: _node, className, ...props }) => (
-    // Focusable, as TableRegion is, so a keyboard can scroll a table wider than the page.
-    <div
-      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-      tabIndex={0}
-      role="region"
-      aria-label="Table"
-      className="my-6 overflow-x-auto rounded-2xl ring-1 ring-zinc-200 scroll-shadows focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:ring-zinc-800"
-    >
+    // A table wider than the page scrolls inside the frame, which takes keyboard focus only then (see WideTable).
+    <WideTable className="my-6 overflow-x-auto rounded-2xl ring-1 ring-zinc-200 scroll-shadows focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:ring-zinc-800">
       <table
         {...props}
         className={clsx(className, 'min-w-full divide-y divide-zinc-200 text-sm dark:divide-zinc-700')}
       />
-    </div>
+    </WideTable>
   ),
   thead: ({ node: _node, className, ...props }) => (
     <thead {...props} className={clsx(className, 'bg-zinc-50 dark:bg-zinc-800')} />

@@ -26,3 +26,12 @@ test('sanitizing still drops script from guide HTML', () => {
   );
   expect(html).not.toMatch(/onclick|<script|javascript:/);
 });
+
+test('a guide table is not a region or a tab stop until the browser finds it wider than the page', () => {
+  const html = renderToStaticMarkup(
+    <Markdown>{'## Weapons\n\n| Trap | Power |\n| --- | --- |\n| Mouse Trap | 20 |'}</Markdown>,
+  );
+  expect(html).toContain('<div data-wide-table="" class="');
+  expect(html).toContain('<th scope="col"');
+  expect(html).not.toMatch(/role="region"|tabindex|aria-label="Table"/);
+});
