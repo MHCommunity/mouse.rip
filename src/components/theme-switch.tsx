@@ -1,13 +1,14 @@
 'use client';
 
+import { ComputerDesktopIcon, MoonIcon, SunIcon } from '@heroicons/react/20/solid';
 import { useSyncExternalStore } from 'react';
 
 import { THEME_KEY } from '@/lib/theme';
 
 const CHOICES = [
-  ['', 'System'],
-  ['light', 'Light'],
-  ['dark', 'Dark'],
+  ['', 'System', ComputerDesktopIcon],
+  ['light', 'Light', SunIcon],
+  ['dark', 'Dark', MoonIcon],
 ] as const;
 type Choice = (typeof CHOICES)[number][0];
 
@@ -53,16 +54,18 @@ export function ThemeSwitch() {
   // The server can't know the choice, so it renders "System" and the browser corrects it.
   const theme = useSyncExternalStore(subscribe, current, () => '' as Choice);
   return (
-    <div role="group" aria-label="Theme" className="inline-flex rounded-lg ring-1 ring-zinc-300 dark:ring-zinc-700">
-      {CHOICES.map(([value, label]) => (
+    <div role="group" aria-label="Theme" className="inline-flex rounded-lg bg-(--wash) p-0.5 ring-1 ring-(--line)">
+      {CHOICES.map(([value, label, Icon]) => (
         <button
           key={label}
           type="button"
+          aria-label={label}
+          title={label === 'System' ? 'Use system theme' : `${label} theme`}
           aria-pressed={theme === value}
           onClick={() => choose(value)}
-          className="min-h-8 px-2.5 text-xs font-medium text-zinc-600 first:rounded-l-lg last:rounded-r-lg hover:bg-zinc-100 hover:text-zinc-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 aria-pressed:bg-zinc-200 aria-pressed:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white dark:aria-pressed:bg-zinc-700 dark:aria-pressed:text-white"
+          className="grid size-9 place-items-center rounded-md text-(--muted) hover:text-(--ink) focus-visible:outline-2 focus-visible:outline-(--plum) aria-pressed:bg-(--panel) aria-pressed:text-(--plum) aria-pressed:shadow-sm aria-pressed:ring-1 aria-pressed:ring-(--line)"
         >
-          {label}
+          <Icon className="size-5" aria-hidden="true" />
         </button>
       ))}
     </div>
