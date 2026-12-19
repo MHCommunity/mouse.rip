@@ -20,6 +20,9 @@ export interface PickerOption {
   hint?: React.ReactNode;
 }
 
+/** A label mid-sentence: "Clear charm to drain the Absolute Acolyte" keeps the mouse's capitals. */
+const lowerFirst = (label: string) => label.charAt(0).toLowerCase() + label.slice(1);
+
 /** Shown in the list before anything is typed; more than this and the list asks for a search instead. */
 const LIST_LIMIT = 80;
 
@@ -164,7 +167,7 @@ export function ItemPicker({
                 className="rounded-md p-1.5 text-zinc-500 hover:text-zinc-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:text-zinc-400 dark:hover:text-white"
               >
                 <XMarkIcon className="size-4" aria-hidden="true" />
-                <span className="sr-only">Clear {label.toLowerCase()}</span>
+                <span className="sr-only">Clear {lowerFirst(label)}</span>
               </button>
             )}
             <Headless.ComboboxButton
@@ -172,7 +175,7 @@ export function ItemPicker({
               className="rounded-md p-1.5 text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
             >
               <ChevronUpDownIcon className="size-4" aria-hidden="true" />
-              <span className="sr-only">Show options for {label.toLowerCase()}</span>
+              <span className="sr-only">Show options for {lowerFirst(label)}</span>
             </Headless.ComboboxButton>
           </div>
         </div>
