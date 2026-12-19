@@ -26,7 +26,8 @@ function subscribe(update: () => void) {
     window.removeEventListener(key, update);
   };
 }
-function parse(raw: string): Notes {
+/** Reads what's stored, keeping only links to pages on this site. Exported for tests. */
+export function parse(raw: string): Notes {
   if (!raw) return defaults;
   try {
     const value = JSON.parse(raw);
@@ -36,7 +37,8 @@ function parse(raw: string): Notes {
             (item) =>
               typeof item?.name === 'string' &&
               typeof item.href === 'string' &&
-              /^\/(?!\/)[a-z0-9-][a-z0-9/-]*$/i.test(item.href),
+              // One leading slash, then letters, digits, hyphens, underscores, and slashes: /groups/rift_walkers.
+              /^\/(?!\/)[\w-][\w/-]*$/.test(item.href),
           )
         : [];
     return {
