@@ -49,9 +49,26 @@ const kindIcons = {
   mouse: pageIcons['/mice'],
 } satisfies Record<SearchKind, (typeof pageIcons)[keyof typeof pageIcons]>;
 
-function ResultIcon({ record }: { record: SearchRecord }) {
+/**
+ * A result's picture, or its kind's icon when it has none. `whenSeen` holds the picture back until the row is on
+ * screen: the list has up to 40 rows and changes with every word typed, and a browser's own lazy loading reaches far
+ * enough down a scrolling list to fetch them all.
+ */
+function ResultIcon({ record, whenSeen = false }: { record: SearchRecord; whenSeen?: boolean }) {
+  const [seen, setSeen] = useState(!whenSeen);
+  const holder = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (seen || !holder.current) return;
+    const observer = new IntersectionObserver(
+      (entries) => entries.some((entry) => entry.isIntersecting) && setSeen(true),
+      { rootMargin: '150px' },
+    );
+    observer.observe(holder.current);
+    return () => observer.disconnect();
+  }, [seen]);
   const icon = <PageIcon small {...(pageIconFor(record.href) ?? kindIcons[record.kind])} />;
   if (!record.image) return icon;
+  if (!seen) return <span ref={holder}>{icon}</span>;
   return (
     <GameImage
       src={record.image}
@@ -465,9 +482,10 @@ export function SearchDialog({
                 {grouped.map(([group, items]) => (
                   <div key={group} className="mb-1">
                     <div className={styles.group}>{group}</div>
-                    {items.map((record) => (
+                    {items.map((record, index) => (
                       <ComboboxOption key={record.id} value={record} className={styles.row}>
-                        <ResultIcon record={record} />
+                        {/* The first rows of a group are on screen or nearly, so they don't wait to be seen. */}
+                        <ResultIcon record={record} whenSeen={index >= 6} />
                         <span className="min-w-0 flex-1">
                           <span className="flex items-center gap-1.5">
                             <span className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">
