@@ -67,3 +67,15 @@ export function itemSlugsById(items: IndexedItem[]): Record<number, string> {
   for (const item of items) slugs[item.id] = item.type.replaceAll('_', '-');
   return slugs;
 }
+
+const referenceEntries = new Map<string, () => Promise<unknown>>();
+
+/** The whole of a reference directory whose page only carries the first entries (see src/app/reference/directory.tsx). */
+export function loadReferenceEntries<T>(file: string): Promise<T[]> {
+  let load = referenceEntries.get(file);
+  if (!load) {
+    load = loader<T[]>(file);
+    referenceEntries.set(file, load);
+  }
+  return load() as Promise<T[]>;
+}

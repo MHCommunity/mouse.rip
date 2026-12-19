@@ -232,7 +232,7 @@ export function Events() {
               {name === 'Spring Egg Hunt' && <Link href="/reference/spring-egg-hunt">Find an egg</Link>}
               {visitor && (
                 <Link className="flex items-center gap-2" href={'/mice/' + mouseSlug(mouse)}>
-                  <GameImage src={mouseImageUrl(mouse, 'square')} width={42} height={42} />
+                  <GameImage src={mouseImageUrl(mouse)} width={42} height={42} />
                   {visitor.name}
                 </Link>
               )}

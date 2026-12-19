@@ -3,11 +3,9 @@ import { LOCATION_ALIASES } from '@/lib/map-plan';
 import { classificationName } from '@/lib/item-classifications';
 import { springEggs } from '@/lib/spring-eggs';
 import { SourceLink } from '@/components/source-link';
-import { baitNotes } from '@/lib/bait-notes';
-import { cheeseHunts } from '@/lib/cheese-hunts';
 import { archiveSightings, pastSources } from '@/lib/past-sources';
 import { historicalSources } from '@/lib/item-records';
-import { locations, shopLink, getItemSources, partText, listings } from '@/lib/item-sources';
+import { locations, shopLink, getItemSources, partText } from '@/lib/item-sources';
 import { recipes } from '@/lib/item-sources';
 import abbreviations from '@/data/generated/item-abbreviations.json';
 import {
@@ -18,19 +16,18 @@ import {
   getItemDrops,
   getConvertiblesContaining,
   getCatchRateData,
-  itemSlugForId,
   mouseSlug,
 } from '@/lib/game-data';
 import { getTitles } from '@/lib/site-data';
-import { type Part, itemPath } from '@/lib/crafting';
+import { itemPath } from '@/lib/crafting';
 import { itemImageUrl, mouseImageUrl, locationImageUrl, titleImageUrl, mouseGroupImageUrl } from '@/lib/image-urls';
 import { formatCount, formatNumber, cleanDescription } from '@/utils';
 import { isWeakTo, type PowerType } from '@/lib/power-types';
 import { powerPages } from '@/lib/reference';
-import { isOpenNow } from '@/lib/event-locations';
 import { GameImage } from '@/components/game-image';
 import { Link } from '@/components/site-link';
 import { Directory, type Entry } from './directory';
+import { PAGE_SIZE, cheeseEntries, currencyEntries, recipeLinks, sellers, sources } from './directory-data';
 import styles from './reference.module.css';
 
 export function Hammer() {
@@ -46,7 +43,7 @@ export function Hammer() {
           image: itemImageUrl(item.type),
           text: discards ? 'Smashing discards this item. You get no parts.' : undefined,
           links: parts.map((part) => ({
-            name: formatNumber(part.quantity) + ' × ' + part.name,
+            name: partText([part]),
             href: itemPath(part.type) + '#obtain',
           })),
         },
@@ -118,84 +115,6 @@ export function craftingRecipes() {
     ...recipe,
     ingredients: recipe.ingredients.map((part) => ({ ...part, source: source(part.type) })),
   }));
-}
-
-function sellers(type: string) {
-  const { shops, store } = getItemSources(type);
-  return [
-    ...shops.map((row) => ({
-      name: row.shop + ' — ' + row.price + row.requirement,
-      href: shopLink(row.shop),
-    })),
-    ...store.map((row) => ({ name: 'MouseHunt Store listing (paid) — ' + row.name, href: itemPath(type) + '#obtain' })),
-  ];
-}
-function recipeLinks(type: string) {
-  const { recipes, madeWithPotion, smashedFrom } = getItemSources(type);
-  const potionLinks = [
-    ...new Map(
-      madeWithPotion.map(({ potion }) => [
-        potion.type,
-        { name: 'Use ' + potion.name, href: itemPath(potion.type) + '#uses' },
-      ]),
-    ).values(),
-  ];
-  return [
-    ...potionLinks,
-    ...smashedFrom.map((row) => ({
-      name: 'Smash ' + row.name + ' for ' + formatNumber(row.quantity),
-      href: itemPath(row.type) + '#uses',
-    })),
-    ...recipes.map((recipe) => ({
-      name: 'Craft ' + recipe.quantity + ' with ' + partText(recipe.ingredients),
-      href: '/reference/crafting?item=' + recipe.type,
-    })),
-  ];
-}
-function sources(id: number) {
-  const drops = getItemDrops(id)
-    .slice(0, 4)
-    .map((item) => ({
-      name: item.mouse_name + ' in ' + item.locations.slice(0, 2).join(' or '),
-      href: '/mice/' + item.mouse_slug,
-    }));
-  const contents = getConvertiblesContaining(id)
-    .slice(0, 3)
-    .map((item) => ({
-      name: 'Open ' + item.name,
-      href: item.id && itemSlugForId(item.id) ? '/items/' + itemSlugForId(item.id) : undefined,
-    }));
-  return [...drops, ...contents];
-}
-/** One line on the usual way to get an item: "Sold in 42 shops for 600 gold", "Crafted from …", "Dropped by 3 mice". */
-function obtainSummary(type: string, id?: number): string | undefined {
-  const { shops, recipes, madeWithPotion, smashedFrom, store } = getItemSources(type);
-  // getItemSources keeps a closed event shop only when no open shop sells it. Even then, a recipe or a drop is
-  // the better answer, so that shop is the last resort.
-  const eventOnly = shops.length > 0 && shops.every((row) => !isOpenNow(row.shop));
-  if (shops.length && !eventOnly) {
-    const prices = new Map<string, number>();
-    for (const row of shops) prices.set(row.price, (prices.get(row.price) ?? 0) + 1);
-    const [common] = [...prices.entries()].sort((a, b) => b[1] - a[1]);
-    if (shops.length === 1) return 'Sold in ' + shops[0].shop + ' for ' + shops[0].price;
-    return (
-      'Sold in ' +
-      formatCount(shops.length, 'shop') +
-      (prices.size === 1 ? ' for ' + common[0] : ', most for ' + common[0])
-    );
-  }
-  if (recipes.length) return 'Crafted from ' + partText(recipes[0].ingredients);
-  const drops = id === undefined ? [] : getItemDrops(id);
-  if (drops.length) return 'Dropped by ' + formatCount(drops.length, 'mouse', 'mice');
-  const chests = id === undefined ? [] : getConvertiblesContaining(id);
-  if (chests.length)
-    return chests.length === 1
-      ? 'Found in ' + chests[0].name
-      : 'Found in ' + formatCount(chests.length, 'chest or pack', 'chests and packs');
-  if (madeWithPotion.length) return 'Made with ' + madeWithPotion[0].potion.name;
-  if (smashedFrom.length) return 'Smash ' + smashedFrom[0].name;
-  if (store.length) return 'MouseHunt Store (paid)';
-  if (eventOnly) return 'Sold in ' + shops[0].shop + ' during its event';
 }
 
 export function Traps({ power }: { power?: string }) {
@@ -285,7 +204,7 @@ export function PowerDetails({ type }: { type: PowerType }) {
       return {
         name: m.name,
         href: '/mice/' + mouseSlug(m.type),
-        image: mouseImageUrl(m.type, 'square'),
+        image: mouseImageUrl(m.type),
         text: formatNumber(m.effectivenesses?.[type] ?? 0) + '% effectiveness' + (min ? ', ' + min + ' minluck' : ''),
         group: m.group,
         pct: m.effectivenesses?.[type] ?? 0,
@@ -337,75 +256,25 @@ export function PowerDetails({ type }: { type: PowerType }) {
 }
 
 export function Currencies() {
-  const costs = new Map<string, Part>();
-  for (const listing of listings) for (const part of listing.item_costs) costs.set(part.type, part);
-  const entries = [...costs.values()]
-    .map((part) => {
-      const trades = listings.filter((item) => item.item_costs.some((cost) => cost.type === part.type));
-      const shops = [...new Set(trades.map((row) => row.shop))];
-      const item = getAllGameItems().find((i) => i.type === part.type);
-      const earn = [...(item ? sources(item.id) : []), ...recipeLinks(part.type), ...sellers(part.type)];
-      return {
-        name: part.name,
-        href: item ? itemPath(part.type) : undefined,
-        image: item ? itemImageUrl(part.type) : undefined,
-        text:
-          (item && obtainSummary(part.type, item.id)) ??
-          (item?.obtain_hint ? cleanDescription(item.obtain_hint) : earn.length ? earn[0].name : 'No recorded source.'),
-        detail:
-          'Spend in ' +
-          shops.slice(0, 2).join(' or ') +
-          (shops.length > 2 ? ' and ' + formatCount(shops.length - 2, 'more location') : ''),
-        more: 'Sources and trades (' + trades.length + ')',
-        sections: [
-          { title: 'Where to get it', links: earn },
-          {
-            title: 'What it buys',
-            links: trades.map((row) => ({
-              name: row.shop + ' — ' + row.name + ' for ' + row.price + row.requirement,
-              href: itemSlugForId(row.id) ? itemPath(row.type) : undefined,
-            })),
-          },
-        ],
-        count: trades.length,
-      };
-    })
-    .sort((a, b) => b.count - a.count);
-  return <Directory label="currencies, shops or purchases" entries={entries} />;
+  const entries = currencyEntries();
+  return (
+    <Directory
+      label="currencies, shops or purchases"
+      entries={entries.slice(0, PAGE_SIZE)}
+      rest={{ file: 'reference-currencies.json', total: entries.length }}
+    />
+  );
 }
 
 export function Cheese() {
-  const entries = getAllGameItems()
-    .filter((item) => item.classification === 'bait')
-    .map((item) => {
-      const hunts = cheeseHunts(item.type).map(({ name, href, mice }) => ({
-        name: name + ' — ' + mice.join(', '),
-        href,
-      }));
-      const obtain = [...recipeLinks(item.type), ...sellers(item.type), ...sources(item.id)];
-      return {
-        name: item.name,
-        href: itemPath(item.type),
-        image: itemImageUrl(item.type),
-        text:
-          obtainSummary(item.type, item.id) ??
-          (item.obtain_hint ? cleanDescription(item.obtain_hint) : historicalSources[item.type]) ??
-          'No shop, recipe or drop recorded.',
-        detail: hunts.length
-          ? 'Hunted in ' + formatCount(hunts.length, 'location')
-          : (baitNotes[item.type] ?? 'No attraction sample.'),
-        more: 'Sources and mice',
-        sections: [
-          { title: 'Where to get it', links: obtain },
-          { title: 'Where to hunt with it', links: hunts },
-        ],
-        count: hunts.length,
-      };
-    })
-    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  const entries = cheeseEntries();
   return (
     <>
-      <Directory label="cheese, mice or locations" entries={entries} />
+      <Directory
+        label="cheese, mice or locations"
+        entries={entries.slice(0, PAGE_SIZE)}
+        rest={{ file: 'reference-cheese.json', total: entries.length }}
+      />
       <p className="text-sm text-(--muted)">
         Mouse lists combine all stages and charms. Open a location to check a specific setup.
       </p>
@@ -424,7 +293,7 @@ export function Glossary() {
     ['FTA', 'Failure to attract', 'A hunt where no mouse visits your trap.'],
     ['FTC', 'Failure to catch', 'A mouse visits your trap and escapes.'],
     ['Minluck', 'Minimum luck', 'The luck threshold for a guaranteed catch on an encounter in the standard model.'],
-    ['GS', 'Golden Shield', 'Adds seven luck to your setup.'],
+    ['LGS', 'Lucky Golden Shield', 'Adds 7 luck to your setup.'],
     ['MHCT', 'MouseHunt Community Tools', 'Hunt records contributed by players.'],
     ['MHI', 'MouseHunt Improved', 'A browser extension for MouseHunt.'],
     ['LE', 'Limited edition', 'Equipment or items released for a limited time.'],

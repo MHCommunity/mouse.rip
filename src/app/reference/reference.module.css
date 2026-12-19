@@ -10,9 +10,7 @@
 }
 .body :is(h2, h3) {
   color: var(--ink);
-  font:
-    900 var(--size-heading)/1.2 var(--field-type),
-    sans-serif;
+  font: 900 var(--size-heading)/1.2 var(--font-sans);
   letter-spacing: -0.015em;
 }
 .body h3 {
@@ -58,9 +56,7 @@
   border-color: var(--plum);
 }
 .tile strong {
-  font:
-    900 1.3rem/1.2 var(--field-type),
-    sans-serif;
+  font: 900 1.3rem/1.2 var(--font-sans);
 }
 .tile small,
 .entry small {
@@ -227,7 +223,8 @@
     display: block;
   }
   .recipeList {
-    max-height: 13rem;
+    /* Half the screen: enough rows to see it's a list, with the recipe still in reach below. */
+    max-height: 50svh;
     overflow: auto;
     padding: 3px;
   }
@@ -251,9 +248,6 @@
 }
 .paper .tree {
   gap: 0;
-}
-.tree .tree {
-  border-inline-start: 2px solid var(--line);
 }
 .branch {
   display: flex;

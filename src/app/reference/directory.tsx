@@ -5,6 +5,7 @@ import { ItemPicker } from '@/components/item-picker';
 import { SearchField } from '@/components/field-guide/search-field';
 import { formatNumber } from '@/utils';
 import { useRef, useState } from 'react';
+import { loadReferenceEntries } from '@/lib/client-index';
 import { GameImage } from '@/components/game-image';
 import { Link } from '@/components/site-link';
 import { StatIcon } from '@/components/trap-stat';
@@ -30,8 +31,31 @@ export type Entry = {
   search?: string;
 };
 
+/** Each entry's text as the search reads it, worked out once: normalizing every entry again on each key was slow. */
+const searchText = new WeakMap<Entry, string>();
+function textOf(item: Entry): string {
+  let text = searchText.get(item);
+  if (text === undefined) {
+    text = normalizeSearchText(
+      [
+        item.name,
+        item.type,
+        item.text,
+        item.group,
+        item.detail,
+        item.search,
+        ...(item.links ?? []).map((link) => link.name),
+        ...(item.sections ?? []).flatMap((section) => section.links.map((link) => link.name)),
+      ].join(' '),
+    );
+    searchText.set(item, text);
+  }
+  return text;
+}
+
 export function Directory({
-  entries,
+  entries: first,
+  rest,
   label,
   by,
   groupImages,
@@ -42,6 +66,11 @@ export function Directory({
   hideGroups = false,
 }: {
   entries: Entry[];
+  /**
+   * For a long list: `entries` is only the start of it, and the rest is in this src/app/data file, fetched when the
+   * list is searched or extended.
+   */
+  rest?: { file: string; total: number };
   label: string;
   /** What the count counts: "218 of 383 weapons and bases". */
   noun?: string;
@@ -61,6 +90,19 @@ export function Directory({
   const [group, setGroup] = useState('');
   const [power, setPower] = useState('');
   const [limit, setLimit] = useState(24);
+  const [others, setOthers] = useState<Entry[]>();
+  const [restFailed, setRestFailed] = useState(false);
+  const entries = others ? [...first, ...others] : first;
+  const total = rest && !others ? rest.total : entries.length;
+  const waiting = Boolean(rest) && !others && !restFailed;
+  function loadRest() {
+    if (!rest || others) return;
+    setRestFailed(false);
+    loadReferenceEntries<Entry>(rest.file).then(
+      (all) => setOthers(all.slice(first.length)),
+      () => setRestFailed(true),
+    );
+  }
   const terms = normalizeSearchText(query).split(' ').filter(Boolean);
   const rank = ranks?.find((r) => r.name === group);
   const options = ranks?.map((r) => r.name) ?? [
@@ -72,18 +114,7 @@ export function Directory({
       if (item.rank === undefined || item.rank > rank.order) return false;
     } else if (group && item.group !== group) return false;
     if (!terms.length) return true;
-    const text = normalizeSearchText(
-      [
-        item.name,
-        item.type,
-        item.text,
-        item.group,
-        item.detail,
-        item.search,
-        ...(item.links ?? []).map((link) => link.name),
-        ...(item.sections ?? []).flatMap((section) => section.links.map((link) => link.name)),
-      ].join(' '),
-    );
+    const text = textOf(item);
     return terms.every((term) => text.includes(term));
   });
   const filtered = limited ? matching : matching.filter((item) => !item.limited);
@@ -111,9 +142,11 @@ export function Directory({
           aria-label={'Search ' + label}
           placeholder={'Search ' + label}
           value={query}
+          onFocus={loadRest}
           onChange={(e) => {
             setQuery(e.target.value);
             setLimit(24);
+            loadRest();
           }}
         />
         {by && (
@@ -222,9 +255,9 @@ export function Directory({
         )}
         <span aria-live="polite" className="text-sm text-(--muted)">
           {filtered.length === entries.length
-            ? entries.length.toLocaleString('en-US')
-            : filtered.length.toLocaleString('en-US') + ' of ' + entries.length.toLocaleString('en-US')}
-          {noun && ' ' + noun}
+            ? total.toLocaleString('en-US')
+            : filtered.length.toLocaleString('en-US') + ' of ' + total.toLocaleString('en-US')}
+          {' ' + (noun ?? (total === 1 ? 'entry' : 'entries'))}
         </span>
         {(query || power || group || limited || !upToRank || sort !== 'rank') && (
           <button type="button" className="min-h-9 text-sm text-(--plum) underline" onClick={reset}>
@@ -232,7 +265,16 @@ export function Directory({
           </button>
         )}
       </div>
-      {!filtered.length && (
+      {restFailed && (
+        <p role="alert">
+          Couldn’t load the rest of the list.{' '}
+          <button type="button" className="min-h-10 text-(--plum) underline" onClick={loadRest}>
+            Try again
+          </button>
+        </p>
+      )}
+      {!filtered.length && waiting && <p role="status">Loading the full list…</p>}
+      {!filtered.length && !waiting && (
         <p>
           {matching.length ? (
             <>
@@ -333,9 +375,16 @@ export function Directory({
           </li>
         ))}
       </ul>
-      {filtered.length > limit && (
-        <button type="button" className="mt-4" onClick={() => setLimit(limit + 24)}>
-          Show {Math.min(24, filtered.length - limit)} more
+      {(filtered.length > limit || (waiting && !terms.length)) && (
+        <button
+          type="button"
+          className="mt-4"
+          onClick={() => {
+            loadRest();
+            setLimit(limit + 24);
+          }}
+        >
+          Show {Math.min(24, (terms.length ? filtered.length : total) - limit)} more
         </button>
       )}
     </section>
