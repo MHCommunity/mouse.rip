@@ -95,6 +95,7 @@ describe('searchRecords', () => {
     ['toxic', 'Toxic Spill'],
     ['gnawnia', 'Gnawnia'],
     ['fort rox', 'Fort Rox'],
+    ['fort rocks', 'Fort Rox'],
     // Community shorthand.
     ['sb', 'SUPER|brie+'],
     ['frox', 'Fort Rox'],

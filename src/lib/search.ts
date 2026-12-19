@@ -580,6 +580,8 @@ const PHRASES: [RegExp, string][] = [
   [/\b(i m|im|i am) new\b/g, 'beginner guide'],
   [/\b(how|where) (to|do i) start\b/g, 'beginner guide'],
   [/\bcoming back\b/g, 'returning'],
+  // Fort Rox as it sounds.
+  [/\bfort rocks?\b/g, 'fort rox'],
 ];
 
 /** Dictionary lookups that ignore inherited keys, so a query like "constructor" is just a word. */
