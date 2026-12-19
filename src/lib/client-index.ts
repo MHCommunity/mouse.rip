@@ -61,13 +61,6 @@ export const loadPlannerData = loader<PlannerData>('map-planner.json');
 /** The catch rate estimator's populations and stats; only the estimator and Best Setup ask for it. */
 export const loadCatchRateData = loader<RawCatchRateData>('catch-rate.json');
 
-/** item id → item-page slug, for cross-linking rows that only carry an id. */
-export function itemSlugsById(items: IndexedItem[]): Record<number, string> {
-  const slugs: Record<number, string> = {};
-  for (const item of items) slugs[item.id] = item.type.replaceAll('_', '-');
-  return slugs;
-}
-
 const referenceEntries = new Map<string, () => Promise<unknown>>();
 
 /** The whole of a reference directory whose page only carries the first entries (see src/app/reference/directory.tsx). */

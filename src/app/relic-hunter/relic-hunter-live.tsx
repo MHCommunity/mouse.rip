@@ -8,7 +8,7 @@ import { Link } from '@/components/site-link';
 import { locationImageUrl } from '@/lib/image-urls';
 import { HEADLINE_PANEL } from '@/components/panel';
 
-/** The page header already shows her portrait, so the card is just where she is. */
+/** The card shows only where she is: the location's picture, its name, and when she was last seen. */
 function Card({ children }: { children: React.ReactNode }) {
   return (
     <div className={`relative overflow-hidden p-3 sm:p-5 ${HEADLINE_PANEL}`} role="status" aria-live="polite">

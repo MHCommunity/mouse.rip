@@ -44,10 +44,6 @@ export function getLocations(): LocationRegion[] {
   return locations;
 }
 
-export function getResource(id: string): Resource | undefined {
-  return getResources().find((item) => item.id.toString() === id);
-}
-
 export function getResourcesByCategory(category: string): Resource[] {
   return getResources().filter((item) => item.category === 'all' || item.category === category);
 }
