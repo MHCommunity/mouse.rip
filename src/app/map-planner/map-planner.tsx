@@ -247,10 +247,7 @@ export function MapPlanner({
         <>
           {plan.guaranteed.length > 0 && (
             <section aria-labelledby="guaranteed-heading">
-              <SectionHeading id="guaranteed-heading">Attracted on 99% of hunts or more</SectionHeading>
-              <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-                These mice are attracted on at least {GUARANTEED_RATE}% of hunts at the location and cheese listed.
-              </p>
+              <SectionHeading id="guaranteed-heading">Attracted on {GUARANTEED_RATE}% of hunts or more</SectionHeading>
               <ul className={`mt-3 divide-y divide-zinc-100 dark:divide-zinc-800 ${HEADLINE_PANEL}`}>
                 {plan.guaranteed.map((entry) => (
                   <li key={entry.mouse.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 text-sm">
