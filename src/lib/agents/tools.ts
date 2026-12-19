@@ -4,14 +4,14 @@ export const calculators = new Map<string, [string, string]>([
     'catch-rate-estimator',
     [
       'location=meadow&cheese=cheddar_cheese&type=physical&power=1000&luck=10',
-      'Use location and cheese game types, optional stage, and either total type, power and luck or weapon and base types. Equipped setups can include charm. Golden Shield defaults on (gs=0 disables it).',
+      'Use location and cheese game types, optional stage, and either total type, power, and luck or weapon and base types. Equipped setups can include charm, and count Golden Shield unless gs=0. Totals already include every bonus.',
     ],
   ],
   [
     'best-setup',
     [
       'location=meadow&cheese=cheddar_cheese&weapons=acronym_weapon,hot_tub_weapon&bases=rift_base',
-      'Supply location, cheese and up to ten comma-separated weapon and base types each. Optionally supply stage and charm. Ranked by catch rate among the supplied gear.',
+      'Supply location, cheese, and up to ten comma-separated weapon and base types each. Optionally supply stage and charm. Ranked by catch rate among the supplied gear.',
     ],
   ],
   ['minlucks', ['mouse=acolyte', 'Supply the mouse type, page slug, or name. Thresholds apply after attraction.']],
@@ -66,14 +66,14 @@ export const calculators = new Map<string, [string, string]>([
     'fort-rox-calculator',
     [
       'order=wall,ballista,cannon',
-      'List upgrades from a new fort in purchase order, separated by commas. Repeat wall, ballista, cannon or moat for higher levels.',
+      'List upgrades from a new fort in purchase order, separated by commas. Repeat wall, ballista, cannon, or moat for higher levels.',
     ],
   ],
   [
     'floating-islands-calculator',
     [
       'tiles=glass,ore,curd,shrine&catch=85&boss=65&resource=60',
-      'Choose four tiles (-, glass, ore, curd, cache, pirates, shrine). Pass catch, boss catch and resource catch percentages. Low altitude, 75 hunts, no Bottled Wind.',
+      'Choose four tiles (-, glass, ore, curd, cache, pirates, shrine). Pass catch, boss catch, and resource catch percentages. Low altitude, 75 hunts, no Bottled Wind.',
     ],
   ],
 ]);

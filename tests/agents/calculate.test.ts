@@ -97,6 +97,14 @@ test('reject setup values the interactive parser would silently change', async (
   );
 });
 
+test('totals refuse the flags they already include', async () => {
+  const run = (q: string) => calculate('catch-rate-estimator', new URLSearchParams(q));
+  const totals = 'location=meadow&cheese=cheddar_cheese&type=physical&power=1000&luck=10';
+  await expect(run(totals + '&gs=0')).rejects.toThrow(InvalidInput);
+  await expect(run(totals + '&codex=1')).rejects.toThrow(InvalidInput);
+  expect(await run(totals + '&gs=1&codex=0')).toEqual(await run(totals));
+});
+
 test('a parameter at its default gives the same answer as leaving it out', async () => {
   const run = async (q: string) => (await calculate('catch-rate-estimator', new URLSearchParams(q))).join('\n');
   const equipped = 'location=meadow&cheese=cheddar_cheese&weapon=acronym_weapon&base=rift_base';

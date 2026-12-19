@@ -49,6 +49,14 @@ test('only the pages themselves are left for search engines to index', async () 
   expect(await robots('/results.md', undefined, true)).toBe('noindex');
   expect(await robots('/mice/acolyte.md', '/mice/acolyte')).toBe('noindex');
   expect(await robots('/mice/acolyte', '/mice/acolyte')).toBeNull();
+  // An address with format=markdown serves only the document, so it is a copy of the page.
+  const chosen = await documentResponse(
+    new Request('https://mouse.rip/mice/acolyte?format=markdown'),
+    '# Acolyte',
+    '/mice/acolyte',
+    '/mice/acolyte',
+  );
+  expect(chosen.headers.get('x-robots-tag')).toBe('noindex');
   expect(await robots('/llms.txt')).toBeNull();
 });
 test('HEAD and validators use the same UTF-8 representation', async () => {

@@ -9,6 +9,8 @@ export const discovery =
   '</llms.txt>; rel="describedby"; type="text/plain", </.well-known/api-catalog>; rel="api-catalog", <' +
   catalogPath +
   '>; rel="ai-catalog"; type="application/ai-catalog+json"';
+/** The `format` value the proxy gives a calculation asked for through a page address and not a `.md` one. */
+export const pageFormat = 'page';
 // "Copy setup link" gives out this address: the estimator with a setup in the query.
 const sharedSetup = /^\/catch-rate-estimator\/s(?=\.md$|$)/;
 
@@ -57,8 +59,11 @@ export async function documentResponse(
     Link: canonical ? discovery + ', <' + origin + canonical + '>; rel="canonical"' : discovery,
     Vary: 'Accept',
   });
-  // Search engines index the page a document describes, and never a search or calculation result.
-  if (dynamic || path.endsWith('.md')) headers.set('X-Robots-Tag', 'noindex');
+  // Search engines index the page a document describes, and never a search or calculation result. An address with
+  // format=markdown only ever serves the document. The page's own address is left alone, so a crawler that asks
+  // for Markdown in Accept can't take the page out of an index.
+  const chosen = new URL(request.url).searchParams.get('format') === 'markdown';
+  if (dynamic || chosen || path.endsWith('.md')) headers.set('X-Robots-Tag', 'noindex');
   if (type === 'text/markdown')
     headers.set('X-Markdown-Tokens', String(Math.ceil(new TextEncoder().encode(body).length / 4)));
 

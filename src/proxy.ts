@@ -1,7 +1,7 @@
 import { calculators } from './lib/agents/tools';
 import { readAsset } from './lib/agents/assets';
 import { NextResponse } from 'next/server';
-import { discovery, documentResponse, isDocumentRequest, matchDocument } from './lib/agents/http';
+import { discovery, documentResponse, isDocumentRequest, matchDocument, pageFormat } from './lib/agents/http';
 
 let files: Set<string> | undefined;
 
@@ -34,6 +34,9 @@ export async function proxy(request: Request) {
   const tool = route.canonical?.slice(1);
   if (tool && calculators.has(tool)) {
     if ([...url.searchParams.keys()].some((key) => key !== 'format' && !key.startsWith('utm_'))) {
+      // A page address can carry state the calculation doesn't take, such as a location with no trap. The route
+      // answers those with the page's document. Only an address ending in .md asks for a calculation outright.
+      url.searchParams.set('format', url.pathname.endsWith('.md') ? 'markdown' : pageFormat);
       url.pathname = '/.well-known/calculate/' + tool;
       return NextResponse.rewrite(url);
     }

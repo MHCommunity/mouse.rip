@@ -18,14 +18,21 @@ export async function GET(request: Request) {
     records = JSON.parse(await readAsset('/search-records.json')) as SearchRecord[];
     console.info({ message: 'Agent index loaded', index: 'search', entries: records.length });
   }
-  const results = searchRecords(records, q, 10).map(({ title, kind, href, external, subtitle }) => ({
-    title,
-    kind,
-    url: new URL(href, origin).href,
-    // A fragment like /#timers-heading refers to the interactive page.
-    markdown: external || /[?#]/.test(href) ? undefined : origin + markdownPath(href),
-    description: subtitle,
-  }));
+  const results = searchRecords(records, q, 10).map(({ title, kind, href, external, subtitle }) => {
+    // A rank at /titles#knight is in that page's document. The home page's /#timers-heading is live timers, which
+    // only the interactive page has.
+    const [path, fragment] = href.split('#');
+    return {
+      title,
+      kind,
+      url: new URL(href, origin).href,
+      markdown:
+        external || path.includes('?') || (fragment !== undefined && path === '/')
+          ? undefined
+          : origin + markdownPath(path),
+      description: subtitle,
+    };
+  });
   if (json) return respond(JSON.stringify(results));
   return respond(
     '# Search results\n\n' +

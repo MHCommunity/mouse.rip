@@ -73,7 +73,15 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
       inputs.add(key);
     }
     for (const key of ZERO_DEFAULTS) if (q.get(key) === '0') inputs.add(key);
-    if (parsed.manual) check(!q.has('bonus_luck') && !q.has('bonus_power') && !q.has('bonuses'));
+    // Totals already include every bonus, so a flag beside them would change nothing while the answer echoed it.
+    if (parsed.manual)
+      check(
+        !q.has('bonus_luck') &&
+          !q.has('bonus_power') &&
+          !q.has('bonuses') &&
+          q.get('gs') !== '0' &&
+          q.get('codex') !== '1',
+      );
     for (const [key, max] of Object.entries(EXTRA_LIMITS)) {
       if (q.has(key)) amount(q.get(key), 0, max);
     }
