@@ -100,7 +100,7 @@ In whatever order you prefer: collect 36,400,000 gold, 50 Clockwork Cogs and 10 
   - **Oculus 9:** roll for 2 Keys + 1 Pirate, or [Cloud Curd](/items/cloud-curd-crafting-item) on both low- and high-altitude islands (you can also keep using 2 Pirates on low-altitude islands).
 - **Sky Palace:** unlock the boosters as soon as you can. Sky Palace runs don't interfere with low- or high-altitude islands. At Oculus 1–8, roll strictly for 4 Loot Caches (4K). At Oculus 9, roll for 4 Seals, 3 Keys + 1 Seal, or 4 Pirates when you need Sky Palace Maps; otherwise keep rolling for 4K.
 - Return to Folklore Forest with the Chrome Thought Obliterator Trap, buy all the area upgrades (except Farm 4 and 7), then buy [Charming PrinceBot](/items/charming-princebot-weapon) and the [Dark Magic Mirrors Trap](/items/dark-magic-mirror-weapon). Finish buying the rest of the Floating Islands traps (see the Traps guide for the order).
-  - **Foreword Farm (with T2):** alternate Magical Parable Papyrus (coins) and Magical Twisted Parable Papyrus (Papyrus). All 3 plots need the same plant to attract Locust or Midge; otherwise plant Magical Mulch.
+  - **Foreword Farm (with the [Slumbering Boulder Trap](/items/floating-tactical-upgraded-weapon)):** alternate Magical Parable Papyrus (coins) and Magical Twisted Parable Papyrus (Papyrus). All 3 plots need the same plant to attract Locust or Midge; otherwise plant Magical Mulch.
 
 ### Bountiful Beanstalk (Viceroy)
 

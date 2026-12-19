@@ -2,7 +2,16 @@ Extra data and notes for [Valour Rift](/locations/valour-rift), meant to be read
 
 ## Valour Rift upgrade order
 
-Ignore the target TEs on this chart; the general upgrade order is still right: [upgrade order chart](https://imgur.com/a/sv6Z1lB).
+Speed 7 → Prestige Base [1] → Speed 8 → Speed 9 + Siphon 5 (see “Speed 9 or Siphon 5 first?” below) → Speed 10 → Celestial Dissonance Trap [3] → Sync 7
+
+*Notes:*
+
+1. If you're doing 4 UU runs, wait to buy Prestige Base until after Speed 8.
+2. During an event boost, recalculate how many TEs you need for your run, though the upgrade order stays mostly the same.
+3. It can be worth rushing a UU run during Lunar New Year since tripled cores save many hunts. If you're short on secrets for an upgrade, but buying Celestial Dissonance Trap (or its Chrome upgrade) gives you an extra TE, buy the trap.
+4. For some upgrades, you won't have enough cores until after your final TE of the run. In that case, collect the secrets for that upgrade after the run finishes, using your new mid-run bonuses.
+
+An older [upgrade order chart](https://imgur.com/a/sv6Z1lB) shows the same order. Its target TEs are out of date.
 
 ## Simulators
 
@@ -100,13 +109,4 @@ Ignore the target TEs on this chart; the general upgrade order is still right: [
 - Remember to turn on CF, and use the sims to plan your charms and auras. For 2 or 3 UU runs, expect at least Lightning or Spooky with CF and R2021+.
 - Almost never start a UU run without enough secrets on hand for every upgrade you plan to buy mid-run.
 
-**Buy upgrades in this order:**
-
-Speed 7 → Prestige Base [1] → Speed 8 → Speed 9 + Siphon 5 (see above) → Speed 10 → Celestial Dissonance Trap [3] → Sync 7
-
-*Notes:*
-
-1. If you're doing 4 UU runs, wait to buy Prestige Base until after Speed 8.
-2. During an event boost, recalculate how many TEs you need for your run, though the upgrade order stays mostly the same.
-3. It can be worth rushing a UU run during Lunar New Year since tripled cores save many hunts. If you're short on secrets for an upgrade, but buying Celestial Dissonance Trap (or its Chrome upgrade) gives you an extra TE, buy the trap.
-4. For some upgrades, you won't have enough cores until after your final TE of the run. In that case, collect the secrets for that upgrade after the run finishes, using your new mid-run bonuses.
+Buy upgrades in the [order at the top of this guide](#valour-rift-upgrade-order).
