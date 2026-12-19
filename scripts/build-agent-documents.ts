@@ -1,3 +1,4 @@
+import { catalogPages } from '../src/lib/agents/catalog';
 import { guides, indexes } from '../src/lib/agents/discovery';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -6,6 +7,7 @@ import { render, type Page } from '../src/lib/agents/documents';
 
 const pages: Page[] = [
   ...guides(),
+  ...catalogPages(),
   {
     path: '/',
     title: 'mouse.rip',
