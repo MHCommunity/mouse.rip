@@ -7,7 +7,7 @@ import { Breadcrumbs } from '@/components/breadcrumbs';
 import { pageIcons } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
 
-import { getTitles } from '@/lib/site-data';
+import { getLocations, getTitles } from '@/lib/site-data';
 import { ogCard, pageMetadata } from '@/seo';
 import { titleImageUrl } from '@/lib/image-urls';
 import { WISDOM_BY_TITLE, WISDOM_ITEM_URL } from '@/lib/titles';
@@ -19,92 +19,96 @@ export const metadata = pageMetadata({
   image: ogCard({ title: 'Titles and ranks', icon: 'trophy', accent: 'amber' }),
 });
 
+/** Every location on the site, so the counts below follow the data when a location is added. */
+const LOCATION_COUNT = getLocations().reduce((sum, region) => sum + region.locations.length, 0);
+
+/** "12 of 70 locations", or "All 70 locations" with no number. */
+const locations = (open?: number) =>
+  open === undefined ? `All ${LOCATION_COUNT} locations` : `${open} of ${LOCATION_COUNT} locations`;
+
 // What each title unlocks, keyed by title id.
 const PERKS_BY_TITLE: Record<string, string[]> = {
-  novice: ['Access to 1 of 70 locations in the Kingdom', 'Your starting title', 'Hunt in the Meadow'],
-  recruit: ['Access to 2 of 70 locations in the Kingdom', 'Hunt in the Town of Gnawnia'],
-  apprentice: [
-    'Access to 5 of 70 locations in the Kingdom',
-    "Hunt at the Windmill, the King's Arms, and the Tournament Hall",
-  ],
-  initiate: ['Access to 6 of 70 locations in the Kingdom', 'Hunt at the Harbour', 'Combine 2 items while crafting'],
+  novice: [locations(1), 'Your starting title', 'Hunt in the Meadow'],
+  recruit: [locations(2), 'Hunt in the Town of Gnawnia'],
+  apprentice: [locations(5), "Hunt at the Windmill, the King's Arms, and the Tournament Hall"],
+  initiate: [locations(6), 'Hunt at the Harbour', 'Combine 2 items while crafting'],
   journeyman: [
-    'Access to 8 of 70 locations in the Kingdom',
+    locations(8),
     'Hunt in the Mountain and the Calm Clearing',
     'Combine 3 items while crafting',
     'Use Charms by visiting the Charm Shoppe in the Mountain',
   ],
   master: [
-    'Access to 12 of 70 locations in the Kingdom',
+    locations(12),
     'Hunt in the Laboratory, Town of Digby, Mousoleum, and the Great Gnarled Tree',
     'Combine 4 items while crafting',
   ],
   grandmaster: [
-    'Access to 18 of 70 locations in the Kingdom',
+    locations(18),
     'Hunt in the Bazaar, Training Grounds, Dojo, Meditation Room, Pinnacle Chamber, and the Lagoon',
     'Combine 5 items while crafting',
   ],
   legendary: [
-    'Access to 26 of 70 locations in the Kingdom',
+    locations(26),
     'Hunt in the Catacombs, Forbidden Grove, Acolyte Realm, S.S. Huntington IV, Cape Clawed, Elub Shore, Nerg Plains, and the Derr Dunes',
     'Open Scavenger Hunt Scrolls',
     'Combine 6 items while crafting',
   ],
   hero: [
-    'Access to 29 of 70 locations in the Kingdom',
+    locations(29),
     "Hunt in the Jungle of Dread, the King's Gauntlet, and the Toxic Spill",
-    'Hunt at limited contamination levels in the Toxic Spill',
+    'Hunt in the Toxic Spill at its Hero level',
     'Combine 7 items while crafting',
   ],
   knight: [
-    'Access to 31 of 70 locations in the Kingdom',
+    locations(31),
     "Hunt in Dracano and Balack's Cove",
-    'Hunt at higher contamination levels in the Toxic Spill',
+    'Hunt in the Toxic Spill at its Knight level',
     'Combine 8 items while crafting',
   ],
   lord_lady: [
-    'Access to 38 of 70 locations in the Kingdom',
+    locations(38),
     "Hunt in the Seasonal Garden, Zugzwang's Tower, Crystal Library, Slushy Shoreline, the Iceberg, Claw Shot City, and Gnawnian Express Station",
-    'Hunt at higher contamination levels in the Toxic Spill',
+    'Hunt in the Toxic Spill at its Lord/Lady level',
     'Combine 9 items while crafting',
   ],
   baron_baroness: [
-    'Access to 44 of 70 locations in the Kingdom',
+    locations(44),
     'Hunt at Fort Rox, Fiery Warpath, Muridae Market, Living Garden, Lost City, and Sand Dunes',
-    'Hunt at higher contamination levels in the Toxic Spill',
+    'Hunt in the Toxic Spill at its Baron/Baroness level',
     'Combine 10 items while crafting',
     'Charge your Tower Amplifier to 160% when hunting in the Seasonal Garden',
   ],
   count_countess: [
-    'Access to 50 of 70 locations in the Kingdom',
+    locations(50),
     'Hunt at the Gnawnian Rift, Queso River, Prickly Plains, Cantera Quarry, Queso Geyser, and the Sunken City',
-    'Hunt at higher contamination levels in the Toxic Spill',
+    'Hunt in the Toxic Spill at its Count/Countess level',
     'Combine 11 items while crafting',
     'Charge your Tower Amplifier to 175% when hunting in the Seasonal Garden',
   ],
   duke_dutchess: [
-    'Access to 55 of 70 locations in the Kingdom',
+    locations(55),
     'Hunt at the Burroughs Rift, Whisker Woods Rift, Fungal Cavern, Labyrinth, and Zokor',
-    'Hunt at higher contamination levels in the Toxic Spill',
+    'Hunt in the Toxic Spill at its Duke/Duchess level',
     'Combine 12 items while crafting',
   ],
   grand_duke: [
-    'Access to 58 of 70 locations in the Kingdom',
+    locations(58),
     'Hunt at the Furoma Rift, Bristle Woods Rift, and Moussu Picchu',
-    'Hunt at higher contamination levels in the Toxic Spill',
+    'Hunt in the Toxic Spill at its Grand Duke/Grand Duchess level',
   ],
   archduke_archduchess: [
-    'Access to 64 of 70 locations in the Kingdom',
+    locations(64),
     'Hunt at the Valour Rift, Floating Islands, Cerulean Skyport, Foreword Farm, Prologue Pond, and Table of Contents',
-    'Hunt at the highest contamination level in the Toxic Spill',
+    'Hunt in the Toxic Spill at its Archduke/Archduchess level',
   ],
   viceroy: [
-    'Access to all 70 locations in the Kingdom',
+    locations(),
     'Hunt at the Bountiful Beanstalk, School of Sorcery, Draconic Depths, Afterword Acres, Epilogue Falls, and Conclusion Cliffs',
   ],
-  elder: ['Access to all 70 locations in the Kingdom', 'Combine 13 items while crafting'],
-  sage: ['Access to all 70 locations in the Kingdom', 'Combine 14 items while crafting'],
-  fabled: ['Access to all 70 locations in the Kingdom', 'Combine 15 items while crafting'],
+  elder: [locations(), 'Combine 13 items while crafting'],
+  sage: [locations(), 'Combine 14 items while crafting'],
+  fabled: [locations(), 'Combine 15 items while crafting'],
 };
 
 export default function TitlesPage() {
