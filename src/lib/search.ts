@@ -231,7 +231,7 @@ function mouseAnswer(mouse: IndexedMouse): MouseAnswer {
   return { minlucks, weakTo: bestPowerTypes(mouse.eff), best: mouse.best };
 }
 
-function toMouseRecord(mouse: IndexedMouse): SearchRecord {
+export function toMouseRecord(mouse: IndexedMouse): SearchRecord {
   const subtitle =
     mouse.group && mouse.subgroup ? `${mouse.group} (${mouse.subgroup})` : mouse.group || mouse.subgroup || undefined;
   const answer = mouseAnswer(mouse);
@@ -449,19 +449,18 @@ function toGameItemRecord(item: IndexedItem, words: Set<string> = new Set()): Se
  */
 let gameItemRecords: Promise<SearchRecord[]> | undefined;
 
+export function gameItemRecordsFor(items: IndexedItem[]) {
+  const words = new Set(items.flatMap((item) => item.name.toLowerCase().split(/[^a-z0-9]+/)));
+  return items.map((item) => toGameItemRecord(item, words));
+}
+
 export function loadGameItemRecords(): Promise<SearchRecord[]> {
   // Built once: the search dialog asks on every open, and expanding 4,000 items' abbreviations isn't free.
-  gameItemRecords ??= loadItemIndex().then(
-    (items) => {
-      const words = new Set(items.flatMap((item) => item.name.toLowerCase().split(/[^a-z0-9]+/)));
-      return items.map((item) => toGameItemRecord(item, words));
-    },
-    (error: unknown) => {
-      // A failed load is retried on the next open.
-      gameItemRecords = undefined;
-      throw error;
-    },
-  );
+  gameItemRecords ??= loadItemIndex().then(gameItemRecordsFor, (error: unknown) => {
+    // A failed load is retried on the next open.
+    gameItemRecords = undefined;
+    throw error;
+  });
   return gameItemRecords;
 }
 

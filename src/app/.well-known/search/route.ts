@@ -1,0 +1,42 @@
+import { readAsset } from '@/lib/agents/assets';
+import { documentResponse, markdownPath, origin } from '@/lib/agents/http';
+import { searchRecords, type SearchRecord } from '@/lib/search';
+
+let records: SearchRecord[] | undefined;
+export async function GET(request: Request) {
+  const params = new URL(request.url).searchParams;
+  const q = params.get('q')?.trim();
+  const format = params.get('format') ?? 'markdown';
+  const json = format === 'json';
+  const respond = (body: string, status = 200) =>
+    documentResponse(request, body, json ? '/results.json' : '/results.md', undefined, status, true);
+  if (!q || q.length > 100 || !['markdown', 'json'].includes(format)) {
+    const error = 'Supply q (1–100 characters) and optionally format=markdown or format=json.';
+    return respond(json ? JSON.stringify({ error }) : error, 400);
+  }
+  records ??= JSON.parse(await readAsset('/search-records.json')) as SearchRecord[];
+  const results = searchRecords(records, q, 10).map(({ title, kind, href, external, subtitle }) => ({
+    title,
+    kind,
+    url: new URL(href, origin).href,
+    markdown: external ? undefined : origin + markdownPath(href),
+    description: subtitle,
+  }));
+  if (json) return respond(JSON.stringify(results));
+  return respond(
+    '# Search results\n\n' +
+      (results
+        .map(
+          (r) =>
+            '- [' +
+            r.title +
+            '](' +
+            (r.markdown ?? r.url) +
+            ') · ' +
+            r.kind +
+            (r.description ? ' — ' + r.description : ''),
+        )
+        .join('\n') || 'No matching pages.') +
+      '\n',
+  );
+}

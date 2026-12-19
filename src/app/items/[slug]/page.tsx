@@ -92,7 +92,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       accent: 'blue',
     }),
   });
-  return itemPageIndexable(item) ? metadata : { ...metadata, robots: { index: false, follow: true } };
+  return itemPageIndexable(item)
+    ? metadata
+    : { ...metadata, alternates: { canonical: '/items/' + slug }, robots: { index: false, follow: true } };
 }
 
 /**

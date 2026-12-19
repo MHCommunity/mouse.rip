@@ -1,3 +1,4 @@
+import { markdownPath } from './lib/agents/http';
 import type { Metadata } from 'next';
 
 import { signOgCard, type OgCardAccent, type OgCardIcon } from '@/lib/og-signature';
@@ -74,6 +75,7 @@ export function pageMetadata({ title, description, path, type = 'website', image
     description,
     alternates: {
       canonical: path,
+      types: { 'text/markdown': markdownPath(path) },
     },
     openGraph: {
       type,

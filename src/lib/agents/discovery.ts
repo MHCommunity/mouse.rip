@@ -14,7 +14,7 @@ description: ${description}
 ---
 # MouseHunt on mouse.rip
 
-Start with [the index](https://mouse.rip/llms.txt) or [the sitemap](https://mouse.rip/sitemap.xml). Append .md to a page path, send Accept: text/markdown, or use ?format=markdown. The home document is /index.md. Cite the HTML URL in the frontmatter.
+Use [site search](https://mouse.rip/.well-known/search?q=valour+rift) for guides, tools and resources. Set format=json for structured results. Start with [the index](https://mouse.rip/llms.txt) or [the sitemap](https://mouse.rip/sitemap.xml). Append .md to a page path, send Accept: text/markdown, or use ?format=markdown. The home document is /index.md. Cite the HTML URL in the frontmatter.
 
 ## Look up a record
 
@@ -104,6 +104,7 @@ export function indexes(files: Map<string, string>, pages: Page[]) {
   root.push(
     '',
     '## Data and instructions',
+    '- [Site search](https://mouse.rip/.well-known/search?q=valour+rift) · replace q with your query.',
     '',
     '- [MouseHunt agent skill](' + origin + skillPath + ')',
     '- [Game API](https://api.mouse.rip/docs) and [OpenAPI](https://api.mouse.rip/openapi)',
@@ -127,8 +128,54 @@ export function indexes(files: Map<string, string>, pages: Page[]) {
       },
     ],
   });
+  json('search/openapi.json', {
+    openapi: '3.1.0',
+    info: { title: 'MouseHunt site search', version: '1.0.0' },
+    servers: [{ url: origin }],
+    paths: {
+      '/.well-known/search': {
+        get: {
+          operationId: 'searchSite',
+          summary: 'Search guides, tools and game records',
+          parameters: [
+            { name: 'q', in: 'query', required: true, schema: { type: 'string', minLength: 1, maxLength: 100 } },
+            { name: 'format', in: 'query', schema: { type: 'string', enum: ['markdown', 'json'] } },
+          ],
+          responses: {
+            200: {
+              description: 'Up to ten ranked matches',
+              content: {
+                'text/markdown': { schema: { type: 'string' } },
+                'application/json': {
+                  schema: {
+                    type: 'array',
+                    items: {
+                      type: 'object',
+                      properties: {
+                        title: { type: 'string' },
+                        kind: { type: 'string' },
+                        url: { type: 'string' },
+                        markdown: { type: 'string' },
+                        description: { type: 'string' },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          400: { description: 'Missing or invalid query or format' },
+        },
+      },
+    },
+  });
   json('api-catalog', {
     linkset: [
+      {
+        anchor: origin + '/.well-known/search',
+        'service-desc': [{ href: origin + '/.well-known/search/openapi.json', type: 'application/json' }],
+        'service-doc': [{ href: origin + skillPath, type: 'text/markdown' }],
+      },
       {
         anchor: 'https://api.mouse.rip/',
         'service-desc': [{ href: 'https://api.mouse.rip/openapi', type: 'application/json' }],

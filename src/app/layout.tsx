@@ -20,6 +20,12 @@ export const metadata: Metadata = {
   },
   description: SITE_DESCRIPTION,
   applicationName: 'mouse.rip',
+  other: {
+    'agent:instructions': 'Search guides, tools and game records by name or abbreviation.',
+    'agent:endpoint': 'https://mouse.rip/.well-known/search?q={query}',
+    'agent:method': 'GET',
+    'agent:documentation': 'https://mouse.rip/.well-known/agent-skills/mousehunt/SKILL.md',
+  },
   keywords: [
     'MouseHunt',
     'MouseHunt guides',
