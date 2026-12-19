@@ -10,6 +10,8 @@ import { references, powerPages } from '@/lib/reference';
 import { POWER_TYPES } from '@/lib/power-types';
 import { pageIconFor, pageIcons } from '@/components/page-icons';
 import { fieldTools, guideBook, toolArt } from '@/components/field-guide/tools';
+import { markdownPath } from '@/lib/agents/http';
+import { indexes } from '@/lib/agents/discovery';
 import sitemap from '@/app/sitemap';
 import miceGroups from '@/data/generated/mice-groups.json';
 import itemIndex from '@/data/generated/game-items-search.json';
@@ -22,6 +24,10 @@ import { getStaticSearchRecords } from '@/lib/search';
 import { getGuide, getLocation, getLocations, getResources, getResourcesByCategory } from '@/lib/site-data';
 import { isInternalPath } from '@/utils';
 
+const agentFiles = new Map<string, string>();
+const publicPages = sitemap().map(({ url }) => ({ path: new URL(url).pathname, title: url, body: '' }));
+for (const page of publicPages) agentFiles.set(markdownPath(page.path), '');
+indexes(agentFiles, publicPages);
 const ROOT = path.join(import.meta.dir, '..');
 const APP = path.join(ROOT, 'src/app');
 
@@ -47,6 +53,9 @@ const userscriptTags = new Set(userscripts.flatMap((script) => script.tags ?? []
 function resolves(href: string): boolean {
   const url = new URL(href, 'https://mouse.rip');
   const pathname = decodeURIComponent(url.pathname).replace(/\/$/, '') || '/';
+  if (agentFiles.has(pathname)) return true;
+  if (pathname === '/.well-known/search')
+    return fs.existsSync(path.join(APP, pathname, 'route.ts')) && !!url.searchParams.get('q');
   if (staticPages.has(pathname)) return true;
   if (pathname.startsWith('/reference/')) return [...references, ...powerPages].some((page) => page.href === pathname);
   if (fs.existsSync(path.join(ROOT, 'public', pathname)) && path.extname(pathname)) return true;
@@ -84,6 +93,10 @@ describe('the link checker', () => {
     expect(resolves('/reference/crafting')).toBe(true);
     expect(resolves('/items/type/bait')).toBe(true);
     expect(resolves('/mice/glazed')).toBe(true);
+    expect(resolves('/mice/glazed.md')).toBe(true);
+    expect(resolves('/mice/missing.md')).toBe(false);
+    expect(resolves('/.well-known/search?q=glazed')).toBe(true);
+    expect(resolves('/.well-known/search')).toBe(false);
     expect(resolves('/mice/rankings?by=gold&mouse=glazed')).toBe(true);
     expect(resolves('/items/type/stat')).toBe(true);
     expect(resolves('/locations/meadow')).toBe(true);

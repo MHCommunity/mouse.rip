@@ -1,4 +1,4 @@
-import { CodeBracketIcon } from '@heroicons/react/20/solid';
+import { pageIcons } from '@/components/page-icons';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { PageHeader } from '@/components/page-header';
 import { PageLink } from '@/components/page-link';
@@ -17,8 +17,7 @@ export default function Agents() {
     <div className="mx-auto max-w-3xl space-y-6">
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Data and agents' }]} />
       <PageHeader
-        icon={CodeBracketIcon}
-        iconColor="sky"
+        {...pageIcons['/agents']}
         title="Data and agents"
         description="Read guides, search game records and run calculations without a MouseHunt account."
       />
