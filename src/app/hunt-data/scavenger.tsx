@@ -10,14 +10,26 @@ const GROUPS = 10;
 
 type Plan = { groups: ReturnType<typeof groupDrops>; missing: string[]; failed: string[] };
 
-export function Scavenger({ options }: { options: Choice[] }) {
+/**
+ * The box shows at once. `options` is MHCT's list of item names, which arrives a moment later: until it does, pasted
+ * names can't be matched, so the search waits for it. `failed` and `retry` are for a list that didn't arrive.
+ */
+export function Scavenger({
+  options,
+  failed = false,
+  retry,
+}: {
+  options: Choice[] | undefined;
+  failed?: boolean;
+  retry?: () => void;
+}) {
   const [text, setText] = useState('');
   const [plan, setPlan] = useState<Plan>();
   const [pending, setPending] = useState(false);
   const [shown, setShown] = useState(GROUPS);
   const request = useRef<AbortController | null>(null);
   useEffect(() => () => request.current?.abort(), []);
-  const { items, unknown } = matchItems(text, options);
+  const { items, unknown } = options ? matchItems(text, options) : { items: [], unknown: [] };
   function edit(value: string) {
     request.current?.abort();
     setPending(false);
@@ -76,6 +88,15 @@ export function Scavenger({ options }: { options: Choice[] }) {
             onChange={(e) => edit(e.target.value)}
           />
         </label>
+        {failed && (
+          <p role="alert">
+            Couldn’t load item names from MHCT.{' '}
+            <button type="button" className={action} onClick={retry}>
+              Try again
+            </button>
+          </p>
+        )}
+        {!options && !failed && text.trim() && <p role="status">Loading item names…</p>}
         {unknown.length > 0 && (
           <p className="text-sm wrap-anywhere">Couldn’t match {unknown.join(', ')}. Use the item name from your map.</p>
         )}

@@ -358,10 +358,15 @@ function Tables({ kind, sets }: { kind: 'history' | 'stats'; sets: DataSet[] }) 
   return sets.map((set) => <Results key={set.title} data={set} linkFor={linkFor} />);
 }
 
+function ScavengerPlanner() {
+  const names = useRecords<Choice[]>('loot');
+  return <Scavenger options={names.loaded?.data} failed={names.failed} retry={names.retry} />;
+}
+
 export function Records({ kind }: { kind: View }) {
   if (kind === 'event') return <Load<Deadline | null> query="event">{(event) => <EventTimer event={event} />}</Load>;
   if (kind === 'history' || kind === 'stats')
     return <Load<DataSet[]> query={kind}>{(sets) => <Tables kind={kind} sets={sets} />}</Load>;
-  if (kind === 'scavenger') return <Load<Choice[]> query="loot">{(options) => <Scavenger options={options} />}</Load>;
+  if (kind === 'scavenger') return <ScavengerPlanner />;
   return <LookupForm kind={kind} timed={kind === 'mouse' || kind === 'loot'} />;
 }
