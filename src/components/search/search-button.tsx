@@ -24,7 +24,7 @@ function useShortcutLabel() {
  *
  * It's a real input, so a tap brings up the keyboard straight away; the first keystroke hands the text to the palette.
  * Closing the palette (Esc or the close button) leaves the text here, so a typo isn't a retype.
- * It doesn't take keystrokes from elsewhere on the page: Cmd/Ctrl+K and "/" open search.
+ * It doesn't take keystrokes from elsewhere on the page: Cmd/Ctrl+K opens search.
  */
 export function SearchBar({ className }: { className?: string }) {
   const { open, preload, isOpen, closedQuery } = useSearch();
@@ -49,7 +49,7 @@ export function SearchBar({ className }: { className?: string }) {
         name="magnifying-glass"
         className="size-5 shrink-0 text-zinc-500 transition-colors group-focus-within:text-pink-600 group-hover:text-pink-600 dark:text-zinc-400"
       />
-      <span className="sr-only">Search mice, items, locations, guides, and tools</span>
+      <span className="sr-only">Search mice, items, locations, guides and tools</span>
       <input
         type="search"
         value={value}

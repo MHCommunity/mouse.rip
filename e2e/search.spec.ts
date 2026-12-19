@@ -51,7 +51,7 @@ test('"timers" opens the site\'s own timers', async ({ page }) => {
   await expect(page.getByRole('option').first()).toContainText('Location timers');
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/#timers-heading$/);
-  await expect(page.getByRole('heading', { name: 'Right now' })).toBeInViewport();
+  await expect(page.getByRole('heading', { name: 'Location timers' })).toBeInViewport();
 });
 
 test('clearing a phone search keeps the dialog ready for a second search', async ({ page }) => {

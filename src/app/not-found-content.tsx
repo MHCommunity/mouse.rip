@@ -2,70 +2,67 @@
 
 import { Link } from '@/components/site-link';
 
+import dynamic from 'next/dynamic';
 import React from 'react';
 
 import { Heading } from '@/components/heading';
 import { Icon } from '@/components/icon';
+import { PageIcon } from '@/components/page-header';
+import { pageIcons } from '@/components/page-icons';
 import { SearchBar } from '@/components/search/search-button';
 import { ToolCard } from '@/components/tool-card';
-import { itemImageUrl, mouseImageUrl } from '@/lib/image-urls';
 
-import { NotFoundSuggestions } from './not-found-suggestions';
+// The suggestions bring the whole search index with them, and this page's code is loaded on every route.
+const NotFoundSuggestions = dynamic(() => import('./not-found-suggestions').then((m) => m.NotFoundSuggestions), {
+  ssr: false,
+});
 
-const sections: { href: string; title: string; description: string; image: string }[] = [
+const sections: { href: keyof typeof pageIcons; title: string; description: string }[] = [
   {
     href: '/mice',
     title: 'Mice',
     description: 'Every mouse, its minluck and best cheese',
-    image: mouseImageUrl('glazed'),
   },
   {
     href: '/items',
     title: 'Items',
     description: 'Traps, cheese, charms and loot',
-    image: itemImageUrl('super_brie_cheese'),
   },
   {
     href: '/minlucks',
     title: 'Minlucks',
     description: 'Luck needed per mouse',
-    image: '/images/stats/luck.png',
   },
   {
     href: '/guides',
     title: 'Guides',
     description: 'Strategy and how-tos from other hunters',
-    image: itemImageUrl('treasure_map_scroll_case_convertible'),
   },
   {
     href: '/tools',
     title: 'Tools',
     description: 'Calculators, planners and lookups',
-    image: itemImageUrl('acronym_weapon'),
   },
   {
     href: '/locations',
     title: 'Locations',
     description: 'Where to hunt, by region',
-    image: '/images/field-guide/gnawnia-map.webp',
   },
   {
     href: '/extensions',
     title: 'Extensions',
     description: 'Browser add-ons that make the game easier',
-    image: itemImageUrl('chrome_acronym_weapon'),
   },
   {
     href: '/userscripts',
     title: 'Userscripts',
     description: 'Scripts that add features to the game page',
-    image: itemImageUrl('spellbook_base', 'large'),
   },
 ];
 
 /**
  * The not-found page's content. A client component, because Next.js puts the root not-found page into every page's
- * payload: as a server component its whole tree, six cards and all, was stored and sent with each of the site's
+ * payload: as a server component its whole tree, cards and all, was stored and sent with each of the site's
  * thousands of pages. As a client component each page carries only a reference to it.
  */
 export function NotFoundContent() {
@@ -95,7 +92,7 @@ export function NotFoundContent() {
         <ul className="mt-3 grid gap-3 sm:grid-cols-2">
           {sections.map((section) => (
             <li key={section.href}>
-              <ToolCard {...section} />
+              <ToolCard {...section} icon={<PageIcon {...pageIcons[section.href]} />} />
             </li>
           ))}
         </ul>

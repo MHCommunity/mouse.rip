@@ -62,7 +62,8 @@
 .row[data-focus],
 .answer[data-focus] {
   background: var(--blush);
-  box-shadow: inset 4px 0 var(--plum);
+  outline: 2px solid var(--plum);
+  outline-offset: -2px;
 }
 .answer {
   padding: 1rem;
@@ -71,9 +72,7 @@
 }
 .answerTitle,
 .group {
-  font:
-    900 1.35rem/1.25 var(--field-type),
-    sans-serif;
+  font: 900 1.35rem/1.25 var(--font-sans);
 }
 .answer dl {
   padding-top: 0.75rem;

@@ -60,6 +60,15 @@ export function SearchProvider({ children }: { children: React.ReactNode }) {
     isOpenRef.current = isOpen;
   }, [isOpen]);
 
+  // The first open mounts the dialog after focus has already moved, so it can't hand focus back on close.
+  // Remember what had focus and return to it when the dialog leaves focus on <body>.
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+  const rememberFocus = useCallback(() => {
+    if (isOpenRef.current) return;
+    const active = document.activeElement;
+    returnFocusRef.current = active instanceof HTMLElement && active !== document.body ? active : null;
+  }, []);
+
   // The palette asks for the mouse and item lists once it's on screen. Asking here as well starts those downloads
   // alongside the palette's own code instead of after it. A failure is the palette's to report when it asks.
   const warm = useCallback(() => {
@@ -70,12 +79,13 @@ export function SearchProvider({ children }: { children: React.ReactNode }) {
 
   const open = useCallback(
     (query = '') => {
+      rememberFocus();
       isOpenRef.current = true;
       setInitialQuery(query);
       warm();
       setIsOpen(true);
     },
-    [warm],
+    [warm, rememberFocus],
   );
 
   // Pointing at a search button is a weaker signal than opening it, so that fetches the palette's code only.
@@ -105,24 +115,29 @@ export function SearchProvider({ children }: { children: React.ReactNode }) {
         event.preventDefault();
         setInitialQuery('');
         warm();
+        rememberFocus();
         isOpenRef.current = !isOpenRef.current;
         setIsOpen(isOpenRef.current);
         return;
-      }
-      // "/" is a quick shortcut, but only when not already typing somewhere.
-      if (event.key === '/' && !event.metaKey && !event.ctrlKey && !event.altKey) {
-        if (isTypingTarget(event.target)) return;
-        event.preventDefault();
-        setInitialQuery('');
-        warm();
-        isOpenRef.current = true;
-        setIsOpen(true);
       }
     }
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [warm]);
+  }, [warm, rememberFocus]);
+
+  // Runs after the dialog's own focus restore; only steps in when that left nothing focused.
+  useEffect(() => {
+    if (isOpen) return;
+    const target = returnFocusRef.current;
+    if (!target) return;
+    const frame = requestAnimationFrame(() => {
+      returnFocusRef.current = null;
+      const active = document.activeElement;
+      if ((!active || active === document.body) && target.isConnected) target.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [isOpen]);
 
   return (
     <SearchContext.Provider value={{ open, preload, isOpen, closedQuery }}>

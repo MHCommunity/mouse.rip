@@ -11,27 +11,13 @@ import {
   DialogBackdrop,
   DialogPanel,
 } from '@headlessui/react';
-import {
-  AcademicCapIcon,
-  ArrowUpRightIcon,
-  ArrowRightIcon,
-  BoltIcon,
-  CubeIcon,
-  DocumentTextIcon,
-  MapPinIcon,
-  MagnifyingGlassIcon,
-  RectangleStackIcon,
-  SwatchIcon,
-  TableCellsIcon,
-  TrophyIcon,
-  WrenchIcon,
-  XMarkIcon,
-} from '@heroicons/react/20/solid';
+import { ArrowUpRightIcon, ArrowRightIcon, MagnifyingGlassIcon, XMarkIcon } from '@heroicons/react/20/solid';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
-import { fieldFont } from '@/components/field-guide/font';
+import { PageIcon } from '@/components/page-header';
+import { pageIconFor, pageIcons } from '@/components/page-icons';
 import { fieldTools } from '@/components/field-guide/tools';
 import theme from '@/components/field-guide/theme.module.css';
 import styles from './search-dialog.module.css';
@@ -49,27 +35,29 @@ import {
   type SearchRecord,
 } from '@/lib/search';
 
-/** Records without game art get the same icon the sidebar uses for their section. */
-const KIND_ICONS: Partial<Record<SearchKind, React.ComponentType<React.SVGProps<SVGSVGElement>>>> = {
-  guide: AcademicCapIcon,
-  extension: BoltIcon,
-  tool: WrenchIcon,
-  spreadsheet: TableCellsIcon,
-  userscript: SwatchIcon,
-  title: TrophyIcon,
-  page: DocumentTextIcon,
-  // Regions and mouse groups have no picture of their own; a magnifying glass read like "search for…".
-  location: MapPinIcon,
-  group: RectangleStackIcon,
-  item: CubeIcon,
-  mouse: RectangleStackIcon,
-};
+const kindIcons = {
+  page: pageIcons['/'],
+  guide: pageIcons['/guides'],
+  extension: pageIcons['/extensions'],
+  tool: pageIcons['/tools'],
+  spreadsheet: pageIcons['/spreadsheets'],
+  userscript: pageIcons['/userscripts'],
+  title: pageIcons['/titles'],
+  location: pageIcons['/locations'],
+  group: pageIcons['/mice'],
+  item: pageIcons['/items'],
+  mouse: pageIcons['/mice'],
+} satisfies Record<SearchKind, (typeof pageIcons)[keyof typeof pageIcons]>;
 
-function KindIcon({ kind }: { kind: SearchKind }) {
+function ResultIcon({ record }: { record: SearchRecord }) {
+  const icon = <PageIcon small {...(pageIconFor(record.href) ?? kindIcons[record.kind])} />;
+  if (!record.image) return icon;
   return (
-    <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-[var(--wash)] text-[var(--plum)]">
-      {React.createElement(KIND_ICONS[kind] ?? MagnifyingGlassIcon, { className: 'size-4', 'aria-hidden': true })}
-    </span>
+    <GameImage
+      src={record.image}
+      className={`size-8 shrink-0 object-cover ring-1 ring-zinc-950/5 dark:ring-white/10 ${record.kind === 'mouse' ? '' : 'rounded-md'}`}
+      fallback={icon}
+    />
   );
 }
 
@@ -234,7 +222,7 @@ export function SearchDialog({
     const pages = getStaticSearchRecords();
     return fieldTools.flatMap((tool) => {
       const record = pages.find((entry) => entry.href === tool.href);
-      return record ? [{ ...record, title: tool.name, image: tool.art, subtitle: tool.detail }] : [];
+      return record ? [{ ...record, title: tool.name, subtitle: tool.detail }] : [];
     });
   }, []);
 
@@ -258,12 +246,7 @@ export function SearchDialog({
   const trimmed = debouncedQuery.trim();
 
   return (
-    <Dialog
-      open={open}
-      onClose={dismiss}
-      aria-label="Search"
-      className={`relative z-50 ${fieldFont.variable} ${theme.theme}`}
-    >
+    <Dialog open={open} onClose={dismiss} aria-label="Search" className={`relative z-50 ${theme.theme}`}>
       <DialogBackdrop
         transition
         className="fixed inset-0 bg-[#0b211b]/55 backdrop-blur-xs transition-opacity data-closed:opacity-0 data-enter:duration-200 data-enter:ease-out data-leave:duration-150 data-leave:ease-in dark:bg-black/60"
@@ -280,7 +263,7 @@ export function SearchDialog({
               <ComboboxInput
                 ref={inputRef}
                 autoFocus
-                aria-label="Search mice, items, locations, guides, and tools"
+                aria-label="Search mice, items, locations, guides and tools"
                 className="min-w-0 flex-1 bg-transparent text-base outline-none"
                 placeholder="Search mice, items, guides…"
                 value={query}
@@ -393,12 +376,13 @@ export function SearchDialog({
               </div>
             )}
 
-            {results.length > 0 && (
+            {(trimmed.length > 0 || results.length > 0) && (
               <ComboboxOptions
                 static
                 // The dialog already traps focus; a modal list would also make the close button inert.
                 modal={false}
-                className={styles.list}
+                // Kept in the page with no results so the input's aria-controls still points at a list.
+                className={results.length > 0 ? styles.list : 'hidden'}
               >
                 {answer?.mouse && (
                   <ComboboxOption value={answer} className={styles.answer}>
@@ -483,15 +467,7 @@ export function SearchDialog({
                     <div className={styles.group}>{group}</div>
                     {items.map((record) => (
                       <ComboboxOption key={record.id} value={record} className={styles.row}>
-                        {record.image ? (
-                          <GameImage
-                            src={record.image}
-                            className={`size-9 shrink-0 object-cover ring-1 ring-zinc-950/5 dark:ring-white/10 ${record.kind === 'mouse' ? '' : 'rounded-md'}`}
-                            fallback={<KindIcon kind={record.kind} />}
-                          />
-                        ) : (
-                          <KindIcon kind={record.kind} />
-                        )}
+                        <ResultIcon record={record} />
                         <span className="min-w-0 flex-1">
                           <span className="flex items-center gap-1.5">
                             <span className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">
@@ -534,7 +510,10 @@ export function SearchDialog({
                         <div className={styles.group}>{group}</div>
                         {items.map((record) => (
                           <ComboboxOption key={record.id} value={record} className={styles.row}>
-                            <strong className="flex-1 text-sm font-semibold">{record.title}</strong>
+                            <ResultIcon record={record} />
+                            <strong className="min-w-0 flex-1 text-sm font-semibold wrap-anywhere">
+                              {record.title}
+                            </strong>
                             <span className="text-xs text-(--muted)">{record.subtitle}</span>
                             <ArrowRightIcon width={16} />
                           </ComboboxOption>
@@ -545,7 +524,7 @@ export function SearchDialog({
                 {shortcuts.some((section) => section.items.length > 0) && <div className={styles.group}>Tools</div>}
                 {quickLinks.map((record) => (
                   <ComboboxOption key={record.id} value={record} className={styles.row}>
-                    <GameImage src={record.image} width={40} height={40} className="size-10 shrink-0 object-contain" />
+                    <ResultIcon record={record} />
                     <span className="flex-1 text-sm">
                       <strong className="font-semibold">{record.title}</strong>
                       <span className="block text-[var(--muted)]">{record.subtitle}</span>
