@@ -1,9 +1,16 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { contentSignal, markdownPath, origin } from '../src/lib/agents/http';
+import { catalogPath, contentSignal, markdownPath, origin } from '../src/lib/agents/http';
 import { calculators } from '../src/lib/agents/tools';
 
 const base = process.argv[2];
+// Next's own server replaces the proxy's Vary on pages, so only the Worker can be held to it there.
+const nextServer = process.argv.includes('--next-server');
+const varies = (headers: Headers, name: string) =>
+  (headers.get('vary') ?? '')
+    .toLowerCase()
+    .split(',')
+    .some((field) => field.trim() === name);
 const read = (path: string) => readFileSync('build/agents' + path, 'utf8');
 const files = new Set<string>(JSON.parse(read('/manifest.json')));
 const errors: string[] = [];
@@ -64,10 +71,13 @@ if (base) {
     assert.equal((await probe(file, 200, {}, 'HEAD')).text, '');
     for (const accept of ['text/html', 'text/markdown', '*/*', 'text/markdown;q=0', 'text/html;q=0.3,text/markdown']) {
       const result = await probe(path, 200, { Accept: accept });
-      assert.match(result.headers.get('vary') ?? '', /\bAccept\b/i, path);
-      if (accept.endsWith('markdown')) assert(result.text === direct.text, path);
-      else {
-        assert.match(result.headers.get('vary') ?? '', /\brsc\b/i, path);
+      // Accept-Encoding is a different field, so match whole names.
+      if (accept.endsWith('markdown')) {
+        assert(varies(result.headers, 'accept'), path + ' Markdown must vary on Accept');
+        assert(result.text === direct.text, path);
+      } else {
+        assert(nextServer || varies(result.headers, 'accept'), path + ' HTML must vary on Accept');
+        assert(varies(result.headers, 'rsc'), path + ' HTML must vary on RSC');
         assert(result.headers.get('link')?.includes('<' + file + '>'), path + ' HTTP alternate');
         assert(result.text.includes('type="text/markdown" href="' + origin + file + '"'), path + ' HTML alternate');
       }
@@ -114,9 +124,16 @@ if (base) {
     (await probe('/minlucks.md?utm_source=test&utm_medium=sample&mouse=acolyte')).text,
     (await probe('/minlucks.md?mouse=acolyte')).text,
   );
+  const shared = '?location=meadow&cheese=cheddar_cheese&type=physical&power=1000&luck=10';
+  const setup = await probe('/catch-rate-estimator/s' + shared, 200, { Accept: 'text/markdown' });
+  assert(setup.text === (await probe('/catch-rate-estimator.md' + shared)).text, 'shared setup');
+  const setupPage = await probe('/catch-rate-estimator/s' + shared, 200, { Accept: 'text/html' });
+  assert(setupPage.headers.get('link')?.includes('</catch-rate-estimator.md' + shared + '>'), 'shared setup alternate');
+  assert.equal((await probe('/.well-known/search?q=sb&format=json')).headers.get('x-robots-tag'), 'noindex');
   const robots = (await probe('/robots.txt')).text;
   assert(
-    robots.includes(contentSignal) &&
+    robots.includes('Agentmap: ' + origin + catalogPath) &&
+      robots.includes(contentSignal) &&
       robots.includes('User-agent: GPTBot') &&
       robots.includes('Disallow: /') &&
       !robots.includes('ai-train=yes'),

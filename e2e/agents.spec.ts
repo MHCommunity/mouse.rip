@@ -4,7 +4,9 @@ import { expect, test } from './fixtures';
 
 test('public HTTP responses agree with the generated documents', async ({ baseURL }) => {
   test.setTimeout(120_000);
-  await promisify(execFile)('bun', ['scripts/check-agents.ts', baseURL!]);
+  // The suite starts Next's own server. An address given in E2E_BASE_URL is checked as the Worker is.
+  const server = process.env.E2E_BASE_URL ? [] : ['--next-server'];
+  await promisify(execFile)('bun', ['scripts/check-agents.ts', baseURL!, ...server]);
 });
 
 type BrowserTool = {

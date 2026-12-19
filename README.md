@@ -62,7 +62,7 @@ Catalog documents include `snapshot_date` and `data_source` in the frontmatter. 
 
 Both `bun run dev` and `bun run build` regenerate the documents in `build/agents`. Restart the dev server after editing guides or refreshing game data. Add new sitemap pages to the corresponding generator in `src/lib/agents`. Production builds check coverage, document size, metadata and internal links. The Cloudflare build groups mouse and item documents into static assets, which the Worker reads through its ASSETS binding.
 
-To check a running production build, use the printed preview URL in a second terminal. The URL must serve the same snapshot as the local build.
+To check a running production build, use the printed preview URL in a second terminal. The URL must serve the same snapshot as the local build. Add `--next-server` when the URL is `next start` or `next dev`: Next.js replaces the `Vary` header on pages there, so only the Worker is checked for it.
 
 ```bash
 bun run check:agents
@@ -78,7 +78,7 @@ In Cloudflare Workers Logs, filter by `$workers.scriptVersion.id` and group by `
 
 ## Field guide design
 
-The [style guide](STYLEGUIDE.md) covers branding, shared components and how to present hunting data. With the development server running, [compare Wild Rose with the current palette](http://localhost:3000/style-guide#palette) or [try the component guide](http://localhost:3000/style-guide/components) for working examples and copyable imports. The shadcn/ui previews are confined to the guides.
+With the development server running, [compare Wild Rose with the current palette](http://localhost:3000/style-guide#palette) or [try the component guide](http://localhost:3000/style-guide/components) for working examples and copyable imports. The shadcn/ui previews are confined to the guides.
 
 ## Updating the content
 
