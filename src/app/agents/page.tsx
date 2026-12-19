@@ -5,6 +5,7 @@ import { PageLink } from '@/components/page-link';
 import { Subheading } from '@/components/heading';
 import { pageMetadata } from '@/seo';
 import { calculators } from '@/lib/agents/tools';
+import { pageTitle } from '@/lib/search';
 
 export const metadata = pageMetadata({
   title: 'Data and agents',
@@ -94,7 +95,7 @@ export default function Agents() {
           {[...calculators].map(([key, [query, description]]) => (
             <li key={key}>
               <PageLink target="_blank" rel="noopener noreferrer" href={'/' + key + '.md?' + query}>
-                {key[0].toUpperCase() + key.slice(1).replaceAll('-', ' ')}
+                {pageTitle('/' + key) ?? key}
               </PageLink>
               <p>{description}</p>
             </li>

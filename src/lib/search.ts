@@ -258,6 +258,11 @@ function capitalize(value: string) {
 
 let staticRecords: SearchRecord[] | null = null;
 
+/** A page's name as the site lists it, for code that has only the address. */
+export function pageTitle(href: string): string | undefined {
+  return getStaticSearchRecords().find((record) => record.href === href)?.title;
+}
+
 /** Records for everything except mice — cheap to build and bundle. */
 export function getStaticSearchRecords(): SearchRecord[] {
   if (staticRecords) return staticRecords;

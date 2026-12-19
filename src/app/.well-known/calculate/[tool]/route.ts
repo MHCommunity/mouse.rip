@@ -2,6 +2,7 @@ import snapshot from '@/data/generated/snapshot.json';
 import { calculators } from '@/lib/agents/tools';
 import { calculate, InvalidInput } from '@/lib/agents/calculate';
 import { documentResponse, origin } from '@/lib/agents/http';
+import { pageTitle } from '@/lib/search';
 
 export async function GET(request: Request, { params }: { params: Promise<{ tool: string }> }) {
   const { tool } = await params;
@@ -20,7 +21,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ tool
     return documentResponse(
       request,
       [
-        '# ' + tool.replaceAll('-', ' '),
+        '# ' + (pageTitle(path) ?? tool),
         '',
         ...lines.map((line) => '- ' + line),
         '',
