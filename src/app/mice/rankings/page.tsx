@@ -7,7 +7,9 @@ import { PageHeader } from '@/components/page-header';
 import { getAllMice, getAllMiceGroups, mouseSlug } from '@/lib/game-data';
 import { mouseGroupImageUrl } from '@/lib/image-urls';
 import { pageMetadata } from '@/seo';
-import { RankingsTable, RankingsTableFromUrl, type RankedMouse } from './rankings-table';
+import { packMice, type RankedMouse } from '@/lib/rankings';
+
+import { RankingsTable, RankingsTableFromUrl } from './rankings-table';
 
 export const metadata = pageMetadata({
   title: 'MouseHunt Mice Ranked by Points, Gold & Wisdom',
@@ -17,7 +19,7 @@ export const metadata = pageMetadata({
 
 export default function MouseRankingsPage() {
   const groupImages = Object.fromEntries(getAllMiceGroups().map(({ name, id }) => [name, mouseGroupImageUrl(id)]));
-  const mice: RankedMouse[] = getAllMice().map((mouse) => ({
+  const all: RankedMouse[] = getAllMice().map((mouse) => ({
     slug: mouseSlug(mouse.type),
     name: mouse.name,
     group: mouse.group,
@@ -26,6 +28,7 @@ export default function MouseRankingsPage() {
     gold: mouse.gold,
     wisdom: mouse.wisdom,
   }));
+  const mice = packMice(all);
 
   return (
     <div>
@@ -34,7 +37,7 @@ export default function MouseRankingsPage() {
         title="Mouse rankings"
         {...pageIcons['/mice/rankings']}
         description="Mice with the same reward share a rank. Filters keep each mouse’s overall rank."
-        count={mice.length}
+        count={all.length}
         countLabel="mice"
       />
       {/* The table reads ?by= and ?group= with useSearchParams, which needs a Suspense boundary to prerender. */}

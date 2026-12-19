@@ -9,7 +9,7 @@ import { ItemPicker } from '@/components/item-picker';
 import { SearchField } from '@/components/field-guide/search-field';
 import { Link } from '@/components/site-link';
 import { mouseImageUrl } from '@/lib/image-urls';
-import { rankMice, type RankBy, type RankedMouse } from '@/lib/rankings';
+import { rankMice, unpackMice, type PackedMice, type RankBy } from '@/lib/rankings';
 import { useRememberedCount } from '@/lib/use-remembered-count';
 import { formatNumber } from '@/utils';
 
@@ -24,7 +24,7 @@ const COLUMNS: { key: RankBy; label: string }[] = [
 /** Rows rendered at a time. All 1,300 at once is a heavy page on a phone, and slow to re-sort. */
 const PAGE_SIZE = 100;
 
-type RankingsData = { mice: RankedMouse[]; groupImages: Record<string, string> };
+type RankingsData = { mice: PackedMice; groupImages: Record<string, string> };
 
 function isRankBy(value: string | null): value is RankBy {
   return value === 'points' || value === 'gold' || value === 'wisdom';
@@ -46,7 +46,7 @@ export function RankingsTableFromUrl(data: RankingsData) {
 }
 
 export function RankingsTable({
-  mice,
+  mice: packed,
   groupImages,
   initialBy,
   initialGroup,
@@ -64,6 +64,7 @@ export function RankingsTable({
   syncUrl: boolean;
 }) {
   const pathname = usePathname();
+  const mice = useMemo(() => unpackMice(packed), [packed]);
   const [by, setBy] = useState<RankBy>(initialBy);
   const [group, setGroup] = useState(initialGroup);
   const [query, setQuery] = useState(initialQuery);

@@ -22,3 +22,48 @@ export function rankMice(mice: RankedMouse[], by: RankBy): { mouse: RankedMouse;
   });
   return sorted.map((mouse) => ({ mouse, rank: rankOf.get(mouse[by]) ?? 0 }));
 }
+
+/**
+ * The rankings page's mice as it sends them to the browser: one short array per mouse, with each group's name
+ * written once. As objects, the field names and group names repeated 1,311 times were over half the page.
+ */
+export interface PackedMice {
+  groups: string[];
+  subgroups: string[];
+  /** [slug, name, group index, subgroup index, points, gold, wisdom] */
+  rows: [string, string, number, number, number, number, number][];
+}
+
+export function packMice(mice: RankedMouse[]): PackedMice {
+  const groups: string[] = [];
+  const subgroups: string[] = [];
+  const indexIn = (list: string[], value: string) => {
+    const found = list.indexOf(value);
+    return found === -1 ? list.push(value) - 1 : found;
+  };
+  return {
+    rows: mice.map((mouse) => [
+      mouse.slug,
+      mouse.name,
+      indexIn(groups, mouse.group),
+      indexIn(subgroups, mouse.subgroup),
+      mouse.points,
+      mouse.gold,
+      mouse.wisdom,
+    ]),
+    groups,
+    subgroups,
+  };
+}
+
+export function unpackMice({ groups, subgroups, rows }: PackedMice): RankedMouse[] {
+  return rows.map(([slug, name, group, subgroup, points, gold, wisdom]) => ({
+    slug,
+    name,
+    group: groups[group],
+    subgroup: subgroups[subgroup],
+    points,
+    gold,
+    wisdom,
+  }));
+}
