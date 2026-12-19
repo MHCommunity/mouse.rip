@@ -51,13 +51,19 @@ export function materials(
   const parts = new Map<string, Part>();
   const surplus = new Map<string, number>();
   const steps = new Map<string, { recipe: Recipe; batches: number }>();
-  const recipesFor = Object.groupBy(recipes, (entry) => entry.result.type);
+  // A plain loop: Object.groupBy is missing in Safari before 17.4, and this runs in the browser.
+  const recipesFor = new Map<string, Recipe[]>();
+  for (const entry of recipes) {
+    const made = recipesFor.get(entry.result.type);
+    if (made) made.push(entry);
+    else recipesFor.set(entry.result.type, [entry]);
+  }
 
   function add(entry: Recipe, times: number, parents: Set<string>): Branch[] {
     return entry.ingredients.map((ingredient) => {
       const part = { ...ingredient, quantity: ingredient.quantity * times };
       const { type, quantity } = part;
-      const options = parents.has(type) ? [] : (recipesFor[type] ?? []);
+      const options = parents.has(type) ? [] : (recipesFor.get(type) ?? []);
       const selected = Object.hasOwn(choices, type)
         ? options.find((r) => r.type === choices[type])
         : options.length === 1

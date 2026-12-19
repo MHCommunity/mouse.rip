@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 
 import { expect, picked, test } from './fixtures';
+import { hydrated } from './hydrated';
 
 const rows = 'main tbody tr';
 
@@ -89,4 +90,37 @@ test('going to a mouse and Back returns to the same place in a long list', async
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mouse rankings');
   expect(await page.locator(rows).count()).toBeGreaterThanOrEqual(300);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before - 400);
+});
+
+test('a link to a group the game does not have shows every group', async ({ page }) => {
+  await page.goto('/mice/rankings?group=Bogus');
+  await expect(page.getByRole('searchbox', { name: 'Search mice by name' })).toBeVisible();
+  await hydrated(page);
+  await expect(page.locator(rows)).toHaveCount(100);
+  await expect(page.getByText(/No mice match/)).toHaveCount(0);
+  await expect(page.getByRole('combobox', { name: 'Group', exact: true })).toHaveValue('');
+});
+
+test('clearing a search that found nothing in a group clears the group too', async ({ page }) => {
+  await page.goto('/mice/rankings?group=Indigenous+Mice');
+  await hydrated(page);
+  const search = page.getByRole('searchbox', { name: 'Search mice by name' });
+  const group = page.getByRole('combobox', { name: 'Group', exact: true });
+  await expect(group).toHaveValue('Indigenous Mice');
+  await search.fill('zzzz');
+  await expect(page.getByText('No mice match "zzzz" in Indigenous Mice.')).toBeVisible();
+  await page.getByRole('button', { name: 'Clear the search and group' }).click();
+  await expect(page.locator(rows)).toHaveCount(100);
+  await expect(group).toHaveValue('');
+  await expect(search).toHaveValue('');
+  await expect(search).toBeFocused();
+  await expect(page).not.toHaveURL(/group=/);
+});
+
+test('a name is found without its apostrophe', async ({ page }) => {
+  await page.goto('/mice/rankings');
+  await hydrated(page);
+  await page.getByRole('searchbox', { name: 'Search mice by name' }).fill('fulmina');
+  await expect(page.locator(rows)).toHaveCount(1);
+  await expect(page.locator(rows)).toContainText("Ful'Mina the Mountain Queen");
 });

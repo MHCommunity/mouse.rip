@@ -8,17 +8,26 @@ import { SectionHeading } from '@/components/section-heading';
 import { ToolCard } from '@/components/tool-card';
 import { Link } from '@/components/site-link';
 import { locationImageUrl } from '@/lib/image-urls';
-import { normalizeSearchText } from '@/lib/normalize-search-text';
+import { compactSearchText, hasSearchWords, searchWords } from '@/lib/normalize-search-text';
 import { formatCount } from '@/utils';
 import styles from '@/components/field-guide/directory.module.css';
 
 type Area = { id: string; name: string; mice: string[]; drops: string[] };
 type Region = { id: string; name: string; locations: Area[] };
 
-function result(area: Area, region: string, query: string) {
-  const matches = (name: string) => normalizeSearchText(name).includes(query);
+/** The region a link asks for, or all regions when the link names one that isn't here. */
+export function knownRegion(regions: { id: string }[], id: string | null): string {
+  return id && regions.some((r) => r.id === id) ? id : '';
+}
+
+/**
+ * Where a location's card leads for a search, or nothing when the location doesn't match. `words` comes from
+ * searchWords, so "kings arms" finds King's Arms. A match on a mouse or drop leads to that part of the page.
+ */
+export function locationResult(area: Area, region: string, words: string[]) {
+  const matches = (name: string) => hasSearchWords(compactSearchText(name), words);
   const path = '/locations/' + area.id;
-  if (!query || matches(area.name) || matches(region)) return { href: path };
+  if (!words.length || matches(area.name) || matches(region)) return { href: path };
   for (const [entries, anchor] of [
     [area.mice, 'local-mice'],
     [area.drops, 'local-loot'],
@@ -55,10 +64,7 @@ export function LocationDirectory({
   const searchRef = useRef<HTMLInputElement>(null);
   const initial = new URLSearchParams(search);
   const [text, setText] = useState(initial.get('q') ?? '');
-  const [region, setRegion] = useState(() => {
-    const id = initial.get('region') ?? '';
-    return regions.some((r) => r.id === id) ? id : '';
-  });
+  const [region, setRegion] = useState(() => knownRegion(regions, initial.get('region')));
   // replaceState feeds back into useSearchParams, so remember what was written to tell it apart from a navigation.
   const written = useRef(search);
   useEffect(() => {
@@ -76,15 +82,15 @@ export function LocationDirectory({
     if (search === written.current) return;
     const next = new URLSearchParams(search);
     setText(next.get('q') ?? '');
-    setRegion(next.get('region') ?? '');
-  }, [search]);
-  const query = normalizeSearchText(text);
-  const filtering = Boolean(query || region);
+    setRegion(knownRegion(regions, next.get('region')));
+  }, [search, regions]);
+  const words = searchWords(text);
+  const filtering = Boolean(words.length || region);
   const found = regions
     .map((r) => ({
       ...r,
       locations: r.locations.flatMap((area) => {
-        const match = result(area, r.name, query);
+        const match = locationResult(area, r.name, words);
         return match ? [{ id: area.id, name: area.name, ...match }] : [];
       }),
     }))

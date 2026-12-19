@@ -1,7 +1,7 @@
 import { NativeSelect } from '@/components/ui/native-select';
 import React, { useRef, useState } from 'react';
 import { compareCheeseOrder } from '@/lib/cheese-order';
-import { normalizeSearchText } from '@/lib/normalize-search-text';
+import { compactSearchParts, hasSearchWords, searchWords } from '@/lib/normalize-search-text';
 import { formatCount } from '@/utils';
 import { SearchField } from '@/components/field-guide/search-field';
 import { Link } from '@/components/site-link';
@@ -102,8 +102,9 @@ export function Results({
     const numeric = rows.some((row) => typeof row[column] === 'number');
     setSort({ column, direction: sort.column === column ? -sort.direction : numeric ? -1 : 1 });
   }
-  const needle = normalizeSearchText(filter);
-  const matches = needle ? rows.filter((row) => normalizeSearchText(row.join(' ')).includes(needle)) : [...rows];
+  // Compact text, as the items and mice lists match: "kings arms" finds King's Arms.
+  const words = searchWords(filter);
+  const matches = rows.filter((row) => hasSearchWords(compactSearchParts(row), words));
   // Ranked by rate, "2 catches in 5 hunts, 100%" would come first, so small samples go after the rest.
   const small = (row: Cell[]) =>
     rates && sort.column === data.sort && hunts >= 0 && Number(row[hunts]) < SMALL_SAMPLE ? 1 : 0;

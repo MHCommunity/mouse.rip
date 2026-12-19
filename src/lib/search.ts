@@ -100,6 +100,8 @@ const PAGE_RECORDS: SearchRecord[] = [
     'mice rankings ranked most points gold wisdom best highest',
   ],
   ['/items', 'Items', 'Stats, drop rates, and contents', 'items weapons bases charms cheese collectibles'],
+  // Hunters say "cheese" for what the game calls bait. This is the page that lists every one.
+  ['/items/type/bait', 'Cheese', 'Every cheese and other bait, common cheeses first', 'cheese cheeses bait baits list'],
   [
     '/locations',
     'Locations',
@@ -354,7 +356,8 @@ export function getStaticSearchRecords(): SearchRecord[] {
       kind: 'title',
       title: title.name,
       subtitle: 'Rank',
-      href: '/titles',
+      // Each rank has its own entry on the Titles page.
+      href: `/titles#${title.id}`,
       image: titleImageUrl(title.id),
       keywords: `${title.name} title rank wisdom`.toLowerCase(),
     });
@@ -484,8 +487,11 @@ function normalizedRecord(record: SearchRecord) {
   let normalized = normalizedRecords.get(record);
   if (!normalized) {
     const title = normalizeSearchText(record.title);
-    // "fulmina" should find Ful'Mina, so the name also goes in with its apostrophes dropped.
-    const joined = /['‘’]/.test(record.title) ? ` ${normalizeSearchText(record.title.replace(/['‘’]/g, ''))}` : '';
+    // "fulmina" should find Ful'Mina and "ss huntington" S.S. Huntington IV, so the name also goes in with its
+    // apostrophes dropped and its initials joined. No lookbehind: Safari before 16.4 can't parse one.
+    const joined = /['‘’.]/.test(record.title)
+      ? ` ${normalizeSearchText(record.title.replace(/['‘’]/g, '').replace(/(\p{L})\./gu, '$1'))}`
+      : '';
     normalized = {
       // Leading space so word-start checks can look for " token".
       keywords: ` ${normalizeSearchText(`${record.title} ${record.keywords}`)}${joined}`,

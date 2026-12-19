@@ -192,3 +192,30 @@ test('the chosen mouse links to its own page, though MHCT leaves off “Mouse”
   await page.goto('/mouse-attraction?id=5');
   await expect(page.getByRole('link', { name: 'Go to the Glazy Mouse page' })).toHaveAttribute('href', '/mice/glazed');
 });
+
+test('an area MHCT names by itself shows the picture and link of the location it is part of', async ({ page }) => {
+  await page.route('**/hunt-data/records?kind=loot&id=246*', (route) =>
+    route.fulfill({
+      json: [
+        {
+          location: 'Twisted Garden',
+          stage: '',
+          cheese: 'Duskshade Camembert',
+          total_hunts: 400,
+          total_catches: 200,
+          total_drops: 100,
+          min_amt: 1,
+          max_amt: 1,
+          drop_pct: 50,
+        },
+      ],
+    }),
+  );
+  await page.goto('/loot-drops?id=246');
+  const entries = page.getByRole('list', { name: 'Drops by location' });
+  await expect(entries.getByRole('link', { name: 'Twisted Garden', exact: true })).toHaveAttribute(
+    'href',
+    '/locations/living-garden',
+  );
+  await expect(entries.locator('img[src$="/images/locations/living-garden.png"]')).toBeVisible();
+});

@@ -14,6 +14,8 @@ import { rankMice, unpackMice, type PackedMice, type RankBy } from '@/lib/rankin
 import { useRememberedCount } from '@/lib/use-remembered-count';
 import { formatNumber } from '@/utils';
 
+import { filterRanked, knownGroup } from './filter';
+
 export type { RankedMouse } from '@/lib/rankings';
 
 const COLUMNS: { key: RankBy; label: string }[] = [
@@ -67,7 +69,8 @@ export function RankingsTable({
   const pathname = usePathname();
   const mice = useMemo(() => unpackMice(packed), [packed]);
   const [by, setBy] = useState<RankBy>(initialBy);
-  const [group, setGroup] = useState(initialGroup);
+  // A link can name a group that isn't here (an old name, a typing mistake). That shows every group.
+  const [group, setGroup] = useState(() => knownGroup(mice, initialGroup));
   const [query, setQuery] = useState(initialQuery);
   // Kept across a visit to a mouse's page and Back, so the list is still long enough to return to the same row.
   const [limit, setLimit] = useRememberedCount(
@@ -103,12 +106,7 @@ export function RankingsTable({
   // Ranks are over every mouse, so filtering by group keeps each mouse's overall rank.
   const ranked = useMemo(() => rankMice(mice, by), [mice, by]);
 
-  const rows = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    return ranked.filter(
-      ({ mouse }) => (!group || mouse.group === group) && (!needle || mouse.name.toLowerCase().includes(needle)),
-    );
-  }, [ranked, group, query]);
+  const rows = useMemo(() => filterRanked(ranked, group, query), [ranked, group, query]);
 
   // Render far enough down to reach the mouse a mouse page linked here for, with some rows below it to centre it.
   const focusIndex = focus ? rows.findIndex(({ mouse }) => mouse.slug === focus) : -1;
@@ -283,13 +281,15 @@ export function RankingsTable({
               type="button"
               onClick={() => {
                 setQuery('');
-                setLimit(PAGE_SIZE);
+                // A group is part of why nothing matched, so it goes too.
+                if (group) update(by, '');
+                else setLimit(PAGE_SIZE);
                 // The button goes with the message, so put the keyboard back in the field it clears.
                 searchRef.current?.querySelector('input')?.focus();
               }}
               className="font-medium text-pink-700 underline underline-offset-2 hover:text-pink-900 dark:text-pink-300 dark:hover:text-pink-200"
             >
-              Clear the search
+              {group ? 'Clear the search and group' : 'Clear the search'}
             </button>
           </p>
         )}
