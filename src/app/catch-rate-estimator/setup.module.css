@@ -75,7 +75,7 @@
 }
 
 .compare {
-  font-weight: 650;
+  font-weight: 600;
   color: var(--plum);
   text-decoration: underline;
   text-underline-offset: 0.2rem;
@@ -118,7 +118,7 @@ a.compare {
 }
 .rank {
   color: var(--muted);
-  font: 900 1.18rem/1 var(--font-sans);
+  font: 600 1.18rem/1 var(--font-sans);
   text-align: center;
 }
 .points {
@@ -129,7 +129,7 @@ a.compare {
 }
 .points strong {
   display: block;
-  font: 900 1.8rem/1.16 var(--font-sans);
+  font: 600 1.8rem/1.16 var(--font-sans);
   color: var(--ink);
 }
 .row:first-child .points strong {
@@ -340,7 +340,7 @@ a.compare {
 @media (min-width: 64rem) and (min-height: 40rem) {
   .summary {
     position: sticky;
-    top: 0;
+    top: var(--header-height);
     z-index: 2;
   }
 }

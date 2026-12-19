@@ -46,7 +46,9 @@ function Rotation({ timer, now }: { timer: LocationTimer; now: number }) {
               {current.power_type && (
                 <>
                   {' '}
-                  (<PowerTypeName type={current.power_type} size={16} />)
+                  <span className="whitespace-nowrap">
+                    (<PowerTypeName type={current.power_type} size={16} />)
+                  </span>
                 </>
               )}
             </p>

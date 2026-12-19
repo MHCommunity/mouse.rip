@@ -91,7 +91,7 @@ export default async function Guide({ params }: { params: Promise<{ slug: string
   return (
     // Guides are long-form prose, so they keep a readable measure inside the
     // layout's wider content column.
-    <div className="mx-auto max-w-3xl">
+    <div className="max-w-3xl">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -118,7 +118,7 @@ export default async function Guide({ params }: { params: Promise<{ slug: string
         }}
       />
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Guides', href: '/guides' }, { name: guide.name }]} />
-      <PageHeader title={guide.name} description={guide.description} icon={AcademicCapIcon} iconColor="pink" />
+      <PageHeader title={guide.name} description={guide.description} icon={AcademicCapIcon} />
 
       {sections.length > 0 && (
         <nav aria-labelledby="contents-heading" className={`mb-8 p-4 ${HEADLINE_PANEL}`}>

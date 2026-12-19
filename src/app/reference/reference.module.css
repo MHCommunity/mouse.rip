@@ -24,7 +24,7 @@
 }
 .body a:not(.tile) {
   color: var(--plum);
-  font-weight: 650;
+  font-weight: 600;
   text-underline-offset: 0.2rem;
 }
 .body a:hover {
@@ -102,7 +102,7 @@
 .entry summary {
   font-size: 0.84rem;
   color: var(--plum);
-  font-weight: 650;
+  font-weight: 600;
   margin-top: 0.3rem;
 }
 .entry li {
@@ -159,7 +159,7 @@
   width: 7rem;
 }
 .body :is(.split button, section > button) {
-  font-weight: 650;
+  font-weight: 600;
   color: var(--plum);
   background: var(--panel);
 }
@@ -232,7 +232,7 @@
 @media (min-width: 48.01rem) {
   .picker + section {
     position: sticky;
-    top: 1rem;
+    top: calc(var(--header-height) + 1rem);
   }
 }
 

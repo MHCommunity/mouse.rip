@@ -29,51 +29,51 @@ import {
 import { CheeseIcon, MouseIcon } from './game-icons';
 
 // Client components can import just their own icon without pulling in the full directory.
-export const luckIcon = { icon: SparklesIcon, iconColor: 'green' } as const;
-export const relicHunterIcon = { icon: MagnifyingGlassIcon, iconColor: 'amber' } as const;
-export const floorsIcon = { icon: BuildingOffice2Icon, iconColor: 'sky' } as const;
-export const essenceIcon = { icon: BeakerIcon, iconColor: 'violet' } as const;
-export const pumpIcon = { icon: FireIcon, iconColor: 'orange' } as const;
-export const powerIcon = { icon: BoltIcon, iconColor: 'violet' } as const;
+export const luckIcon = { icon: SparklesIcon } as const;
+export const relicHunterIcon = { icon: MagnifyingGlassIcon } as const;
+export const floorsIcon = { icon: BuildingOffice2Icon } as const;
+export const essenceIcon = { icon: BeakerIcon } as const;
+export const pumpIcon = { icon: FireIcon } as const;
+export const powerIcon = { icon: BoltIcon } as const;
 
 export const pageIcons = {
-  '/': { icon: HomeIcon, iconColor: 'emerald' },
-  '/#timers-heading': { icon: ClockIcon, iconColor: 'sky' },
-  '/mice': { icon: MouseIcon, iconColor: 'emerald' },
-  '/items': { icon: CheeseIcon, iconColor: 'amber' },
-  '/locations': { icon: MapPinIcon, iconColor: 'sky' },
-  '/tools': { icon: WrenchIcon, iconColor: 'emerald' },
-  '/guides': { icon: AcademicCapIcon, iconColor: 'pink' },
-  '/extensions': { icon: BoltIcon, iconColor: 'cyan' },
-  '/mousehunt-improved': { icon: BoltIcon, iconColor: 'cyan' },
-  '/userscripts': { icon: SwatchIcon, iconColor: 'purple' },
-  '/spreadsheets': { icon: TableCellsIcon, iconColor: 'blue' },
-  '/catch-rate-estimator': { icon: ScaleIcon, iconColor: 'pink' },
-  '/best-setup': { icon: TrophyIcon, iconColor: 'amber' },
+  '/': { icon: HomeIcon },
+  '/#timers-heading': { icon: ClockIcon },
+  '/mice': { icon: MouseIcon },
+  '/items': { icon: CheeseIcon },
+  '/locations': { icon: MapPinIcon },
+  '/tools': { icon: WrenchIcon },
+  '/guides': { icon: AcademicCapIcon },
+  '/extensions': { icon: BoltIcon },
+  '/mousehunt-improved': { icon: BoltIcon },
+  '/userscripts': { icon: SwatchIcon },
+  '/spreadsheets': { icon: TableCellsIcon },
+  '/catch-rate-estimator': { icon: ScaleIcon },
+  '/best-setup': { icon: TrophyIcon },
   '/minlucks': luckIcon,
-  '/map-planner': { icon: MapIcon, iconColor: 'sky' },
-  '/rank-up-calculator': { icon: ArrowTrendingUpIcon, iconColor: 'violet' },
-  '/trap-special-effects': { icon: Cog6ToothIcon, iconColor: 'slate' },
+  '/map-planner': { icon: MapIcon },
+  '/rank-up-calculator': { icon: ArrowTrendingUpIcon },
+  '/trap-special-effects': { icon: Cog6ToothIcon },
   '/relic-hunter': relicHunterIcon,
-  '/agents': { icon: CodeBracketIcon, iconColor: 'sky' },
-  '/about': { icon: InformationCircleIcon, iconColor: 'blue' },
-  '/mice/rankings': { icon: ChartBarIcon, iconColor: 'emerald' },
-  '/titles': { icon: TrophyIcon, iconColor: 'amber' },
+  '/agents': { icon: CodeBracketIcon },
+  '/about': { icon: InformationCircleIcon },
+  '/mice/rankings': { icon: ChartBarIcon },
+  '/titles': { icon: TrophyIcon },
   '/valour-rift-floors': floorsIcon,
   '/essence-calculator': essenceIcon,
   '/queso-pump-calculator': pumpIcon,
-  '/moussu-picchu-calculator': { icon: CloudIcon, iconColor: 'sky' },
-  '/floating-islands-calculator': { icon: CloudIcon, iconColor: 'sky' },
-  '/bristle-woods-sand-calculator': { icon: ClockIcon, iconColor: 'violet' },
-  '/fort-rox-calculator': { icon: MoonIcon, iconColor: 'violet' },
-  '/furoma-rift-calculator': { icon: Battery50Icon, iconColor: 'emerald' },
-  '/mouse-attraction': { icon: ChartBarIcon, iconColor: 'sky' },
-  '/loot-drops': { icon: ChartBarIcon, iconColor: 'sky' },
-  '/scavenger-map-planner': { icon: MapIcon, iconColor: 'sky' },
-  '/map-clues': { icon: MapIcon, iconColor: 'sky' },
-  '/maps-by-clue': { icon: MapIcon, iconColor: 'sky' },
-  '/convertible-contents': { icon: GiftIcon, iconColor: 'sky' },
-  '/convertibles-by-item': { icon: GiftIcon, iconColor: 'sky' },
+  '/moussu-picchu-calculator': { icon: CloudIcon },
+  '/floating-islands-calculator': { icon: CloudIcon },
+  '/bristle-woods-sand-calculator': { icon: ClockIcon },
+  '/fort-rox-calculator': { icon: MoonIcon },
+  '/furoma-rift-calculator': { icon: Battery50Icon },
+  '/mouse-attraction': { icon: ChartBarIcon },
+  '/loot-drops': { icon: ChartBarIcon },
+  '/scavenger-map-planner': { icon: MapIcon },
+  '/map-clues': { icon: MapIcon },
+  '/maps-by-clue': { icon: MapIcon },
+  '/convertible-contents': { icon: GiftIcon },
+  '/convertibles-by-item': { icon: GiftIcon },
 } as const;
 
 /** Match saved setups and recent pages to the same icon as their destination. */

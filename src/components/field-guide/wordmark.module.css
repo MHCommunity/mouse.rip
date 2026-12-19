@@ -3,7 +3,7 @@
   vertical-align: middle;
   align-items: center;
   gap: 0.2em;
-  font: 900 var(--mark-size, 1.8rem)/1 var(--font-sans);
+  font: 600 var(--mark-size, 1.8rem)/1 var(--font-sans);
   letter-spacing: -0.025em;
   white-space: nowrap;
 }

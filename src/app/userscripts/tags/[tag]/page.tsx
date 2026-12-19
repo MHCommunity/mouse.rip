@@ -58,7 +58,6 @@ export default async function UserscriptTagPage({ params }: { params: Promise<{ 
 
       <PageHeader
         icon={SwatchIcon}
-        iconColor="purple"
         title={`${userscriptTagName(decoded)} userscripts`}
         description={userscriptTagDescription(decoded)}
       />

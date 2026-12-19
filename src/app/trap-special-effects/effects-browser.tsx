@@ -91,7 +91,7 @@ export function EffectsBrowser({ locations, shared }: BrowserProps) {
 
   return (
     <>
-      <div ref={pickerRef} className="max-w-xs scroll-mt-20">
+      <div ref={pickerRef} className="max-w-xs scroll-mt-4">
         <ItemPicker
           label="Location"
           options={locations.map(({ key, name, region, href }) => ({

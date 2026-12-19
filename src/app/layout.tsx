@@ -1,5 +1,6 @@
 import { AgentTools } from '@/components/agent-tools';
-import { THEME_KEY, THEME_COLORS } from '@/lib/theme';
+import { THEME_COLORS } from '@/lib/theme';
+import { ThemeScript } from '@/components/theme-script';
 import theme from '@/components/field-guide/theme.module.css';
 import React, { type ReactNode } from 'react';
 
@@ -8,7 +9,20 @@ import { ApplicationLayout } from './application-layout';
 import './styles.css';
 
 import type { Metadata, Viewport } from 'next';
+import { Geist, Geist_Mono } from 'next/font/google';
 import { scriptJson } from '@/components/json-ld';
+
+const geistSans = Geist({
+  variable: '--font-geist-sans',
+  subsets: ['latin'],
+});
+
+const geistMono = Geist_Mono({
+  variable: '--font-geist-mono',
+  subsets: ['latin'],
+  // Only keyboard hints and code in guides use it, so it loads when one of those is on the page.
+  preload: false,
+});
 
 const SITE_DESCRIPTION =
   'Look up MouseHunt minlucks, drops, and item prices. Compare traps and bait, check location timers, and find guides from other hunters.';
@@ -22,7 +36,7 @@ export const metadata: Metadata = {
   description: SITE_DESCRIPTION,
   applicationName: 'mouse.rip',
   other: {
-    'agent:instructions': 'Search guides, tools and game records by name or abbreviation.',
+    'agent:instructions': 'Search guides, tools, and game records by name or abbreviation.',
     'agent:endpoint': 'https://mouse.rip/.well-known/search?q={query}',
     'agent:method': 'GET',
     'agent:documentation': 'https://mouse.rip/.well-known/agent-skills/mousehunt/SKILL.md',
@@ -75,28 +89,18 @@ interface RootLayoutProps {
   children: ReactNode;
 }
 
-export default async function RootLayout({ children }: RootLayoutProps) {
-  let app = <ApplicationLayout>{children}</ApplicationLayout>;
-  if (process.env.NODE_ENV === 'development') {
-    const { DirectoryPreview } = await import('./style-guide/components/directory-preview');
-    app = <DirectoryPreview>{children}</DirectoryPreview>;
-  }
+export default function RootLayout({ children }: RootLayoutProps) {
   return (
     <html
       lang="en"
       // Lets Next keep smooth scrolling for in-page links while jumping instantly between pages.
       data-scroll-behavior="smooth"
-      className={`scroll-smooth antialiased ${theme.theme}`}
-      // The script below sets data-theme before React starts, which the server's HTML doesn't have.
+      className={`${geistSans.variable} ${geistMono.variable} scroll-smooth antialiased ${theme.theme}`}
+      // ThemeScript sets data-theme before React starts, which the server's HTML doesn't have.
       suppressHydrationWarning
     >
       <head>
-        {/* Applies a theme chosen in the footer before anything is painted, so the page doesn't flash the other one. */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem(${JSON.stringify(THEME_KEY)});if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}`,
-          }}
-        />
+        <ThemeScript />
       </head>
       <body className="flex min-h-screen flex-col">
         <a
@@ -124,7 +128,7 @@ export default async function RootLayout({ children }: RootLayoutProps) {
           }}
         />
         <AgentTools />
-        {app}
+        <ApplicationLayout>{children}</ApplicationLayout>
       </body>
     </html>
   );

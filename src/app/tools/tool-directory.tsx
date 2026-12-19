@@ -14,6 +14,7 @@ import styles from '@/components/field-guide/directory.module.css';
 
 type Entry = Resource & {
   group: string;
+  image?: string;
   external?: string;
   region?: { id: string; name: string };
 };
@@ -93,7 +94,10 @@ export function ToolDirectory({ items, groups }: { items: Entry[]; groups: strin
                         <ToolCard
                           href={item.url}
                           title={item.name}
-                          icon={<PageIcon {...(pageIconFor(item.url) ?? pageIcons['/tools'])} />}
+                          image={item.image}
+                          icon={
+                            item.image ? undefined : <PageIcon {...(pageIconFor(item.url) ?? pageIcons['/tools'])} />
+                          }
                           description={item.description}
                           external={item.external}
                           headingLevel={region ? 4 : 3}

@@ -63,11 +63,11 @@
   font-size: 0.8rem;
 }
 .pair strong {
-  font: 900 1.65rem/1.15 var(--font-sans);
+  font: 600 1.65rem/1.15 var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
 .change {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--positive);
   font-variant-numeric: tabular-nums;
 }

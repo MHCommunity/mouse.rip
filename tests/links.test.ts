@@ -267,10 +267,9 @@ describe('links', () => {
     expect(pageIconFor('/reference/mechanics')).toBe(pageIcons['/guides']);
   });
 
-  test('homepage tools each have a distinct icon and color', () => {
+  test('homepage tools each have a distinct icon', () => {
     const icons = fieldTools.map(({ href }) => pageIcons[href]);
     expect(new Set(icons.map(({ icon }) => icon)).size).toBe(fieldTools.length);
-    expect(new Set(icons.map(({ iconColor }) => iconColor)).size).toBe(fieldTools.length);
   });
 
   test('every page in the sitemap', () => {

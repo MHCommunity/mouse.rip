@@ -69,7 +69,7 @@ export default async function RegionPage({ params }: { params: Promise<{ id: str
         items={[{ name: 'Home', href: '/' }, { name: 'Locations', href: '/locations' }, { name: region.name }]}
       />
 
-      <PageHeader title={region.name} icon={MapPinIcon} iconColor="sky" />
+      <PageHeader title={region.name} icon={MapPinIcon} />
 
       <ul className={styles.grid}>
         {locations.map((location) => (

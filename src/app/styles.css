@@ -2,7 +2,7 @@
 
 /*
   `dark:` follows the system unless the footer's theme switch has set data-theme on <html>: then it follows that.
-  The switch is src/components/theme-switch.tsx, and layout.tsx applies a saved choice before the first paint.
+  The switch is src/components/theme-switch.tsx, and src/components/theme-script.tsx applies a saved choice before the first paint.
 */
 @custom-variant dark {
   /* An explicit Day sample can sit inside a site set to Dark. */
@@ -32,7 +32,9 @@
  * the hue moves from blue-grey to a warm stone. Every zinc utility on the site picks these up.
  */
 @theme {
-  --font-sans: system-ui, sans-serif;
+  /* Geist is loaded in layout.tsx, which puts both variables on <html>. */
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
   --color-zinc-50: oklch(98.5% 0.002 75);
   --color-zinc-100: oklch(97% 0.003 75);
@@ -55,7 +57,7 @@
   --color-background: var(--paper);
   --color-foreground: var(--ink);
 
-  /* Keep Field Guide text tokens distinct from shadcn's muted and accent surfaces. */
+  /* Keep the site's text tokens distinct from shadcn's muted and accent surfaces. */
   --color-card: var(--panel);
   --color-card-foreground: var(--ink);
   --color-popover: var(--panel);
@@ -81,6 +83,11 @@ body {
   overflow-x: clip;
 }
 
+/* An in-page link lands its target below the sticky header, not under it. */
+html {
+  scroll-padding-top: var(--header-height);
+}
+
 body {
   background: var(--paper);
   color: var(--ink);
@@ -101,6 +108,16 @@ body {
     accent-color: var(--primary);
   }
 
+  /* Headings a step darker than body text, and one bold weight: Tailwind's reset leaves these at "bolder". */
+  h1,
+  h2 {
+    color: var(--heading);
+  }
+  b,
+  strong {
+    font-weight: 600;
+  }
+
   :focus-visible {
     outline: 2px solid var(--plum);
     outline-offset: 3px;
@@ -110,7 +127,7 @@ body {
 @utility section-title {
   font: var(--weight-heading) var(--size-heading)/1.25 var(--font-sans);
   letter-spacing: -0.025em;
-  color: var(--ink);
+  color: var(--heading);
 }
 
 /* Tabular figures for the site's many stat/data tables and numbers. */
@@ -163,6 +180,7 @@ table,
   & :is(h2, h3, h4) {
     font: var(--weight-heading) 1.1rem/1.25 var(--font-sans);
     letter-spacing: -0.015em;
+    color: var(--heading);
   }
 }
 

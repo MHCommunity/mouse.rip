@@ -122,7 +122,7 @@ export function AdventureDetails({ entry }: { entry: Adventure }) {
             {mice.map((m) => (
               <li key={m.type}>
                 <Link
-                  className="inline-flex items-center gap-2 font-bold text-(--plum) hover:underline"
+                  className="inline-flex items-center gap-2 font-semibold text-(--plum) hover:underline"
                   href={'/mice/' + mouseSlug(m.type)}
                 >
                   <GameImage

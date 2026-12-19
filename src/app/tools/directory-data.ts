@@ -1,6 +1,7 @@
 import { getLocations, getResourcesByCategory } from '@/lib/site-data';
 import { isInternalPath } from '@/utils';
 import { interactiveReferences } from '@/lib/reference';
+import { toolArt } from '@/components/field-guide/tools';
 
 const aliases: Record<string, string[]> = {
   'catch-rates': ['cre'],
@@ -57,6 +58,10 @@ export function getToolDirectory() {
         tags: [...(item.tags ?? []), ...(aliases[item.id] ?? []), ...(item.locations ?? [])],
         external,
         region: !external && region ? { id: region.id, name: region.name } : undefined,
+        // Game artwork tells one tool from the next. A tool without any keeps its section's icon.
+        image: Object.hasOwn(toolArt, item.id)
+          ? toolArt[item.id as keyof typeof toolArt]
+          : interactiveReferences.find((entry) => entry.slug === item.id)?.image,
         group: external ? 'Other sites' : region ? 'By region' : (group?.name ?? 'Hunting'),
         order: group?.ids.indexOf(item.id) ?? Number.MAX_SAFE_INTEGER,
       };

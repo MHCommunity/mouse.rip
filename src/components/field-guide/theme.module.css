@@ -17,7 +17,8 @@
   --color-zinc-500: var(--muted);
   --color-zinc-600: var(--muted);
   --color-zinc-900: var(--ink);
-  --color-zinc-950: var(--ink);
+  /* The strongest text: headings, table headings and key figures. */
+  --color-zinc-950: var(--heading);
   --color-zinc-300: var(--field-edge);
   --color-zinc-200: var(--line);
   --color-zinc-50: var(--wash);
@@ -34,7 +35,8 @@
     --color-pink-950: var(--blush);
     --color-zinc-100: var(--ink);
     --color-zinc-200: var(--ink);
-    --color-zinc-300: var(--muted);
+    /* Body text is written as zinc-700 with dark:zinc-300; both are ink. zinc-400 is the secondary step. */
+    --color-zinc-300: var(--ink);
     --color-zinc-400: var(--muted);
     --color-zinc-700: var(--line);
     --color-zinc-800: var(--shade);
@@ -51,7 +53,7 @@
   --color-pink-950: var(--blush);
   --color-zinc-100: var(--ink);
   --color-zinc-200: var(--ink);
-  --color-zinc-300: var(--muted);
+  --color-zinc-300: var(--ink);
   --color-zinc-400: var(--muted);
   --color-zinc-700: var(--line);
   --color-zinc-800: var(--shade);
@@ -75,6 +77,6 @@
   outline-offset: -2px;
 }
 .picker [role='option'][aria-selected='true'] {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--plum);
 }

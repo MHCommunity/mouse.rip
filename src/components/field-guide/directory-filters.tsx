@@ -9,7 +9,7 @@ type Option = {
   value: string | null;
   label: ReactNode;
   count?: number;
-  /** Foreground and hover fill, e.g. the game colors for a power type. */
+  /** Text and fill, e.g. the game colors for a power type. Any option with one turns its row into pills. */
   tone?: string;
 };
 
@@ -36,10 +36,12 @@ function content({ label, count }: Option) {
 export function DirectoryFilters(props: Props) {
   const { label, value, className, showLabel } = props;
   const row = clsx(styles.row, className);
+  // Options with their own colours, the power types, are filled pills. The rest are tabs.
+  const pills = props.options.some((option) => option.tone) || undefined;
   const caption = showLabel && <span className={styles.caption}>{label}</span>;
   const onChange = props.onChange;
   const options = !onChange ? (
-    <nav aria-label={label} className={row}>
+    <nav aria-label={label} className={row} data-pills={pills}>
       {caption}
       {props.options.map((option) => (
         <Link
@@ -54,7 +56,7 @@ export function DirectoryFilters(props: Props) {
       ))}
     </nav>
   ) : (
-    <div role="group" aria-label={label} className={row}>
+    <div role="group" aria-label={label} className={row} data-pills={pills}>
       {caption}
       {props.options.map((option) => (
         <button

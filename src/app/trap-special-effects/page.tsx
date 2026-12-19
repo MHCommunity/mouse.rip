@@ -20,7 +20,7 @@ export const metadata = pageMetadata({
   image: ogCard({
     title: 'Trap effects',
     icon: 'cog',
-    accent: pageIcons['/trap-special-effects'].iconColor,
+    accent: 'slate',
   }),
 });
 

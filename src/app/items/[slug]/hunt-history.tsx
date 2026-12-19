@@ -23,7 +23,7 @@ export function HuntHistory({ type }: { type: string }) {
         {sample.mice.map((mouse) => (
           <li key={mouse.type} className="flex items-center justify-between gap-3 py-2 text-sm">
             <Link
-              className="flex min-w-0 items-center gap-2 font-bold text-(--plum) hover:underline"
+              className="flex min-w-0 items-center gap-2 font-semibold text-(--plum) hover:underline"
               href={'/mice/' + mouseSlug(mouse.type)}
             >
               <GameImage src={mouseImageUrl(mouse.type)} width={36} height={36} className="shrink-0" />

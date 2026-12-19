@@ -4,13 +4,10 @@
   --shade: var(--wash);
   --plum: var(--link);
   --blush: var(--selection);
-  --gold: var(--primary);
-  --gold-hover: var(--primary-hover);
-  --gold-ink: var(--primary-foreground);
-  --gold-edge: var(--primary);
   --brass: var(--highlight);
   --paper: #fff9f6;
   --ink: #5c4b43;
+  --heading: #2a1f1b;
   --panel: #ffffff;
   --wash: #f3e9e5;
   --soft: #faf2ef;
@@ -45,10 +42,12 @@
   --radius-control: 0.35rem;
   --radius-panel: 0.75rem;
   --lift: 0 3px var(--shade);
+  /* The sticky site header, border included: what sticks or scrolls into view below it has to clear this. */
+  --header-height: calc(4.5rem + 1px);
   --speed: 150ms;
 
   --weight-heading: 600;
-  --size-title: clamp(2.15rem, 3.7vw, 3.25rem);
+  --size-title: clamp(1.9rem, 3.1vw, 2.5rem);
   --size-heading: 1.55rem;
   --size-body: 1rem;
   --size-note: 0.85rem;
@@ -60,6 +59,7 @@
   .tokens:global(:root:not([data-theme='light'])) {
     --paper: #1a1412;
     --ink: #eae0dc;
+    --heading: #fbf6f3;
     --panel: #241d1a;
     --wash: #352725;
     --soft: #2d2421;
@@ -85,6 +85,7 @@
 .tokens:global(:root[data-theme='dark']) {
   --paper: #1a1412;
   --ink: #eae0dc;
+  --heading: #fbf6f3;
   --panel: #241d1a;
   --wash: #352725;
   --soft: #2d2421;
@@ -107,7 +108,8 @@
 
 @media (max-width: 42rem) {
   .tokens {
-    --size-title: clamp(1.8rem, 5.75vw, 2.65rem);
+    --header-height: calc(3.8rem + 1px);
+    --size-title: clamp(1.7rem, 5.5vw, 2.25rem);
     --size-heading: 1.35rem;
   }
 }

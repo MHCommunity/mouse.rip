@@ -21,6 +21,13 @@
   border-radius: var(--radius-panel);
   border: 1px solid var(--line);
 }
+/* Item art is square, so its box is too: in the taller mouse frame it sat low, with a gap above it. */
+.portrait[data-item-art] {
+  width: 9rem;
+  height: 9rem;
+  padding: 0;
+  align-self: start;
+}
 .portrait[data-landscape] {
   width: clamp(12rem, 24vw, 18rem);
 }

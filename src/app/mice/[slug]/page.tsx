@@ -44,6 +44,7 @@ import { bestAttractionRow, formatAttractionRate } from '@/lib/attraction';
 import { eggsByMouse } from '@/lib/spring-eggs';
 import { MouseData } from './mouse-data';
 import { SectionHeading } from '@/components/section-heading';
+import { ColorScaleBadge } from '@/components/color-scale-badge';
 import { CheeseCell, LocationCell } from '@/components/mhct-cells';
 
 export const dynamic = 'force-static';
@@ -141,7 +142,6 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
   const relatedMice = (subgroupMice.length >= 4 ? subgroupMice : groupMice).slice(0, 8);
 
   const typeRows = effectivePowerRows(mouse.effectivenesses, mouse.minlucks);
-  const lowest = Math.min(...typeRows.map((row) => row.minluck).filter((value) => value > 0));
 
   const attraction = getMouseAttraction(mouse.id);
   const drops = getMouseDrops(mouse.id);
@@ -277,10 +277,9 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
                         </>
                       )}
                     </p>
-                    <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm sm:gap-x-5">
-                      <p className="font-medium text-(--muted)">
-                        <strong className="text-base text-(--plum)">{formatAttractionRate(bestSpot.rate)}</strong>{' '}
-                        attraction
+                    <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm sm:gap-x-5">
+                      <p className="rounded-full bg-(--blush) px-3 py-1 text-lg/6 font-semibold text-(--plum) tabular-nums">
+                        {formatAttractionRate(bestSpot.rate)} <span className="text-sm font-medium">attraction</span>
                       </p>
                       {catchRateHref && (
                         <Link href={catchRateHref} className={`${accentLink} py-0.5`}>
@@ -328,10 +327,8 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
                         <EffectivePowerTypes types={types} best={best} />
                       </th>
                       <td className="px-2 py-2 text-base font-semibold sm:px-4 lg:px-10">{effectiveness}%</td>
-                      <td
-                        className={`py-2 text-base ${minluck === lowest ? 'font-bold text-(--plum)' : 'font-semibold'}`}
-                      >
-                        {minluck > 0 ? minluck : '—'}
+                      <td className="py-1.5 text-base font-semibold">
+                        {minluck > 0 ? <ColorScaleBadge value={minluck} /> : '—'}
                       </td>
                     </tr>
                   ))}

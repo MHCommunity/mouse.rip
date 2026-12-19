@@ -10,7 +10,7 @@ import { PrefetchOnIntent } from '@/components/prefetch-on-intent';
 import { Navigation } from './_home/navigation';
 import styles from './_home/home.module.css';
 
-export function ApplicationLayout({ children, preview }: { children: ReactNode; preview?: ReactNode }) {
+export function ApplicationLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   preconnect('https://i.mouse.rip');
 
@@ -18,9 +18,11 @@ export function ApplicationLayout({ children, preview }: { children: ReactNode; 
     <SearchProvider>
       <PrefetchOnIntent />
       <div className={styles.site}>
-        {/* Close open menus when navigating, including via keyboard search or browser history. */}
-        <Navigation key={pathname} />
-        {preview}
+        {/*
+          Not keyed on the page: each menu closes itself when the address changes (see Menu in navigation.tsx), and
+          a remount would drop keyboard focus from the header link that was just followed.
+        */}
+        <Navigation />
         <main id="main-content" tabIndex={-1} className={pathname === '/' ? styles.home : styles.content}>
           {/*
             Cross-fades the old page into the new one. React starts the browser's view transition only once the

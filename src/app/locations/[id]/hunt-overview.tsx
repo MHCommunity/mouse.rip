@@ -72,7 +72,7 @@ export function LocationShop({ id }: { id: string }) {
   ].filter((group) => group.items.length);
   if (!stock.length) return null;
   return (
-    <section id="shop" className="mt-10 scroll-mt-20" aria-labelledby="shop-heading">
+    <section id="shop" className="mt-10 scroll-mt-4" aria-labelledby="shop-heading">
       <SectionHeading id="shop-heading">Shop</SectionHeading>
       <p className="mt-1 text-sm text-(--muted)">Stock and prices can change during events.</p>
       {groups.map((group) => (
@@ -83,7 +83,7 @@ export function LocationShop({ id }: { id: string }) {
               <li
                 key={item.type}
                 id={'shop-' + item.type}
-                className="flex scroll-mt-20 items-center gap-2 rounded-md p-1 target:bg-(--blush) target:ring-1 target:ring-(--plum)"
+                className="flex scroll-mt-4 items-center gap-2 rounded-md p-1 target:bg-(--blush) target:ring-1 target:ring-(--plum)"
               >
                 <GameImage src={itemImageUrl(item.type)} width={36} height={36} />
                 <div>

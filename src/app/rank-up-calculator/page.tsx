@@ -23,7 +23,7 @@ export const metadata = pageMetadata({
   image: ogCard({
     title: 'Rank-up calculator',
     icon: 'trending-up',
-    accent: pageIcons['/rank-up-calculator'].iconColor,
+    accent: 'violet',
   }),
 });
 

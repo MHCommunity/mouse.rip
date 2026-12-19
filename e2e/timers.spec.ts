@@ -1,5 +1,24 @@
 import { expect, test, timers } from './fixtures';
 
+test('Seasonal Garden keeps both parentheses with the power type on phones', async ({ page }) => {
+  const data = timers();
+  const garden = {
+    id: 'seasonal_garden',
+    name: 'Seasonal Garden',
+    current: { ...data.locations[0].current, name: 'Fall', power_type: 'shadow' },
+    upcoming: [],
+  };
+  await page.route('https://api.mouse.rip/timers', (route) =>
+    route.fulfill({ json: { ...data, locations: [...data.locations, garden] } }),
+  );
+  await page.setViewportSize({ width: 384, height: 800 });
+  await page.goto('/');
+  const power = page.getByText('(Shadow)', { exact: true });
+  await expect(power).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  expect(await power.evaluate((label) => label.getClientRects().length)).toBe(1);
+});
+
 test('timers come back by themselves after a failed first load', async ({ page, consoleErrors }) => {
   let calls = 0;
   await page.route('https://api.mouse.rip/timers', (route) =>

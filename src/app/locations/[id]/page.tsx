@@ -12,6 +12,7 @@ import { ExternalRefs } from '@/components/external-refs';
 import { Heading } from '@/components/heading';
 import { ItemList } from '@/components/item-list';
 import { Link } from '@/components/site-link';
+import { MapPinIcon } from '@heroicons/react/20/solid';
 
 import { getResourcesForLocation, getLocation, getLocations, getTrapEffects } from '@/lib/site-data';
 import { getAllGameItems, getCatchRateData, getItemsForEnvironment, getLocationLoot, itemSlug } from '@/lib/game-data';
@@ -206,6 +207,32 @@ export default async function Location({ params }: { params: Promise<{ id: strin
           <ClampedText className={mapImage ? 'max-w-prose' : 'mt-4 max-w-prose'}>{description}</ClampedText>
         )}
       </header>
+
+      {/* The rest of the region, a click away: what the old sidebar's region list was for. */}
+      {regionEntry && regionEntry.locations.length > 1 && (
+        <nav aria-label={`Other locations in ${regionEntry.name}`} className="mt-5 flex flex-wrap items-center gap-2">
+          <span className="mr-1 text-sm text-(--muted)">
+            Also in{' '}
+            <Link href={`/regions/${regionEntry.id}`} className="source-link">
+              {regionEntry.name}
+            </Link>
+          </span>
+          {regionEntry.locations
+            .filter((other) => other.id !== resolvedParams.id)
+            .map((other) => (
+              <Link key={other.id} href={`/locations/${other.id}`} className="pill-link">
+                <GameImage
+                  src={locationImageUrl(other.id)}
+                  width={20}
+                  height={20}
+                  className="size-5 shrink-0 rounded-sm object-cover"
+                  fallback={<MapPinIcon className="size-5 shrink-0 text-(--muted)" aria-hidden="true" />}
+                />
+                {other.name}
+              </Link>
+            ))}
+        </nav>
+      )}
 
       {rotating && location.name && <LocationTimerPanel locationName={location.name} />}
 

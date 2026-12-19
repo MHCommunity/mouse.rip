@@ -9,7 +9,7 @@
   min-height: 2.75rem;
   background: var(--wash);
   border: 1px solid var(--line);
-  font-weight: 650;
+  font-weight: 600;
   transition:
     background-color var(--speed),
     border-color var(--speed);

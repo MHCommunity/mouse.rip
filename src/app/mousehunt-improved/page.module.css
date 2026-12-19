@@ -150,7 +150,7 @@
 .questions summary {
   padding: var(--space-4) 0;
   font-size: 1.1rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 .questions summary:hover {
   color: var(--plum);
