@@ -130,6 +130,20 @@ function mostHuntedCheese(catalog: Catalog, location: string, stage: string): st
   return best?.cheese;
 }
 
+// Upper bounds shared by the interactive fields and the public calculator.
+export const EXTRA_LIMITS = {
+  battery: 10,
+  ballista: 3,
+  cannon: 3,
+  meteor: 100,
+  amp: 175,
+  salt: 50,
+  zokor_width: 100,
+  umbra: 200,
+  golem_charge: 100,
+  acolytes: 99,
+};
+
 /** URL parameter for each extra, with how to read it back. */
 const EXTRA_PARAMS: { key: keyof Extras; param: string; kind: 'number' | 'flag' | 'text' }[] = [
   { key: 'battery', param: 'battery', kind: 'number' },

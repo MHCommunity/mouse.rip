@@ -33,7 +33,7 @@ Use [game search](https://api.mouse.rip/search?q=sb) for names or abbreviations 
 - What should I buy next? Ask for rank, budget and owned gear. Read [trap progression](https://mouse.rip/guides/trap-progression.md), compare setups and check [market prices](https://api.mouse.rip/markethunt/prices) with trade dates. Guides reflect their authors' strategies and publication dates.
 - Can I guarantee a catch? Check minimum luck for the chosen power type. For example, [calculate against Acolyte](https://api.mouse.rip/catch-rate?mouse=acolyte&power=1000&luck=10&power_type=forgotten) using total equipped stats. The API catch_rate is a fraction.
 
-Attraction is the chance of encountering a mouse. Catch probability for one mouse is conditional on attracting it. Drop likelihood is conditional on catching it. Average quantity per catch can exceed one. Do not multiply an already attraction-weighted overall rate by attraction again.
+Attraction is the chance of encountering a mouse. Catch probability for one mouse is conditional on attracting it. Drop likelihood is conditional on catching it. Average quantity per catch can exceed one. The estimator reports catch rate per encounter. Multiply that fraction by encounters per 100 hunts to get catches per 100 hunts. The reported catches per 100 hunts already include attraction.
 
 Site data is a snapshot. Check [API versions](https://api.mouse.rip/versions) for changes and use current API results when freshness matters. Never request account credentials or assume access to a hunter's inventory.
 `;

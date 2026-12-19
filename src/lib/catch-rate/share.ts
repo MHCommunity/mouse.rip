@@ -46,7 +46,7 @@ export function sharedEstimate(catalog: Catalog, params: URLSearchParams) {
     rate: percent(overall.catchRate * 100),
     items,
   };
-  return { card, query: setupToParams(setup).toString() };
+  return { card, overall, query: setupToParams(setup).toString() };
 }
 
 export type EstimateCard = NonNullable<ReturnType<typeof sharedEstimate>>['card'];

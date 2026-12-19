@@ -25,6 +25,10 @@ export function isOpenNow(name: string): boolean {
   return !isEventLocation(name) || RUNNING.has(name);
 }
 
+export function locationWithAvailability(name: string): string {
+  return isOpenNow(name) ? name : name + ' (event area, closed at last update)';
+}
+
 /**
  * Rows at locations open now, or every row when there are none. An event that isn't running is a poor answer to
  * "where do I get this" when somewhere else works, but it's the right one for a mouse that lives only there.

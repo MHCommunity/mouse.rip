@@ -29,6 +29,8 @@ export interface RankedSetup {
   /** '' for no charm. */
   charm: string;
   trap: Trap;
+  /** Encounters per 100 hunts. */
+  attraction: number;
   /** Catches per 100 hunts of everything the setup attracts. */
   catches: number;
   /** Share of attracted mice caught, 0–1. */
@@ -117,6 +119,7 @@ function evaluate(setup: Setup, catalog: Catalog, population: Population, goal: 
     base: setup.base,
     charm: setup.charm,
     trap,
+    attraction: attracted,
     catches: caught,
     catchRate: attracted > 0 ? caught / attracted : 0,
     points,

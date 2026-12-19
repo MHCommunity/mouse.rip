@@ -21,6 +21,7 @@ import { loadCatchRateData } from '@/lib/client-index';
 import { buildCatalog, type Catalog } from '@/lib/catch-rate/data';
 import type { Extras, Setup } from '@/lib/catch-rate/engine';
 import {
+  EXTRA_LIMITS,
   applyChanges,
   cheeseChoices,
   cheeseType,
@@ -371,7 +372,7 @@ export function ExtrasCard({
         key="battery"
         label="Battery"
         value={extras.battery}
-        max={10}
+        max={EXTRA_LIMITS.battery}
         onChange={(v) => onExtra('battery', v)}
       />,
     );
@@ -379,8 +380,18 @@ export function ExtrasCard({
   if (location === 'fort_rox') {
     fields.push(
       <div key="fort" className="grid grid-cols-2 gap-3">
-        <LevelSelect label="Ballista" value={extras.ballista} max={3} onChange={(v) => onExtra('ballista', v)} />
-        <LevelSelect label="Cannon" value={extras.cannon} max={3} onChange={(v) => onExtra('cannon', v)} />
+        <LevelSelect
+          label="Ballista"
+          value={extras.ballista}
+          max={EXTRA_LIMITS.ballista}
+          onChange={(v) => onExtra('ballista', v)}
+        />
+        <LevelSelect
+          label="Cannon"
+          value={extras.cannon}
+          max={EXTRA_LIMITS.cannon}
+          onChange={(v) => onExtra('cannon', v)}
+        />
       </div>,
     );
     if (stage === 'Heart of the Meteor') {
@@ -391,7 +402,7 @@ export function ExtrasCard({
           hint="%"
           value={extras.meteorWidth ?? 100}
           min={0}
-          max={100}
+          max={EXTRA_LIMITS.meteor}
           onChange={(v) => onExtra('meteorWidth', v)}
         />,
       );
@@ -405,7 +416,7 @@ export function ExtrasCard({
         hint="0–175%"
         value={extras.amplifier ?? 100}
         min={0}
-        max={175}
+        max={EXTRA_LIMITS.amp}
         onChange={(v) => onExtra('amplifier', v)}
       />,
     );
@@ -418,7 +429,7 @@ export function ExtrasCard({
         hint="0–50"
         value={extras.salt ?? 0}
         min={0}
-        max={50}
+        max={EXTRA_LIMITS.salt}
         onChange={(v) => onExtra('salt', v)}
       />,
     );
@@ -437,7 +448,7 @@ export function ExtrasCard({
           hint="%"
           value={extras.zokorWidth ?? 100}
           min={0}
-          max={100}
+          max={EXTRA_LIMITS.zokor_width}
           onChange={(v) => onExtra('zokorWidth', v)}
         />,
       );
@@ -465,7 +476,7 @@ export function ExtrasCard({
         hint="Prestige or Hailstone Singularity Base"
         value={extras.umbraFloor}
         min={0}
-        max={200}
+        max={EXTRA_LIMITS.umbra}
         onChange={(v) => onExtra('umbraFloor', v)}
       />,
     );
@@ -485,7 +496,7 @@ export function ExtrasCard({
           hint="%"
           value={extras.golemCharge ?? 100}
           min={0}
-          max={100}
+          max={EXTRA_LIMITS.golem_charge}
           onChange={(v) => onExtra('golemCharge', v)}
         />
       </div>,
@@ -522,7 +533,7 @@ export function ExtrasCard({
         hint="Father Winter's Timepiece: 2,000 power each"
         value={extras.acolyteCatches}
         min={0}
-        max={99}
+        max={EXTRA_LIMITS.acolytes}
         onChange={(v) => onExtra('acolyteCatches', v)}
       />,
     );

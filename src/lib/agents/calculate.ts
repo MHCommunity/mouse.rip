@@ -1,13 +1,20 @@
-import { getAllMice, getCatchRateData, getMouseBySlug, mouseSlug, prepareGameData } from '../game-data';
+import {
+  getAllMice,
+  getCatchRateData,
+  getMapPlannerData,
+  getMouseBySlug,
+  mouseSlug,
+  prepareGameData,
+} from '../game-data';
 import { minlucksByValue, powerTypeSetLabel } from '../power-types';
 import { buildCatalog, type Catalog } from '../catch-rate/data';
-import { applyChanges, setupFromParams, setupToParams } from '../catch-rate/options';
+import { EXTRA_LIMITS, applyChanges, setupFromParams, setupToParams } from '../catch-rate/options';
 import { sharedEstimate, percent } from '../catch-rate/share';
 import { bestSetups } from '../catch-rate/best-setup';
 import { rankUp } from '../rank-up';
 import { getTitles } from '../site-data';
 import { WISDOM_BY_TITLE } from '../titles';
-import { buildPlan, rankSetups, type PlannerData } from '../map-plan';
+import { buildPlan, rankSetups } from '../map-plan';
 import { reorderFloors } from '@/app/valour-rift-floors/calc';
 import { calculateFinalEssences, computeCraftables, ESSENCES } from '@/app/essence-calculator/calc';
 import { calculateStrategies } from '@/app/queso-pump-calculator/calc';
@@ -16,12 +23,20 @@ import { battery } from '@/app/furoma-rift-calculator/calc';
 import { drainHunts } from '@/app/bristle-woods-sand-calculator/calc';
 import { MIN_LEVEL, resolveUpgrades, PARTS, type Part } from '@/app/fort-rox-calculator/calc';
 import { simulate, TILES, type Tile } from '@/app/floating-islands-calculator/calc';
-import { readAsset } from './assets';
+import { GOLEM_GUARDIAN_TYPES, ISLE_IDOL_SKINS } from '../catch-rate/special';
+import { locationWithAvailability } from '../event-locations';
 import { origin } from './http';
 import { calculators } from './tools';
 
 let catalog: Catalog | undefined;
-let planner: PlannerData | undefined;
+function huntRates({ attraction, catches, catchRate }: { attraction: number; catches: number; catchRate: number }) {
+  return [
+    percent(catchRate * 100) + ' estimated catch rate per encounter',
+    percent(attraction) + ' attraction',
+    catches.toFixed(1) + ' catches per 100 hunts',
+  ].join(' · ');
+}
+
 export class InvalidInput extends Error {}
 function check(ok: unknown): asserts ok {
   if (!ok) throw new InvalidInput();
@@ -37,7 +52,20 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
   const inputs = new Set(new URLSearchParams(spec[0]).keys());
   if (tool === 'rank-up-calculator') inputs.add('target');
   if (tool === 'catch-rate-estimator' || tool === 'best-setup') {
-    for (const key of setupToParams(setupFromParams(q)).keys()) inputs.add(key);
+    // The UI parser normalizes old bookmarks and clamps out-of-range bonuses.
+    // Reject lossy conversions here so the answer describes exactly what was requested.
+    const parsed = setupFromParams(q);
+    for (const [key, value] of setupToParams(parsed)) {
+      check(q.get(key) === value);
+      inputs.add(key);
+    }
+    for (const key of ['bonus_luck', 'bonus_power', 'codex', 'empowered']) if (q.get(key) === '0') inputs.add(key);
+    if (parsed.manual) check(!q.has('bonus_luck') && !q.has('bonus_power') && !q.has('bonuses'));
+    for (const [key, max] of Object.entries(EXTRA_LIMITS)) {
+      if (q.has(key)) amount(q.get(key), 0, max);
+    }
+    if (q.has('golem_type')) check(Object.hasOwn(GOLEM_GUARDIAN_TYPES, q.get('golem_type')!));
+    if (q.has('isle_idol')) check(Object.hasOwn(ISLE_IDOL_SKINS, q.get('isle_idol')!));
     inputs.add('stage');
     inputs.add('gs');
     check(!q.has('gs') || ['0', '1'].includes(q.get('gs')!));
@@ -62,6 +90,7 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
         raw.location &&
           raw.cheese &&
           setup.cheese === raw.cheese &&
+          setup.empowered === raw.empowered &&
           (!q.has('stage') || setup.stage === raw.stage) &&
           (!raw.charm || data.charms.has(raw.charm)),
       );
@@ -76,7 +105,7 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
         const { card, query } = estimate;
         return [
           [card.location, card.stage, ...card.items.map((i) => i.name)].filter(Boolean).join(' · '),
-          card.rate + ' estimated catch rate',
+          huntRates(estimate.overall),
           '[Open this setup](' + origin + '/catch-rate-estimator/s?' + query + ')',
         ];
       }
@@ -93,7 +122,7 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
       check(results.length);
       return results.map(
         (r) =>
-          percent(r.catchRate * 100) +
+          huntRates(r) +
           ' · [' +
           data.weapons.get(r.weapon)?.name +
           ' + ' +
@@ -118,22 +147,42 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
       ];
     }
     case 'map-planner': {
-      await prepareGameData(['mice.json']);
+      await prepareGameData(['mice.json', 'map-planner.json']);
       const types = new Set(values('mice').map(mouseSlug));
       const mice = getAllMice().filter((m) => types.has(mouseSlug(m.type)));
       check(mice.length === types.size);
-      planner ??= JSON.parse(await readAsset('/planner.json')) as PlannerData;
-      const plan = buildPlan(mice, planner);
+      const plan = buildPlan(mice, getMapPlannerData());
+      const ranked = rankSetups(plan.setups, 'best');
+      // Reserve one place per clue before filling remaining slots with alternatives.
+      const covered = new Set<number>();
+      const selected = new Set<(typeof ranked)[number]>();
+      for (const setup of ranked) {
+        if (setup.mice.every(({ mouse }) => covered.has(mouse.id))) continue;
+        selected.add(setup);
+        for (const { mouse } of setup.mice) covered.add(mouse.id);
+      }
+      for (const setup of ranked) {
+        if (selected.size >= 10) break;
+        selected.add(setup);
+      }
       return [
-        ...rankSetups(plan.setups, 'best')
-          .slice(0, 10)
+        ...ranked
+          .filter((s) => selected.has(s))
           .map((s) =>
-            [s.location, s.stage, s.cheese, s.charm, s.mice.map((m) => m.mouse.name + ' ' + m.rate + '%').join(', ')]
+            [
+              locationWithAvailability(s.location),
+              s.stage,
+              s.cheese,
+              s.charm,
+              s.mice.map((m) => m.mouse.name + ' ' + m.rate + '%').join(', '),
+            ]
               .filter(Boolean)
               .join(' · '),
           ),
         ...[...plan.guaranteed, ...plan.hard].map((r) =>
-          [r.mouse.name, r.location, r.stage, r.cheese, r.charm, r.rate + '%'].filter(Boolean).join(' · '),
+          [r.mouse.name, locationWithAvailability(r.location), r.stage, r.cheese, r.charm, r.rate + '%']
+            .filter(Boolean)
+            .join(' · '),
         ),
         ...plan.noData.map((m) => m.name + ' · no samples'),
       ];
@@ -181,10 +230,10 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
         useQpc: false,
       }).map((r) => r.name + ' · ' + r.hunts + ' hunts · ' + r.blandQueso + ' Bland Queso');
     case 'moussu-picchu-calculator':
-      return [
-        vinesFor(n('dragonvine'), false) + ' vines without Magic Essence',
-        vinesFor(n('dragonvine'), true) + ' vines with Magic Essence',
-      ];
+      return [false, true].map((magic) => {
+        const count = vinesFor(n('dragonvine'), magic);
+        return count + ' Arcanevines and ' + count + ' Shadowvines ' + (magic ? 'with' : 'without') + ' Magic Essence';
+      });
     case 'furoma-rift-calculator': {
       const b = battery(n('level', 1, 10));
       return [

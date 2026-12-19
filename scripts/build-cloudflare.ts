@@ -14,14 +14,14 @@ if (build.exitCode !== 0) process.exit(build.exitCode);
 const assetDir = join('.open-next/assets', WORKER_GAME_DATA_PATH);
 mkdirSync(assetDir, { recursive: true });
 
-for (const file of [...ITEM_PAGE_DATA, ...MOUSE_PAGE_DATA]) {
+for (const file of [...ITEM_PAGE_DATA, ...MOUSE_PAGE_DATA, 'map-planner.json']) {
   copyFileSync(join('src/data/generated', file), join(assetDir, file));
 }
 
 const destination = join('.open-next/assets', assetRoot);
 const pages: string[] = JSON.parse(readFileSync('build/agents/manifest.json', 'utf8'));
 const buckets = new Map<string, Record<string, string>>();
-for (const file of [...pages, '/manifest.json', '/search-records.json', '/planner.json']) {
+for (const file of [...pages, '/manifest.json', '/search-records.json']) {
   const key = bucketFor(file);
   if (key === file) {
     mkdirSync(dirname(destination + file), { recursive: true });

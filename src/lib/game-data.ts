@@ -22,6 +22,7 @@ import type {
   MouseMapRow,
   SetupLoot,
 } from '@/types';
+import type { PlannerData } from './map-plan';
 import type { RawCatchRateData } from '@/lib/catch-rate/data';
 import { withoutIrrelevantCharms } from '@/lib/attraction';
 import { currentMapRows } from '@/lib/mouse-maps';
@@ -276,6 +277,8 @@ export function getMouseDrops(mouseId: number): MouseDrop[] {
     locations: preferOpen(row.locations, (name) => name),
   }));
 }
+
+export const getMapPlannerData = lazy(() => readJson<PlannerData>('map-planner.json'));
 
 const getCatchRate = lazy(() => readJson<RawCatchRateData>('catch-rate.json'));
 

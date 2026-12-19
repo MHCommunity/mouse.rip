@@ -2,7 +2,7 @@ import type { GameItem, Mouse } from '@/types';
 import { cleanDescription } from '@/utils';
 import { adventure, titleAchievement } from '../adventures';
 import { bestAttractionRow, formatAttractionRate } from '../attraction';
-import { isOpenNow } from '../event-locations';
+import { locationWithAvailability as area } from '../event-locations';
 import {
   getAllGameItems,
   getAllMice,
@@ -42,7 +42,6 @@ const join = (...parts: (string | undefined | false)[]) => parts.filter(Boolean)
 const link = (title: string, path?: string) => (path ? '[' + title + '](' + path + ')' : title);
 const mouseLink = (mouse: Mouse) => link(mouse.name, '/mice/' + mouseSlug(mouse.type));
 const itemLink = (item: { name: string; type: string }) => link(itemDisplayName(item), '/items/' + itemSlug(item.type));
-const area = (name: string) => name + (isOpenNow(name) ? '' : ' (event area, closed at last update)');
 const api = 'https://api.mouse.rip';
 const sample =
   '[MHCT](https://mhct.win/) samples are observations. Event access can change. Missing records mean unknown.';

@@ -20,4 +20,4 @@ export const MOUSE_PAGE_DATA = [
   'catch-rate.json',
 ] as const;
 
-export type EntityDataFile = (typeof ITEM_PAGE_DATA)[number] | (typeof MOUSE_PAGE_DATA)[number];
+export type EntityDataFile = 'map-planner.json' | (typeof ITEM_PAGE_DATA)[number] | (typeof MOUSE_PAGE_DATA)[number];
