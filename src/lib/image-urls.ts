@@ -32,12 +32,23 @@ export function itemImageUrl(
   return `${IMAGE_ORIGIN}/images/items/${folder}/${slug}.png`;
 }
 
-export function mouseImageUrl(typeOrSlug: string, size: 'large' | 'square' | 'thumbnail' = 'thumbnail'): string {
-  return `${IMAGE_ORIGIN}/images/mice/${size}/${assetSlug(typeOrSlug)}.png`;
+/**
+ * A mouse's picture. `card` is the square picture at 160px, as WebP: for a spot bigger than the 50px thumbnail fills
+ * sharply, where the 700px square would be a couple of hundred kilobytes for a small box.
+ */
+export function mouseImageUrl(
+  typeOrSlug: string,
+  size: 'large' | 'square' | 'card' | 'thumbnail' = 'thumbnail',
+): string {
+  return `${IMAGE_ORIGIN}/images/mice/${size}/${assetSlug(typeOrSlug)}.${size === 'card' ? 'webp' : 'png'}`;
 }
 
-export function mouseGroupImageUrl(groupId: string): string {
-  return `${IMAGE_ORIGIN}/images/mice/groups/${assetSlug(groupId)}.jpg`;
+/**
+ * A mouse group's banner. Pages show the WebP copy, which is about a third of the size. Social cards and structured
+ * data take the JPEG: the card renderer can't read WebP, and not every crawler can.
+ */
+export function mouseGroupImageUrl(groupId: string, format: 'webp' | 'jpg' = 'webp'): string {
+  return `${IMAGE_ORIGIN}/images/mice/groups/${assetSlug(groupId)}.${format}`;
 }
 
 export function locationImageUrl(locationId: string): string {

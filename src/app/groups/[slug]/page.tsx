@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     image: ogCard({
       title: group.name,
       subtitle: formatCount(group.mouse_ids.length, 'mouse', 'mice'),
-      banner: mouseGroupImageUrl(group.id),
+      banner: mouseGroupImageUrl(group.id, 'jpg'),
       accent: 'emerald',
     }),
   });
@@ -59,7 +59,7 @@ export default async function GroupPage({ params }: { params: Promise<{ slug: st
         name={group.name}
         description={group.description ? cleanDescription(group.description) : undefined}
         path={`/groups/${slug}`}
-        image={group.banner ? mouseGroupImageUrl(group.id) : undefined}
+        image={group.banner ? mouseGroupImageUrl(group.id, 'jpg') : undefined}
         entries={mice.map((mouse) => {
           const mouseUrlSlug = mouseSlug(mouse.type);
           return {

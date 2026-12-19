@@ -406,7 +406,7 @@ export function SearchDialog({
                     <div className="flex items-start gap-3">
                       {answer.image && (
                         <GameImage
-                          src={answer.image.replace('/thumbnail/', '/square/')}
+                          src={answer.image.replace(/\/thumbnail\/(.+)\.png$/, '/card/$1.webp')}
                           className="size-14 shrink-0 rounded-md bg-white object-contain"
                         />
                       )}

@@ -85,7 +85,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const groupRoutes = getAllMiceGroups().map((group) => ({
     url: `${BASE_URL}/groups/${group.id}`,
-    ...(group.banner ? { images: [mouseGroupImageUrl(group.id)] } : {}),
+    ...(group.banner ? { images: [mouseGroupImageUrl(group.id, 'jpg')] } : {}),
     changeFrequency: 'weekly' as const,
     priority: 0.5,
   }));

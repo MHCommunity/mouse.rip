@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { itemArtwork } from '../src/lib/image-urls.ts';
-import { compressImage, folderOf } from './compress-image.js';
+import { WEBP_COPIES, compressImage, folderOf, webpCopy } from './compress-image.js';
 import { imageType } from './image-signature.js';
 import { itemIcon } from './item-icon.js';
 
@@ -131,6 +131,12 @@ function wantedImages({ mice, items, groups, environments, regions }) {
     for (const size of ['large', 'square', 'thumbnail']) {
       want(mouse.images?.[size], imagePath(mouse.type, 'mice', size, 'png'));
     }
+    // A 160px copy of the square picture. The bucket's own copy comes first; a new mouse's isn't there yet.
+    const square = imagePath(mouse.type, 'mice', 'square', 'png');
+    want(
+      [square && `https://i.mouse.rip/${square}`, mouse.images?.square],
+      imagePath(mouse.type, 'mice', 'card', 'webp'),
+    );
   }
 
   for (const item of items) {
@@ -155,7 +161,11 @@ function wantedImages({ mice, items, groups, environments, regions }) {
   }
 
   for (const group of groups) {
-    want(group.banner, imagePath(group.id, 'mice', 'groups', 'jpg'));
+    const banner = imagePath(group.id, 'mice', 'groups', 'jpg');
+    want(group.banner, banner);
+    // The pages show a WebP copy; the JPEG stays for social cards.
+    if (group.banner)
+      want([banner && `https://i.mouse.rip/${banner}`, group.banner], imagePath(group.id, 'mice', 'groups', 'webp'));
   }
 
   for (const environment of environments) {
@@ -200,9 +210,12 @@ async function saveImages(entries, directory) {
           console.error(`No source found for ${key}`);
           continue;
         }
+        const folder = folderOf(key);
         const data = key.startsWith(ICON_DIR)
-          ? await itemIcon(downloaded, folderOf(key) === ICON_DIR + 'trap')
-          : await compressImage(downloaded, folderOf(key));
+          ? await itemIcon(downloaded, folder === ICON_DIR + 'trap')
+          : key.endsWith('.webp') && folder in WEBP_COPIES
+            ? await webpCopy(downloaded, folder)
+            : await compressImage(downloaded, folder);
         const file = path.join(directory, key);
         await fs.promises.mkdir(path.dirname(file), { recursive: true });
         await fs.promises.writeFile(file, data);

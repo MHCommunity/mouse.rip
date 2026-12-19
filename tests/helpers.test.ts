@@ -89,7 +89,9 @@ describe('links', () => {
     expect(itemImageUrl('super_brie_cheese', 'trap')).toBe(
       'https://i.mouse.rip/images/items/trap/super-brie-cheese.png',
     );
-    expect(mouseGroupImageUrl('event_mice')).toBe('https://i.mouse.rip/images/mice/groups/event-mice.jpg');
+    expect(mouseGroupImageUrl('event_mice')).toBe('https://i.mouse.rip/images/mice/groups/event-mice.webp');
+    expect(mouseGroupImageUrl('event_mice', 'jpg')).toBe('https://i.mouse.rip/images/mice/groups/event-mice.jpg');
+    expect(mouseImageUrl('glazed', 'card')).toBe('https://i.mouse.rip/images/mice/card/glazed.webp');
     expect(locationImageUrl('town_of_gnawnia')).toBe('https://i.mouse.rip/images/locations/town-of-gnawnia.png');
     expect(titleImageUrl('lord_lady')).toBe('/images/titles/lord-lady.png');
   });

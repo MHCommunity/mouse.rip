@@ -11,7 +11,7 @@ type GameImageProps = React.ComponentPropsWithoutRef<'img'> & {
 function imageSources(src: GameImageProps['src']) {
   if (typeof src !== 'string') return [src];
   const match =
-    /^(?:https:\/\/i\.mouse\.rip)?\/images\/(items|mice)\/(?:icons\/)?(large|square|thumbnail|trap)(\/[^/]+)\.(?:png|webp)$/.exec(
+    /^(?:https:\/\/i\.mouse\.rip)?\/images\/(items|mice)\/(?:icons\/)?(large|square|card|thumbnail|trap)(\/[^/]+)\.(?:png|webp)$/.exec(
       src,
     );
   if (!match) return [src];
@@ -19,7 +19,9 @@ function imageSources(src: GameImageProps['src']) {
   const [, kind, size, name] = match;
   const file = name + '.png';
   const root = 'https://i.mouse.rip/images/' + kind + '/';
-  if (kind === 'mice') return [src, root + (size === 'thumbnail' ? 'large' : 'thumbnail') + file];
+  // A new mouse may not have its 160px card yet; the full square picture is the same crop.
+  if (kind === 'mice')
+    return [src, root + (size === 'thumbnail' ? 'large' : size === 'card' ? 'square' : 'thumbnail') + file];
 
   // A newly added item may reach the game data before its icon has been published.
   return [...new Set([src, root + size + file, root + 'large' + file, root + 'thumbnail' + file])];
@@ -34,7 +36,7 @@ function Artwork({ className, alt = '', fallback, src, onError, ...props }: Game
   const [attempt, setAttempt] = useState(0);
   const sources = imageSources(src);
   // Mouse thumbnails have their own square frame. Keep it even when we retry with the large artwork.
-  const mouseThumbnail = typeof src === 'string' && /\/images\/mice\/(thumbnail|square)\//.test(src);
+  const mouseThumbnail = typeof src === 'string' && /\/images\/mice\/(thumbnail|square|card)\//.test(src);
 
   if (attempt >= sources.length) {
     if (fallback) return <>{fallback}</>;

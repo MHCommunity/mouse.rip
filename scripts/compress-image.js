@@ -9,6 +9,26 @@ export const MAX_SIZE = {
   'images/mice/large': 666,
 };
 
+/**
+ * Folders whose pictures are smaller WebP copies of another folder's, made here rather than fetched as they are.
+ * `size` is the longest side in pixels; left out, the picture keeps its size.
+ */
+export const WEBP_COPIES = {
+  // The square mouse picture at 160px, for spots the 50px thumbnail is too small for (see mouseImageUrl).
+  'images/mice/card': { size: 160, quality: 80 },
+  // Group banners. The JPEGs stay for social cards, which can't read WebP.
+  'images/mice/groups': { quality: 72 },
+};
+
+/** The WebP copy for one of the WEBP_COPIES folders. */
+export async function webpCopy(bytes, folder) {
+  const { size, quality } = WEBP_COPIES[folder];
+  const { default: sharp } = await import('sharp');
+  const image = sharp(bytes);
+  if (size) image.resize({ width: size, height: size, fit: 'inside', withoutEnlargement: true });
+  return image.webp({ quality }).toBuffer();
+}
+
 /** The folder of a bucket path, like "images/items/large" for "images/items/large/sb-supply-pack.png". */
 export function folderOf(key) {
   return key.slice(0, key.lastIndexOf('/'));
