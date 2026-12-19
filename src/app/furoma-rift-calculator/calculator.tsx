@@ -486,7 +486,7 @@ function Calculator({
                 {entries.base && entries.base !== ATTUNED_INDUCTION_BASE && (
                   <p className={hintClasses}>
                     The <PageLink href={itemPath(ATTUNED_INDUCTION_BASE)}>Attuned Enerchi Induction Base</PageLink> adds
-                    3 Enerchi and a Battery Fragment to every catch that drops some.
+                    3 Enerchi when a mouse drops Enerchi and 1 Battery Fragment when it drops fragments.
                   </p>
                 )}
               </fieldset>
@@ -603,7 +603,7 @@ function Calculator({
                   </label>
                   <span className={hintClasses} id="rate-source">
                     {!valid ? (
-                      'Enter a number that is 0 or more.'
+                      'Enter 0 or more.'
                     ) : measured !== '' ? (
                       <>
                         Using your average, including bonuses and misses.{' '}

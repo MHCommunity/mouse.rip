@@ -142,7 +142,7 @@ export function RankUpCalculator({
   const [failedTry, setFailedTry] = useState<number | null>(null);
   const miceFailed = failedTry === tries;
 
-  // Fetch the list once the field is used, or when a link or a saved visit arrives with a mouse filled in.
+  // A link or saved visit can supply a mouse before the hunter touches the field.
   useEffect(() => {
     if (mice || !(wantsMice || mouseName)) return;
     let current = true;

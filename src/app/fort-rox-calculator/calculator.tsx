@@ -668,9 +668,8 @@ function UpgradeList({
     setOrder(order);
   };
 
-  // A moved row's buttons are new to the keyboard user's place, so focus follows the row rather than staying put.
-  // A removed row takes its focused button with it, so focus goes to the row that takes its place, or to the first
-  // Add button once the list is empty.
+  // Keyboard focus follows a moved upgrade so the hunter can move it again. Removing it also removes the
+  // focused button, so focus goes to a neighboring row or the first Add button if the list is empty.
   const buttons = useRef(new Map<string, HTMLButtonElement>());
   const pendingFocus = useRef<
     | { kind: 'move'; id: number; direction: MoveDirection }
