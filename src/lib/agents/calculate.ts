@@ -8,10 +8,10 @@ import {
 } from '../game-data';
 import { minlucksByValue, powerTypeSetLabel } from '../power-types';
 import { buildCatalog, type Catalog } from '../catch-rate/data';
-import { EXTRA_LIMITS, applyChanges, setupFromParams, setupToParams } from '../catch-rate/options';
+import { EXTRA_LIMITS, ZERO_DEFAULTS, applyChanges, setupFromParams, setupToParams } from '../catch-rate/options';
 import { sharedEstimate, percent } from '../catch-rate/share';
 import { bestSetups } from '../catch-rate/best-setup';
-import { rankUp } from '../rank-up';
+import { findMouseByName, rankUp } from '../rank-up';
 import { getTitles } from '../site-data';
 import { WISDOM_BY_TITLE } from '../titles';
 import { buildPlan, rankSetups } from '../map-plan';
@@ -22,7 +22,7 @@ import { vinesFor } from '@/app/moussu-picchu-calculator/calc';
 import { battery } from '@/app/furoma-rift-calculator/calc';
 import { drainHunts } from '@/app/bristle-woods-sand-calculator/calc';
 import { MIN_LEVEL, resolveUpgrades, PARTS, type Part } from '@/app/fort-rox-calculator/calc';
-import { simulate, TILES, type Tile } from '@/app/floating-islands-calculator/calc';
+import { DROPS, simulate, TILES, type Tile } from '@/app/floating-islands-calculator/calc';
 import { GOLEM_GUARDIAN_TYPES, ISLE_IDOL_SKINS } from '../catch-rate/special';
 import { locationWithAvailability } from '../event-locations';
 import { origin } from './http';
@@ -36,6 +36,19 @@ function huntRates({ attraction, catches, catchRate }: { attraction: number; cat
     catches.toFixed(1) + ' catches per 100 hunts',
   ].join(' · ');
 }
+
+/** A mouse by game type, page slug, or name: "acolyte", "Acolyte", and "Acolyte Mouse" are the same mouse. */
+function findMouse(value: string) {
+  const wanted = value.trim().toLowerCase();
+  const mice = getAllMice();
+  return (
+    getMouseBySlug(mouseSlug(wanted).replaceAll(' ', '-')) ??
+    findMouseByName(mice, wanted) ??
+    findMouseByName(mice, wanted + ' mouse')
+  );
+}
+
+const FORT_ROX_COSTS = { howlite: 'Howlite', bloodstone: 'Bloodstone', gold: 'gold' } as const;
 
 export class InvalidInput extends Error {}
 function check(ok: unknown): asserts ok {
@@ -59,7 +72,7 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
       check(q.get(key) === value);
       inputs.add(key);
     }
-    for (const key of ['bonus_luck', 'bonus_power', 'codex', 'empowered']) if (q.get(key) === '0') inputs.add(key);
+    for (const key of ZERO_DEFAULTS) if (q.get(key) === '0') inputs.add(key);
     if (parsed.manual) check(!q.has('bonus_luck') && !q.has('bonus_power') && !q.has('bonuses'));
     for (const [key, max] of Object.entries(EXTRA_LIMITS)) {
       if (q.has(key)) amount(q.get(key), 0, max);
@@ -136,7 +149,7 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
     }
     case 'minlucks': {
       await prepareGameData(['mice.json']);
-      const m = getMouseBySlug(mouseSlug(q.get('mouse') ?? ''));
+      const m = findMouse(q.get('mouse') ?? '');
       check(m);
       const rows = minlucksByValue(m.minlucks);
       return [
@@ -148,9 +161,9 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
     }
     case 'map-planner': {
       await prepareGameData(['mice.json', 'map-planner.json']);
-      const types = new Set(values('mice').map(mouseSlug));
-      const mice = getAllMice().filter((m) => types.has(mouseSlug(m.type)));
-      check(mice.length === types.size);
+      const wanted = new Set(values('mice').map((name) => findMouse(name)?.id));
+      check(!wanted.has(undefined));
+      const mice = getAllMice().filter((m) => wanted.has(m.id));
       const plan = buildPlan(mice, getMapPlannerData());
       const ranked = rankSetups(plan.setups, 'best');
       // Reserve one place per clue before filling remaining slots with alternatives.
@@ -256,8 +269,8 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
       check(!beyondMax.length);
       return [
         ...upgrades.map((r) => r.name),
-        ...(['howlite', 'bloodstone', 'gold'] as const).map(
-          (key) => upgrades.reduce((a, r) => a + r[key], 0) + ' ' + key,
+        ...Object.entries(FORT_ROX_COSTS).map(
+          ([key, name]) => upgrades.reduce((a, r) => a + r[key as keyof typeof FORT_ROX_COSTS], 0) + ' ' + name,
         ),
       ];
     }
@@ -275,7 +288,7 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
       });
       return [
         'Hunts to treasure · ' + (sim.milestones.treasure ?? 'not reached'),
-        ...Object.entries(sim.noRetreat.total).map(([k, v]) => k + ' · ' + Number(v).toFixed(2)),
+        ...DROPS.map(({ key, name }) => name + ' · ' + sim.noRetreat.total[key].toFixed(2)),
       ];
     }
     default:

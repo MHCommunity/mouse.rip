@@ -165,6 +165,15 @@ const EXTRA_PARAMS: { key: keyof Extras; param: string; kind: 'number' | 'flag' 
   { key: 'dragonsMight', param: 'dragons_might', kind: 'flag' },
 ];
 
+/** Parameters where 0 is the default, so a link leaves them out. */
+export const ZERO_DEFAULTS = [
+  'bonus_luck',
+  'bonus_power',
+  'codex',
+  'empowered',
+  ...EXTRA_PARAMS.filter(({ kind }) => kind === 'flag').map(({ param }) => param),
+];
+
 export const EMPTY_SETUP: Setup = {
   location: '',
   stage: '-',

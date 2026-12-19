@@ -26,8 +26,8 @@ const expected: Record<string, string[]> = {
   ],
   'furoma-rift-calculator': ['770 Enerchi from empty', '90 fragments'],
   'bristle-woods-sand-calculator': ['53.75 expected hunts'],
-  'fort-rox-calculator': ['Howlite Wall', '24 howlite', '5 bloodstone'],
-  'floating-islands-calculator': ['Hunts to treasure · 43', 'glass · 87.60'],
+  'fort-rox-calculator': ['Howlite Wall', '24 Howlite', '5 Bloodstone', '105000 gold'],
+  'floating-islands-calculator': ['Hunts to treasure · 43', 'Sky Glass · 87.60', "Corsair's Curd · 0.00"],
 };
 for (const [tool, [query]] of calculators) {
   test('published example for ' + tool, async () => {
@@ -95,4 +95,23 @@ test('reject setup values the interactive parser would silently change', async (
   expect((await calculate('catch-rate-estimator', new URLSearchParams(gear + 'bonus_luck=5'))).join(' ')).toContain(
     'bonus_luck=5',
   );
+});
+
+test('a parameter at its default gives the same answer as leaving it out', async () => {
+  const run = async (q: string) => (await calculate('catch-rate-estimator', new URLSearchParams(q))).join('\n');
+  const equipped = 'location=meadow&cheese=cheddar_cheese&weapon=acronym_weapon&base=rift_base';
+  const defaults = '&bonus_power=0&bonus_luck=0&codex=0&empowered=0&toothless=0&guards=0&dragons_might=0&gs=1';
+  expect(await run(equipped + defaults)).toBe(await run(equipped));
+  await expect(run(equipped + '&toothless=2')).rejects.toThrow(InvalidInput);
+  await expect(run(equipped + '&shield=0')).rejects.toThrow(InvalidInput);
+});
+
+test('a mouse can be named by type, page slug, or name', async () => {
+  const minlucks = (mouse: string) => calculate('minlucks', new URLSearchParams({ mouse }));
+  const acolyte = await minlucks('acolyte');
+  for (const name of ['Acolyte', 'Acolyte Mouse', ' acolyte mouse ']) expect(await minlucks(name)).toEqual(acolyte);
+  expect((await minlucks('Glazy'))[0]).toBe('Glazy Mouse');
+  const plan = (mice: string) => calculate('map-planner', new URLSearchParams({ mice }));
+  expect(await plan('Acolyte Mouse,Glazy,glazed')).toEqual(await plan('acolyte,glazed'));
+  await expect(plan('acolyte,No Such Mouse')).rejects.toThrow(InvalidInput);
 });

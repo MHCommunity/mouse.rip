@@ -31,6 +31,7 @@ import { formatNumber } from '@/utils';
 import {
   averageRerolls,
   bossCatchRate,
+  DROPS,
   FOUR_SHRINE_GOALS,
   HUNTS,
   islandRates,
@@ -40,7 +41,6 @@ import {
   TILE_LABELS,
   TILES,
   type Boss,
-  type Drops,
   type IslandMouse,
   type Phase,
   type Retreat,
@@ -64,13 +64,6 @@ const firstTdClasses =
   'py-3 pr-3 pl-4 text-left text-sm font-medium whitespace-nowrap text-zinc-950 sm:pl-6 dark:text-white';
 const tdClasses = 'whitespace-nowrap px-3 py-3 text-right text-sm tabular-nums text-zinc-600 dark:text-zinc-400';
 const strongClasses = 'font-semibold text-zinc-950 dark:text-white';
-
-const DROPS: { key: keyof Drops; name: string; href: string }[] = [
-  { key: 'glass', name: 'Sky Glass', href: '/items/floating-islands-cloud-gem-stat-item' },
-  { key: 'ore', name: 'Sky Ore', href: '/items/floating-islands-sky-ore-stat-item' },
-  { key: 'cloudCurd', name: 'Cloud Curd', href: '/items/cloud-curd-crafting-item' },
-  { key: 'corsairsCurd', name: "Corsair's Curd", href: '/items/sky-pirate-cheese-curd-crafting-item' },
-];
 
 const phaseLabel = (phase: Phase, boss: string, bossInText: string) =>
   ({ island: 'Island', warden: boss, 'past-warden': `Past the ${bossInText}`, treasure: 'Treasure' })[phase];

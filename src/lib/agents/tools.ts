@@ -14,12 +14,12 @@ export const calculators = new Map<string, [string, string]>([
       'Supply location, cheese and up to ten comma-separated weapon and base types each. Optionally supply stage and charm. Ranked by catch rate among the supplied gear.',
     ],
   ],
-  ['minlucks', ['mouse=acolyte', 'Supply the mouse type or page slug. Thresholds apply after attraction.']],
+  ['minlucks', ['mouse=acolyte', 'Supply the mouse type, page slug, or name. Thresholds apply after attraction.']],
   [
     'map-planner',
     [
       'mice=acolyte,glazed',
-      'Supply up to ten comma-separated mouse types. Plans use recorded attraction rates and assume successful catches.',
+      'Supply up to ten comma-separated mouse types or names. Plans use recorded attraction rates and assume successful catches.',
     ],
   ],
   [

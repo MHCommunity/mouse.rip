@@ -71,6 +71,13 @@ export interface Drops {
   corsairsCurd: number;
 }
 
+export const DROPS: { key: keyof Drops; name: string; href: string }[] = [
+  { key: 'glass', name: 'Sky Glass', href: '/items/floating-islands-cloud-gem-stat-item' },
+  { key: 'ore', name: 'Sky Ore', href: '/items/floating-islands-sky-ore-stat-item' },
+  { key: 'cloudCurd', name: 'Cloud Curd', href: '/items/cloud-curd-crafting-item' },
+  { key: 'corsairsCurd', name: "Corsair's Curd", href: '/items/sky-pirate-cheese-curd-crafting-item' },
+];
+
 export interface Retreat {
   /** Hunts before retreating, the first `hunts` rows; null when the sim never gets there. */
   hunts: number | null;
