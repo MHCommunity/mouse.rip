@@ -917,7 +917,7 @@ function Results({
           : earnings
             ? `Ranked by ${goal.kind} per hunt before bonuses.`
             : byRate
-              ? 'Ranked by catch rate, the share of the mice you attract that you catch. Attraction is not counted.'
+              ? 'Ranked by catch rate, the share of the mice you attract that you catch.'
               : 'Ranked by catches per hunt, including attraction.'}
         {tied > 1 &&
           (tied === results.length

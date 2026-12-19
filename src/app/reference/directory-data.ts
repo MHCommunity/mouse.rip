@@ -97,7 +97,7 @@ export function glossaryEntries() {
     ['CRE', 'Catch rate estimator', 'Estimates catches for your chosen location, cheese, and gear.'],
     ['FTA', 'Failure to attract', 'A hunt where no mouse visits your trap.'],
     ['FTC', 'Failure to catch', 'A mouse visits your trap and escapes.'],
-    ['Minluck', 'Minimum luck', 'The luck threshold for a guaranteed catch on an encounter in the standard model.'],
+    ['Minluck', 'Minimum luck', 'The least luck that guarantees a catch when a mouse visits under standard rules.'],
     ['LGS', 'Lucky Golden Shield', 'Adds 7 luck to your setup.'],
     ['MHCT', 'MouseHunt Community Tools', 'Hunt records contributed by players.'],
     ['MHI', 'MouseHunt Improved', 'A browser extension for MouseHunt.'],

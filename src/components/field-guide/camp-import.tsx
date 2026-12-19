@@ -27,15 +27,14 @@ export function CampImport({
         <div className={styles.box + ' mt-2'}>
           <p>
             At Camp, open the trap selector and choose mouse.rip → {rank ? 'Compare my gear' : 'Catch rates'} to load
-            your {rank ? 'owned gear' : 'current setup'}. If you have an older export, paste it here.
+            your {rank ? 'owned gear' : 'current setup'}.
           </p>
           <Textarea
             value={raw}
             aria-label="Camp export"
             rows={2}
             maxLength={100000}
-            placeholder="Paste your camp export"
-
+            placeholder="Or paste a saved camp export"
             onChange={(event) => {
               setRaw(event.target.value);
               setMessage('');

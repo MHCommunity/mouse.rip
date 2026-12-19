@@ -300,10 +300,11 @@ export function bestInSlotInTurns(setup: Setup, catalog: Catalog, goal: Goal, si
 }
 
 /**
- * How many winners bestInSlot will find over every trap, without that search: one weapon of each power type, and
- * the two traps that keep their own type under a power-type charm, against one base. A type has a winner when any
- * trap of that type catches something, and a plain trap of the type shows that as well as the best one does. A
- * page uses the count to hold the space the full results will take.
+ * Count the winners so the page can reserve space while bestInSlot searches every trap.
+ *
+ * A power type has a winner if any trap of that type can catch a mouse. Testing one weapon per type
+ * against one base is enough, except that two traps keep their own type under a power-type charm.
+ * The sample always includes both when available.
  */
 export function powerTypeCount(setup: Setup, catalog: Catalog, goal: Goal): number {
   const sample = new Map<string, string>();
