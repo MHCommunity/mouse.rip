@@ -29,7 +29,7 @@ export function GET() {
       </div>
 
       <div style={{ marginTop: '36px', fontSize: '46px', fontWeight: 600, color: '#392b38' }}>
-        MouseHunt Field Guide
+        MouseHunt guides, tools and resources
       </div>
     </div>,
     { width: 1200, height: 630 },

@@ -243,7 +243,8 @@
 }
 .hero h1 {
   font-size: clamp(2rem, 3.55vw, 3.375rem);
-  white-space: nowrap;
+  /* Long enough to take two lines beside the map; balanced so neither line is one word. */
+  text-wrap: balance;
 }
 .intro > p:first-of-type {
   font-size: clamp(0.98rem, 1.22vw, 1.115rem);

@@ -82,7 +82,7 @@ export default function Home() {
       <section className={styles.hero}>
         <div className={styles.wrap}>
           <div className={styles.intro}>
-            <h1>MouseHunt Field Guide</h1>
+            <h1>MouseHunt guides, tools and resources</h1>
             <p>
               {formatNumber(getAllMice().length)} mice, {formatNumber(getAllGameItems().length)} items and{' '}
               {getLocations().reduce((sum, region) => sum + region.locations.length, 0)} locations
