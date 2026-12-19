@@ -1,7 +1,7 @@
 import React from 'react';
 
-import { toolArt } from '@/components/field-guide/tools';
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import { pageIcons } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
 import { PageLink } from '@/components/page-link';
 
@@ -19,8 +19,8 @@ export const metadata = pageMetadata({
   path: '/trap-special-effects',
   image: ogCard({
     title: 'Trap effects',
-    icon: 'sparkles',
-    accent: 'green',
+    icon: 'cog',
+    accent: pageIcons['/trap-special-effects'].iconColor,
   }),
 });
 
@@ -82,17 +82,11 @@ export default function TrapSpecialEffectsPage() {
 
   return (
     <div>
-      <Breadcrumbs
-        items={[
-          { name: 'Home', href: '/' },
-          { name: 'Tools', href: '/tools' },
-          { name: 'Trap effects' },
-        ]}
-      />
+      <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Tools', href: '/tools' }, { name: 'Trap effects' }]} />
       <PageHeader
         title="Trap effects"
         description="Find where your trap, base or charm grants extra loot, triggers instacatches or changes attraction rates."
-        image={toolArt['trap-special-effects']}
+        {...pageIcons['/trap-special-effects']}
       />
 
       <EffectsBrowser {...props} />

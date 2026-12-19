@@ -1,7 +1,7 @@
 import React, { Suspense } from 'react';
 
-import { toolArt } from '@/components/field-guide/tools';
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import { pageIcons } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
 import { PageLink } from '@/components/page-link';
 
@@ -29,7 +29,7 @@ export default function BestSetupPage() {
       <PageHeader
         title="Best setup"
         description="Compare all traps or paste your gear list to rank the setups you own."
-        image={toolArt['best-setup']}
+        {...pageIcons['/best-setup']}
       />
       {/* Best Setup reads a shared link with useSearchParams, which needs a Suspense boundary to prerender. */}
       <Suspense fallback={<BestSetup syncUrl={false} />}>

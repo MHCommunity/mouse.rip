@@ -1,6 +1,6 @@
 import { itemImageUrl, locationImageUrl, mouseImageUrl, titleImageUrl } from '@/lib/image-urls';
 
-// Original game items, also used on the tool directory and in search.
+// Game artwork for location pages and reference cards.
 export const guideBook = '/images/field-guide/tome-of-wisdom-convertible.png';
 export const toolArt = {
   'catch-rates': '/images/field-guide/wooden-base-with-target.png',
@@ -35,23 +35,20 @@ export const toolArt = {
 export const fieldTools = [
   {
     href: '/catch-rate-estimator',
-    art: toolArt['catch-rates'],
     name: 'Catch rate estimator',
     detail: 'Odds by mouse and setup',
   },
-  { href: '/best-setup', art: toolArt['best-setup'], name: 'Best setup', detail: 'Compare your traps' },
-  { href: '/minlucks', art: toolArt.minlucks, name: 'Minlucks', detail: 'Luck needed per mouse' },
-  { href: '/map-planner', art: toolArt['map-planner'], name: 'Map planner', detail: 'Group clues by location' },
+  { href: '/best-setup', name: 'Best setup', detail: 'Compare your traps' },
+  { href: '/minlucks', name: 'Minlucks', detail: 'Luck needed per mouse' },
+  { href: '/map-planner', name: 'Map planner', detail: 'Group clues by location' },
   {
     href: '/rank-up-calculator',
-    art: toolArt['rank-up-calculator'],
     name: 'Rank-up calculator',
     detail: 'Wisdom to your next title',
   },
   {
     href: '/trap-special-effects',
-    art: toolArt['trap-special-effects'],
     name: 'Trap effects',
     detail: 'Find location bonuses',
   },
-];
+] as const;

@@ -1,14 +1,14 @@
 'use client';
 
 import { PowerTypeName, PowerTypeSet } from '@/components/power-type';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from '@/components/site-link';
 import clsx from 'clsx';
 
 import { ColorScaleBadge, MinluckLegend } from '@/components/color-scale-badge';
 import { Breadcrumbs } from '@/components/breadcrumbs';
-import { toolArt } from '@/components/field-guide/tools';
+import { luckIcon } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
 import { useRememberedCount } from '@/lib/use-remembered-count';
 import { formatNumber } from '@/utils';
@@ -65,7 +65,7 @@ function MouseRow({ mouse, power }: { mouse: SlimMouse; power: string | null }) 
           {mouse.name}
         </Link>
         {(mouse.group || mouse.subgroup) && (
-          <div className="mt-0.5 truncate text-sm text-zinc-600 dark:text-zinc-400">
+          <div className="mt-0.5 text-sm text-pretty text-zinc-600 dark:text-zinc-400">
             {mouse.group}
             {mouse.subgroup && ` (${mouse.subgroup})`}
           </div>
@@ -100,7 +100,7 @@ export default function MinLucksPage() {
       <PageHeader
         title="Minlucks"
         description="Minluck is the least luck you need to guarantee a catch if you attract the mouse. It varies by power type."
-        image={toolArt['minlucks']}
+        {...luckIcon}
       />
       {/* Until the link's filters are readable, show the page unfiltered rather than nothing. */}
       <Suspense fallback={<MinLucks initialQuery="" initialPower={null} syncUrl={false} />}>
@@ -132,7 +132,6 @@ function MinLucks({
   /** Off for the prerendered fallback, which mustn't rewrite a link it couldn't read. */
   syncUrl: boolean;
 }) {
-  const router = useRouter();
   const pathname = usePathname();
   const [mice, setMice] = useState<SlimMouse[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -195,8 +194,9 @@ function MinLucks({
     if (debouncedFilter.trim()) params.set('q', debouncedFilter.trim());
     if (power) params.set('power', power);
     const query = params.toString();
-    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
-  }, [debouncedFilter, power, pathname, router, syncUrl]);
+    // Written straight to the address bar: router.replace would ask the server for the page again on every change.
+    window.history.replaceState(null, '', query ? `${pathname}?${query}` : pathname);
+  }, [debouncedFilter, power, pathname, syncUrl]);
 
   const filteredMice = useMemo(() => {
     if (!mice) return [];
@@ -256,7 +256,9 @@ function MinLucks({
                 className={clsx(
                   'min-h-9 rounded-full px-3.5 text-sm font-medium focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500',
                   POWER_TYPE_CHIP[type],
-                  power === type ? 'ring-2 ring-zinc-900 dark:ring-white' : 'hover:brightness-95',
+                  power === type
+                    ? 'ring-2 ring-zinc-900 dark:ring-white'
+                    : 'hover:brightness-95 dark:hover:brightness-110',
                 )}
               >
                 <PowerTypeName type={type} />
@@ -275,7 +277,8 @@ function MinLucks({
         </div>
       </div>
 
-      <div className="mt-4">
+      {/* Tall enough for the footer to start off screen, so the list arriving doesn't push it down. */}
+      <div className="mt-4 min-h-svh">
         {loadFailed ? (
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
             Couldn't load the mouse list. Reload the page to try again.

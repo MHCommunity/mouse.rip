@@ -1,8 +1,7 @@
 import React from 'react';
 
-import { toolArt } from '@/components/field-guide/tools';
-
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import { pageIcons } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
 import { PageLink } from '@/components/page-link';
 import { getCatchRateData, getItemDrops } from '@/lib/game-data';
@@ -23,7 +22,7 @@ export default function FortRoxCalculatorPage() {
         items={[{ name: 'Home', href: '/' }, { name: 'Tools', href: '/tools' }, { name: 'Fort Rox calculator' }]}
       />
       <PageHeader
-        image={toolArt['fort-rox-calculator']}
+        {...pageIcons['/fort-rox-calculator']}
         title="Fort Rox calculator"
         description="Estimate how long your wall will last and plan your next upgrades."
       />

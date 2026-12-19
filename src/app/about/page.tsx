@@ -1,14 +1,14 @@
 import { Subheading } from '@/components/heading';
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import { pageIcons } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
 import { PageLink } from '@/components/page-link';
 import { pageMetadata } from '@/seo';
-import { mouseImageUrl } from '@/lib/image-urls';
 
 import React from 'react';
 
 export const metadata = pageMetadata({
-  title: 'About mouse.rip',
+  title: 'About',
   description:
     'MouseHunt players share guides, calculators and hunting records on mouse.rip. Look up mice, minlucks, item drops and Marketplace prices.',
   path: '/about',
@@ -37,11 +37,7 @@ export default async function About() {
   return (
     <div className="max-w-2xl">
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'About' }]} />
-      <PageHeader
-        title="About mouse.rip"
-        image={mouseImageUrl('glazed')}
-        description="MouseHunt players share their guides and tools on mouse.rip. Mouse and item pages link to MHWiki and MHCT. For tradable items, you can also check prices on Markethunt."
-      />
+      <PageHeader title="About mouse.rip" {...pageIcons['/about']} />
 
       <Subheading className="mt-10">What's here</Subheading>
 

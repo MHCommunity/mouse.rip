@@ -1,3 +1,4 @@
+import { pageIcons } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
 import React, { Suspense } from 'react';
 import { Breadcrumbs } from '@/components/breadcrumbs';
@@ -42,7 +43,7 @@ export default function Locations() {
         title="Locations"
         count={regions.reduce((sum, region) => sum + region.locations.length, 0)}
         countLabel="locations"
-        image="/images/field-guide/gnawnia-map.webp"
+        {...pageIcons['/locations']}
       />
       {/* Reading the address needs a Suspense boundary to keep this page static. The fallback is the full list. */}
       <Suspense fallback={<LocationDirectory regions={regions} />}>

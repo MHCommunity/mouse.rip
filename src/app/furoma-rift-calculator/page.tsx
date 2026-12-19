@@ -1,8 +1,7 @@
 import React from 'react';
 
-import { toolArt } from '@/components/field-guide/tools';
-
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import { pageIcons } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
 import { PageLink } from '@/components/page-link';
 import { getCatchRateData, getItemDrops, getSetupLoot } from '@/lib/game-data';
@@ -22,7 +21,7 @@ export default function FuromaRiftCalculatorPage() {
         items={[{ name: 'Home', href: '/' }, { name: 'Tools', href: '/tools' }, { name: 'Furoma Rift calculator' }]}
       />
       <PageHeader
-        image={toolArt['furoma-rift-calculator']}
+        {...pageIcons['/furoma-rift-calculator']}
         title="Furoma Rift calculator"
         description={
           <>

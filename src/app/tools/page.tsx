@@ -1,11 +1,10 @@
+import { pageIcons } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
 import React from 'react';
 import { CollectionJsonLd } from '@/components/json-ld';
 import { Breadcrumbs } from '@/components/breadcrumbs';
-import { toolArt } from '@/components/field-guide/tools';
 import { getLocations, getResourcesByCategory } from '@/lib/site-data';
 import { pageMetadata } from '@/seo';
-import { itemImageUrl } from '@/lib/image-urls';
 import { isInternalPath } from '@/utils';
 import { interactiveReferences } from '@/lib/reference';
 import { ToolDirectory } from './tool-directory';
@@ -72,9 +71,6 @@ export default function Tools() {
         tags: [...(item.tags ?? []), ...(aliases[item.id] ?? []), ...(item.locations ?? [])],
         external,
         region: !external && region ? { id: region.id, name: region.name } : undefined,
-        image: Object.hasOwn(toolArt, item.id)
-          ? toolArt[item.id as keyof typeof toolArt]
-          : interactiveReferences.find((entry) => entry.slug === item.id)?.image,
         group: external ? 'Other sites' : region ? 'By region' : (group?.name ?? 'Hunting'),
         order: group?.ids.indexOf(item.id) ?? Number.MAX_SAFE_INTEGER,
       };
@@ -88,7 +84,7 @@ export default function Tools() {
         path="/tools"
         entries={items.filter((item) => !item.external).map((item) => ({ name: item.name, path: item.url }))}
       />
-      <PageHeader title="MouseHunt tools" count={items.length} countLabel="tools" image={itemImageUrl('acronym_weapon', 'large')} />
+      <PageHeader title="MouseHunt tools" count={items.length} countLabel="tools" {...pageIcons['/tools']} />
       <ToolDirectory items={items} groups={[...groups.map((g) => g.name), 'By region', 'Other sites']} />
     </>
   );

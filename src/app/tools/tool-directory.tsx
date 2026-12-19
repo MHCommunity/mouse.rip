@@ -3,6 +3,8 @@ import React, { useRef, useState } from 'react';
 import { SearchField } from '@/components/field-guide/search-field';
 import { SectionHeading } from '@/components/section-heading';
 import { Link } from '@/components/site-link';
+import { PageIcon } from '@/components/page-header';
+import { pageIconFor, pageIcons } from '@/components/page-icons';
 import { ToolCard } from '@/components/tool-card';
 import { normalizeSearchText } from '@/lib/normalize-search-text';
 import type { Resource } from '@/types';
@@ -11,7 +13,6 @@ import styles from '@/components/field-guide/directory.module.css';
 
 type Entry = Resource & {
   group: string;
-  image?: string;
   external?: string;
   region?: { id: string; name: string };
 };
@@ -67,7 +68,7 @@ export function ToolDirectory({ items, groups }: { items: Entry[]; groups: strin
         )}
         {filtered && (
           <button type="button" onClick={() => showAll(false)}>
-            Show all tools
+            Clear filters
           </button>
         )}
       </div>
@@ -96,7 +97,7 @@ export function ToolDirectory({ items, groups }: { items: Entry[]; groups: strin
                         <ToolCard
                           href={item.url}
                           title={item.name}
-                          image={item.image}
+                          icon={<PageIcon {...(pageIconFor(item.url) ?? pageIcons['/tools'])} />}
                           description={item.description}
                           external={item.external}
                           headingLevel={region ? 4 : 3}

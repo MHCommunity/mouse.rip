@@ -1,10 +1,11 @@
 import React, { Suspense } from 'react';
 
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import { pageIcons } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
 
 import { getAllMice, getAllMiceGroups, mouseSlug } from '@/lib/game-data';
-import { mouseGroupImageUrl, mouseImageUrl } from '@/lib/image-urls';
+import { mouseGroupImageUrl } from '@/lib/image-urls';
 import { pageMetadata } from '@/seo';
 import { RankingsTable, RankingsTableFromUrl, type RankedMouse } from './rankings-table';
 
@@ -31,7 +32,7 @@ export default function MouseRankingsPage() {
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Mice', href: '/mice' }, { name: 'Mouse rankings' }]} />
       <PageHeader
         title="Mouse rankings"
-        image={mouseImageUrl('white', 'square')}
+        {...pageIcons['/mice/rankings']}
         description="Mice with the same reward share a rank. Filters keep each mouse’s overall rank."
         count={mice.length}
         countLabel="mice"

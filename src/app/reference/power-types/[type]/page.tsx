@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import { powerIcon } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
 import { powerPages } from '@/lib/reference';
 import { pageMetadata } from '@/seo';
@@ -31,7 +32,7 @@ export default async function Power({ params }: Props) {
           { name: page.name },
         ]}
       />
-      <PageHeader title={page.name} image={page.image} />
+      <PageHeader title={page.name} {...powerIcon} />
       <div className={styles.body}>
         <PowerDetails type={page.slug} />
       </div>

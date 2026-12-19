@@ -2,15 +2,15 @@ import React from 'react';
 
 import { adventures } from '@/lib/adventures';
 import { getAllGameItems } from '@/lib/game-data';
-import { toolArt } from '@/components/field-guide/tools';
 import { Link } from '@/components/link';
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import { pageIcons } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
 
 import { getTitles } from '@/lib/site-data';
 import { ogCard, pageMetadata } from '@/seo';
 import { titleImageUrl } from '@/lib/image-urls';
-import { WISDOM_BY_TITLE } from '@/lib/titles';
+import { WISDOM_BY_TITLE, WISDOM_ITEM_URL } from '@/lib/titles';
 
 export const metadata = pageMetadata({
   title: 'MouseHunt Titles & Ranks',
@@ -18,8 +18,6 @@ export const metadata = pageMetadata({
   path: '/titles',
   image: ogCard({ title: 'Titles and ranks', icon: 'trophy', accent: 'amber' }),
 });
-
-const WISDOM_ITEM_URL = 'https://www.mousehuntgame.com/item.php?item_type=wisdom_stat_item';
 
 // What each title unlocks, keyed by title id.
 const PERKS_BY_TITLE: Record<string, string[]> = {
@@ -147,7 +145,7 @@ export default function TitlesPage() {
         }
         count={titles.length}
         countLabel="ranks"
-        image={toolArt['titles']}
+        {...pageIcons['/titles']}
       />
 
       <ol className="space-y-4">
@@ -189,7 +187,7 @@ export default function TitlesPage() {
                 </div>
               )}
               {perks.length > 0 && (
-                <ul className="mt-4 space-y-2 border-l-2 border-pink-200 pl-4 text-sm text-zinc-600 dark:border-pink-900/60 dark:text-zinc-300">
+                <ul className="mt-4 list-disc space-y-2 pl-4 text-sm text-zinc-600 dark:text-zinc-300">
                   {perks.map((perk) => (
                     <li key={perk}>{perk}</li>
                   ))}

@@ -1,7 +1,7 @@
 import React from 'react';
 
-import { toolArt } from '@/components/field-guide/tools';
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import { pageIcons } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
 import { PageLink } from '@/components/page-link';
 
@@ -35,7 +35,7 @@ export default function FloatingIslandsCalculatorPage() {
         ]}
       />
       <PageHeader
-        image={toolArt['floating-islands-calculator']}
+        {...pageIcons['/floating-islands-calculator']}
         title="Floating Islands calculator"
         description="Compare Sky Glass, Sky Ore and curd drops for different boards and retreat points."
       />

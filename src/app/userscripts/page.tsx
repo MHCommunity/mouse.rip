@@ -1,7 +1,7 @@
 import { getResourcesByCategory } from '@/lib/site-data';
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import { pageIcons } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
-import { itemImageUrl } from '@/lib/image-urls';
 import { PageLink } from '@/components/page-link';
 import { ItemList } from '@/components/item-list';
 import { pageMetadata } from '@/seo';
@@ -31,7 +31,7 @@ export default async function Userscripts() {
         }
         count={items.length}
         countLabel="userscripts"
-        image={itemImageUrl('spellbook_base', 'large')}
+        {...pageIcons['/userscripts']}
       />
       <UserscriptTagBar scripts={items} />
       <ItemList items={items} showCategory={false} showtags />

@@ -1,8 +1,7 @@
 import React from 'react';
 
-import { toolArt } from '@/components/field-guide/tools';
-
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import { pageIcons } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
 import { PageLink } from '@/components/page-link';
 import { getCatchRateData, getSetupLoot } from '@/lib/game-data';
@@ -23,7 +22,7 @@ export default function MoussuPicchuCalculatorPage() {
         items={[{ name: 'Home', href: '/' }, { name: 'Tools', href: '/tools' }, { name: 'Moussu Picchu calculator' }]}
       />
       <PageHeader
-        image={toolArt['moussu-picchu-calculator']}
+        {...pageIcons['/moussu-picchu-calculator']}
         title="Moussu Picchu calculator"
         description={
           <>

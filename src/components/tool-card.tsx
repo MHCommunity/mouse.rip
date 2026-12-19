@@ -9,14 +9,16 @@ export function ToolCard({
   title,
   description,
   image,
+  icon,
   external,
   headingLevel = 3,
 }: {
   href: string;
   title: string;
-  description: string;
+  description?: string;
   image?: string;
-  /** Where an off-site link goes, shown in place of the picture's weight. */
+  icon?: React.ReactNode;
+  /** Where an off-site link goes. */
   external?: string;
   headingLevel?: 2 | 3 | 4;
 }) {
@@ -25,10 +27,13 @@ export function ToolCard({
   const className = 'group tool-card';
   const body = (
     <>
-      {image && <GameImage src={image} width={52} height={52} className="size-13 shrink-0 rounded-md object-contain" />}
+      {icon ??
+        (image && (
+          <GameImage src={image} width={52} height={52} className="size-13 shrink-0 rounded-md object-contain" />
+        ))}
       <span className="min-w-0 flex-1">
         <Title className="group-hover:text-(--plum)">{title}</Title>
-        <span className="mt-1 block text-sm/5 text-pretty text-(--muted)">{description}</span>
+        {description && <span className="mt-1 block text-sm/5 text-pretty text-(--muted)">{description}</span>}
         {external && (
           <span className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-(--muted)">
             {external}

@@ -1,8 +1,8 @@
 import { guideReferences as reference } from '@/lib/reference';
-import { guideBook } from '@/components/field-guide/tools';
 import { SectionLinks } from '@/components/field-guide/section-links';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { CollectionJsonLd } from '@/components/json-ld';
+import { pageIcons } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
 import { ItemList } from '@/components/item-list';
 import { SectionHeading } from '@/components/section-heading';
@@ -34,7 +34,7 @@ export default async function Guides() {
           ...items.filter((item) => item.url.startsWith('/')).map((item) => ({ name: item.name, path: item.url })),
         ]}
       />
-      <PageHeader title="MouseHunt guides" image={guideBook} />
+      <PageHeader title="MouseHunt guides" {...pageIcons['/guides']} />
       <SectionLinks
         sections={[
           ['guides-heading', 'Guides from hunters (' + items.length + ')'],

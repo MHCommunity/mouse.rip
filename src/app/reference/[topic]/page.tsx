@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import { pageIcons } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
 import { Link } from '@/components/site-link';
 import { TOOL_PATHS } from '@/lib/tool-paths';
@@ -30,14 +31,17 @@ export async function generateMetadata({ params }: Props) {
 }
 export default async function Reference({ params }: Props) {
   const page = await resolve(params);
-  const section = TOOL_PATHS.includes(page.href)
-    ? { name: 'Tools', href: '/tools' }
-    : { name: 'Guides', href: '/guides' };
+  const isTool = TOOL_PATHS.includes(page.href);
+  const section = isTool ? { name: 'Tools', href: '/tools' } : { name: 'Guides', href: '/guides' };
   const recipes = page.slug === 'crafting' ? craftingRecipes() : [];
   return (
     <>
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, section, { name: page.name }]} />
-      <PageHeader title={page.name} description={page.description} image={page.image} />
+      <PageHeader
+        title={page.name}
+        description={page.description}
+        {...(isTool ? pageIcons['/tools'] : pageIcons['/guides'])}
+      />
       <div className={styles.body}>
         {page.slug === 'power-types' && (
           <>

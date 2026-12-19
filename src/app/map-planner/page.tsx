@@ -1,7 +1,7 @@
 import React, { Suspense } from 'react';
 
-import { toolArt } from '@/components/field-guide/tools';
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import { pageIcons } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
 import { PageLink } from '@/components/page-link';
 
@@ -30,9 +30,7 @@ export default function MapPlannerPage() {
   return (
     <div>
       <ToolJsonLd name={tool.title} description={tool.description} path={tool.path} />
-      <Breadcrumbs
-        items={[{ name: 'Home', href: '/' }, { name: 'Tools', href: '/tools' }, { name: 'Map planner' }]}
-      />
+      <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Tools', href: '/tools' }, { name: 'Map planner' }]} />
       <PageHeader
         title="Map planner"
         description={
@@ -41,7 +39,7 @@ export default function MapPlannerPage() {
             <PageLink href="https://www.mhct.win/">MHCT</PageLink>.
           </>
         }
-        image={toolArt['map-planner']}
+        {...pageIcons['/map-planner']}
       />
       {/* The planner reads ?mice= with useSearchParams, which needs a Suspense boundary to prerender. */}
       <Suspense fallback={<MapPlanner places={places} initialIds={[]} syncUrl={false} />}>

@@ -1,7 +1,7 @@
 import { getResourcesByCategory } from '@/lib/site-data';
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import { pageIcons } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
-import { itemImageUrl } from '@/lib/image-urls';
 import { ItemList } from '@/components/item-list';
 import { pageMetadata } from '@/seo';
 
@@ -25,7 +25,7 @@ export default async function Spreadsheets() {
         description="Community-maintained sheets for minlucks, wisdom, crowns and item data."
         count={items.length}
         countLabel="spreadsheets"
-        image={itemImageUrl('tome_of_wisdom_convertible', 'large')}
+        {...pageIcons['/spreadsheets']}
       />
       <ItemList items={items} showCategory={false} />
     </>

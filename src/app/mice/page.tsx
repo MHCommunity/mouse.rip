@@ -1,6 +1,6 @@
 import React, { Suspense } from 'react';
 
-import { mouseImageUrl } from '@/lib/image-urls';
+import { pageIcons } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Link } from '@/components/link';
@@ -42,7 +42,7 @@ export default function MiceIndexPage() {
         }
         count={mice.length}
         countLabel="mice"
-        image={mouseImageUrl('white', 'square')}
+        {...pageIcons['/mice']}
       />
 
       {/* The browser reads its filters off the URL with useSearchParams, which would opt this page into dynamic

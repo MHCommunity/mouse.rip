@@ -1,4 +1,5 @@
-/** Wisdom thresholds for hunter titles, shared by the Titles page and the rank-up calculator. */
+/** Shared by the Titles page and the rank-up calculator. */
+export const WISDOM_ITEM_URL = 'https://www.mousehuntgame.com/item.php?item_type=wisdom_stat_item';
 
 // Total wisdom required to reach each title, keyed by title id.
 export const WISDOM_BY_TITLE: Record<string, number> = {

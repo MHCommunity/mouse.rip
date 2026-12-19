@@ -1,8 +1,8 @@
 import React from 'react';
 
-import { toolArt } from '@/components/field-guide/tools';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { PageLink } from '@/components/page-link';
+import { relicHunterIcon } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
 
 import { getEnvironments, getLocations, getRelicHunterHints } from '@/lib/site-data';
@@ -43,7 +43,7 @@ export default function RelicHunterPage() {
       <PageHeader
         title="Relic Hunter"
         description="The Relic Hunter moves each day. This is her last reported location, with the riddles for each hiding place below."
-        image={toolArt['relic-hunter']}
+        {...relicHunterIcon}
       />
 
       <RelicHunterLive locationIds={[...locationIds]} />

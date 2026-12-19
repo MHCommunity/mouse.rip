@@ -1,8 +1,7 @@
 import React from 'react';
 
-import { toolArt } from '@/components/field-guide/tools';
-
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import { pageIcons } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
 import { PageLink } from '@/components/page-link';
 import { getCatchRateData, getSetupLoot } from '@/lib/game-data';
@@ -27,7 +26,7 @@ export default function BristleWoodsSandCalculatorPage() {
         ]}
       />
       <PageHeader
-        image={toolArt['bristle-woods-sand-calculator']}
+        {...pageIcons['/bristle-woods-sand-calculator']}
         title="Bristle Woods Rift sand calculator"
         description={
           <>

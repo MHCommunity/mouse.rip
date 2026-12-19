@@ -1,6 +1,6 @@
 import React, { Suspense } from 'react';
 
-import { itemImageUrl } from '@/lib/image-urls';
+import { pageIcons } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 
@@ -34,12 +34,7 @@ export default function ItemsIndexPage() {
   return (
     <div>
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Items' }]} />
-      <PageHeader
-        title="Items"
-        count={items.length}
-        countLabel="items"
-        image={itemImageUrl('cheddar_cheese', 'large')}
-      />
+      <PageHeader title="Items" count={items.length} countLabel="items" {...pageIcons['/items']} />
 
       {/* The browser reads its filters off the URL with useSearchParams, which would opt this page into dynamic
           rendering without a boundary here. The page must stay static: game-data reads its JSON off disk at build
