@@ -222,10 +222,8 @@
   .backToRecipes {
     display: block;
   }
+  /* The list flows in the page on a phone. Choosing a recipe jumps to it, and "Back to recipes" returns here. */
   .recipeList {
-    /* Half the screen: enough rows to see it's a list, with the recipe still in reach below. */
-    max-height: 50svh;
-    overflow: auto;
     padding: 3px;
   }
   .picker + section {
