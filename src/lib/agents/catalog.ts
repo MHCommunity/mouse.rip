@@ -7,21 +7,21 @@ import {
   getAllGameItems,
   getAllMice,
   getAllMiceGroups,
-  getConvertibleContents,
   getConvertiblesContaining,
   getItemDrops,
   getLocationLoot,
-  getMapRelationsForItem,
   getMiceForGroup,
   getMiceForRegionName,
   getMouseAttraction,
   getMouseDrops,
   getMouseMaps,
-  getPackRewards,
   itemSlug,
   mouseSlug,
 } from '../game-data';
 import { classificationLabel, itemDisplayName, orderClassifications } from '../item-classifications';
+import { itemDetails } from '../item-details';
+import { formatChance, formatQuantity } from '../reward-values';
+import { origin } from './http';
 import { itemPageIndexable } from '../item-index';
 import { historicalSources, pastMapSource } from '../item-records';
 import { getItemSources, listings, partText, recipes } from '../item-sources';
@@ -112,6 +112,7 @@ function mousePage(m: Mouse): Page {
 function itemPage(item: GameItem): Page {
   const { type, id, has_stats: s } = item;
   const src = getItemSources(type);
+  const { hunts, pastHunts, contents, packRewards, effect, mapRelations } = itemDetails(item);
   const past = pastSources.get(type);
   const old = archiveSightings.get(type);
   const egg = springEggs.get(type);
@@ -189,24 +190,42 @@ function itemPage(item: GameItem): Page {
         ...src.trades.map((r) => 'Trade for ' + itemLink(r) + ' at ' + area(r.shop) + ' · ' + r.price + r.requirement),
         ...src.potionUses.map(potion),
         ...(src.parts.length ? ['Smash for ' + partText(src.parts)] : []),
-        ...getMapRelationsForItem(id).map((r) =>
-          [r.map.name, itemLink(r.scrollCase), ...r.chests.map(itemLink)].join(' · '),
-        ),
+        ...mapRelations.map((r) => [r.map.name, itemLink(r.scrollCase), ...r.chests.map(itemLink)].join(' · ')),
       ]),
-      section('Recorded contents', [
-        ...getConvertibleContents(id).map(
-          (r) =>
-            link(r.name, r.slug ? '/items/' + r.slug : undefined) +
-            ' · ' +
-            r.min +
-            '–' +
-            r.max +
-            ' · ' +
-            r.chance +
-            '%',
+      effect,
+      section(
+        'Recorded contents',
+        contents.map((r) =>
+          [
+            link(r.name, r.slug ? '/items/' + r.slug : undefined),
+            formatQuantity(r.min, r.max) || 'quantity unknown',
+            formatChance(r.chance) || 'chance unknown',
+          ].join(' · '),
         ),
-        ...getPackRewards(id).map((r) => r.name + (r.quantity ? ' × ' + r.quantity : '')),
-      ]),
+      ),
+      section(
+        packRewards[0]?.quantity ? 'Contents from the in-game listing' : 'Bulk openings (individual odds unknown)',
+        packRewards.map(
+          (r) => link(r.name, r.slug ? '/items/' + r.slug : undefined) + (r.quantity ? ' × ' + r.quantity : ''),
+        ),
+      ),
+      // Partial setups open the interactive estimator so hunters can choose their own gear.
+      section(
+        'Hunting locations',
+        hunts.map((hunt) => link(area(hunt.name), origin + hunt.href)),
+      ),
+      pastHunts &&
+        section('Past hunts', [
+          pastHunts.area +
+            ' · ' +
+            pastHunts.year +
+            ' · attracted mice on ' +
+            pastHunts.attracted +
+            ' of ' +
+            pastHunts.hunts +
+            ' hunts without a charm',
+          ...pastHunts.mice.map((m) => link(m.name, '/mice/' + mouseSlug(m.type)) + ' · ' + m.seen + ' sightings'),
+        ]),
       section(
         'Historical records and notes',
         [

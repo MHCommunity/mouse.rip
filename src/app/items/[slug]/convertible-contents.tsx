@@ -5,7 +5,8 @@ import React, { useEffect, useState } from 'react';
 import { Link } from '@/components/site-link';
 
 import type { ConvertibleRow } from '@/types';
-import { formatGold, formatNumber } from '@/utils';
+import { formatChance, formatQuantity } from '@/lib/reward-values';
+import { formatGold } from '@/utils';
 import { GameImage } from '@/components/game-image';
 import { itemImageUrl } from '@/lib/image-urls';
 import { SectionHeading } from '@/components/section-heading';
@@ -93,12 +94,6 @@ function rowValue(row: ConvertibleRow, prices: Map<number, LatestPrice> | null):
   return price * averageQuantity * chance;
 }
 
-function formatQuantity(min: number, max: number): string {
-  if (!min && !max) return '';
-  if (min === max) return formatNumber(min);
-  return `${formatNumber(min)}–${formatNumber(max)}`;
-}
-
 /**
  * The reward table. Rows are baked in at build time, so they render on the
  * server and land in the HTML; only the gold values need Markethunt, and they
@@ -160,7 +155,7 @@ export function ConvertibleContents({ itemId, rows }: { itemId: number; rows: Co
                     {formatQuantity(row.min, row.max)}
                   </td>
                   <td className="px-4 py-2 text-right font-medium text-zinc-900 tabular-nums dark:text-white">
-                    {Number(row.chance) > 0 ? `${row.chance}%` : '—'}
+                    {formatChance(row.chance) || '—'}
                   </td>
                   {showValues && (
                     <td className="hidden px-4 py-2 text-right text-zinc-500 tabular-nums sm:table-cell dark:text-zinc-400">

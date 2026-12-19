@@ -17,11 +17,9 @@ import {
   estimatorParamFor,
   getAllGameItems,
   getConvertibleContents,
-  getPackRewards,
   getConvertiblesContaining,
   getGameItemBySlug,
   getItemDrops,
-  getMapRelationsForItem,
   itemSlug,
   itemSlugForId,
   mouseSlug,
@@ -38,10 +36,10 @@ import { ogCard, pageMetadata } from '@/seo';
 import { formatNumber, titleCase } from '@/utils';
 import { itemDisplayName, classificationLabel, classificationName } from '@/lib/item-classifications';
 import { baitNotes } from '@/lib/bait-notes';
-import { cheeseHunts } from '@/lib/cheese-hunts';
+import { itemDetails } from '@/lib/item-details';
 import { researchEnvelopes, researchQuests } from '@/lib/research-assignments';
 import { HuntHistory } from './hunt-history';
-import { archiveSightings, pastBaitHunts, pastSources } from '@/lib/past-sources';
+import { archiveSightings, pastSources } from '@/lib/past-sources';
 import { springEggs } from '@/lib/spring-eggs';
 import { historicalSources, openingEffects, pastMapSource } from '@/lib/item-records';
 import { getItemSources } from '@/lib/item-sources';
@@ -369,7 +367,7 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
 
   // `is_convertible` is false on every item in the catalog, so the classification
   // is the only reliable signal that this opens into something.
-  const isConvertible = item.classification === 'convertible';
+  const { hunts, pastHunts, mapRelations, opensMap, isConvertible, contents, packRewards } = itemDetails(item);
 
   const flags: { label: string; limit?: boolean }[] = [
     item.is_tradable ? { label: 'Tradable' } : null,
@@ -391,12 +389,8 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
   const estimatorParam = ['weapon', 'base', 'trinket'].includes(item.classification)
     ? estimatorParamFor(item.type)
     : undefined;
-  const hunts = item.classification === 'bait' ? cheeseHunts(item.type) : [];
   const environments = entry ? [] : itemEnvironments(item);
-  const mapRelations = getMapRelationsForItem(item.id);
-  const contents = isConvertible ? getConvertibleContents(item.id) : [];
   const drops = getItemDrops(item.id);
-  const opensMap = mapRelations.some((row) => row.scrollCase.id === item.id);
   const foundIn = getConvertiblesContaining(item.id);
   const sources = getItemSources(item.type);
   const past = pastSources.get(item.type);
@@ -578,7 +572,7 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
             sources.discards,
           ) && ['uses', 'Uses'],
           mapRelations.length > 0 && ['item-maps', opensMap ? 'Maps it opens' : 'Which map awards it'],
-          !hunts.length && pastBaitHunts.has(item.type) && ['past-hunts', 'Past hunts'],
+          pastHunts && ['past-hunts', 'Past hunts'],
           item.is_tradable && ['marketplace', 'Marketplace price'],
           environments.length > 0 && ['environments', 'Where to use it'],
           skins.length > 0 && ['skins', 'Skins'],
@@ -636,7 +630,7 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
         itemId={item.id}
         obtainHint={obtainHint}
         past={past}
-        packRewards={isConvertible && !contents.length && !opensMap ? getPackRewards(item.id) : []}
+        packRewards={packRewards}
         contents={contents}
         isConvertible={isConvertible}
         drops={drops}
@@ -659,7 +653,7 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
           </p>
         </section>
       )}
-      {!hunts.length && <HuntHistory type={item.type} />}
+      {pastHunts && <HuntHistory type={item.type} />}
 
       {item.is_tradable && <MarketPrice itemId={item.id} />}
 
