@@ -9,7 +9,12 @@ import type { Catalog, Population } from './data';
 import { attractionRate, findPopulation, mouseCatch, trapStats, type Setup, type Trap } from './engine';
 import { resolveStage } from './stages';
 
-export type Goal = { kind: 'catches' } | { kind: 'points' } | { kind: 'gold' } | { kind: 'mouse'; mouse: string };
+export type Goal =
+  | { kind: 'catchRate' }
+  | { kind: 'catches' }
+  | { kind: 'points' }
+  | { kind: 'gold' }
+  | { kind: 'mouse'; mouse: string };
 
 export interface Candidates {
   weapons: string[];
@@ -46,6 +51,7 @@ export function charmTrialCount({ weapons, bases, charms }: Candidates) {
 
 /** The figure a goal ranks setups on. */
 export function score(result: RankedSetup, goal: Goal): number {
+  if (goal.kind === 'catchRate') return result.catchRate * 100;
   if (goal.kind === 'mouse') return result.target?.catches ?? 0;
   if (goal.kind === 'points') return result.points;
   if (goal.kind === 'gold') return result.gold;
@@ -61,7 +67,7 @@ export function score(result: RankedSetup, goal: Goal): number {
  * without one.
  */
 export function shownScore(result: RankedSetup, goal: Goal): number {
-  const places = goal.kind === 'mouse' ? 100 : goal.kind === 'catches' ? 10 : 1;
+  const places = goal.kind === 'mouse' ? 100 : goal.kind === 'catches' || goal.kind === 'catchRate' ? 10 : 1;
   return Math.round(score(result, goal) * places) / places;
 }
 
@@ -156,6 +162,48 @@ export function bestSetups(
   goal: Goal,
   limit: number | 'perType' = 100,
 ): RankedSetup[] {
+  const search = searchSetups(setup, catalog, candidates, goal, limit);
+  for (;;) {
+    const step = search.next();
+    if (step.done) return step.value;
+  }
+}
+
+/** How long the search may hold the page before it lets the browser paint and take input. */
+const SLICE_MS = 12;
+
+/**
+ * The same search in short turns, for a page: trying every weapon with every base takes about half a second on a
+ * phone, which is long enough to freeze scrolling and typing. Rejects with the signal's reason when aborted.
+ */
+export async function bestSetupsInTurns(
+  setup: Setup,
+  catalog: Catalog,
+  candidates: Candidates,
+  goal: Goal,
+  limit: number | 'perType',
+  signal: AbortSignal,
+): Promise<RankedSetup[]> {
+  const search = searchSetups(setup, catalog, candidates, goal, limit);
+  for (;;) {
+    const until = performance.now() + SLICE_MS;
+    do {
+      const step = search.next();
+      if (step.done) return step.value;
+    } while (performance.now() < until);
+    await new Promise((resolve) => setTimeout(resolve));
+    signal.throwIfAborted();
+  }
+}
+
+/** The search itself, pausing after each weapon and each charm shortlist entry. */
+function* searchSetups(
+  setup: Setup,
+  catalog: Catalog,
+  candidates: Candidates,
+  goal: Goal,
+  limit: number | 'perType',
+): Generator<void, RankedSetup[]> {
   // The population can depend on the charm, and on Iceberg on the base too (its Magnet and Hearthstone stages).
   const populations = new Map<string, Population | undefined>();
   const resolve = (base: string, charm: string) => {
@@ -188,6 +236,7 @@ export function bestSetups(
       const result = tryOne(weapon, base, setup.charm);
       if (result) record(result);
     }
+    yield;
   }
   if (candidates.charms.length > 0) {
     const count = charmTrialCount(candidates);
@@ -214,6 +263,7 @@ export function bestSetups(
         if (!best || rank(result, best) < 0) best = result;
       }
       if (best) record(best);
+      yield;
     }
   }
 
@@ -223,10 +273,10 @@ export function bestSetups(
 
 /** One winner per effective power type, including types outside the first page of results. */
 export function bestInSlot(setup: Setup, catalog: Catalog, goal: Goal, candidates?: Candidates) {
-  const gear = candidates ?? {
-    weapons: [...catalog.weapons.keys()],
-    bases: [...catalog.bases.keys()],
-    charms: [],
-  };
-  return bestSetups(setup, catalog, gear, goal, 'perType');
+  return bestSetups(setup, catalog, candidates ?? everyTrap(catalog), goal, 'perType');
+}
+
+/** Every weapon and base in the game, with no charms tried. */
+export function everyTrap(catalog: Catalog): Candidates {
+  return { weapons: [...catalog.weapons.keys()], bases: [...catalog.bases.keys()], charms: [] };
 }

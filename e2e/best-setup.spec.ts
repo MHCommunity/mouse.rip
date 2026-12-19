@@ -261,7 +261,7 @@ test('estimator picks the top pair, a particular power type or an individual slo
   const base = page.getByRole('combobox', { name: 'Base', exact: true });
   const menu = page.getByRole('button', { name: 'More best gear options' });
   await page.getByRole('button', { name: 'Use the best weapon and base', exact: true }).click();
-  await expect(page.getByText('Changed to the best weapon and base in the game.')).toBeVisible();
+  await expect(page.getByText('Changed to the best weapon and base for catch rate.')).toBeVisible();
   await expect(weapon).toHaveValue('Infinite Dark Magic Mirrors Trap');
   await expect(base).toHaveValue('Signature Series Denture Base');
   await expect(page.getByRole('combobox', { name: 'Charm', exact: true })).toHaveValue('Power Charm');
@@ -273,7 +273,7 @@ test('estimator picks the top pair, a particular power type or an individual slo
   await page.getByRole('button', { name: /Arcane.*%/ }).click();
   await expect(weapon).toHaveValue('Chrome Circlet of Pursuing Trap');
   await page.getByRole('button', { name: 'Select all codexes and pages' }).click();
-  await page.getByText('Codex of Valour', { exact: false }).first().click();
+  await expect(page.getByRole('checkbox', { name: 'Noble Page' })).toBeVisible();
   await expect(page.getByRole('checkbox', { name: 'Noble Page' })).toBeChecked();
   await page.getByRole('button', { name: 'Clear all codexes and pages' }).click();
   await expect(page.getByRole('checkbox', { name: 'Chrome', exact: true })).toBeChecked();

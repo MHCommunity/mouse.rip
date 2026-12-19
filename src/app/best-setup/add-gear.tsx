@@ -96,7 +96,6 @@ export function AddGear({
             )}
           </>
         )}
-        <p className="text-xs text-(--muted)">Your item list stays on this device.</p>
       </div>
     </details>
   );

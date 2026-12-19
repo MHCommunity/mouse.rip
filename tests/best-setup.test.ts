@@ -201,6 +201,18 @@ describe('pasted gear', () => {
 
 describe('best in slot', () => {
   const fort = where({ location: 'fort_rox', stage: 'Midnight', cheese: 'crescent_cheese' });
+  test('the estimator breaks catch rate ties by trap strength even when Tacky Glue attracts more mice', () => {
+    const town = where({ location: 'town_of_gnawnia', cheese: 'gouda_cheese', base: 'rainbow_diamond_refractor_base' });
+    const fixedBase = { ...everything, bases: [town.base] };
+    const [perHunt] = bestInSlot(town, catalog, { kind: 'catches' }, fixedBase);
+    const [byRate] = bestInSlot(town, catalog, { kind: 'catchRate' }, fixedBase);
+    expect(perHunt.weapon).toBe('tacky_glue_trap_weapon');
+    expect(byRate.weapon).toBe('chrome_legendary_kingbot_weapon');
+    expect(byRate.catchRate).toBe(1);
+    expect(byRate.catchRate).toBe(perHunt.catchRate);
+    expect(byRate.catches).toBeLessThan(perHunt.catches);
+  });
+
   test('keeps the charm and finds each viable type, even beyond the top 100 pairs', () => {
     const setup = { ...fort, charm: 'ultimate_ancient_trinket', bonuses: ['chrome', 'magic'] };
     const goal = { kind: 'catches' } as const;

@@ -14,7 +14,7 @@ import { Examples } from '../catch-rate-estimator/examples';
 import styles from '../catch-rate-estimator/setup.module.css';
 import { SectionHeading } from '@/components/section-heading';
 import clsx from 'clsx';
-import React, { useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 
 import { Announce } from '@/components/announce';
@@ -22,8 +22,7 @@ import { GameImage } from '@/components/game-image';
 import { ItemPicker } from '@/components/item-picker';
 import { Link } from '@/components/link';
 import {
-  bestSetups,
-  bestInSlot,
+  bestSetupsInTurns,
   compareCharms,
   charmTrialCount,
   sharedRanks,
@@ -420,17 +419,24 @@ function BestSetupForm({
   // Trying every pair takes long enough to feel on a phone, so the search runs behind the form: a keystroke shows
   // at once, and the results catch up.
   const wanted = useMemo(() => ({ setup, candidates, goal, bis }), [setup, candidates, goal, bis]);
-  const searched = useDeferredValue(wanted);
-  const results = useMemo(
-    () =>
-      searched.setup.location && searched.setup.cheese && findPopulation(searched.setup, catalog)
-        ? searched.bis
-          ? bestInSlot(searched.setup, catalog, searched.goal, searched.candidates)
-          : bestSetups(searched.setup, catalog, searched.candidates, searched.goal)
-        : [],
-    [searched, catalog],
-  );
-  const searching = searched !== wanted;
+  // It also runs in short turns, so scrolling and typing aren't held up while it works.
+  const searchable = Boolean(wanted.setup.location && wanted.setup.cheese && findPopulation(wanted.setup, catalog));
+  const [found, setFound] = useState<{ wanted: typeof wanted; results: RankedSetup[] }>();
+  useEffect(() => {
+    if (!searchable) return;
+    const { setup, candidates, goal, bis } = wanted;
+    const controller = new AbortController();
+    bestSetupsInTurns(setup, catalog, candidates, goal, bis ? 'perType' : 100, controller.signal).then(
+      (results) => setFound({ wanted, results }),
+      // Aborted: a newer search has taken over.
+      () => {},
+    );
+    return () => controller.abort();
+  }, [wanted, catalog, searchable]);
+  const searching = searchable && found?.wanted !== wanted;
+  // Until the new search is in, the last one's results stay up, dimmed.
+  const searched = searchable && found ? found.wanted : wanted;
+  const results = searchable && found ? found.results : [];
 
   return (
     <div className={styles.layout}>
@@ -655,7 +661,7 @@ function BestSetupForm({
             ? `Best setup: ${catalog.weapons.get(results[0].weapon)?.name ?? 'a weapon'} with ${
                 catalog.bases.get(results[0].base)?.name ?? 'a base'
               }${results[0].charm ? ` and ${catalog.charms.get(results[0].charm)?.name ?? 'a charm'}` : ''}. ${formatNumber(results.length)} setups ranked.`
-            : population
+            : population && !searching
               ? bis
                 ? 'No matching setup.'
                 : 'No weapons or bases to try.'
@@ -663,6 +669,8 @@ function BestSetupForm({
         </Announce>
         {!setup.location ? (
           <Examples catalog={catalog} setup={setup} rank onChange={setSetup} />
+        ) : searching && results.length === 0 ? (
+          <p className="text-sm text-(--muted)">Ranking setups…</p>
         ) : (
           <Results
             catalog={catalog}
@@ -990,7 +998,7 @@ function Results({
 
   return (
     <div className="space-y-3">
-      <SectionHeading>{bis ? 'Best in slot by power type' : 'Best setups'}</SectionHeading>
+      <SectionHeading>{bis ? 'Best setup for each power type' : 'Best setups'}</SectionHeading>
       <p className="text-sm text-(--muted)">
         {goal.kind === 'mouse'
           ? `Ranked by chance to catch the ${targetName ?? 'selected mouse'} per hunt.`
@@ -1022,7 +1030,7 @@ function Results({
                   ] as [string, string][]
                 ).map(([type, itemName]) => (
                   <p key={type} className={styles.gear}>
-                    <GameImage src={itemImageUrl(type, 'large')} width={34} height={34} />
+                    <GameImage src={itemImageUrl(type)} width={34} height={34} />
                     <span>{itemName}</span>
                   </p>
                 ))}
@@ -1148,7 +1156,7 @@ function CharmComparison({
                 className="flex min-w-0 items-center gap-2 text-left source-link"
                 onClick={() => onCharm(row.charm)}
               >
-                {row.charm && <GameImage src={itemImageUrl(row.charm, 'large')} width={26} height={26} />}
+                {row.charm && <GameImage src={itemImageUrl(row.charm)} width={26} height={26} />}
                 <span>{name(row.charm)}</span>
               </button>
               <div className={clsx('shrink-0 text-end tabular-nums', !row.charm && 'pr-14')}>
