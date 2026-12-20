@@ -21,6 +21,7 @@ import {
   getMouseRanks,
   groupSlugForName,
   mouseSlug,
+  mayHaveSlug,
   prepareGameData,
 } from '@/lib/game-data';
 import { MOUSE_PAGE_DATA } from '@/lib/game-data-files';
@@ -37,7 +38,7 @@ import { JsonLd } from '@/components/json-ld';
 import { buildCatalog, type Catalog } from '@/lib/catch-rate/data';
 import { bestSetupLinkFor } from '@/lib/catch-rate/options';
 import { mouseJsonLd, mouseSeo } from '@/lib/entity-seo';
-import { ogCard, pageMetadata } from '@/seo';
+import { ogCard, pageMetadata, notFoundMetadata } from '@/seo';
 import { mouseImageUrl } from '@/lib/image-urls';
 import { bestAttractionRow, formatAttractionRate } from '@/lib/attraction';
 
@@ -57,9 +58,10 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  if (!(await mayHaveSlug('mice', slug))) return notFoundMetadata();
   await prepareGameData(['mice.json']);
   const mouse = getMouseBySlug(slug);
-  if (!mouse) return { title: 'Not Found' };
+  if (!mouse) return notFoundMetadata();
   await prepareGameData(['mice-attraction.json']);
 
   const { title, description } = mouseSeo(mouse, getMouseAttraction(mouse.id));
@@ -124,6 +126,7 @@ function EffectivePowerTypes({ types, best }: { types: string[]; best: string[] 
 
 export default async function MousePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  if (!(await mayHaveSlug('mice', slug))) notFound();
   await prepareGameData(['mice.json']);
   const mouse = getMouseBySlug(slug);
   if (!mouse) notFound();

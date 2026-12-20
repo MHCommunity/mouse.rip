@@ -23,6 +23,7 @@ import {
   itemSlug,
   itemSlugForId,
   mouseSlug,
+  mayHaveSlug,
   prepareGameData,
 } from '@/lib/game-data';
 import { ITEM_PAGE_DATA } from '@/lib/game-data-files';
@@ -32,7 +33,7 @@ import { JsonLd } from '@/components/json-ld';
 import { itemJsonLd, itemSeo } from '@/lib/entity-seo';
 import { itemPageIndexable } from '@/lib/item-index';
 import { itemImageUrl } from '@/lib/image-urls';
-import { ogCard, pageMetadata } from '@/seo';
+import { ogCard, pageMetadata, notFoundMetadata } from '@/seo';
 import { formatNumber, titleCase } from '@/utils';
 import { itemDisplayName, classificationLabel, classificationName } from '@/lib/item-classifications';
 import { baitNotes } from '@/lib/bait-notes';
@@ -58,9 +59,10 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  if (!(await mayHaveSlug('items', slug))) return notFoundMetadata();
   await prepareGameData(['game-items.json']);
   const item = getGameItemBySlug(slug);
-  if (!item) return { title: 'Not Found' };
+  if (!item) return notFoundMetadata();
   await prepareGameData(ITEM_PAGE_DATA);
 
   const { title, description } = itemSeo(item, {
@@ -357,6 +359,7 @@ function ItemStats({ stats }: { stats: GameItemStats }) {
 
 export default async function ItemPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  if (!(await mayHaveSlug('items', slug))) notFound();
   await prepareGameData(['game-items.json']);
   const item = getGameItemBySlug(slug);
   if (!item) notFound();
