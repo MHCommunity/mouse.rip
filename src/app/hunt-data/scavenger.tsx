@@ -7,6 +7,8 @@ import { compareCheeseOrder } from '@/lib/cheese-order';
 import { groupDrops, matchItems, type Choice, type Drop } from '@/lib/hunt-data';
 import { action } from './results';
 
+const list = new Intl.ListFormat('en', { type: 'conjunction' });
+
 /** Locations shown before "Show more". Three common items can drop in nearly sixty places. */
 const GROUPS = 10;
 
@@ -104,7 +106,9 @@ export function Scavenger({
           </p>
         )}
         {unknown.length > 0 && (
-          <p className="text-sm wrap-anywhere">Couldn’t match {unknown.join(', ')}. Use the item name from your map.</p>
+          <p className="text-sm wrap-anywhere">
+            Couldn’t match {list.format(unknown)}. Use the item name from your map.
+          </p>
         )}
         <div className="flex flex-wrap gap-3">
           <Button disabled={pending || !items.length} onClick={search}>
@@ -148,10 +152,10 @@ export function Scavenger({
           <>
             {plan.failed.length > 0 && (
               <p role="alert" className="text-sm text-destructive">
-                Couldn’t load {plan.failed.join(', ')}. Try the search again.
+                Couldn’t load {list.format(plan.failed)}. Try the search again.
               </p>
             )}
-            {plan.missing.length > 0 && <p>No recorded drops for {plan.missing.join(', ')}.</p>}
+            {plan.missing.length > 0 && <p>No recorded drops for {list.format(plan.missing)}.</p>}
             {plan.groups.length > 0 && (
               <>
                 <SectionHeading>Matching hunting spots</SectionHeading>

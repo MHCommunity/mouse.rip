@@ -8,6 +8,8 @@ import { itemImageUrl } from '@/lib/image-urls';
 import { percent } from '@/lib/catch-rate/share';
 import styles from '@/components/field-guide/actions.module.css';
 
+const list = new Intl.ListFormat('en', { type: 'conjunction' });
+
 export function Change({ amount }: { amount: number }) {
   // One decimal, like the rates beside it.
   const value = Number(amount.toFixed(1));
@@ -78,7 +80,7 @@ export function Compare({
             <Gear catalog={catalog} label="Current" setup={setup} result={result} />
           </div>
           {missing && missing.length > 0 && (
-            <p>The pinned sample also includes {missing.map((m) => m.name).join(', ')}.</p>
+            <p>The pinned sample also includes {list.format(missing.map((m) => m.name))}.</p>
           )}
           <div className={styles.actions}>
             <button type="button" onClick={() => onChange(pinned.setup)}>

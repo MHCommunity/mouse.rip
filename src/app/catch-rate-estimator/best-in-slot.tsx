@@ -17,6 +17,8 @@ import { setupToParams } from '@/lib/catch-rate/options';
 import { percent } from '@/lib/catch-rate/share';
 import { formatCount } from '@/utils';
 
+const list = new Intl.ListFormat('en', { type: 'conjunction' });
+
 type Gear = Pick<Setup, 'weapon' | 'base' | 'charm'>;
 const catchRate = { kind: 'catchRate' } as const;
 const SEARCHING = 'Comparing every weapon and base…';
@@ -57,7 +59,7 @@ export function BestInSlot({
     }
     const gear = { weapon: result.weapon, base: result.base, charm: result.charm };
     const changed = (['weapon', 'base', 'charm'] as const).filter((slot) => gear[slot] !== current[slot]);
-    const slots = changed.length > 1 ? changed.slice(0, -1).join(', ') + ' and ' + changed.at(-1) : changed[0];
+    const slots = list.format(changed);
     setFeedback({ gear, previous: current, message: `Changed to the best ${slots} for catch rate.` });
     onChange(gear);
   };
