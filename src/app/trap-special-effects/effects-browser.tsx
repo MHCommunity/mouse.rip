@@ -117,7 +117,7 @@ export function EffectsBrowser({ locations, shared }: BrowserProps) {
               choose('');
               focusPicker();
             }}
-            className="mt-4 text-sm font-medium text-pink-700 hover:text-pink-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:text-pink-300 dark:hover:text-pink-200"
+            className="mt-4 text-sm font-medium text-pink-700 hover:text-pink-900 dark:text-pink-300 dark:hover:text-pink-200"
           >
             Show all locations
           </button>
@@ -152,7 +152,7 @@ export function EffectsBrowser({ locations, shared }: BrowserProps) {
                                   // This button is about to be replaced by the location's own view.
                                   focusPicker();
                                 }}
-                                className={`${linkClasses} focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500`}
+                                className={`${linkClasses}`}
                               >
                                 {location.name}
                               </button>
@@ -180,7 +180,7 @@ export function EffectsBrowser({ locations, shared }: BrowserProps) {
                 const effectCount = cards.reduce((sum, { effects }) => sum + effects.length, 0);
                 return (
                   <details key={region} className={`group ${HEADLINE_PANEL}`}>
-                    <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-5 py-3 hover:bg-pink-50/50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:hover:bg-pink-950/20 [&::-webkit-details-marker]:hidden">
+                    <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-5 py-3 hover:bg-pink-50/50 dark:hover:bg-pink-950/20 [&::-webkit-details-marker]:hidden">
                       <span>
                         <span className="block text-sm font-semibold text-zinc-900 dark:text-zinc-100">{region}</span>
                         <span className="mt-0.5 block text-xs/5 text-zinc-600 dark:text-zinc-400">

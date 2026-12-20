@@ -217,7 +217,7 @@ export function parseEntries(saved: unknown): Saved | undefined {
 const leftTdClasses = 'whitespace-nowrap px-3 py-3 text-left text-sm tabular-nums text-zinc-600 dark:text-zinc-400';
 const mutedClasses = 'text-sm/6 text-zinc-600 dark:text-zinc-400';
 const smallButtonClasses =
-  'rounded-lg px-2 py-1 text-sm font-medium text-zinc-700 ring-1 ring-zinc-300 hover:bg-zinc-100 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 disabled:opacity-40 dark:text-zinc-200 dark:ring-zinc-700 dark:hover:bg-zinc-800';
+  'rounded-lg px-2 py-1 text-sm font-medium text-zinc-700 ring-1 ring-zinc-300 hover:bg-zinc-100 disabled:opacity-40 dark:text-zinc-200 dark:ring-zinc-700 dark:hover:bg-zinc-800';
 
 const whole = (value: number) => formatNumber(shown(value));
 const percent = (value: number) => `${(value * 100).toFixed(1)}%`;

@@ -229,7 +229,7 @@ export function MiceBrowser({
               <Link
                 key={group.slug}
                 href={`/groups/${group.slug}`}
-                className={`group flex flex-col overflow-hidden transition-colors hover:ring-pink-300 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:hover:ring-pink-800 ${HEADLINE_PANEL}`}
+                className={`group flex flex-col overflow-hidden transition-colors hover:ring-pink-300 dark:hover:ring-pink-800 ${HEADLINE_PANEL}`}
               >
                 {/* The game's banner for the group: its mice, painted together. */}
                 <GameImage

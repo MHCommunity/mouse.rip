@@ -213,7 +213,7 @@ function MinLucks({
                     pendingFocus.current = shown;
                     setShown(shown + PAGE_SIZE);
                   }}
-                  className="min-h-9 rounded-md bg-zinc-100 px-3 font-medium text-zinc-800 hover:bg-zinc-200 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                  className="min-h-9 rounded-md bg-zinc-100 px-3 font-medium text-zinc-800 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
                 >
                   Show {Math.min(PAGE_SIZE, filteredMice.length - shown)} more
                 </button>

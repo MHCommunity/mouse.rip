@@ -165,7 +165,7 @@ const components: Components = {
     ),
   table: ({ node: _node, className, ...props }) => (
     // A table wider than the page scrolls inside the frame, which takes keyboard focus only then (see WideTable).
-    <WideTable className="my-6 overflow-x-auto rounded-2xl ring-1 ring-zinc-200 scroll-shadows focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:ring-zinc-800">
+    <WideTable className="my-6 overflow-x-auto rounded-2xl ring-1 ring-zinc-200 scroll-shadows dark:ring-zinc-800">
       <table
         {...props}
         className={clsx(className, 'min-w-full divide-y divide-zinc-200 text-sm dark:divide-zinc-700')}

@@ -163,7 +163,7 @@ export function RankingsTable({
               aria-pressed={by === key}
               onClick={() => update(key, group)}
               className={clsx(
-                'rounded-md px-3 py-1 text-sm font-medium transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500',
+                'rounded-md px-3 py-1 text-sm font-medium transition',
                 by === key
                   ? 'bg-white text-zinc-950 shadow-sm dark:bg-zinc-950 dark:text-white'
                   : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white',
@@ -303,7 +303,7 @@ export function RankingsTable({
           ref={moreRef}
           type="button"
           onClick={() => setLimit(shown.length + PAGE_SIZE)}
-          className="mt-3 w-full rounded-2xl px-3 py-2 text-sm font-medium text-zinc-700 ring-1 ring-zinc-200 hover:text-zinc-950 hover:ring-zinc-300 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:text-white dark:hover:ring-zinc-700"
+          className="mt-3 w-full rounded-2xl px-3 py-2 text-sm font-medium text-zinc-700 ring-1 ring-zinc-200 hover:text-zinc-950 hover:ring-zinc-300 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:text-white dark:hover:ring-zinc-700"
         >
           Show {formatNumber(Math.min(PAGE_SIZE, remaining))} more of {formatNumber(remaining)}
         </button>
