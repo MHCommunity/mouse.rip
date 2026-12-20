@@ -9,11 +9,14 @@ import { WHOLE_NUMBERS_ONLY, useWholeNumbers } from '@/lib/whole-number';
 
 import { Input } from '@/components/ui/input';
 import { Announce } from '@/components/announce';
+import { JumpToResults } from '@/components/field-guide/jump-to-results';
 
 import { formatNumber } from '@/utils';
 import styles from '@/components/field-guide/calculator.module.css';
 
 import { ESSENCES, calculateFinalEssences, computeCraftables } from './calc';
+
+const list = new Intl.ListFormat('en', { type: 'conjunction' });
 
 function EssenceIcon({ name }: { name: string }) {
   return (
@@ -101,7 +104,7 @@ export function EssenceCalculator() {
           ))}
         </div>
         {refused && (
-          <p role="alert" className="mt-1 text-xs text-rose-700 dark:text-rose-400">
+          <p role="alert" className="mt-1 text-xs text-destructive">
             {WHOLE_NUMBERS_ONLY}
           </p>
         )}
@@ -116,6 +119,7 @@ export function EssenceCalculator() {
           onRestore={setAmounts}
           plan={amounts}
         />
+        {hasInput && <JumpToResults target="results" />}
       </form>
       <section id="results" className={`${styles.panel} ${styles.result}`} aria-labelledby="crafted-heading">
         <h2 id="crafted-heading" className={styles.subheading}>
@@ -123,11 +127,12 @@ export function EssenceCalculator() {
         </h2>
         <Announce>
           {hasInput
-            ? finalCounts
-                .map((count, index) => (count > 0 ? `${formatNumber(count)} ${ESSENCES[index]}` : ''))
-                .filter(Boolean)
-                .reverse()
-                .join(', ') || 'Nothing to craft.'
+            ? list.format(
+                finalCounts
+                  .map((count, index) => (count > 0 ? `${formatNumber(count)} ${ESSENCES[index]}` : ''))
+                  .filter(Boolean)
+                  .reverse(),
+              ) || 'Nothing to craft.'
             : ''}
         </Announce>
         <div className="mt-3 text-sm/6">

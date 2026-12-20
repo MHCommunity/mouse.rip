@@ -6,6 +6,7 @@ import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } fro
 import { usePathname, useSearchParams } from 'next/navigation';
 
 import { Announce } from '@/components/announce';
+import { JumpToResults } from '@/components/field-guide/jump-to-results';
 import { GameImage } from '@/components/game-image';
 import { Input } from '@/components/ui/input';
 import { Link } from '@/components/site-link';
@@ -131,6 +132,7 @@ export function RankUpCalculator({
   const currentIndex = Math.max(0, titleIndex(entries.title));
   const targetIndex = titleIndex(entries.target);
   const progress = cleanNumber(entries.progress, true, true);
+  const progressTooHigh = Number(progress) > 100;
   const exactWisdom = cleanNumber(entries.wisdom);
   const { refused, accept } = useWholeNumbers();
   const mouseName = entries.mouse;
@@ -239,25 +241,28 @@ export function RankUpCalculator({
               onChange={(title) => change({ title })}
             />
 
-            <label className={labelClasses}>
-              Progress to the next title (%)
+            <div className={labelClasses}>
+              <label htmlFor="title-progress">Progress to the next title (%)</label>
               <Input
+                id="title-progress"
                 type="text"
                 inputMode="decimal"
                 autoComplete="off"
                 placeholder="e.g. 42.5"
                 value={progress}
                 disabled={Boolean(exactWisdom) || !next}
+                aria-invalid={progressTooHigh || undefined}
+                aria-describedby={progressTooHigh ? 'title-progress-error' : undefined}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                   change({ progress: cleanNumber(e.target.value, true, true) })
                 }
               />
-              {Number(progress) > 100 && (
-                <span role="alert" className="text-xs font-normal text-rose-700 dark:text-rose-400">
+              {progressTooHigh && (
+                <span id="title-progress-error" role="alert" className="text-xs font-normal text-destructive">
                   Enter a percentage from 0 to 100.
                 </span>
               )}
-            </label>
+            </div>
 
             <div className={labelClasses}>
               <span>
@@ -278,7 +283,7 @@ export function RankUpCalculator({
                 }
               />
               {refused && (
-                <p role="alert" className="mt-1 text-xs text-rose-700 dark:text-rose-400">
+                <p role="alert" className="mt-1 text-xs text-destructive">
                   {WHOLE_NUMBERS_ONLY}
                 </p>
               )}
@@ -295,6 +300,7 @@ export function RankUpCalculator({
             />
           </div>
           <StartOver value={entries} empty={!started} onClear={startOver} onRestore={change} />
+          {target && needed > 0 && <JumpToResults target="results" label={formatNumber(needed) + ' wisdom'} />}
         </form>
 
         <Announce>

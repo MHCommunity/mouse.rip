@@ -3,7 +3,6 @@
 /** The form pieces the catch rate estimator and Best Setup share. */
 
 import { HEADLINE_PANEL } from '@/components/panel';
-import { buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import events from '@/data/generated/environments-events.json';
@@ -35,6 +34,7 @@ import { StatIcon, type Stat } from '@/components/trap-stat';
 import { itemImageUrl, locationImageUrl, mouseImageUrl } from '@/lib/image-urls';
 import { hintClasses, labelClasses } from '@/components/field-guide/calculator';
 import { powerTypeLabel } from '@/lib/power-types';
+import { checkboxClasses } from '@/components/ui/checkbox-classes';
 
 export const cardClasses =
   // min-w-0: a fieldset otherwise never shrinks below its widest line, and pushes off a phone's screen.
@@ -256,7 +256,7 @@ export function Toggle({
         type="checkbox"
         checked={checked}
         onChange={(event) => onChange(event.target.checked)}
-        className="size-4 rounded border-zinc-300 text-pink-600 focus:ring-pink-500 dark:border-zinc-600"
+        className={checkboxClasses}
       />
       <span>{children}</span>
     </label>
@@ -564,20 +564,7 @@ export function EditSetup({ catalog, setup }: { catalog: Catalog; setup: Setup }
   );
 }
 
-/**
- * On a phone the results sit under a long form. This rides at the bottom of the screen while the form is in view
- * and jumps down to them.
- */
-export function JumpToResults({ target, label }: { target: string; label?: string }) {
-  return (
-    <div className="sticky bottom-3 z-10 flex justify-center lg:hidden">
-      <a href={`#${target}`} className={buttonVariants()}>
-        {label && <span>{label} · </span>}See results
-        <span aria-hidden="true">↓</span>
-      </a>
-    </div>
-  );
-}
+export { JumpToResults } from '@/components/field-guide/jump-to-results';
 
 /** What to try when a location, stage and cheese have no mice to show. */
 export function NoDataHint({ cheese, charmsWithData }: { cheese: string; charmsWithData: string[] }) {
@@ -593,4 +580,4 @@ export function NoDataHint({ cheese, charmsWithData }: { cheese: string; charmsW
 }
 
 export const startOverClasses =
-  'text-sm font-medium text-zinc-600 underline decoration-zinc-300 underline-offset-2 hover:text-zinc-950 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:text-zinc-400 dark:decoration-zinc-600 dark:hover:text-white';
+  'tap-area text-sm font-medium text-zinc-600 underline decoration-zinc-300 underline-offset-2 hover:text-zinc-950 dark:text-zinc-400 dark:decoration-zinc-600 dark:hover:text-white';

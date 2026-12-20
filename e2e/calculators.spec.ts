@@ -373,16 +373,16 @@ test('essences put back from the last visit are not read out until the first edi
   const aleth = page.getByLabel('Aleth', { exact: true });
   await aleth.fill('10');
   const result = page.getByRole('region', { name: 'After crafting' });
-  await expect(result.getByRole('status')).toHaveText('1 Cynd, 1 Aleth');
+  await expect(result.getByRole('status')).toHaveText('1 Cynd and 1 Aleth');
 
   await page.reload({ waitUntil: 'networkidle' });
   await expect(aleth).toHaveValue('10');
   // The sentence is on the page, but its paragraph is not a live region yet, so putting it there said nothing.
   const sentence = result.locator('p.sr-only');
-  await expect(sentence).toHaveText('1 Cynd, 1 Aleth');
+  await expect(sentence).toHaveText('1 Cynd and 1 Aleth');
   await expect(sentence).not.toHaveAttribute('role');
   await expect(result.getByRole('status')).toHaveCount(0);
 
   await aleth.fill('12');
-  await expect(result.getByRole('status')).toHaveText('1 Cynd, 1 Ber');
+  await expect(result.getByRole('status')).toHaveText('1 Cynd and 1 Ber');
 });
