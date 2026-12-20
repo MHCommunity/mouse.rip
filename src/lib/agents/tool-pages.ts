@@ -11,10 +11,16 @@ import type { Page } from './documents';
 function lookupDetails(slug: string, kind?: string) {
   if (kind) {
     const lookup = kind === 'scavenger' ? 'loot' : kind;
+    const timed = lookup === 'mouse' || lookup === 'loot';
     return (
-      '[Look up names and IDs](/hunt-data/records?kind=' +
+      '[Look up names and MHCT IDs](https://api.mouse.rip/mhct/ids/' +
       lookup +
-      ') in MHCT. Find a matching name and append `&id=` followed by its numeric `value` to that URL for records.' +
+      '). Find a matching name, then read `https://api.mouse.rip/mhct/records/' +
+      lookup +
+      '/` followed by its `mhct_id` for the records' +
+      (timed
+        ? ', adding `-` and a [time filter](https://api.mouse.rip/mhct/filters) `id` for a shorter period.'
+        : '.') +
       (kind === 'scavenger' ? ' Repeat for each item and compare locations, stages, and cheeses.' : '')
     );
   }

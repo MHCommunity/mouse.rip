@@ -29,7 +29,6 @@ for (const path of files) {
       files.has(pathname) ||
       files.has(markdownPath(pathname)) ||
       pathname === '/sitemap.xml' ||
-      pathname === '/hunt-data/records' ||
       pathname === '/.well-known/search' ||
       existsSync('public' + pathname)
     )
@@ -145,22 +144,9 @@ if (base) {
   const setupPage = await probe('/catch-rate-estimator/s' + shared, 200, { Accept: 'text/html' });
   assert(setupPage.headers.get('link')?.includes('</catch-rate-estimator.md' + shared + '>'), 'shared setup alternate');
   assert.equal((await probe('/.well-known/search?q=sb&format=json')).headers.get('x-robots-tag'), 'noindex');
-  // These two routes fetch from other sites, which the Worker does under its own rules. Next's server can't show a
-  // fault there, and the browser tests answer the first route themselves.
+  // The social card route fetches from another site, which the Worker does under its own rules. Next's server can't
+  // show a fault there.
   if (!nextServer) {
-    const records = await fetch(new URL('/hunt-data/records?kind=periods', base), {
-      signal: AbortSignal.timeout(20000),
-    });
-    if (records.ok) {
-      assert(Array.isArray(await records.json()), 'Hunt record periods must be a list');
-    } else {
-      const upstream = await fetch('https://www.mhct.win/attractions.php', { signal: AbortSignal.timeout(20000) }).then(
-        (response) => response.ok,
-        () => false,
-      );
-      assert(!upstream, '/hunt-data/records returned ' + records.status + ' while MHCT answers');
-      console.warn('MHCT is not answering, so the hunt records route was not checked.');
-    }
     // A card the Worker can't verify redirects to the site-wide one: the build and the Worker hold different keys.
     const card = (await probe('/mice/acolyte')).text.match(/property="og:image" content="([^"]+)"/)?.[1];
     assert(card, 'Mouse page social card');
