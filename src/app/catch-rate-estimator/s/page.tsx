@@ -30,7 +30,7 @@ export async function generateMetadata({
   const shared = sharedEstimate(catalog, params);
   if (!shared) return defaults;
   const { card, query } = shared;
-  const title = card.rate + ' catch rate in ' + card.location + ' | MouseHunt CRE';
+  const title = card.rate + ' catch rate in ' + card.location;
   const description = [card.stage, ...card.items.map((item) => item.name)].filter(Boolean).join(' · ');
   const data = JSON.stringify(card);
   const sig = signOgCard({ title: data }, 'catch-rate');

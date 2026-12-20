@@ -167,8 +167,7 @@ function EstimatorForm({
   const place = catalog.locationName.get(setup.location);
   useEffect(() => {
     document.title =
-      (rate && place ? `${rate} catch rate in ${place} | MouseHunt CRE` : 'MouseHunt Catch Rate Estimator (CRE)') +
-      ' | mouse.rip';
+      (rate && place ? `${rate} catch rate in ${place}` : 'MouseHunt Catch Rate Estimator (CRE)') + ' | mouse.rip';
   }, [rate, place]);
   const powerType = result?.trap.powerType ?? catalog.weapons.get(setup.weapon)?.powerType;
   const empty = !setup.manual && !setup.location && !setup.weapon && !setup.base && !setup.charm;
@@ -425,7 +424,7 @@ function BonusCard({ catalog, setup, onChange }: { catalog: Catalog; setup: Setu
               setShownPower('');
               setShownLuck('');
             }}
-            className="mt-2 rounded-lg px-3 py-1.5 text-sm font-semibold text-(--plum) ring-1 ring-(--field-edge) hover:bg-(--blush) focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 disabled:cursor-not-allowed disabled:opacity-50"
+            className="mt-2 rounded-lg px-3 py-1.5 text-sm font-semibold text-(--plum) ring-1 ring-(--field-edge) hover:bg-(--blush) disabled:cursor-not-allowed disabled:opacity-50"
           >
             Match
           </button>
@@ -629,7 +628,10 @@ function Results({
                 </td>
                 <td className="hidden px-3 py-2 text-right text-zinc-700 tabular-nums sm:table-cell sm:px-4 dark:text-zinc-300">
                   {mouse.minluck === undefined ? (
-                    <span title="No minluck for this setup">—</span>
+                    <>
+                      <span aria-hidden="true">—</span>
+                      <span className="sr-only">No minluck for this setup</span>
+                    </>
                   ) : (
                     formatNumber(mouse.minluck)
                   )}
