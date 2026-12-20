@@ -5,11 +5,11 @@
  * of setups, so large searches try them on a shortlist. Any one pair can be compared in full.
  */
 
-import type { Catalog, Population } from './data';
-import { attractionRate, findPopulation, mouseCatch, trapStats, type Setup, type Trap } from './engine';
-import { shownPercent } from './percent';
-import { GOLEM_GUARDIAN, ISLE_IDOL } from './special';
-import { resolveStage } from './stages';
+import type { Catalog, Population } from './data.ts';
+import { attractionRate, findPopulation, mouseCatch, trapStats, type Setup, type Trap } from './engine.ts';
+import { shownPercent } from './percent.ts';
+import { GOLEM_GUARDIAN, ISLE_IDOL } from './special.ts';
+import { resolveStage } from './stages.ts';
 
 export type Goal =
   | { kind: 'catchRate' }

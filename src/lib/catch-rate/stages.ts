@@ -1,4 +1,4 @@
-import type { Catalog } from './data';
+import type { Catalog } from './data.ts';
 
 /** Iceberg stages come in a version for each of these bases; the stage picker shows one and the base picks. */
 const BASE_STAGE_SUFFIX: Record<string, string> = {

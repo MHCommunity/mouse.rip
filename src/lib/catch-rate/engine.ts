@@ -6,9 +6,9 @@
  * HitGrab confirmed in May 2020.
  */
 
-import { group, type Catalog, type Item, type Population } from './data';
-import { BONUSES } from './bonuses';
-import * as S from './special';
+import { group, type Catalog, type Item, type Population } from './data.ts';
+import { BONUSES } from './bonuses.ts';
+import * as S from './special.ts';
 
 /** Location state that changes the numbers; each only matters in its own location. */
 export interface Extras {
