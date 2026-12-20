@@ -1,6 +1,6 @@
 {
-  // Root docs only. AGENTS.md is written by `next dev`.
-  "globs": ["*.md"],
+  // AGENTS.md is written by `next dev`.
+  "globs": ["*.md", "src/lib/catch-rate/README.md"],
   "ignores": ["LICENSE.md", "AGENTS.md", "node_modules"],
   "config": {
     "default": true,

@@ -32,7 +32,7 @@ Use [Bun](https://bun.sh/) to install dependencies and start the development ser
 
 The site runs at `http://localhost:3000` and reloads when you make changes.
 
-Run the linters, formatting checks, TypeScript checks, and unit tests.
+Run the linters, formatting checks, TypeScript checks, unit tests and catch rate package checks.
 
 ```bash
   bun run check
@@ -41,6 +41,16 @@ Run the linters, formatting checks, TypeScript checks, and unit tests.
 Use `bun run format` to apply formatting and `bun run build` to verify production page generation.
 
 For custom social cards on mouse, item, group, location, and tool pages, set `OG_CARD_SECRET` to the same long random string at build time and in the deployed Worker. If you deploy from your own machine, `.env.local` covers both. The `/og/card` route only draws cards for signed links. Without a secret, production pages use the site-wide card and `bun run dev` signs links with a development key.
+
+## Shared catch rate package
+
+The site imports the [catch rate engine](src/lib/catch-rate/README.md) directly from source. MouseHunt Improved bundles the same engine from the `mousehunt-catch-rate` package. Both use their own game data.
+
+Run `bun run pack:catch-rate` from the repo root with Node.js 22.12 or newer and npm installed. It compiles the engine, packs the JavaScript and declarations, then installs the archive offline in a temporary directory. It type-checks a consumer and runs it with Node and Bun. The verified archive lands in `build/catch-rate/`. This check also runs as part of `bun run check`.
+
+For the first release, run `bun run check` on the release commit and review the archive contents. Sign in to npm with two-factor authentication and publish the verified archive using `npm publish ./build/catch-rate/mousehunt-catch-rate-<version>.tgz --access public`, substituting the package version. Configure [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) for `MHCommunity/mouse.rip` and `publish-catch-rate.yml` with permission to publish directly.
+
+For subsequent releases, bump the version in [the package manifest](src/lib/catch-rate/package.json) and merge the tested change. Pushing a matching Git tag such as `catch-rate-v0.2.1` **publishes to npm**. The [release workflow](.github/workflows/publish-catch-rate.yml) checks the version and publishes the exact archive that passed verification. Update MouseHunt Improved's pinned dependency after each release.
 
 ## Markdown and agent tools
 
