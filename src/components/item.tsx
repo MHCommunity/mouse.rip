@@ -1,5 +1,3 @@
-import clsx from 'clsx';
-
 import { ArrowUpRightIcon } from '@heroicons/react/20/solid';
 import { Link } from '@/components/site-link';
 import { Badge } from '@/components/badge';
@@ -16,15 +14,6 @@ interface ItemProps {
   /** The category badge only helps in mixed lists; a page of one category hides it. */
   showCategory?: boolean;
 }
-
-/** The focus ring takes the section's colour, matching the sidebar. */
-const focusStyles: Record<string, string> = {
-  guide: 'focus-visible:ring-pink-500',
-  extension: 'focus-visible:ring-cyan-600',
-  spreadsheet: 'focus-visible:ring-blue-500',
-  tool: 'focus-visible:ring-green-700',
-  userscript: 'focus-visible:ring-purple-500',
-};
 
 function hostnameOf(url: string): string | null {
   try {
@@ -48,10 +37,9 @@ export function Item({ item, showtags = false, headingLevel = 2, showCategory = 
   const opensNewTab = !internal && !isOurUrl(href);
   const destination = internal ? null : (item.source ?? hostnameOf(href));
 
-  const className = clsx(
-    'group flex flex-col gap-1 px-4 py-3.5 transition-colors hover:bg-zinc-50 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inset sm:flex-row sm:items-start sm:gap-6 dark:hover:bg-white/5',
-    focusStyles[item.category],
-  );
+  // The site's focus outline, drawn inside the row: the list clips anything outside its rounded corners.
+  const className =
+    'group flex flex-col gap-1 px-4 py-3.5 transition-colors hover:bg-zinc-50 focus-visible:-outline-offset-2 sm:flex-row sm:items-start sm:gap-6 dark:hover:bg-white/5';
 
   const body = (
     <>
