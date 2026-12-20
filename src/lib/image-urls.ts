@@ -1,5 +1,6 @@
 import locationMapPositions from '@/data/location-map-positions.json';
-import trapArtSlugs from '@/data/generated/item-trap-art.json';
+import trapArtExceptions from '@/data/generated/item-trap-art.json';
+import { trapArtChecker } from '@/lib/trap-art';
 
 const IMAGE_ORIGIN = 'https://i.mouse.rip';
 
@@ -7,7 +8,7 @@ function assetSlug(value: string): string {
   return value.replaceAll('_', '-');
 }
 
-const trapArt = new Set(trapArtSlugs);
+const isTrapArt = trapArtChecker(trapArtExceptions);
 
 const ICON_ORIGIN = process.env.LOCAL_ITEM_ICONS === '1' ? '' : IMAGE_ORIGIN;
 
@@ -16,7 +17,7 @@ export function itemArtwork(typeOrSlug: string) {
   const item = assetSlug(typeOrSlug);
   // The Golem Guardian sprite is empty. The game draws a skin over it. Hydro is the catalog default.
   const slug = item === 'snow-golem-trap-weapon' ? 'snow-golem-trap-hydro-skin' : item;
-  return { slug, folder: trapArt.has(slug) ? 'trap' : 'large' };
+  return { slug, folder: isTrapArt(slug) ? 'trap' : 'large' };
 }
 
 export function itemImageUrl(

@@ -8,6 +8,7 @@ import attractionJson from '@/data/generated/mice-attraction.json';
 import trapArt from '@/data/generated/item-trap-art.json';
 import { getAllGameItems } from '@/lib/game-data';
 import { itemImageUrl } from '@/lib/image-urls';
+import { trapArtChecker } from '@/lib/trap-art';
 import miceSearch from '@/data/generated/mice-search.json';
 import { bestAttractionRow } from '@/lib/attraction';
 import type { PlannerData } from '@/lib/map-plan';
@@ -23,6 +24,7 @@ import {
   requireRecipeIngredients,
   requireTrapEffects,
   selectPreferredItemsByName,
+  trapArtExceptions,
   trapArtSlugs,
   validateItemReferences,
   validateMinimumCoverage,
@@ -31,8 +33,15 @@ import {
 
 const attraction = attractionJson as unknown as Record<string, AttractionRow[]>;
 
-test('the equipment artwork index matches the current item data', () => {
-  expect(trapArtSlugs(getAllGameItems())).toEqual(trapArt);
+test('the equipment artwork exceptions match the current item data', () => {
+  expect(trapArtExceptions(getAllGameItems())).toEqual(trapArt);
+  // The rule and its exceptions give every item the folder the full list would.
+  const isTrapArt = trapArtChecker(trapArt);
+  const trap = new Set(trapArtSlugs(getAllGameItems()));
+  for (const { type } of getAllGameItems()) {
+    const slug = type.replaceAll('_', '-');
+    expect([slug, isTrapArt(slug)]).toEqual([slug, trap.has(slug)]);
+  }
 });
 
 test('the offline generator covers every item icon the site requests', () => {

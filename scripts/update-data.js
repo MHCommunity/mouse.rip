@@ -5,6 +5,7 @@ import chestAliases from '../src/data/chest-aliases.json' with { type: 'json' };
 import { buildCatchRateData } from './catch-rate-data.js';
 import { preferOpen } from '../src/lib/event-locations.ts';
 import { minluck } from '../src/lib/catch-rate/engine.ts';
+import { TRAP_ART_RULE } from '../src/lib/trap-art.ts';
 
 const DATA_DIR = path.join(__dirname, '../src/data/generated');
 // Override to update from a local `wrangler dev` of the API.
@@ -40,6 +41,19 @@ export function trapArtSlugs(items) {
     .filter(({ images }) => images?.trap && !images.upscaled && !images.transparent_large)
     .map(({ type }) => slugify(type))
     .sort();
+}
+
+/**
+ * The trap-art list as differences from the rule in src/lib/trap-art.ts (weapons and skins use trap art), so the
+ * browser carries the couple of dozen exceptions rather than every slug.
+ */
+export function trapArtExceptions(items) {
+  const trap = new Set(trapArtSlugs(items));
+  const slugs = items.map(({ type }) => slugify(type)).sort();
+  return {
+    add: slugs.filter((slug) => trap.has(slug) && !TRAP_ART_RULE.test(slug)),
+    remove: slugs.filter((slug) => !trap.has(slug) && TRAP_ART_RULE.test(slug)),
+  };
 }
 
 // MHCT logs a few areas under their own names, but they share a page here.
@@ -302,7 +316,7 @@ const updateDataFiles = async () => {
       json = json.filter((item) => !itemsToSkip.has(item.type));
       gameItems = json;
       stage(file, json);
-      stage('item-trap-art', trapArtSlugs(json));
+      stage('item-trap-art', trapArtExceptions(json));
 
       // The client-side item index: the only item data that ever reaches the
       // browser. Shared by site search and the /items browser, so
