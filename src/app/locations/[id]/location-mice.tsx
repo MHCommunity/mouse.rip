@@ -106,19 +106,9 @@ function MouseRow({ entry }: { entry: LocationMouse }) {
   return (
     <LiveStageRow stage={best?.stage} className="flex items-center gap-3 px-3 py-2.5 sm:px-4">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={mouseImageUrl(slug)}
-        alt=""
-        width={40}
-        height={40}
-        loading="lazy"
-        className="size-10 shrink-0 transition-[opacity,filter] group-data-[off-stage]:opacity-40 group-data-[off-stage]:grayscale motion-reduce:transition-none"
-      />
+      <img src={mouseImageUrl(slug)} alt="" width={40} height={40} loading="lazy" className="stage-picture" />
       <div className="min-w-0 flex-1">
-        <Link
-          href={`/mice/${slug}`}
-          className="font-medium text-zinc-900 hover:text-pink-700 dark:text-zinc-100 dark:hover:text-pink-300"
-        >
+        <Link href={`/mice/${slug}`} className="font-medium row-link">
           {mouse.name}
         </Link>
         {best && (

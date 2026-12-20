@@ -240,6 +240,31 @@ table,
   @apply block text-xs font-normal text-zinc-600 sm:hidden dark:text-zinc-400;
 }
 
+/* A second line under a row's main text or figure, such as the mouse that drops an item. */
+@utility cell-sub {
+  @apply block text-xs text-zinc-600 dark:text-zinc-400;
+}
+
+/* Muted text beside a figure, such as a drop's quantity. */
+@utility text-quiet {
+  @apply text-zinc-600 dark:text-zinc-400;
+}
+
+/* A link inside muted text, underlined so it reads as one. */
+@utility link-quiet {
+  @apply underline decoration-zinc-300 underline-offset-2 hover:text-zinc-900 dark:decoration-zinc-600 dark:hover:text-zinc-200;
+}
+
+/* A mouse's picture in a location's list, faded while its stage isn't the current one. */
+@utility stage-picture {
+  @apply size-10 shrink-0 transition-[opacity,filter] group-data-[off-stage]:opacity-40 group-data-[off-stage]:grayscale motion-reduce:transition-none;
+}
+
+/* The minluck number on its colour band (see color-scale-badge.tsx). */
+@utility minluck-badge {
+  @apply inline-block min-w-9 rounded-full px-2 py-1 text-center text-sm font-medium tabular-nums;
+}
+
 @utility source-link {
   @apply font-semibold text-(--plum) underline decoration-current/35 underline-offset-4 hover:decoration-current;
 }

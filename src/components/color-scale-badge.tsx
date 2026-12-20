@@ -25,17 +25,7 @@ function bandFor(value: number) {
 
 export function ColorScaleBadge({ value = 0, className = '' }: { value?: number; className?: string }) {
   const rounded = Math.round(value);
-  return (
-    <span
-      className={clsx(
-        'inline-block min-w-9 rounded-full px-2 py-1 text-center text-sm font-medium tabular-nums',
-        bandFor(rounded).className,
-        className,
-      )}
-    >
-      {rounded}
-    </span>
-  );
+  return <span className={clsx('minluck-badge', bandFor(rounded).className, className)}>{rounded}</span>;
 }
 
 /** A compact key for the minluck colour bands. */

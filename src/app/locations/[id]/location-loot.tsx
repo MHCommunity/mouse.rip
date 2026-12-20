@@ -22,22 +22,17 @@ function LootRow({ row }: { row: LocationLootRow }) {
           <GameImage src={itemImageUrl(row.slug)} width={24} height={24} className="size-6 shrink-0 rounded" />
           {row.name}
         </Link>
-        <span className="mt-0.5 block text-xs text-zinc-600 dark:text-zinc-400">
+        <span className="mt-0.5 cell-sub">
           from{' '}
-          <Link
-            href={`/mice/${row.mouse_slug}`}
-            className="underline decoration-zinc-300 underline-offset-2 hover:text-zinc-900 dark:decoration-zinc-600 dark:hover:text-zinc-200"
-          >
+          <Link href={`/mice/${row.mouse_slug}`} className="link-quiet">
             {row.mouse_name}
           </Link>
         </span>
       </td>
       <td className="px-3 py-2 text-right align-top tabular-nums sm:px-4">
         <span className="font-medium text-zinc-900 dark:text-white">{row.rate}%</span>
-        {quantity(row) && (
-          <span className="ml-1 whitespace-nowrap text-zinc-600 dark:text-zinc-400">{quantity(row)}</span>
-        )}
-        <span className="block text-xs whitespace-nowrap text-zinc-600 dark:text-zinc-400">
+        {quantity(row) && <span className="ml-1 whitespace-nowrap text-quiet">{quantity(row)}</span>}
+        <span className="cell-sub whitespace-nowrap">
           {formatNumber(row.catches)} {row.catches === 1 ? 'catch' : 'catches'}
         </span>
       </td>
