@@ -101,7 +101,7 @@ describe('the MHCT records route', () => {
     expect(kept.headers.get('Content-Type')).toContain('application/json');
   });
 
-  test('a failed read is not kept', async () => {
+  test('a failed read is kept for a minute as a failure, not as an answer', async () => {
     const stored = new Map<string, Response>();
     globals.caches = {
       default: {
@@ -109,9 +109,14 @@ describe('the MHCT records route', () => {
         put: (key: URL, response: Response) => Promise.resolve(void stored.set(String(key), response)),
       },
     };
-    upstream(() => new Response(null, { status: 302, headers: { Location: 'https://example.com/' } }));
+    const calls = upstream(() => new Response(null, { status: 302, headers: { Location: 'https://example.com/' } }));
     expect((await records('kind=mouse')).status).toBe(502);
-    expect(stored.size).toBe(0);
+    expect(stored.size).toBe(1);
+    const kept = [...stored.values()][0];
+    expect(kept.headers.get('Cache-Control')).toBe('public, s-maxage=60');
+    // While it stands, MHCT isn't asked again.
+    expect((await records('kind=mouse')).status).toBe(502);
+    expect(calls).toHaveLength(1);
     // The key the cache uses is not a lookup, so it can't be asked for from outside.
     expect((await records('mhct=searchByItem.php')).status).toBe(400);
   });

@@ -114,3 +114,24 @@ test('each MHCT tool name leads to a local destination in site search', async ()
     ).toContain(path);
   }
 });
+
+test('records only ask MHCT about IDs it lists, and share one request between callers', async () => {
+  const original = globalThis.fetch;
+  const asked: string[] = [];
+  globalThis.fetch = (async (input: string | URL | Request) => {
+    const url = String(input);
+    asked.push(url);
+    if (url.includes('item_id=all')) return Response.json([{ id: 7, value: 'Glazy' }]);
+    return Response.json([{ location: 'Meadow', stage: null, cheese: 'Brie', total_hunts: 200, rate: 1000 }]);
+  }) as typeof fetch;
+  try {
+    const get = (id: string) => GET(new Request('http://localhost/hunt-data/records?kind=mouse&id=' + id));
+    const [first, second] = await Promise.all([get('7'), get('7')]);
+    expect([first.status, second.status]).toEqual([200, 200]);
+    expect(asked.filter((url) => url.includes('item_id=7'))).toHaveLength(1);
+    expect((await get('8')).status).toBe(404);
+    expect(asked.some((url) => url.includes('item_id=8'))).toBe(false);
+  } finally {
+    globalThis.fetch = original;
+  }
+});
