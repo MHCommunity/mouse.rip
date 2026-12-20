@@ -1,23 +1,36 @@
 {
   "name": "mousehunt-catch-rate",
-  "version": "0.1.1",
-  "description": "MouseHunt catch rate estimates and equipment rankings",
+  "version": "0.2.0",
+  "description": "Estimate MouseHunt catch rates, calculate minimum luck and rank trap setups.",
   "license": "MIT",
+  "author": "Brad Parbs and the MouseHunt Community",
+  "homepage": "https://github.com/MHCommunity/mouse.rip/tree/main/src/lib/catch-rate",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MHCommunity/mouse.rip.git",
+    "directory": "src/lib/catch-rate"
+  },
+  "bugs": "https://github.com/MHCommunity/mouse.rip/issues",
+  "keywords": [
+    "mousehunt",
+    "catch-rate",
+    "minluck",
+    "trap-setup"
+  ],
   "type": "module",
+  "sideEffects": false,
   "exports": {
-    "./best-setup": "./best-setup.ts",
-    "./bonuses": "./bonuses.ts",
-    "./data": "./data.ts",
-    "./engine": "./engine.ts",
-    "./special": "./special.ts",
-    "./stages": "./stages.ts"
+    "./best-setup": "./dist/best-setup.js",
+    "./bonuses": "./dist/bonuses.js",
+    "./data": "./dist/data.js",
+    "./engine": "./dist/engine.js",
+    "./special": "./dist/special.js",
+    "./stages": "./dist/stages.js"
   },
   "files": [
-    "best-setup.ts",
-    "bonuses.ts",
-    "data.ts",
-    "engine.ts",
-    "special.ts",
-    "stages.ts"
-  ]
+    "dist"
+  ],
+  "scripts": {
+    "prepack": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.package.json"
+  }
 }
