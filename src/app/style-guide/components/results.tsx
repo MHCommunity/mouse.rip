@@ -92,7 +92,7 @@ export function Results({ attraction, loot }: { attraction: Row[]; loot: Row[] }
           </p>
           {state === 'error' && (
             <Button variant="outline" onClick={() => setState('ready')}>
-              Retry
+              Try again
             </Button>
           )}
         </div>

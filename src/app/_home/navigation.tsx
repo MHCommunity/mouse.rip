@@ -158,7 +158,7 @@ function RandomMouse() {
         />
       </svg>
       <span aria-live="polite">
-        {status === 'loading' ? 'Loading…' : status === 'failed' ? 'Retry' : 'Random mouse'}
+        {status === 'loading' ? 'Loading…' : status === 'failed' ? 'Try again' : 'Random mouse'}
       </span>
     </button>
   );

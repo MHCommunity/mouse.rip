@@ -71,7 +71,7 @@ test('the component guide filters, sorts and recovers without losing the setup',
   await tables.getByRole('button', { name: 'Show all 12 rows' }).click();
   await expect(tables.getByRole('button', { name: 'Show fewer rows' })).toBeVisible();
   await tables.getByLabel('Example state').selectOption('error');
-  await tables.getByRole('button', { name: 'Retry' }).click();
+  await tables.getByRole('button', { name: 'Try again' }).click();
   await expect(tables.getByRole('table', { name: 'Glazy loot drops' })).toBeVisible();
   const pump = page.getByLabel('Pump level');
   await pump.selectOption('10');
