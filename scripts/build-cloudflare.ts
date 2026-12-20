@@ -2,7 +2,13 @@ import { assetRoot, bucketFor } from '../src/lib/agents/http';
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 
-import { ITEM_PAGE_DATA, MOUSE_PAGE_DATA, WORKER_GAME_DATA_PATH } from '../src/lib/game-data-files';
+import {
+  ITEM_PAGE_DATA,
+  MOUSE_PAGE_DATA,
+  SLUG_INDEX,
+  WORKER_GAME_DATA_PATH,
+  typeSlug,
+} from '../src/lib/game-data-files';
 
 const build = Bun.spawnSync(['opennextjs-cloudflare', 'build', ...process.argv.slice(2)], {
   stdin: 'inherit',
@@ -16,6 +22,13 @@ mkdirSync(assetDir, { recursive: true });
 
 for (const file of [...ITEM_PAGE_DATA, ...MOUSE_PAGE_DATA, 'map-planner.json']) {
   copyFileSync(join('src/data/generated', file), join(assetDir, file));
+}
+for (const [kind, source] of [
+  ['items', 'game-items.json'],
+  ['mice', 'mice.json'],
+] as const) {
+  const entries: { type: string }[] = JSON.parse(readFileSync(join('src/data/generated', source), 'utf8'));
+  writeFileSync(join(assetDir, SLUG_INDEX[kind]), JSON.stringify(entries.map((entry) => typeSlug(entry.type))));
 }
 
 const destination = join('.open-next/assets', assetRoot);

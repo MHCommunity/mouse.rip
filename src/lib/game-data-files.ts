@@ -20,4 +20,15 @@ export const MOUSE_PAGE_DATA = [
   'catch-rate.json',
 ] as const;
 
+/**
+ * Small lists of every item and mouse slug, written next to the game data by the Cloudflare build. An on-demand page
+ * checks its slug against one before parsing the multi-megabyte catalog, so a mistyped address is a cheap 404.
+ */
+export const SLUG_INDEX = { items: 'item-slugs.json', mice: 'mouse-slugs.json' } as const;
+
+/** The page slug for a game type, such as `aqua-base` for `aqua_base`. Items and mice share the rule. */
+export function typeSlug(type: string): string {
+  return type.replaceAll('_', '-');
+}
+
 export type EntityDataFile = 'map-planner.json' | (typeof ITEM_PAGE_DATA)[number] | (typeof MOUSE_PAGE_DATA)[number];

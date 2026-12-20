@@ -26,7 +26,7 @@ import type { PlannerData } from './map-plan';
 import type { RawCatchRateData } from '@/lib/catch-rate/data';
 import { withoutIrrelevantCharms } from '@/lib/attraction';
 import { currentMapRows } from '@/lib/mouse-maps';
-import { WORKER_GAME_DATA_PATH, type EntityDataFile } from '@/lib/game-data-files';
+import { SLUG_INDEX, WORKER_GAME_DATA_PATH, typeSlug, type EntityDataFile } from '@/lib/game-data-files';
 
 // Read from disk during builds and local Next.js runs. On-demand pages load
 // the same build's files through the Worker's static assets binding.
@@ -52,6 +52,37 @@ export async function prepareGameData(files: readonly EntityDataFile[]): Promise
   await Promise.all(files.map(loadWorkerData));
 }
 
+const slugIndexes = new Map<keyof typeof SLUG_INDEX, Promise<Set<string> | undefined>>();
+
+/**
+ * Whether a slug can name an item or mouse page, checked against the small slug index on the Worker before the full
+ * catalog is parsed. Builds and local runs read the catalog from disk, so there it's always true; so is a Worker
+ * whose index won't load, which then falls back to looking the slug up in the catalog.
+ */
+export async function mayHaveSlug(kind: keyof typeof SLUG_INDEX, slug: string): Promise<boolean> {
+  if (globalThis.navigator?.userAgent !== 'Cloudflare-Workers') return true;
+  let index = slugIndexes.get(kind);
+  if (!index) {
+    index = (async () => {
+      try {
+        const assets = getCloudflareContext().env.ASSETS;
+        const response = await assets?.fetch(`http://assets.local/${WORKER_GAME_DATA_PATH}/${SLUG_INDEX[kind]}`);
+        if (!response?.ok) {
+          await response?.body?.cancel();
+          return undefined;
+        }
+        return new Set<string>(await response.json());
+      } catch {
+        return undefined;
+      }
+    })();
+    slugIndexes.set(kind, index);
+  }
+  const slugs = await index;
+  if (!slugs) slugIndexes.delete(kind);
+  return slugs ? slugs.has(slug) : true;
+}
+
 function readJson<T>(file: string): T {
   if (workerData.has(file)) return workerData.get(file) as T;
   return JSON.parse(fs.readFileSync(path.join(DATA_DIR, file), 'utf-8')) as T;
@@ -64,11 +95,11 @@ function lazy<T>(load: () => T): () => T {
 }
 
 export function mouseSlug(type: string): string {
-  return type.replaceAll('_', '-');
+  return typeSlug(type);
 }
 
 export function itemSlug(type: string): string {
-  return type.replaceAll('_', '-');
+  return typeSlug(type);
 }
 
 const getMice = lazy(() => readJson<Mouse[]>('mice.json'));
