@@ -3,7 +3,7 @@ import { groupDrops, lootTable, matchItems } from '@/lib/hunt-data';
 import { choicesUrl, recordsUrl, results, toChoices, toDrops, toPeriods } from '@/lib/mhct';
 
 const hunt = { location: 'Laboratory', stage: null, cheese: 'Gouda', total_hunts: 200 };
-const [drop] = toDrops([{ ...hunt, total_catches: 100, total_drops: 50, min_amt: 2, max_amt: 2, drop_pct: '25.00' }]);
+const [drop] = toDrops([{ ...hunt, total_catches: 100, total_drops: 50, min_amt: 2, max_amt: 2, drop_pct: 25 }]);
 
 test('rates keep hunt, catch and quantity denominators separate', () => {
   const row = lootTable([drop]).rows[0];
@@ -14,6 +14,13 @@ test('rates keep hunt, catch and quantity denominators separate', () => {
   expect(attraction.rows[0][3]).toBe(19.59);
   expect(attraction.rows[0][4]).toBeCloseTo(5.5);
   expect(results('mouse', []).rows).toEqual([]);
+});
+
+test('a catch can drop several items without increasing the chance of a drop', () => {
+  const drops = toDrops([{ ...hunt, total_catches: 100, total_drops: 250, min_amt: 5, max_amt: 5, drop_pct: 50 }]);
+  const row = lootTable(drops).rows[0];
+  expect(row[3]).toBe(50);
+  expect(row.slice(5)).toEqual([5, 2.5, 1.25, 100, 200]);
 });
 
 test('reverse and forward map results use different fields', () => {

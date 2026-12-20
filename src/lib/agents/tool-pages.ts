@@ -17,10 +17,13 @@ function lookupDetails(slug: string, kind?: string) {
       lookup +
       '). Find a matching name, then read `https://api.mouse.rip/mhct/records/' +
       lookup +
-      '/` followed by its `mhct_id` for the records' +
+      '/` followed by the exact `mhct_id` from that list' +
       (timed
         ? ', adding `-` and a [time filter](https://api.mouse.rip/mhct/filters) `id` for a shorter period.'
         : '.') +
+      (lookup === 'loot'
+        ? ' `drop_pct` is the percentage of catches that dropped the item. `total_drops` counts individual items, so it can exceed `total_catches`.'
+        : '') +
       (kind === 'scavenger' ? ' Repeat for each item and compare locations, stages, and cheeses.' : '')
     );
   }
