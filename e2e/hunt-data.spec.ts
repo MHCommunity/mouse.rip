@@ -219,3 +219,23 @@ test('an area MHCT names by itself shows the picture and link of the location it
   );
   await expect(entries.locator('img[src$="/images/locations/living-garden.png"]')).toBeVisible();
 });
+
+test.describe('on a touch screen', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test('the picker’s clear and show-options buttons are 44px each and side by side', async ({ page }) => {
+    await page.goto('/loot-drops?id=246');
+    await expect(page.getByRole('combobox', { name: 'Item', exact: true })).toHaveValue('Scrap Metal');
+    const clear = await page.getByRole('button', { name: 'Clear item' }).boundingBox();
+    const show = await page.getByRole('button', { name: 'Show options for item' }).boundingBox();
+    const field = await page.getByRole('combobox', { name: 'Item', exact: true }).boundingBox();
+    if (!clear || !show || !field) throw new Error('The picker did not render');
+    for (const box of [clear, show]) expect([Math.round(box.width), Math.round(box.height)]).toEqual([44, 44]);
+    expect(clear.x + clear.width).toBeLessThanOrEqual(show.x);
+    // The picked name stops before the buttons.
+    const padding = await page
+      .getByRole('combobox', { name: 'Item', exact: true })
+      .evaluate((input) => parseFloat(getComputedStyle(input).paddingRight));
+    expect(field.x + field.width - padding).toBeLessThanOrEqual(clear.x);
+  });
+});

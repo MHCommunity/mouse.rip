@@ -29,6 +29,13 @@ const lowerFirst = (label: string) => label.charAt(0).toLowerCase() + label.slic
 const LIST_LIMIT = 80;
 
 /**
+ * The clear and show-options buttons inside the field. On a touch screen each is 44px square, the field's full height,
+ * so the two can sit side by side without one's touch area covering the other.
+ */
+const iconButtonClasses =
+  'grid size-8 place-items-center rounded-(--radius-control) text-muted-foreground enabled:hover:bg-accent enabled:hover:text-accent-foreground disabled:opacity-60 pointer-coarse:size-11';
+
+/**
  * The value of a row that only says something ("Loading…", "12 more"). Headless UI compares values by their
  * `value`, so a row holding null equals "nothing picked": on an empty picker it became the selected and active
  * option, the list opened scrolled down to it, and Enter picked nothing. No real option has this value.
@@ -152,7 +159,7 @@ export function ItemPicker({
             className={cn(
               fieldClasses,
               'truncate',
-              clearable && selected ? 'pr-[4.25rem]' : 'pr-9',
+              clearable && selected ? 'pr-[4.25rem] pointer-coarse:pr-[5.75rem]' : 'pr-9 pointer-coarse:pr-12',
               selected?.image ? 'pl-10' : 'pl-3',
             )}
             title={selected?.name}
@@ -185,16 +192,13 @@ export function ItemPicker({
                   // field it doesn't open the list when focused.
                   showAllRef.current?.focus();
                 }}
-                className="size-8 rounded-(--radius-control) p-2 text-muted-foreground enabled:hover:bg-accent enabled:hover:text-accent-foreground disabled:opacity-60"
+                className={iconButtonClasses}
               >
                 <XMarkIcon className="size-4" aria-hidden="true" />
                 <span className="sr-only">Clear {lowerFirst(label)}</span>
               </button>
             )}
-            <Headless.ComboboxButton
-              ref={showAllRef}
-              className="size-8 rounded-(--radius-control) p-2 text-muted-foreground enabled:hover:bg-accent enabled:hover:text-accent-foreground disabled:opacity-60"
-            >
+            <Headless.ComboboxButton ref={showAllRef} className={iconButtonClasses}>
               <ChevronUpDownIcon className="size-4" aria-hidden="true" />
               <span className="sr-only">Show options for {lowerFirst(label)}</span>
             </Headless.ComboboxButton>
