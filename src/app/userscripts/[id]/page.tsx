@@ -12,7 +12,7 @@ import { Breadcrumbs } from '@/components/breadcrumbs';
 import { PageHeader } from '@/components/page-header';
 import { PageLink } from '@/components/page-link';
 import { Link } from '@/components/site-link';
-import { pageMetadata } from '@/seo';
+import { pageMetadata, notFoundMetadata } from '@/seo';
 import { userscriptTagName, userscriptTagPages } from '@/lib/userscript-tags';
 
 /** Only userscripts get a page here; other resources share the same id space. */
@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const item = getUserscript(resolvedParams.id);
 
   if (!item) {
-    return { title: 'Not Found' };
+    return notFoundMetadata();
   }
 
   return pageMetadata({

@@ -1,8 +1,7 @@
+import { notFoundMetadata } from '@/seo';
 import { NotFoundContent } from './not-found-content';
 
-export const metadata = {
-  title: 'Page not found',
-};
+export const metadata = notFoundMetadata();
 
 export default function NotFound() {
   return <NotFoundContent />;

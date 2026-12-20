@@ -8,7 +8,7 @@ import { Markdown, headingId } from '@/components/markdown';
 import { PageLink } from '@/components/page-link';
 
 import { getGuide, getOnSiteGuides } from '@/lib/site-data';
-import { pageMetadata } from '@/seo';
+import { pageMetadata, notFoundMetadata } from '@/seo';
 import { getGuideBody, guideSections } from './guide-content';
 import { scriptJson } from '@/components/json-ld';
 import styles from './progression.module.css';
@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const guide = getGuide(slug);
 
   if (!guide) {
-    return { title: 'Not Found' };
+    return notFoundMetadata();
   }
 
   const seoTitle = /\bguides?$/i.test(guide.name)

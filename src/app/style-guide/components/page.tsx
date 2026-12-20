@@ -1,3 +1,4 @@
+import { unindexedPageMetadata } from '@/seo';
 import type { ReactNode } from 'react';
 import { ArrowLeftIcon } from '@heroicons/react/20/solid';
 import { Link } from '@/components/site-link';
@@ -17,11 +18,11 @@ import { MinluckExamples, PowerExamples } from './power-examples';
 import { FilterSamples } from './filter-samples';
 import { Results } from './results';
 
-export const metadata = {
+export const metadata = unindexedPageMetadata({
   title: 'Component guide',
-  robots: { index: false },
-  alternates: { canonical: '/style-guide/components' },
-};
+  description: 'Each mouse.rip component in its states, with notes on when to use it.',
+  path: '/style-guide/components',
+});
 
 const sections = {
   cards: 'Cards',

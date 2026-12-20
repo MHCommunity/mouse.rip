@@ -21,7 +21,7 @@ import {
   subgroupLabel,
   subgroupsPresent,
 } from '@/lib/item-classifications';
-import { pageMetadata, ogCard } from '@/seo';
+import { pageMetadata, ogCard, notFoundMetadata } from '@/seo';
 import { formatNumber } from '@/utils';
 import { itemImageUrl } from '@/lib/image-urls';
 
@@ -50,7 +50,7 @@ function itemsOfType(type: string) {
 export async function generateMetadata({ params }: { params: Promise<{ type: string }> }) {
   const { type } = await params;
   const items = itemsOfType(type);
-  if (items.length === 0) return { title: 'Not Found' };
+  if (items.length === 0) return notFoundMetadata();
 
   const label = classificationLabel(type);
   const blurb = CLASSIFICATION_DESCRIPTIONS[type];

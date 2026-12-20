@@ -1,3 +1,4 @@
+import { unindexedPageMetadata } from '@/seo';
 import { buttonVariants } from '@/components/ui/button';
 import Image from 'next/image';
 import { ArrowDownTrayIcon, ArrowRightIcon } from '@heroicons/react/20/solid';
@@ -13,11 +14,11 @@ import styles from './guide.module.css';
 import { readTokens } from './tokens';
 import { Palette } from './palette';
 
-export const metadata = {
+export const metadata = unindexedPageMetadata({
   title: 'Style guide',
-  robots: { index: false },
-  alternates: { canonical: '/style-guide' },
-};
+  description: 'The colours, type, spacing, and writing rules mouse.rip uses, with examples of each.',
+  path: '/style-guide',
+});
 
 const contents = [
   ['brand', 'Brand & artwork'],
@@ -245,7 +246,7 @@ export default function StyleGuide() {
               <div>
                 <h3>Actions</h3>
                 <p>
-                  Say what happens next. Use a text link for a second destination. Keep the gold button for the main
+                  Say what happens next. Use a text link for a second destination. Keep the pink button for the main
                   one.
                 </p>
                 <code>buttonVariants / Link</code>

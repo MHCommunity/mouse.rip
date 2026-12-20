@@ -10,7 +10,7 @@ import styles from '@/components/field-guide/directory.module.css';
 import { getLocation, getLocations } from '@/lib/site-data';
 import { getMiceForRegionName } from '@/lib/game-data';
 import { locationImageUrl } from '@/lib/image-urls';
-import { pageMetadata } from '@/seo';
+import { pageMetadata, notFoundMetadata } from '@/seo';
 import { cleanDescription, formatCount } from '@/utils';
 
 export const dynamicParams = false;
@@ -26,7 +26,7 @@ function getRegion(id: string) {
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const region = getRegion(id);
-  if (!region) return { title: 'Not Found' };
+  if (!region) return notFoundMetadata();
 
   const names = region.locations.map((location) => location.name);
   return pageMetadata({

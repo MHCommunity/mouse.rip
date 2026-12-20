@@ -7,7 +7,7 @@ import { Heading } from '@/components/heading';
 import { MouseGrid } from '@/components/mouse-grid';
 
 import { getAllMiceGroups, getMiceForGroup, getMiceGroupBySlug, mouseSlug } from '@/lib/game-data';
-import { ogCard, pageMetadata } from '@/seo';
+import { ogCard, pageMetadata, notFoundMetadata } from '@/seo';
 import { cleanDescription, formatCount, truncateAtWord } from '@/utils';
 import { mouseGroupImageUrl, mouseImageUrl } from '@/lib/image-urls';
 import { SectionHeading } from '@/components/section-heading';
@@ -21,7 +21,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const group = getMiceGroupBySlug(slug);
-  if (!group) return { title: 'Not Found' };
+  if (!group) return notFoundMetadata();
 
   return pageMetadata({
     title: `${group.name}: MouseHunt Mouse Group`,

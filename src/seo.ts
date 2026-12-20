@@ -94,3 +94,35 @@ export function pageMetadata({ title, description, path, type = 'website', image
     },
   };
 }
+
+/**
+ * pageMetadata for a page kept out of search results that has no Markdown version, such as the style guide. Its share
+ * card still names the page itself rather than the home page.
+ */
+export function unindexedPageMetadata(options: PageMetadataOptions): Metadata {
+  const metadata = pageMetadata(options);
+  return { ...metadata, robots: { index: false }, alternates: { canonical: options.path } };
+}
+
+/**
+ * The missing-page screen's metadata. It answers at any address, so its share card names no URL rather than the home
+ * page's, and its title and description say the page wasn't found.
+ */
+export function notFoundMetadata(): Metadata {
+  const title = 'Page not found';
+  const ogTitle = `${title} | ${SITE_NAME}`;
+  const description = 'There’s no page at this address. Search mouse.rip for a mouse, item, or tool.';
+  return {
+    title,
+    description,
+    openGraph: {
+      type: 'website',
+      siteName: SITE_NAME,
+      locale: 'en_US',
+      title: ogTitle,
+      description,
+      images: [OG_IMAGE],
+    },
+    twitter: { card: 'summary_large_image', title: ogTitle, description, images: [OG_IMAGE.url] },
+  };
+}

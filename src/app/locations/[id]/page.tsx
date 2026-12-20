@@ -16,7 +16,7 @@ import { MapPinIcon } from '@heroicons/react/20/solid';
 
 import { getResourcesForLocation, getLocation, getLocations, getTrapEffects } from '@/lib/site-data';
 import { getAllGameItems, getCatchRateData, getItemsForEnvironment, getLocationLoot, itemSlug } from '@/lib/game-data';
-import { ogCard, pageMetadata } from '@/seo';
+import { ogCard, pageMetadata, notFoundMetadata } from '@/seo';
 import { cleanDescription, formatCount } from '@/utils';
 import {
   itemImageUrl,
@@ -45,7 +45,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const location = getLocation(resolvedParams.id);
 
   if (!location) {
-    return { title: 'Not Found' };
+    return notFoundMetadata();
   }
 
   const name = location.name ?? 'Location';
