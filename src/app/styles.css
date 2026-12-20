@@ -175,6 +175,25 @@ table,
   @apply absolute top-1/2 left-1/2 size-[max(100%,2.75rem)] -translate-x-1/2 -translate-y-1/2 pointer-fine:hidden;
 }
 
+/*
+ * The same 44×44px touch area for a control that can't hold a touch-target span, such as a text button named by a
+ * class list. The element itself stays the size its text makes it.
+ */
+@utility tap-area {
+  position: relative;
+  @media (pointer: coarse) {
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 2.75rem);
+      height: max(100%, 2.75rem);
+      translate: -50% -50%;
+    }
+  }
+}
+
 @utility tool-card {
   @apply flex h-full items-center gap-4 rounded-(--radius-panel) border border-(--line) bg-(--panel) p-3.5 shadow-(--lift) transition-colors hover:border-(--plum) sm:p-4;
   & :is(h2, h3, h4) {

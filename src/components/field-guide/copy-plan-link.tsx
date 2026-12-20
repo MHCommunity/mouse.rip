@@ -29,7 +29,7 @@ export function CopyPlanLink({ plan }: { plan: unknown }) {
       <button
         type="button"
         onClick={copy}
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-600 underline decoration-zinc-300 underline-offset-2 hover:text-zinc-950 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:text-zinc-400 dark:decoration-zinc-600 dark:hover:text-white"
+        className="tap-area inline-flex items-center gap-1.5 text-sm font-medium text-zinc-600 underline decoration-zinc-300 underline-offset-2 hover:text-zinc-950 dark:text-zinc-400 dark:decoration-zinc-600 dark:hover:text-white"
       >
         <LinkIcon className="size-4" aria-hidden="true" /> Copy setup link
       </button>

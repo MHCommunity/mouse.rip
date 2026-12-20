@@ -9,8 +9,8 @@ import { Place } from './place';
 import { SectionHeading } from '@/components/section-heading';
 import type { Cell, DataSet } from '@/lib/hunt-data';
 
-export const action =
-  'font-medium text-pink-700 underline underline-offset-2 hover:text-pink-900 dark:text-pink-300 dark:hover:text-pink-200';
+/** A text button or link inside a sentence, with a full-size touch area. */
+export const action = 'tap-area source-link';
 const formatter = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
 /** For rates too small for two decimals: 0.0000002, never 2.0e-7. */
 const small = new Intl.NumberFormat('en-US', { maximumSignificantDigits: 2 });

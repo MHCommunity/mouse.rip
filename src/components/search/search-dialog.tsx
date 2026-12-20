@@ -315,7 +315,7 @@ export function SearchDialog({
                 type="button"
                 onClick={dismiss}
                 aria-label="Close search"
-                className="-mr-1.5 flex size-9 shrink-0 items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                className="-mr-1.5 flex size-9 shrink-0 items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
               >
                 <XMarkIcon className="size-5" aria-hidden="true" />
               </button>
@@ -353,21 +353,11 @@ export function SearchDialog({
                 <p className="wrap-anywhere">No results for “{trimmed}”.</p>
                 <p className="mt-1">
                   Browse{' '}
-                  <Link
-                    href="/mice"
-                    prefetch={false}
-                    onClick={finish}
-                    className="font-medium text-pink-700 underline decoration-pink-700/30 underline-offset-2 hover:decoration-current dark:text-pink-400 dark:decoration-pink-400/40"
-                  >
+                  <Link href="/mice" prefetch={false} onClick={finish} className="source-link">
                     all mice
                   </Link>{' '}
                   and{' '}
-                  <Link
-                    href="/items"
-                    prefetch={false}
-                    onClick={finish}
-                    className="font-medium text-pink-700 underline decoration-pink-700/30 underline-offset-2 hover:decoration-current dark:text-pink-400 dark:decoration-pink-400/40"
-                  >
+                  <Link href="/items" prefetch={false} onClick={finish} className="source-link">
                     all items
                   </Link>
                   , or{' '}
@@ -375,7 +365,7 @@ export function SearchDialog({
                     href={`https://mhwiki.hitgrab.com/wiki/index.php?search=${encodeURIComponent(trimmed)}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-medium text-pink-700 underline decoration-pink-700/30 underline-offset-2 hover:decoration-current dark:text-pink-400 dark:decoration-pink-400/40"
+                    className="source-link"
                   >
                     search MHWiki
                     <span className="sr-only"> (opens in a new tab)</span>

@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { CopyPlanLink } from './copy-plan-link';
 
 const linkClasses =
-  'text-sm font-medium text-zinc-600 underline decoration-zinc-300 underline-offset-2 hover:text-zinc-950 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:text-zinc-400 dark:decoration-zinc-600 dark:hover:text-white';
+  'tap-area text-sm font-medium text-zinc-600 underline decoration-zinc-300 underline-offset-2 hover:text-zinc-950 dark:text-zinc-400 dark:decoration-zinc-600 dark:hover:text-white';
 
 /**
  * A form's "Start over", with a way back. Clearing a form is one click and can't be seen coming, so what was entered

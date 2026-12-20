@@ -196,7 +196,7 @@ export function MapPlanner({
                     type="button"
                     onClick={() => removeMouse(mouse)}
                     aria-label={`Remove ${mouse.name}`}
-                    className="rounded p-0.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:hover:bg-zinc-800 dark:hover:text-white"
+                    className="tap-area rounded p-0.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-white"
                   >
                     <XMarkIcon className="size-4" aria-hidden="true" />
                   </button>
@@ -490,7 +490,7 @@ function SetupCard({
       </ul>
 
       <details className="group border-t border-zinc-100 dark:border-zinc-800">
-        <summary className="flex cursor-pointer list-none items-center gap-1.5 px-4 py-2 text-xs font-medium text-zinc-600 hover:text-zinc-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:text-zinc-400 dark:hover:text-white [&::-webkit-details-marker]:hidden">
+        <summary className="flex cursor-pointer list-none items-center gap-1.5 px-4 py-2 text-xs font-medium text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white [&::-webkit-details-marker]:hidden">
           <ChevronDownIcon
             className="size-4 transition-transform group-open:rotate-180 motion-reduce:transition-none"
             aria-hidden="true"
