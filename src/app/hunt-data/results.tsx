@@ -201,7 +201,7 @@ export function Results({
             <>
               {stacked && (
                 <div className="lg:hidden">
-                  <ul aria-label={title} className="mt-4 divide-y divide-zinc-200 dark:divide-zinc-700">
+                  <ul aria-label={title} className="mt-4 divide-y divide-(--line)">
                     {matches.slice(0, limit).map((row, i) => (
                       <li key={i} className="py-4">
                         <p className="font-semibold">{name(row[0])}</p>
@@ -210,9 +210,7 @@ export function Results({
                             (label, j) =>
                               row[j + 1] !== '' && (
                                 <div key={label}>
-                                  <dt className="text-xs text-zinc-600 dark:text-zinc-300">
-                                    {label.replace(/ %$/, '')}
-                                  </dt>
+                                  <dt className="text-xs text-(--muted)">{label.replace(/ %$/, '')}</dt>
                                   <dd>{display(row[j + 1], label.endsWith('%'))}</dd>
                                 </div>
                               ),
@@ -225,12 +223,11 @@ export function Results({
               )}
               <div
                 className={
-                  (stacked ? 'hidden lg:block ' : '') +
-                  'overflow-x-auto rounded-xl border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-900'
+                  (stacked ? 'hidden lg:block ' : '') + 'overflow-x-auto rounded-xl border border-(--line) bg-(--panel)'
                 }
               >
                 <table aria-label={title} className="w-full text-left text-sm tabular-nums">
-                  <thead className="bg-zinc-100 dark:bg-zinc-800">
+                  <thead className="bg-(--wash)">
                     <tr>
                       {columns.map((label, i) => {
                         const active = sort.column === i;
@@ -255,7 +252,7 @@ export function Results({
                   </thead>
                   <tbody>
                     {matches.slice(0, limit).map((row, i) => (
-                      <tr key={i} className="border-t border-zinc-200 dark:border-zinc-700">
+                      <tr key={i} className="border-t border-(--line)">
                         {row.map((cell, j) => (
                           <td className="px-3 py-2 whitespace-nowrap" key={columns[j]}>
                             {j === 0 ? name(cell) : display(cell, columns[j].endsWith('%'))}
