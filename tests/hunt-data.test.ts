@@ -1,12 +1,9 @@
 import { expect, test } from 'bun:test';
 import { groupDrops, lootTable, matchItems } from '@/lib/hunt-data';
-import { drops, periods, results } from '@/lib/mhct';
-import { GET } from '@/app/hunt-data/records/route';
+import { choicesUrl, recordsUrl, results, toChoices, toDrops, toPeriods } from '@/lib/mhct';
 
 const hunt = { location: 'Laboratory', stage: null, cheese: 'Gouda', total_hunts: 200 };
-const [drop] = drops.parse([
-  { ...hunt, total_catches: 100, total_drops: 50, min_amt: 2, max_amt: 2, drop_pct: '25.00' },
-]);
+const [drop] = toDrops([{ ...hunt, total_catches: 100, total_drops: 50, min_amt: 2, max_amt: 2, drop_pct: '25.00' }]);
 
 test('rates keep hunt, catch and quantity denominators separate', () => {
   const row = lootTable([drop]).rows[0];
@@ -69,28 +66,51 @@ test('scavenger coverage counts each item once in each stage across cheeses', ()
 
 test('MHCT time filters use sentence case', () => {
   expect(
-    periods(
-      '<select id="timefilter"><option value="all_time">All Time</option><option value="3_days">Last 3 Days</option></select>',
-    ),
+    toPeriods([
+      { id: 'all_time', name: 'All Time', kind: 'all_time' },
+      { id: '3_days', name: 'Last 3 Days', kind: 'rolling' },
+      { id: 'gwh_26', name: 'Great Winter Hunt 2026', kind: 'event' },
+    ]),
   ).toEqual([
     { value: 'all_time', name: 'All time' },
     { value: '3_days', name: 'Last 3 days' },
+    { value: 'gwh_26', name: 'Great Winter Hunt 2026' },
   ]);
+  expect(() => toPeriods([])).toThrow();
 });
 
-test('records only accept supported lookup names and numeric item ids', async () => {
-  for (const query of [
-    'kind=constructor',
-    'kind=unknown',
-    'kind=history',
-    'kind=event',
-    'kind=stats',
-    'kind=loot&id=0',
-    'kind=mouse&id=x',
-  ]) {
-    const response = await GET(new Request('http://localhost/hunt-data/records?' + query));
-    expect(response.status).toBe(400);
-  }
+test('lookups read api.mouse.rip by MHCT ID, with a time period only when it narrows the records', () => {
+  expect(choicesUrl('mousemaps')).toBe('https://api.mouse.rip/mhct/ids/mousemaps');
+  expect(recordsUrl('loot', '246')).toBe('https://api.mouse.rip/mhct/records/loot/246');
+  expect(recordsUrl('loot', '246', 'all_time')).toBe('https://api.mouse.rip/mhct/records/loot/246');
+  expect(recordsUrl('mouse', '384', '3_months')).toBe('https://api.mouse.rip/mhct/records/mouse/384-3_months');
+  expect(
+    toChoices([
+      { mhct_id: 384, name: 'Glazy', kind: 'mouse', id: 192, type: 'glazed' },
+      { mhct_id: 146, name: 'Nice List', kind: 'map', id: null, type: null },
+    ]),
+  ).toEqual([
+    { value: '384', name: 'Glazy', type: 'glazed', kind: 'mouse' },
+    { value: '146', name: 'Nice List' },
+  ]);
+  expect(() => toChoices({ error: 'down' })).toThrow();
+});
+
+test('convertible rows with no opens are left out rather than dividing by zero', () => {
+  const reward = {
+    item: 'Gold',
+    total: 10,
+    total_items: 50,
+    single_opens: 10,
+    times_with_any: 5,
+    min_item_quantity: 1,
+    max_item_quantity: 9,
+    item_gold_value: null,
+    item_sb_value: null,
+  };
+  const data = results('convertible', [reward, { ...reward, item: 'Nothing', total: 0 }]);
+  expect(data.rows.map((row) => row[0])).toEqual(['Gold']);
+  expect(data.rows[0][1]).toBe(5);
 });
 
 test('each MHCT tool name leads to a local destination in site search', async () => {
@@ -112,26 +132,5 @@ test('each MHCT tool name leads to a local destination in site search', async ()
         .slice(0, 5)
         .map((record) => record.href),
     ).toContain(path);
-  }
-});
-
-test('records only ask MHCT about IDs it lists, and share one request between callers', async () => {
-  const original = globalThis.fetch;
-  const asked: string[] = [];
-  globalThis.fetch = (async (input: string | URL | Request) => {
-    const url = String(input);
-    asked.push(url);
-    if (url.includes('item_id=all')) return Response.json([{ id: 7, value: 'Glazy' }]);
-    return Response.json([{ location: 'Meadow', stage: null, cheese: 'Brie', total_hunts: 200, rate: 1000 }]);
-  }) as typeof fetch;
-  try {
-    const get = (id: string) => GET(new Request('http://localhost/hunt-data/records?kind=mouse&id=' + id));
-    const [first, second] = await Promise.all([get('7'), get('7')]);
-    expect([first.status, second.status]).toEqual([200, 200]);
-    expect(asked.filter((url) => url.includes('item_id=7'))).toHaveLength(1);
-    expect((await get('8')).status).toBe(404);
-    expect(asked.some((url) => url.includes('item_id=8'))).toBe(false);
-  } finally {
-    globalThis.fetch = original;
   }
 });

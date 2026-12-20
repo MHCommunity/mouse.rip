@@ -1,78 +1,81 @@
-import { z } from 'zod';
-import { margin, quantity, type DataSet, type Lookup } from './hunt-data';
+import { margin, quantity, type Choice, type DataSet, type Drop, type Lookup } from './hunt-data';
 
-// MHCT embeds markup in some labels. Only the text belongs on the page.
-function plain(value: string) {
-  return value
-    .replace(/<[^>]+>/g, '')
-    .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
-    .replaceAll('&quot;', '"')
-    .replaceAll('&nbsp;', ' ')
-    .replaceAll('&lt;', '<')
-    .replaceAll('&lt3', '<3')
-    .replaceAll('&gt;', '>')
-    .replaceAll('&amp;', '&')
-    .trim();
+/**
+ * MHCT's records, through api.mouse.rip. The API checks MHCT's answers, puts names in plain text, and caches them, so
+ * the pages read it straight from the browser.
+ */
+const API = 'https://api.mouse.rip';
+
+/** The names and MHCT IDs a lookup's picker offers. */
+export const choicesUrl = (kind: Lookup) => `${API}/mhct/ids/${kind}`;
+/** MHCT's time periods, for the lookups that take one. */
+export const periodsUrl = () => `${API}/mhct/filters`;
+/** The records for one MHCT ID. Mouse and loot lookups take a time period after the ID. */
+export const recordsUrl = (kind: Lookup, id: string, time?: string) =>
+  `${API}/mhct/records/${kind}/${encodeURIComponent(id)}${time && time !== 'all_time' ? '-' + encodeURIComponent(time) : ''}`;
+
+type Row = Record<string, unknown>;
+
+function rows(data: unknown): Row[] {
+  if (!Array.isArray(data) || !data.every((row) => row && typeof row === 'object')) {
+    throw new TypeError('api.mouse.rip sent records of an unexpected shape');
+  }
+  return data as Row[];
 }
 
-export function periods(html: string) {
-  const select = html.match(/<select[^>]*id="timefilter"[^>]*>([\s\S]*?)<\/select>/i)?.[1] ?? '';
-  const options = Array.from(select.matchAll(/<option value="(\w+)">([^<]+)<\/option>/g), ([, value, label]) => ({
-    value,
-    // "All Time" and "Last 3 Days" read as "All time" and "Last 3 days", like the rest of the site.
-    name: plain(label).replace(
+const num = (value: unknown) => (typeof value === 'number' ? value : Number(value));
+const str = (value: unknown) => (typeof value === 'string' ? value : '');
+const orNull = (value: unknown) => (value === null || value === undefined ? null : num(value));
+
+/** A lookup's picker entries. `type` is the game's, for the mice and items the game knows. */
+export function toChoices(data: unknown): Choice[] {
+  return rows(data).map((row) => ({
+    value: String(row.mhct_id),
+    name: str(row.name),
+    ...(typeof row.type === 'string' ? { type: row.type, kind: row.kind === 'mouse' ? 'mouse' : 'item' } : {}),
+  })) as Choice[];
+}
+
+/** "All Time" and "Last 3 Days" read as "All time" and "Last 3 days", like the rest of the site. */
+export function toPeriods(data: unknown): Choice[] {
+  const options = rows(data).map((row) => ({
+    value: str(row.id),
+    name: str(row.name).replace(
       /^(All|Last(?: \d+)?) (\w+)$/,
       (_, lead: string, unit: string) => lead + ' ' + unit.toLowerCase(),
     ),
   }));
-  if (!options.some((o) => o.value === 'all_time')) throw new Error('Missing MHCT time filters');
+  if (!options.some((option) => option.value === 'all_time')) throw new Error('Missing MHCT time filters');
   return options;
 }
 
-const name = z.string().transform(plain);
-const number = z.number();
-const hunt = z.object({
-  location: name,
-  stage: name.nullish().transform((s) => s ?? ''),
-  cheese: name,
-  total_hunts: number,
+const hunt = (row: Row) => ({
+  location: str(row.location),
+  stage: str(row.stage),
+  cheese: str(row.cheese),
+  total_hunts: num(row.total_hunts),
 });
-export const drops = hunt
-  .extend({
-    total_catches: number,
-    total_drops: number,
-    drop_pct: z.coerce.number(),
-    min_amt: number.nullable(),
-    max_amt: number.nullable(),
-  })
-  .array();
-export const choices = z
-  .object({ id: number, value: name })
-  .array()
-  .transform((items) => items.map((item) => ({ value: String(item.id), name: item.value })));
-const contents = z
-  .object({
-    item: name,
-    total: number.positive(),
-    total_items: number,
-    single_opens: number,
-    times_with_any: number.nullable(),
-    min_item_quantity: number.nullable(),
-    max_item_quantity: number.nullable(),
-    item_gold_value: number.nullish(),
-    item_sb_value: number.nullish(),
-  })
-  .array();
+
+export function toDrops(data: unknown): Drop[] {
+  return rows(data).map((row) => ({
+    ...hunt(row),
+    total_catches: num(row.total_catches),
+    total_drops: num(row.total_drops),
+    drop_pct: num(row.drop_pct),
+    min_amt: orNull(row.min_amt),
+    max_amt: orNull(row.max_amt),
+  }));
+}
 
 export function results(kind: Exclude<Lookup, 'loot'>, data: unknown): DataSet {
   if (kind === 'mouse') {
-    const rows = hunt.extend({ rate: number }).array().parse(data);
+    const parsed = rows(data).map((row) => ({ ...hunt(row), rate: num(row.rate) }));
     return {
       title: 'Attraction by location',
       note: 'Each result covers at least 100 hunts. The margin of error uses a 95% confidence level.',
       columns: ['Location', 'Stage', 'Cheese', 'Attraction %', 'Margin of error %', 'Hunts'],
       sort: 3,
-      rows: rows.map((r) => [
+      rows: parsed.map((r) => [
         r.location,
         r.stage,
         r.cheese,
@@ -83,15 +86,16 @@ export function results(kind: Exclude<Lookup, 'loot'>, data: unknown): DataSet {
     };
   }
   if (kind === 'map' || kind === 'mousemaps') {
-    const counts = { rate: number, seen_maps: number, total_maps: number };
-    const rows = z
-      .object({ ...counts, ...(kind === 'map' ? { mouse: name } : { map: name }) })
-      .array()
-      .parse(data);
+    const parsed = rows(data).map((row) => ({
+      name: str(kind === 'map' ? row.mouse : row.map),
+      rate: num(row.rate),
+      seen_maps: num(row.seen_maps),
+      total_maps: num(row.total_maps),
+    }));
     // A map's clues all come from the same sample of maps, so its size goes in the note, not on every row.
     const sampled =
-      kind === 'map' && rows.length && rows.every((r) => r.total_maps === rows[0].total_maps)
-        ? rows[0].total_maps
+      kind === 'map' && parsed.length && parsed.every((r) => r.total_maps === parsed[0].total_maps)
+        ? parsed[0].total_maps
         : null;
     return {
       title: kind === 'map' ? 'Clues on this map' : 'Maps with this clue',
@@ -103,18 +107,26 @@ export function results(kind: Exclude<Lookup, 'loot'>, data: unknown): DataSet {
         ...(sampled === null ? ['Maps sampled'] : []),
       ],
       sort: 1,
-      rows: rows.map((r) => [
-        'mouse' in r ? r.mouse : r.map,
-        r.rate / 100,
-        r.seen_maps,
-        ...(sampled === null ? [r.total_maps] : []),
-      ]),
+      rows: parsed.map((r) => [r.name, r.rate / 100, r.seen_maps, ...(sampled === null ? [r.total_maps] : [])]),
     };
   }
   const forward = kind === 'convertible';
   let gold = 0,
     sb = 0;
-  const parsed = contents.parse(data);
+  const parsed = rows(data)
+    .map((row) => ({
+      item: str(row.item),
+      total: num(row.total),
+      total_items: num(row.total_items),
+      single_opens: num(row.single_opens),
+      times_with_any: orNull(row.times_with_any),
+      min_item_quantity: orNull(row.min_item_quantity),
+      max_item_quantity: orNull(row.max_item_quantity),
+      item_gold_value: orNull(row.item_gold_value),
+      item_sb_value: orNull(row.item_sb_value),
+    }))
+    // An average per open needs at least one open.
+    .filter((r) => r.total > 0);
   // A convertible's rows all come from the same opens, so its sample size goes in the note, not on every row.
   const opens =
     forward &&
@@ -122,7 +134,7 @@ export function results(kind: Exclude<Lookup, 'loot'>, data: unknown): DataSet {
     parsed.every((r) => r.total === parsed[0].total && r.single_opens === parsed[0].single_opens)
       ? parsed[0]
       : null;
-  const rows = parsed.map((r) => {
+  const table = parsed.map((r) => {
     const avg = r.total_items / r.total;
     const range = r.single_opens ? quantity(r.min_item_quantity, r.max_item_quantity) : null;
     const chance = range !== null && r.times_with_any !== null ? (100 * r.times_with_any) / r.single_opens : null;
@@ -152,7 +164,7 @@ export function results(kind: Exclude<Lookup, 'loot'>, data: unknown): DataSet {
       ...(opens ? [] : ['Total opens', 'Single opens']),
       ...(forward ? ['Gold per open', 'SUPER|brie+ per open'] : []),
     ],
-    rows,
+    rows: table,
     sort: 1,
   };
 }

@@ -3,7 +3,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ItemPicker } from '@/components/item-picker';
-import { type View, lookups, lootTable, type Choice, type DataSet, type Drop, type Lookup } from '@/lib/hunt-data';
+import { type View, lookups, lootTable, type Choice, type Lookup } from '@/lib/hunt-data';
+import { choicesUrl, periodsUrl, recordsUrl, results, toChoices, toDrops, toPeriods } from '@/lib/mhct';
 import { huntTools } from '@/lib/hunt-tools';
 import { loadItemIndex, loadMouseIndex } from '@/lib/client-index';
 import { Link } from '@/components/site-link';
@@ -11,25 +12,30 @@ import { Results, action } from './results';
 import { LookupExamples } from './lookup-examples';
 import { Scavenger } from './scavenger';
 
-/** One request to the records route. `null` asks for nothing, for a lookup that has no such list. */
-function useRecords<T>(query: string | null) {
+/** One request to api.mouse.rip, turned into what the page shows. `null` asks for nothing, for a list a lookup lacks. */
+function useRecords<T>(url: string | null, convert: (data: unknown) => T) {
   const [attempt, setAttempt] = useState(0);
-  const key = query + '#' + attempt;
+  const key = url + '#' + attempt;
   const [state, setState] = useState<{ key: string; data: T } | { key: string; failed: true }>();
+  // The latest conversion, without asking again when only the function's identity changes.
+  const converter = useRef(convert);
   useEffect(() => {
-    if (query === null) return;
+    converter.current = convert;
+  });
+  useEffect(() => {
+    if (url === null) return;
     const controller = new AbortController();
-    void fetch('/hunt-data/records?kind=' + query, { signal: controller.signal })
+    void fetch(url, { signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error();
-        const data: T = await response.json();
+        const data = converter.current(await response.json());
         if (!controller.signal.aborted) setState({ key, data });
       })
       .catch(() => {
         if (!controller.signal.aborted) setState({ key, failed: true });
       });
     return () => controller.abort();
-  }, [query, key]);
+  }, [url, key]);
   const current = state?.key === key ? state : undefined;
   return {
     loaded: current && 'data' in current ? { data: current.data } : undefined,
@@ -49,8 +55,16 @@ function LoadFailed({ children, retry }: { children: React.ReactNode; retry: () 
   );
 }
 
-function Load<T>({ query, children }: { query: string; children: (data: T) => React.ReactNode }) {
-  const { loaded, failed, retry } = useRecords<T>(query);
+function Load<T>({
+  url,
+  convert,
+  children,
+}: {
+  url: string;
+  convert: (data: unknown) => T;
+  children: (data: T) => React.ReactNode;
+}) {
+  const { loaded, failed, retry } = useRecords<T>(url, convert);
   if (failed) return <LoadFailed retry={retry}>Couldn’t load records from MHCT.</LoadFailed>;
   if (!loaded)
     return (
@@ -79,8 +93,8 @@ function usePairedLinks(kind: Lookup) {
   useEffect(() => {
     if (!other) return;
     const controller = new AbortController();
-    void fetch('/hunt-data/records?kind=' + other, { signal: controller.signal })
-      .then((response) => (response.ok ? (response.json() as Promise<Choice[]>) : []))
+    void fetch(choicesUrl(other), { signal: controller.signal })
+      .then(async (response) => (response.ok ? toChoices(await response.json()) : []))
       .then((choices) => {
         if (!controller.signal.aborted) setIds(new Map(choices.map((choice) => [choice.name, choice.value])));
       })
@@ -95,10 +109,14 @@ function usePairedLinks(kind: Lookup) {
 }
 
 /**
- * The site's own page for the chosen mouse or item, once the search indexes load. MHCT names mice without the
- * " Mouse" that the game adds, so "Glazy" is Glazy Mouse. A name with no match gets no link.
+ * The site's own page for the chosen mouse or item, once the search indexes load. It goes by the game's type when
+ * MHCT's list has one, and otherwise by name: MHCT names mice without the " Mouse" that the game adds, so "Glazy" is
+ * Glazy Mouse. A name with no match gets no link.
  */
-function useSitePage(kind: Lookup, name: string | undefined) {
+function useSitePage(kind: Lookup, choice: Choice | undefined) {
+  const name = choice?.name;
+  const type = choice?.type;
+  const pageKind = choice?.kind;
   const [found, setFound] = useState<{ name: string; page?: { href: string; title: string } }>();
   useEffect(() => {
     if (!name) return;
@@ -108,8 +126,18 @@ function useSitePage(kind: Lookup, name: string | undefined) {
     void Promise.all([mice, items])
       .then(([mouseList, itemList]) => {
         if (!alive) return;
-        const mouse = mouseList.find((entry) => entry.name === name || entry.name === name + ' Mouse');
-        const item = itemList.find((entry) => entry.name === name);
+        const mouse =
+          pageKind === 'item'
+            ? undefined
+            : type
+              ? mouseList.find((entry) => entry.type === type)
+              : mouseList.find((entry) => entry.name === name || entry.name === name + ' Mouse');
+        const item =
+          pageKind === 'mouse'
+            ? undefined
+            : type
+              ? itemList.find((entry) => entry.type === type)
+              : itemList.find((entry) => entry.name === name);
         const page = mouse
           ? { href: '/mice/' + mouse.type.replaceAll('_', '-'), title: mouse.name }
           : item
@@ -121,7 +149,7 @@ function useSitePage(kind: Lookup, name: string | undefined) {
     return () => {
       alive = false;
     };
-  }, [kind, name]);
+  }, [kind, name, type, pageKind]);
   return found && found.name === name ? found.page : undefined;
 }
 
@@ -139,8 +167,8 @@ function Count({ rows, say }: { rows: number; say: (text: string) => void }) {
  */
 function LookupForm({ kind, timed = false }: { kind: Lookup; timed?: boolean }) {
   const params = useSearchParams();
-  const choices = useRecords<Choice[]>(kind);
-  const periodChoices = useRecords<Choice[]>(timed ? 'periods' : null);
+  const choices = useRecords(choicesUrl(kind), toChoices);
+  const periodChoices = useRecords(timed ? periodsUrl() : null, toPeriods);
   const options = choices.loaded?.data;
   // Without the list of periods, all time still works.
   const periods = periodChoices.loaded?.data ?? (periodChoices.failed ? ALL_TIME : undefined);
@@ -163,10 +191,10 @@ function LookupForm({ kind, timed = false }: { kind: Lookup; timed?: boolean }) 
     else url.searchParams.delete(name);
     window.history.replaceState(null, '', url);
   }
-  const query = kind + '&id=' + encodeURIComponent(id) + (timed ? '&time=' + encodeURIComponent(time) : '');
+  const url = recordsUrl(kind, id, timed ? time : undefined);
   const showAllTime = timed && time !== 'all_time' ? () => update('time', '') : undefined;
   const linkFor = usePairedLinks(kind);
-  const page = useSitePage(kind, valid ? options?.find((o) => o.value === id)?.name : undefined);
+  const page = useSitePage(kind, valid ? options?.find((o) => o.value === id) : undefined);
   return (
     <>
       <p role="status" aria-atomic="true" className="sr-only">
@@ -249,7 +277,7 @@ function LookupForm({ kind, timed = false }: { kind: Lookup; timed?: boolean }) 
       {valid &&
         validTime &&
         (kind === 'loot' ? (
-          <Load<Drop[]> query={query}>
+          <Load url={url} convert={toDrops}>
             {(rows) => {
               const data = lootTable(rows);
               return (
@@ -261,7 +289,7 @@ function LookupForm({ kind, timed = false }: { kind: Lookup; timed?: boolean }) 
             }}
           </Load>
         ) : (
-          <Load<DataSet> query={query}>
+          <Load url={url} convert={(data) => results(kind, data)}>
             {(data) => (
               <>
                 <Count rows={data.rows.length} say={say} />
@@ -280,7 +308,7 @@ function LookupForm({ kind, timed = false }: { kind: Lookup; timed?: boolean }) 
 }
 
 function ScavengerPlanner() {
-  const names = useRecords<Choice[]>('loot');
+  const names = useRecords(choicesUrl('loot'), toChoices);
   return <Scavenger options={names.loaded?.data} failed={names.failed} retry={names.retry} />;
 }
 

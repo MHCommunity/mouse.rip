@@ -5,6 +5,7 @@ import { Place } from './place';
 import { SectionHeading } from '@/components/section-heading';
 import { compareCheeseOrder } from '@/lib/cheese-order';
 import { groupDrops, matchItems, type Choice, type Drop } from '@/lib/hunt-data';
+import { recordsUrl, toDrops } from '@/lib/mhct';
 import { action } from './results';
 
 const list = new Intl.ListFormat('en', { type: 'conjunction' });
@@ -56,11 +57,9 @@ export function Scavenger({
         const item = queue.shift();
         if (!item) return;
         try {
-          const response = await fetch('/hunt-data/records?kind=loot&id=' + item.value + '&time=all_time', {
-            signal: controller.signal,
-          });
+          const response = await fetch(recordsUrl('loot', item.value), { signal: controller.signal });
           if (!response.ok) throw new Error();
-          records.push({ name: item.name, drops: await response.json() });
+          records.push({ name: item.name, drops: toDrops(await response.json()) });
         } catch {
           failed.push(item.name);
         }

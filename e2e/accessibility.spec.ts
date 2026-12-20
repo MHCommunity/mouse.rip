@@ -95,8 +95,8 @@ const FILLED: {
     name: 'loot drops when MHCT is down',
     path: '/loot-drops',
     fill: async (page, consoleErrors) => {
-      await page.route('**/hunt-data/records?kind=loot&id=*', (route) =>
-        route.fulfill({ status: 502, json: { error: 'Could not read MHCT records.' } }),
+      await page.route('https://api.mouse.rip/mhct/records/loot/*', (route) =>
+        route.fulfill({ status: 503, json: { error: { code: 'unavailable', message: 'MHCT is unavailable.' } } }),
       );
       await page.goto('/loot-drops?id=246', { waitUntil: 'networkidle' });
       await expect(page.getByRole('alert').filter({ hasText: 'Couldn’t load records from MHCT.' })).toBeVisible();

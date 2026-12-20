@@ -9,7 +9,8 @@ export const lookups = {
 export type Lookup = keyof typeof lookups;
 export type View = Lookup | 'scavenger';
 
-export type Choice = { name: string; value: string };
+/** A picker entry: MHCT's name and ID, and the game's type for the mice and items the game knows. */
+export type Choice = { name: string; value: string; type?: string; kind?: 'mouse' | 'item' };
 export type Cell = string | number | null;
 export type DataSet = {
   title: string;

@@ -1,4 +1,4 @@
-import { expect, picked, test } from './fixtures';
+import { expect, picked, stubMhct, test } from './fixtures';
 
 import { huntToolList } from '../src/lib/hunt-tools';
 
@@ -107,18 +107,10 @@ test('narrow screens show rates alongside the location without horizontal scroll
 });
 
 test('a map on a mouse page opens its clues with the map selected', async ({ page }) => {
-  await page.route('**/hunt-data/records?kind=map', (route) =>
-    route.fulfill({ json: [{ value: '146', name: 'Nice List' }] }),
-  );
-  await page.route('**/hunt-data/records?kind=map&id=146', (route) =>
-    route.fulfill({
-      json: {
-        title: 'Clues on this map',
-        columns: ['Mouse or item', 'Frequency %', 'Maps with clue', 'Maps sampled'],
-        rows: [['Toy', 39.3, 393, 1000]],
-      },
-    }),
-  );
+  await stubMhct(page, {
+    ids: { map: [{ mhct_id: 146, name: 'Nice List', kind: 'map' }] },
+    records: () => [{ mouse: 'Toy', rate: 3930, seen_maps: 393, total_maps: 1000 }],
+  });
   await page.goto('/mice/toy');
   await page.getByRole('link', { name: /^Nice List .*%/ }).click();
   await expect(page).toHaveURL(/\/map-clues\?id=146$/);
@@ -127,17 +119,15 @@ test('a map on a mouse page opens its clues with the map selected', async ({ pag
 });
 
 test('a map found by its clue links to that map’s clues', async ({ page }) => {
-  const choices = { mousemaps: [{ value: '5', name: 'Glazy' }], map: [{ value: '77', name: 'Glazy Map' }] };
-  const table = (first: string, name: string) => ({
-    title: 'Results',
-    columns: [first, 'Frequency %', 'Maps with clue', 'Maps sampled'],
-    rows: [[name, 50, 5, 10]],
-  });
-  await page.route('**/hunt-data/records?*', (route) => {
-    const params = new URL(route.request().url()).searchParams;
-    const kind = params.get('kind') as keyof typeof choices;
-    if (!params.has('id')) return route.fulfill({ json: choices[kind] });
-    return route.fulfill({ json: kind === 'map' ? table('Mouse or item', 'Glazy') : table('Map', 'Glazy Map') });
+  await stubMhct(page, {
+    ids: {
+      mousemaps: [{ mhct_id: 5, name: 'Glazy', kind: 'mouse', id: 192, type: 'glazed' }],
+      map: [{ mhct_id: 77, name: 'Glazy Map', kind: 'map' }],
+    },
+    records: (kind) =>
+      kind === 'map'
+        ? [{ mouse: 'Glazy', rate: 5000, seen_maps: 5, total_maps: 10 }]
+        : [{ map: 'Glazy Map', rate: 5000, seen_maps: 5, total_maps: 10 }],
   });
   await page.goto('/maps-by-clue');
   await page.getByRole('button', { name: 'Glazy' }).click();
@@ -152,18 +142,14 @@ test('a map found by its clue links to that map’s clues', async ({ page }) => 
 });
 
 test('loot opens ranked by drop chance, with small samples after the rest', async ({ page }) => {
-  const row = { stage: '', cheese: 'Gouda', min_amt: 1, max_amt: 1 };
-  await page.route('**/hunt-data/records?*', (route) => {
-    const params = new URL(route.request().url()).searchParams;
-    if (params.get('kind') === 'periods') return route.fulfill({ json: [{ value: 'all_time', name: 'All time' }] });
-    if (!params.has('id')) return route.fulfill({ json: [{ value: '246', name: 'Scrap Metal' }] });
-    return route.fulfill({
-      json: [
-        { ...row, location: 'Catacombs', total_hunts: 500, total_catches: 250, total_drops: 50, drop_pct: 20 },
-        { ...row, location: 'Meadow', total_hunts: 5, total_catches: 2, total_drops: 2, drop_pct: 100 },
-        { ...row, location: 'Laboratory', total_hunts: 400, total_catches: 200, total_drops: 80, drop_pct: 40 },
-      ],
-    });
+  const row = { stage: null, cheese: 'Gouda', min_amt: 1, max_amt: 1 };
+  await stubMhct(page, {
+    ids: { loot: [{ mhct_id: 246, name: 'Scrap Metal', kind: 'item', id: 246, type: 'scrap_metal_craft_item' }] },
+    records: () => [
+      { ...row, location: 'Catacombs', total_hunts: 500, total_catches: 250, total_drops: 50, drop_pct: 20 },
+      { ...row, location: 'Meadow', total_hunts: 5, total_catches: 2, total_drops: 2, drop_pct: 100 },
+      { ...row, location: 'Laboratory', total_hunts: 400, total_catches: 200, total_drops: 80, drop_pct: 40 },
+    ],
   });
   await page.goto('/loot-drops?id=246');
   const rows = page.getByRole('list', { name: 'Drops by location' }).getByRole('listitem');
@@ -176,41 +162,30 @@ test('loot opens ranked by drop chance, with small samples after the rest', asyn
 });
 
 test('the chosen mouse links to its own page, though MHCT leaves off “Mouse”', async ({ page }) => {
-  await page.route('**/hunt-data/records?*', (route) => {
-    const params = new URL(route.request().url()).searchParams;
-    if (params.get('kind') === 'periods') return route.fulfill({ json: [{ value: 'all_time', name: 'All time' }] });
-    if (!params.has('id')) return route.fulfill({ json: [{ value: '5', name: 'Glazy' }] });
-    return route.fulfill({
-      json: {
-        title: 'Attraction by location',
-        columns: ['Location', 'Stage', 'Cheese', 'Attraction %', 'Margin of error %', 'Hunts'],
-        rows: [],
-        sort: 3,
-      },
-    });
+  await stubMhct(page, {
+    ids: { mouse: [{ mhct_id: 5, name: 'Glazy', kind: 'mouse', id: 192, type: 'glazed' }] },
+    records: () => [],
   });
   await page.goto('/mouse-attraction?id=5');
   await expect(page.getByRole('link', { name: 'Go to the Glazy Mouse page' })).toHaveAttribute('href', '/mice/glazed');
 });
 
 test('an area MHCT names by itself shows the picture and link of the location it is part of', async ({ page }) => {
-  await page.route('**/hunt-data/records?kind=loot&id=246*', (route) =>
-    route.fulfill({
-      json: [
-        {
-          location: 'Twisted Garden',
-          stage: '',
-          cheese: 'Duskshade Camembert',
-          total_hunts: 400,
-          total_catches: 200,
-          total_drops: 100,
-          min_amt: 1,
-          max_amt: 1,
-          drop_pct: 50,
-        },
-      ],
-    }),
-  );
+  await stubMhct(page, {
+    records: () => [
+      {
+        location: 'Twisted Garden',
+        stage: null,
+        cheese: 'Duskshade Camembert',
+        total_hunts: 400,
+        total_catches: 200,
+        total_drops: 100,
+        min_amt: 1,
+        max_amt: 1,
+        drop_pct: 50,
+      },
+    ],
+  });
   await page.goto('/loot-drops?id=246');
   const entries = page.getByRole('list', { name: 'Drops by location' });
   await expect(entries.getByRole('link', { name: 'Twisted Garden', exact: true })).toHaveAttribute(

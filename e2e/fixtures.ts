@@ -53,38 +53,57 @@ export function marketHistory(itemId: number, endedDaysAgo = 0) {
   };
 }
 
+type MhctId = { mhct_id: number; name: string; kind?: string; id?: number | null; type?: string | null };
+type MhctStub = {
+  /** Each lookup's picker entries, as /mhct/ids/:type lists them. */
+  ids?: Partial<Record<string, MhctId[]>>;
+  /** The rows for one lookup, MHCT ID, and time period. */
+  records?: (kind: string, id: string, time: string) => unknown[];
+  filters?: { id: string; name: string; kind: string }[];
+};
+
+const LOOT_ROW = {
+  location: 'Catacombs',
+  stage: null,
+  cheese: 'Gouda',
+  total_hunts: 100,
+  total_catches: 50,
+  total_drops: 25,
+  min_amt: 1,
+  max_amt: 1,
+  drop_pct: 50,
+};
+
+/**
+ * Answer api.mouse.rip's MHCT lookups (/mhct/ids, /mhct/filters, /mhct/records) for the Hunt Data pages. A later
+ * call replaces what an earlier one answers.
+ */
+export async function stubMhct(page: Page, stub: MhctStub = {}) {
+  const ids = stub.ids ?? {
+    loot: [
+      { mhct_id: 246, name: 'Scrap Metal', kind: 'item', id: 246, type: 'scrap_metal_craft_item' },
+      { mhct_id: 3, name: 'Radioactive Sludge', kind: 'item', id: 3, type: 'radioactive_sludge_craft_item' },
+    ],
+  };
+  const records = stub.records ?? ((_kind: string, _id: string, time: string) => (time === '3_days' ? [] : [LOOT_ROW]));
+  const filters = stub.filters ?? [
+    { id: 'all_time', name: 'All Time', kind: 'all_time' },
+    { id: '3_days', name: 'Last 3 Days', kind: 'rolling' },
+  ];
+  await page.route('https://api.mouse.rip/mhct/**', (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === '/mhct/filters') return route.fulfill({ json: filters });
+    const list = path.match(/^\/mhct\/ids\/(\w+)$/);
+    if (list) return route.fulfill({ json: ids[list[1]] ?? [] });
+    const lookup = path.match(/^\/mhct\/records\/(\w+)\/(\d+)(?:-(\w+))?$/);
+    if (lookup) return route.fulfill({ json: records(lookup[1], lookup[2], lookup[3] ?? 'all_time') });
+    return route.fulfill({ status: 404, json: { error: { code: 'not_found', message: 'Not found' } } });
+  });
+}
+
 /** Serve the site's outside requests from here, so a slow or changed service can't fail a test. */
 export async function stubOutsideServices(page: Page) {
-  await page.route('**/hunt-data/records?*', (route) => {
-    const params = new URL(route.request().url()).searchParams;
-    const kind = params.get('kind');
-    if (kind === 'periods')
-      return route.fulfill({
-        json: [
-          { value: 'all_time', name: 'All time' },
-          { value: '3_days', name: 'Last 3 days' },
-        ],
-      });
-    if (!params.has('id'))
-      return route.fulfill({
-        json: [
-          { value: '246', name: 'Scrap Metal' },
-          { value: '3', name: 'Radioactive Sludge' },
-        ],
-      });
-    const row = {
-      location: 'Catacombs',
-      stage: '',
-      cheese: 'Gouda',
-      total_hunts: 100,
-      total_catches: 50,
-      total_drops: 25,
-      min_amt: 1,
-      max_amt: 1,
-      drop_pct: 50,
-    };
-    return route.fulfill({ json: params.get('time') === '3_days' ? [] : [row] });
-  });
+  await stubMhct(page);
   await page.route('https://i.mouse.rip/**', (route) =>
     route.fulfill({ status: 200, contentType: 'image/png', body: PIXEL }),
   );
