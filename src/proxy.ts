@@ -4,14 +4,19 @@ import { NextResponse } from 'next/server';
 import { discovery, documentResponse, isDocumentRequest, matchDocument, pageFormat } from './lib/agents/http';
 
 let files: Set<string> | undefined;
+/** When the manifest last failed to load. It isn't read again for a minute, so each request doesn't retry and log. */
+let failedAt = -Infinity;
+const RETRY_MS = 60_000;
 
-/** The public document paths. Undefined when they can't be read, and read again on the next request. */
+/** The public document paths. Undefined when they can't be read. */
 async function documents() {
   if (files) return files;
+  if (Date.now() - failedAt < RETRY_MS) return undefined;
   try {
     files = new Set<string>(JSON.parse(await readAsset('/manifest.json')));
     console.info({ message: 'Agent index loaded', index: 'manifest', entries: files.size });
   } catch (error) {
+    failedAt = Date.now();
     console.error({ message: 'Agent index unavailable', index: 'manifest', error: String(error) });
   }
   return files;
