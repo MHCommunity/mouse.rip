@@ -6,12 +6,17 @@ import { CollectionJsonLd } from '@/components/json-ld';
 import { getLocationLoot, getMiceForRegionName } from '@/lib/game-data';
 import { getLocations } from '@/lib/site-data';
 import { locationImageUrl } from '@/lib/image-urls';
-import { pageMetadata } from '@/seo';
+import { ogCard, pageMetadata } from '@/seo';
 import { LocationDirectory, LocationDirectoryFromUrl } from './location-directory';
 
 const description =
   'Find MouseHunt locations by region, mouse, or loot. Check which cheese to use, compare minlucks, and plan a hunt.';
-export const metadata = pageMetadata({ title: 'MouseHunt Locations by Region', path: '/locations', description });
+export const metadata = pageMetadata({
+  title: 'MouseHunt Locations by Region',
+  path: '/locations',
+  description,
+  image: ogCard({ title: 'Locations by region', icon: 'map-pin', accent: 'green' }),
+});
 
 export default function Locations() {
   const regions = getLocations().map(({ id, name, locations }) => ({

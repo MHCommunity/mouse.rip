@@ -7,7 +7,7 @@ import React from 'react';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { JsonLd } from '@/components/json-ld';
 import { getResourcesByCategory } from '@/lib/site-data';
-import { pageMetadata } from '@/seo';
+import { ogCard, pageMetadata } from '@/seo';
 
 import styles from './page.module.css';
 
@@ -22,6 +22,7 @@ export const metadata = pageMetadata({
   title: 'MouseHunt Improved browser extension',
   description: DESCRIPTION,
   path: '/mousehunt-improved',
+  image: ogCard({ title: 'MouseHunt Improved', icon: 'cog', accent: 'pink' }),
 });
 
 const features: { title: string; body: string; image: string; alt: string }[] = [

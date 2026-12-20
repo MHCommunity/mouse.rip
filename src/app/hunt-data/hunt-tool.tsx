@@ -6,12 +6,29 @@ import { PageHeader } from '@/components/page-header';
 import { PageLink } from '@/components/page-link';
 import type { View } from '@/lib/hunt-data';
 import { huntTools } from '@/lib/hunt-tools';
-import { pageMetadata } from '@/seo';
+import type { OgCardAccent, OgCardIcon } from '@/lib/og-signature';
+import { ogCard, pageMetadata } from '@/seo';
 import { Records } from './records';
 
+/** Each lookup's social card: its name on an icon tile, as the other tools have. */
+const cards: Record<View, { icon: OgCardIcon; accent: OgCardAccent }> = {
+  mouse: { icon: 'trending-up', accent: 'emerald' },
+  loot: { icon: 'trophy', accent: 'orange' },
+  scavenger: { icon: 'map', accent: 'amber' },
+  map: { icon: 'map', accent: 'blue' },
+  mousemaps: { icon: 'map-pin', accent: 'sky' },
+  convertible: { icon: 'sparkles', accent: 'violet' },
+  itemconvertibles: { icon: 'sparkles', accent: 'rose' },
+};
+
 export function huntMetadata(kind: View) {
-  const { metaTitle, metaDescription, slug } = huntTools[kind];
-  return pageMetadata({ title: metaTitle, description: metaDescription, path: '/' + slug });
+  const { title, metaTitle, metaDescription, slug } = huntTools[kind];
+  return pageMetadata({
+    title: metaTitle,
+    description: metaDescription,
+    path: '/' + slug,
+    image: ogCard({ title, ...cards[kind] }),
+  });
 }
 
 const related: Partial<Record<View, { view: View; lead: string }>> = {
