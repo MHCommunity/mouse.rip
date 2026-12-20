@@ -63,7 +63,7 @@
   padding: 0.9rem;
   display: grid;
   gap: 0.3rem;
-  font-size: 0.85rem;
+  font-size: var(--size-note);
   color: var(--muted);
 }
 .places strong {
@@ -99,7 +99,7 @@ a.compare {
   background: var(--panel);
   padding: 0.4rem;
   border-radius: 0.4rem;
-  font-size: 0.875rem;
+  font-size: var(--size-note);
 }
 .row {
   border-radius: var(--radius-panel);
@@ -118,7 +118,7 @@ a.compare {
 }
 .rank {
   color: var(--muted);
-  font: 600 1.18rem/1 var(--font-sans);
+  font: var(--weight-heading) 1.18rem/1 var(--font-sans);
   text-align: center;
 }
 .points {
@@ -129,7 +129,7 @@ a.compare {
 }
 .points strong {
   display: block;
-  font: 600 1.8rem/1.16 var(--font-sans);
+  font: var(--weight-heading) 1.8rem/1.16 var(--font-sans);
   color: var(--ink);
 }
 .row:first-child .points strong {

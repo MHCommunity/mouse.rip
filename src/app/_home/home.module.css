@@ -162,7 +162,7 @@
 .locations {
   columns: 6 9rem;
   column-gap: 0.625rem;
-  font-size: 0.875rem;
+  font-size: var(--size-note);
   padding: 0.6rem;
   font-weight: 400;
 }
@@ -392,7 +392,7 @@
 }
 .improved strong {
   color: var(--ink);
-  font-size: 1rem;
+  font-size: var(--size-body);
   margin-right: 0.4rem;
 }
 .improved:has(> a:is(:hover, :focus-visible)),
@@ -412,7 +412,7 @@
   margin-bottom: 1rem;
 }
 .home h2 {
-  font-size: 1.625rem;
+  font-size: var(--size-heading);
 }
 .sectionHead > a,
 .tracker,
@@ -434,7 +434,7 @@
 .reset,
 .next,
 .end {
-  font-size: 0.83rem;
+  font-size: var(--size-note);
   color: var(--muted);
   gap: 0.4rem;
 }
@@ -530,7 +530,7 @@
 }
 .place h3,
 .tools strong {
-  font-size: 1.04rem;
+  font-size: var(--size-body);
   line-height: 1.25;
   font-weight: var(--weight-heading);
   letter-spacing: -0.02em;
@@ -604,7 +604,7 @@
 .tools strong + span,
 .directory p {
   color: var(--muted);
-  font-size: 0.88rem;
+  font-size: var(--size-note);
   margin-top: 0.25rem;
 }
 .tools a:hover,
@@ -632,7 +632,7 @@
 }
 .tracker p {
   color: var(--muted);
-  font-size: 0.88rem;
+  font-size: var(--size-note);
   font-weight: 400;
   margin-top: 0.3rem;
 }
@@ -729,7 +729,7 @@
   }
   .place h3,
   .tools strong {
-    font-size: 0.98rem;
+    font-size: var(--size-body);
   }
   .rotations li {
     padding: 0 1rem;
@@ -808,7 +808,7 @@
 }
 @media (max-width: 52rem) {
   .improved a {
-    font-size: 0.84rem;
+    font-size: var(--size-note);
     line-height: 1.35;
     padding: 0.65rem 0 0.65rem 4.5vw;
     text-wrap: pretty;
@@ -838,7 +838,7 @@
     max-width: 19rem;
   }
   .intro .search input {
-    font-size: 1rem;
+    font-size: var(--size-body);
   }
   .intro .search kbd {
     display: none;
@@ -897,14 +897,11 @@
     font-size: 7.75vw;
   }
   .intro .examples {
-    font-size: 0.86rem;
+    font-size: var(--size-note);
     margin-top: 0.65rem;
   }
   .timers {
     margin-block: 1.4rem 1.8rem;
-  }
-  .home h2 {
-    font-size: 1.35rem;
   }
   .sectionHead {
     margin-bottom: 0.75rem;
@@ -964,12 +961,12 @@
   .beginner {
     display: grid;
     grid-template-columns: auto 1fr auto;
-    font-size: 0.84rem;
+    font-size: var(--size-note);
     gap: 0 0.75rem;
     padding: 1rem;
   }
   .beginner strong {
-    font-size: 1rem;
+    font-size: var(--size-body);
     grid-column: 2;
     margin: 0;
   }
@@ -987,7 +984,7 @@
     font-size: 0.8rem;
   }
   .tracker strong {
-    font-size: 1rem;
+    font-size: var(--size-body);
   }
 }
 /* Still two timers a row on a phone: the bar goes above the times, which line up on the left. */
@@ -1033,7 +1030,7 @@
     padding: 0.7rem 0.55rem;
   }
   .place h3 {
-    font-size: 0.85rem;
+    font-size: var(--size-note);
   }
   .home h2 {
     font-size: 1.22rem;

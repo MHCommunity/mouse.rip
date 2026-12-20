@@ -117,13 +117,13 @@
   overflow-wrap: anywhere;
 }
 .metrics dt {
-  font-size: 0.88rem;
+  font-size: var(--size-note);
   font-weight: 500;
   line-height: 1.35;
   margin-top: 0.2rem;
 }
 .metrics dd {
-  font: 600 clamp(1.55rem, 3vw, 2.15rem)/1.15 var(--font-sans);
+  font: var(--weight-heading) clamp(1.55rem, 3vw, 2.15rem)/1.15 var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
 .metrics > div:first-child dd {
@@ -301,7 +301,7 @@
 @media (max-width: 50rem) {
   .table :is(th, td) {
     padding: 0.65rem;
-    font-size: 0.83rem;
+    font-size: var(--size-note);
   }
   .table thead th {
     white-space: nowrap;
