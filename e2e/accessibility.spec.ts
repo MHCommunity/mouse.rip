@@ -4,8 +4,21 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { PAGES } from './pages';
 
-/** Pages with their tools filled in, so the results get checked as well as the empty form. */
-const FILLED: { name: string; path: string; fill?: (page: Page) => Promise<void> }[] = [
+/** Typing a decimal into a whole-number field, which shows the field's error. */
+async function refuseDecimal(page: Page, label: string) {
+  await page.getByLabel(label, { exact: true }).fill('12.5');
+  await expect(page.getByRole('alert').filter({ hasText: 'Whole numbers only.' })).toBeVisible();
+}
+
+/**
+ * Pages with their tools filled in, so the results, errors, and failed loads get checked as well as the empty form.
+ * `consoleErrors` is the test's list of console errors, for a check that fails a request on purpose.
+ */
+const FILLED: {
+  name: string;
+  path: string;
+  fill?: (page: Page, consoleErrors: string[]) => Promise<void>;
+}[] = [
   {
     name: 'minluck lookup with no matches',
     path: '/minlucks',
@@ -47,6 +60,51 @@ const FILLED: { name: string; path: string; fill?: (page: Page) => Promise<void>
       await page.getByLabel('Gear list', { exact: true }).fill('Clockwork Base, Power Charm');
     },
   },
+  {
+    name: 'rank-up calculator with progress over 100%',
+    path: '/rank-up-calculator?title=baron_baroness&target=duke_dutchess',
+    fill: async (page) => {
+      const progress = page.getByLabel('Progress to the next title (%)');
+      await progress.fill('150');
+      await expect(progress).toHaveAttribute('aria-invalid', 'true');
+    },
+  },
+  {
+    name: 'essence calculator refusing a decimal',
+    path: '/essence-calculator',
+    fill: (page) => refuseDecimal(page, 'Aleth'),
+  },
+  {
+    name: 'queso pump calculator refusing a decimal',
+    path: '/queso-pump-calculator',
+    fill: (page) => refuseDecimal(page, 'Nachore wanted'),
+  },
+  {
+    name: 'Valour Rift floors refusing a decimal',
+    path: '/valour-rift-floors',
+    fill: (page) => refuseDecimal(page, 'Current floor'),
+  },
+  {
+    name: 'loot drops with results',
+    path: '/loot-drops?id=246',
+    fill: async (page) => {
+      await expect(page.getByRole('list', { name: 'Drops by location' }).getByRole('listitem')).toHaveCount(1);
+    },
+  },
+  {
+    name: 'loot drops when MHCT is down',
+    path: '/loot-drops',
+    fill: async (page, consoleErrors) => {
+      await page.route('**/hunt-data/records?kind=loot&id=*', (route) =>
+        route.fulfill({ status: 502, json: { error: 'Could not read MHCT records.' } }),
+      );
+      await page.goto('/loot-drops?id=246', { waitUntil: 'networkidle' });
+      await expect(page.getByRole('alert').filter({ hasText: 'Couldn’t load records from MHCT.' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+      // The failed request is logged to the console on purpose.
+      consoleErrors.splice(0);
+    },
+  },
   { name: 'rankings, focused on a mouse', path: '/mice/rankings?by=gold&mouse=glazed' },
   { name: 'items, filtered', path: '/items?type=stat&sub=currency&tradable=1' },
   { name: 'mice, filtered to nothing', path: '/mice?q=zzzz' },
@@ -84,9 +142,9 @@ for (const scheme of ['light', 'dark'] as const) {
     test.use({ colorScheme: scheme });
 
     for (const check of CHECKS) {
-      test(`${check.name} meets WCAG 2.2 AA`, async ({ page }) => {
+      test(`${check.name} meets WCAG 2.2 AA`, async ({ page, consoleErrors }) => {
         await page.goto(check.path, { waitUntil: 'networkidle' });
-        await check.fill?.(page);
+        await check.fill?.(page, consoleErrors);
         // Let transitions finish, so colours are measured at rest.
         await page.waitForTimeout(400);
         expect(await audit(page)).toEqual([]);
