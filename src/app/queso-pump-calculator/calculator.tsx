@@ -200,7 +200,7 @@ export function QuesoPumpCalculator() {
                 onChange={(e: ChangeEvent<HTMLInputElement>) => accept(e.target.value, setNachore)}
               />
               {refused && (
-                <span role="alert" className="text-xs font-normal text-rose-700 dark:text-rose-400">
+                <span role="alert" className="text-xs font-normal text-destructive">
                   {WHOLE_NUMBERS_ONLY}
                 </span>
               )}

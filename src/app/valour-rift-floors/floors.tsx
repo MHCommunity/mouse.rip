@@ -92,7 +92,7 @@ export function ValourRiftFloors({
           </button>
         </div>
         {refused && (
-          <p role="alert" className="mt-1 text-xs text-rose-700 dark:text-rose-400">
+          <p role="alert" className="mt-1 text-xs text-destructive">
             {WHOLE_NUMBERS_ONLY}
           </p>
         )}
