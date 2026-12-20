@@ -29,12 +29,13 @@ import { useRememberedCount } from '@/lib/use-remembered-count';
 import { useDebouncedValue } from '@/lib/use-debounced-value';
 import { formatNumber } from '@/utils';
 import { SectionHeading } from '@/components/section-heading';
+import { checkboxClasses } from '@/components/ui/checkbox-classes';
 
 /** The mice browser's cap too: past this, rows render on request. */
 const ROW_LIMIT = 400;
 
 const emptyActionClasses =
-  'rounded-full bg-white px-3 py-1 text-sm font-medium text-pink-700 ring-1 ring-zinc-200 hover:ring-pink-300 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:bg-zinc-900 dark:text-pink-300 dark:ring-zinc-700';
+  'rounded-full bg-white px-3 py-1 text-sm font-medium text-pink-700 ring-1 ring-zinc-200 hover:ring-pink-300 dark:bg-zinc-900 dark:text-pink-300 dark:ring-zinc-700';
 
 function filtersFromUrl(params: URLSearchParams, classificationOrder: string[]) {
   const type = params.get('type');
@@ -261,7 +262,7 @@ export function ItemsBrowser({
             type="checkbox"
             checked={tradableOnly}
             onChange={(event) => setTradableOnly(event.target.checked)}
-            className="size-4 rounded border-zinc-300 text-pink-600 focus:ring-pink-500 dark:border-zinc-600"
+            className={checkboxClasses}
           />
           Tradable only
         </label>

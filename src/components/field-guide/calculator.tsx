@@ -12,7 +12,7 @@ export const labelClasses = 'flex flex-col gap-1.5 text-sm font-medium text-zinc
 /** A note beside a label or under a field. */
 export const hintClasses = 'text-xs font-normal text-zinc-600 dark:text-zinc-400';
 
-export const checkboxClasses = 'size-4 shrink-0 accent-primary disabled:opacity-60';
+export { checkboxClasses } from '@/components/ui/checkbox-classes';
 
 /** Cells of the calculators' breakdown tables: numbers on the right, with the row's subject in the first column. */
 export const thClasses = 'px-3 py-3 text-right text-sm font-semibold text-zinc-950 dark:text-white';

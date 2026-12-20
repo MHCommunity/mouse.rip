@@ -78,6 +78,7 @@ import {
   NoDataHint,
   startOverClasses,
 } from '../catch-rate-estimator/fields';
+import { checkboxClasses } from '@/components/ui/checkbox-classes';
 
 const SETUP_KEY = 'mouse.rip:best-setup';
 const OWNED_KEY = 'mouse.rip:owned-items';
@@ -436,7 +437,7 @@ function BestSetupForm({
                   })
                 }
                 className={clsx(
-                  'rounded-xl px-3 py-2 text-left ring-1 transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 disabled:cursor-not-allowed disabled:opacity-50',
+                  'rounded-xl px-3 py-2 text-left ring-1 transition disabled:cursor-not-allowed disabled:opacity-50',
                   // The fifth choice takes the whole last row, so the grid has no empty corner.
                   kind === 'catchRate' && 'col-span-2',
                   goal.kind === kind
@@ -693,7 +694,7 @@ function OwnedItemsCard({
               onMineOnly(value);
             }}
             className={clsx(
-              'rounded-xl px-1 py-2 text-sm font-medium ring-1 transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500',
+              'rounded-xl px-1 py-2 text-sm font-medium ring-1 transition',
               mineOnly === value
                 ? 'bg-pink-50 text-pink-900 ring-2 ring-pink-600 dark:bg-pink-950/50 dark:text-pink-100 dark:ring-pink-400'
                 : 'bg-white text-zinc-800 ring-zinc-200 hover:ring-zinc-300 dark:bg-white/5 dark:text-zinc-200 dark:ring-zinc-700',
@@ -752,7 +753,7 @@ function OwnedItemsCard({
                   setQuery('');
                 }}
                 className={clsx(
-                  'rounded-md px-3 py-1 text-sm font-medium transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500',
+                  'rounded-md px-3 py-1 text-sm font-medium transition',
                   kind === key
                     ? 'bg-white text-zinc-950 shadow-sm dark:bg-zinc-950 dark:text-white'
                     : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white',
@@ -795,7 +796,7 @@ function OwnedItemsCard({
                 type="checkbox"
                 checked={tickedOnly}
                 onChange={(event) => setTickedOnly(event.target.checked)}
-                className="size-4 rounded border-zinc-300 text-pink-600 focus:ring-pink-500 dark:border-zinc-600"
+                className={checkboxClasses}
               />
               Ticked only
             </label>
@@ -810,7 +811,7 @@ function OwnedItemsCard({
                     onChange={(event) =>
                       set(event.target.checked ? [...mine, item.type] : [...mine].filter((type) => type !== item.type))
                     }
-                    className="size-4 rounded border-zinc-300 text-pink-600 focus:ring-pink-500 dark:border-zinc-600"
+                    className={checkboxClasses}
                   />
                   <GameImage
                     src={itemImageUrl(item.type)}
@@ -993,7 +994,7 @@ function Results({
         <button
           type="button"
           onClick={() => setShown(shown + PAGE)}
-          className="w-full rounded-xl px-3 py-2 text-sm font-medium text-zinc-700 ring-1 ring-zinc-200 hover:text-zinc-950 hover:ring-zinc-300 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:text-white"
+          className="w-full rounded-xl px-3 py-2 text-sm font-medium text-zinc-700 ring-1 ring-zinc-200 hover:text-zinc-950 hover:ring-zinc-300 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:text-white"
         >
           Show {Math.min(PAGE, results.length - shown)} more
         </button>
