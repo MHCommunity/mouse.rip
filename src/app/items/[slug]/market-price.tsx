@@ -276,8 +276,11 @@ export function MarketPrice({ itemId }: { itemId: number }) {
 
       {/* While a retry is under way the message stays, with its button, so the keyboard isn't left on nothing. */}
       {(state.status === 'error' || (state.status === 'loading' && attempt > 0)) && (
-        <p className="mt-4 rounded-2xl px-4 py-3 text-sm text-zinc-700 ring-1 ring-zinc-200 dark:text-zinc-300 dark:ring-zinc-800">
-          Couldn't load prices from Markethunt.{' '}
+        <p
+          role="alert"
+          className="mt-4 rounded-2xl px-4 py-3 text-sm text-zinc-700 ring-1 ring-zinc-200 dark:text-zinc-300 dark:ring-zinc-800"
+        >
+          Couldn’t load prices from Markethunt.{' '}
           <button
             type="button"
             aria-disabled={state.status === 'loading'}
@@ -377,7 +380,7 @@ function MarketCard({ itemId, data }: { itemId: number; data: MarkethuntResponse
                 type="button"
                 onClick={() => setRange(option.key)}
                 aria-pressed={range === option.key}
-                className={`min-h-9 min-w-11 rounded-md px-3 text-sm font-medium transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-pink-500 ${
+                className={`min-h-9 min-w-11 rounded-md px-3 text-sm font-medium transition ${
                   range === option.key
                     ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900'
                     : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'
