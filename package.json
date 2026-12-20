@@ -11,7 +11,7 @@
     "cf:deploy": "opennextjs-cloudflare deploy",
     "measure:agents": "bun scripts/measure-agents.ts",
     "check:agents": "bun scripts/check-agents.ts",
-    "check": "bun run lint && bun run lint:md && bun run format:check && bunx tsc --noEmit && bun run test",
+    "check": "bun run lint && bun run lint:md && bun run format:check && bun run next typegen && bunx tsc --noEmit && bun run test",
     "crop:maps": "bun ./scripts/crop-location-maps.js",
     "deploy": "bun run cf:build && bun run cf:deploy",
     "dev": "bun run build:agents && next dev --turbopack",
