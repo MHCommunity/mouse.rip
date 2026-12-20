@@ -17,6 +17,9 @@ type Context = {
 };
 type Host = { modelContext?: Context };
 
+/** The one outside host a tool reads: the public game data API. */
+const READABLE_ORIGINS = new Set(['https://api.mouse.rip']);
+
 /** Only user-supplied public game identifiers go to the API. Never include saved setups or notes. */
 export function AgentTools() {
   useEffect(() => {
@@ -35,7 +38,11 @@ export function AgentTools() {
             inputSchema: { type: 'object', properties, required: Object.keys(fields), additionalProperties: false },
             annotations: { readOnlyHint: true, consequentialHint: false, untrustedContentHint: true },
             async execute(input, { signal } = {}) {
-              const response = await fetch(url(input), { credentials: 'omit', signal, redirect: 'error' });
+              // Every tool reads this site or the public API. A path starting "//" would otherwise name another host.
+              const target = new URL(url(input), location.origin);
+              if (!READABLE_ORIGINS.has(target.origin) && target.origin !== location.origin)
+                throw new Error('No public result for that request.');
+              const response = await fetch(target, { credentials: 'omit', signal, redirect: 'error' });
               if (
                 !response.ok ||
                 !/^(text\/markdown|application\/json)/i.test(response.headers.get('content-type') ?? '')
