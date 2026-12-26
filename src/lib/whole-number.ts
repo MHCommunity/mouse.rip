@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { wholeNumber } from './parse-whole-number';
 
@@ -17,13 +17,15 @@ export function useWholeNumbers() {
   const [refused, setRefused] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
+  const refuse = useCallback(() => {
+    setRefused(true);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setRefused(false), SHOWN_MS);
+  }, []);
   const accept = (typed: string, set: (digits: string) => void) => {
     const digits = wholeNumber(typed);
-    if (digits === undefined) {
-      setRefused(true);
-      clearTimeout(timer.current);
-      timer.current = setTimeout(() => setRefused(false), SHOWN_MS);
-    } else set(digits);
+    if (digits === undefined) refuse();
+    else set(digits);
   };
-  return { refused, accept };
+  return { refused, refuse, accept };
 }

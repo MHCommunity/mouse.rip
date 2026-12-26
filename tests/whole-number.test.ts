@@ -20,12 +20,25 @@ describe('wholeNumber', () => {
     expect(wholeNumber(typed)).toBe(digits);
   });
 
-  test.each(['12.5', '-3', '1e3', '85%', '7.5m', 'abc', '.', '1,000.50'])(
-    'refuses %j without changing it into another number',
-    (typed) => {
-      expect(wholeNumber(typed)).toBeUndefined();
-    },
-  );
+  test.each([
+    '12.5',
+    '-3',
+    '1e3',
+    '85%',
+    '7.5m',
+    'abc',
+    '.',
+    '1,000.50',
+    '12,5',
+    '1,23,4',
+    ',123',
+    '123,',
+    '12 5',
+    '1\n200',
+    '1,000 000',
+  ])('refuses %j without changing it into another number', (typed) => {
+    expect(wholeNumber(typed)).toBeUndefined();
+  });
 });
 
 describe('the parser by itself', () => {
