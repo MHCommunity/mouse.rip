@@ -57,7 +57,12 @@ const FILLED: {
       await expect(page.locator('#results ol > li')).toHaveCount(2);
       await page.getByRole('button', { name: 'Edit my items' }).click();
       await page.getByText('Paste a gear list').click();
-      await page.getByLabel('Gear list', { exact: true }).fill('Clockwork Base, Power Charm');
+      await page
+        .getByLabel('Gear list', { exact: true })
+        .fill(
+          'Clockwork Base, Power Charm, Luck Charm, Chrome MonstroBot, Sandtail Sentinel, Wooden Base with Target, Ultimate Ancient Charm',
+        );
+      await expect(page.getByRole('region', { name: 'Gear to add' })).toBeVisible();
     },
   },
   {
@@ -82,7 +87,28 @@ const FILLED: {
   {
     name: 'Valour Rift floors refusing a decimal',
     path: '/valour-rift-floors',
-    fill: (page) => refuseDecimal(page, 'Current floor'),
+    fill: async (page) => {
+      await page.getByLabel('Current floor').fill('12.5');
+      await expect(
+        page.getByRole('alert').filter({ hasText: 'Enter a whole number from 1 to 9,999,999.' }),
+      ).toBeVisible();
+    },
+  },
+  {
+    name: 'rank-up calculator with an invalid hunt average',
+    path: '/rank-up-calculator?wisdom=4500&perhunt=-25',
+    fill: async (page) => {
+      await expect(page.getByLabel(/Wisdom per hunt/)).toHaveAttribute('aria-invalid', 'true');
+    },
+  },
+  {
+    name: 'scavenger planner with two matched items',
+    path: '/scavenger-map-planner',
+    fill: async (page) => {
+      await page.getByLabel('Paste one item per line').fill('Scrap Metal\nRadioactive Sludge');
+      await page.getByRole('button', { name: 'Find hunting spots (2)' }).click();
+      await expect(page.getByText('2 of 2 items')).toBeVisible();
+    },
   },
   {
     name: 'loot drops with results',
@@ -106,6 +132,21 @@ const FILLED: {
     },
   },
   { name: 'rankings, focused on a mouse', path: '/mice/rankings?by=gold&mouse=glazed' },
+  {
+    name: 'marketplace with the daily price table open',
+    path: '/items/super-brie-cheese',
+    fill: async (page) => {
+      await page.getByText('Show these prices as a table').click();
+      await expect(page.getByRole('table', { name: /Price and amount/ })).toBeVisible();
+    },
+  },
+  {
+    name: 'convertible with reward prices',
+    path: '/items/unstable-curd-convertible',
+    fill: async (page) => {
+      await expect(page.getByRole('columnheader', { name: 'Avg. value' })).toBeVisible();
+    },
+  },
   { name: 'items, filtered', path: '/items?type=stat&sub=currency&tradable=1' },
   { name: 'mice, filtered to nothing', path: '/mice?q=zzzz' },
   { name: 'mice, with a power type chosen', path: '/mice?weakto=arcane' },
@@ -115,7 +156,7 @@ const FILLED: {
     path: '/',
     fill: async (page) => {
       await page.keyboard.press('ControlOrMeta+k');
-      await page.getByRole('combobox').or(page.getByRole('searchbox')).last().fill('glazy');
+      await page.getByRole('dialog', { name: 'Search' }).getByRole('combobox').fill('glazy');
       await expect(page.getByRole('option').first()).toBeVisible();
     },
   },
