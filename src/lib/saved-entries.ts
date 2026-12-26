@@ -28,3 +28,30 @@ export const optionalNumber = (value: unknown) =>
  * groups of them. Key order counts, so a parser builds its result in the order of the form's empty entries.
  */
 export const sameEntries = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+/**
+ * Pick only fields the current form understands, including nested groups such as inventory.
+ * Missing fields in older links take their defaults. A different form should leave local values alone.
+ * Callers still validate the individual fields before using them.
+ */
+export function restoreFields<T extends object>(saved: unknown, defaults: T): T | undefined {
+  if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return;
+  const fields = saved as Record<string, unknown>;
+  const entries = { ...defaults };
+  let found = false;
+  for (const key of Object.keys(defaults) as (keyof T & string)[]) {
+    if (!Object.hasOwn(fields, key)) continue;
+    const initial = defaults[key];
+    const value = fields[key];
+    if (initial && typeof initial === 'object' && !Array.isArray(initial)) {
+      if (!value || typeof value !== 'object' || Array.isArray(value)) return;
+      const group = restoreFields(value, initial);
+      if (!group) continue;
+      entries[key] = group;
+    } else {
+      entries[key] = value as T[typeof key];
+    }
+    found = true;
+  }
+  return found ? entries : undefined;
+}

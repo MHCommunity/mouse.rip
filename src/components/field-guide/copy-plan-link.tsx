@@ -1,19 +1,25 @@
 'use client';
 
+import { MAX_PLAN_LENGTH } from '@/lib/result-export';
 import { Input } from '@/components/ui/input';
 import { LinkIcon } from '@heroicons/react/16/solid';
 import { useState } from 'react';
 
 /**
  * Copies a link that reopens a calculator with what's entered now. The entries go in the address as `?plan=`, which
- * useStoredState reads ahead of what the browser has saved (see planFromLink in src/lib/result-export.ts).
+ * useStoredPlan reads ahead of what the browser has saved (see planFromLink in src/lib/result-export.ts).
  */
 export function CopyPlanLink({ plan }: { plan: unknown }) {
   const [status, setStatus] = useState('');
   const [manual, setManual] = useState('');
   async function copy() {
     const url = new URL(window.location.pathname, window.location.origin);
-    url.searchParams.set('plan', JSON.stringify(plan));
+    const json = JSON.stringify(plan);
+    if (json.length > MAX_PLAN_LENGTH) {
+      setStatus('This setup is too long to share. Shorten the entries and try again.');
+      return;
+    }
+    url.searchParams.set('plan', json);
     try {
       await navigator.clipboard.writeText(url.href);
       setManual('');

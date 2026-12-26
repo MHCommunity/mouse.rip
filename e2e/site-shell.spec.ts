@@ -386,3 +386,13 @@ test('the browser toolbar color follows the theme chosen in the footer', async (
   await theme.getByRole('button', { name: 'System' }).click();
   expect(await toolbar()).toBe('#fff9f6');
 });
+
+test('a plan query on the home page has no effect on the banner or its dismissal', async ({ page }) => {
+  await page.goto('/?plan=true#main-content');
+  await hydrated(page, 'main button');
+  const dismiss = page.getByRole('button', { name: 'Dismiss MouseHunt Improved banner' });
+  await expect(dismiss).toBeVisible();
+  await dismiss.click();
+  await expect(dismiss).toBeHidden();
+  await expect(page).toHaveURL(/\?plan=true#main-content$/);
+});

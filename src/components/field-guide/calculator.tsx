@@ -48,6 +48,11 @@ export function withinRange(value: number | undefined, min: number, max: number)
   return value === undefined ? undefined : Math.min(max, Math.max(min, value));
 }
 
+/** Ignore a fractional item count in a plan without losing its other fields. */
+export function countWithinRange(value: number | undefined, max: number) {
+  return Number.isInteger(value) ? withinRange(value, 0, max) : undefined;
+}
+
 /** Saved trap bonuses held to the ranges RegionalBonusFields allows. */
 export function bonusesWithinRange<
   T extends { bonusPower: number | undefined; bonusLuck: number | undefined; umbraFloor: number | undefined },
@@ -56,7 +61,7 @@ export function bonusesWithinRange<
     ...entries,
     bonusPower: withinRange(entries.bonusPower, BONUS_LIMITS.power.min, BONUS_LIMITS.power.max),
     bonusLuck: withinRange(entries.bonusLuck, BONUS_LIMITS.luck.min, BONUS_LIMITS.luck.max),
-    umbraFloor: withinRange(entries.umbraFloor, 0, EXTRA_LIMITS.umbra),
+    umbraFloor: countWithinRange(entries.umbraFloor, EXTRA_LIMITS.umbra),
   };
 }
 

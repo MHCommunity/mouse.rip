@@ -68,7 +68,7 @@ export function StartOver<T>({
   }
   return (
     <div className={`flex flex-wrap items-center gap-x-5 gap-y-2 ${className ?? ''}`}>
-      {plan !== undefined && <CopyPlanLink plan={plan} />}
+      {plan !== undefined && <CopyPlanLink key={JSON.stringify(plan)} plan={plan} />}
       <button
         ref={startOverButton}
         type="button"
