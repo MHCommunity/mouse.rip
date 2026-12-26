@@ -174,7 +174,7 @@ test('preview pasted gear, merge, undo and keep only the chosen setup in a share
   const paste = page.getByText(/Paste a gear list/);
   await paste.click();
   const names = page.getByLabel('Gear list', { exact: true });
-  await names.fill('DMM, Clockwork Base, Power Charm, Not a trap');
+  await names.fill('1. DMM\n2) Clockwork Base\n3. Power Charm\n4. Not a trap');
   await expect(page.getByText('3 new items. Skipped Not a trap.')).toBeVisible();
   await expect(page.getByRole('radio', { name: 'Every item' })).toBeChecked();
   const add = page.getByRole('button', { name: 'Add to my items' });
@@ -344,5 +344,86 @@ test('"Your items" counts only the items the game data has', async ({ page }) =>
   await expect(kinds.getByRole('button', { name: /^Weapons\s*1$/ })).toBeVisible();
   await expect(kinds.getByRole('button', { name: /^Bases\s*1$/ })).toBeVisible();
   await page.getByLabel('Ticked only').check();
-  await expect(page.getByRole('checkbox', { name: /Dark Magic Mirrors Trap/ })).toBeChecked();
+  const weapon = page.getByRole('checkbox', { name: /Dark Magic Mirrors Trap/ });
+  await expect(weapon).toBeChecked();
+  await weapon.press('Space');
+  await expect(weapon).toHaveCount(0);
+  await expect(page.getByLabel('Ticked only')).toBeFocused();
+  await expect
+    .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('mouse.rip:owned-items')!)))
+    .toEqual({
+      weapons: ['next_week_weapon'],
+      bases: ['rift_base', 'next_week_base'],
+      charms: [],
+    });
+});
+
+test('the saved search and address match the resolved stage, cheese and target', async ({ page }) => {
+  await page.goto('/best-setup?location=fort_rox&stage=missing&cheese=missing&target=missing#results');
+  await expect(page.getByRole('radio', { name: /Most catches/ })).toBeChecked();
+  await expect(page).not.toHaveURL(/missing|target=/);
+  const address = new URL(page.url());
+  expect(address.hash).toBe('#results');
+  expect(address.searchParams.get('cheese')).toBeTruthy();
+  expect(address.searchParams.get('stage')).toBeTruthy();
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem('mouse.rip:best-setup')))
+    .toBe(address.search.slice(1));
+});
+
+test('restoring a saved list leaves the chosen ranking view alone', async ({ page }) => {
+  await page.goto(FORT_ROX + '&own_weapons=acronym_weapon&own_bases=rift_base');
+  await expect(page.getByText(/Searching your 1 weapon, 1 base,/)).toBeVisible();
+  await page.goto(FORT_ROX + '&own_weapons=dark_magic_mirror_weapon&own_bases=clockwork_base&bis=1');
+  const best = page.getByRole('checkbox', { name: 'Show only the best setup for each power type' });
+  await expect(best).toBeChecked();
+  await page.getByRole('button', { name: 'Use my saved items instead' }).click();
+  await expect(best).toBeChecked();
+  await expect(page).toHaveURL(/bis=1/);
+  await expect(page.locator('#results ol > li').first()).toContainText('Rift Base');
+});
+
+test('an unusable gear link cannot replace the saved inventory', async ({ page }) => {
+  await page.goto(FORT_ROX + '&own_weapons=acronym_weapon&own_bases=rift_base');
+  await expect(page.getByText(/Searching your 1 weapon, 1 base,/)).toBeVisible();
+  const saved = () => page.evaluate(() => localStorage.getItem('mouse.rip:owned-items'));
+  const before = await saved();
+  await page.goto(FORT_ROX + '&gs=0#own_weapons=unknown_weapon&own_bases=clockwork_base');
+  await expect(page.getByRole('radio', { name: 'Only mine' })).toBeVisible();
+  await expect(page).not.toHaveURL(/own_/);
+  expect(await saved()).toBe(before);
+  await expect(page.getByText(/couldn’t match a weapon and base/i)).toBeVisible();
+  await expect(page.locator('#results ol > li').first()).toContainText('Rift Base');
+  await page.reload();
+  await expect(page.locator('#results ol > li').first()).toContainText('Rift Base');
+});
+
+test('bulk actions with nothing to change cannot wipe out Undo', async ({ page }) => {
+  await page.goto(FORT_ROX + '&own_weapons=acronym_weapon&own_bases=rift_base');
+  await page.getByRole('button', { name: 'Edit my items' }).click();
+  const clear = page.getByRole('button', { name: 'Untick all', exact: true });
+  await clear.click();
+  await expect(clear).toBeDisabled();
+  await page.getByLabel('Find weapons').fill('zzzzzz');
+  await expect(page.getByRole('button', { name: 'Tick all shown', exact: true })).toBeDisabled();
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  await expect(page.getByText(/Searching your 1 weapon, 1 base,/)).toBeVisible();
+});
+
+test('undoing a paste into an empty inventory brings back the item picker', async ({ page }) => {
+  await page.goto(FORT_ROX);
+  await page.getByRole('radio', { name: 'Only mine' }).click();
+  await page.getByText(/Paste a gear list/).click();
+  await page.getByLabel('Gear list', { exact: true }).fill('DMM, Clockwork Base');
+  await page.getByRole('button', { name: 'Add to my items' }).click();
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  await expect(page.getByLabel('Find weapons')).toBeVisible();
+});
+
+test('damaged storage cannot keep a valid item link on the loading screen', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('mouse.rip:owned-items', 'server'));
+  await page.goto(FORT_ROX + '&own_weapons=acronym_weapon&own_bases=rift_base#results');
+  await expect(page.locator('#results ol > li').first()).toContainText('Rift Base');
+  await expect(page).toHaveURL(/#results$/);
+  await expect(page).not.toHaveURL(/own_/);
 });

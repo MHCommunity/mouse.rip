@@ -131,7 +131,7 @@ describe("a hunter's item list, saved and in a link", () => {
       own_charms: items.charms.join(','),
     });
     expect(ownedFromParams(params)).toEqual(items);
-    expect(ownedFromParams(new URLSearchParams('own_weapons=a,,b'))).toEqual({
+    expect(ownedFromParams(new URLSearchParams('own_weapons=a,,b,a, b , '))).toEqual({
       weapons: ['a', 'b'],
       bases: [],
       charms: [],
@@ -144,6 +144,8 @@ describe("a hunter's item list, saved and in a link", () => {
   test('lists compare by what is in them, not by order', () => {
     expect(sameItems(items, { ...items, weapons: [...items.weapons].reverse() })).toBe(true);
     expect(sameItems(items, { ...items, charms: [] })).toBe(false);
+    expect(sameItems({ ...items, weapons: ['acronym_weapon', 'acronym_weapon'] }, items)).toBe(false);
+    expect(sameItems(items, { ...items, weapons: [...items.weapons, 'acronym_weapon'] })).toBe(true);
     expect(isEmpty(NO_ITEMS)).toBe(true);
     expect(isEmpty(items)).toBe(false);
   });

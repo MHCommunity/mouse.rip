@@ -33,7 +33,11 @@ export const isEmpty = (items: OwnedItems) => OWNED_KINDS.every(({ key }) => ite
 
 /** The same items in each list, in any order. */
 export const sameItems = (a: OwnedItems, b: OwnedItems) =>
-  OWNED_KINDS.every(({ key }) => a[key].length === b[key].length && a[key].every((type) => b[key].includes(type)));
+  OWNED_KINDS.every(({ key }) => {
+    const left = new Set(a[key]);
+    const right = new Set(b[key]);
+    return left.size === right.size && [...left].every((type) => right.has(type));
+  });
 
 /**
  * The items the game data has, each once. A link or a saved list can name an item newer than the data, and counting
@@ -76,7 +80,15 @@ export function ownedToStorage(items: OwnedItems, mineOnly: boolean): string {
 export function ownedFromParams(params: URLSearchParams): OwnedItems | null {
   const list = ({ key, param }: (typeof OWNED_KINDS)[number]) => {
     const other = CALCULATION_LISTS[key];
-    return (params.get(param) || (other && params.get(other)) || '').split(',').filter(Boolean);
+    const values = params.get(param) || (other && params.get(other)) || '';
+    return [
+      ...new Set(
+        values
+          .split(',')
+          .map((value) => value.trim())
+          .filter(Boolean),
+      ),
+    ];
   };
   const [weapons, bases, charms] = OWNED_KINDS.map(list);
   const items = { weapons, bases, charms };

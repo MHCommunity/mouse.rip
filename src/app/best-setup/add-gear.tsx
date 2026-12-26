@@ -1,5 +1,6 @@
 import { Textarea } from '@/components/ui/input';
 import { useMemo, useState } from 'react';
+import { ScrollRegion } from '@/components/wide-table';
 import { GameImage } from '@/components/game-image';
 import { readSetup, useNotes } from '@/lib/field-notes';
 import { itemImageUrl } from '@/lib/image-urls';
@@ -47,7 +48,6 @@ export function AddGear({
         )}
         <Textarea
           aria-label="Gear list"
-
           rows={3}
           maxLength={50000}
           value={text}
@@ -70,14 +70,16 @@ export function AddGear({
             </p>
             {preview.added.length > 0 && (
               <>
-                <ul className="max-h-40 space-y-1 overflow-y-auto">
-                  {preview.added.map(({ type, name }) => (
-                    <li key={type} className="flex items-center gap-2">
-                      <GameImage src={itemImageUrl(type)} width={24} height={24} />
-                      {name}
-                    </li>
-                  ))}
-                </ul>
+                <ScrollRegion label="Gear to add" className="max-h-40 overflow-auto focus-visible:outline-ring">
+                  <ul className="space-y-1">
+                    {preview.added.map(({ type, name }) => (
+                      <li key={type} className="flex items-center gap-2">
+                        <GameImage src={itemImageUrl(type)} width={24} height={24} />
+                        {name}
+                      </li>
+                    ))}
+                  </ul>
+                </ScrollRegion>
                 <button
                   type="button"
                   className={actions.action + ' scroll-mb-24'}

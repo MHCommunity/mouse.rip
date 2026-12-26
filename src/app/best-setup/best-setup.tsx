@@ -15,8 +15,8 @@ import { Examples } from '../catch-rate-estimator/examples';
 import styles from '../catch-rate-estimator/setup.module.css';
 import { SectionHeading } from '@/components/section-heading';
 import clsx from 'clsx';
-import React, { useEffect, useMemo, useState } from 'react';
-import { usePathname, useSearchParams } from 'next/navigation';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 
 import { Announce } from '@/components/announce';
 import { GameImage } from '@/components/game-image';
@@ -47,8 +47,8 @@ import {
   type Settings,
 } from '@/lib/catch-rate/best-setup-link';
 import type { Catalog } from '@/lib/catch-rate/data';
-import { ON_SERVER, readSaved, useAddressOnce, useBrowserValue, useSaved, writeSaved } from '@/lib/catch-rate/saved';
-import { findPopulation, type Extras, type Setup } from '@/lib/catch-rate/engine';
+import { readSaved, useBrowserValue, useSaved, useSavedQuery, writeSaved } from '@/lib/catch-rate/saved';
+import { findPopulation, setupForTarget, type Extras, type Setup } from '@/lib/catch-rate/engine';
 import {
   BONUS_LIMITS,
   EMPTY_SETUP,
@@ -108,7 +108,7 @@ export function BestSetupFromUrl() {
   const storedOwned = useSaved(OWNED_KEY);
   const link = new URLSearchParams(params.toString());
   const linked = link.has('location');
-  const ready = storedSetup !== ON_SERVER;
+  const ready = storedSetup !== null && storedOwned !== null;
   // A link that names only the place (a location page's "Best setup here") keeps the hunter's charm, shield and
   // bonuses; the tool's own links always carry a cheese. A link from elsewhere on the site that does name a
   // cheese, such as a mouse page's, asks for the same with keep=1.
@@ -120,7 +120,7 @@ export function BestSetupFromUrl() {
       : undefined;
   // MouseHunt Improved keeps long gear lists out of HTTP requests. Read the fragment
   // alongside the saved items before mounting the calculator, then clear it like older links.
-  const hash = useBrowserValue(() => window.location.hash, '');
+  const hash = useBrowserValue(() => window.location.hash) ?? '';
   const fragment = new URLSearchParams(hash.slice(1));
   const linkedItems = ownedFromParams(fragment) ?? ownedFromParams(link);
   const saved = ready ? parseOwned(storedOwned) : null;
@@ -128,11 +128,8 @@ export function BestSetupFromUrl() {
     <BestSetup
       key={ready ? 'ready' : 'server'}
       initial={initial}
-      initialItems={linkedItems ?? saved?.items}
-      initialMineOnly={linkedItems ? true : (saved?.mineOnly ?? false)}
-      importedItems={Boolean(linkedItems)}
-      replacedItems={linkedItems && saved && !sameItems(linkedItems, saved.items) ? saved.items : undefined}
-      itemsInAddress={ITEM_PARAMS.some((param) => link.has(param) || fragment.has(param))}
+      linkedItems={linkedItems}
+      saved={saved}
       syncUrl={ready}
     />
   );
@@ -143,109 +140,119 @@ interface Undo {
   items: OwnedItems;
   of: 'link' | 'all';
   mineOnly?: boolean;
-  bis?: boolean;
 }
 
 export function BestSetup({
   initial,
-  initialItems = NO_ITEMS,
-  initialMineOnly = false,
-  importedItems = false,
-  replacedItems,
-  itemsInAddress = false,
+  linkedItems,
+  saved,
   syncUrl,
 }: {
   initial?: Settings;
-  initialItems?: OwnedItems;
-  initialMineOnly?: boolean;
-  /** The list came in the link that was opened. */
-  importedItems?: boolean;
-  /** The saved list the link's took the place of, when it was a different one. */
-  replacedItems?: OwnedItems;
-  /** The address still carries a list, to take out once it's saved. */
-  itemsInAddress?: boolean;
+  linkedItems?: OwnedItems | null;
+  saved?: ReturnType<typeof parseOwned>;
   syncUrl: boolean;
 }) {
-  const pathname = usePathname();
-  const { catalog, failed } = useCatchRateCatalog();
+  const { data: catalog, failed, retry } = useCatchRateCatalog();
+  // Keep the original link across address cleanup and retries. Don't replace saved items until
+  // the catalog confirms the link has at least one usable weapon and base.
+  const [opening] = useState({ initial, linkedItems, saved });
+  useEffect(() => {
+    if (!syncUrl) return;
+    const url = new URL(window.location.href);
+    const fragment = new URLSearchParams(url.hash.slice(1));
+    if (ITEM_PARAMS.some((param) => fragment.has(param))) url.hash = '';
+    if (ITEM_PARAMS.some((param) => url.searchParams.has(param))) {
+      for (const param of ITEM_PARAMS) url.searchParams.delete(param);
+    }
+    if (url.href !== window.location.href) window.history.replaceState(null, '', url);
+  }, [syncUrl]);
+
+  if (!catalog || !syncUrl) return <CatalogStatus failed={failed} retry={retry} />;
+  const linked = opening.linkedItems;
+  const known = linked && knownItems(linked, catalog);
+  const usable = known?.weapons.length && known.bases.length ? linked : null;
+  return (
+    <>
+      {linked && !usable && (
+        <p role="status" className="mb-4 text-sm text-(--muted)">
+          Couldn’t match a weapon and base from this link. Your item list hasn’t changed.
+        </p>
+      )}
+      <LoadedSetup catalog={catalog} initial={opening.initial} linked={usable} saved={opening.saved} />
+    </>
+  );
+}
+
+function LoadedSetup({
+  catalog,
+  initial,
+  linked,
+  saved,
+}: {
+  catalog: Catalog;
+  initial?: Settings;
+  linked?: OwnedItems | null;
+  saved?: ReturnType<typeof parseOwned>;
+}) {
   const [settings, setSettings] = useState<Settings>(
     initial ?? { setup: { ...EMPTY_SETUP }, goal: { kind: 'catches' }, tryCharms: false },
   );
   // The hunter's ticked items, and whether the search is down to them. The two are kept apart so that looking at
   // every item and coming back doesn't cost them the list.
-  const [items, setItems] = useState<OwnedItems>(initialItems);
-  const [mineOnly, setMineOnly] = useState(initialMineOnly);
-  const [undo, setUndo] = useState<Undo | null>(replacedItems ? { items: replacedItems, of: 'link' } : null);
-  // The address is cleaned of the list once it's saved, so remember here that it came from a link.
-  const [imported, setImported] = useState(importedItems);
+  const [items, setItems] = useState<OwnedItems>(linked ?? saved?.items ?? NO_ITEMS);
+  const [mineOnly, setMineOnly] = useState(linked ? true : (saved?.mineOnly ?? false));
+  const [undo, setUndo] = useState<Undo | null>(() =>
+    linked && saved && !sameItems(linked, saved.items) ? { items: saved.items, of: 'link' } : null,
+  );
+  const [imported, setImported] = useState(Boolean(linked));
 
-  // Remember the settings and the item list for the next visit, including ones that came in a link.
   useEffect(() => {
-    if (syncUrl) writeSaved(SETUP_KEY, settingsToParams(settings).toString());
-  }, [settings, syncUrl]);
-  useEffect(() => {
-    if (!syncUrl) return;
     // Nothing ticked and nothing saved before: leave storage alone.
     if (!mineOnly && isEmpty(items) && !readSaved(OWNED_KEY)) return;
     writeSaved(OWNED_KEY, ownedToStorage(items, mineOnly));
-  }, [items, mineOnly, syncUrl]);
-  // Items sent in a link are saved above; take them out of the address so it can be shared.
-  useEffect(() => {
-    if (!syncUrl || !itemsInAddress) return;
-    const params = new URLSearchParams(window.location.search);
-    for (const param of ITEM_PARAMS) params.delete(param);
-    const query = params.toString();
-    window.history.replaceState(null, '', query ? `${pathname}?${query}` : pathname);
-  }, [syncUrl, itemsInAddress, pathname]);
-
-  const update = (next: Settings) => {
-    setSettings(next);
-    if (!syncUrl) return;
-    const query = settingsToParams(next).toString();
-    window.history.replaceState(null, '', query ? `${pathname}?${query}` : pathname);
-  };
-
-  // Once any list in the address has been taken out (above), the settings go in.
-  useAddressOnce(syncUrl && !itemsInAddress, settingsToParams(settings).toString(), pathname);
+  }, [items, mineOnly]);
 
   // A link may name only a location; fill in a valid stage and cheese. Memoised so the search below runs when the
   // settings change and not on every render (each address update re-renders this).
   const complete = useMemo(() => {
-    if (!catalog || !settings.setup.location) return settings;
+    if (!settings.setup.location) return settings;
     let setup = applyChanges(catalog, settings.setup, {});
     let goal = settings.goal;
     if (goal.kind === 'mouse') {
-      const target = goal.mouse;
-      const attracts = (candidate: Setup) =>
-        findPopulation(candidate, catalog)?.mice.some((entry) => entry.type === target) ?? false;
-      // A link aims for a mouse, and the saved charm it's laid over can bring its own set of mice without that
-      // one. Then the charm gives way; if the mouse still isn't there, there's nothing to aim for.
-      if (!attracts(setup)) {
-        if (setup.charm && attracts({ ...setup, charm: '' })) setup = { ...setup, charm: '' };
-        else goal = { kind: 'catches' };
-      }
+      const match = setupForTarget(setup, catalog, goal.mouse);
+      if (match) setup = match;
+      else goal = { kind: 'catches' };
     }
     return { ...settings, setup, goal };
   }, [catalog, settings]);
 
+  useSavedQuery(SETUP_KEY, settingsToParams(complete).toString());
+
   // A link or a saved list can name an item newer than the game data. The form shows, counts, and searches only
   // the items the data has, so "Searching your 12 weapons" is the number searched.
-  const known = useMemo(() => (catalog ? knownItems(items, catalog) : items), [catalog, items]);
+  const known = useMemo(() => knownItems(items, catalog), [catalog, items]);
 
-  if (!catalog) return <CatalogStatus failed={failed} />;
   return (
     <BestSetupForm
       catalog={catalog}
       settings={complete}
-      onChange={update}
+      onChange={setSettings}
       items={known}
       mineOnly={mineOnly}
       onMineOnly={setMineOnly}
-      onItems={(next, all) => {
+      onItems={(next, action) => {
         // Ticking or clearing everything at once can be taken back; a single tick after that settles it.
-        setUndo(all ? { items, of: 'all', mineOnly, bis: settings.bis } : null);
+        setUndo(action ? { items, of: 'all', mineOnly } : null);
         setImported(false);
-        setItems(next);
+        // A tick or a paste edits only the items the catalog can show. Keep newer gear for the next data update.
+        if (action === 'replace') return setItems(next);
+        const updated = { ...next };
+        for (const { key } of KINDS) {
+          const unknown = items[key].filter((type) => !catalog[key].has(type));
+          if (unknown.length) updated[key] = [...next[key], ...unknown];
+        }
+        setItems(updated);
       }}
       imported={imported}
       undo={undo}
@@ -254,7 +261,6 @@ export function BestSetup({
         setImported(false);
         setItems(undo.items);
         if (undo.mineOnly !== undefined) setMineOnly(undo.mineOnly);
-        if (undo.bis !== settings.bis) update({ ...settings, bis: undo.bis });
         setUndo(null);
       }}
     />
@@ -279,7 +285,7 @@ function BestSetupForm({
   items: OwnedItems;
   mineOnly: boolean;
   onMineOnly: (mineOnly: boolean) => void;
-  onItems: (items: OwnedItems, all?: boolean) => void;
+  onItems: (items: OwnedItems, action?: 'bulk' | 'replace') => void;
   imported: boolean;
   undo: Undo | null;
   onUndo: () => void;
@@ -288,18 +294,18 @@ function BestSetupForm({
   // Null while every item in the game is being searched.
   const owned = mineOnly ? items : null;
   const options = useItemOptions(catalog, setup);
-  const lastEstimate = useSaved(ESTIMATOR_STORAGE_KEY, '');
+  const lastEstimate = useSaved(ESTIMATOR_STORAGE_KEY);
   const recent = useMemo(() => {
     if (!lastEstimate) return;
     const saved = setupFromParams(new URLSearchParams(lastEstimate));
     const location = catalog.locationName.get(saved.location);
     if (location && hasTrap(saved)) return { setup: saved, location };
   }, [catalog, lastEstimate]);
-  const setSetup = (next: Setup, useBest = bis) => {
+  const setSetup = (next: Setup) => {
     const population = findPopulation(next, catalog);
     // A target mouse that isn't attracted here any more falls back to most catches.
     const losesTarget = goal.kind === 'mouse' && !population?.mice.some((mouse) => mouse.type === goal.mouse);
-    onChange({ ...settings, bis: useBest, setup: next, goal: losesTarget ? { kind: 'catches' } : goal });
+    onChange({ ...settings, setup: next, goal: losesTarget ? { kind: 'catches' } : goal });
   };
   const setExtra = <K extends keyof Extras>(key: K, value: Extras[K]) =>
     setSetup({ ...setup, extras: { ...setup.extras, [key]: value } });
@@ -362,7 +368,7 @@ function BestSetupForm({
             onApply={(next, owned) => {
               setSetup({ ...next, weapon: '', base: '' });
               if (owned) {
-                onItems(owned, true);
+                onItems(owned, 'replace');
                 onMineOnly(true);
               }
             }}
@@ -380,7 +386,7 @@ function BestSetupForm({
             }}
           />
         </div>
-        <WhereFields catalog={catalog} setup={setup} onChange={(next) => setSetup(next)} />
+        <WhereFields catalog={catalog} setup={setup} onChange={setSetup} />
 
         {/* "Only mine" lists every weapon in the game as a checkbox; this is the way past them to the results. */}
         <a
@@ -524,6 +530,7 @@ function BestSetupForm({
           <div className="mt-3 grid grid-cols-2 gap-3">
             <NumberField
               stat="power_bonus"
+              fractional
               label="Power bonus %"
               value={setup.bonusPower || undefined}
               min={BONUS_LIMITS.power.min}
@@ -532,6 +539,7 @@ function BestSetupForm({
             />
             <NumberField
               stat="luck"
+              fractional
               label="Luck"
               value={setup.bonusLuck || undefined}
               min={BONUS_LIMITS.luck.min}
@@ -619,8 +627,7 @@ function OwnedItemsCard({
   mineOnly: boolean;
   onMineOnly: (mineOnly: boolean) => void;
   recent?: Setup;
-  /** `all` when every tick shown was set or cleared at once, which can be undone. */
-  onItems: (items: OwnedItems, all?: boolean) => void;
+  onItems: (items: OwnedItems, action?: 'bulk' | 'replace') => void;
   imported: boolean;
   undo: Undo | null;
   onUndo: () => void;
@@ -628,6 +635,7 @@ function OwnedItemsCard({
   const [kind, setKind] = useState<(typeof KINDS)[number]['key']>('weapons');
   const [query, setQuery] = useState('');
   const [tickedOnly, setTickedOnly] = useState(false);
+  const tickedFilter = useRef<HTMLInputElement>(null);
   const [editing, setEditing] = useState(() => mineOnly && (!items.weapons.length || !items.bases.length));
   const list = [...catalog[kind].values()];
   const needle = normalizeSearchText(query).replaceAll(' ', '');
@@ -644,7 +652,8 @@ function OwnedItemsCard({
   const shown = tickedOnly ? matching.filter((item) => mine.has(item.type)) : matching;
   const filtered = Boolean(needle) || tickedOnly;
   const hasTrap = items.weapons.length > 0 && items.bases.length > 0;
-  const set = (types: string[], everyShown = false) => onItems({ ...items, [kind]: types }, everyShown);
+  const set = (types: string[], everyShown = false) =>
+    onItems({ ...items, [kind]: types }, everyShown ? 'bulk' : undefined);
   const linkClasses =
     'font-medium text-pink-700 underline decoration-pink-700/30 underline-offset-2 hover:text-pink-900 hover:decoration-pink-900 dark:text-pink-300 dark:decoration-pink-300/40 dark:hover:text-pink-200';
 
@@ -710,7 +719,7 @@ function OwnedItemsCard({
         items={items}
         recent={recent}
         onAdd={(next) => {
-          onItems(next, true);
+          onItems(next, 'bulk');
           setEditing(!next.weapons.length || !next.bases.length);
           setQuery('');
           setKind(next.weapons.length && !next.bases.length ? 'bases' : 'weapons');
@@ -736,7 +745,7 @@ function OwnedItemsCard({
           )}
         </div>
       )}
-      {mineOnly && editing && (
+      {mineOnly && (editing || !hasTrap) && (
         <div className="space-y-3">
           <div
             className="flex flex-wrap rounded-lg bg-zinc-100 p-1 dark:bg-zinc-800"
@@ -774,14 +783,16 @@ function OwnedItemsCard({
           <div className="flex flex-wrap gap-3 text-sm">
             <button
               type="button"
-              className="font-medium text-pink-700 hover:text-pink-900 dark:text-pink-300 dark:hover:text-pink-200"
+              disabled={!shown.some((item) => !mine.has(item.type))}
+              className="font-medium text-pink-700 enabled:hover:text-pink-900 disabled:opacity-50 dark:text-pink-300 dark:enabled:hover:text-pink-200"
               onClick={() => set([...new Set([...mine, ...shown.map((item) => item.type)])], true)}
             >
               Tick all{filtered ? ' shown' : ''}
             </button>
             <button
               type="button"
-              className="font-medium text-pink-700 hover:text-pink-900 dark:text-pink-300 dark:hover:text-pink-200"
+              disabled={!shown.some((item) => mine.has(item.type))}
+              className="font-medium text-pink-700 enabled:hover:text-pink-900 disabled:opacity-50 dark:text-pink-300 dark:enabled:hover:text-pink-200"
               onClick={() =>
                 set(
                   [...mine].filter((type) => !shown.some((item) => item.type === type)),
@@ -794,6 +805,7 @@ function OwnedItemsCard({
             <label className="ml-auto flex items-center gap-1.5 text-zinc-700 dark:text-zinc-300">
               <input
                 type="checkbox"
+                ref={tickedFilter}
                 checked={tickedOnly}
                 onChange={(event) => setTickedOnly(event.target.checked)}
                 className={checkboxClasses}
@@ -808,9 +820,16 @@ function OwnedItemsCard({
                   <input
                     type="checkbox"
                     checked={mine.has(item.type)}
-                    onChange={(event) =>
-                      set(event.target.checked ? [...mine, item.type] : [...mine].filter((type) => type !== item.type))
-                    }
+                    onChange={(event) => {
+                      // Unticking a filtered row removes it, along with the keyboard focus.
+                      if (tickedOnly && !event.target.checked) {
+                        const row = event.currentTarget.closest('li');
+                        const neighbor = row?.nextElementSibling ?? row?.previousElementSibling;
+                        const next = neighbor?.querySelector('input') ?? tickedFilter.current;
+                        next?.focus();
+                      }
+                      set(event.target.checked ? [...mine, item.type] : [...mine].filter((type) => type !== item.type));
+                    }}
                     className={checkboxClasses}
                   />
                   <GameImage

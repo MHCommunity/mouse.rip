@@ -101,6 +101,17 @@ describe('a pasted gear list', () => {
   const none = { weapons: [], bases: [], charms: [] };
   const names = (text: string) => parseGearList(text, catalog, none).added.map((item) => item.name);
 
+  test('numbered lists preserve every catalog name and game type, including names starting with numbers', () => {
+    const gear = [...catalog.weapons.values(), ...catalog.bases.values(), ...catalog.charms.values()];
+    for (const key of ['name', 'type'] as const) {
+      const list = gear.map((item, index) => `${index + 1}${index % 2 ? ')' : '.'} ${item[key]}`).join('\n');
+      const result = parseGearList(list, catalog, none);
+      expect(result.unknown).toEqual([]);
+      expect(result.ambiguous).toEqual([]);
+      expect(result.added.map((item) => item.type)).toEqual(gear.map((item) => item.type));
+    }
+  });
+
   test('a heading on the line of its first item does not cost that item', () => {
     expect(names('Weapons: Chrome MonstroBot, S.L.A.C.')).toEqual(['Chrome MonstroBot', 'S.L.A.C.']);
     expect(names('Bases: Clockwork Base\nCharms: Power Charm, Luck Charm\nTrap: Chrome MonstroBot')).toEqual([
@@ -207,6 +218,15 @@ describe('location and item details in a link', () => {
     expect(extras('amp=-5&salt=-1')).toEqual({ amplifier: 0, salt: 0 });
     // Values in range go through as they are, so a link made by the form reads back the same.
     expect(extras('amp=150&salt=12&battery=4')).toEqual({ amplifier: 150, salt: 12, battery: 4 });
+  });
+
+  test('upgrade levels and counts take whole numbers while percentages can have decimals', () => {
+    expect(
+      extras('battery=1.5&ballista=2.5&cannon=0.1&acolytes=2.1&salt=1.2&umbra=88.5&amp=95.5&golem_charge=70.25'),
+    ).toEqual({
+      amplifier: 95.5,
+      golemCharge: 70.25,
+    });
   });
 
   test('an amplifier past its limit no longer multiplies the trap', () => {
