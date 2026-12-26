@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 
 import { Link } from '@/components/site-link';
 
@@ -12,13 +12,9 @@ import { itemImageUrl } from '@/lib/image-urls';
 import { SectionHeading } from '@/components/section-heading';
 import { ScrollTable } from '@/components/scroll-table';
 
-import { formatPriceDate, isCurrentPrice } from './market-price';
-
-interface MarkethuntListRow {
-  item_info: { item_id: number };
-  // null for items Markethunt tracks but has no market data for (~10% of rows).
-  latest_market_data: { price: number; date?: string } | null;
-}
+import { formatPriceDate, isCurrentPrice, isPrice, readPriceDate } from '@/lib/market-history';
+import { LoadFailed } from '@/components/load-failed';
+import { useClientIndex } from '@/lib/use-client-index';
 
 /** An item's latest Markethunt price and the day it's from. */
 interface LatestPrice {
@@ -40,17 +36,21 @@ let pricesPromise: Promise<Map<number, LatestPrice>> | null = null;
 function loadMarketPrices(): Promise<Map<number, LatestPrice>> {
   if (!pricesPromise) {
     pricesPromise = fetch('https://api.markethunt.win/items', { signal: AbortSignal.timeout(15_000) })
-      .then((res) => (res.ok ? (res.json() as Promise<MarkethuntListRow[]>) : Promise.reject()))
+      .then((res) => (res.ok ? res.json() : Promise.reject()))
       .then((rows) => {
         if (!Array.isArray(rows)) throw new Error('Unexpected Markethunt response');
-        return new Map(
-          rows.flatMap((row) => {
-            const latest = row?.latest_market_data;
-            return latest && typeof latest.price === 'number' && typeof row.item_info?.item_id === 'number'
-              ? [[row.item_info.item_id, { price: latest.price, date: latest.date }] as [number, LatestPrice]]
-              : [];
-          }),
-        );
+        const prices = new Map<number, LatestPrice>();
+        const now = Date.now();
+        for (const row of rows) {
+          const id = row?.item_info?.item_id;
+          const latest = row?.latest_market_data;
+          if (!Number.isSafeInteger(id) || !isPrice(latest?.price)) continue;
+          const date = readPriceDate(latest.date, now);
+          if (latest.date != null && !date) continue;
+          prices.set(id, { price: latest.price, date });
+        }
+        if (!prices.size) throw new Error('Missing Markethunt prices');
+        return prices;
       })
       .catch((error) => {
         // Don't cache the failure — the next page should be able to retry.
@@ -59,29 +59,6 @@ function loadMarketPrices(): Promise<Map<number, LatestPrice>> {
       });
   }
   return pricesPromise;
-}
-
-/**
- * The latest marketplace price for each item id, fetched once from Markethunt.
- *
- * Stays null unless the fetch actually succeeds: with no market data, the only
- * rewards we could price are the intrinsic ones, and totalling those alone would
- * state a confident "worth ~X gold" that is off by orders of magnitude.
- */
-function useMarketPrices(): Map<number, LatestPrice> | null {
-  const [prices, setPrices] = useState<Map<number, LatestPrice> | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    loadMarketPrices()
-      .then((loaded) => active && setPrices(loaded))
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  return prices;
 }
 
 /** Expected gold from one row: drop chance × average quantity × latest price. */
@@ -100,7 +77,7 @@ function rowValue(row: ConvertibleRow, prices: Map<number, LatestPrice> | null):
  * fill in after hydration.
  */
 export function ConvertibleContents({ itemId, rows }: { itemId: number; rows: ConvertibleRow[] }) {
-  const prices = useMarketPrices();
+  const { data: prices, failed, retry } = useClientIndex(loadMarketPrices);
 
   const valued = rows.map((row) => ({ row, value: rowValue(row, prices) }));
   const expectedValue = valued.reduce((sum, { value }) => sum + (value ?? 0), 0);
@@ -109,7 +86,7 @@ export function ConvertibleContents({ itemId, rows }: { itemId: number; rows: Co
   const own = prices?.get(itemId);
   // Read once the prices are in: they arrive in the browser, so there's no server render to match.
   const [now] = useState(() => Date.now());
-  const ownIsCurrent = own?.date ? isCurrentPrice(own.date, now) : true;
+  const ownIsCurrent = own?.date && isCurrentPrice(own.date, now);
 
   return (
     <section>
@@ -169,9 +146,14 @@ export function ConvertibleContents({ itemId, rows }: { itemId: number; rows: Co
         </ScrollTable>
       </div>
 
+      {failed && (
+        <LoadFailed className="mt-3 text-sm text-(--muted)" retry={retry}>
+          Couldn’t load reward prices from Markethunt.
+        </LoadFailed>
+      )}
       {showValues && expectedValue > 0 && (
         <p className="mt-3 text-sm text-zinc-600 dark:text-zinc-300">
-          Opening one is worth{' '}
+          {pricedCount === valued.length ? 'Opening one is worth ' : 'The priced rewards are worth '}
           <strong className="font-semibold text-zinc-900 tabular-nums dark:text-white">
             ~{formatGold(expectedValue)} gold
           </strong>{' '}
@@ -179,13 +161,14 @@ export function ConvertibleContents({ itemId, rows }: { itemId: number; rows: Co
           {own != null &&
             (ownIsCurrent ? (
               <>
-                , and it currently sells for <span className="tabular-nums">{formatGold(own.price)} gold</span> on the
-                Marketplace
+                . This item currently sells for <span className="tabular-nums">{formatGold(own.price)} gold</span> on
+                the Marketplace
               </>
             ) : (
               <>
-                . Its last Marketplace sale was <span className="tabular-nums">{formatGold(own.price)} gold</span> on{' '}
-                {formatPriceDate(own.date!)}
+                . This item’s last Marketplace sale was{' '}
+                <span className="tabular-nums">{formatGold(own.price)} gold</span>
+                {own.date && ` on ${formatPriceDate(own.date)}`}
               </>
             ))}
           .{' '}

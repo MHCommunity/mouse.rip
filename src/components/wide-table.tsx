@@ -19,34 +19,46 @@ function nameFor(frame: Element): string {
   return 'Table';
 }
 
-/**
- * Only guide tables that overflow need a focusable region for horizontal scrolling.
- *
- * Focus lets readers scroll with the arrow keys. As in scroll-table.tsx, tables that fit
- * get no extra tab stop. The nearest heading distinguishes the scrollable regions.
- */
 export function WideTable({ className, children }: { className?: string; children: ReactNode }) {
+  return <ScrollRegion className={className}>{children}</ScrollRegion>;
+}
+
+/**
+ * Let keyboard users scroll a table or list in either direction. Watch the contents too, so a shorter list
+ * loses its tab stop as soon as it fits. Guide tables take their name from the nearest heading.
+ */
+export function ScrollRegion({
+  label,
+  className,
+  children,
+}: {
+  label?: string;
+  className?: string;
+  children: ReactNode;
+}) {
   const frame = useRef<HTMLDivElement>(null);
-  const [label, setLabel] = useState<string>();
+  const [name, setName] = useState<string>();
 
   useEffect(() => {
     const el = frame.current!;
-    // Runs once when it starts watching, then whenever the frame or the table changes width.
-    const observer = new ResizeObserver(() => setLabel(el.scrollWidth > el.clientWidth + 1 ? nameFor(el) : undefined));
+    const observer = new ResizeObserver(() => {
+      const scrolls = el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1;
+      setName(scrolls ? (label ?? nameFor(el)) : undefined);
+    });
     observer.observe(el);
     if (el.firstElementChild) observer.observe(el.firstElementChild);
     return () => observer.disconnect();
-  }, []);
+  }, [label]);
 
   return (
     <div
       ref={frame}
-      data-wide-table=""
-      role={label ? 'region' : undefined}
-      aria-label={label}
+      data-wide-table={label ? undefined : ''}
+      role={name ? 'region' : undefined}
+      aria-label={name}
       // A box that scrolls has to take focus to be scrolled from the keyboard; the lint rule doesn't know that case.
       // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-      tabIndex={label ? 0 : undefined}
+      tabIndex={name ? 0 : undefined}
       className={className}
     >
       {children}

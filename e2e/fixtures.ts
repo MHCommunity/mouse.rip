@@ -109,7 +109,14 @@ export async function stubOutsideServices(page: Page) {
   );
   await page.route('https://api.mouse.rip/timers', (route) => route.fulfill({ json: timers() }));
   await page.route('https://api.mouse.rip/relic-hunter', (route) => route.fulfill({ json: relicHunter() }));
-  await page.route('https://api.markethunt.win/items', (route) => route.fulfill({ json: [] }));
+  await page.route('https://api.markethunt.win/items', (route) =>
+    route.fulfill({
+      json: [106, 114, 157].map((item_id) => ({
+        item_info: { item_id },
+        latest_market_data: marketHistory(item_id).market_data.at(-1),
+      })),
+    }),
+  );
   await page.route(/^https:\/\/api\.markethunt\.win\/items\/(\d+)$/, (route) =>
     route.fulfill({ json: marketHistory(Number(route.request().url().split('/').pop())) }),
   );

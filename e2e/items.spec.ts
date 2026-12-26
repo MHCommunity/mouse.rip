@@ -36,8 +36,12 @@ test('a type page links to each of its groups', async ({ page }) => {
 });
 
 test('a price shows its trend while the item is trading', async ({ page }) => {
+  const data = marketHistory(114);
+  data.market_data.unshift(marketHistory(114, 90).market_data.at(-1)!);
+  data.market_data[0].price = 900;
+  await page.route(/^https:\/\/api\.markethunt\.win\/items\/\d+$/, (route) => route.fulfill({ json: data }));
   await page.goto('/items/super-brie-cheese');
-  await expect(page.getByText(/over 90 days/)).toBeVisible();
+  await expect(page.getByText(/43.3% over 90 days/)).toBeVisible();
   await expect(page.getByText(/Last traded/)).toHaveCount(0);
 });
 
@@ -64,6 +68,11 @@ test('the price chart can be read as a table', async ({ page }) => {
   await page.getByText('Show these prices as a table').click();
   const table = page.getByRole('table', { name: 'Price and amount traded for each day in the chart' });
   await expect(table.getByRole('row')).toHaveCount(31);
+  const region = page.getByRole('region', { name: 'Daily prices' });
+  await page.keyboard.press('Tab');
+  await expect(region).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect.poll(() => region.evaluate((frame) => frame.scrollTop)).toBeGreaterThan(0);
 });
 
 test('Show all is still on after a visit to an item and Back, at the same place in the list', async ({ page }) => {
@@ -122,4 +131,109 @@ test('slow artwork leaves room for item navigation and resumes after Back', asyn
   await expect(link).toBeInViewport();
   await expect(link.locator('img')).toBeVisible();
   await expect.poll(() => link.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+});
+
+test('opening a result immediately after selecting a group preserves the group on Back', async ({ page }) => {
+  await page.goto('/items?type=stat');
+  const currency = page.getByRole('group', { name: 'Special groups' }).getByRole('button', { name: /Currency/ });
+  const link = page.locator('main ul a[href^="/items/"]').first();
+  await expect(link).toBeVisible();
+  await currency.click();
+  await link.click();
+  await expect(page).toHaveURL(/\/items\/[a-z0-9-]+$/);
+  await page.goBack();
+  await expect(currency).toHaveAttribute('aria-pressed', 'true');
+  await expect(page).toHaveURL(/sub=currency/);
+});
+
+test('an old subgroup never silently filters out unrelated item types', async ({ page }) => {
+  await page.goto('/items?type=base&sub=currency&q=Clockwork');
+  await expect(page.getByRole('link', { name: 'Clockwork Base', exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/type=base&q=Clockwork$/);
+  await page.goto('/items?type=stat&sub=other');
+  await expect(
+    page.getByRole('group', { name: 'Special groups' }).getByRole('button', { name: /Other/ }),
+  ).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('a sparse price range never borrows an older sale, even on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  const latest = marketHistory(114).market_data.at(-1)!;
+  const previous = marketHistory(114, 180).market_data.at(-1)!;
+  await page.route(/^https:\/\/api\.markethunt\.win\/items\/\d+$/, (route) =>
+    route.fulfill({ json: { market_data: [{ ...previous, price: 10 }, latest] } }),
+  );
+  await page.goto('/items/super-brie-cheese');
+  await page.getByText('Show these prices as a table').click();
+  const rows = page.getByRole('table', { name: /Price and amount/ }).getByRole('row');
+  await expect(rows).toHaveCount(2);
+  await expect(page.getByRole('region', { name: 'Daily prices' })).toHaveCount(0);
+  await expect(page.getByText(/Only one trading day/)).toBeVisible();
+  await expect(page.getByRole('img', { name: /Price history/ })).toHaveCount(0);
+  await page.getByRole('group', { name: 'Chart range' }).getByText('1y').click();
+  await expect(rows).toHaveCount(3);
+  await expect(page.getByRole('img', { name: /Price history/ })).toBeVisible();
+  await expect(page.getByText(/12800.0% since/)).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});
+
+test('a long price chart keeps peaks between samples and handles missing SB prices on hover', async ({ page }) => {
+  const data = Array.from({ length: 403 }, (_, i) => ({
+    date: new Date(Date.now() - (403 - i) * 86_400_000).toISOString().slice(0, 10),
+    price: i === 33 ? 9000 : 200,
+  }));
+  await page.route(/^https:\/\/api\.markethunt\.win\/items\/\d+$/, (route) =>
+    route.fulfill({ json: { market_data: data } }),
+  );
+  await page.goto('/items/super-brie-cheese');
+  await page.getByRole('group', { name: 'Chart range' }).getByText('All').click();
+  const chart = page.getByRole('img', { name: /Price history/ });
+  await expect(chart).toHaveAccessibleName(/ranging 200 to 9,000/);
+  await expect(page.getByText(/Unchanged since/)).toBeVisible();
+  await chart.hover();
+  await expect(page.getByText('200 gold', { exact: true })).toBeVisible();
+});
+
+test('reward values recover from a bad price list without a reload', async ({ page }) => {
+  let broken = true;
+  await page.route('https://api.markethunt.win/items', (route) =>
+    route.fulfill({
+      json: broken
+        ? [{}]
+        : [
+            { item_info: { item_id: 106 }, latest_market_data: { price: 100 } },
+            { item_info: { item_id: 157 }, latest_market_data: { price: 450 } },
+          ],
+    }),
+  );
+  await page.goto('/items/unstable-curd-convertible');
+  await expect(page.getByRole('link', { name: 'Onyx Gorgonzola', exact: true }).first()).toBeVisible();
+  const message = page.getByRole('alert').filter({ hasText: /reward prices/ });
+  await expect(message).toBeVisible();
+  broken = false;
+  await message.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByText('~191 gold')).toBeVisible();
+  await expect(page.getByText(/currently sells for/)).toHaveCount(0);
+  await expect(page.getByText(/last Marketplace sale was 450 gold/)).toBeVisible();
+});
+
+test('map pieces link to locations by public name', async ({ page }) => {
+  await page.goto('/items/zz-library-key-map-piece');
+  const section = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Where to use it' }) });
+  await expect(section.getByRole('link', { name: 'Crystal Library' })).toHaveAttribute(
+    'href',
+    '/locations/crystal-library',
+  );
+});
+
+test('reading a price on a narrow screen leaves the chart under the pointer', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto('/items/super-brie-cheese');
+  const chart = page.getByRole('img', { name: /Price history/ });
+  await chart.scrollIntoViewIfNeeded();
+  await page.evaluate(() => document.fonts.ready);
+  const before = await chart.boundingBox();
+  await page.mouse.move(before!.x + before!.width / 2, before!.y + 3);
+  await expect(page.getByText(/^\d+ traded$/)).toBeVisible();
+  expect(await chart.boundingBox()).toEqual(before);
 });

@@ -5,23 +5,21 @@ import { ArrowUpRightIcon } from '@heroicons/react/20/solid';
 import React, { useEffect, useMemo, useState } from 'react';
 
 import { formatGold, formatSb } from '@/utils';
+import { ScrollRegion } from '@/components/wide-table';
 import { SectionHeading } from '@/components/section-heading';
 
-export interface PricePoint {
-  date: string;
-  price: number;
-  sb_price: number;
-  volume: number | null;
-}
-
-interface MarkethuntResponse {
-  item_info?: { item_id: number; name: string; currently_tradeable: boolean };
-  market_data?: PricePoint[];
-}
+import {
+  DAY_MS,
+  formatPriceDate as formatDate,
+  isCurrentPrice,
+  marketHistory,
+  nearestTrade,
+  type PricePoint,
+} from '@/lib/market-history';
 
 type State =
   | { status: 'loading' }
-  | { status: 'ready'; data: MarkethuntResponse }
+  | { status: 'ready'; data: PricePoint[] }
   | { status: 'empty' }
   | { status: 'error' };
 
@@ -37,36 +35,6 @@ function formatCompact(value: number): string {
   return new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(value);
 }
 
-const dateFormat = new Intl.DateTimeFormat('en-US', {
-  month: 'short',
-  day: 'numeric',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
-
-/** Markethunt's YYYY-MM-DD as "Oct 14, 2026". Read as UTC so the day doesn't shift with the visitor's time zone. */
-export function formatPriceDate(date: string): string {
-  const parsed = new Date(`${date}T00:00:00Z`);
-  return Number.isNaN(parsed.getTime()) ? date : dateFormat.format(parsed);
-}
-const formatDate = formatPriceDate;
-
-/** Markethunt only has a price for days an item traded. Past this, the latest one is history, not today's price. */
-const CURRENT_PRICE_DAYS = 14;
-
-/** Whether a Markethunt date is recent enough to call its price current. */
-export function isCurrentPrice(date: string, now: number): boolean {
-  const time = new Date(`${date}T00:00:00Z`).getTime();
-  return Number.isFinite(time) && now - time <= CURRENT_PRICE_DAYS * 86_400_000;
-}
-
-/** A day's entry with the fields the card needs, whatever else the response holds. */
-function isPricePoint(point: unknown): point is PricePoint {
-  if (!point || typeof point !== 'object') return false;
-  const { date, price } = point as Record<string, unknown>;
-  return typeof date === 'string' && typeof price === 'number' && Number.isFinite(price);
-}
-
 // Chart geometry (SVG user units; the element itself is responsive).
 const W = 640;
 const H = 220;
@@ -75,53 +43,50 @@ const PRICE_BOTTOM = 168;
 const VOL_TOP = 178;
 const VOL_BOTTOM = 214;
 
-export function PriceChart({ points }: { points: PricePoint[] }) {
+function PriceChart({ series }: { series: PricePoint[] }) {
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
-
-  const series = useMemo(() => {
-    // Downsample long series so the path stays light; always keep the last point.
-    if (points.length <= 400) return points;
-    const stride = Math.ceil(points.length / 400);
-    const sampled = points.filter((_, index) => index % stride === 0);
-    if (sampled[sampled.length - 1] !== points[points.length - 1]) {
-      sampled.push(points[points.length - 1]);
-    }
-    return sampled;
-  }, [points]);
+  const first = series[0];
+  const last = series[series.length - 1];
+  const span = last.time - first.time;
 
   const geometry = useMemo(() => {
     const prices = series.map((point) => point.price);
     const min = Math.min(...prices);
     const max = Math.max(...prices);
-    const range = max - min || 1;
-    const step = series.length > 1 ? W / (series.length - 1) : W;
-    const xFor = (index: number) => index * step;
-    const yFor = (price: number) => PRICE_BOTTOM - ((price - min) / range) * (PRICE_BOTTOM - PRICE_TOP);
+    const ticks = max === min ? [min] : [max, (max + min) / 2, min];
+    const xFor = (index: number) => ((series[index].time - first.time) / span) * W;
+    const yFor = (price: number) =>
+      max === min
+        ? (PRICE_TOP + PRICE_BOTTOM) / 2
+        : PRICE_BOTTOM - ((price - min) / (max - min)) * (PRICE_BOTTOM - PRICE_TOP);
 
+    // SVG paths keep every day's price and volume without creating thousands of DOM nodes.
     const line = series
       .map((point, index) => `${index === 0 ? 'M' : 'L'}${xFor(index).toFixed(1)},${yFor(point.price).toFixed(1)}`)
       .join(' ');
     const area = `${line} L${W},${PRICE_BOTTOM} L0,${PRICE_BOTTOM} Z`;
 
     const maxVolume = Math.max(...series.map((point) => point.volume ?? 0), 1);
-    const up = series[series.length - 1].price >= series[0].price;
-
-    return { min, max, xFor, yFor, line, area, maxVolume, up };
-  }, [series]);
+    const volumeWidth = Math.min(12, Math.max(1, (W * DAY_MS) / span - 1));
+    const volumes = series
+      .map((point, index) => {
+        if (!point.volume) return '';
+        const height = (point.volume / maxVolume) * (VOL_BOTTOM - VOL_TOP);
+        return `M${xFor(index).toFixed(1)},${VOL_BOTTOM}v-${height.toFixed(1)}`;
+      })
+      .join('');
+    return { min, max, ticks, xFor, yFor, line, area, volumes, volumeWidth };
+  }, [series, first.time, span]);
 
   const hovered = hoverIndex !== null ? series[hoverIndex] : null;
 
   const handlePointerMove = (event: React.PointerEvent<SVGSVGElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
     const fraction = (event.clientX - rect.left) / rect.width;
-    const index = Math.round(fraction * (series.length - 1));
-    setHoverIndex(Math.min(series.length - 1, Math.max(0, index)));
+    setHoverIndex(nearestTrade(series, first.time + fraction * span));
   };
 
-  const stroke = geometry.up ? '#059669' : '#e11d48';
-  // Screen readers get the shape of the chart as a sentence, since the chart itself is visual only.
-  const first = series[0];
-  const last = series[series.length - 1];
+  const stroke = last.price === first.price ? 'currentColor' : last.price > first.price ? '#059669' : '#e11d48';
   const summary = `Price history from ${formatDate(first.date)} to ${formatDate(last.date)}: ${formatGold(first.price)} to ${formatGold(
     last.price,
   )} gold, ranging ${formatGold(geometry.min)} to ${formatGold(geometry.max)}.`;
@@ -129,13 +94,13 @@ export function PriceChart({ points }: { points: PricePoint[] }) {
   return (
     <div>
       {/* Hover readout. Holds its height when empty so the chart doesn't jump. */}
-      <div className="flex h-5 items-center justify-end gap-3 text-xs text-zinc-600 tabular-nums dark:text-zinc-400">
+      <div className="grid min-h-10 grid-cols-[auto_auto] items-center justify-end gap-x-3 gap-y-1 text-right text-xs text-zinc-600 tabular-nums sm:flex sm:min-h-5 sm:flex-wrap dark:text-zinc-400">
         {hovered && (
           <>
             <span>{formatDate(hovered.date)}</span>
             <span className="font-medium text-zinc-700 dark:text-zinc-200">{formatGold(hovered.price)} gold</span>
-            <span>{formatSb(hovered.sb_price)} SUPER|brie+</span>
-            <span>{hovered.volume != null ? `${formatCompact(hovered.volume)} traded` : ''}</span>
+            {hovered.sb_price != null && <span>{formatSb(hovered.sb_price)} SUPER|brie+</span>}
+            {hovered.volume != null && <span>{formatCompact(hovered.volume)} traded</span>}
           </>
         )}
       </div>
@@ -143,7 +108,7 @@ export function PriceChart({ points }: { points: PricePoint[] }) {
         {/* Y-axis labels sit in their own gutter so the line never runs over them. Text lives in HTML,
             not the SVG: the SVG stretches to fit, which would distort it. */}
         <div aria-hidden="true" className="relative w-11 shrink-0">
-          {[geometry.max, (geometry.max + geometry.min) / 2, geometry.min].map((value, i) => (
+          {geometry.ticks.map((value, i) => (
             <span
               key={i}
               className="pointer-events-none absolute right-2 -translate-y-1/2 text-[11px] text-zinc-600 tabular-nums dark:text-zinc-400"
@@ -163,7 +128,7 @@ export function PriceChart({ points }: { points: PricePoint[] }) {
           onPointerLeave={() => setHoverIndex(null)}
         >
           {/* Gridlines at min / mid / max */}
-          {[geometry.max, (geometry.max + geometry.min) / 2, geometry.min].map((value, i) => (
+          {geometry.ticks.map((value, i) => (
             <g key={i}>
               <line
                 x1={0}
@@ -188,21 +153,11 @@ export function PriceChart({ points }: { points: PricePoint[] }) {
           />
 
           {/* Volume bars */}
-          {series.map((point, index) => {
-            const volume = point.volume ?? 0;
-            if (volume <= 0) return null;
-            const height = (volume / geometry.maxVolume) * (VOL_BOTTOM - VOL_TOP);
-            return (
-              <rect
-                key={index}
-                x={geometry.xFor(index) - 1}
-                y={VOL_BOTTOM - height}
-                width={Math.max(2, W / series.length - 1)}
-                height={height}
-                className="fill-zinc-300 dark:fill-zinc-700"
-              />
-            );
-          })}
+          <path
+            d={geometry.volumes}
+            strokeWidth={geometry.volumeWidth}
+            className="stroke-zinc-300 dark:stroke-zinc-700"
+          />
 
           {/* Hover crosshair */}
           {hovered && hoverIndex !== null && (
@@ -242,16 +197,15 @@ export function MarketPrice({ itemId }: { itemId: number }) {
     const setState = (next: State) => setResult({ itemId, attempt, state: next });
     // Without a limit, a request that stalls leaves the loading block pulsing with no "Try again".
     fetch(`https://api.markethunt.win/items/${itemId}`, { signal: AbortSignal.timeout(15_000) })
-      .then((res) => (res.ok ? (res.json() as Promise<MarkethuntResponse>) : Promise.reject()))
+      .then((res) => (res.ok ? res.json() : Promise.reject()))
       .then((data) => {
         if (!active) return;
-        // Markethunt isn't ours: keep only the days that read as a date and a price, so a change on their side
-        // shows as no chart rather than breaking the page.
-        const points = Array.isArray(data?.market_data) ? data.market_data.filter(isPricePoint) : [];
+        if (!data || typeof data !== 'object' || !('market_data' in data)) throw new Error('Missing market data');
+        const points = marketHistory(data.market_data, Date.now());
         if (points.length === 0) {
           setState({ status: 'empty' });
         } else {
-          setState({ status: 'ready', data: { ...data, market_data: points } });
+          setState({ status: 'ready', data: points });
         }
       })
       .catch(() => active && setState({ status: 'error' }));
@@ -302,36 +256,33 @@ export function MarketPrice({ itemId }: { itemId: number }) {
         </p>
       )}
 
-      {state.status === 'ready' && <MarketCard itemId={itemId} data={state.data} />}
+      {state.status === 'ready' && <MarketCard itemId={itemId} series={state.data} />}
     </section>
   );
 }
 
-function MarketCard({ itemId, data }: { itemId: number; data: MarkethuntResponse }) {
-  const series = data.market_data!;
+function MarketCard({ itemId, series }: { itemId: number; series: PricePoint[] }) {
   const [range, setRange] = useState<RangeKey>('90d');
   const [showTable, setShowTable] = useState(false);
 
   const latest = series[series.length - 1];
-  const latestTime = new Date(latest.date).getTime();
   // Read once: the card is drawn after the prices arrive in the browser, so there's no server render to match.
   const [now] = useState(() => Date.now());
   const current = isCurrentPrice(latest.date, now);
 
   const selected = RANGES.find((option) => option.key === range)!;
   const window = useMemo(() => {
-    const days = RANGES.find((option) => option.key === range)!.days;
-    if (!Number.isFinite(days)) return series;
-    const cutoff = latestTime - days * 86400000;
-    const sliced = series.filter((point) => new Date(point.date).getTime() >= cutoff);
-    return sliced.length > 1 ? sliced : series.slice(-2);
-  }, [series, range, latestTime]);
+    if (!Number.isFinite(selected.days)) return series;
+    const cutoff = latest.time - selected.days * DAY_MS;
+    return series.filter((point) => point.time >= cutoff);
+  }, [series, selected.days, latest.time]);
 
   // The trend figure covers the same span as the chart, so it changes with the range buttons.
   const start = window[0];
-  const change = start.price ? ((latest.price - start.price) / start.price) * 100 : 0;
-  const up = change >= 0;
-  const period = selected.period ?? `since ${formatDate(start.date)}`;
+  const change = ((latest.price - start.price) / start.price) * 100;
+  const up = change > 0;
+  const period =
+    latest.time - start.time === selected.days * DAY_MS ? selected.period : `since ${formatDate(start.date)}`;
 
   const high = window.reduce((best, point) => (point.price > best.price ? point : best), window[0]);
   const low = window.reduce((best, point) => (point.price < best.price ? point : best), window[0]);
@@ -345,7 +296,15 @@ function MarketCard({ itemId, data }: { itemId: number; data: MarkethuntResponse
             <span className="ml-1.5 text-base font-normal text-zinc-600 dark:text-zinc-400">gold</span>
           </div>
           <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-            {current ? (
+            {!current ? (
+              <span className="font-medium text-amber-800 dark:text-amber-300">
+                Last traded {formatDate(latest.date)}
+              </span>
+            ) : window.length === 1 ? (
+              <span className="text-(--muted)">Only one trading day in this range.</span>
+            ) : change === 0 ? (
+              <span className="text-(--muted)">Unchanged {period}</span>
+            ) : (
               <span
                 className={
                   up
@@ -354,16 +313,12 @@ function MarketCard({ itemId, data }: { itemId: number; data: MarkethuntResponse
                 }
               >
                 <span aria-hidden="true">{up ? '▲' : '▼'}</span>
-                <span className="sr-only">{up ? 'Up' : 'Down'}</span> {Math.abs(change).toFixed(1)}% {period}
-              </span>
-            ) : (
-              // An item that hasn't traded lately: the date matters more than a trend that ended back then.
-              <span className="font-medium text-amber-800 dark:text-amber-300">
-                Last traded {formatDate(latest.date)}
+                <span className="sr-only">{up ? 'Up' : 'Down'}</span>{' '}
+                {Math.abs(change) < 0.1 ? '<0.1' : Math.abs(change).toFixed(1)}% {period}
               </span>
             )}
             {/* SUPER|brie+ priced in itself is always 1 SB; skip the noise. */}
-            {Math.abs(latest.sb_price - 1) > 0.001 && (
+            {latest.sb_price != null && Math.abs(latest.sb_price - 1) > 0.001 && (
               <span className="text-zinc-600 dark:text-zinc-400">{formatSb(latest.sb_price)} SUPER|brie+</span>
             )}
           </div>
@@ -390,20 +345,24 @@ function MarketCard({ itemId, data }: { itemId: number; data: MarkethuntResponse
               </button>
             ))}
           </div>
-          <div className="text-right text-xs text-zinc-600 tabular-nums dark:text-zinc-400">
-            <div>
-              High {formatCompact(high.price)} on {formatDate(high.date)}
+          {high.price !== low.price && (
+            <div className="text-right text-xs text-zinc-600 tabular-nums dark:text-zinc-400">
+              <div>
+                High {formatCompact(high.price)} on {formatDate(high.date)}
+              </div>
+              <div>
+                Low {formatCompact(low.price)} on {formatDate(low.date)}
+              </div>
             </div>
-            <div>
-              Low {formatCompact(low.price)} on {formatDate(low.date)}
-            </div>
-          </div>
+          )}
         </div>
       </div>
 
-      <div className="mt-4">
-        <PriceChart points={window} />
-      </div>
+      {window.length > 1 && (
+        <div className="mt-4">
+          <PriceChart key={range} series={window} />
+        </div>
+      )}
 
       {/* Hovering the chart reads out a day's price, which a keyboard or a screen reader can't do. The same days,
           newest first, as a table; its rows are only made once it's opened. */}
@@ -412,7 +371,11 @@ function MarketCard({ itemId, data }: { itemId: number; data: MarkethuntResponse
           Show these prices as a table
         </summary>
         {showTable && (
-          <div className="mt-2 max-h-72 overflow-y-auto rounded-xl ring-1 ring-zinc-200 dark:ring-zinc-800">
+          <ScrollRegion
+            key={range}
+            label="Daily prices"
+            className="mt-2 max-h-72 overflow-auto rounded-xl ring-1 ring-zinc-200 focus-visible:outline-ring dark:ring-zinc-800"
+          >
             <table className="w-full text-sm">
               <caption className="sr-only">Price and amount traded for each day in the chart</caption>
               <thead className="sticky top-0 bg-zinc-50 text-left text-xs text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
@@ -444,7 +407,7 @@ function MarketCard({ itemId, data }: { itemId: number; data: MarkethuntResponse
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollRegion>
         )}
       </details>
 
