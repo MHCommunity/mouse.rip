@@ -1,19 +1,24 @@
 'use client';
 
+import { replaceQuery } from '@/lib/replace-query';
+
 import { HEADLINE_PANEL } from '@/components/panel';
 import { PowerFilter } from '@/components/field-guide/power-filter';
+import { LoadFailed } from '@/components/load-failed';
+import { useClientIndex } from '@/lib/use-client-index';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import { Link } from '@/components/site-link';
 import { useSearchParams } from 'next/navigation';
-import { compactSearchText } from '@/lib/normalize-search-text';
+import { compactSearchText, hasSearchWords, searchWords } from '@/lib/normalize-search-text';
 import { SearchField } from '@/components/field-guide/search-field';
 
-import { loadMouseIndex, type IndexedMouse } from '@/lib/client-index';
+import { loadMouseIndex } from '@/lib/client-index';
 import { POWER_TYPES, isWeakTo, powerTypeLabel } from '@/lib/power-types';
 import { mouseGroupImageUrl, mouseImageUrl } from '@/lib/image-urls';
 import { GameImage } from '@/components/game-image';
 import { SectionHeading } from '@/components/section-heading';
+import { useResultFocus } from '@/lib/use-result-focus';
 import { useRememberedCount } from '@/lib/use-remembered-count';
 import { formatNumber } from '@/utils';
 
@@ -56,12 +61,6 @@ export function MiceBrowser({
   /** Off for the prerendered view, which mustn't rewrite an address it couldn't read. */
   syncUrl?: boolean;
 }) {
-  // The mouse list is code-split and only fetched once the visitor filters — the
-  // landing view is just the group cards. The chunk is shared with site search,
-  // so whichever comes first pays for both.
-  const [mice, setMice] = useState<IndexedMouse[] | null>(null);
-  const [loadFailed, setLoadFailed] = useState(false);
-
   // The URL is the source of truth for the view, so a filtered page is linkable.
   const initial = filtersFromUrl(new URLSearchParams(search));
 
@@ -80,9 +79,8 @@ export function MiceBrowser({
     else params.delete('weakto');
     if (query.trim()) params.set('q', query.trim());
     else params.delete('q');
-    const next = params.toString();
-    written.current = next;
-    window.history.replaceState(null, '', next ? `?${next}` : window.location.pathname);
+    written.current = params.toString();
+    replaceQuery(written.current);
   }, [activePower, query, syncUrl]);
 
   // Client-side navigation can change the URL filters without remounting this component.
@@ -95,28 +93,26 @@ export function MiceBrowser({
 
   const filtering = query.trim().length > 0 || activePower !== null;
 
-  useEffect(() => {
-    if (!filtering || mice || loadFailed) return;
-    let alive = true;
-    loadMouseIndex()
-      .then((loaded) => alive && setMice(loaded))
-      .catch(() => alive && setLoadFailed(true));
-    return () => {
-      alive = false;
-    };
-  }, [filtering, mice, loadFailed]);
+  const { data: mice, failed: loadFailed, retry } = useClientIndex(loadMouseIndex, filtering);
 
+  const sortedMice = useMemo(
+    () =>
+      mice
+        ?.map((mouse) => ({ mouse, name: compactSearchText(mouse.name) }))
+        .sort((a, b) => a.mouse.name.localeCompare(b.mouse.name)) ?? [],
+    [mice],
+  );
   const results = useMemo(() => {
-    if (!filtering || !mice) return [];
-    const q = compactSearchText(query);
-    return mice
-      .filter((mouse) => {
+    if (!filtering) return [];
+    const raw = query.trim();
+    const words = searchWords(raw);
+    return sortedMice
+      .filter(({ mouse, name }) => {
         if (activePower && !isWeakTo(mouse.eff, activePower)) return false;
-        if (q ? !compactSearchText(mouse.name).includes(q) : !mouse.name.includes(query.trim())) return false;
-        return true;
+        return words.length ? hasSearchWords(name, words) : mouse.name.includes(raw);
       })
-      .sort((a, b) => a.name.localeCompare(b.name));
-  }, [mice, query, activePower, filtering]);
+      .map(({ mouse }) => mouse);
+  }, [sortedMice, query, activePower, filtering]);
 
   // How many results are shown. Kept across a visit to a mouse's page and Back, so "Show all" doesn't have to be
   // pressed again to return to the same mouse. Changing the filter caps the list again.
@@ -124,8 +120,9 @@ export function MiceBrowser({
   const [cap, setCap] = useRememberedCount(
     syncUrl ? `mice|${filterKey}` : null,
     ROW_LIMIT,
-    !filtering || mice !== null || loadFailed,
+    !filtering || mice !== null,
   );
+  const { listRef, focusNext } = useResultFocus<HTMLUListElement>(cap);
   const [lastFilterKey, setLastFilterKey] = useState(filterKey);
   if (filterKey !== lastFilterKey) {
     setLastFilterKey(filterKey);
@@ -167,9 +164,15 @@ export function MiceBrowser({
 
       {filtering ? (
         loadFailed ? (
-          <p className="mt-10 text-sm text-zinc-500 dark:text-zinc-400">
-            Couldn't load the mouse list. Reload the page to try again.
-          </p>
+          <LoadFailed
+            retry={() => {
+              retry();
+              searchRef.current?.focus();
+            }}
+            className="mt-10 text-sm text-zinc-600 dark:text-zinc-400"
+          >
+            Couldn't load the mouse list.
+          </LoadFailed>
         ) : !mice ? (
           <div className="mt-8 space-y-2">
             {[0, 1, 2, 3].map((row) => (
@@ -190,7 +193,7 @@ export function MiceBrowser({
                 against them.
               </p>
             )}
-            <ul className={activePower ? 'mt-4 flex flex-wrap gap-2' : 'mt-8 flex flex-wrap gap-2'}>
+            <ul ref={listRef} className={activePower ? 'mt-4 flex flex-wrap gap-2' : 'mt-8 flex flex-wrap gap-2'}>
               {results.slice(0, cap).map((mouse) => {
                 const slug = mouse.type.replaceAll('_', '-');
                 return (
@@ -211,7 +214,10 @@ export function MiceBrowser({
                   Showing the first {formatNumber(cap)} of {formatNumber(results.length)}.{' '}
                   <button
                     type="button"
-                    onClick={() => setCap(results.length)}
+                    onClick={(event) => {
+                      if (event.detail === 0) focusNext();
+                      setCap(results.length);
+                    }}
                     className="font-medium text-pink-700 underline underline-offset-2 hover:text-pink-900 dark:text-pink-300 dark:hover:text-pink-200"
                   >
                     Show all {formatNumber(results.length)}

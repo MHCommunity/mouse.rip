@@ -1,9 +1,10 @@
 'use client';
 
+import { replaceQuery } from '@/lib/replace-query';
+
 import { HEADLINE_PANEL } from '@/components/panel';
 import React, { useRef, useState, useSyncExternalStore } from 'react';
 import { ChevronDownIcon } from '@heroicons/react/20/solid';
-import { usePathname } from 'next/navigation';
 
 import { ItemPicker } from '@/components/item-picker';
 import { locationImageUrl } from '@/lib/image-urls';
@@ -46,7 +47,6 @@ const linkClasses =
 const noSubscribe = () => () => {};
 
 export function EffectsBrowser({ locations, shared }: BrowserProps) {
-  const pathname = usePathname();
   // The page is prerendered with every location showing, and a ?location= link narrows it once it's running. The
   // address is read this way and not with useSearchParams: that hook makes the browser throw away the prerendered
   // list (some 2,700 elements) and build it again, link or no link.
@@ -72,8 +72,7 @@ export function EffectsBrowser({ locations, shared }: BrowserProps) {
     const params = new URLSearchParams(window.location.search);
     if (key) params.set('location', key);
     else params.delete('location');
-    const query = params.toString();
-    window.history.replaceState(null, '', query ? `${pathname}?${query}` : pathname);
+    replaceQuery(params);
   };
 
   const regions: { region: string; locations: EffectLocation[] }[] = [];

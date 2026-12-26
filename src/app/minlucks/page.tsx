@@ -1,21 +1,25 @@
 'use client';
 
+import { replaceQuery } from '@/lib/replace-query';
+
 import { MinluckRow } from '@/components/minluck-row';
 import { PowerFilter } from '@/components/field-guide/power-filter';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
+import { LoadFailed } from '@/components/load-failed';
+import { useClientIndex } from '@/lib/use-client-index';
 import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 
 import { MinluckLegend } from '@/components/color-scale-badge';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { luckIcon } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
+import { useResultFocus } from '@/lib/use-result-focus';
 import { useRememberedCount } from '@/lib/use-remembered-count';
 import { useDebouncedValue } from '@/lib/use-debounced-value';
 import { formatNumber } from '@/utils';
 import { SearchField } from '@/components/field-guide/search-field';
 
-import { SlimMouse } from '@/types';
-
+import { compactSearchParts, hasSearchWords, searchWords } from '@/lib/normalize-search-text';
 import { loadMouseIndex } from '@/lib/client-index';
 import { POWER_TYPES, miceForPower, powerTypeLabel } from '@/lib/power-types';
 
@@ -63,21 +67,17 @@ function MinLucks({
   /** Off for the prerendered fallback, which mustn't rewrite a link it couldn't read. */
   syncUrl: boolean;
 }) {
-  const pathname = usePathname();
-  const [mice, setMice] = useState<SlimMouse[] | null>(null);
-  const [loadFailed, setLoadFailed] = useState(false);
+  const { data: mice, failed: loadFailed, retry } = useClientIndex(loadMouseIndex);
   const [filter, setFilter] = useState(initialQuery);
   const [power, setPower] = useState<string | null>(initialPower);
   // Kept across a visit to a mouse's page and Back, so the list is still long enough to return to the same row.
   const [shown, setShown] = useRememberedCount(
     syncUrl ? `minlucks|${filter.trim().toLowerCase()}|${power ?? ''}` : null,
     PAGE_SIZE,
-    mice !== null || loadFailed,
+    mice !== null,
   );
-  // Where to move focus after "Show more", so keyboard users land on the new rows.
-  const pendingFocus = useRef<number | null>(null);
+  const { listRef, focusNext } = useResultFocus<HTMLUListElement>(shown);
   const inputRef = useRef<HTMLInputElement>(null);
-  const listRef = useRef<HTMLUListElement>(null);
 
   // The page opens at the top (skip link first, screen readers at the heading),
   // so the filter isn't focused on load; Escape still steps out of it.
@@ -91,58 +91,38 @@ function MinLucks({
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  useEffect(() => {
-    let alive = true;
-    loadMouseIndex()
-      .then((loaded) => alive && setMice(loaded))
-      .catch(() => alive && setLoadFailed(true));
-    return () => {
-      alive = false;
-    };
-  }, []);
-
   const debouncedFilter = useDebouncedValue(filter, 200);
 
   // A new filter starts from the top of its results again.
-  const filterKey = `${debouncedFilter}|${power}`;
+  const filterKey = `${filter.trim().toLowerCase()}|${power}`;
   const [lastFilterKey, setLastFilterKey] = useState(filterKey);
   if (filterKey !== lastFilterKey) {
     setLastFilterKey(filterKey);
     setShown(PAGE_SIZE);
   }
 
-  useEffect(() => {
-    const index = pendingFocus.current;
-    if (index === null) return;
-    pendingFocus.current = null;
-    listRef.current?.children[index]?.querySelector<HTMLElement>('a')?.focus();
-  }, [shown]);
-
   // Keep the URL shareable without adding history entries per keystroke.
   useEffect(() => {
     if (!syncUrl) return;
     const params = new URLSearchParams();
-    if (debouncedFilter.trim()) params.set('q', debouncedFilter.trim());
+    if (filter.trim()) params.set('q', filter.trim());
     if (power) params.set('power', power);
-    const query = params.toString();
-    // Written straight to the address bar: router.replace would ask the server for the page again on every change.
-    window.history.replaceState(null, '', query ? `${pathname}?${query}` : pathname);
-  }, [debouncedFilter, power, pathname, syncUrl]);
+    replaceQuery(params);
+  }, [filter, power, syncUrl]);
 
+  const searchable = useMemo(
+    () =>
+      mice?.map((mouse) => ({
+        mouse,
+        text: compactSearchParts([mouse.name, mouse.abbreviated_name, mouse.group, mouse.subgroup]),
+      })) ?? [],
+    [mice],
+  );
   const filteredMice = useMemo(() => {
-    if (!mice) return [];
-    const f = debouncedFilter.trim().toLowerCase();
-    let result = mice;
-    if (f) {
-      result = result.filter(
-        (mouse) =>
-          mouse.name.toLowerCase().includes(f) ||
-          mouse.group?.toLowerCase().includes(f) ||
-          mouse.subgroup?.toLowerCase().includes(f),
-      );
-    }
-    return miceForPower(result, power);
-  }, [mice, debouncedFilter, power]);
+    const words = searchWords(debouncedFilter);
+    const matching = searchable.filter(({ text }) => hasSearchWords(text, words)).map(({ mouse }) => mouse);
+    return miceForPower(matching, power);
+  }, [searchable, debouncedFilter, power]);
 
   return (
     <div>
@@ -172,9 +152,15 @@ function MinLucks({
       {/* Tall enough for the footer to start off screen, so the list arriving doesn't push it down. */}
       <div className="mt-4 min-h-svh">
         {loadFailed ? (
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">
-            Couldn't load the mouse list. Reload the page to try again.
-          </p>
+          <LoadFailed
+            retry={() => {
+              retry();
+              inputRef.current?.focus();
+            }}
+            className="text-sm text-zinc-600 dark:text-zinc-400"
+          >
+            Couldn't load the mouse list.
+          </LoadFailed>
         ) : !mice ? (
           <div className="space-y-2" aria-busy="true">
             {[0, 1, 2, 3].map((row) => (
@@ -210,7 +196,7 @@ function MinLucks({
                 <button
                   type="button"
                   onClick={() => {
-                    pendingFocus.current = shown;
+                    focusNext();
                     setShown(shown + PAGE_SIZE);
                   }}
                   className="min-h-9 rounded-md bg-zinc-100 px-3 font-medium text-zinc-800 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"

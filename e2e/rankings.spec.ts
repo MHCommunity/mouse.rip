@@ -124,3 +124,35 @@ test('a name is found without its apostrophe', async ({ page }) => {
   await expect(page.locator(rows)).toHaveCount(1);
   await expect(page.locator(rows)).toContainText("Ful'Mina the Mountain Queen");
 });
+
+test('new filters release a linked mouse and Back restores even a quick search', async ({ page }) => {
+  await page.goto('/mice/rankings?by=gold&mouse=draconic-warden');
+  await hydrated(page);
+  await expect(page.locator('#draconic-warden')).toBeInViewport();
+  const search = page.getByRole('searchbox', { name: 'Search mice by name' });
+  await search.fill('glazy');
+  await page.locator(rows).getByRole('link', { name: 'Glazy Mouse' }).click();
+  await expect(page).toHaveURL(/\/mice\/glazed$/);
+  await page.goBack();
+  await expect(search).toHaveValue('glazy');
+  await expect(page).toHaveURL(/by=gold&q=glazy$/);
+  await search.clear();
+  await expect(page.locator(rows)).toHaveCount(100);
+  await expect(page.locator('tbody [aria-current]')).toHaveCount(0);
+});
+
+test('Back restores a manual scroll, then changing ranks follows the linked mouse again', async ({ page }) => {
+  await page.goto('/mice/rankings?by=gold&mouse=draconic-warden');
+  const linked = page.locator('#draconic-warden');
+  await expect(linked).toBeInViewport();
+  const first = page.locator(rows).first().getByRole('link').first();
+  await first.click();
+  await expect(page).toHaveURL(/\/mice\/[a-z0-9-]+$/);
+  await page.goBack();
+  await expect(first).toBeInViewport();
+  await expect(linked).not.toBeInViewport();
+  await page.getByRole('button', { name: 'Points', exact: true }).click();
+  await expect(linked).toBeInViewport();
+  await page.getByRole('button', { name: 'Gold', exact: true }).click();
+  await expect(linked).toBeInViewport();
+});

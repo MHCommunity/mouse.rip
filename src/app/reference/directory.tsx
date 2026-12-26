@@ -1,4 +1,5 @@
 'use client';
+import { LoadFailed } from '@/components/load-failed';
 import { NativeSelect } from '@/components/ui/native-select';
 import { TYPE_ART } from '../items/type-art';
 import { itemImageUrl } from '@/lib/image-urls';
@@ -6,6 +7,7 @@ import { ItemPicker } from '@/components/item-picker';
 import { SearchField } from '@/components/field-guide/search-field';
 import { formatNumber } from '@/utils';
 import { useRef, useState } from 'react';
+import { useResultFocus } from '@/lib/use-result-focus';
 import { loadReferenceEntries } from '@/lib/client-index';
 import { GameImage } from '@/components/game-image';
 import { Link } from '@/components/site-link';
@@ -101,9 +103,11 @@ export function Directory({
   const [asked, setAsked] = useState(false);
   const entries = all ?? first;
   const total = rest && !all ? rest.total : entries.length;
-  const waiting = Boolean(rest) && !all && !restFailed;
+  const partial = Boolean(rest) && !all;
+  const loading = partial && asked && !restFailed;
+  const { listRef, focusNext } = useResultFocus<HTMLUListElement>(limit, ':scope > li', loading);
   function loadRest() {
-    if (!rest || all) return;
+    if (!rest || all || loading) return;
     setAsked(true);
     setRestFailed(false);
     loadReferenceEntries<Entry>(rest.file).then(setAll, () => setRestFailed(true));
@@ -126,6 +130,7 @@ export function Directory({
   } else if (rank && upToRank) {
     filtered.sort((a, b) => (b.rank ?? 0) - (a.rank ?? 0));
   }
+  const remaining = (partial && !terms.length ? total : filtered.length) - limit;
   function reset() {
     setQuery('');
     setGroup('');
@@ -145,7 +150,9 @@ export function Directory({
           aria-label={'Search ' + label}
           placeholder={'Search ' + label}
           value={query}
-          onFocus={loadRest}
+          onFocus={() => {
+            if (!restFailed) loadRest();
+          }}
           onChange={(e) => {
             setQuery(e.target.value);
             setLimit(24);
@@ -257,10 +264,18 @@ export function Directory({
           </div>
         )}
         <span aria-live="polite" className="text-sm text-(--muted)">
-          {filtered.length === entries.length
-            ? total.toLocaleString('en-US')
-            : filtered.length.toLocaleString('en-US') + ' of ' + total.toLocaleString('en-US')}
-          {' ' + (noun ?? (total === 1 ? 'entry' : 'entries'))}
+          {loading ? (
+            'Loading the full list…'
+          ) : restFailed ? (
+            'Showing partial results'
+          ) : (
+            <>
+              {filtered.length === entries.length
+                ? total.toLocaleString('en-US')
+                : filtered.length.toLocaleString('en-US') + ' of ' + total.toLocaleString('en-US')}
+              {' ' + (noun ?? (total === 1 ? 'entry' : 'entries'))}
+            </>
+          )}
         </span>
         {(query || power || group || limited || !upToRank || sort !== 'rank') && (
           <button type="button" className="min-h-9 text-sm text-(--plum) underline" onClick={reset}>
@@ -269,15 +284,20 @@ export function Directory({
         )}
       </div>
       {restFailed && (
-        <p role="alert">
-          Couldn’t load the rest of the list.{' '}
-          <button type="button" className="min-h-10 text-(--plum) underline" onClick={loadRest}>
-            Try again
-          </button>
-        </p>
+        <LoadFailed
+          className="text-sm"
+          retry={() => {
+            // A failed expansion already increased the requested limit. Return to the first
+            // missing row after the retry, or to the filter if that initiated the request.
+            if (limit > first.length) focusNext(first.length);
+            else search.current?.focus();
+            loadRest();
+          }}
+        >
+          Couldn’t load the rest of the list.
+        </LoadFailed>
       )}
-      {!filtered.length && waiting && <p role="status">Loading the full list…</p>}
-      {!filtered.length && !waiting && (
+      {!filtered.length && !partial && (
         <p>
           {matching.length ? (
             <>
@@ -301,9 +321,9 @@ export function Directory({
           )}
         </p>
       )}
-      <ul className={styles.list}>
+      <ul className={styles.list} ref={listRef}>
         {filtered.slice(0, limit).map((item) => (
-          <li className={styles.entry} key={item.href ?? item.name}>
+          <li tabIndex={-1} className={styles.entry} key={item.href ?? item.name}>
             {item.image && <GameImage src={item.image} width={46} height={46} />}
             <div className="min-w-0">
               {!inlineLinks && !hideGroups && item.group && (
@@ -361,7 +381,7 @@ export function Directory({
                     item.linksAt && (
                       <p>
                         <Link href={item.linksAt.href}>{item.linksAt.name}</Link>
-                        {asked && !restFailed && <span role="status"> Loading the list…</span>}
+                        {loading && <span> Loading the list…</span>}
                       </p>
                     )
                   )}
@@ -371,16 +391,18 @@ export function Directory({
           </li>
         ))}
       </ul>
-      {(filtered.length > limit || (waiting && !terms.length)) && (
+      {remaining > 0 && !restFailed && (
         <button
           type="button"
           className="mt-4"
-          onClick={() => {
+          disabled={loading}
+          onClick={(event) => {
+            if (event.detail === 0) focusNext();
             loadRest();
             setLimit(limit + 24);
           }}
         >
-          Show {Math.min(24, (terms.length ? filtered.length : total) - limit)} more
+          Show {Math.min(24, remaining)} more
         </button>
       )}
     </section>

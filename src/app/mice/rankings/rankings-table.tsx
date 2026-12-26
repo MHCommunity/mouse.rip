@@ -3,7 +3,7 @@
 import { HEADLINE_PANEL } from '@/components/panel';
 import clsx from 'clsx';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 
 import { GameImage } from '@/components/game-image';
 import { ItemPicker } from '@/components/item-picker';
@@ -11,6 +11,7 @@ import { SearchField } from '@/components/field-guide/search-field';
 import { Link } from '@/components/site-link';
 import { mouseImageUrl } from '@/lib/image-urls';
 import { rankMice, unpackMice, type PackedMice, type RankBy } from '@/lib/rankings';
+import { useResultFocus } from '@/lib/use-result-focus';
 import { useRememberedCount } from '@/lib/use-remembered-count';
 import { formatNumber } from '@/utils';
 
@@ -66,34 +67,18 @@ export function RankingsTable({
   /** Off for the prerendered fallback, which mustn't rewrite a link it couldn't read. */
   syncUrl: boolean;
 }) {
-  const pathname = usePathname();
   const mice = useMemo(() => unpackMice(packed), [packed]);
   const [by, setBy] = useState<RankBy>(initialBy);
   // A link can name a group that isn't here (an old name, a typing mistake). That shows every group.
   const [group, setGroup] = useState(() => knownGroup(mice, initialGroup));
   const [query, setQuery] = useState(initialQuery);
   // Kept across a visit to a mouse's page and Back, so the list is still long enough to return to the same row.
-  const [limit, setLimit] = useRememberedCount(
+  const [limit, setLimit, returning] = useRememberedCount(
     syncUrl ? `rankings|${by}|${group}|${query.trim().toLowerCase()}` : null,
     PAGE_SIZE,
   );
   const moreRef = useRef<HTMLButtonElement>(null);
   const searchRef = useRef<HTMLDivElement>(null);
-
-  // The name filter goes in the address like the sort and group, so a filtered list can be shared. Written after a
-  // pause and without the router, so typing doesn't navigate on every keystroke.
-  useEffect(() => {
-    if (!syncUrl) return;
-    const timer = setTimeout(() => {
-      const params = new URLSearchParams(window.location.search);
-      if (query.trim()) params.set('q', query.trim());
-      else params.delete('q');
-      const next = params.toString();
-      if (next === window.location.search.slice(1)) return;
-      window.history.replaceState(null, '', `${next ? `?${next}` : window.location.pathname}${window.location.hash}`);
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [query, syncUrl]);
 
   const groups = useMemo(
     () =>
@@ -112,6 +97,7 @@ export function RankingsTable({
   const focusIndex = focus ? rows.findIndex(({ mouse }) => mouse.slug === focus) : -1;
   const shown = rows.slice(0, Math.max(limit, focusIndex + 1 + PAGE_SIZE / 4));
   const remaining = rows.length - shown.length;
+  const { listRef, focusNext } = useResultFocus<HTMLTableSectionElement>(shown.length);
 
   // Load the next page as the end of the list comes near. The observer is made again after each page, so a
   // tall screen that can still see the end keeps loading until it can't.
@@ -130,26 +116,36 @@ export function RankingsTable({
 
   // A mouse page links here with ?mouse=. Highlight that row, and bring it into view once the order is
   // right and the router has finished its own scrolling for the navigation.
+  // Back restores a manual scroll only until the hunter chooses another ranking.
+  const preserveScroll = useRef(returning);
   const highlight = focus ?? null;
   useEffect(() => {
-    if (!focus) return;
+    if (!focus || focusIndex < 0 || preserveScroll.current) return;
     // Instant: the row can be tens of thousands of pixels down, too far to animate.
     const scroll = () => document.getElementById(focus)?.scrollIntoView({ block: 'center', behavior: 'instant' });
-    // Again a moment later, in case the router's scroll lands after the first.
-    const timers = [setTimeout(scroll, 50), setTimeout(scroll, 400)];
-    return () => timers.forEach(clearTimeout);
-  }, [focus, by, group]);
+    // Scroll once. A second jump can overwrite a manual scroll while the next mouse page loads.
+    const timer = setTimeout(scroll, 50);
+    return () => clearTimeout(timer);
+  }, [focus, focusIndex, by]);
 
-  const update = (nextBy: RankBy, nextGroup: string) => {
+  // Write the filters before a result can be opened, so Back restores even a just-typed search.
+  const update = (nextBy: RankBy, nextGroup: string, nextQuery = query) => {
+    preserveScroll.current = false;
     setBy(nextBy);
     setGroup(nextGroup);
+    setQuery(nextQuery);
     setLimit(PAGE_SIZE);
     if (!syncUrl) return;
-    const params = new URLSearchParams(window.location.search);
-    params.set('by', nextBy);
+    const url = new URL(window.location.href);
+    const params = url.searchParams;
+    if (nextBy !== by || params.has('by')) params.set('by', nextBy);
     if (nextGroup) params.set('group', nextGroup);
     else params.delete('group');
-    window.history.replaceState(null, '', `${pathname}?${params.toString()}${window.location.hash}`);
+    if (nextQuery.trim()) params.set('q', nextQuery.trim());
+    else params.delete('q');
+    // Keep a linked mouse while comparing ranks, but don't jump back to it after a new search.
+    if (nextGroup !== group || nextQuery !== query) params.delete('mouse');
+    if (url.href !== window.location.href) window.history.replaceState(null, '', url);
   };
 
   return (
@@ -181,10 +177,7 @@ export function RankingsTable({
               placeholder="Search mice by name"
               autoComplete="off"
               value={query}
-              onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
-                setQuery(event.target.value);
-                setLimit(PAGE_SIZE);
-              }}
+              onChange={(event) => update(by, group, event.target.value)}
             />
           </div>
           <div className="w-full sm:w-72">
@@ -229,7 +222,7 @@ export function RankingsTable({
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+          <tbody ref={listRef} className="divide-y divide-zinc-100 dark:divide-zinc-800">
             {shown.map(({ mouse, rank }) => (
               <tr
                 key={mouse.slug}
@@ -280,10 +273,7 @@ export function RankingsTable({
             <button
               type="button"
               onClick={() => {
-                setQuery('');
-                // A group is part of why nothing matched, so it goes too.
-                if (group) update(by, '');
-                else setLimit(PAGE_SIZE);
+                update(by, '', '');
                 // The button goes with the message, so put the keyboard back in the field it clears.
                 searchRef.current?.querySelector('input')?.focus();
               }}
@@ -302,7 +292,10 @@ export function RankingsTable({
         <button
           ref={moreRef}
           type="button"
-          onClick={() => setLimit(shown.length + PAGE_SIZE)}
+          onClick={(event) => {
+            if (event.detail === 0) focusNext();
+            setLimit(shown.length + PAGE_SIZE);
+          }}
           className="mt-3 w-full rounded-2xl px-3 py-2 text-sm font-medium text-zinc-700 ring-1 ring-zinc-200 hover:text-zinc-950 hover:ring-zinc-300 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:text-white dark:hover:ring-zinc-700"
         >
           Show {formatNumber(Math.min(PAGE_SIZE, remaining))} more of {formatNumber(remaining)}

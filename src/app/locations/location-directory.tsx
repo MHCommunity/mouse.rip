@@ -1,5 +1,7 @@
 'use client';
 
+import { replaceQuery } from '@/lib/replace-query';
+
 import React, { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ItemPicker } from '@/components/item-picker';
@@ -74,9 +76,8 @@ export function LocationDirectory({
     else params.delete('q');
     if (region) params.set('region', region);
     else params.delete('region');
-    const next = params.toString();
-    written.current = next;
-    window.history.replaceState(null, '', next ? `?${next}` : window.location.pathname);
+    written.current = params.toString();
+    replaceQuery(written.current);
   }, [text, region, syncUrl]);
   useEffect(() => {
     if (search === written.current) return;

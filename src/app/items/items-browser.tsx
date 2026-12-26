@@ -1,18 +1,23 @@
 'use client';
 
+import { replaceQuery } from '@/lib/replace-query';
+
 import { HEADLINE_PANEL } from '@/components/panel';
 import { buttonVariants } from '@/components/ui/button';
+import { LoadFailed } from '@/components/load-failed';
+import { useClientIndex } from '@/lib/use-client-index';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import { Link } from '@/components/site-link';
 import { useSearchParams } from 'next/navigation';
 import { compareCheeseOrder } from '@/lib/cheese-order';
-import { compactSearchText } from '@/lib/normalize-search-text';
+import { compactSearchText, hasSearchWords, searchWords } from '@/lib/normalize-search-text';
 import { ItemFilters } from '@/components/field-guide/item-filters';
 import { SearchField } from '@/components/field-guide/search-field';
 import { loadItemIndex, type IndexedItem } from '@/lib/client-index';
 import {
   CLASSIFICATION_DESCRIPTIONS,
+  OTHER_SUBGROUP,
   SUBGROUPS,
   classificationLabel,
   classificationName,
@@ -25,6 +30,7 @@ import { ResultIcon } from './result-icon';
 import { TYPE_ART } from './type-art';
 import { GameImage } from '@/components/game-image';
 import { itemImageUrl } from '@/lib/image-urls';
+import { useResultFocus } from '@/lib/use-result-focus';
 import { useRememberedCount } from '@/lib/use-remembered-count';
 import { useDebouncedValue } from '@/lib/use-debounced-value';
 import { formatNumber } from '@/utils';
@@ -39,12 +45,16 @@ const emptyActionClasses =
 
 function filtersFromUrl(params: URLSearchParams, classificationOrder: string[]) {
   const type = params.get('type');
+  const active = type && classificationOrder.includes(type) ? type : null;
+  const groups = active ? SUBGROUPS[active] : undefined;
+  const sub = params.get('sub');
   return {
-    active: type && classificationOrder.includes(type) ? type : null,
+    active,
     query: params.get('q') ?? '',
     tradableOnly: params.get('tradable') === '1',
-    tag: params.get('tag') ?? null,
-    sub: params.get('sub') ?? null,
+    tag: params.get('tag') || null,
+    // A stale subgroup has no chip to clear and would silently hide every result.
+    sub: groups && (sub === OTHER_SUBGROUP || groups.some((group) => group.id === sub)) ? sub : null,
   };
 }
 
@@ -75,12 +85,6 @@ export function ItemsBrowser({
   /** Off for the prerendered view, which mustn't rewrite an address it couldn't read. */
   syncUrl?: boolean;
 }) {
-  // The item list itself is code-split and only fetched once the visitor
-  // actually filters — the landing view is just the type cards, and the chunk is
-  // shared with search, so it's often already cached.
-  const [items, setItems] = useState<IndexedItem[] | null>(null);
-  const [loadFailed, setLoadFailed] = useState(false);
-
   // The URL is the source of truth for the view, so a filtered page is linkable.
   const initial = filtersFromUrl(new URLSearchParams(search), classificationOrder);
 
@@ -100,29 +104,25 @@ export function ItemsBrowser({
   // Reflect the active filters back into the URL so the view stays shareable.
   // replaceState feeds back into useSearchParams, so remember what we wrote to
   // tell our own edits apart from a real navigation.
-  // Writes are deferred so typing doesn't call replaceState on every keystroke.
+  // Save filters before opening a result, so a quick visit and Back restores the same list.
   const searchRef = useRef<HTMLInputElement>(null);
   const written = useRef(search);
   useEffect(() => {
     if (!syncUrl) return;
-    const timer = setTimeout(() => {
-      const params = new URLSearchParams(window.location.search);
-      if (active) params.set('type', active);
-      else params.delete('type');
-      if (query.trim()) params.set('q', query.trim());
-      else params.delete('q');
-      params.delete('availability');
-      if (tradableOnly) params.set('tradable', '1');
-      else params.delete('tradable');
-      if (tag) params.set('tag', tag);
-      else params.delete('tag');
-      if (sub) params.set('sub', sub);
-      else params.delete('sub');
-      const next = params.toString();
-      written.current = next;
-      window.history.replaceState(null, '', next ? `?${next}` : window.location.pathname);
-    }, 200);
-    return () => clearTimeout(timer);
+    const params = new URLSearchParams(window.location.search);
+    if (active) params.set('type', active);
+    else params.delete('type');
+    if (query.trim()) params.set('q', query.trim());
+    else params.delete('q');
+    params.delete('availability');
+    if (tradableOnly) params.set('tradable', '1');
+    else params.delete('tradable');
+    if (tag) params.set('tag', tag);
+    else params.delete('tag');
+    if (sub) params.set('sub', sub);
+    else params.delete('sub');
+    written.current = params.toString();
+    replaceQuery(written.current);
   }, [active, query, tradableOnly, tag, sub, syncUrl]);
 
   // Client-side navigation can change the URL filters without remounting this component.
@@ -146,16 +146,7 @@ export function ItemsBrowser({
 
   // Nothing is filterable until the list arrives, so only pay for it when the
   // visitor filters. Kicking the load off on mount would defeat the point.
-  useEffect(() => {
-    if (!filtering || items || loadFailed) return;
-    let alive = true;
-    loadItemIndex()
-      .then((loaded) => alive && setItems(loaded))
-      .catch(() => alive && setLoadFailed(true));
-    return () => {
-      alive = false;
-    };
-  }, [filtering, items, loadFailed]);
+  const { data: items, failed: loadFailed, retry } = useClientIndex(loadItemIndex, filtering);
 
   // Normalize and sort once per load, not once per filter change.
   const sortedItems = useMemo(
@@ -169,11 +160,11 @@ export function ItemsBrowser({
   // The list and type counts must agree, including searches for symbols like "+".
   const matchingItems = useMemo(() => {
     const raw = debouncedQuery.trim();
-    const q = compactSearchText(raw);
+    const words = searchWords(raw);
     return sortedItems.filter(({ item, searchName }) => {
       if (tradableOnly && !item.tradable) return false;
       if (tag && !item.tags?.includes(tag)) return false;
-      return !raw || (q ? searchName.includes(q) : itemDisplayName(item).includes(raw));
+      return !raw || (words.length ? hasSearchWords(searchName, words) : itemDisplayName(item).includes(raw));
     });
   }, [sortedItems, debouncedQuery, tradableOnly, tag]);
 
@@ -217,8 +208,9 @@ export function ItemsBrowser({
   const [limit, setLimit] = useRememberedCount(
     syncUrl ? `items|${filterKey}` : null,
     ROW_LIMIT,
-    !filtering || items !== null || loadFailed,
+    !filtering || items !== null,
   );
+  const { listRef, focusNext } = useResultFocus<HTMLDivElement>(limit);
   const [lastFilterKey, setLastFilterKey] = useState(filterKey);
   if (filterKey !== lastFilterKey) {
     setLastFilterKey(filterKey);
@@ -366,9 +358,15 @@ export function ItemsBrowser({
           )}
         </div>
       ) : loadFailed ? (
-        <p className="mt-10 text-sm text-zinc-500 dark:text-zinc-400">
-          Couldn't load the item list. Reload the page to try again.
-        </p>
+        <LoadFailed
+          retry={() => {
+            retry();
+            searchRef.current?.focus();
+          }}
+          className="mt-10 text-sm text-zinc-600 dark:text-zinc-400"
+        >
+          Couldn't load the item list.
+        </LoadFailed>
       ) : !items ? (
         <div className="mt-8 space-y-2">
           {[0, 1, 2, 3].map((row) => (
@@ -398,7 +396,7 @@ export function ItemsBrowser({
           )}
         </div>
       ) : (
-        <div className="mt-8 space-y-10">
+        <div ref={listRef} className="mt-8 space-y-10">
           {visible.map(([key, list, shown]) => (
             <section key={key}>
               <h2 className="text-sm font-semibold tracking-tight text-zinc-900 dark:text-white">
@@ -432,7 +430,10 @@ export function ItemsBrowser({
               Showing the first {formatNumber(limit)} of {formatNumber(total)}.{' '}
               <button
                 type="button"
-                onClick={() => setLimit(total)}
+                onClick={(event) => {
+                  if (event.detail === 0) focusNext();
+                  setLimit(total);
+                }}
                 className="font-medium text-pink-700 hover:text-pink-900 dark:text-pink-300 dark:hover:text-pink-200"
               >
                 Show all
