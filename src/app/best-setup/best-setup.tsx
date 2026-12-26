@@ -15,7 +15,7 @@ import { Examples } from '../catch-rate-estimator/examples';
 import styles from '../catch-rate-estimator/setup.module.css';
 import { SectionHeading } from '@/components/section-heading';
 import clsx from 'clsx';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 
 import { Announce } from '@/components/announce';
@@ -636,6 +636,18 @@ function OwnedItemsCard({
   const [query, setQuery] = useState('');
   const [tickedOnly, setTickedOnly] = useState(false);
   const tickedFilter = useRef<HTMLInputElement>(null);
+  const whichItems = useRef<HTMLDivElement>(null);
+  // Undo removes its own button. Continue at the choice it restores, or focus returns to the top of the page.
+  const undone = useRef(false);
+  useLayoutEffect(() => {
+    if (!undone.current) return;
+    undone.current = false;
+    whichItems.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus();
+  });
+  const undoHere = () => {
+    undone.current = true;
+    onUndo();
+  };
   const [editing, setEditing] = useState(() => mineOnly && (!items.weapons.length || !items.bases.length));
   const list = [...catalog[kind].values()];
   const needle = normalizeSearchText(query).replaceAll(' ', '');
@@ -672,7 +684,7 @@ function OwnedItemsCard({
           {undo?.of === 'link' && mineOnly && (
             <>
               {' '}
-              <button type="button" className={linkClasses} onClick={onUndo}>
+              <button type="button" className={linkClasses} onClick={undoHere}>
                 Use my saved items instead
               </button>
             </>
@@ -680,6 +692,7 @@ function OwnedItemsCard({
         </p>
       </div>
       <div
+        ref={whichItems}
         className="grid grid-cols-2 gap-1.5"
         role="radiogroup"
         aria-label="Which items"
@@ -739,7 +752,7 @@ function OwnedItemsCard({
             </button>
           )}
           {undo?.of === 'all' && (
-            <button type="button" className={clsx(linkClasses, 'ml-auto')} onClick={onUndo}>
+            <button type="button" className={clsx(linkClasses, 'ml-auto')} onClick={undoHere}>
               Undo
             </button>
           )}

@@ -416,8 +416,10 @@ test('undoing a paste into an empty inventory brings back the item picker', asyn
   await page.getByText(/Paste a gear list/).click();
   await page.getByLabel('Gear list', { exact: true }).fill('DMM, Clockwork Base');
   await page.getByRole('button', { name: 'Add to my items' }).click();
-  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  await page.getByRole('button', { name: 'Undo', exact: true }).press('Enter');
   await expect(page.getByLabel('Find weapons')).toBeVisible();
+  // Undo removes its own button, so focus moves to the choice it restored.
+  await expect(page.getByRole('radio', { name: 'Only mine' })).toBeFocused();
 });
 
 test('damaged storage cannot keep a valid item link on the loading screen', async ({ page }) => {
