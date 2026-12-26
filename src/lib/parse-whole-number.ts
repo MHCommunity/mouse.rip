@@ -14,4 +14,12 @@ export function wholeNumber(typed: string): string | undefined {
   }
 }
 
+/**
+ * The same, for a field read on every key press. A comma typed after the digits starts the next group of three,
+ * so it is dropped like a trailing space. Otherwise typing "20,741" by hand is refused at the comma.
+ */
+export function wholeNumberSoFar(typed: string): string | undefined {
+  return wholeNumber(typed.trimEnd().replace(/(\d),$/, '$1'));
+}
+
 export const WHOLE_NUMBERS_ONLY = 'Whole numbers only.';

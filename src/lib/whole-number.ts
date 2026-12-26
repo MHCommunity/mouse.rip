@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { wholeNumber } from './parse-whole-number';
+import { wholeNumberSoFar } from './parse-whole-number';
 
 // Server code imports the parser from parse-whole-number.ts: this file has a hook in it, which only a client
 // component can import.
@@ -23,7 +23,7 @@ export function useWholeNumbers() {
     timer.current = setTimeout(() => setRefused(false), SHOWN_MS);
   }, []);
   const accept = (typed: string, set: (digits: string) => void) => {
-    const digits = wholeNumber(typed);
+    const digits = wholeNumberSoFar(typed);
     if (digits === undefined) refuse();
     else set(digits);
   };

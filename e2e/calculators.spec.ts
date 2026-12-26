@@ -358,6 +358,11 @@ test('Queso rates by cheese stay open while the last one is cleared, and a goal 
   await goal.fill('1,000');
   await expect(goal).toHaveValue('1000');
   await expect(page.locator('#results').getByRole('heading')).toHaveText(/^Use /);
+  // Typed by hand, the comma arrives before the group it starts.
+  await goal.clear();
+  await goal.pressSequentially('1,000');
+  await expect(goal).toHaveValue('1000');
+  await expect(page.getByRole('alert').filter({ hasText: 'Whole numbers only.' })).toHaveCount(0);
   await goal.fill('12.5');
   await expect(goal).toHaveValue('1000');
   await expect(page.getByRole('alert').filter({ hasText: 'Whole numbers only.' })).toBeVisible();

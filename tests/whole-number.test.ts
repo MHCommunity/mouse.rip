@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { wholeNumber } from '@/lib/parse-whole-number';
+import { wholeNumber, wholeNumberSoFar } from '@/lib/parse-whole-number';
 import * as withHook from '@/lib/whole-number';
 
 describe('wholeNumber', () => {
@@ -38,6 +38,20 @@ describe('wholeNumber', () => {
     '1,000 000',
   ])('refuses %j without changing it into another number', (typed) => {
     expect(wholeNumber(typed)).toBeUndefined();
+  });
+});
+
+describe('wholeNumberSoFar', () => {
+  test('typing "20,741" one key at a time is never refused', () => {
+    const typed = ['2', '20', '20,', '207', '2074', '20741'];
+    expect(typed.map(wholeNumberSoFar)).toEqual(['2', '20', '20', '207', '2074', '20741']);
+    // A field that groups its own digits has the earlier commas in it when the next one is typed.
+    expect(wholeNumberSoFar('7,500,')).toBe('7500');
+    expect(wholeNumberSoFar('7,500, ')).toBe('7500');
+  });
+
+  test.each(['12.', '12,5', ',', '1,,', '7,5,00', '-3,'])('still refuses %j', (typed) => {
+    expect(wholeNumberSoFar(typed)).toBeUndefined();
   });
 });
 
