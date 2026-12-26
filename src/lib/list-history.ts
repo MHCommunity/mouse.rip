@@ -41,6 +41,8 @@ export function saveVisit(saved: Saved) {
 }
 
 export function previousVisit(scope: string) {
+  // The dev server renders these lists itself for an address with a query. It has no visit to return to.
+  if (typeof window === 'undefined') return;
   const entry = window.navigation?.currentEntry?.key;
   if (!entry && returnedTo !== window.location.href) return;
   return read().find((item) => item.entry === (entry || scope) && item.scope === scope);
