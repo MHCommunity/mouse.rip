@@ -63,7 +63,10 @@ export function useNotes() {
 }
 export function changeNotes(update: (notes: Notes) => Notes) {
   const raw = read();
-  const next = JSON.stringify(update(parse(raw)));
+  const current = parse(raw);
+  const updated = update(current);
+  if (updated === current) return temporary === undefined;
+  const next = JSON.stringify(updated);
   if (next === raw) return temporary === undefined;
   try {
     localStorage.setItem(key, next);
@@ -77,16 +80,30 @@ export function changeNotes(update: (notes: Notes) => Notes) {
 export function readSetup(saved: SavedSetup) {
   return setupFromParams(new URLSearchParams(saved.href.split('?')[1]));
 }
-export function saveSetup(setup: Setup, name: string, location: string) {
-  const entry = { name: name.trim(), location, href: '/catch-rate-estimator?' + setupToParams(setup) };
-  return changeNotes((notes) => ({
-    ...notes,
-    setups: [entry, ...notes.setups.filter((item) => item.name !== entry.name || item.location !== location)],
-  }));
+export function setupShortcut(setup: Setup, name: string, location: string): SavedSetup {
+  return { name: name.trim(), location, href: '/catch-rate-estimator?' + setupToParams(setup) };
 }
-export function deleteSetup(saved: SavedSetup) {
-  changeNotes((notes) => ({
-    ...notes,
-    setups: notes.setups.filter((item) => item.name !== saved.name || item.location !== saved.location),
-  }));
+
+export type SetupEdit = {
+  previous?: SavedSetup;
+  next?: SavedSetup;
+  index?: number;
+};
+
+/** Edit just one saved trap. Even an Undo must leave newer edits and recent pages from other tabs alone. */
+export function editSetup({ previous, next, index = 0 }: SetupEdit) {
+  const target = previous ?? next;
+  if (!target) return;
+  let applied = false;
+  const stored = changeNotes((notes) => {
+    const setups = [...notes.setups];
+    const at = setups.findIndex((item) => item.name === target.name && item.location === target.location);
+    if (setups[at]?.href !== previous?.href) return notes;
+    applied = true;
+    if (at !== -1) setups.splice(at, 1);
+    if (next) setups.splice(index, 0, next);
+    return { ...notes, setups };
+  });
+  if (!applied) return 'changed';
+  return stored ? 'saved' : 'temporary';
 }

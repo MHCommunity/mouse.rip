@@ -1,13 +1,13 @@
 'use client';
 
 import { Input } from '@/components/ui/input';
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { ItemPicker } from '@/components/item-picker';
 import { itemImageUrl } from '@/lib/image-urls';
 import { hasTrap } from '@/lib/catch-rate/options';
 import { sameEntries } from '@/lib/saved-entries';
 import type { Setup } from '@/lib/catch-rate/engine';
-import { deleteSetup, readSetup, saveSetup, useNotes } from '@/lib/field-notes';
+import { editSetup, readSetup, setupShortcut, useNotes, type SavedSetup } from '@/lib/field-notes';
 import styles from './actions.module.css';
 
 export function SavedPicker({
@@ -77,6 +77,13 @@ export function GearLoader<T extends object>({
   const [undo, setUndo] = useState<{ previous: Partial<T>; kept: Partial<T> }>();
   const exampleButton = useRef<HTMLButtonElement>(null);
   const [busy, setBusy] = useState(false);
+  const latest = useRef<T | null>(entries);
+  useLayoutEffect(() => {
+    latest.current = entries;
+    return () => {
+      latest.current = null;
+    };
+  }, [entries]);
 
   // One of those fields no longer holds that: the form was started over, or the field was changed by hand. "Undo"
   // would then replace something other than the load, so it is removed with the message about the load.
@@ -88,6 +95,11 @@ export function GearLoader<T extends object>({
   function load(changes: Partial<T>, name: string) {
     const previous: Partial<T> = {};
     for (const key in changes) previous[key] = entries[key];
+    // Repeating a preset should leave the last meaningful Undo intact.
+    if (sameEntries(previous, changes)) {
+      setMessage('This gear is already loaded.');
+      return;
+    }
     const kept: Partial<T> = { ...changes };
     for (const key of invalidatedBy ?? []) if (!(key in changes)) kept[key] = entries[key];
     setUndo({ previous, kept });
@@ -104,12 +116,19 @@ export function GearLoader<T extends object>({
           setBusy(true);
           try {
             const changes = await fromSetup(setup);
+            const current = latest.current;
+            // Start over may have removed this loader while the catalog was in flight.
+            if (!current) return;
             if (typeof changes === 'string') {
-              setUndo(undefined);
               setMessage(changes);
-            } else load(changes, name);
+            } else {
+              // Loading trap stats can wait on the catalog. Leave edits made during the request alone.
+              const fields = [...(Object.keys(changes) as (keyof T)[]), ...(invalidatedBy ?? [])];
+              if (fields.some((key) => !sameEntries(entries[key], current[key]))) {
+                setMessage('Kept your edits. Load the gear again to replace them.');
+              } else load(changes, name);
+            }
           } catch {
-            setUndo(undefined);
             setMessage('Couldn’t load gear. Try again.');
           } finally {
             setBusy(false);
@@ -155,35 +174,77 @@ export function SetupLibrary({
   const { setups } = useNotes();
   const [name, setName] = useState('');
   const [open, setOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
   const [message, setMessage] = useState('');
-  const existing = setups.some((item) => item.name === name.trim() && item.location === location);
+  const [undo, setUndo] = useState<{ previous?: SavedSetup; next: SavedSetup; index: number }>();
+  const undoButton = useRef<HTMLButtonElement>(null);
+  const returnFocus = useRef(false);
+  useLayoutEffect(() => {
+    if (!returnFocus.current) return;
+    returnFocus.current = false;
+    (toggle.current ?? undoButton.current)?.focus();
+  });
+  const existing = setups.find((item) => item.name === name.trim() && item.location === location);
+  const canManage = Boolean(setups.length || (hasTrap(setup) && location));
+
+  function change(previous: SavedSetup | undefined, next: SavedSetup | undefined, index?: number) {
+    const result = editSetup({ previous, next, index });
+    returnFocus.current = true;
+    setUndo(undefined);
+    if (result === 'changed') {
+      setMessage('The saved setup changed. Your changes were not applied.');
+      return false;
+    }
+    const restoring = index !== undefined;
+    if (!restoring && previous && previous.href !== next?.href) {
+      setUndo({ previous: next, next: previous, index: setups.indexOf(previous) });
+    }
+    if (result === 'temporary') setMessage('Storage blocked. Changes last until you reload.');
+    else if (restoring) setMessage('Setup restored.');
+    else if (!next) setMessage('Setup removed.');
+    else setMessage(previous ? 'Setup replaced.' : 'Saved on this device');
+    return true;
+  }
+
   const save = () => {
     if (!name.trim()) return;
-    const stored = saveSetup(setup, name, location);
+    if (!change(existing, setupShortcut(setup, name, location))) return;
     setName('');
     setOpen(false);
-    setMessage(stored ? 'Saved on this device' : 'Storage blocked. Saved for this tab only.');
   };
-  if (!setups.length && !(hasTrap(setup) && location)) return null;
+  if (!canManage && !undo && !message) return null;
   return (
     <div className="space-y-2">
       <div className={styles.actions}>
-        <button
-          type="button"
-          aria-expanded={open}
-          onClick={() => {
-            setOpen(!open);
-            setMessage('');
-          }}
-        >
-          {open ? 'Close' : setups.length ? 'Save or manage setups' : 'Save setup'}
-        </button>
+        {canManage && (
+          <button
+            type="button"
+            ref={toggle}
+            aria-expanded={open}
+            onClick={() => {
+              setOpen(!open);
+              if (!undo) setMessage('');
+            }}
+          >
+            {open ? 'Close' : setups.length ? 'Save or manage setups' : 'Save setup'}
+          </button>
+        )}
         {children}
         <span className="empty:hidden" role="status">
           {message}
         </span>
+        {undo && (
+          <button
+            type="button"
+            ref={undoButton}
+            aria-label={`Undo ${undo.previous ? 'replacing' : 'removing'} ${undo.next.name} in ${undo.next.location}`}
+            onClick={() => change(undo.previous, undo.next, undo.index)}
+          >
+            Undo
+          </button>
+        )}
       </div>
-      {open && (
+      {open && canManage && (
         <div className={styles.box}>
           {hasTrap(setup) && location && (
             <>
@@ -196,7 +257,7 @@ export function SetupLibrary({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
+                    if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
                       e.preventDefault();
                       save();
                     }
@@ -208,14 +269,15 @@ export function SetupLibrary({
               </div>
             </>
           )}
-          {setups.map((item, i) => (
-            <div className="flex items-center justify-between gap-2" key={i}>
+          {setups.map((item) => (
+            <div className="flex items-center justify-between gap-2" key={JSON.stringify([item.location, item.name])}>
               <button
                 type="button"
-                className="cursor-pointer text-left font-semibold text-(--plum) hover:underline"
+                className="min-w-0 cursor-pointer text-left font-semibold wrap-anywhere text-(--plum) hover:underline"
                 onClick={() => {
                   onPick(readSetup(item));
                   setOpen(false);
+                  toggle.current?.focus();
                 }}
               >
                 {item.name}
@@ -224,7 +286,7 @@ export function SetupLibrary({
               <button
                 className="cursor-pointer text-xs underline"
                 type="button"
-                onClick={() => deleteSetup(item)}
+                onClick={() => change(item, undefined)}
                 aria-label={'Remove ' + item.name + ' in ' + item.location}
               >
                 Remove

@@ -1,3 +1,4 @@
+import { hydrated } from './hydrated';
 import { expect, picked, test } from './fixtures';
 
 const url =
@@ -17,6 +18,7 @@ test('a named setup survives a visit to a regional planner and opens from search
   await page.getByLabel('Setup name').fill('Midnight run');
   await page.getByLabel('Setup name').press('Enter');
   await expect(page.getByText('Saved on this device')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Save or manage setups' })).toBeFocused();
   await page.goto('/fort-rox-calculator');
   await page.getByLabel('Load saved gear').fill('Midnight');
   await page.getByRole('option', { name: /Midnight run/ }).click();
@@ -95,6 +97,7 @@ test('Best Setup imports a camp without adding owned gear to the address', async
     }),
   );
   await page.getByRole('button', { name: 'Import and replace items' }).click();
+  await expect(page.getByText('Import from MouseHunt Improved')).toBeFocused();
   await expect(page.getByRole('radio', { name: 'Only mine' })).toHaveAttribute('aria-checked', 'true');
   await expect(page.locator('#results')).toContainText('Clockwork Base');
   await expect(page).toHaveURL(/location=fort_rox/);
@@ -202,7 +205,14 @@ test('using an ingredient as is keeps the recipe and updates the totals', async 
   await expect(list).toContainText('× 9');
   await expect(list).toContainText('× 4');
   await expect(list).not.toContainText('Aleth Essence');
+  await plan.getByLabel('Quantity needed').fill('2');
+  await page.reload();
+  await expect(list).toContainText('Cynd Essence');
+  await expect(list).toContainText('× 18');
+  await expect(list).not.toContainText('Aleth Essence');
   await plan.getByRole('button', { name: 'Craft it (Cynd Essence)' }).click();
+  await expect(list).toContainText('× 162');
+  await expect(page).toHaveURL(/item=essence_e_recipe&quantity=2$/);
   await list.getByRole('link', { name: 'Hunting drops' }).click();
   await expect(page).toHaveURL(/#obtain$/);
   await expect(page.locator('#obtain')).toBeVisible();
@@ -363,4 +373,129 @@ test('trap progression compares unlocked ranks, sorts numeric stats and resets t
   await expect(rank).toHaveValue('');
   await expect(page.getByLabel('Include limited editions')).not.toBeChecked();
   await expect(page.getByLabel('Sort by')).toHaveValue('rank');
+});
+
+test('editing a plan retires its manual copy link, and the next link opens the new setup', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
+  await page.goto('/queso-pump-calculator');
+  const amount = page.getByLabel('Nachore wanted');
+  const copy = page.getByRole('button', { name: 'Copy setup link' });
+  const link = page.getByLabel('Setup link', { exact: true });
+  await amount.fill('1200');
+  await copy.click();
+  await expect(link).toBeVisible();
+  await amount.fill('2500');
+  await expect(link).toHaveCount(0);
+  await expect(page.getByText('Select and copy the link')).toHaveCount(0);
+  await copy.click();
+  const shared = await link.inputValue();
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(shared);
+  await expect(amount).toHaveValue('2500');
+});
+
+test('long saved setup names fit on a phone and choosing a setup restores focus', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto(url);
+  const name = 'W'.repeat(48);
+  await page.getByRole('button', { name: 'Save setup', exact: true }).click();
+  await page.getByLabel('Setup name').fill(name);
+  await page.getByLabel('Setup name').press('Enter');
+  const manage = page.getByRole('button', { name: 'Save or manage setups' });
+  await manage.click();
+  const saved = page.getByRole('button', { name: name + ' Fort Rox', exact: true });
+  await expect(saved).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await saved.press('Enter');
+  await expect(manage).toBeFocused();
+  await manage.click();
+  await page.getByRole('button', { name: /^Remove W/ }).press('Enter');
+  await expect(page.getByRole('button', { name: 'Close', exact: true })).toBeFocused();
+});
+
+test('removing the last saved setup can be undone even with an empty estimator', async ({ page }) => {
+  await page.goto(url);
+  await page.getByRole('button', { name: 'Save setup', exact: true }).click();
+  await page.getByLabel('Setup name').fill('Midnight');
+  await page.getByLabel('Setup name').press('Enter');
+  await page.getByRole('button', { name: 'Start over' }).click();
+  await page.getByRole('button', { name: 'Save or manage setups' }).click();
+  await page.getByRole('button', { name: 'Remove Midnight in Fort Rox' }).press('Enter');
+  const undo = page.getByRole('button', { name: 'Undo removing Midnight in Fort Rox' });
+  await expect(undo).toBeFocused();
+  await undo.press('Enter');
+  await expect(page.getByRole('button', { name: 'Close', exact: true })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Midnight Fort Rox', exact: true })).toBeVisible();
+  await page.reload();
+  await page.getByLabel('Load saved setup').fill('Midnight');
+  await page.getByRole('option', { name: /Midnight/ }).click();
+  await expect(page.getByRole('combobox', { name: 'Base', exact: true })).toHaveValue('Clockwork Base');
+});
+
+test('undoing a replacement restores the previous saved trap without changing current edits', async ({ page }) => {
+  await page.goto(url);
+  const save = page.getByLabel('Setup name');
+  await page.getByRole('button', { name: 'Save setup', exact: true }).click();
+  await save.fill('Midnight');
+  await save.press('Enter');
+  const base = page.getByRole('combobox', { name: 'Base', exact: true });
+  await base.fill('Minotaur');
+  await page.getByRole('option', { name: /Minotaur Base/ }).click();
+  await picked(page);
+  const manage = page.getByRole('button', { name: 'Save or manage setups' });
+  await manage.click();
+  await save.fill('Midnight');
+  await page.getByRole('button', { name: 'Replace', exact: true }).click();
+  await page.getByRole('button', { name: 'Undo replacing Midnight in Fort Rox' }).press('Enter');
+  await expect(manage).toBeFocused();
+  await expect(base).toHaveValue('Minotaur Base');
+  await manage.click();
+  await page.getByRole('button', { name: 'Midnight Fort Rox', exact: true }).click();
+  await expect(base).toHaveValue('Clockwork Base');
+});
+
+test('undo leaves a newer setup at the same location alone', async ({ page }) => {
+  await page.goto(url);
+  await page.getByRole('button', { name: 'Save setup', exact: true }).click();
+  await page.getByLabel('Setup name').fill('Midnight');
+  await page.getByLabel('Setup name').press('Enter');
+  await page.getByRole('button', { name: 'Save or manage setups' }).click();
+  await page.getByRole('button', { name: 'Remove Midnight in Fort Rox' }).click();
+  // Another tab saved under the same name just before this tab processes its storage event.
+  const newer = url.replace('clockwork_base', 'minotaur_base');
+  await page.evaluate((href) => {
+    const key = 'mouse.rip:field-notes';
+    const notes = JSON.parse(localStorage.getItem(key)!);
+    notes.setups.push({ name: 'Midnight', location: 'Fort Rox', href });
+    localStorage.setItem(key, JSON.stringify(notes));
+  }, newer);
+  await page.getByRole('button', { name: 'Undo removing Midnight in Fort Rox' }).click();
+  await expect(page.getByText(/saved setup changed/i)).toBeVisible();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('mouse.rip:field-notes')!).setups)).toEqual([
+    { name: 'Midnight', location: 'Fort Rox', href: newer },
+  ]);
+});
+
+test('saved setups with the same name can be found by location in search', async ({ page }) => {
+  await page.addInitScript((href) => {
+    localStorage.setItem(
+      'mouse.rip:field-notes',
+      JSON.stringify({
+        setups: [
+          { name: 'Night shift', location: 'Meadow', href: href.replace('fort_rox', 'meadow') },
+          { name: 'Night shift', location: 'Fort Rox', href },
+        ],
+      }),
+    );
+  }, url);
+  await page.goto('/');
+  await hydrated(page);
+  await page.getByRole('searchbox').fill('night shift fort');
+  const options = page.getByRole('dialog').getByRole('option');
+  await expect(options.first()).toContainText('Night shift');
+  await expect(options.first()).toContainText('Fort Rox');
+  await expect(options.filter({ hasText: 'Meadow' })).toHaveCount(0);
+  await options.first().click();
+  await expect(page).toHaveURL(/catch-rate-estimator\?location=fort_rox/);
+  await expect(page.getByRole('combobox', { name: 'Base', exact: true })).toHaveValue('Clockwork Base');
 });
