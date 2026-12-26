@@ -14,6 +14,7 @@ import {
 import { ArrowUpRightIcon, ArrowRightIcon, MagnifyingGlassIcon, XMarkIcon } from '@heroicons/react/20/solid';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { LoadFailed } from '@/components/load-failed';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import { PageIcon } from '@/components/page-header';
@@ -22,6 +23,8 @@ import { fieldTools } from '@/components/field-guide/tools';
 import styles from './search-dialog.module.css';
 import { ColorScaleBadge } from '@/components/color-scale-badge';
 import { formatAttractionRate } from '@/lib/attraction';
+import { compactSearchText } from '@/lib/normalize-search-text';
+import { useClientIndex } from '@/lib/use-client-index';
 import { useDebouncedValue } from '@/lib/use-debounced-value';
 import { GameImage } from '@/components/game-image';
 import { POWER_TYPES, POWER_TYPE_CHIP, powerTypeSetLabel } from '@/lib/power-types';
@@ -98,12 +101,12 @@ function weaknessAddsInfo(weakTo: string[], minluckLabels: string[]): boolean {
 
 /** The best record when the query names it exactly ("zombie" → Zombie Mouse), for Enter to open. */
 function exactMatch(records: SearchRecord[], query: string): SearchRecord | undefined {
-  const wanted = query.trim().toLowerCase();
+  const wanted = compactSearchText(query);
   if (!wanted) return undefined;
   const top = records[0];
   if (!top) return undefined;
-  const title = top.title.toLowerCase();
-  return title === wanted || title === `${wanted} mouse` ? top : undefined;
+  const title = compactSearchText(top.title);
+  return title === wanted || (top.kind === 'mouse' && title === `${wanted}mouse`) ? top : undefined;
 }
 
 /** The search index stores hunt counts but not the source of each row. */
@@ -113,44 +116,28 @@ function rateSource(hunts?: number | null): string {
 }
 
 export function SearchDialog({
+  panelRef,
   open,
-  initialQuery = '',
-  onClose,
+  query,
+  setQuery,
+  onClose: dismiss,
 }: {
+  panelRef: React.RefCallback<HTMLElement>;
   open: boolean;
-  initialQuery?: string;
-  /** Called with what was typed when dismissed, or with "" once a result was chosen. */
-  onClose: (query: string) => void;
+  query: string;
+  setQuery: (query: string) => void;
+  onClose: () => void;
 }) {
   const router = useRouter();
-  const [query, setQuery] = useState(open ? initialQuery : '');
-  const [lazyRecords, setLazyRecords] = useState<SearchRecord[]>([]);
-  // False until the mouse and item indexes have arrived (or failed), the first time search opens.
-  const [indexSettled, setIndexSettled] = useState(false);
-  // One of the lists didn't arrive, so what's shown is missing its mice or its items.
-  const [indexIncomplete, setIndexIncomplete] = useState(false);
+  // Let each half of search work while the other is still loading or needs a retry.
+  const mice = useClientIndex(loadMouseRecords, open);
+  const items = useClientIndex(loadGameItemRecords, open);
+  const indexComplete = mice.data !== null && items.data !== null;
+  const indexIncomplete = mice.failed || items.failed;
   const pausedQuery = useDebouncedValue(query, 120);
   // An emptied field is an empty search straight away. Waiting out the pause left the last "No results" on show
   // under an empty field as the palette closed.
   const debouncedQuery = query.trim() === '' ? '' : pausedQuery;
-
-  // Pull in the (large) mouse and item indexes the first time search is opened.
-  // allSettled, not all: if one index fails to load, keep the one that did —
-  // search falls back to the static records only for the half that's missing.
-  useEffect(() => {
-    if (!open) return;
-    let active = true;
-    Promise.allSettled([loadMouseRecords(), loadGameItemRecords()]).then((results) => {
-      if (!active) return;
-      const loaded = results.flatMap((result) => (result.status === 'fulfilled' ? result.value : []));
-      if (loaded.length > 0) setLazyRecords(loaded);
-      setIndexIncomplete(results.some((result) => result.status === 'rejected'));
-      setIndexSettled(true);
-    });
-    return () => {
-      active = false;
-    };
-  }, [open]);
 
   // Opened from the phone menu, the menu closes in the same moment and hands focus back to its own button, taking
   // it from this field. Claim it back once that has happened, unless the visitor has already moved on inside.
@@ -169,20 +156,6 @@ export function SearchDialog({
     };
   }, [open]);
 
-  // Start from whatever was typed before opening; reset when dismissed.
-  const [wasOpen, setWasOpen] = useState(open);
-  if (open !== wasOpen) {
-    setWasOpen(open);
-    setQuery(open ? initialQuery : '');
-  }
-
-  // Keystrokes held while the palette was still loading arrive as a longer initialQuery.
-  const [lastInitialQuery, setLastInitialQuery] = useState(initialQuery);
-  if (initialQuery !== lastInitialQuery) {
-    setLastInitialQuery(initialQuery);
-    if (open) setQuery(initialQuery);
-  }
-
   const notes = useNotes();
   const pathname = usePathname();
   const shortcuts = useMemo(() => {
@@ -199,13 +172,13 @@ export function SearchDialog({
         group: 'Pages',
         href: page.href,
         subtitle: 'location' in page ? String(page.location) : undefined,
-        keywords: page.name,
+        keywords: 'location' in page ? page.name + ' ' + page.location : page.name,
       })),
     }));
   }, [notes, pathname]);
   const records = useMemo(
-    () => [...getStaticSearchRecords(), ...lazyRecords, ...shortcuts[0].items],
-    [lazyRecords, shortcuts],
+    () => [...getStaticSearchRecords(), ...(mice.data ?? []), ...(items.data ?? []), ...shortcuts[0].items],
+    [mice.data, items.data, shortcuts],
   );
 
   const results = useMemo(() => searchRecords(records, debouncedQuery), [records, debouncedQuery]);
@@ -234,9 +207,10 @@ export function SearchDialog({
     });
   }, []);
 
-  // Dismissing hands the text back to the field it came from; choosing a result spends it.
-  const dismiss = () => onClose(query);
-  const finish = () => onClose('');
+  const finish = () => {
+    setQuery('');
+    dismiss();
+  };
 
   function handleSelect(record: SearchRecord | null) {
     if (!record) return;
@@ -262,6 +236,7 @@ export function SearchDialog({
 
       <div className={styles.viewport}>
         <DialogPanel
+          ref={panelRef}
           data-slot="search-panel"
           transition
           className={`${styles.panel} transition data-closed:scale-95 data-closed:opacity-0 data-enter:duration-200 data-leave:duration-150`}
@@ -277,6 +252,11 @@ export function SearchDialog({
                 placeholder="Search mice, items, guides…"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
+                onKeyDownCapture={(event) => {
+                  // Tab moves to the dialog controls. The combobox would choose its highlighted option.
+                  // Let the input method consume its own confirmation and cancellation keys too.
+                  if (event.key === 'Tab' || event.nativeEvent.isComposing) event.stopPropagation();
+                }}
                 onKeyDown={(event) => {
                   // The combobox would spend the first Escape closing its option list; close the palette instead.
                   if (event.key === 'Escape') {
@@ -321,7 +301,7 @@ export function SearchDialog({
               </button>
             </div>
 
-            {trimmed.length > 0 && !indexSettled && (
+            {trimmed.length > 0 && !indexComplete && !indexIncomplete && (
               <p
                 role="status"
                 className="border-b border-zinc-200 px-4 py-2 text-xs text-zinc-600 dark:border-zinc-800 dark:text-zinc-400"
@@ -331,24 +311,28 @@ export function SearchDialog({
             )}
 
             {indexIncomplete && (
-              <p
-                role="alert"
+              <LoadFailed
                 className="border-b border-zinc-200 px-4 py-2 text-xs text-zinc-700 dark:border-zinc-800 dark:text-zinc-300"
+                retry={() => {
+                  mice.retry();
+                  items.retry();
+                  inputRef.current?.focus();
+                }}
               >
-                Some results couldn’t load. Reload the page to search all mice and items.
-              </p>
+                Some results couldn’t load.
+              </LoadFailed>
             )}
 
             {/* Always there, so a screen reader hears how the results change with each search. */}
             <p role="status" className="sr-only">
-              {trimmed.length > 0 && indexSettled
+              {trimmed.length > 0 && indexComplete
                 ? results.length === 0
                   ? `No results for ${trimmed}.`
                   : `${results.length} ${results.length === 1 ? 'result' : 'results'}.`
                 : ''}
             </p>
 
-            {trimmed.length > 0 && indexSettled && results.length === 0 && (
+            {trimmed.length > 0 && indexComplete && results.length === 0 && (
               <div className="px-4 py-10 text-center text-sm text-zinc-600 dark:text-zinc-400">
                 <p className="wrap-anywhere">No results for “{trimmed}”.</p>
                 <p className="mt-1">

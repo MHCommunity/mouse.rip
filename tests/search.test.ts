@@ -74,6 +74,22 @@ describe('searchRecords', () => {
     expect(new Set(results.map((record) => record.group)).size).toBeGreaterThan(1);
   });
 
+  test.each(['Gold', 'Floating Islands', 'Valour Rift'])('a short list keeps the best match for %s', (query) => {
+    for (const limit of [1, 3]) {
+      expect(searchRecords(records, query, limit)[0]?.title).toBe(query);
+    }
+  });
+
+  test.each([
+    'Mouse Scale',
+    'Indigenous Mice',
+    'Baron/Baroness Title',
+    'Location timers',
+    'Minluck and catch rate tool',
+  ])('a kind word in the exact name %s does not demote it', (query) => {
+    expect(titles(query, 1)).toEqual([query]);
+  });
+
   test('dictionary words are just words', () => {
     expect(() => searchRecords(records, 'constructor')).not.toThrow();
     expect(() => searchRecords(records, '__proto__ toString')).not.toThrow();
@@ -85,9 +101,34 @@ describe('searchRecords', () => {
     ['glazy mouse', 'Glazy Mouse'],
     ['Abominable Snow', 'Abominable Snow Mouse'],
     ['draconic warden', 'Draconic Warden Mouse'],
+    ['lycan', 'Lycan Mouse'],
+    ['lycan minluck', 'Lycan Mouse'],
+    ['where to catch acolyte mouse', 'Acolyte Mouse'],
+    ['where can I catch a Lycan?', 'Lycan Mouse'],
+    ['how do I catch zombie', 'Zombie Mouse'],
+    ['where to catch glazy', 'Glazy Mouse'],
+    ['where to catch The Menace Mouse', 'The Menace Mouse'],
+    ['The Menace minluck', 'The Menace Mouse'],
+    ['where can I find Glazy Mouse?', 'Glazy Mouse'],
+    ['how to get to floating islands', 'Floating Islands'],
+    ['where to get scrap metal', 'Scrap Metal'],
+    ['how do I get a Mouse Scale?', 'Mouse Scale'],
+    ['where to find catch rate estimator', 'Catch rate estimator'],
+    ['catch rate calculator', 'Catch rate estimator'],
+    ['lost', 'Lost City'],
     // Apostrophes are optional.
     ["ful'mina", 'Ful’Mina the Mountain Queen'],
     ['fulmina', 'Ful’Mina the Mountain Queen'],
+    // Complete names still work without spaces, including on phones.
+    ['clockworkbase', 'Clockwork Base'],
+    ['floatingislands', 'Floating Islands'],
+    ['AbominableSnow Mouse', 'Abominable Snow Mouse'],
+    ['abominablesnow', 'Abominable Snow Mouse'],
+    ['fortrox', 'Fort Rox'],
+    // An explicit plus distinguishes otherwise identical names.
+    ['timers+', 'Timers+'],
+    ['dlu+ gift box', 'DLU+ Gift Box'],
+    ['dlu gift box', 'DLU Gift Box'],
     // A location beats a mouse whose name starts the same way.
     ['valour', 'Valour'],
     ['valour rift', 'Valour Rift'],

@@ -44,6 +44,23 @@ test('a mouse address typed from its name offers the mouse', async ({ page, cons
   consoleErrors.splice(0);
 });
 
+test('a missing page still suggests a mouse if the item index fails', async ({ page, consoleErrors }) => {
+  await page.route('**/data/game-items-search.json', (route) => route.fulfill({ json: { error: 'Unavailable' } }));
+  const response = await page.goto('/glazy.html');
+  expect(response?.status()).toBe(404);
+  const suggestions = page.getByRole('region', { name: 'Were you looking for one of these?' });
+  await expect(suggestions.getByRole('link').first()).toHaveAttribute('href', '/mice/glazed');
+  expect(consoleErrors.splice(0)).toEqual([expect.stringContaining('404')]);
+});
+
+test('a missing item address preserves a plus sign in the item name', async ({ page, consoleErrors }) => {
+  const response = await page.goto('/items/dlu%2B-gift-box.html');
+  expect(response?.status()).toBe(404);
+  const suggestions = page.getByRole('region', { name: 'Were you looking for one of these?' });
+  await expect(suggestions.getByRole('link').first()).toHaveAttribute('href', '/items/dlu-plus-box-convertible');
+  expect(consoleErrors.splice(0)).toEqual([expect.stringContaining('404')]);
+});
+
 test('the Jungle of Dread guide keeps each icon beside its name on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto('/guides/jungle-of-dread-peppers');

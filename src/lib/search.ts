@@ -67,18 +67,6 @@ export interface SearchRecord {
   weighting?: Weighting;
 }
 
-// Order controls how groups are stacked in the results list.
-export const GROUP_ORDER: SearchGroup[] = [
-  'Pages',
-  'Mice',
-  'Groups',
-  'Locations',
-  'Items',
-  'Guides',
-  'Resources',
-  'Titles',
-];
-
 const PAGE_RECORDS: SearchRecord[] = [
   ...[...references, ...powerPages].map((item) => [
     item.href,
@@ -481,7 +469,10 @@ export { normalizeSearchText };
 
 // Records never change once built, so normalize each one once rather than on
 // every keystroke across thousands of records.
-const normalizedRecords = new WeakMap<SearchRecord, { keywords: string; title: string; titleWords: string[] }>();
+const normalizedRecords = new WeakMap<
+  SearchRecord,
+  { keywords: string; title: string; compactTitle: string; titleWords: string[] }
+>();
 
 function normalizedRecord(record: SearchRecord) {
   let normalized = normalizedRecords.get(record);
@@ -496,6 +487,7 @@ function normalizedRecord(record: SearchRecord) {
       // Leading space so word-start checks can look for " token".
       keywords: ` ${normalizeSearchText(`${record.title} ${record.keywords}`)}${joined}`,
       title,
+      compactTitle: title.replaceAll(' ', ''),
       titleWords: title.split(' '),
     };
     normalizedRecords.set(record, normalized);
@@ -592,6 +584,9 @@ const PHRASES: [RegExp, string][] = [
   [/\b(i m|im|i am) new\b/g, 'beginner guide'],
   [/\b(how|where) (to|do i) start\b/g, 'beginner guide'],
   [/\bcoming back\b/g, 'returning'],
+  // Only strip question openings. "Catch" still matters in "catch rate estimator".
+  [/^(?:where|how) (?:to |(?:do|can|should) i )?catch (?!rates?\b)(?:an? )?/, 'mouse '],
+  [/^(?:where|how) (?:to |(?:do|can|should) i )?(?:find|get|obtain) (?:(?:a|an|to) )?/, ''],
   // Fort Rox as it sounds.
   [/\bfort rocks?\b/g, 'fort rox'],
 ];
@@ -749,6 +744,8 @@ export function searchRecords(records: SearchRecord[], query: string, limit = 40
   if (!q) return [];
   for (const [pattern, replacement] of PHRASES) q = q.replace(pattern, replacement);
 
+  const compactQuery = q.replaceAll(' ', '');
+  const explicitPlus = query.includes('+');
   const words = q.split(' ').filter(Boolean);
   const contentWords = words.filter((word) => !STOPWORDS.has(word));
   const kindWords = contentWords.filter((word) => kindsFor(word));
@@ -767,6 +764,9 @@ export function searchRecords(records: SearchRecord[], query: string, limit = 40
   );
   const wantedKinds = new Set(nameWords.length > 0 ? kindWords.flatMap((word) => kindsFor(word) ?? []) : []);
   const nameQuery = nameWords.length > 0 ? nameWords.join(' ') : q;
+  // Remove hints like "minluck" but keep words that belong to the name ("The Menace Mouse").
+  const mouseName =
+    (wantedKinds.has('mouse') ? words.filter((word) => !kindsFor(word)).join('') : compactQuery) + 'mouse';
 
   const scored: { record: SearchRecord; score: number }[] = [];
 
@@ -799,22 +799,31 @@ export function searchRecords(records: SearchRecord[], query: string, limit = 40
         score += synonymInTitle() ? 60 : 10;
       }
     }
-    if (!matchesAll) continue;
+    // Accept omitted spaces for a complete name, without matching words across arbitrary boundaries.
+    const { title, compactTitle } = normalized;
+    const exactName = compactTitle === compactQuery;
+    const shortMouseName = record.kind === 'mouse' && compactTitle === mouseName;
+    if (!matchesAll && !exactName && !shortMouseName) continue;
 
-    const { title } = normalized;
     // The whole query beats the query without its kind words: "rank up" is the Rank-up calculator before
     // it's anything starting with "up".
     // Shorthand that spells out a name exactly ("cre", "rh") is as good as typing the name.
     const shorthandForTitle = required.some((token) => token.alternatives.includes(title));
-    if (title === q || shorthandForTitle) score += 1000;
+    if (exactName || shorthandForTitle) score += 1000;
     else if (title === nameQuery) score += 950;
-    else if (title.startsWith(q) || title.startsWith(nameQuery)) {
-      score += title.startsWith(q) ? 600 : 550;
+    else if (shortMouseName || title.startsWith(q) || title.startsWith(nameQuery)) {
+      score += shortMouseName || title.startsWith(q) ? 600 : 550;
       if (record.kind === 'location') score += LOCATION_NAME_BONUS;
+      // Break a tie with a longer stem ("Lycan" before "Lycanoid") without overtaking locations.
+      if (shortMouseName) score += 1;
     } else if (title.includes(nameQuery)) score += 300;
 
+    // The plus distinguishes DLU+ Gift Box from DLU Gift Box, and Timers+ from the site's own timers.
+    if (explicitPlus && exactName && record.title.includes('+')) score += 600;
+
     // Asking for a kind ("… guide") outranks a name that merely starts the same way.
-    if (wantedKinds.has(record.kind)) score += 1500;
+    // A literal name like "Mouse Scale" or "Indigenous Mice" already includes the requested word.
+    if (wantedKinds.size && (exactName || wantedKinds.has(record.kind))) score += 1500;
     score += KIND_PRIOR[record.kind] ?? 0;
 
     scored.push({ record, score });
@@ -823,17 +832,15 @@ export function searchRecords(records: SearchRecord[], query: string, limit = 40
   scored.sort((a, b) => b.score - a.score || a.record.title.length - b.record.title.length);
   if (scored.length <= limit) return scored.map((entry) => entry.record);
 
-  // Keep broad item/mouse matches from consuming the whole result budget: two
-  // slots per matching group first, then the strongest matches overall.
+  // Reserve two slots per group in relevance order so even a three-link suggestion list keeps the best hit.
   const selected = new Set<SearchRecord>();
-  for (const group of GROUP_ORDER) {
-    let reserved = 0;
-    for (const entry of scored) {
-      if (selected.size >= limit || reserved >= 2) break;
-      if (entry.record.group !== group) continue;
-      selected.add(entry.record);
-      reserved++;
-    }
+  const reserved = new Map<SearchGroup, number>();
+  for (const { record } of scored) {
+    if (selected.size >= limit) break;
+    const count = reserved.get(record.group) ?? 0;
+    if (count >= 2) continue;
+    selected.add(record);
+    reserved.set(record.group, count + 1);
   }
   for (const entry of scored) {
     if (selected.size >= limit) break;

@@ -16,9 +16,9 @@ interface SearchContextValue {
   open: (initialQuery?: string) => void;
   /** Load the palette's code ahead of time (e.g. when a search field gains focus). */
   preload: () => void;
-  isOpen: boolean;
-  /** What was in the palette when it was last dismissed (empty after a result was chosen). */
-  closedQuery: string;
+  /** The field and palette share a draft until a result is chosen. */
+  query: string;
+  setQuery: (query: string) => void;
 }
 
 const SearchContext = createContext<SearchContextValue | null>(null);
@@ -50,15 +50,15 @@ export function SearchProvider({ children }: { children: React.ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
   // Stays true once search has been opened, so the dialog keeps its loaded chunk.
   const [mounted, setMounted] = useState(false);
-  const [initialQuery, setInitialQuery] = useState('');
-  const [closedQuery, setClosedQuery] = useState('');
+  const [query, setQuery] = useState('');
 
   // Mirrors isOpen, but is set the moment search opens, before React re-renders,
   // so keys pressed in that gap are still caught.
   const isOpenRef = useRef(isOpen);
-  useEffect(() => {
-    isOpenRef.current = isOpen;
-  }, [isOpen]);
+  const close = useCallback(() => {
+    isOpenRef.current = false;
+    setIsOpen(false);
+  }, []);
 
   // The first open mounts the dialog after focus has already moved, so it can't hand focus back on close.
   // Remember what had focus and return to it when the dialog leaves focus on <body>.
@@ -78,10 +78,10 @@ export function SearchProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const open = useCallback(
-    (query = '') => {
+    (initialQuery?: string) => {
       rememberFocus();
       isOpenRef.current = true;
-      setInitialQuery(query);
+      if (initialQuery !== undefined) setQuery(initialQuery);
       warm();
       setIsOpen(true);
     },
@@ -94,65 +94,50 @@ export function SearchProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
       // Already handled by whatever has focus.
-      if (event.defaultPrevented) return;
+      if (event.defaultPrevented || event.isComposing) return;
+      const toggle = (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k';
+      if (toggle || (isOpenRef.current && event.key === 'Escape')) {
+        event.preventDefault();
+        if (isOpenRef.current) close();
+        else open();
+        return;
+      }
       // The first open downloads the palette, and its input isn't focused until that
       // lands. Hold what's typed meanwhile and hand it over, instead of losing it.
       if (
         isOpenRef.current &&
         !isTypingTarget(event.target) &&
         !isPaletteControl(event.target) &&
-        event.key.length === 1 &&
+        (event.key.length === 1 || event.key === 'Backspace') &&
         !event.metaKey &&
         !event.ctrlKey &&
         !event.altKey
       ) {
         event.preventDefault();
-        setInitialQuery((previous) => previous + event.key);
-        return;
-      }
-      // Cmd/Ctrl+K opens search from anywhere.
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault();
-        setInitialQuery('');
-        warm();
-        rememberFocus();
-        isOpenRef.current = !isOpenRef.current;
-        setIsOpen(isOpenRef.current);
-        return;
+        setQuery((previous) => (event.key === 'Backspace' ? previous.slice(0, -1) : previous + event.key));
       }
     }
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [warm, rememberFocus]);
+  }, [open, close]);
 
-  // Runs after the dialog's own focus restore; only steps in when that left nothing focused.
-  useEffect(() => {
-    if (isOpen) return;
-    const target = returnFocusRef.current;
-    if (!target) return;
-    const frame = requestAnimationFrame(() => {
+  // The closing transition can keep focus inside the panel for several frames. Wait for its
+  // ref to detach, then let the dialog restore focus first.
+  const panelRef = useCallback((panel: HTMLElement | null) => {
+    if (panel) return;
+    requestAnimationFrame(() => {
+      if (isOpenRef.current) return;
+      const target = returnFocusRef.current;
       returnFocusRef.current = null;
-      const active = document.activeElement;
-      if ((!active || active === document.body) && target.isConnected) target.focus({ preventScroll: true });
+      if (target?.isConnected && document.activeElement === document.body) target.focus({ preventScroll: true });
     });
-    return () => cancelAnimationFrame(frame);
-  }, [isOpen]);
+  }, []);
 
   return (
-    <SearchContext.Provider value={{ open, preload, isOpen, closedQuery }}>
+    <SearchContext.Provider value={{ open, preload, query, setQuery }}>
       {children}
-      {mounted && (
-        <SearchDialog
-          open={isOpen}
-          initialQuery={initialQuery}
-          onClose={(query) => {
-            setClosedQuery(query);
-            isOpenRef.current = false;
-            setIsOpen(false);
-          }}
-        />
-      )}
+      {mounted && <SearchDialog panelRef={panelRef} open={isOpen} query={query} setQuery={setQuery} onClose={close} />}
     </SearchContext.Provider>
   );
 }

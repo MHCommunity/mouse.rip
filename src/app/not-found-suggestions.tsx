@@ -1,16 +1,11 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useMemo } from 'react';
 
 import { ToolCard } from '@/components/tool-card';
-import {
-  getStaticSearchRecords,
-  loadGameItemRecords,
-  loadMouseRecords,
-  searchRecords,
-  type SearchRecord,
-} from '@/lib/search';
+import { getStaticSearchRecords, loadGameItemRecords, loadMouseRecords, searchRecords } from '@/lib/search';
+import { useClientIndex } from '@/lib/use-client-index';
 
 const MAX_SUGGESTIONS = 3;
 
@@ -25,45 +20,30 @@ function queryFromPath(pathname: string): { section: string; query: string } | n
   if (!last) return null;
   let query: string;
   try {
-    query = decodeURIComponent(last);
+    query = decodeURIComponent(last.replaceAll('+', ' '));
   } catch {
     query = last;
   }
   query = query
     .replace(/\.(html?|php)$/i, '')
-    .replace(/[-_+]+/g, ' ')
+    .replace(/[-_]+/g, ' ')
     .trim();
   return query ? { section: parts[0] ?? '', query } : null;
 }
 
-function recordsFor(section: string): Promise<SearchRecord[]> {
-  if (section === 'mice') return loadMouseRecords();
-  if (section === 'items') return loadGameItemRecords();
-  return Promise.all([loadMouseRecords(), loadGameItemRecords()]).then(([mice, items]) => [
-    ...getStaticSearchRecords(),
-    ...mice,
-    ...items,
-  ]);
-}
-
 export function NotFoundSuggestions() {
   const pathname = usePathname();
-  const [suggestions, setSuggestions] = useState<SearchRecord[]>([]);
-
-  useEffect(() => {
-    const parsed = queryFromPath(pathname ?? '');
-    if (!parsed) return;
-    let cancelled = false;
-    recordsFor(parsed.section)
-      .then((records) => {
-        if (!cancelled) setSuggestions(searchRecords(records, parsed.query, MAX_SUGGESTIONS));
-      })
-      // The search box above still works, so a failed index load only costs the suggestions.
-      .catch((error: unknown) => console.error(error));
-    return () => {
-      cancelled = true;
-    };
-  }, [pathname]);
+  const { section, query } = queryFromPath(pathname ?? '') ?? {};
+  // A slow or unavailable index shouldn't hide links from the other one or the built-in pages.
+  const mice = useClientIndex(loadMouseRecords, !!query && section !== 'items');
+  const items = useClientIndex(loadGameItemRecords, !!query && section !== 'mice');
+  const suggestions = useMemo(() => {
+    if (!query) return [];
+    if (section === 'mice') return searchRecords(mice.data ?? [], query, MAX_SUGGESTIONS);
+    if (section === 'items') return searchRecords(items.data ?? [], query, MAX_SUGGESTIONS);
+    const records = [...getStaticSearchRecords(), ...(mice.data ?? []), ...(items.data ?? [])];
+    return searchRecords(records, query, MAX_SUGGESTIONS);
+  }, [section, query, mice.data, items.data]);
 
   if (suggestions.length === 0) return null;
 

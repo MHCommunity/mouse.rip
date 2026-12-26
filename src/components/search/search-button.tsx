@@ -1,7 +1,7 @@
 'use client';
 
 import clsx from 'clsx';
-import React, { useState, useSyncExternalStore } from 'react';
+import React, { useSyncExternalStore } from 'react';
 
 import searchField from '@/components/field-guide/search-field.module.css';
 import { Icon } from '@/components/icon';
@@ -28,16 +28,8 @@ function useShortcutLabel() {
  * It doesn't take keystrokes from elsewhere on the page: Cmd/Ctrl+K opens search.
  */
 export function SearchBar({ className }: { className?: string }) {
-  const { open, preload, isOpen, closedQuery } = useSearch();
+  const { open, preload, query, setQuery } = useSearch();
   const shortcut = useShortcutLabel();
-  const [value, setValue] = useState('');
-
-  // When the palette closes, take back whatever was typed in it.
-  const [wasOpen, setWasOpen] = useState(isOpen);
-  if (isOpen !== wasOpen) {
-    setWasOpen(isOpen);
-    if (!isOpen) setValue(closedQuery);
-  }
 
   return (
     <label className={clsx(searchField.field, 'group w-full cursor-text px-4 py-2 shadow-(--lift)', className)}>
@@ -48,7 +40,7 @@ export function SearchBar({ className }: { className?: string }) {
       <span className="sr-only">Search mice, items, locations, guides, and tools</span>
       <input
         type="search"
-        value={value}
+        value={query}
         autoComplete="off"
         spellCheck={false}
         enterKeyHint="search"
@@ -56,16 +48,20 @@ export function SearchBar({ className }: { className?: string }) {
         placeholder="Search mice, items, guides…"
         onFocus={preload}
         onClick={() => {
-          open(value);
+          open();
         }}
         onChange={(event) => {
-          setValue(event.target.value);
-          if (event.target.value) open(event.target.value);
+          const value = event.currentTarget.value;
+          if (!value || (event.nativeEvent as InputEvent).isComposing) setQuery(value);
+          else open(value);
+        }}
+        onCompositionEnd={(event) => {
+          if (event.currentTarget.value) open(event.currentTarget.value);
         }}
         onKeyDown={(event) => {
-          if (event.key === 'Enter') {
+          if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
             event.preventDefault();
-            open(value);
+            open();
           }
         }}
         className="flex-1 [&::-webkit-search-cancel-button]:hidden"
