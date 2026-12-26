@@ -12,7 +12,7 @@ import { ExternalRefs, wikiUrl } from '@/components/external-refs';
 import { Profile } from '@/components/field-guide/profile';
 import { Link } from '@/components/site-link';
 
-import { getLocations, getTitles } from '@/lib/site-data';
+import { getLocationForEnvironment, getTitles } from '@/lib/site-data';
 import {
   estimatorParamFor,
   getAllGameItems,
@@ -165,18 +165,9 @@ function itemEnvironments(item: GameItem): { id: string | null; name: string }[]
   const environments = item.environment ?? [];
   if (environments.length === 0) return [];
 
-  const locationNames = new Map(
-    getLocations().flatMap((region) => region.locations.map((location) => [location.id, location.name] as const)),
-  );
-
   return environments
     .filter((env) => !/^\d+$/.test(env))
-    .map((env) => {
-      const id = env.replaceAll('_', '-');
-      const name = locationNames.get(id);
-      if (name) return { id, name };
-      return { id: null, name: titleCase(env) };
-    });
+    .map((env) => getLocationForEnvironment(env) ?? { id: null, name: titleCase(env) });
 }
 
 /** For a skin, the weapon it applies to (the item whose skin list contains it). */

@@ -4,7 +4,7 @@ import { Breadcrumbs } from '@/components/breadcrumbs';
 import { relicHunterIcon } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
 
-import { getEnvironments, getLocations, getRelicHunterHints } from '@/lib/site-data';
+import { getEnvironments, getLocationForEnvironment, getRelicHunterHints } from '@/lib/site-data';
 import { RelicHunterLive } from './relic-hunter-live';
 import { RiddleFinder } from './riddle-finder';
 import { ogCard, pageMetadata } from '@/seo';
@@ -24,13 +24,12 @@ export default function RelicHunterPage() {
   const nameById = new Map(environments.map((env) => [env.id, env.name ?? env.id]));
   const orderById = new Map(environments.map((env) => [env.id, env.order ?? 999]));
 
-  // On-site location ids (hyphenated) so we can link hint locations to their pages.
-  const locationIds = new Set<string>();
-  for (const region of getLocations()) {
-    for (const location of region.locations) {
-      locationIds.add(location.id.toString());
-    }
-  }
+  const locationIds = Object.fromEntries(
+    environments.flatMap(({ id }) => {
+      const location = getLocationForEnvironment(id);
+      return location ? [[id, location.id]] : [];
+    }),
+  );
 
   const entries = Object.entries(hints)
     .filter(([, list]) => list.length > 0)
@@ -41,16 +40,17 @@ export default function RelicHunterPage() {
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Tools', href: '/tools' }, { name: 'Relic Hunter' }]} />
       <PageHeader title="Relic Hunter" description="The Relic Hunter moves each day." {...relicHunterIcon} />
 
-      <RelicHunterLive locationIds={[...locationIds]} />
+      <RelicHunterLive locationIds={locationIds} />
 
       <SectionHeading className="mt-12">Riddles by location</SectionHeading>
       <RiddleFinder
         locations={entries.map(([envId, list]) => {
-          const locationId = envId.replace(/_/g, '-');
+          const locationId = locationIds[envId];
           return {
             envId,
             name: nameById.get(envId) ?? envId,
-            href: locationIds.has(locationId) ? `/locations/${locationId}` : null,
+            locationId,
+            href: locationId ? `/locations/${locationId}` : null,
             hints: list,
           };
         })}

@@ -21,7 +21,15 @@ import locationMapPositions from '@/data/location-map-positions.json';
 import { getAllMice, getGameItemBySlug, getMiceGroupBySlug, getMouseBySlug } from '@/lib/game-data';
 import { itemImageUrl, locationMapImageUrl, titleImageUrl } from '@/lib/image-urls';
 import { getStaticSearchRecords } from '@/lib/search';
-import { getGuide, getLocation, getLocations, getResources, getResourcesByCategory } from '@/lib/site-data';
+import {
+  getGuide,
+  getLocation,
+  getLocationForEnvironment,
+  getRelicHunterHints,
+  getLocations,
+  getResources,
+  getResourcesByCategory,
+} from '@/lib/site-data';
 import { isInternalPath } from '@/utils';
 
 const agentFiles = new Map<string, string>();
@@ -188,6 +196,15 @@ describe('art kept in this repo', () => {
       ),
     ];
     expect(art.filter((url) => !exists(url))).toEqual([]);
+  });
+
+  test('every riddle points to its location page and artwork, including renamed environments', () => {
+    for (const id of Object.keys(getRelicHunterHints())) {
+      const destination = getLocationForEnvironment(id);
+      expect(destination).toBeDefined();
+      expect(getLocation(destination!.id)?.environmentId).toBe(id);
+      expect(exists('/images/locations/' + destination!.id.replaceAll('_', '-') + '.png')).toBe(true);
+    }
   });
 
   test('every power type has its game icon', () => {

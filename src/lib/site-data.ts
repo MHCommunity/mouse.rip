@@ -22,22 +22,22 @@ export function getResources(): Resource[] {
   return [...resources, ...huntResources, ...userscripts];
 }
 
+// Environment IDs are game keys. Some bear little resemblance to the site's routes (desert_city is Muridae Market).
+const environmentByName = new Map(environments.map((environment) => [environment.name, environment]));
+const destinations = locations.flatMap((region) => region.locations);
+const locationByEnvironment = new Map(
+  destinations.map((location) => [environmentByName.get(location.name)?.id ?? location.id, location]),
+);
+
+export function getLocationForEnvironment(id: string) {
+  return locationByEnvironment.get(id);
+}
+
 export function getLocation(id: string): Environment | undefined {
-  for (const region of locations as LocationRegion[]) {
-    const found = region.locations.find((location) => location.id === id);
-    if (found) {
-      const foundEnvironment = environments.find((env: Environment) => env.name === found.name);
-      if (!foundEnvironment) return found;
-
-      return {
-        ...foundEnvironment,
-        id: found.id,
-        environmentId: foundEnvironment.id,
-      };
-    }
-  }
-
-  return undefined;
+  const found = destinations.find((location) => location.id === id);
+  if (!found) return undefined;
+  const environment = environmentByName.get(found.name);
+  return environment ? { ...environment, id: found.id, environmentId: environment.id } : found;
 }
 
 export function getLocations(): LocationRegion[] {
