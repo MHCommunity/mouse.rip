@@ -35,13 +35,16 @@ export type IndexedMouse = SlimMouse & {
 /**
  * Loads one of the files src/app/data serves, once. A failed load isn't kept, so the next caller can try again.
  */
-function loader<T>(file: string): () => Promise<T> {
+function loader<T>(file: string, valid: (data: T) => boolean): () => Promise<T> {
   let promise: Promise<T> | null = null;
   return () => {
     promise ??= fetch(`/data/${file}`)
-      .then((response) => {
+      .then(async (response) => {
         if (!response.ok) throw new Error(`Couldn't load ${file}: ${response.status}`);
-        return response.json() as Promise<T>;
+        // A proxy can return an error document with HTTP 200. Don't cache it for the rest of the visit.
+        const data: T = await response.json();
+        if (!valid(data)) throw new Error(`Unexpected data for ${file}`);
+        return data;
       })
       .catch((error: unknown) => {
         promise = null;
@@ -51,15 +54,33 @@ function loader<T>(file: string): () => Promise<T> {
   };
 }
 
-export const loadItemIndex = loader<IndexedItem[]>('game-items-search.json');
+export const loadItemIndex = loader<IndexedItem[]>('game-items-search.json', Array.isArray);
 
-export const loadMouseIndex = loader<IndexedMouse[]>('mice-search.json');
+export const loadMouseIndex = loader<IndexedMouse[]>('mice-search.json', Array.isArray);
 
 /** The map planner's attraction table; only the planner asks for it. */
-export const loadPlannerData = loader<PlannerData>('map-planner.json');
+export const loadPlannerData = loader<PlannerData>(
+  'map-planner.json',
+  (data) => Boolean(data?.mice) && [data.locations, data.stages, data.cheeses, data.charms].every(Array.isArray),
+);
 
 /** The catch rate estimator's populations and stats; only the estimator and Best Setup ask for it. */
-export const loadCatchRateData = loader<RawCatchRateData>('catch-rate.json');
+export const loadCatchRateData = loader<RawCatchRateData>(
+  'catch-rate.json',
+  (data) =>
+    Boolean(data?.groups) &&
+    [
+      data.locations,
+      data.stages,
+      data.cheeses,
+      data.populationCharms,
+      data.populations,
+      data.mice,
+      data.weapons,
+      data.bases,
+      data.charms,
+    ].every(Array.isArray),
+);
 
 const referenceEntries = new Map<string, () => Promise<unknown>>();
 
@@ -67,7 +88,7 @@ const referenceEntries = new Map<string, () => Promise<unknown>>();
 export function loadReferenceEntries<T>(file: string): Promise<T[]> {
   let load = referenceEntries.get(file);
   if (!load) {
-    load = loader<T[]>(file);
+    load = loader<T[]>(file, Array.isArray);
     referenceEntries.set(file, load);
   }
   return load() as Promise<T[]>;
