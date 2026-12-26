@@ -5,40 +5,33 @@ import React, { useState } from 'react';
 
 import { SearchField } from '@/components/field-guide/search-field';
 import { Link } from '@/components/site-link';
+import { compactSearchText, hasSearchWords, searchWords } from '@/lib/normalize-search-text';
 import { locationImageUrl } from '@/lib/image-urls';
 
 export interface RiddleLocation {
   envId: string;
+  locationId?: string;
   name: string;
   /** The on-site location page, when there is one. */
   href: string | null;
   hints: string[];
 }
 
-/** Lowercase words, without the punctuation riddles are full of. */
-function words(text: string): string[] {
-  return text
-    .toLowerCase()
-    .replace(/[^a-z0-9' ]+/g, ' ')
-    .split(/\s+/)
-    .filter(Boolean);
-}
-
 /** Every location's riddles, with a box to narrow them to the ones that share words with today's. */
 export function RiddleFinder({ locations }: { locations: RiddleLocation[] }) {
   const [query, setQuery] = useState('');
-  const terms = words(query);
-  const matches = (text: string) => {
-    const haystack = text.toLowerCase();
-    return terms.every((term) => haystack.includes(term));
-  };
+  const terms = searchWords(query);
   const shown = terms.length
     ? locations
-        .map((location) => ({
-          ...location,
-          // A location's name matching keeps all its riddles; otherwise only the riddles that match.
-          hints: matches(location.name) ? location.hints : location.hints.filter(matches),
-        }))
+        .map((location) => {
+          // A search can name the place and part of a riddle, e.g. "Balacks lich".
+          const name = compactSearchText(location.name);
+          const remaining = terms.filter((term) => !name.includes(term));
+          const hints = remaining.length
+            ? location.hints.filter((hint) => hasSearchWords(compactSearchText(hint), remaining))
+            : location.hints;
+          return { ...location, hints };
+        })
         .filter((location) => location.hints.length > 0)
     : locations;
 
@@ -73,7 +66,7 @@ export function RiddleFinder({ locations }: { locations: RiddleLocation[] }) {
               <div className="flex items-center gap-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={locationImageUrl(location.envId)}
+                  src={locationImageUrl(location.locationId ?? location.envId)}
                   alt=""
                   className="size-10 shrink-0 rounded-lg object-cover ring-1 ring-zinc-950/5 dark:ring-white/10"
                 />

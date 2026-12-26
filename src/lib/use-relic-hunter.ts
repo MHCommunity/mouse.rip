@@ -2,33 +2,31 @@
 
 import { useEffect, useState } from 'react';
 
-/** What the card needs of api.mouse.rip's answer. */
-interface Sighting {
+interface Report {
   id: string;
   name: string;
   hasImage: boolean;
-  /** When a hunter last reported her there, as "20 minutes ago"; empty when the API doesn't say. */
-  seen: string;
+  seenAt: number | null;
+  fetchedAt: number;
 }
-
-/** A sighting as fetched. The time is kept, not the wording, so "20 minutes ago" doesn't stay up for hours. */
-type Report = Omit<Sighting, 'seen'> & { seenAt: unknown };
 
 type State =
   | { status: 'loading' }
-  | { status: 'found'; sighting: Report }
+  | { status: 'found'; sighting: Report; refreshFailed: boolean }
   | { status: 'unknown' }
   | { status: 'error' };
 
 /** She moves once a day, so an open tab checks again this often while it's in view. */
 const REFRESH_MS = 10 * 60_000;
 
+// The Relic Hunter moves at midnight UTC.
+const gameDay = (time: number) => Math.floor(time / 86_400_000);
+
 const relative = new Intl.RelativeTimeFormat('en-US', { numeric: 'auto' });
 
 /** "20 minutes ago", "3 hours ago", "yesterday". */
-function ago(iso: unknown, now: number): string {
-  const time = typeof iso === 'string' ? Date.parse(iso) : Number.NaN;
-  if (!Number.isFinite(time)) return '';
+function ago(time: number | null, now: number): string {
+  if (time === null) return '';
   const minutes = Math.max(0, Math.round((now - time) / 60_000));
   if (minutes < 1) return 'just now';
   if (minutes < 60) return relative.format(-minutes, 'minute');
@@ -38,8 +36,12 @@ function ago(iso: unknown, now: number): string {
 
 function readSighting(data: unknown): Report | null {
   const { id, name, image, last_seen } = (data ?? {}) as Record<string, unknown>;
-  if (typeof id !== 'string' || typeof name !== 'string' || id === 'unknown' || !name) return null;
-  return { id, name, hasImage: Boolean(image), seenAt: last_seen };
+  if (id === 'unknown') return null;
+  if (typeof id !== 'string' || !id.trim() || typeof name !== 'string' || !name.trim()) {
+    throw new Error('Invalid sighting');
+  }
+  const time = typeof last_seen === 'string' ? Date.parse(last_seen) : NaN;
+  return { id, name, hasImage: Boolean(image), seenAt: Number.isFinite(time) ? time : null, fetchedAt: Date.now() };
 }
 
 export function useRelicHunter() {
@@ -51,7 +53,10 @@ export function useRelicHunter() {
     let active = true;
     let lastFetch = 0;
 
+    let loading = false;
     const load = () => {
+      if (loading) return;
+      loading = true;
       lastFetch = Date.now();
       fetch('https://api.mouse.rip/relic-hunter', { signal: AbortSignal.timeout(10_000) })
         .then((res) => (res.ok ? (res.json() as Promise<unknown>) : Promise.reject()))
@@ -59,11 +64,16 @@ export function useRelicHunter() {
           if (!active) return;
           const sighting = readSighting(data);
           setNow(Date.now());
-          setState(sighting ? { status: 'found', sighting } : { status: 'unknown' });
+          setState(sighting ? { status: 'found', sighting, refreshFailed: false } : { status: 'unknown' });
         })
         .catch(() => {
-          // A refresh that fails leaves where she was on screen; only a first load with no answer is an error.
-          if (active) setState((current) => (current.status === 'found' ? current : { status: 'error' }));
+          if (active)
+            setState((current) =>
+              current.status === 'found' ? { ...current, refreshFailed: true } : { status: 'error' },
+            );
+        })
+        .finally(() => {
+          loading = false;
         });
     };
     load();
@@ -73,7 +83,7 @@ export function useRelicHunter() {
     const refresh = () => {
       if (document.visibilityState !== 'visible') return;
       setNow(Date.now());
-      if (Date.now() - lastFetch > REFRESH_MS) load();
+      if (Date.now() - lastFetch >= REFRESH_MS || gameDay(Date.now()) !== gameDay(lastFetch)) load();
     };
     const interval = window.setInterval(refresh, 60_000);
     document.addEventListener('visibilitychange', refresh);
@@ -86,12 +96,17 @@ export function useRelicHunter() {
   }, [attempt]);
 
   function retry() {
-    setState({ status: 'loading' });
+    setState((current) => (current.status === 'found' ? { ...current, refreshFailed: false } : { status: 'loading' }));
     setAttempt((n) => n + 1);
   }
-  const shown: { status: 'loading' | 'unknown' | 'error' } | { status: 'found'; sighting: Sighting } =
-    state.status === 'found'
-      ? { status: 'found', sighting: { ...state.sighting, seen: ago(state.sighting.seenAt, now) } }
-      : state;
-  return { state: shown, retry };
+  if (state.status !== 'found') return { state, retry };
+  const { sighting } = state;
+  return {
+    state: {
+      ...state,
+      beforeReset: gameDay(sighting.seenAt ?? sighting.fetchedAt) < gameDay(now),
+      sighting: { ...sighting, seen: ago(sighting.seenAt, now) },
+    },
+    retry,
+  };
 }

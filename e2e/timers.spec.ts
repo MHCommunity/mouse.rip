@@ -47,3 +47,14 @@ test('the home page writes out when each stage ends and when the day resets', as
   await expect(card).toContainText(/ends in 2h 0m\s*\(\w{3} \d{1,2}:\d{2}/);
   await expect(page.getByText(/Daily reset in 10h 0m \(\w{3} \d{1,2}:\d{2}/)).toBeVisible();
 });
+
+test('expired timers never show a past reset or a blank list while refreshing', async ({ page }) => {
+  const data = timers();
+  await page.clock.install({ time: new Date(data.now) });
+  await page.route('https://api.mouse.rip/timers', (route) => route.fulfill({ json: data }));
+  await page.goto('/');
+  await expect(page.getByText('Forbidden Grove')).toBeVisible();
+  await page.clock.fastForward(27 * 3_600_000);
+  await expect(page.getByText(/Daily reset in/)).toHaveCount(0);
+  await expect(page.getByText('Location timers are unavailable right now.')).toBeVisible();
+});

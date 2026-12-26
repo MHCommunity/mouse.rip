@@ -220,6 +220,13 @@ describe('timers', () => {
     expect(stagesAt(timer, at('2026-01-03T00:00:00Z'))).toBeNull();
   });
 
+  test('a future stage is not current before it starts, even in a gap', () => {
+    const gap = { ...timer, upcoming: timer.upcoming.slice(1) };
+    expect(stagesAt(timer, at('2025-12-31T23:59:59Z'))).toBeNull();
+    expect(stagesAt(gap, at('2026-01-01T10:00:00Z'))).toBeNull();
+    expect(stagesAt(timer, at('2026-01-01T10:00:00Z'))?.current.name).toBe('Knight');
+  });
+
   test('formatCountdown', () => {
     expect(formatCountdown(-5000)).toBe('0m');
     expect(formatCountdown(42 * 60_000)).toBe('42m');

@@ -6,6 +6,7 @@ import { useRelicHunter } from '@/lib/use-relic-hunter';
 import { GameImage } from '@/components/game-image';
 import { Link } from '@/components/site-link';
 import { locationImageUrl } from '@/lib/image-urls';
+import { LoadFailed } from '@/components/load-failed';
 import { HEADLINE_PANEL } from '@/components/panel';
 
 /** The card shows only where she is: the location's picture, its name, and when she was last seen. */
@@ -17,7 +18,7 @@ function Card({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function RelicHunterLive({ locationIds }: { locationIds: string[] }) {
+export function RelicHunterLive({ locationIds }: { locationIds: Record<string, string> }) {
   const { state, retry } = useRelicHunter();
 
   if (state.status === 'loading') {
@@ -36,20 +37,20 @@ export function RelicHunterLive({ locationIds }: { locationIds: string[] }) {
 
   if (state.status === 'found') {
     const { sighting } = state;
-    const slug = sighting.id.replaceAll('_', '-');
+    const slug = Object.hasOwn(locationIds, sighting.id) ? locationIds[sighting.id] : null;
     return (
       <Card>
         <div className="flex items-center gap-4">
           {sighting.hasImage && (
             <GameImage
-              src={locationImageUrl(sighting.id)}
+              src={locationImageUrl(slug ?? sighting.id)}
               alt=""
               className="size-14 shrink-0 rounded-lg object-cover ring-1 ring-zinc-950/5 dark:ring-white/10"
             />
           )}
           <div className="min-w-0">
             <div className="mt-0.5 text-xl font-semibold tracking-tight wrap-anywhere text-zinc-900 sm:text-2xl dark:text-white">
-              {locationIds.includes(slug) ? (
+              {slug ? (
                 <Link
                   href={`/locations/${slug}`}
                   className="underline decoration-zinc-300 underline-offset-4 hover:text-pink-700 hover:decoration-pink-700 dark:decoration-zinc-600 dark:hover:text-pink-300 dark:hover:decoration-pink-300"
@@ -60,6 +61,16 @@ export function RelicHunterLive({ locationIds }: { locationIds: string[] }) {
                 sighting.name
               )}
             </div>
+            {state.beforeReset && (
+              <p className="mt-1 text-sm text-amber-800 dark:text-amber-300">
+                This sighting was before the daily reset.
+              </p>
+            )}
+            {state.refreshFailed && (
+              <LoadFailed className="mt-1 text-sm text-(--muted)" retry={retry}>
+                Couldn’t refresh the sighting.
+              </LoadFailed>
+            )}
             {sighting.seen && (
               <div className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">Last seen {sighting.seen}</div>
             )}
@@ -74,16 +85,9 @@ export function RelicHunterLive({ locationIds }: { locationIds: string[] }) {
       {state.status === 'unknown' ? (
         <p className="text-sm text-zinc-600 dark:text-zinc-400">No sighting reported yet.</p>
       ) : (
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          Couldn't load her current location.{' '}
-          <button
-            type="button"
-            onClick={retry}
-            className="font-medium text-pink-700 underline underline-offset-2 hover:text-pink-900 dark:text-pink-300 dark:hover:text-pink-200"
-          >
-            Try again
-          </button>
-        </p>
+        <LoadFailed className="text-sm text-zinc-600 dark:text-zinc-400" retry={retry}>
+          Couldn't load her current location.
+        </LoadFailed>
       )}
     </Card>
   );

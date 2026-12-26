@@ -34,11 +34,18 @@ export function timerLocationHref(timer: LocationTimer): string {
 }
 
 /** A date the countdowns can count to. */
-const isTime = (value: unknown) => typeof value === 'string' && Number.isFinite(Date.parse(value));
+const isTime = (value: unknown): value is string => typeof value === 'string' && Number.isFinite(Date.parse(value));
 
 const isStage = (stage: unknown): stage is TimerStage => {
-  const { name, starts_at, ends_at } = (stage ?? {}) as Record<string, unknown>;
-  return typeof name === 'string' && isTime(starts_at) && isTime(ends_at);
+  const { name, starts_at, ends_at, note, power_type } = (stage ?? {}) as Record<string, unknown>;
+  return (
+    typeof name === 'string' &&
+    isTime(starts_at) &&
+    isTime(ends_at) &&
+    Date.parse(starts_at) < Date.parse(ends_at) &&
+    (note == null || typeof note === 'string') &&
+    (power_type == null || typeof power_type === 'string')
+  );
 };
 
 function isTimersResponse(data: unknown): data is TimersResponse {
@@ -46,6 +53,7 @@ function isTimersResponse(data: unknown): data is TimersResponse {
   return (
     isTime(daily_reset?.at) &&
     Array.isArray(locations) &&
+    locations.length > 0 &&
     locations.every(
       (timer) =>
         typeof timer?.id === 'string' &&
@@ -57,24 +65,30 @@ function isTimersResponse(data: unknown): data is TimersResponse {
   );
 }
 
-let cached: Promise<TimersResponse> | null = null;
+let cached: TimersResponse | null = null;
+let pending: Promise<TimersResponse> | null = null;
+
+function needsRefresh(data: TimersResponse, now: number) {
+  return Date.parse(data.daily_reset.at) <= now || data.locations.some((timer) => !stagesAt(timer, now)?.next.length);
+}
 
 /** Shared across every timer on the page; dropped after a failure so the next caller retries. */
 function loadTimers(force = false): Promise<TimersResponse> {
-  if (!cached || force) {
-    cached = fetch('https://api.mouse.rip/timers', { signal: AbortSignal.timeout(10_000) })
+  if (!pending && !force && cached && !needsRefresh(cached, Date.now())) return Promise.resolve(cached);
+  if (!pending) {
+    pending = fetch('https://api.mouse.rip/timers', { signal: AbortSignal.timeout(10_000) })
       .then((response) => (response.ok ? (response.json() as Promise<unknown>) : Promise.reject(response)))
       .then((data) => {
         // The components read these without checking, so a response that has lost them counts as a failed load.
         if (!isTimersResponse(data)) throw new Error('Unexpected timers response');
+        cached = data;
         return data;
       })
-      .catch((error) => {
-        cached = null;
-        throw error;
+      .finally(() => {
+        pending = null;
       });
   }
-  return cached;
+  return pending;
 }
 
 /**
@@ -83,7 +97,7 @@ function loadTimers(force = false): Promise<TimersResponse> {
  */
 export function stagesAt(timer: LocationTimer, now: number): { current: TimerStage; next: TimerStage[] } | null {
   const stages = [timer.current, ...timer.upcoming];
-  const index = stages.findIndex((stage) => Date.parse(stage.ends_at) > now);
+  const index = stages.findIndex((stage) => Date.parse(stage.starts_at) <= now && Date.parse(stage.ends_at) > now);
   if (index === -1) return null;
   return { current: stages[index], next: stages.slice(index + 1) };
 }
@@ -107,6 +121,7 @@ export function useTimers(): { state: TimersState; now: number } {
         (data) => {
           if (!active) return;
           dataRef.current = data;
+          setNow(Date.now());
           setState({ status: 'ready', data });
         },
         // Keep showing what we had if a refresh fails.
@@ -126,10 +141,8 @@ export function useTimers(): { state: TimersState; now: number } {
         load(false);
         return;
       }
-      const stale =
-        data.locations.some((timer) => !stagesAt(timer, time)?.next.length) || Date.parse(data.daily_reset.at) <= time;
       // At most one refresh a minute, however stale.
-      if (stale && time - lastFetch > 60_000) {
+      if (time - lastFetch >= 60_000 && needsRefresh(data, time)) {
         lastFetch = time;
         load(true);
       }

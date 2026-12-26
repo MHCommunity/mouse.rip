@@ -74,7 +74,7 @@ export function TimersStrip() {
     <section aria-labelledby="timers-heading" className={styles.timers}>
       <div className={styles.sectionHead}>
         <h2 id="timers-heading">Location timers</h2>
-        {reset && (
+        {reset && Date.parse(reset) > now && (
           <p className={styles.reset}>
             <ArrowPathIcon width={16} />{' '}
             <span>
@@ -86,7 +86,8 @@ export function TimersStrip() {
           </p>
         )}
       </div>
-      {state.status === 'error' ? (
+      {state.status === 'error' ||
+      (state.status === 'ready' && !state.data.locations.some((timer) => stagesAt(timer, now))) ? (
         <p role="status">Location timers are unavailable right now.</p>
       ) : (
         <ul aria-busy={state.status === 'loading'} className={styles.rotations}>
@@ -110,6 +111,7 @@ export function RelicTracker() {
           <p>
             Last seen in <b>{state.sighting.name}</b>
             {state.sighting.seen && ', ' + state.sighting.seen}
+            {state.beforeReset ? ' (before the daily reset)' : state.refreshFailed && ' (refresh failed)'}
           </p>
         ) : (
           <p>{state.status === 'loading' ? 'Checking sightings…' : 'Check sightings and riddles'}</p>
