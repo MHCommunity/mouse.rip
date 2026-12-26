@@ -1,9 +1,10 @@
 'use client';
 
+import { LoadFailed } from '@/components/load-failed';
 import React, { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ItemPicker } from '@/components/item-picker';
-import { type View, lookups, lootTable, type Choice, type Lookup } from '@/lib/hunt-data';
+import { type View, indexChoices, lookups, lootTable, type Choice, type Lookup } from '@/lib/hunt-data';
 import { choicesUrl, periodsUrl, recordsUrl, results, toChoices, toDrops, toPeriods } from '@/lib/mhct';
 import { huntTools } from '@/lib/hunt-tools';
 import { loadItemIndex, loadMouseIndex } from '@/lib/client-index';
@@ -44,28 +45,29 @@ function useRecords<T>(url: string | null, convert: (data: unknown) => T) {
   };
 }
 
-function LoadFailed({ children, retry }: { children: React.ReactNode; retry: () => void }) {
-  return (
-    <p role="alert" className="text-sm text-destructive">
-      {children}{' '}
-      <button type="button" className={action} onClick={retry}>
-        Try again
-      </button>
-    </p>
-  );
-}
-
 function Load<T>({
   url,
   convert,
+  onRetry,
   children,
 }: {
   url: string;
   convert: (data: unknown) => T;
+  onRetry: () => void;
   children: (data: T) => React.ReactNode;
 }) {
   const { loaded, failed, retry } = useRecords<T>(url, convert);
-  if (failed) return <LoadFailed retry={retry}>Couldn’t load records from MHCT.</LoadFailed>;
+  if (failed)
+    return (
+      <LoadFailed
+        retry={() => {
+          onRetry();
+          retry();
+        }}
+      >
+        Couldn’t load records from MHCT.
+      </LoadFailed>
+    );
   if (!loaded)
     return (
       <p role="status" className="text-sm text-muted-foreground">
@@ -89,21 +91,23 @@ const PAIRED: Partial<Record<Lookup, Lookup>> = {
  */
 function usePairedLinks(kind: Lookup) {
   const other = PAIRED[kind];
-  const [ids, setIds] = useState<Map<string, string>>();
+  const [lookup, setLookup] = useState<ReturnType<typeof indexChoices>>();
   useEffect(() => {
     if (!other) return;
     const controller = new AbortController();
     void fetch(choicesUrl(other), { signal: controller.signal })
       .then(async (response) => (response.ok ? toChoices(await response.json()) : []))
       .then((choices) => {
-        if (!controller.signal.aborted) setIds(new Map(choices.map((choice) => [choice.name, choice.value])));
+        if (controller.signal.aborted) return;
+        const find = indexChoices(choices);
+        setLookup(() => find);
       })
       .catch(() => {});
     return () => controller.abort();
   }, [other]);
-  if (!other || !ids) return undefined;
+  if (!other || !lookup) return undefined;
   return (name: string) => {
-    const id = ids.get(name);
+    const id = lookup(name)?.value;
     return id ? '/' + huntTools[other].slug + '?id=' + encodeURIComponent(id) : undefined;
   };
 }
@@ -121,23 +125,19 @@ function useSitePage(kind: Lookup, choice: Choice | undefined) {
   useEffect(() => {
     if (!name) return;
     let alive = true;
-    const mice = kind === 'mouse' || kind === 'mousemaps' ? loadMouseIndex() : Promise.resolve([]);
-    const items = kind === 'mouse' ? Promise.resolve([]) : loadItemIndex();
+    // A clue can be a mouse or an item. Only consult both indexes when MHCT doesn't tell us which.
+    const mice =
+      kind === 'mouse' || (kind === 'mousemaps' && pageKind !== 'item') ? loadMouseIndex() : Promise.resolve([]);
+    const items = kind === 'mouse' || pageKind === 'mouse' ? Promise.resolve([]) : loadItemIndex();
     void Promise.all([mice, items])
       .then(([mouseList, itemList]) => {
         if (!alive) return;
-        const mouse =
-          pageKind === 'item'
-            ? undefined
-            : type
-              ? mouseList.find((entry) => entry.type === type)
-              : mouseList.find((entry) => entry.name === name || entry.name === name + ' Mouse');
-        const item =
-          pageKind === 'mouse'
-            ? undefined
-            : type
-              ? itemList.find((entry) => entry.type === type)
-              : itemList.find((entry) => entry.name === name);
+        const mouse = type
+          ? mouseList.find((entry) => entry.type === type)
+          : mouseList.find((entry) => entry.name === name || entry.name === name + ' Mouse');
+        const item = type
+          ? itemList.find((entry) => entry.type === type)
+          : itemList.find((entry) => entry.name === name);
         const page = mouse
           ? { href: '/mice/' + mouse.type.replaceAll('_', '-'), title: mouse.name }
           : item
@@ -183,6 +183,10 @@ function LookupForm({ kind, timed = false }: { kind: Lookup; timed?: boolean }) 
     if (picked.current) setSpoken(text);
   }, []);
   const pickerRef = useRef<HTMLDivElement>(null);
+  // These buttons stay mounted during a retry. Focusing the field itself would open the list.
+  function focusPicker(index = 0) {
+    pickerRef.current?.querySelectorAll<HTMLButtonElement>('button[aria-haspopup="listbox"]')[index]?.focus();
+  }
   function update(name: string, value: string) {
     picked.current = true;
     setSpoken('');
@@ -192,7 +196,13 @@ function LookupForm({ kind, timed = false }: { kind: Lookup; timed?: boolean }) 
     window.history.replaceState(null, '', url);
   }
   const url = recordsUrl(kind, id, timed ? time : undefined);
-  const showAllTime = timed && time !== 'all_time' ? () => update('time', '') : undefined;
+  const showAllTime =
+    timed && time !== 'all_time'
+      ? () => {
+          focusPicker(1);
+          update('time', '');
+        }
+      : undefined;
   const linkFor = usePairedLinks(kind);
   const page = useSitePage(kind, valid ? options?.find((o) => o.value === id) : undefined);
   return (
@@ -223,9 +233,23 @@ function LookupForm({ kind, timed = false }: { kind: Lookup; timed?: boolean }) 
           />
         )}
       </div>
-      {choices.failed && <LoadFailed retry={choices.retry}>Couldn’t load records from MHCT.</LoadFailed>}
+      {choices.failed && (
+        <LoadFailed
+          retry={() => {
+            focusPicker();
+            choices.retry();
+          }}
+        >
+          Couldn’t load records from MHCT.
+        </LoadFailed>
+      )}
       {periodChoices.failed && (
-        <LoadFailed retry={periodChoices.retry}>
+        <LoadFailed
+          retry={() => {
+            focusPicker(1);
+            periodChoices.retry();
+          }}
+        >
           Couldn’t load time periods. Only all-time results are available.
         </LoadFailed>
       )}
@@ -244,11 +268,7 @@ function LookupForm({ kind, timed = false }: { kind: Lookup; timed?: boolean }) 
             options={options}
             choose={(value) => {
               update('id', value);
-              // The examples go once something is picked, taking focus with them. The picker's "show options"
-              // button keeps focus nearby without opening the list the way the field would.
-              requestAnimationFrame(() =>
-                pickerRef.current?.querySelector<HTMLButtonElement>('button[aria-haspopup="listbox"]')?.focus(),
-              );
+              focusPicker();
             }}
           />
         ) : (
@@ -277,7 +297,7 @@ function LookupForm({ kind, timed = false }: { kind: Lookup; timed?: boolean }) 
       {valid &&
         validTime &&
         (kind === 'loot' ? (
-          <Load url={url} convert={toDrops}>
+          <Load url={url} onRetry={focusPicker} convert={toDrops}>
             {(rows) => {
               const data = lootTable(rows);
               return (
@@ -289,7 +309,7 @@ function LookupForm({ kind, timed = false }: { kind: Lookup; timed?: boolean }) 
             }}
           </Load>
         ) : (
-          <Load url={url} convert={(data) => results(kind, data)}>
+          <Load url={url} onRetry={focusPicker} convert={(data) => results(kind, data)}>
             {(data) => (
               <>
                 <Count rows={data.rows.length} say={say} />

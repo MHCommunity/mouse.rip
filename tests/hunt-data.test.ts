@@ -141,3 +141,121 @@ test('each MHCT tool name leads to a local destination in site search', async ()
     ).toContain(path);
   }
 });
+
+test('scavenger quantities leave years in item names and accept copied map lists', () => {
+  const options = [
+    { name: '2017 Charm', value: '2262' },
+    { name: "King's Coin", value: '5' },
+    { name: 'Scrap Metal', value: '246' },
+    { name: 'Charm', value: '6' },
+  ];
+  expect(matchItems('2017 Charm (1/2)\n2017 Charm x3\n1. King’s Coin × 2\n2) 4 × Scrap   Metal', options)).toEqual({
+    items: options.slice(0, 3),
+    unknown: [],
+  });
+});
+
+test('malformed MHCT rows fail the lookup instead of displaying an empty name or a false count', () => {
+  expect(() => toChoices([{ name: 'Missing ID' }])).toThrow();
+  expect(() => toChoices([{ mhct_id: 123 }])).toThrow();
+  expect(() => toDrops([{}])).toThrow();
+  expect(() => toDrops([{ ...drop, drop_pct: null }])).toThrow();
+  expect(() => results('mouse', [{ ...hunt, rate: 'unknown' }])).toThrow();
+  expect(() => results('map', [{ mouse: 'Toy', rate: 100, total_maps: 5 }])).toThrow();
+  expect(toDrops([{ ...drop, drop_pct: '12.5', stage: null }])[0].drop_pct).toBe(12.5);
+});
+
+test('alternate loot names match one item and keep its game type', () => {
+  const choices = toChoices([
+    { mhct_id: 175, name: 'Bolt of Cloth', type: 'bolt_of_cloth_craft_item' },
+    { mhct_id: 175, name: 'Bolts of Cloth', type: null },
+    { mhct_id: 175, name: 'Bolts of Cloth', type: null },
+  ]);
+  expect(choices).toEqual([
+    {
+      name: 'Bolt of Cloth',
+      value: '175',
+      type: 'bolt_of_cloth_craft_item',
+      kind: 'item',
+      aliases: ['Bolts of Cloth'],
+    },
+  ]);
+  expect(matchItems('2 Bolts of Cloth\nBolt of Cloth (1/2)', choices)).toEqual({
+    items: choices,
+    unknown: [],
+  });
+});
+
+test('scavenger checks grouped quantities and progress without stripping commas from names', () => {
+  const options = [
+    { name: 'Scrap Metal', value: '1' },
+    { name: '2017 Charm', value: '2' },
+    { name: 'One, Two', value: '3' },
+  ];
+  expect(matchItems('1,200 × Scrap Metal\r2017 Charm (1,002/1,500)\rOne, Two x1,000', options)).toEqual({
+    items: options,
+    unknown: [],
+  });
+  expect(matchItems('1,2 × Scrap Metal', options).items).toEqual([]);
+});
+
+test('an alias never overrides an exact name or guesses between two items', () => {
+  const cloth = { name: 'Cloth', value: '1' };
+  const options = [
+    cloth,
+    { name: 'Silk', value: '2', aliases: ['Cloth', 'Fabric'] },
+    { name: 'Cotton', value: '3', aliases: ['Fabric'] },
+  ];
+  expect(matchItems('Cloth\n2 Fabric', options)).toEqual({ items: [cloth], unknown: ['2 Fabric'] });
+});
+
+test('impossible sample counts and rates go to retry', () => {
+  expect(() => toDrops([{ ...drop, total_catches: -1 }])).toThrow();
+  expect(() => toDrops([{ ...drop, total_catches: 3.5 }])).toThrow();
+  expect(() => toDrops([{ ...drop, drop_pct: 101 }])).toThrow();
+  expect(() => results('mouse', [{ ...hunt, rate: 10001 }])).toThrow();
+  expect(() => results('map', [{ mouse: 'Toy', rate: 100, seen_maps: 6, total_maps: 5 }])).toThrow();
+});
+
+test('single-open chances are independent of missing quantity ranges and currency prices', () => {
+  const reward = {
+    item: 'Gouda',
+    total: 10,
+    total_items: 20,
+    single_opens: 10,
+    times_with_any: 5,
+    item_gold_value: 30,
+  };
+  const result = results('convertible', [reward]);
+  expect(result.rows[0]).toEqual(['Gouda', 2, 50, null, 60, null]);
+  expect(result.summary).toBe('Average value per open: 60 gold');
+  expect(results('convertible', [{ ...reward, item_gold_value: null, item_sb_value: 0.2 }]).summary).toBe(
+    'Average value per open: 0.4 SUPER|brie+',
+  );
+  expect(() => results('convertible', [{ ...reward, times_with_any: 11 }])).toThrow();
+});
+
+test('quantity prefixes preserve a parenthesized year even when the unnumbered item exists', () => {
+  const options = [
+    { name: 'Defeat the Frost King', value: '1' },
+    { name: 'Defeat the Frost King (2025)', value: '2' },
+    { name: 'Rescue the SUPER|brie+ Factory! (2025)', value: '3' },
+  ];
+  expect(matchItems('1,200 × Defeat the Frost King (2025)\n2 Rescue the SUPER|brie+ Factory! (2025)', options)).toEqual(
+    {
+      items: options.slice(1),
+      unknown: [],
+    },
+  );
+});
+
+test('an X starting the item name survives a pasted count', () => {
+  const options = [
+    { name: 'XL Winter Supply Kit', value: '1' },
+    { name: 'L Winter Supply Kit', value: '2' },
+  ];
+  expect(matchItems('3 XL Winter Supply Kit (1/5)\n3xXL Winter Supply Kit', options)).toEqual({
+    items: [options[0]],
+    unknown: [],
+  });
+});

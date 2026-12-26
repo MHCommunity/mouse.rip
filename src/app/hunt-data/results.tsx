@@ -7,15 +7,15 @@ import { SearchField } from '@/components/field-guide/search-field';
 import { Link } from '@/components/site-link';
 import { Place } from './place';
 import { SectionHeading } from '@/components/section-heading';
-import type { Cell, DataSet } from '@/lib/hunt-data';
+import { SMALL_SAMPLE, type Cell, type DataSet } from '@/lib/hunt-data';
+import { useResultFocus } from '@/lib/use-result-focus';
 
 /** A text button or link inside a sentence, with a full-size touch area. */
 export const action = 'tap-area source-link';
+const byName = new Intl.Collator('en', { numeric: true });
 const formatter = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
 /** For rates too small for two decimals: 0.0000002, never 2.0e-7. */
 const small = new Intl.NumberFormat('en-US', { maximumSignificantDigits: 2 });
-/** Below this many hunts a rate can swing a long way, so those rows go last when ranked by rate. */
-const SMALL_SAMPLE = 100;
 function display(value: Cell, percent: boolean) {
   if (typeof value !== 'number') return value || '—';
   const amount = value > 0 && value < 0.01 ? small.format(value) : formatter.format(value);
@@ -30,11 +30,12 @@ function RateList({ title, rows, loot }: { title: string; rows: Cell[][]; loot: 
       className="divide-y divide-(--line) rounded-xl border border-(--line) bg-(--panel) shadow-(--lift)"
     >
       {rows.map(([location, stage, cheese, rate, margin, ...sample], i) => {
-        const [quantity, , perHunt, catches, hunts] = loot ? sample : [null, null, null, null, sample[0]];
+        const [quantity, perCatch, perHunt, catches, hunts] = loot ? sample : [null, null, null, null, sample[0]];
         const small = typeof hunts === 'number' && hunts < SMALL_SAMPLE;
         return (
           <li
             key={i}
+            tabIndex={-1}
             className={
               'grid items-center gap-x-6 gap-y-2 p-4 text-sm sm:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_auto] lg:px-5' +
               (small ? ' bg-(--paper)' : '')
@@ -59,7 +60,8 @@ function RateList({ title, rows, loot }: { title: string; rows: Cell[][]; loot: 
             </div>
             {loot && (
               <p className="text-xs text-(--muted) sm:col-span-3 sm:pl-14">
-                {display(quantity, false)} per drop · {display(perHunt, false)} per hunt
+                {display(quantity, false)} per drop · {display(perHunt, false)} per hunt · {display(perCatch, false)}{' '}
+                per catch
               </p>
             )}
           </li>
@@ -84,6 +86,7 @@ export function Results({
   const search = useRef<HTMLInputElement>(null);
   const [filter, setFilter] = useState('');
   const [limit, setLimit] = useState(25);
+  const { listRef, focusNext } = useResultFocus<HTMLElement>(limit, 'ul > li, tbody > tr');
   const [sort, setSort] = useState({ column: data.sort ?? -1, direction: -1 });
   const { title, note, summary, columns, rows } = data;
   const hunts = columns.indexOf('Hunts');
@@ -99,7 +102,7 @@ export function Results({
     );
   };
   function orderBy(column: number) {
-    const numeric = rows.some((row) => typeof row[column] === 'number');
+    const numeric = columns[column] === 'Quantity' || rows.some((row) => typeof row[column] === 'number');
     setSort({ column, direction: sort.column === column ? -sort.direction : numeric ? -1 : 1 });
   }
   // Compact text, as the items and mice lists match: "kings arms" finds King's Arms.
@@ -120,14 +123,11 @@ export function Results({
         if (order) return sort.direction * order;
       }
       return (
-        sort.direction *
-        (typeof x === 'number' && typeof y === 'number'
-          ? x - y
-          : String(x).localeCompare(String(y), 'en', { numeric: true }))
+        sort.direction * (typeof x === 'number' && typeof y === 'number' ? x - y : byName.compare(String(x), String(y)))
       );
     });
   return (
-    <section className="min-w-0 space-y-3">
+    <section ref={listRef} className="min-w-0 space-y-3">
       <SectionHeading>{title}</SectionHeading>
       {!rows.length ? (
         <div>
@@ -203,7 +203,7 @@ export function Results({
                 <div className="lg:hidden">
                   <ul aria-label={title} className="mt-4 divide-y divide-(--line)">
                     {matches.slice(0, limit).map((row, i) => (
-                      <li key={i} className="py-4">
+                      <li key={i} tabIndex={-1} className="py-4">
                         <p className="font-semibold">{name(row[0])}</p>
                         <dl className="mt-2 grid grid-cols-2 gap-x-5 gap-y-2 text-sm tabular-nums sm:grid-cols-3">
                           {columns.slice(1).map(
@@ -252,7 +252,7 @@ export function Results({
                   </thead>
                   <tbody>
                     {matches.slice(0, limit).map((row, i) => (
-                      <tr key={i} className="border-t border-(--line)">
+                      <tr key={i} tabIndex={-1} className="border-t border-(--line)">
                         {row.map((cell, j) => (
                           <td className="px-3 py-2 whitespace-nowrap" key={columns[j]}>
                             {j === 0 ? name(cell) : display(cell, columns[j].endsWith('%'))}
@@ -266,7 +266,14 @@ export function Results({
             </>
           )}
           {matches.length > limit && (
-            <button className={action} onClick={() => setLimit(limit + 50)}>
+            <button
+              type="button"
+              className={action}
+              onClick={(event) => {
+                if (event.detail === 0) focusNext();
+                setLimit(limit + 50);
+              }}
+            >
               Show more ({limit} of {matches.length.toLocaleString('en-US')})
             </button>
           )}

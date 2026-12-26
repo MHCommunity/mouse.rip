@@ -10,7 +10,7 @@ export type Lookup = keyof typeof lookups;
 export type View = Lookup | 'scavenger';
 
 /** A picker entry: MHCT's name and ID, and the game's type for the mice and items the game knows. */
-export type Choice = { name: string; value: string; type?: string; kind?: 'mouse' | 'item' };
+export type Choice = { name: string; value: string; aliases?: string[]; type?: string; kind?: 'mouse' | 'item' };
 export type Cell = string | number | null;
 export type DataSet = {
   title: string;
@@ -81,22 +81,65 @@ export function quantity(low: number | null, high: number | null) {
   return low === high ? low : `${low}–${high}`;
 }
 
-export function matchItems(text: string, options: Choice[]) {
-  const index = new Map(options.map((item) => [item.name.toLowerCase(), item]));
+/** Keep years and punctuation that distinguish items, while accepting typographic apostrophes and extra spaces. */
+function itemKey(name: string) {
+  return name.toLowerCase().replace(/[‘’]/g, "'").replace(/\s+/g, ' ').trim();
+}
+
+/** A primary name takes precedence over aliases. Ambiguous names have no safe destination. */
+export function indexChoices(options: Choice[]) {
+  const names = new Map<string, Choice | null>();
+  function add(name: string, item: Choice) {
+    const key = itemKey(name);
+    const previous = names.get(key);
+    names.set(key, previous === undefined || previous?.value === item.value ? item : null);
+  }
+  for (const item of options) add(item.name, item);
+  const primary = new Set(names.keys());
+  for (const item of options) {
+    for (const alias of item.aliases ?? []) {
+      if (!primary.has(itemKey(alias))) add(alias, item);
+    }
+  }
+  return (name: string) => names.get(itemKey(name));
+}
+
+const amount = String.raw`(?:\d{1,3}(?:,\d{3})+|\d+)`;
+const trailingCount = new RegExp(String.raw`\s+(?:[x×]\s*${amount}|\(${amount}(?:\s*\/\s*${amount})?\))$`);
+const leadingCount = new RegExp(String.raw`^${amount}\s+`);
+const multiplier = new RegExp(String.raw`^${amount}\s*[x×]\s*`);
+
+export function matchItems(text: string, options: Choice[] | ReturnType<typeof indexChoices>) {
+  const lookup = Array.isArray(options) ? indexChoices(options) : options;
   const matched = new Set<Choice>();
   const unknown = new Set<string>();
-  for (const line of text.split(/\r?\n/)) {
-    const name = line.trim().replace(/^[-•*]\s*/, '');
+  for (const line of text.split(/[\r\n]+/)) {
+    const name = line.trim().replace(/^(?:[-•*]|\d+[.)]\s)\s*/, '');
     if (!name) continue;
-    const key = name.toLowerCase();
-    const item =
-      index.get(key) ??
-      index.get(key.replace(/^\d+(?:\s*x\s*|\s+)/, '').replace(/\s+(?:x\s*\d+|\(\d+(?:\/\d+)?\))$/, ''));
+    const key = itemKey(name);
+    // A year can belong to either end of a name. Try removing just one count before stripping both.
+    const bare = key.replace(trailingCount, '');
+    // "3 XL Winter Supply Kit" starts with a count, but the X belongs to the item.
+    const candidates = new Set([
+      key,
+      bare,
+      key.replace(leadingCount, ''),
+      key.replace(multiplier, ''),
+      bare.replace(leadingCount, ''),
+      bare.replace(multiplier, ''),
+    ]);
+    let item;
+    for (const candidate of candidates) {
+      item = lookup(candidate);
+      if (item !== undefined) break;
+    }
     if (item) matched.add(item);
     else unknown.add(name);
   }
   return { items: [...matched], unknown: [...unknown] };
 }
+
+export const SMALL_SAMPLE = 100;
 
 export function groupDrops(results: { name: string; drops: Drop[] }[]) {
   const groups = new Map<string, { location: string; stage: string; items: Map<string, Drop[]> }>();

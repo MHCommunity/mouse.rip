@@ -23,17 +23,51 @@ function rows(data: unknown): Row[] {
   return data as Row[];
 }
 
-const num = (value: unknown) => (typeof value === 'number' ? value : Number(value));
-const str = (value: unknown) => (typeof value === 'string' ? value : '');
+// Bad records should reach the retry state. A null count is not zero, and a missing count would display NaN.
+function num(value: unknown): number {
+  const n = typeof value === 'string' && value.trim() ? Number(value) : value;
+  if (typeof n !== 'number' || !Number.isFinite(n)) throw new TypeError('Invalid MHCT number');
+  return n;
+}
+
+function sampleCount(value: unknown, max = Number.MAX_SAFE_INTEGER) {
+  const n = num(value);
+  if (!Number.isSafeInteger(n) || n < 0 || n > max) throw new TypeError('Invalid MHCT count');
+  return n;
+}
+
+function rate(value: unknown, max: number) {
+  const n = num(value);
+  if (n < 0 || n > max) throw new TypeError('Invalid MHCT rate');
+  return n;
+}
+
+function str(value: unknown): string {
+  if (typeof value !== 'string') throw new TypeError('Invalid MHCT text');
+  return value;
+}
+
 const orNull = (value: unknown) => (value === null || value === undefined ? null : num(value));
 
-/** A lookup's picker entries. `type` is the game's, for the mice and items the game knows. */
+/** MHCT lists some loot twice, e.g. "Bolt of Cloth" and "Bolts of Cloth", under the same lookup ID. */
 export function toChoices(data: unknown): Choice[] {
-  return rows(data).map((row) => ({
-    value: String(row.mhct_id),
-    name: str(row.name),
-    ...(typeof row.type === 'string' ? { type: row.type, kind: row.kind === 'mouse' ? 'mouse' : 'item' } : {}),
-  })) as Choice[];
+  const byId = new Map<string, Choice>();
+  for (const row of rows(data)) {
+    const id = num(row.mhct_id);
+    const name = str(row.name);
+    if (!Number.isSafeInteger(id) || id < 0 || !name.trim()) throw new TypeError('Invalid MHCT choice');
+    const value = String(id);
+    const choice = byId.get(value) ?? { value, name };
+    if (name !== choice.name && !choice.aliases?.includes(name)) {
+      (choice.aliases ??= []).push(name);
+    }
+    if (!choice.type && typeof row.type === 'string') {
+      choice.type = row.type;
+      choice.kind = row.kind === 'mouse' ? 'mouse' : 'item';
+    }
+    byId.set(value, choice);
+  }
+  return [...byId.values()];
 }
 
 /** "All Time" and "Last 3 Days" read as "All time" and "Last 3 days", like the rest of the site. */
@@ -51,17 +85,17 @@ export function toPeriods(data: unknown): Choice[] {
 
 const hunt = (row: Row) => ({
   location: str(row.location),
-  stage: str(row.stage),
+  stage: str(row.stage ?? ''),
   cheese: str(row.cheese),
-  total_hunts: num(row.total_hunts),
+  total_hunts: sampleCount(row.total_hunts),
 });
 
 export function toDrops(data: unknown): Drop[] {
   return rows(data).map((row) => ({
     ...hunt(row),
-    total_catches: num(row.total_catches),
-    total_drops: num(row.total_drops),
-    drop_pct: num(row.drop_pct),
+    total_catches: sampleCount(row.total_catches),
+    total_drops: sampleCount(row.total_drops),
+    drop_pct: rate(row.drop_pct, 100),
     min_amt: orNull(row.min_amt),
     max_amt: orNull(row.max_amt),
   }));
@@ -69,7 +103,7 @@ export function toDrops(data: unknown): Drop[] {
 
 export function results(kind: Exclude<Lookup, 'loot'>, data: unknown): DataSet {
   if (kind === 'mouse') {
-    const parsed = rows(data).map((row) => ({ ...hunt(row), rate: num(row.rate) }));
+    const parsed = rows(data).map((row) => ({ ...hunt(row), rate: rate(row.rate, 10_000) }));
     return {
       title: 'Attraction by location',
       note: 'Each result covers at least 100 hunts. The margin of error uses a 95% confidence level.',
@@ -86,12 +120,15 @@ export function results(kind: Exclude<Lookup, 'loot'>, data: unknown): DataSet {
     };
   }
   if (kind === 'map' || kind === 'mousemaps') {
-    const parsed = rows(data).map((row) => ({
-      name: str(kind === 'map' ? row.mouse : row.map),
-      rate: num(row.rate),
-      seen_maps: num(row.seen_maps),
-      total_maps: num(row.total_maps),
-    }));
+    const parsed = rows(data).map((row) => {
+      const total_maps = sampleCount(row.total_maps);
+      return {
+        name: str(kind === 'map' ? row.mouse : row.map),
+        rate: rate(row.rate, 10_000),
+        seen_maps: sampleCount(row.seen_maps, total_maps),
+        total_maps,
+      };
+    });
     // A map's clues all come from the same sample of maps, so its size goes in the note, not on every row.
     const sampled =
       kind === 'map' && parsed.length && parsed.every((r) => r.total_maps === parsed[0].total_maps)
@@ -116,9 +153,9 @@ export function results(kind: Exclude<Lookup, 'loot'>, data: unknown): DataSet {
   const parsed = rows(data)
     .map((row) => ({
       item: str(row.item),
-      total: num(row.total),
-      total_items: num(row.total_items),
-      single_opens: num(row.single_opens),
+      total: sampleCount(row.total),
+      total_items: sampleCount(row.total_items),
+      single_opens: sampleCount(row.single_opens),
       times_with_any: orNull(row.times_with_any),
       min_item_quantity: orNull(row.min_item_quantity),
       max_item_quantity: orNull(row.max_item_quantity),
@@ -137,7 +174,10 @@ export function results(kind: Exclude<Lookup, 'loot'>, data: unknown): DataSet {
   const table = parsed.map((r) => {
     const avg = r.total_items / r.total;
     const range = r.single_opens ? quantity(r.min_item_quantity, r.max_item_quantity) : null;
-    const chance = range !== null && r.times_with_any !== null ? (100 * r.times_with_any) / r.single_opens : null;
+    const chance =
+      r.single_opens && r.times_with_any !== null
+        ? (100 * sampleCount(r.times_with_any, r.single_opens)) / r.single_opens
+        : null;
     const value = r.item_gold_value ? avg * r.item_gold_value : null;
     const brie = r.item_sb_value ? avg * r.item_sb_value : null;
     gold += value ?? 0;
@@ -146,15 +186,18 @@ export function results(kind: Exclude<Lookup, 'loot'>, data: unknown): DataSet {
   });
   const whole = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
   const cheese = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
+  const goldText = gold ? `${whole.format(gold)} gold` : '';
+  const sbText = sb ? `${cheese.format(sb)} SUPER|brie+` : '';
+  const valueText = goldText && sbText ? `${goldText} (${sbText})` : goldText || sbText;
   const count = (n: number) => n.toLocaleString('en-US');
   return {
     title: forward ? 'Contents per open' : 'Sources of this item',
-    summary: gold ? `Average value per open: ${whole.format(gold)} gold (${cheese.format(sb)} SUPER|brie+)` : undefined,
+    summary: valueText ? `Average value per open: ${valueText}` : undefined,
     note:
       (opens
         ? `Based on ${count(opens.total)} ${opens.total === 1 ? 'open' : 'opens'}, ${count(opens.single_opens)} of them one at a time. `
         : '') +
-      (gold ? 'The value counts tradeable items only. ' : '') +
+      (valueText ? 'The value counts tradeable items only. ' : '') +
       'Chance and quantity range use single opens. The average includes bulk opens.',
     columns: [
       forward ? 'Item' : 'Convertible',

@@ -78,6 +78,7 @@ test('loot search survives reload and time changes', async ({ page }) => {
   await expect(page).toHaveURL(/time=3_days/);
   await page.getByRole('button', { name: 'Search all time' }).click();
   await expect(page).toHaveURL(/loot-drops\?id=246$/);
+  await expect(page.getByRole('button', { name: 'Show options for time period' })).toBeFocused();
   await expect(page.getByText('Catacombs', { exact: true })).toBeVisible();
 });
 
@@ -213,4 +214,157 @@ test.describe('on a touch screen', () => {
       .evaluate((input) => parseFloat(getComputedStyle(input).paddingRight));
     expect(field.x + field.width - padding).toBeLessThanOrEqual(clear.x);
   });
+});
+
+test('a failed scavenger lookup stays unknown and retries only that item', async ({ page }) => {
+  const requests: string[] = [];
+  await stubMhct(page, {
+    records: (_kind, id) => {
+      requests.push(id);
+      if (id === '3' && requests.filter((value) => value === id).length === 1) return [{ error: 'Unavailable' }];
+      const drop = {
+        location: 'Catacombs',
+        stage: null,
+        total_drops: 20,
+        total_hunts: 200,
+        total_catches: 100,
+        cheese: 'Gouda',
+        drop_pct: 20,
+      };
+      return [{ ...drop, total_hunts: 1, total_catches: 1, total_drops: 1, cheese: 'Brie', drop_pct: 100 }, drop];
+    },
+  });
+  await page.goto('/scavenger-map-planner');
+  const box = page.getByLabel('Paste one item per line');
+  await box.fill('1. Scrap Metal × 3\n2. Radioactive Sludge');
+  await page.getByRole('button', { name: 'Find hunting spots (2)' }).click();
+  await expect(page.getByText(/Couldn’t load Radioactive Sludge/)).toBeVisible();
+  await expect(page.getByText('1 of 1 item checked')).toBeVisible();
+  await expect(page.getByText(/Missing Radioactive/)).toHaveCount(0);
+  await expect(page.getByText('Gouda', { exact: true })).toBeVisible();
+  await expect(page.getByText('Brie', { exact: true })).toBeHidden();
+  await page.getByText('Other cheeses (1)').click();
+  await expect(page.getByText(/1 catch in 1 hunt · small sample/)).toBeVisible();
+  await page.getByRole('button', { name: 'Retry failed items' }).click();
+  await expect(page.getByText('2 of 2 items')).toBeVisible();
+  expect(requests.sort()).toEqual(['246', '3', '3']);
+  await page.getByRole('button', { name: 'Clear', exact: true }).click();
+  await expect(box).toBeFocused();
+});
+
+test('keyboard expansion reaches new hunting spots and loot records', async ({ page }) => {
+  await stubMhct(page, {
+    records: () =>
+      Array.from({ length: 30 }, (_, index) => ({
+        location: 'Area ' + (index + 1),
+        stage: null,
+        total_drops: 20,
+        total_hunts: 200,
+        total_catches: 100,
+        cheese: 'Gouda',
+        drop_pct: 20,
+      })),
+  });
+  await page.goto('/scavenger-map-planner');
+  await page.getByLabel('Paste one item per line').fill('Scrap Metal');
+  await page.getByRole('button', { name: 'Find hunting spots (1)' }).click();
+  await page.getByRole('button', { name: /Show more/ }).press('Enter');
+  await expect(page.locator('main details > summary').nth(10)).toBeFocused();
+  await page.goto('/loot-drops?id=246');
+  await page.getByRole('button', { name: /Show more/ }).press('Enter');
+  await expect(page.getByRole('list', { name: 'Drops by location' }).getByRole('listitem').nth(25)).toBeFocused();
+});
+
+for (const width of [390, 1280]) {
+  test('keyboard expansion uses the visible hunt records at ' + width + 'px', async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await stubMhct(page, {
+      ids: { mousemaps: [{ mhct_id: 5, name: 'Glazy', kind: 'mouse' }] },
+      records: () =>
+        Array.from({ length: 30 }, (_, i) => ({ map: 'Map ' + i, rate: 5000, seen_maps: 5, total_maps: 10 })),
+    });
+    await page.goto('/maps-by-clue?id=5');
+    await page.getByRole('button', { name: /Show more/ }).press('Enter');
+    const row =
+      width < 1024
+        ? page.getByRole('list', { name: 'Maps with this clue' }).getByRole('listitem')
+        : page.locator('main tbody tr');
+    await expect(row.nth(25)).toBeFocused();
+  });
+}
+
+test('singular and plural loot names search and count as one MHCT item', async ({ page }) => {
+  const ids = {
+    loot: [
+      { mhct_id: 175, name: 'Bolt of Cloth', kind: 'item', type: 'bolt_of_cloth_craft_item' },
+      { mhct_id: 175, name: 'Bolts of Cloth', kind: 'item', type: null },
+    ],
+  };
+  await stubMhct(page, { ids });
+  await page.goto('/loot-drops');
+  const item = page.getByRole('combobox', { name: 'Item', exact: true });
+  await item.fill('Bolts of Cloth');
+  await page.getByRole('option', { name: 'Bolt of Cloth', exact: true }).click();
+  await picked(page);
+  await expect(item).toHaveValue('Bolt of Cloth');
+  await expect(page.getByRole('link', { name: 'Go to the Bolt of Cloth page' })).toHaveAttribute(
+    'href',
+    '/items/bolt-of-cloth-craft-item',
+  );
+  await page.goto('/scavenger-map-planner');
+  await page.getByLabel('Paste one item per line').fill('2 Bolts of Cloth\nBolt of Cloth (1/2)');
+  await page.getByRole('button', { name: 'Find hunting spots (1)' }).click();
+  await expect(page.getByText('1 of 1 item')).toBeVisible();
+});
+
+test('loot quantities sort numerically and include the average per catch', async ({ page }) => {
+  await stubMhct(page, {
+    records: () =>
+      [
+        { location: 'Meadow', min_amt: 2, max_amt: 4, total_drops: 150 },
+        { location: 'Catacombs', min_amt: 10, max_amt: 12, total_drops: 550 },
+        { location: 'Laboratory', min_amt: 5, max_amt: 7, total_drops: 250 },
+      ].map((row) => ({ ...row, stage: null, cheese: 'Gouda', total_hunts: 200, total_catches: 100, drop_pct: 50 })),
+  });
+  await page.goto('/loot-drops?id=246');
+  const rows = page.getByRole('list', { name: 'Drops by location' }).getByRole('listitem');
+  await page.getByRole('combobox', { name: 'Sort by' }).selectOption({ label: 'Quantity' });
+  await expect(rows.nth(0)).toContainText('Catacombs');
+  await expect(rows.nth(1)).toContainText('Laboratory');
+  await expect(rows.nth(2)).toContainText('Meadow');
+  await expect(rows.nth(0)).toContainText('5.5 per catch');
+  await page.getByRole('button', { name: 'Descending ↓' }).click();
+  await expect(rows.nth(0)).toContainText('Meadow');
+  await expect(rows.nth(2)).toContainText('Catacombs');
+});
+
+test('impossible loot records are retryable without losing the chosen item', async ({ page }) => {
+  await stubMhct(page, {
+    records: () => [
+      { location: 'Meadow', cheese: 'Brie', total_hunts: 20, total_catches: 10, total_drops: 20, drop_pct: 120 },
+    ],
+  });
+  await page.goto('/loot-drops?id=246');
+  const retry = page.getByRole('button', { name: 'Try again' });
+  await expect(retry).toBeVisible();
+  await stubMhct(page);
+  await retry.press('Enter');
+  await expect(page.getByRole('button', { name: 'Show options for item' })).toBeFocused();
+  await expect(page.getByRole('list', { name: 'Drops by location' })).toContainText('Catacombs');
+  await expect(page.getByRole('combobox', { name: 'Item', exact: true })).toHaveValue('Scrap Metal');
+});
+
+test('retrying the scavenger item list keeps the map and keyboard focus', async ({ page }) => {
+  await page.route(
+    'https://api.mouse.rip/mhct/ids/loot',
+    (route) => route.fulfill({ json: { error: 'Unavailable' } }),
+    { times: 1 },
+  );
+  await page.goto('/scavenger-map-planner');
+  const box = page.getByLabel('Paste one item per line');
+  await box.fill('1,200 × Scrap Metal');
+  await page.getByRole('button', { name: 'Try again' }).press('Enter');
+  await expect(box).toBeFocused();
+  await expect(box).toHaveValue('1,200 × Scrap Metal');
+  await expect(page.getByRole('button', { name: 'Find hunting spots (1)' })).toBeEnabled();
 });

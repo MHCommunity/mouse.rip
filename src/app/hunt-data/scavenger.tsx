@@ -1,11 +1,13 @@
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/input';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Place } from './place';
 import { SectionHeading } from '@/components/section-heading';
 import { compareCheeseOrder } from '@/lib/cheese-order';
-import { groupDrops, matchItems, type Choice, type Drop } from '@/lib/hunt-data';
+import { useResultFocus } from '@/lib/use-result-focus';
+import { groupDrops, indexChoices, matchItems, SMALL_SAMPLE, type Choice, type Drop } from '@/lib/hunt-data';
 import { recordsUrl, toDrops } from '@/lib/mhct';
+import { formatCount } from '@/utils';
 import { action } from './results';
 
 const list = new Intl.ListFormat('en', { type: 'conjunction' });
@@ -13,7 +15,8 @@ const list = new Intl.ListFormat('en', { type: 'conjunction' });
 /** Locations shown before "Show more". Three common items can drop in nearly sixty places. */
 const GROUPS = 10;
 
-type Plan = { groups: ReturnType<typeof groupDrops>; missing: string[]; failed: string[] };
+type ItemRecord = { name: string; drops: Drop[] };
+type Plan = { groups: ReturnType<typeof groupDrops>; records: ItemRecord[]; missing: string[]; failed: string[] };
 
 /**
  * The box shows at once. `options` is MHCT's list of item names, which arrives a moment later: until it does, pasted
@@ -32,9 +35,16 @@ export function Scavenger({
   const [plan, setPlan] = useState<Plan>();
   const [pending, setPending] = useState(false);
   const [shown, setShown] = useState(GROUPS);
+  const { listRef, focusNext } = useResultFocus<HTMLDivElement>(shown, ':scope > details > summary');
+  const input = useRef<HTMLTextAreaElement>(null);
   const request = useRef<AbortController | null>(null);
   useEffect(() => () => request.current?.abort(), []);
-  const { items, unknown } = options ? matchItems(text, options) : { items: [], unknown: [] };
+  const lookup = useMemo(() => options && indexChoices(options), [options]);
+  const { items, unknown } = useMemo(
+    () => (lookup && text ? matchItems(text, lookup) : { items: [], unknown: [] }),
+    [text, lookup],
+  );
+  const checked = items.filter((item) => !plan?.failed.includes(item.name));
   function edit(value: string) {
     request.current?.abort();
     setPending(false);
@@ -42,15 +52,18 @@ export function Scavenger({
     setText(value);
   }
 
-  async function search() {
+  async function search(previous?: Plan) {
+    request.current?.abort();
     const controller = new AbortController();
     request.current = controller;
-    const queue = [...items];
-    const records: { name: string; drops: Drop[] }[] = [];
-    const failed: string[] = [];
+    // On retry, keep the results already on screen and request only the items that failed.
+    const queue = previous ? items.filter((item) => previous.failed.includes(item.name)) : [...items];
+    const complete = new Map(previous?.records.map((record) => [record.name, record]));
     setPending(true);
-    setPlan(undefined);
-    setShown(GROUPS);
+    if (!previous) {
+      setPlan(undefined);
+      setShown(GROUPS);
+    }
     // Share cached loot results with the item lookup. Never send the pasted text.
     async function worker() {
       while (!controller.signal.aborted) {
@@ -59,21 +72,21 @@ export function Scavenger({
         try {
           const response = await fetch(recordsUrl('loot', item.value), { signal: controller.signal });
           if (!response.ok) throw new Error();
-          records.push({ name: item.name, drops: toDrops(await response.json()) });
+          complete.set(item.name, { name: item.name, drops: toDrops(await response.json()) });
         } catch {
-          failed.push(item.name);
+          // An absent entry stays distinct from an empty, successful lookup.
         }
       }
     }
     await Promise.all([worker(), worker(), worker()]);
     if (controller.signal.aborted) return;
     // Keep pasted order inside each location regardless of which request finished first.
-    const positions = new Map(items.map((item, i) => [item.name, i]));
-    records.sort((a, b) => positions.get(a.name)! - positions.get(b.name)!);
+    const records = items.flatMap((item) => complete.get(item.name) ?? []);
     setPlan({
+      records,
       groups: groupDrops(records),
       missing: records.filter((r) => !r.drops.length).map((r) => r.name),
-      failed,
+      failed: items.filter((item) => !complete.has(item.name)).map((item) => item.name),
     });
     setPending(false);
   }
@@ -84,6 +97,7 @@ export function Scavenger({
         <label className="block font-medium">
           Paste one item per line
           <Textarea
+            ref={input}
             className="mt-1.5"
             rows={5}
             placeholder={'Scrap Metal\nRadioactive Sludge'}
@@ -94,7 +108,14 @@ export function Scavenger({
         {failed && (
           <p role="alert" className="text-sm text-destructive">
             Couldn’t load item names from MHCT.{' '}
-            <button type="button" className={action} onClick={retry}>
+            <button
+              type="button"
+              className={action}
+              onClick={() => {
+                input.current?.focus();
+                retry?.();
+              }}
+            >
               Try again
             </button>
           </p>
@@ -110,10 +131,17 @@ export function Scavenger({
           </p>
         )}
         <div className="flex flex-wrap gap-3">
-          <Button disabled={pending || !items.length} onClick={search}>
+          <Button disabled={pending || !items.length} onClick={() => search()}>
             Find hunting spots{items.length > 0 ? ` (${items.length})` : ''}
           </Button>
-          <button className={action} type="button" onClick={() => edit('')}>
+          <button
+            className={action}
+            type="button"
+            onClick={() => {
+              edit('');
+              input.current?.focus();
+            }}
+          >
             Clear
           </button>
         </div>
@@ -121,13 +149,16 @@ export function Scavenger({
           <button
             type="button"
             className={action + ' text-sm'}
-            onClick={() => edit('Scrap Metal\nRadioactive Sludge\nAncient Charm')}
+            onClick={() => {
+              edit('Scrap Metal\nRadioactive Sludge\nAncient Charm');
+              input.current?.focus();
+            }}
           >
             Try a three-item map
           </button>
         )}
       </div>
-      <div className="space-y-4">
+      <div className="space-y-4" ref={listRef}>
         {!pending && !plan && (
           <>
             <p className="text-(--muted)">
@@ -149,9 +180,12 @@ export function Scavenger({
         )}
         {plan && (
           <>
-            {plan.failed.length > 0 && (
+            {plan.failed.length > 0 && !pending && (
               <p role="alert" className="text-sm text-destructive">
-                Couldn’t load {list.format(plan.failed)}. Try the search again.
+                Couldn’t load {list.format(plan.failed)}.{' '}
+                <button type="button" className={action} onClick={() => search(plan)}>
+                  Retry failed items
+                </button>
               </p>
             )}
             {plan.missing.length > 0 && <p>No recorded drops for {list.format(plan.missing)}.</p>}
@@ -171,13 +205,14 @@ export function Scavenger({
                       <span className="inline-flex w-[calc(100%-1.35rem)] items-center justify-between gap-2 align-middle">
                         <Place name={location} stage={stage} />
                         <strong className="shrink-0 text-(--plum)">
-                          {found.size} of {items.length} items
+                          {found.size} of {formatCount(checked.length, 'item')}
+                          {plan.failed.length > 0 && ' checked'}
                         </strong>
                       </span>
-                      {found.size < items.length && (
+                      {found.size < checked.length && (
                         <span className="mt-1 block pl-5 text-sm text-(--muted)">
                           Missing{' '}
-                          {items
+                          {checked
                             .filter((item) => !found.has(item.name))
                             .map((item) => item.name)
                             .join(', ')}
@@ -185,7 +220,13 @@ export function Scavenger({
                       )}
                     </summary>
                     {[...found].map(([name, drops]) => {
-                      const [best, ...others] = drops.toSorted((a, b) => b.drop_pct - a.drop_pct);
+                      // Match Loot drops: a tiny sample shouldn't displace a well-recorded cheese.
+                      const [best, ...others] = drops.toSorted(
+                        (a, b) =>
+                          Number(a.total_hunts < SMALL_SAMPLE) - Number(b.total_hunts < SMALL_SAMPLE) ||
+                          b.drop_pct - a.drop_pct ||
+                          b.total_catches - a.total_catches,
+                      );
                       others.sort((a, b) => compareCheeseOrder(a.cheese, b.cheese));
                       return (
                         <div key={name} className="mt-4 border-t border-(--line) pt-3">
@@ -207,7 +248,14 @@ export function Scavenger({
                   </details>
                 ))}
                 {plan.groups.length > shown && (
-                  <button type="button" className={action} onClick={() => setShown(shown + GROUPS)}>
+                  <button
+                    type="button"
+                    className={action}
+                    onClick={(event) => {
+                      if (event.detail === 0) focusNext();
+                      setShown(shown + GROUPS);
+                    }}
+                  >
                     Show more ({shown} of {plan.groups.length} locations)
                   </button>
                 )}
@@ -225,8 +273,9 @@ function CheeseDrop({ drop }: { drop: Drop }) {
     <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-4 text-sm">
       <span>{drop.cheese}</span>
       <span className="text-(--muted)">
-        <strong className="text-(--ink)">{drop.drop_pct}%</strong> across {drop.total_catches.toLocaleString('en-US')}{' '}
-        catches in {drop.total_hunts.toLocaleString('en-US')} hunts
+        <strong className="text-(--ink)">{drop.drop_pct}%</strong> across{' '}
+        {formatCount(drop.total_catches, 'catch', 'catches')} in {formatCount(drop.total_hunts, 'hunt')}
+        {drop.total_hunts < SMALL_SAMPLE && ' · small sample'}
       </span>
     </div>
   );
