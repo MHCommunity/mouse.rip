@@ -162,7 +162,8 @@ export function RankUpCalculator({
 
   // A shared link or saved visit can supply a mouse before the hunter touches the field.
   const [wantsMice, setWantsMice] = useState(false);
-  const { data: index, failed: miceFailed, retry } = useClientIndex(loadMouseIndex, wantsMice || Boolean(mouseName));
+  const loadsMice = wantsMice || Boolean(mouseName);
+  const { data: index, failed: miceFailed, retry } = useClientIndex(loadMouseIndex, loadsMice);
   const mice = useMemo(
     () => index?.filter((m) => (m.wisdom ?? 0) > 0).sort((a, b) => a.name.localeCompare(b.name)),
     [index],
@@ -384,7 +385,8 @@ export function RankUpCalculator({
                       setWantsMice(true);
                       if (miceFailed) retry();
                     }}
-                    loading={!mice && !miceFailed}
+                    // The list is only requested once the field is used. Until then nothing is loading.
+                    loading={loadsMice && !mice && !miceFailed}
                     failed={!mice && miceFailed}
                     placeholder="Type a mouse, e.g. Glazy"
                     clearable
