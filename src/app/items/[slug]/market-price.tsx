@@ -314,7 +314,10 @@ function MarketCard({ itemId, series }: { itemId: number; series: PricePoint[] }
               >
                 <span aria-hidden="true">{up ? '▲' : '▼'}</span>
                 <span className="sr-only">{up ? 'Up' : 'Down'}</span>{' '}
-                {Math.abs(change) < 0.1 ? '<0.1' : Math.abs(change).toFixed(1)}% {period}
+                {Math.abs(change) < 0.1
+                  ? '<0.1'
+                  : Math.abs(change).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
+                % {period}
               </span>
             )}
             {/* SUPER|brie+ priced in itself is always 1 SB; skip the noise. */}

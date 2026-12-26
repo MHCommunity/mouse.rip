@@ -173,7 +173,7 @@ test('a sparse price range never borrows an older sale, even on a phone', async 
   await page.getByRole('group', { name: 'Chart range' }).getByText('1y').click();
   await expect(rows).toHaveCount(3);
   await expect(page.getByRole('img', { name: /Price history/ })).toBeVisible();
-  await expect(page.getByText(/12800.0% since/)).toBeVisible();
+  await expect(page.getByText(/12,800\.0% since/)).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
 
