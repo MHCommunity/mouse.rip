@@ -14,9 +14,9 @@ import { bestSetups } from '../catch-rate/best-setup';
 import { findMouseByName, rankUp } from '../rank-up';
 import { getTitles } from '../site-data';
 import { WISDOM_BY_TITLE } from '../titles';
-import { buildPlan, rankSetups } from '../map-plan';
-import { reorderFloors } from '@/app/valour-rift-floors/calc';
-import { calculateFinalEssences, computeCraftables, ESSENCES } from '@/app/essence-calculator/calc';
+import { buildPlan, fewHunts, rankSetups } from '../map-plan';
+import { LAST_START, reorderFloors } from '@/app/valour-rift-floors/calc';
+import { craftEssences, ESSENCES } from '@/app/essence-calculator/calc';
 import { calculateStrategies } from '@/app/queso-pump-calculator/calc';
 import { vinesFor } from '@/app/moussu-picchu-calculator/calc';
 import { battery } from '@/app/furoma-rift-calculator/calc';
@@ -174,6 +174,8 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
       const mice = getAllMice().filter((m) => wanted.has(m.id));
       const plan = buildPlan(mice, getMapPlannerData());
       const ranked = rankSetups(plan.setups, 'best');
+      const recordedRate = ({ rate, hunts }: { rate: number; hunts: number | null }) =>
+        rate + '%' + (fewHunts(hunts) ? ` (only ${hunts} recorded ${hunts === 1 ? 'hunt' : 'hunts'})` : '');
       // Reserve one place per clue before filling remaining slots with alternatives.
       const covered = new Set<number>();
       const selected = new Set<(typeof ranked)[number]>();
@@ -195,17 +197,17 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
               s.stage,
               s.cheese,
               s.charm,
-              s.mice.map((m) => m.mouse.name + ' ' + m.rate + '%').join(', '),
+              s.mice.map((m) => m.mouse.name + ' ' + recordedRate(m)).join(', '),
             ]
               .filter(Boolean)
               .join(' · '),
           ),
         ...[...plan.guaranteed, ...plan.hard].map((r) =>
-          [r.mouse.name, locationWithAvailability(r.location), r.stage, r.cheese, r.charm, r.rate + '%']
+          [r.mouse.name, locationWithAvailability(r.location), r.stage, r.cheese, r.charm, recordedRate(r)]
             .filter(Boolean)
             .join(' · '),
         ),
-        ...plan.noData.map((m) => m.name + ' · no samples'),
+        ...plan.noData.map((m) => m.name + ' · no matching setup in the planner data'),
       ];
     }
     case 'rank-up-calculator': {
@@ -228,7 +230,7 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
         : ['Highest known rank reached.'];
     }
     case 'valour-rift-floors': {
-      const start = n('floor', 1, 9999999);
+      const start = n('floor', 1, LAST_START);
       return [
         'Next Eclipse at floor ' + (start + 8 - (start % 8)),
         ...reorderFloors(start).map((r, i) => start + i + ' · ' + r.name),
@@ -237,10 +239,8 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
     case 'essence-calculator': {
       const counts = values('amounts').map((s) => amount(s));
       check(counts.length === ESSENCES.length);
-      return [
-        computeCraftables(counts).reduce((a, b) => a + b, 0) + ' Essence Prisms required',
-        ...calculateFinalEssences(counts).map((v, i) => ESSENCES[i] + ' · ' + v),
-      ];
+      const { prisms, finalCounts } = craftEssences(counts);
+      return [prisms + ' Essence Prisms required', ...finalCounts.map((v, i) => ESSENCES[i] + ' · ' + v)];
     }
     case 'queso-pump-calculator':
       return calculateStrategies({

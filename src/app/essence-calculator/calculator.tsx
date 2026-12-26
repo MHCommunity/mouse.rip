@@ -2,9 +2,9 @@
 import { StartOver } from '@/components/field-guide/start-over';
 import Image from 'next/image';
 
-import React, { useEffect, type ChangeEvent } from 'react';
+import React, { useEffect, useState, type ChangeEvent } from 'react';
 
-import { useStoredState } from '@/lib/use-stored-state';
+import { useStoredPlan } from '@/lib/use-stored-state';
 import { WHOLE_NUMBERS_ONLY, useWholeNumbers } from '@/lib/whole-number';
 
 import { Input } from '@/components/ui/input';
@@ -14,7 +14,8 @@ import { JumpToResults } from '@/components/field-guide/jump-to-results';
 import { formatNumber } from '@/utils';
 import styles from '@/components/field-guide/calculator.module.css';
 
-import { ESSENCES, calculateFinalEssences, computeCraftables } from './calc';
+import { ESSENCES, craftEssences } from './calc';
+import { MAX_DIGITS, parseAmounts, pastedAmounts } from './entries';
 
 const list = new Intl.ListFormat('en', { type: 'conjunction' });
 
@@ -30,50 +31,44 @@ function EssenceIcon({ name }: { name: string }) {
   );
 }
 
-/** Saved amounts from an earlier visit: one string of digits per essence. */
-function parseAmounts(saved: unknown): string[] | undefined {
-  if (!Array.isArray(saved) || saved.length !== ESSENCES.length) return undefined;
-  return saved.every((amount) => typeof amount === 'string' && /^\d*$/.test(amount)) ? saved : undefined;
-}
-
 export function EssenceCalculator() {
-  const [amounts, setAmounts] = useStoredState<string[]>(
+  const [amounts, setAmounts] = useStoredPlan<string[]>(
     'mouse.rip:essence-calculator',
     Array(ESSENCES.length).fill(''),
     parseAmounts,
   );
 
-  const { refused, accept } = useWholeNumbers();
+  const [paste, setPaste] = useState<{ before: string[]; changed: number[] }>();
+  const { refused, refuse, accept } = useWholeNumbers();
   const handleChange = (idx: number, value: string) => {
-    // Past 15 digits a number stops being exact.
-    accept(value, (digits) => setAmounts(amounts.with(idx, digits.slice(0, 15))));
+    accept(value, (digits) => {
+      if (digits.length > MAX_DIGITS) return refuse();
+      if (paste?.changed.includes(idx) && amounts[idx] !== digits) setPaste(undefined);
+      setAmounts((current) => current.with(idx, digits));
+    });
   };
 
   useEffect(() => {
     const handlePaste = (e: ClipboardEvent) => {
-      if (!e.clipboardData) return;
-      const text = e.clipboardData.getData('text');
-      const pasted = ESSENCES.map((essence) =>
-        text.match(new RegExp(`(\\d+[\\d,]*)\\s+${essence} Essence`, 'i'))?.[1].replace(/,/g, ''),
-      );
-      // A plain number pasted into one box is left to that box.
-      if (!pasted.some(Boolean)) return;
-      // The amounts are filled in here. Left alone, the browser would also type the whole pasted text into the
-      // focused box, which keeps its digits and ends up with a number nobody entered.
+      if (!e.clipboardData || e.defaultPrevented) return;
+      if (e.target instanceof Element && e.target.closest('[role="dialog"]')) return;
+      const pasted = pastedAmounts(e.clipboardData.getData('text'));
+      if (pasted === undefined) return;
       e.preventDefault();
-      setAmounts((current) => current.map((amount, idx) => pasted[idx] ?? amount));
+      if (pasted === null) return refuse();
+      const next = amounts.map((amount, idx) => pasted[idx] ?? amount);
+      const changed = next.flatMap((value, idx) => (value !== amounts[idx] ? [idx] : []));
+      if (!changed.length) return;
+      setPaste({ before: amounts, changed });
+      setAmounts(next);
     };
 
     window.addEventListener('paste', handlePaste);
     return () => window.removeEventListener('paste', handlePaste);
-  }, [setAmounts]);
+  }, [amounts, setAmounts, refuse]);
 
-  const base = amounts.map((a) => parseInt(a || '0', 10));
+  const { craftableFromLower, finalCounts, prisms } = craftEssences(amounts.map(Number));
   const hasInput = amounts.some((a) => a !== '');
-  const craftableFromLower = computeCraftables(base);
-  const finalCounts = calculateFinalEssences(base);
-  // Each craft takes one prism, whatever the tier.
-  const prisms = craftableFromLower.reduce((sum, crafts) => sum + crafts, 0);
 
   return (
     <div className={styles.split}>
@@ -105,14 +100,30 @@ export function EssenceCalculator() {
         </div>
         {refused && (
           <p role="alert" className="mt-1 text-xs text-destructive">
-            {WHOLE_NUMBERS_ONLY}
+            {WHOLE_NUMBERS_ONLY} Use one count of up to {MAX_DIGITS} digits per essence.
           </p>
+        )}
+        {paste && (
+          <button
+            type="button"
+            className={styles.inlineAction}
+            onClick={() => {
+              setAmounts((current) =>
+                current.map((value, idx) => (paste.changed.includes(idx) ? paste.before[idx] : value)),
+              );
+              setPaste(undefined);
+              document.getElementById(`essence-${ESSENCES[paste.changed[0]]}`)?.focus();
+            }}
+          >
+            Undo paste
+          </button>
         )}
         <StartOver
           className="mt-4"
           value={amounts}
           empty={!hasInput}
           onClear={() => {
+            setPaste(undefined);
             setAmounts(Array(ESSENCES.length).fill(''));
             document.getElementById(`essence-${ESSENCES[0]}`)?.focus();
           }}
