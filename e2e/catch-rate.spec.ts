@@ -25,7 +25,12 @@ test('the rank calculator still uses the wisdom per hunt from the setup', async 
   await page.goto(STINGER);
   await page.getByRole('link', { name: 'Hunts to your next title with this setup' }).click();
   await expect(page).toHaveURL(/\/rank-up-calculator\?.*perhunt=\d+/);
-  await expect(page.getByLabel(/Wisdom per hunt/)).not.toHaveValue('');
+  const average = Number(await page.getByLabel(/Wisdom per hunt/).inputValue());
+  expect(average).toBeGreaterThan(0);
+  expect(Number.isInteger(average)).toBe(false);
+  await page.getByLabel(/Exact wisdom/).fill('10000000');
+  const hunts = Math.ceil((15_625_168 - 10_000_000) / average);
+  await expect(page.locator('#results')).toContainText('About ' + hunts.toLocaleString('en-US') + ' hunts');
 });
 
 test('picking a setup by hand fills in the results and the link', async ({ page }) => {
@@ -499,4 +504,138 @@ test('the best weapon and base button says it is searching, and drops an answer 
   await button.click();
   await expect(page.getByText('Changed to the best weapon and base for catch rate.')).toBeVisible();
   await expect(weapon).not.toHaveValue('');
+});
+
+test('a partial estimate saves the stage and bait actually shown without losing its anchor', async ({ page }) => {
+  await page.goto(
+    '/catch-rate-estimator?location=fort_rox&weapon=dark_magic_mirror_weapon&base=clockwork_base#results',
+  );
+  await expect(page.getByRole('term').filter({ hasText: /^Catch rate$/ })).toBeVisible();
+  await expect(page).toHaveURL(/stage=.*cheese=/);
+  const address = new URL(page.url());
+  expect(address.hash).toBe('#results');
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem('mouse.rip:catch-rate-estimator')))
+    .toBe(address.search.slice(1));
+});
+
+test('manual totals reject misplaced percent signs and explain oversized values', async ({ page }) => {
+  await page.goto('/catch-rate-estimator?location=meadow&type=physical&power=1200&luck=0&attraction=10');
+  const power = page.getByLabel('Power', { exact: true });
+  await power.fill('12%5');
+  await expect(power).toHaveValue('1200');
+  await expect(power).toHaveAccessibleDescription('Whole numbers only.');
+  const bonus = page.getByLabel('Attraction bonus (%)');
+  await bonus.fill('125%');
+  await expect(bonus).toHaveValue('10');
+  await expect(bonus).toHaveAccessibleDescription(/0 to 100/);
+  await bonus.fill('25 %');
+  await expect(bonus).toHaveValue('25');
+  await expect(page).toHaveURL(/attraction=25/);
+});
+
+test('fractional level parameters cannot silently boost Fort Rox catch rates', async ({ page }) => {
+  const setup =
+    '/catch-rate-estimator?location=fort_rox&stage=Midnight&cheese=crescent_cheese&weapon=dark_magic_mirror_weapon&base=clockwork_base';
+  await page.goto(setup);
+  const rate = await page.locator('#results dd').first().innerText();
+  await page.goto(setup + '&ballista=2.5&cannon=2.5');
+  await expect(page.getByRole('combobox', { name: 'Ballista' })).toHaveValue('0');
+  await expect(page.locator('#results dd').first()).toHaveText(rate);
+  await expect(page).not.toHaveURL(/ballista|cannon/);
+});
+
+test('camp matching explains an unreachable luck total and keeps applied bonuses shareable', async ({ page }) => {
+  await page.goto(STINGER);
+  await page.getByText('Other bonuses').click();
+  const match = page.getByRole('button', { name: 'Match', exact: true });
+  await page.getByLabel('Power shown').fill('20741');
+  await page.getByLabel('Luck shown').fill('10000');
+  await expect(match).toBeDisabled();
+  await expect(page.getByText(/Enter up to .* power and .* luck/)).toBeVisible();
+  await page.getByLabel('Luck shown').fill('9999');
+  await expect(page.getByText(/can’t match both totals/)).toBeVisible();
+  await match.click();
+  await expect(page).toHaveURL(/bonus_luck=1000/);
+  const bonus = page.getByLabel('Power bonus %');
+  await bonus.fill('12.5');
+  await expect(page).toHaveURL(/bonus_power=12.5/);
+  await page.reload();
+  await expect(bonus).toHaveValue('12.5');
+  await expect(bonus).toHaveJSProperty('validationMessage', '');
+  await expect(page.getByLabel('Luck', { exact: true })).toHaveValue('1000');
+});
+
+test('matching a camp at zero amplifier keeps the existing bonuses until the Tower is charged', async ({ page }) => {
+  await page.goto(
+    '/catch-rate-estimator?location=zugzwang_tower&weapon=acronym_weapon&base=rift_base&amp=0&bonus_power=20',
+  );
+  await page.getByLabel('Power shown').fill('20500');
+  await page.getByLabel('Luck shown').fill('60');
+  const match = page.getByRole('button', { name: 'Match', exact: true });
+  await expect(match).toBeDisabled();
+  await expect(page.getByText(/Check your Tower amplifier first/)).toBeVisible();
+  await expect(page.getByLabel('Power bonus %')).toHaveValue('20');
+  await page.getByLabel(/Amplifier/).fill('100');
+  await expect(match).toBeEnabled();
+});
+
+test('a mouse link returns to the default hunt even after a boss stage in the same location', async ({ page }) => {
+  await page.goto(STINGER.replace('location=meadow', 'location=winter_hunt_fortress&stage=Boss'));
+  await expectStinger(page);
+  await expect(page).toHaveURL(/stage=Boss/);
+  await page.goto('/mice/glazed');
+  await page.getByRole('link', { name: 'Your catch rate there' }).click();
+  await expect(page.locator('#results table')).toContainText('Glazy Mouse');
+  await expect(page).not.toHaveURL(/stage=Boss/);
+  await expect(page).toHaveURL(/charm=ultimate_ancient_trinket/);
+  await page.reload();
+  await expect(page.locator('#results table')).toContainText('Glazy Mouse');
+});
+
+test('a mouse link drops only a saved charm that prevents the mouse appearing', async ({ page }) => {
+  await page.goto(STINGER.replace('ultimate_ancient_trinket', 'chamber_cleaver_trinket') + '&gs=0');
+  await expectStinger(page);
+  await page.goto('/mice/black-widow');
+  await page.getByRole('link', { name: 'Your catch rate there' }).click();
+  await expect(page.locator('#results table')).toContainText('Black Widow Mouse');
+  await expectStinger(page);
+  await expect(page).not.toHaveURL(/charm=|target=/);
+  await expect(page.getByRole('checkbox', { name: 'Golden Shield' })).not.toBeChecked();
+  const charm = page.getByRole('combobox', { name: 'Charm', exact: true });
+  const notice = page.getByText(/Left out Realm Ripper Charm because Black Widow Mouse/);
+  await expect(notice).toBeVisible();
+  await charm.fill('Realm Ripper');
+  await page.getByRole('option', { name: /Realm Ripper Charm/ }).click();
+  await expect(page).toHaveURL(/charm=chamber_cleaver_trinket/);
+  await expect(notice).toHaveCount(0);
+});
+
+test('a shield change alone can be cleared and restored', async ({ page }) => {
+  await page.goto('/catch-rate-estimator');
+  const shield = page.getByRole('checkbox', { name: 'Golden Shield' });
+  await shield.uncheck();
+  await expect(page).toHaveURL(/gs=0/);
+  await page.getByRole('button', { name: 'Start over' }).click();
+  await expect(shield).toBeChecked();
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  await expect(shield).not.toBeChecked();
+  await page.reload();
+  await expect(shield).not.toBeChecked();
+});
+
+test('an Iceberg mouse links to its sample base while keeping the saved weapon', async ({ page }) => {
+  await page.goto(STINGER + '&gs=0');
+  await expectStinger(page);
+  await page.goto('/mice/chipper');
+  await page.getByRole('link', { name: 'Catch rate with Magnet Base' }).click();
+  const results = page.locator('#results table');
+  await expect(results).toContainText('Chipper Mouse');
+  await expect(page.getByRole('combobox', { name: 'Weapon', exact: true })).toHaveValue('S.T.I.N.G.E.R. Trap');
+  await expect(page.getByRole('combobox', { name: 'Base', exact: true })).toHaveValue('Magnet Base');
+  await expect(page.getByRole('checkbox', { name: 'Golden Shield' })).not.toBeChecked();
+  await expect(page).toHaveURL(/stage=Treacherous\+Tunnels&cheese=super_brie_cheese/);
+  await expect(page).not.toHaveURL(/keep=|target=/);
+  await page.reload();
+  await expect(results).toContainText('Chipper Mouse');
 });

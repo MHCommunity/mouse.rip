@@ -2,10 +2,10 @@ import type { Catalog } from './data.ts';
 
 /** Iceberg stages come in a version for each of these bases; the stage picker shows one and the base picks. */
 const BASE_STAGE_SUFFIX: Record<string, string> = {
-  iceberg_boiler_base: 'Ultimate Iceberg',
+  ultimate_iceberg_base: 'Ultimate Iceberg',
   magnet_base: 'Magnet',
   hearthstone_base: 'Hearthstone',
-  ultimate_iceberg_base: 'Ultimate Iceberg',
+  iceberg_boiler_base: 'Ultimate Iceberg',
 };
 const SUFFIX = new RegExp(` \\((${Object.values(BASE_STAGE_SUFFIX).join('|')})\\)$`);
 
@@ -21,4 +21,13 @@ export function resolveStage(catalog: Catalog, location: string, stage: string, 
   return catalog.populations.some((population) => population.location === location && population.stage === variant)
     ? variant
     : stage;
+}
+
+/** A named sample like "Bombing Run (Magnet)" needs its base as well as the picker stage. */
+export function baseForStage(catalog: Catalog, location: string, stage: string) {
+  const picked = pickerStage(stage);
+  if (picked === stage) return;
+  return Object.keys(BASE_STAGE_SUFFIX).find(
+    (base) => catalog.bases.has(base) && resolveStage(catalog, location, picked, base) === stage,
+  );
 }

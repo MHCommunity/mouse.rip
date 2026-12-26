@@ -7,7 +7,7 @@
  */
 
 import { compareCheeseNames } from '../cheese-order';
-import { pickerStage } from './stages';
+import { baseForStage, pickerStage } from './stages';
 import { BONUSES } from './bonuses';
 import { EMPOWERABLE_CHEESES, GOLEM_GUARDIAN_TYPES, ISLE_IDOL_SKINS } from './special';
 import { POWER_TYPE_ORDER, type Catalog } from './data';
@@ -143,18 +143,18 @@ function mostHuntedCheese(catalog: Catalog, location: string, stage: string): st
 }
 
 /** URL parameter for each extra, with how to read it back. */
-const EXTRA_PARAMS: { key: keyof Extras; param: string; kind: 'number' | 'flag' | 'text' }[] = [
-  { key: 'battery', param: 'battery', kind: 'number' },
-  { key: 'ballista', param: 'ballista', kind: 'number' },
-  { key: 'cannon', param: 'cannon', kind: 'number' },
+const EXTRA_PARAMS: { key: keyof Extras; param: string; kind: 'number' | 'integer' | 'flag' | 'text' }[] = [
+  { key: 'battery', param: 'battery', kind: 'integer' },
+  { key: 'ballista', param: 'ballista', kind: 'integer' },
+  { key: 'cannon', param: 'cannon', kind: 'integer' },
   { key: 'amplifier', param: 'amp', kind: 'number' },
-  { key: 'salt', param: 'salt', kind: 'number' },
-  { key: 'umbraFloor', param: 'umbra', kind: 'number' },
+  { key: 'salt', param: 'salt', kind: 'integer' },
+  { key: 'umbraFloor', param: 'umbra', kind: 'integer' },
   { key: 'golemType', param: 'golem_type', kind: 'text' },
   { key: 'golemCharge', param: 'golem_charge', kind: 'number' },
   { key: 'isleIdolSkin', param: 'isle_idol', kind: 'text' },
   { key: 'dentureToothless', param: 'toothless', kind: 'flag' },
-  { key: 'acolyteCatches', param: 'acolytes', kind: 'number' },
+  { key: 'acolyteCatches', param: 'acolytes', kind: 'integer' },
   { key: 'zokorWidth', param: 'zokor_width', kind: 'number' },
   { key: 'zokorBossDefeated', param: 'zokor_boss', kind: 'flag' },
   { key: 'warpathGuards', param: 'guards', kind: 'flag' },
@@ -203,10 +203,11 @@ export function setupFromParams(params: URLSearchParams): Setup {
     const value = params.get(param);
     if (value === null) continue;
     if (kind === 'flag') (extras as Record<string, unknown>)[key] = value === '1';
-    else if (kind === 'number') {
+    else if (kind === 'number' || kind === 'integer') {
       const number = finite(value);
       const max = Object.hasOwn(EXTRA_LIMITS, param) ? EXTRA_LIMITS[param as keyof typeof EXTRA_LIMITS] : EXTRA_MAX;
-      if (number !== undefined) (extras as Record<string, unknown>)[key] = within(number, 0, max);
+      if (number !== undefined && (kind !== 'integer' || Number.isInteger(number)))
+        (extras as Record<string, unknown>)[key] = within(number, 0, max);
     } else if (Object.hasOwn(EXTRA_CHOICES[param] ?? {}, value)) (extras as Record<string, unknown>)[key] = value;
   }
   const bonuses = [
@@ -256,9 +257,13 @@ const PLACE_PARAMS = ['stage', 'cheese', 'empowered', 'target'];
  */
 export function overlayOnSaved(saved: string, link: URLSearchParams): URLSearchParams {
   const merged = new URLSearchParams(saved);
-  if (link.has('location') && link.get('location') !== merged.get('location')) {
+  // Mouse pages specify a complete hunt. No stage means the default hunt even if a named
+  // stage (e.g. Boss in the Ice Fortress) was saved at that same location.
+  if (link.has('location') && (link.get('location') !== merged.get('location') || link.has('target'))) {
     for (const param of PLACE_PARAMS) merged.delete(param);
   }
+  // A named cheese is plain unless the link explicitly empowers it.
+  if (link.has('cheese')) merged.delete('empowered');
   if (link.has('weapon') || link.has('base') || link.has('charm')) {
     for (const key of ['type', 'power', 'luck', 'attraction']) merged.delete(key);
   }
@@ -266,18 +271,10 @@ export function overlayOnSaved(saved: string, link: URLSearchParams): URLSearchP
   return merged;
 }
 
-/**
- * A Best Setup link aimed at one mouse in the place it's best hunted, for that mouse's page. Undefined when the
- * catch rate data doesn't have the mouse there, so the page never links to a search that can't find it.
- *
- * The spot is named the way the attraction tables name it. `keep=1` asks the tool to lay the link over the
- * hunter's saved charm, shield and bonuses even though it names a cheese (see overlayOnSaved).
- */
-export function bestSetupLinkFor(
-  catalog: Catalog,
-  mouse: string,
-  spot: { location: string; stage?: string | null; cheese: string; charm?: string | null },
-): string | undefined {
+type HuntSpot = { location: string; stage?: string | null; cheese: string; charm?: string | null };
+
+/** Translate the attraction table's display names only when this exact sample includes the mouse. */
+function huntParamsFor(catalog: Catalog, mouse: string, spot: HuntSpot) {
   const location = catalog.locations.find((entry) => entry.name === spot.location)?.id;
   const cheese = [...catalog.cheeseName].find(([, name]) => name === spot.cheese)?.[0];
   // A spot only names a charm when the mouse never comes without it, so the link has to arm it.
@@ -288,7 +285,7 @@ export function bestSetupLinkFor(
   const attractsIt = catalog.populations.some(
     (population) =>
       population.location === location &&
-      pickerStage(population.stage) === stage &&
+      population.stage === stage &&
       population.cheese === cheese &&
       population.charm === (charm || '-') &&
       population.mice.some((entry) => entry.type === mouse),
@@ -296,12 +293,34 @@ export function bestSetupLinkFor(
   if (!attractsIt) return undefined;
 
   const params = new URLSearchParams({ location });
-  if (stage !== '-') params.set('stage', stage);
+  if (stage !== '-') params.set('stage', pickerStage(stage));
   params.set('cheese', cheese);
   if (charm) params.set('charm', charm);
   params.set('target', mouse);
+  return params;
+}
+
+/** Best Setup compares bases, so it cannot promise a sample tied to one specific base. */
+export function bestSetupLinkFor(catalog: Catalog, mouse: string, spot: HuntSpot) {
+  if (spot.stage && pickerStage(spot.stage) !== spot.stage) return;
+  const params = huntParamsFor(catalog, mouse, spot);
+  if (!params) return;
   params.set('keep', '1');
   return `/best-setup?${params.toString()}`;
+}
+
+export function estimatorLinkFor(catalog: Catalog, mouse: string, spot: HuntSpot) {
+  const params = huntParamsFor(catalog, mouse, spot);
+  if (!params) return;
+  let label = 'Your catch rate there';
+  if (spot.stage && pickerStage(spot.stage) !== spot.stage) {
+    const base = baseForStage(catalog, params.get('location')!, spot.stage);
+    if (!base) return;
+    params.set('base', base);
+    params.set('keep', '1');
+    label = 'Catch rate with ' + catalog.bases.get(base)!.name;
+  }
+  return { href: '/catch-rate-estimator?' + params, label };
 }
 
 /** URL parameters for a setup, leaving out what's empty or at its default so links stay short. */

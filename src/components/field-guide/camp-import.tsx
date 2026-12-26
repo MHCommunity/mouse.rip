@@ -77,7 +77,9 @@ export function CampImport({
                     onApply(parsed.setup, rank ? parsed.owned : undefined);
                     setRaw('');
                     setMessage('Camp imported');
-                    event.currentTarget.closest('details')!.open = false;
+                    const details = event.currentTarget.closest('details')!;
+                    details.open = false;
+                    details.querySelector('summary')?.focus();
                   }}
                 >
                   {rank && parsed.owned ? 'Import and replace items' : rank ? 'Use camp conditions' : 'Use camp setup'}

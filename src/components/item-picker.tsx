@@ -15,7 +15,7 @@ export interface PickerOption {
   value: string;
   name: string;
   image?: string;
-  aliases?: string;
+  aliases?: string | string[];
   /** Grouped lists have a heading above each set of related options. */
   group?: string;
   /** A short note beside the name, such as a power type. */
@@ -95,9 +95,12 @@ export function ItemPicker({
   const { filtered, hidden, groups } = useMemo(() => {
     const needle = compactSearchText(query);
     const matches = needle
-      ? options.filter((option) =>
-          [option.name, option.aliases, option.group].some((text) => text && compactSearchText(text).includes(needle)),
-        )
+      ? options.filter((option) => {
+          const aliases = Array.isArray(option.aliases) ? option.aliases : [option.aliases];
+          return [option.name, option.group, ...aliases].some(
+            (text) => text && compactSearchText(text).includes(needle),
+          );
+        })
       : options;
     const limit = options[0]?.group ? matches.length : LIST_LIMIT;
     const filtered = matches.slice(0, limit);

@@ -36,7 +36,7 @@ import {
 } from '@/lib/power-types';
 import { JsonLd } from '@/components/json-ld';
 import { buildCatalog, type Catalog } from '@/lib/catch-rate/data';
-import { bestSetupLinkFor } from '@/lib/catch-rate/options';
+import { estimatorLinkFor } from '@/lib/catch-rate/options';
 import { mouseJsonLd, mouseSeo } from '@/lib/entity-seo';
 import { ogCard, pageMetadata, notFoundMetadata } from '@/seo';
 import { mouseImageUrl } from '@/lib/image-urls';
@@ -79,7 +79,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   });
 }
 
-// The catch rate tools' data, to link each mouse to a Best Setup search that can find it. Built once per build
+// The catch rate tools' data, to reproduce the listed hunt in the estimator. Built once per build
 // worker, and only on the server: this page is prerendered, so none of it reaches the browser.
 let catalog: Catalog | undefined;
 function catchRateCatalog(): Catalog {
@@ -150,15 +150,7 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
   const drops = getMouseDrops(mouse.id);
   const maps = getMouseMaps(mouse.id);
   const bestSpot = bestAttractionRow(attraction);
-  const bestSetupHref = bestSpot ? bestSetupLinkFor(catchRateCatalog(), mouse.type, bestSpot) : undefined;
-  // The same place in the estimator, which keeps the hunter's own trap since the link names none.
-  const catchRateHref = (() => {
-    if (!bestSetupHref) return undefined;
-    const params = new URLSearchParams(bestSetupHref.split('?')[1]);
-    params.delete('target');
-    params.delete('keep');
-    return `/catch-rate-estimator?${params.toString()}`;
-  })();
+  const catchRateLink = bestSpot ? estimatorLinkFor(catchRateCatalog(), mouse.type, bestSpot) : undefined;
   // Without data the attraction section below says so; the card only shows for the Relic Hunter, who has a page.
   const whereCard = Boolean(bestSpot) || mouse.type === 'relic_hunter';
 
@@ -284,9 +276,9 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
                       <p className="rounded-full bg-(--blush) px-3 py-1 text-lg/6 font-semibold text-(--plum) tabular-nums">
                         {formatAttractionRate(bestSpot.rate)} <span className="text-sm font-medium">attraction</span>
                       </p>
-                      {catchRateHref && (
-                        <Link href={catchRateHref} className={`${accentLink} py-0.5`}>
-                          Your catch rate there
+                      {catchRateLink && (
+                        <Link href={catchRateLink.href} className={`${accentLink} py-0.5`}>
+                          {catchRateLink.label}
                         </Link>
                       )}
                     </div>

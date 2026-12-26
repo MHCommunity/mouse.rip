@@ -8,6 +8,8 @@
 
 import { group, type Catalog, type Item, type Population } from './data.ts';
 import { BONUSES } from './bonuses.ts';
+import { resolveStage } from './stages.ts';
+import { BONUS_LIMITS } from './limits.ts';
 import * as S from './special.ts';
 
 /** Location state that changes the numbers; each only matters in its own location. */
@@ -565,6 +567,20 @@ export function findPopulation(setup: Setup, catalog: Catalog): Population | und
   );
 }
 
+/**
+ * A saved charm can attract a different set of mice. Keep it when the target is still
+ * available, otherwise try the same hunt without it before giving up on the target.
+ */
+export function setupForTarget(setup: Setup, catalog: Catalog, target: string): Setup | undefined {
+  const stage = resolveStage(catalog, setup.location, setup.stage, setup.base);
+  const attracts = (candidate: Setup) =>
+    findPopulation({ ...candidate, stage }, catalog)?.mice.some((entry) => entry.type === target);
+  if (attracts(setup)) return setup;
+  if (!setup.charm) return;
+  const plain = { ...setup, charm: '' };
+  if (attracts(plain)) return plain;
+}
+
 /** Share of hunts that attract a mouse at all: the cheese's own rate, raised by the trap's attraction bonus. */
 export function attractionRate(cheese: string, trapAttraction: number): number {
   const base = S.CHEESE_BASE_ATTRACTION[cheese] ?? 1;
@@ -624,6 +640,36 @@ export function estimate(setup: Setup, catalog: Catalog): Estimate | undefined {
 }
 
 /**
+ * Each stat increases independently with its bonus. Search outward from zero for the first bonus
+ * that reaches the target, then compare the two sides of that step. The game rounds the totals,
+ * so several bonuses can give the same answer, especially with a low Tower amplifier.
+ */
+function closestBonus(
+  target: number,
+  base: number,
+  limits: { min: number; max: number },
+  total: (bonus: number) => number,
+  scale = 1,
+) {
+  if (target === base) return 0;
+  const direction = target > base ? 1 : -1;
+  const bonus = (step: number) => (step === 0 ? 0 : (direction * step) / scale);
+  let low = 0;
+  let high = (direction > 0 ? limits.max : -limits.min) * scale;
+  // When the target is out of reach, find the smallest bonus that achieves the best possible total.
+  const limit = total(bonus(high));
+  if (limit === base) return 0;
+  const reachable = direction > 0 ? Math.min(target, limit) : Math.max(target, limit);
+  while (high - low > 1) {
+    const mid = Math.floor((low + high) / 2);
+    if (direction * (total(bonus(mid)) - reachable) >= 0) high = mid;
+    else low = mid;
+  }
+  const error = (step: number) => Math.abs(total(bonus(step)) - target);
+  return bonus(error(low) <= error(high) ? low : high);
+}
+
+/**
  * The extra power bonus and luck that make the setup's totals match what the game shows: auras, events and
  * anything else the estimator doesn't model. Undefined until the setup has a trap.
  */
@@ -632,21 +678,17 @@ export function matchShownTotals(
   catalog: Catalog,
   shown: { power: number; luck: number },
 ): { bonusPower: number; bonusLuck: number; exact: boolean } | undefined {
+  if (![shown.power, shown.luck].every((value) => Number.isSafeInteger(value) && value >= 0)) return;
   const plain = trapStats({ ...setup, bonusPower: 0, bonusLuck: 0 }, catalog);
-  if (!plain) return undefined;
-  const bonusLuck = Math.round(shown.luck - plain.luck);
-
-  // Power is rounded up after the bonus, so several bonuses give the same total. Game bonuses are whole numbers, so
-  // try those first, then the tenths nearest the estimate.
-  const perBonus = plain.power / (1 + plain.powerBonus / 100);
-  if (!Number.isFinite(perBonus) || perBonus <= 0) return;
-  const estimate = Math.round(((shown.power / perBonus - 1) * 100 - plain.powerBonus) * 10) / 10;
-  const powerWith = (bonusPower: number) => trapStats({ ...setup, bonusPower, bonusLuck: 0 }, catalog)?.power;
-  const whole = Math.round(estimate);
-  const tenths = Array.from({ length: 21 }, (_, i) => Math.round((estimate + (i - 10) / 10) * 10) / 10);
-  tenths.sort((a, b) => Math.abs(a - estimate) - Math.abs(b - estimate));
-  for (const candidate of [whole, whole - 1, whole + 1, ...tenths]) {
-    if (powerWith(candidate) === shown.power) return { bonusPower: candidate, bonusLuck, exact: true };
+  if (!plain) return;
+  const powerWith = (bonusPower: number) => trapStats({ ...setup, bonusPower, bonusLuck: 0 }, catalog)!.power;
+  const luckWith = (bonusLuck: number) => trapStats({ ...setup, bonusPower: 0, bonusLuck }, catalog)!.luck;
+  const bonusLuck = closestBonus(shown.luck, plain.luck, BONUS_LIMITS.luck, luckWith);
+  // Prefer a whole percent when the game could have produced the total with one.
+  let bonusPower = closestBonus(shown.power, plain.power, BONUS_LIMITS.power, powerWith);
+  if (powerWith(bonusPower) !== shown.power) {
+    bonusPower = closestBonus(shown.power, plain.power, BONUS_LIMITS.power, powerWith, 10);
   }
-  return { bonusPower: estimate, bonusLuck, exact: false };
+  const actual = trapStats({ ...setup, bonusPower, bonusLuck }, catalog)!;
+  return { bonusPower, bonusLuck, exact: actual.power === shown.power && actual.luck === shown.luck };
 }

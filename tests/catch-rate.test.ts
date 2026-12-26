@@ -7,6 +7,7 @@ import {
   catchRate,
   estimate,
   findPopulation,
+  setupForTarget,
   matchShownTotals,
   minluck,
   mouseCatch,
@@ -20,6 +21,7 @@ import {
   EMPTY_SETUP,
   applyChanges,
   bestSetupLinkFor,
+  estimatorLinkFor,
   cheesesFor,
   cheeseChoices,
   cheeseType,
@@ -378,6 +380,40 @@ describe('matching the camp', () => {
     expect(matchShownTotals(camp, catalog, { power: 7, luck: 0 })?.exact).toBe(false);
   });
 
+  test('an exact match reproduces luck after the Tower amplifier and rounding', () => {
+    for (const amplifier of [25, 50, 75, 99, 125]) {
+      const camp = setup({ location: 'zugzwang_tower', extras: { amplifier } });
+      const shown = trapStats({ ...camp, bonusPower: 12.5, bonusLuck: 10 }, catalog)!;
+      const match = matchShownTotals(camp, catalog, shown)!;
+      expect(match.exact).toBe(true);
+      const actual = trapStats({ ...camp, ...match }, catalog)!;
+      expect(actual.luck).toBe(shown.luck);
+      expect(actual.power).toBe(shown.power);
+    }
+  });
+
+  test('a depleted amplifier never calls for bonuses that have no effect', () => {
+    const camp = setup({ location: 'zugzwang_tower', extras: { amplifier: 0 } });
+    expect(matchShownTotals(camp, catalog, { power: 20500, luck: 60 })).toEqual({
+      bonusPower: 0,
+      bonusLuck: 0,
+      exact: false,
+    });
+  });
+
+  test('an impossible match stays inside the bonus fields and survives a shared link', () => {
+    const camp = setup({});
+    const power = trapStats(camp, catalog)!.power;
+    const luckOnly = matchShownTotals(camp, catalog, { power, luck: 9999 });
+    expect(luckOnly).toEqual({ bonusPower: 0, bonusLuck: 1000, exact: false });
+    const match = matchShownTotals(camp, catalog, { power: 99_999_999, luck: 9999 })!;
+    expect(match.exact).toBe(false);
+    const linked = setupFromParams(setupToParams({ ...camp, ...match }));
+    expect(linked.bonusPower).toBe(match.bonusPower);
+    expect(linked.bonusLuck).toBe(match.bonusLuck);
+    expect(matchShownTotals(camp, catalog, { power: Infinity, luck: 0 })).toBeUndefined();
+  });
+
   test('nothing to match without a trap', () => {
     expect(matchShownTotals(setup({ weapon: '' }), catalog, { power: 1000, luck: 10 })).toBeUndefined();
   });
@@ -451,6 +487,54 @@ describe('estimator options and links', () => {
     expect(merged.get('target')).toBe('glazed');
     expect(merged.get('gs')).toBe('0');
     expect(merged.get('bonus_luck')).toBe('5');
+  });
+
+  test('only a mouse link resets the stage at the same location', () => {
+    const saved = 'location=winter_hunt_fortress&stage=Boss&cheese=gouda_cheese&gs=0';
+    const here = new URLSearchParams('location=winter_hunt_fortress');
+    expect(overlayOnSaved(saved, here).get('stage')).toBe('Boss');
+    const hunt = new URLSearchParams('location=winter_hunt_fortress&cheese=glazed_pecan_pecorino_cheese&target=glazed');
+    const merged = setupFromParams(overlayOnSaved(saved, hunt));
+    expect(merged).toMatchObject({ stage: '-', goldenShield: false });
+    expect(setupForTarget(merged, catalog, 'glazed')).toBe(merged);
+  });
+
+  test('a link naming plain cheese does not inherit an empowered variant', () => {
+    const saved = 'location=meadow&cheese=brie_cheese&empowered=1';
+    const link = new URLSearchParams('location=meadow&cheese=super_brie_cheese');
+    expect(overlayOnSaved(saved, link).has('empowered')).toBe(false);
+    link.set('empowered', '1');
+    expect(overlayOnSaved(saved, link).get('empowered')).toBe('1');
+  });
+
+  test('a saved charm gives way only if removing it restores the requested mouse', () => {
+    const hunt = setup({
+      location: 'forbidden_grove',
+      stage: 'Open',
+      cheese: 'magical_radioactive_blue_cheese',
+      charm: 'chamber_cleaver_trinket',
+    });
+    expect(setupForTarget(hunt, catalog, 'black_widow')).toEqual({ ...hunt, charm: '' });
+    expect(setupForTarget(hunt, catalog, 'glazed')).toBeUndefined();
+    const compatible = { ...hunt, charm: 'ultimate_ancient_trinket' };
+    expect(setupForTarget(compatible, catalog, 'black_widow')).toBe(compatible);
+  });
+
+  test.each([
+    ['chipper', 'Treacherous Tunnels (Magnet)', 'magnet_base'],
+    ['wolfskie', 'The Mad Depths (Hearthstone)', 'hearthstone_base'],
+    ['iceblock', 'The Mad Depths (Ultimate Iceberg)', 'ultimate_iceberg_base'],
+  ])('the estimator link for %s reproduces the base-specific sample', (mouse, stage, base) => {
+    const spot = { location: 'Iceberg', stage, cheese: 'SUPER|brie+' };
+    const link = estimatorLinkFor(catalog, mouse, spot)!;
+    expect(link.label).toContain(catalog.bases.get(base)!.name);
+    const params = new URLSearchParams(link.href.split('?')[1]);
+    expect(params.get('keep')).toBe('1');
+    const hunt = setupFromParams(overlayOnSaved('weapon=acronym_weapon&base=rift_base&gs=0', params));
+    expect(hunt).toMatchObject({ weapon: 'acronym_weapon', base, goldenShield: false });
+    expect(resolveStage(catalog, hunt.location, hunt.stage, hunt.base)).toBe(stage);
+    expect(setupForTarget(hunt, catalog, mouse)).toBe(hunt);
+    expect(bestSetupLinkFor(catalog, mouse, spot)).toBeUndefined();
   });
 
   test('a mouse that only comes with a charm gets a link that arms it', () => {

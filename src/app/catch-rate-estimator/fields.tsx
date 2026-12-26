@@ -11,7 +11,9 @@ import { LOCATION_ALIASES } from '@/lib/event-locations';
 import { Link } from '@/components/site-link';
 import { PowerTypeName } from '@/components/power-type';
 import clsx from 'clsx';
-import React, { useEffect, useId, useMemo, useState } from 'react';
+import { LoadFailed } from '@/components/load-failed';
+import { useClientIndex } from '@/lib/use-client-index';
+import React, { useId, useMemo, useState } from 'react';
 import { formatNumber } from '@/utils';
 
 import { ItemPicker, type PickerOption } from '@/components/item-picker';
@@ -41,31 +43,17 @@ export const cardClasses =
   `${HEADLINE_PANEL} min-w-0 p-4 sm:p-5`;
 export { labelClasses, hintClasses };
 
-/** The catch rate data, loaded once the page is in the browser. */
-export function useCatchRateCatalog(): { catalog: Catalog | null; failed: boolean } {
-  const [catalog, setCatalog] = useState<Catalog | null>(null);
-  const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    let current = true;
-    loadCatchRateData()
-      .then((raw) => {
-        if (current) setCatalog(buildCatalog(raw));
-      })
-      .catch(() => {
-        if (current) setFailed(true);
-      });
-    return () => {
-      current = false;
-    };
-  }, []);
-  return { catalog, failed };
+const loadCatalog = () => loadCatchRateData().then(buildCatalog);
+
+export function useCatchRateCatalog() {
+  return useClientIndex(loadCatalog);
 }
 
-export function CatalogStatus({ failed }: { failed: boolean }) {
+export function CatalogStatus({ failed, retry }: { failed: boolean; retry: () => void }) {
   return failed ? (
-    <p role="alert" className={cardClasses}>
-      The catch rate data didn't load. Check your connection and reload the page.
-    </p>
+    <LoadFailed className={cardClasses} retry={retry}>
+      The catch rate data didn't load.
+    </LoadFailed>
   ) : (
     <div
       role="status"
@@ -265,6 +253,7 @@ export function Toggle({
 
 export function NumberField({
   label,
+  fractional = false,
   stat,
   hint,
   placeholder,
@@ -275,6 +264,7 @@ export function NumberField({
 }: {
   label: string;
   stat?: Stat;
+  fractional?: boolean;
   hint?: string;
   placeholder?: string;
   value: number | undefined;
@@ -287,7 +277,8 @@ export function NumberField({
   const [typing, setTyping] = useState<string | null>(null);
   // The number is held to the range as it's typed; say so rather than change it without a word.
   const typed = typing === null || typing === '' ? undefined : Number(typing);
-  const outOfRange = typed !== undefined && Number.isFinite(typed) && (typed < min || typed > max);
+  const needsWholeNumber = !fractional && typed !== undefined && !Number.isInteger(typed);
+  const invalid = needsWholeNumber || (typed !== undefined && (typed < min || typed > max));
   const messageId = useId();
   return (
     <label className={labelClasses}>
@@ -296,26 +287,27 @@ export function NumberField({
       </span>
       <Input
         type="number"
+        step={fractional ? 'any' : 1}
         placeholder={placeholder}
-        // A decimal keypad on a phone. Fields that take a negative leave it to the browser, whose number keyboard
+        // Fields that take a negative leave the keypad to the browser, whose number keyboard
         // has a minus sign.
-        inputMode={min < 0 ? undefined : 'decimal'}
+        inputMode={min < 0 ? undefined : fractional ? 'decimal' : 'numeric'}
         min={min}
         max={max}
-
-        aria-invalid={outOfRange || undefined}
-        aria-describedby={outOfRange ? messageId : undefined}
+        aria-invalid={invalid || undefined}
+        aria-describedby={invalid ? messageId : undefined}
         value={typing ?? value ?? ''}
         onChange={(event) => {
           setTyping(event.target.value);
           const number = event.target.value === '' ? undefined : Number(event.target.value);
+          if (!fractional && number !== undefined && !Number.isInteger(number)) return;
           onChange(number === undefined || !Number.isFinite(number) ? undefined : Math.min(max, Math.max(min, number)));
         }}
         onBlur={() => setTyping(null)}
       />
-      {outOfRange && (
+      {invalid && (
         <span id={messageId} className="text-xs font-normal text-destructive">
-          Enter a number from {formatNumber(min)} to {formatNumber(max)}.
+          Enter a {fractional ? 'number' : 'whole number'} from {formatNumber(min)} to {formatNumber(max)}.
         </span>
       )}
     </label>
@@ -398,6 +390,7 @@ export function ExtrasCard({
       fields.push(
         <NumberField
           key="meteor"
+          fractional
           label="Meteor width"
           hint="%"
           value={extras.meteorWidth ?? 100}
@@ -412,6 +405,7 @@ export function ExtrasCard({
     fields.push(
       <NumberField
         key="amp"
+        fractional
         label="Amplifier"
         hint="0–175%"
         value={extras.amplifier ?? 100}
@@ -444,6 +438,7 @@ export function ExtrasCard({
       fields.push(
         <NumberField
           key="width"
+          fractional
           label="Retired Minotaur width"
           hint="%"
           value={extras.zokorWidth ?? 100}
@@ -492,6 +487,7 @@ export function ExtrasCard({
           onChange={(v) => onExtra('golemType', v)}
         />
         <NumberField
+          fractional
           label="Golem Guardian charge"
           hint="%"
           value={extras.golemCharge ?? 100}

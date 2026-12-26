@@ -1,15 +1,18 @@
+import { useId, useState } from 'react';
+import { formatNumber } from '@/utils';
 import { Input } from '@/components/ui/input';
 import { ItemPicker } from '@/components/item-picker';
 import { StatIcon } from '@/components/trap-stat';
 import { MANUAL_TYPES, STAT_LIMITS } from '@/lib/catch-rate/options';
 import type { TrapTotals } from '@/lib/catch-rate/engine';
-import { WHOLE_NUMBERS_ONLY, useWholeNumbers } from '@/lib/whole-number';
+import { WHOLE_NUMBERS_ONLY, wholeNumber } from '@/lib/whole-number';
 import { labelClasses, typeOption } from './fields';
 
 const types = MANUAL_TYPES.map(typeOption);
 
 export function ManualTrap({ totals, onChange }: { totals: TrapTotals; onChange: (totals: TrapTotals) => void }) {
-  const { refused, accept } = useWholeNumbers();
+  const messageId = useId();
+  const [error, setError] = useState<{ field: keyof TrapTotals; message: string }>();
   function field(key: 'power' | 'luck' | 'attraction', label: string) {
     return (
       <label className={labelClasses}>
@@ -20,14 +23,25 @@ export function ManualTrap({ totals, onChange }: { totals: TrapTotals; onChange:
           type="text"
           inputMode="numeric"
           autoComplete="off"
-
+          aria-describedby={error?.field === key ? messageId : undefined}
+          onBlur={() => setError(undefined)}
           placeholder={key === 'attraction' ? '0' : undefined}
           value={totals[key] ?? ''}
           onChange={(event) => {
-            accept(event.target.value.replaceAll('%', ''), (value) => {
-              if (Number(value) <= STAT_LIMITS[key])
-                onChange({ ...totals, [key]: value === '' ? undefined : Number(value) });
-            });
+            const raw = event.target.value;
+            const digits = wholeNumber(key === 'attraction' ? raw.replace(/(\d)\s*%\s*$/, '$1') : raw);
+            if (digits === undefined || Number(digits) > STAT_LIMITS[key]) {
+              setError({
+                field: key,
+                message:
+                  digits === undefined
+                    ? WHOLE_NUMBERS_ONLY
+                    : `Enter a whole number from 0 to ${formatNumber(STAT_LIMITS[key])}.`,
+              });
+              return;
+            }
+            setError(undefined);
+            onChange({ ...totals, [key]: digits === '' ? undefined : Number(digits) });
           }}
         />
       </label>
@@ -47,9 +61,9 @@ export function ManualTrap({ totals, onChange }: { totals: TrapTotals; onChange:
         {field('luck', 'Luck')}
       </div>
       {field('attraction', 'Attraction bonus (%)')}
-      {refused && (
-        <p role="alert" className="mt-1 text-xs text-destructive">
-          {WHOLE_NUMBERS_ONLY}
+      {error && (
+        <p id={messageId} role="alert" className="mt-1 text-xs text-destructive">
+          {error.message}
         </p>
       )}
     </>

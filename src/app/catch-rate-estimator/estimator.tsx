@@ -17,16 +17,24 @@ import styles from './setup.module.css';
 import { SectionHeading } from '@/components/section-heading';
 import clsx from 'clsx';
 import React, { useEffect, useRef, useState } from 'react';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 
 import { Announce } from '@/components/announce';
 import { GameImage } from '@/components/game-image';
 import { ItemPicker } from '@/components/item-picker';
 import { Link } from '@/components/site-link';
 import type { Catalog } from '@/lib/catch-rate/data';
-import { estimate, trapStats, matchShownTotals, type Extras, type Setup } from '@/lib/catch-rate/engine';
+import {
+  estimate,
+  trapStats,
+  setupForTarget,
+  matchShownTotals,
+  type Extras,
+  type Setup,
+} from '@/lib/catch-rate/engine';
 import {
   BONUS_LIMITS,
+  STAT_LIMITS,
   EMPTY_SETUP,
   applyChanges,
   hasTrap,
@@ -38,7 +46,7 @@ import {
   setupFromParams,
   setupToParams,
 } from '@/lib/catch-rate/options';
-import { ON_SERVER, useAddressOnce, useSaved, writeSaved } from '@/lib/catch-rate/saved';
+import { useSaved, useSavedQuery } from '@/lib/catch-rate/saved';
 import { percent } from '@/lib/catch-rate/share';
 import { mouseImageUrl } from '@/lib/image-urls';
 import { WHOLE_NUMBERS_ONLY, useWholeNumbers } from '@/lib/whole-number';
@@ -72,57 +80,70 @@ export function CatchRateEstimatorFromUrl() {
   const linked = ['location', 'weapon', 'base', 'charm', 'type'].some((param) => link.has(param));
   // A link with no trap in it (a location page's "Catch rates here") keeps the hunter's own trap, and one with no
   // place in it (an item page's "Try it") keeps their own place. Either waits for the saved setup like a visit
-  // with no link does.
+  // with no link does. A mouse link can also supply a specific Iceberg base and keep the saved weapon.
   const keepsSaved =
-    linked && ((!link.has('weapon') && !link.has('base') && !link.has('type')) || !link.has('location'));
-  const ready = (linked && !keepsSaved) || stored !== ON_SERVER;
+    linked &&
+    (link.get('keep') === '1' ||
+      (!link.has('weapon') && !link.has('base') && !link.has('type')) ||
+      !link.has('location'));
+  const ready = (linked && !keepsSaved) || stored !== null;
   const initial = !ready
     ? EMPTY_SETUP
     : linked
-      ? setupFromParams(keepsSaved ? overlayOnSaved(stored, link) : link)
+      ? setupFromParams(keepsSaved ? overlayOnSaved(stored ?? '', link) : link)
       : stored
         ? setupFromParams(new URLSearchParams(stored))
         : EMPTY_SETUP;
+  const target = keepsSaved && !link.has('charm') ? link.get('target') : null;
   // The estimator takes its setup once, so it mounts again when the saved one arrives.
   // Until the saved setup is read, don't save or touch the URL, or the empty first render would overwrite both.
-  return <CatchRateEstimator key={ready ? 'ready' : 'server'} initial={initial} syncUrl={ready} />;
+  return <CatchRateEstimator key={ready ? 'ready' : 'server'} initial={initial} target={target} syncUrl={ready} />;
 }
 
-export function CatchRateEstimator({ initial = EMPTY_SETUP, syncUrl }: { initial?: Setup; syncUrl: boolean }) {
-  const pathname = usePathname();
-  const { catalog, failed } = useCatchRateCatalog();
-  const [setup, setSetup] = useState<Setup>(initial);
+export function CatchRateEstimator({
+  initial = EMPTY_SETUP,
+  target = null,
+  syncUrl,
+}: {
+  initial?: Setup;
+  target?: string | null;
+  syncUrl: boolean;
+}) {
+  const { data: catalog, failed, retry } = useCatchRateCatalog();
+  const [entry, setEntry] = useState({ setup: initial, target });
 
-  // Remember the setup on screen, including one opened from a link, for the next visit.
-  useEffect(() => {
-    if (syncUrl) writeSaved(ESTIMATOR_STORAGE_KEY, setupToParams(setup).toString());
-  }, [setup, syncUrl]);
+  // The mouse only guides the opening hunt. Once the hunter edits it, their choice wins.
+  const { setup } = entry;
+  let complete = catalog && setup.location ? applyChanges(catalog, setup, {}) : setup;
+  if (catalog && entry.target && complete.charm) {
+    complete = setupForTarget(complete, catalog, entry.target) ?? complete;
+  }
+  useSavedQuery(ESTIMATOR_STORAGE_KEY, setupToParams(complete).toString(), syncUrl && !!catalog);
 
-  const update = (next: Setup) => {
-    setSetup(next);
-    if (!syncUrl) return;
-    const query = setupToParams(next).toString();
-    // A form edit only changes client state. Recompute server metadata when someone opens the link.
-    window.history.replaceState(null, '', query ? `${pathname}?${query}` : pathname);
-  };
-
-  // A setup picked up from the last visit, or filled out from a link that only named a location, isn't in the
-  // address yet. Put it there once, so the address can be copied and shared without touching the form first.
-  useAddressOnce(syncUrl, setupToParams(setup).toString(), pathname);
-
-  if (!catalog) return <CatalogStatus failed={failed} />;
-  // A link may name only a location (a location page, or another tool); fill in a valid stage and cheese.
-  const complete = setup.location ? applyChanges(catalog, setup, {}) : setup;
-  return <EstimatorForm catalog={catalog} setup={complete} onChange={update} />;
+  if (!catalog) return <CatalogStatus failed={failed} retry={retry} />;
+  const omitted = setup.charm && !complete.charm && catalog.charms.get(setup.charm)?.name;
+  const mouse = entry.target && catalog.mice.get(entry.target)?.name;
+  return (
+    <EstimatorForm
+      catalog={catalog}
+      setup={complete}
+      notice={
+        omitted && mouse ? `Left out ${omitted} because ${mouse} doesn’t appear in the hunt data with it.` : undefined
+      }
+      onChange={(next) => setEntry({ setup: next, target: null })}
+    />
+  );
 }
 
 function EstimatorForm({
   catalog,
   setup,
+  notice,
   onChange: commit,
 }: {
   catalog: Catalog;
   setup: Setup;
+  notice?: string;
   onChange: (setup: Setup) => void;
 }) {
   const options = useItemOptions(catalog, setup);
@@ -170,7 +191,7 @@ function EstimatorForm({
       (rate && place ? `${rate} catch rate in ${place}` : 'MouseHunt Catch Rate Estimator (CRE)') + ' | mouse.rip';
   }, [rate, place]);
   const powerType = result?.trap.powerType ?? catalog.weapons.get(setup.weapon)?.powerType;
-  const empty = !setup.manual && !setup.location && !setup.weapon && !setup.base && !setup.charm;
+  const empty = setupToParams(setup).size === 0;
   const gear = useRef<Setup>(EMPTY_SETUP);
   const totals = useRef<Setup['manual']>(undefined);
   const changeMode = (mode: string) => {
@@ -219,6 +240,11 @@ function EstimatorForm({
         aria-label="Your setup"
         onSubmit={(event) => event.preventDefault()}
       >
+        {notice && (
+          <p role="status" className="text-sm text-zinc-700 dark:text-zinc-300">
+            {notice}
+          </p>
+        )}
         {dropped.length > 0 && (
           <p role="alert" className="text-sm text-zinc-700 dark:text-zinc-300">
             The {new Intl.ListFormat('en', { type: 'conjunction' }).format(dropped)} in this setup{' '}
@@ -338,8 +364,10 @@ function BonusCard({ catalog, setup, onChange }: { catalog: Catalog; setup: Setu
   // Starts open when there's a bonus to show, then stays how the hunter leaves it: following the bonus instead
   // would shut the panel on them the moment they clear a field.
   const [open, setOpen] = useState(Boolean(setup.bonusPower || setup.bonusLuck));
+  const depleted = setup.location === 'zugzwang_tower' && setup.extras.amplifier === 0;
+  const tooHigh = Number(shownPower) > STAT_LIMITS.power || Number(shownLuck) > STAT_LIMITS.luck;
   const matched =
-    shownPower && shownLuck
+    shownPower && shownLuck && !tooHigh && !depleted
       ? matchShownTotals(setup, catalog, { power: Number(shownPower), luck: Number(shownLuck) })
       : undefined;
 
@@ -356,6 +384,7 @@ function BonusCard({ catalog, setup, onChange }: { catalog: Catalog; setup: Setu
       <div className="mt-4 space-y-4">
         <div className="grid grid-cols-2 gap-3">
           <NumberField
+            fractional
             label="Power bonus %"
             value={setup.bonusPower || undefined}
             min={BONUS_LIMITS.power.min}
@@ -363,6 +392,7 @@ function BonusCard({ catalog, setup, onChange }: { catalog: Catalog; setup: Setu
             onChange={(v) => onChange({ ...setup, bonusPower: v ?? 0 })}
           />
           <NumberField
+            fractional
             label="Luck"
             value={setup.bonusLuck || undefined}
             min={BONUS_LIMITS.luck.min}
@@ -382,7 +412,6 @@ function BonusCard({ catalog, setup, onChange }: { catalog: Catalog; setup: Setu
                 type="text"
                 inputMode="numeric"
                 autoComplete="off"
-
                 value={shownPower}
                 onChange={(event) => accept(event.target.value, setShownPower)}
               />
@@ -395,25 +424,28 @@ function BonusCard({ catalog, setup, onChange }: { catalog: Catalog; setup: Setu
                 type="text"
                 inputMode="numeric"
                 autoComplete="off"
-
                 value={shownLuck}
                 onChange={(event) => accept(event.target.value, setShownLuck)}
               />
             </label>
           </div>
-          {refused && (
+          {(refused || tooHigh) && (
             <p role="alert" className="mt-1 text-xs text-destructive">
-              {WHOLE_NUMBERS_ONLY}
+              {tooHigh
+                ? `Enter up to ${formatNumber(STAT_LIMITS.power)} power and ${formatNumber(STAT_LIMITS.luck)} luck.`
+                : WHOLE_NUMBERS_ONLY}
             </p>
           )}
           <p className={clsx(hintClasses, 'mt-2')}>
             {matched
               ? matched.exact
                 ? `Adds ${signed(matched.bonusPower)}% power and ${signed(matched.bonusLuck)} luck.`
-                : `No bonus gives exactly ${formatNumber(Number(shownPower))} power with this gear. The closest is ${signed(matched.bonusPower)}% power and ${signed(matched.bonusLuck)} luck. Check the weapon, base, and charm.`
-              : !setup.weapon || !setup.base
-                ? 'Pick a weapon and base first.'
-                : 'Type the power and luck your camp shows.'}
+                : `These bonuses can’t match both totals. The closest is ${signed(matched.bonusPower)}% power and ${signed(matched.bonusLuck)} luck. Check the weapon, base, and charm.`
+              : depleted
+                ? 'At 0% amplifier, bonuses can’t change power or luck. Check your Tower amplifier first.'
+                : !setup.weapon || !setup.base
+                  ? 'Pick a weapon and base first.'
+                  : 'Type the power and luck your camp shows.'}
           </p>
           <button
             type="button"
@@ -510,6 +542,8 @@ function Results({
   }
 
   const { overall } = result;
+  // Rounding to a whole wisdom here can shift the rank-up estimate by hundreds of hunts.
+  const wisdomPerHunt = Number(result.perHunt.wisdom.toFixed(6));
   const mice =
     !order || order === 'attraction'
       ? result.mice
@@ -656,8 +690,8 @@ function Results({
         <Link className={styles.compare} href={compare}>
           Rank setups for this location in Best setup
         </Link>
-        {result.perHunt.wisdom >= 1 && (
-          <Link className={styles.compare} href={`/rank-up-calculator?perhunt=${Math.round(result.perHunt.wisdom)}`}>
+        {wisdomPerHunt > 0 && (
+          <Link className={styles.compare} href={`/rank-up-calculator?perhunt=${wisdomPerHunt}`}>
             Hunts to your next title with this setup
           </Link>
         )}

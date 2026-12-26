@@ -84,6 +84,7 @@ export function RegionalBonusFields({
       <div className="grid grid-cols-2 items-end gap-3">
         <NumberField
           stat="power_bonus"
+          fractional
           label="Power bonus %"
           value={bonusPower}
           min={BONUS_LIMITS.power.min}
@@ -92,6 +93,7 @@ export function RegionalBonusFields({
         />
         <NumberField
           stat="luck"
+          fractional
           label="Luck"
           value={bonusLuck}
           min={BONUS_LIMITS.luck.min}
