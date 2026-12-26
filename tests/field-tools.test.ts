@@ -63,6 +63,12 @@ test('crafting search distinguishes what a recipe makes from what it uses', () =
   );
   expect(findRecipes(available, 'balacks lantern')[0].recipe.name).toBe("Balack's Lantern");
 });
+test('each full recipe name opens its own ingredients before partial matches', () => {
+  const available = recipes.filter((item) => item.ingredients?.length) as Recipe[];
+  const misses = available.filter((recipe) => findRecipes(available, recipe.name)[0]?.recipe !== recipe);
+  expect(misses.map((recipe) => recipe.name)).toEqual([]);
+});
+
 test('the crafting guide rounds up complete batches and links catalog items', () => {
   const known = new Set(items.map((item) => item.type));
   const available = recipes.filter((item) => item.ingredients?.length) as Recipe[];

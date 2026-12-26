@@ -1,5 +1,6 @@
 'use client';
 import { Input } from '@/components/ui/input';
+import { useResultFocus } from '@/lib/use-result-focus';
 import { NativeSelect } from '@/components/ui/native-select';
 import { useSearchParams } from 'next/navigation';
 import { SearchField } from '@/components/field-guide/search-field';
@@ -64,31 +65,63 @@ function Ingredients({ tree, choose, depth = 0 }: { tree: Branch[]; choose: Choo
 
 export function CraftingFromUrl({ recipes }: { recipes: Recipe[] }) {
   const params = useSearchParams();
-  return <Crafting recipes={recipes} item={params.get('item') ?? ''} quantity={params.get('quantity') ?? '1'} />;
+  // An ingredient can be used as is, or made with a specific recipe. Ignore choices for unknown items.
+  const initialChoices: Record<string, string> = {};
+  if (params.has('item')) {
+    const use = new Set(params.getAll('use'));
+    const craft = new Set(params.getAll('craft'));
+    for (const recipe of recipes) {
+      if (use.has(recipe.result.type)) initialChoices[recipe.result.type] = '';
+      else if (craft.has(recipe.type)) initialChoices[recipe.result.type] = recipe.type;
+    }
+  }
+  return (
+    <Crafting
+      recipes={recipes}
+      item={params.get('item') ?? ''}
+      initialQuery={params.get('q') ?? undefined}
+      quantity={params.get('quantity') ?? '1'}
+      initialChoices={initialChoices}
+    />
+  );
 }
 
-function updateLink(item: string, quantity: string) {
+function updateLink(item: string, quantity: string, choices: Record<string, string> = {}, query?: string) {
   const url = new URL(window.location.href);
+  if (query !== undefined) {
+    if (query.trim()) url.searchParams.set('q', query.trim());
+    else url.searchParams.delete('q');
+  }
   if (item) url.searchParams.set('item', item);
   else url.searchParams.delete('item');
-  if (item && quantity !== '1' && validQuantity(quantity)) url.searchParams.set('quantity', quantity);
+  if (quantity !== '1' && validQuantity(quantity)) url.searchParams.set('quantity', quantity);
   else url.searchParams.delete('quantity');
+  url.searchParams.delete('use');
+  url.searchParams.delete('craft');
+  for (const [type, recipe] of Object.entries(choices)) {
+    if (recipe) url.searchParams.append('craft', recipe);
+    else url.searchParams.append('use', type);
+  }
   if (url.href !== window.location.href) window.history.replaceState(null, '', url);
 }
 
 function validQuantity(value: string) {
   const count = Number(value);
-  return Number.isInteger(count) && count >= 1 && count <= 1000000;
+  return /^\d+$/.test(value) && count >= 1 && count <= 1000000;
 }
 
 export function Crafting({
   recipes,
   item: initialItem = '',
+  initialQuery,
   quantity = '1',
+  initialChoices = {},
 }: {
   recipes: Recipe[];
   item?: string;
+  initialQuery?: string;
   quantity?: string;
+  initialChoices?: Record<string, string>;
 }) {
   const search = useRef<HTMLInputElement>(null);
   const detail = useRef<HTMLElement>(null);
@@ -96,14 +129,28 @@ export function Crafting({
   // Keep clicks and quantity edits in sync even before Next reflects replaceState in the URL hook.
   const [item, setItem] = useState(initialItem);
   const selected = recipes.find((r) => r.type === item);
-  const [query, setQuery] = useState(selected?.name ?? '');
+  const [query, setQuery] = useState(initialQuery ?? selected?.name ?? '');
   const [amount, setAmount] = useState(quantity);
-  const [choices, setChoices] = useState<Record<string, string>>({});
-  const [limit, setLimit] = useState(12);
+  const [choices, setChoices] = useState(initialChoices);
   const shown = useMemo(() => findRecipes(recipes, query), [recipes, query]);
+  const [limit, setLimit] = useState(() => {
+    // A bookmarked choice can be beyond the first page of ingredient matches.
+    const index = selected ? shown.findIndex((entry) => entry.recipe === selected) : -1;
+    return index < 12 ? 12 : 12 + Math.ceil((index - 11) / 24) * 24;
+  });
+  const { listRef, focusNext } = useResultFocus<HTMLDivElement>(limit, 'button');
   const recipe = item ? selected : shown[0]?.recipe;
   const valid = validQuantity(amount);
   const result = valid && recipe ? materials(recipe, Number(amount), recipes, true, choices) : null;
+  function choose(type: string, value: string) {
+    if (!recipe) return;
+    const next = { ...choices, [type]: value };
+    // Crafting is already the default when there is exactly one recipe.
+    if (value && recipes.filter((entry) => entry.result.type === type).length === 1) delete next[type];
+    setItem(recipe.type);
+    setChoices(next);
+    updateLink(recipe.type, amount, next);
+  }
   function focusRecipe() {
     detail.current?.focus({ preventScroll: true });
     detail.current?.scrollIntoView({ block: 'start' });
@@ -114,12 +161,12 @@ export function Crafting({
       focusRecipe();
     }
   }, [item]);
-  function filter(value: string) {
+  function filter(value: string, quantity = amount) {
     setQuery(value);
     setItem('');
     setChoices({});
     setLimit(12);
-    updateLink('', '1');
+    updateLink('', quantity, {}, value);
   }
   return (
     <>
@@ -141,7 +188,8 @@ export function Crafting({
               <button
                 type="button"
                 onClick={() => {
-                  filter('');
+                  setAmount('1');
+                  filter('', '1');
                   search.current?.focus();
                 }}
               >
@@ -150,7 +198,7 @@ export function Crafting({
             )}
           </div>
           {item && !selected && <p role="alert">Recipe not found. Choose a recipe below.</p>}
-          <div className={styles.recipeList}>
+          <div className={styles.recipeList} ref={listRef}>
             {shown.slice(0, limit).map(({ recipe: entry, detail }) => (
               <button
                 key={entry.type}
@@ -163,7 +211,7 @@ export function Crafting({
                     else jumpTo.current = entry.type;
                   }
                   setItem(entry.type);
-                  updateLink(entry.type, amount);
+                  updateLink(entry.type, amount, entry === recipe ? choices : {});
                   if (entry !== recipe) setChoices({});
                 }}
               >
@@ -175,7 +223,13 @@ export function Crafting({
               </button>
             ))}
             {shown.length > limit && (
-              <button type="button" onClick={() => setLimit(limit + 24)}>
+              <button
+                type="button"
+                onClick={(event) => {
+                  if (event.detail === 0) focusNext();
+                  setLimit(limit + 24);
+                }}
+              >
                 Show {Math.min(24, shown.length - limit)} more recipes
               </button>
             )}
@@ -203,7 +257,7 @@ export function Crafting({
                   onChange={(e) => {
                     setItem(recipe.type);
                     setAmount(e.target.value);
-                    updateLink(recipe.type, e.target.value);
+                    updateLink(recipe.type, e.target.value, choices);
                   }}
                 />
               </label>
@@ -244,10 +298,7 @@ export function Crafting({
                     <p className="text-sm text-(--muted)">
                       Already have an ingredient? Choose “Use as is” to skip crafting it.
                     </p>
-                    <Ingredients
-                      tree={result.tree}
-                      choose={(type, value) => setChoices((prev) => ({ ...prev, [type]: value }))}
-                    />
+                    <Ingredients tree={result.tree} choose={choose} />
                   </div>
                 )}
               </>

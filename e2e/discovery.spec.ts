@@ -122,6 +122,8 @@ test('a search can expand beyond the current region or category without retyping
 test('item and mouse searches accept names without punctuation and reset from a match', async ({ page }) => {
   for (const [directory, query, name] of [
     ['items', 'superbrie', 'SUPER|brie+'],
+    ['items', 'metal scrap', 'Scrap Metal'],
+    ['mice', 'assistant keepers', "Keeper's Assistant Mouse"],
     ['mice', 'keepers assistant', "Keeper's Assistant Mouse"],
   ]) {
     await page.goto('/' + directory);
@@ -141,6 +143,8 @@ test('on a phone, find a recipe by its output, return to search and reopen the c
   await expect(page.getByRole('main').getByRole('alert')).toContainText('Recipe not found');
   await expect(page.locator('#recipe-detail')).toHaveCount(0);
   const search = page.getByLabel('Search recipes');
+  await search.fill('Ultimate Charm');
+  await expect(page.locator('#recipe-name')).toHaveText('Ultimate Charm');
   await search.fill('ss huntington');
   await page.getByRole('button', { name: /Christened Ship/ }).click();
   await expect(page.locator('#recipe-detail')).toBeFocused();
@@ -160,4 +164,81 @@ test('on a phone, find a recipe by its output, return to search and reopen the c
   await page.getByRole('button', { name: 'Show all recipes' }).click();
   await expect(search).toBeFocused();
   await expect(page).toHaveURL(/\/reference\/crafting$/);
+});
+
+test('Minlucks matches a mouse across its name, group and subgroup', async ({ page }) => {
+  await page.goto('/minlucks');
+  const search = page.getByLabel('Search mice or groups');
+  await search.fill('dragon fulmina picchu');
+  await expect(page.locator('main a[href="/mice/ful-mina-mountain-queen"]')).toBeVisible();
+  await search.fill('dragon fulmina gnawnia');
+  await expect(page.getByText(/No mice match/)).toBeVisible();
+});
+
+for (const [path, prefix] of [
+  ['/mice?q=mouse', '/mice/'],
+  ['/items?tradable=1', '/items/'],
+]) {
+  test('keyboard expansion continues at the first new result on ' + path, async ({ page }) => {
+    await page.goto(path);
+    const links = page.locator('main ul a[href^="' + prefix + '"]');
+    await expect(links).toHaveCount(400);
+    await page.getByRole('button', { name: /^Show all/ }).press('Enter');
+    await expect(links.nth(400)).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(links.nth(401)).toBeFocused();
+  });
+}
+
+test('keyboard expansion continues at the next recipe or currency, including a lazy load', async ({ page }) => {
+  await page.goto('/reference/crafting');
+  const recipes = page.locator('main button[aria-pressed]');
+  await expect(recipes).toHaveCount(12);
+  await page.getByRole('button', { name: 'Show 24 more recipes' }).press('Enter');
+  await expect(recipes.nth(12)).toBeFocused();
+  await page.getByLabel('Search recipes').fill('cheese ancient');
+  await expect(page.getByRole('button', { name: 'Ancient Cheese (6 pieces)' })).toBeVisible();
+  await page.goto('/reference/currencies');
+  const section = page.getByRole('region', { name: 'currencies, shops, or purchases' });
+  await section.getByRole('button', { name: /Show \d+ more/ }).press('Enter');
+  await expect(section.locator(':scope > ul > li').nth(24)).toBeFocused();
+});
+
+test('Minlucks saves the typed search before the next result paint', async ({ page }) => {
+  await page.goto('/minlucks?power=physical#main-content');
+  await expect(page.locator('main ul a[href^="/mice/"]').first()).toBeVisible();
+  const search = page.getByLabel('Search mice or groups');
+  await page.clock.install();
+  await page.clock.pauseAt(new Date(Date.now() + 1000));
+  await search.fill('glazy');
+  await expect(page).toHaveURL(/q=glazy&power=physical#main-content$/);
+  await page.clock.resume();
+});
+
+test('recipe searches keep the live selection and amount in a shared link', async ({ page }) => {
+  await page.goto('/reference/crafting?item=ancient_cheese_6_pieces&quantity=100');
+  const search = page.getByLabel('Search recipes');
+  await expect(search).toHaveValue('Ancient Cheese (6 pieces)');
+  await search.fill('ss huntington');
+  await expect(page.locator('#recipe-name')).toHaveText('S.S. Huntington IV');
+  await expect(page.getByLabel('Quantity needed')).toHaveValue('100');
+  await page.reload();
+  await expect(page.locator('#recipe-name')).toHaveText('S.S. Huntington IV');
+  await expect(search).toHaveValue('ss huntington');
+  await expect(page.getByLabel('Quantity needed')).toHaveValue('100');
+});
+
+test('a shared recipe found past the first page stays visible in its search', async ({ page }) => {
+  await page.goto('/reference/crafting');
+  const search = page.getByLabel('Search recipes');
+  await search.fill('cheese');
+  await page.getByRole('button', { name: /Show \d+ more recipes/ }).click();
+  const selection = page.locator('main button[aria-pressed]').nth(12);
+  await selection.click();
+  await expect(selection).toHaveAttribute('aria-pressed', 'true');
+  const recipe = await selection.innerText();
+  await page.reload();
+  await expect(search).toHaveValue('cheese');
+  await expect(selection).toHaveAttribute('aria-pressed', 'true');
+  await expect(selection).toHaveText(recipe, { useInnerText: true });
 });

@@ -1,4 +1,4 @@
-import { compactSearchText } from './normalize-search-text';
+import { compactSearchText, hasSearchWords, searchWords } from './normalize-search-text';
 
 export type Part = { type: string; name: string; quantity: number; source?: string };
 export type Recipe = {
@@ -11,23 +11,31 @@ export type Recipe = {
 };
 export const itemPath = (type: string) => '/items/' + type.replaceAll('_', '-');
 
-// Keep recipes that make the searched item ahead of those that consume it.
+// The first result supplies the live ingredient list. Prefer an exact recipe, then the same output from
+// another recipe, before partial matches ("Ultimate Luck Charm" for "Ultimate Charm") and ingredient uses.
 export function findRecipes(recipes: Recipe[], query: string) {
-  const needle = compactSearchText(query);
-  const matches = (name: string) => (needle ? compactSearchText(name).includes(needle) : name.includes(query.trim()));
+  const words = searchWords(query);
+  const exact = words.join('');
+  const matches = (name: string) =>
+    words.length ? hasSearchWords(compactSearchText(name), words) : name.includes(query.trim());
   type Match = { recipe: Recipe; detail?: string };
+  const named: Match[] = [];
+  const makes: Match[] = [];
   const outputs: Match[] = [];
   const uses: Match[] = [];
   for (const recipe of recipes) {
     if (matches(recipe.name) || matches(recipe.result.name)) {
       const detail = recipe.name.includes(recipe.result.name) ? undefined : 'Makes ' + recipe.result.name;
-      outputs.push({ recipe, detail });
+      const match = { recipe, detail };
+      if (exact && compactSearchText(recipe.name) === exact) named.push(match);
+      else if (exact && compactSearchText(recipe.result.name) === exact) makes.push(match);
+      else outputs.push(match);
     } else {
       const ingredient = recipe.ingredients.find((part) => matches(part.name));
       if (ingredient) uses.push({ recipe, detail: 'Uses ' + ingredient.name });
     }
   }
-  return [...outputs, ...uses];
+  return [...named, ...makes, ...outputs, ...uses];
 }
 
 export type Branch = {
