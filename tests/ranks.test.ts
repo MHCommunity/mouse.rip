@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
 import { getAllMice, getMouseRanks, mouseSlug } from '@/lib/game-data';
-import { cleanNumber, findMouseByName, rankUp, type RankTitle } from '@/lib/rank-up';
+import { findMouseByName, rankUp, type RankTitle } from '@/lib/rank-up';
 import { rankMice, type RankBy, type RankedMouse } from '@/lib/rankings';
 import { getTitles } from '@/lib/site-data';
 import { WISDOM_BY_TITLE } from '@/lib/titles';
@@ -28,23 +28,6 @@ describe('titles', () => {
   test('thresholds go up with each title', () => {
     expect(titles[0].wisdom).toBe(0);
     for (let i = 1; i < titles.length; i++) expect(titles[i].wisdom).toBeGreaterThan(titles[i - 1].wisdom);
-  });
-});
-
-describe('cleanNumber', () => {
-  test.each([
-    ['7,500,000', false, '7500000'],
-    ['42.5%', true, '42.5'],
-    ['4.2.5', true, '4.25'],
-    ['abc', false, ''],
-    ['1.5', false, '15'],
-  ])('%p (decimal %p) → %p', (input, decimal, expected) => {
-    expect(cleanNumber(input, decimal)).toBe(expected);
-  });
-
-  test('a comma can stand for the decimal point in a percentage', () => {
-    expect(cleanNumber('42,5', true, true)).toBe('42.5');
-    expect(cleanNumber('42,5', true)).toBe('425');
   });
 });
 

@@ -1,9 +1,11 @@
 'use client';
 
+import { replaceQuery } from '@/lib/replace-query';
+
 import { HEADLINE_PANEL } from '@/components/panel';
 import { StartOver } from '@/components/field-guide/start-over';
-import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { usePathname, useSearchParams } from 'next/navigation';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useSearchParams } from 'next/navigation';
 
 import { Announce } from '@/components/announce';
 import { JumpToResults } from '@/components/field-guide/jump-to-results';
@@ -11,9 +13,11 @@ import { GameImage } from '@/components/game-image';
 import { Input } from '@/components/ui/input';
 import { Link } from '@/components/site-link';
 import { PageLink } from '@/components/page-link';
-import { loadMouseIndex, type IndexedMouse } from '@/lib/client-index';
-import { cleanNumber, findMouseByName, rankUp, type RankTitle } from '@/lib/rank-up';
-import { WHOLE_NUMBERS_ONLY, useWholeNumbers } from '@/lib/whole-number';
+import { loadMouseIndex } from '@/lib/client-index';
+import { useClientIndex } from '@/lib/use-client-index';
+import { decimalInput, validDecimal, validRate } from '@/lib/decimal-input';
+import { findMouseByName, rankUp, type RankTitle } from '@/lib/rank-up';
+import { WHOLE_NUMBERS_ONLY, useWholeNumbers, wholeNumber } from '@/lib/whole-number';
 import { WISDOM_ITEM_URL } from '@/lib/titles';
 import { formatCount, formatNumber } from '@/utils';
 import { hintClasses, labelClasses } from '@/components/field-guide/calculator';
@@ -38,8 +42,11 @@ interface Entries {
 const KEYS = ['title', 'target', 'progress', 'wisdom', 'mouse', 'perhunt'] as const;
 const STORAGE_KEY = 'mouse.rip:rank-up-calculator';
 
-/** Stands in for local storage while the server renders, where there is none. */
-const ON_SERVER = 'server';
+function writeAddress(entries: Entries) {
+  const params = new URLSearchParams();
+  for (const key of KEYS) if (entries[key]) params.set(key, entries[key]);
+  replaceQuery(params);
+}
 
 function readStorage(): string {
   try {
@@ -81,15 +88,15 @@ function saveEntries(entries: Entries) {
 export function RankUpCalculatorFromUrl({ titles }: { titles: RankTitle[] }) {
   const params = useSearchParams();
   // Read after hydration, so the first client render matches the server's.
-  const stored = useSyncExternalStore(noSubscribe, readStorage, () => ON_SERVER);
+  const stored = useSyncExternalStore<string | null>(noSubscribe, readStorage, () => null);
   const fromLink: Partial<Entries> = Object.fromEntries(
     KEYS.flatMap((key) => (params.has(key) ? [[key, params.get(key) ?? '']] : [])),
   );
   // The catch rate estimator links here with only its wisdom per hunt, which goes on top of the saved entries.
   const overlay = Object.keys(fromLink).length > 0 && Object.keys(fromLink).every((key) => key === 'perhunt');
   const linked = Object.keys(fromLink).length > 0 && !overlay;
-  const ready = linked || stored !== ON_SERVER;
-  const initial = linked ? fromLink : { ...parseEntries(ready ? stored : ''), ...fromLink };
+  const ready = linked || stored !== null;
+  const initial = linked ? fromLink : { ...parseEntries(stored ?? ''), ...fromLink };
   // The calculator takes its entries once, so it mounts again when the saved ones arrive.
   return (
     <RankUpCalculator
@@ -115,7 +122,6 @@ export function RankUpCalculator({
   /** Off for the prerendered fallback, which mustn't rewrite a link it couldn't read. */
   syncUrl: boolean;
 }) {
-  const pathname = usePathname();
   const [entries, setEntries] = useState<Entries>(() => ({
     title: titles[0].id,
     target: titles[1]?.id ?? '',
@@ -125,54 +131,50 @@ export function RankUpCalculator({
     perhunt: '',
     ...initial,
   }));
-  // Every mouse's wisdom comes from the shared mouse index, fetched only once someone wants catches.
-  const [mice, setMice] = useState<IndexedMouse[] | null>(null);
-
   const titleIndex = (id: string) => titles.findIndex((title) => title.id === id);
   const currentIndex = Math.max(0, titleIndex(entries.title));
   const targetIndex = titleIndex(entries.target);
-  const progress = cleanNumber(entries.progress, true, true);
-  const progressTooHigh = Number(progress) > 100;
-  const exactWisdom = cleanNumber(entries.wisdom);
-  const { refused, accept } = useWholeNumbers();
+  const progress = decimalInput(entries.progress, 'percent');
+  const digits = wholeNumber(entries.wisdom);
+  const invalidWisdom = digits === undefined || !Number.isSafeInteger(Number(digits));
+  const exactWisdom = invalidWisdom ? '' : digits;
+  const invalidProgress = !exactWisdom && currentIndex < titles.length - 1 && !validRate(progress);
+  const { refused, refuse, accept } = useWholeNumbers();
+  const displayedWisdom = exactWisdom ? formatNumber(Number(exactWisdom)) : entries.wisdom;
+  // Keep the caret beside the digit being edited when formatting adds or removes commas.
+  const caret = useRef<{ input: HTMLInputElement; digitsAfter: number; backwards: boolean } | null>(null);
+  useLayoutEffect(() => {
+    if (!caret.current) return;
+    const { input, digitsAfter, backwards } = caret.current;
+    caret.current = null;
+    let position = input.value.length;
+    for (let left = digitsAfter; position > 0 && left > 0;) {
+      if (input.value[--position] !== ',') left--;
+    }
+    // Backspace over a comma must move past it, or the next Backspace just removes the same comma again.
+    if (backwards && input.value[position - 1] === ',') position--;
+    input.setSelectionRange(position, position);
+  });
+
   const mouseName = entries.mouse;
-  const perHunt = Number(cleanNumber(entries.perhunt, true)) || 0;
+  const perHuntText = decimalInput(entries.perhunt, 'wisdom');
+  const perHunt = Number(perHuntText);
 
+  // A shared link or saved visit can supply a mouse before the hunter touches the field.
   const [wantsMice, setWantsMice] = useState(false);
-  // Which try at loading the list last failed, if one did. Using the field again makes a new try.
-  const [tries, setTries] = useState(0);
-  const [failedTry, setFailedTry] = useState<number | null>(null);
-  const miceFailed = failedTry === tries;
-
-  // A link or saved visit can supply a mouse before the hunter touches the field.
-  useEffect(() => {
-    if (mice || !(wantsMice || mouseName)) return;
-    let current = true;
-    loadMouseIndex()
-      .then((index) => {
-        if (current) {
-          setMice(index.filter((m) => (m.wisdom ?? 0) > 0).sort((a, b) => a.name.localeCompare(b.name)));
-        }
-      })
-      .catch(() => {
-        // Without the list there's no catches answer. Say so, and let the next use of the field try again.
-        if (current) setFailedTry(tries);
-      });
-    return () => {
-      current = false;
-    };
-  }, [mice, wantsMice, mouseName, tries]);
+  const { data: index, failed: miceFailed, retry } = useClientIndex(loadMouseIndex, wantsMice || Boolean(mouseName));
+  const mice = useMemo(
+    () => index?.filter((m) => (m.wisdom ?? 0) > 0).sort((a, b) => a.name.localeCompare(b.name)),
+    [index],
+  );
 
   // Entries picked up from the last visit go into the address once, so it can be copied and shared as it is.
   const addressed = useRef(false);
   useEffect(() => {
     if (!syncUrl || !restored || addressed.current) return;
     addressed.current = true;
-    const params = new URLSearchParams();
-    for (const key of KEYS) if (entries[key]) params.set(key, entries[key]);
-    const query = params.toString();
-    if (query) window.history.replaceState(null, '', `${pathname}?${query}`);
-  }, [syncUrl, restored, entries, pathname]);
+    writeAddress(entries);
+  }, [syncUrl, restored, entries]);
 
   const startOver = () => {
     setEntries({ title: titles[0].id, target: titles[1]?.id ?? '', progress: '', wisdom: '', mouse: '', perhunt: '' });
@@ -181,7 +183,7 @@ export function RankUpCalculator({
     } catch {
       // Blocked storage has nothing saved to remove.
     }
-    if (syncUrl) window.history.replaceState(null, '', pathname);
+    if (syncUrl) replaceQuery('');
   };
   const started =
     entries.title !== titles[0].id ||
@@ -191,14 +193,11 @@ export function RankUpCalculator({
   const change = (patch: Partial<Entries>) => {
     const next = { ...entries, ...patch };
     // Keep the target above the current title.
-    if (titleIndex(next.target) <= titleIndex(next.title)) next.target = titles[titleIndex(next.title) + 1]?.id ?? '';
+    if (!next.wisdom && titleIndex(next.target) <= titleIndex(next.title))
+      next.target = titles[titleIndex(next.title) + 1]?.id ?? '';
     setEntries(next);
     saveEntries(next);
-    if (!syncUrl) return;
-    const params = new URLSearchParams();
-    for (const key of KEYS) if (next[key]) params.set(key, next[key]);
-    const query = params.toString();
-    window.history.replaceState(null, '', query ? `${pathname}?${query}` : pathname);
+    if (syncUrl) writeAddress(next);
   };
 
   const {
@@ -212,9 +211,18 @@ export function RankUpCalculator({
   } = rankUp(titles, {
     currentIndex,
     targetIndex,
-    progress,
+    progress: validRate(progress) ? progress : '',
     exactWisdom,
   });
+  const entryError = invalidWisdom
+    ? 'Enter your exact wisdom as a whole number.'
+    : invalidProgress
+      ? 'Enter a percentage from 0 to 100.'
+      : '';
+  const hunts = Math.ceil(needed / perHunt);
+  const invalidPerHunt =
+    perHuntText !== '' && (!validDecimal(perHuntText) || perHunt <= 0 || perHunt > 1e9 || !Number.isSafeInteger(hunts));
+  const showHunts = perHuntText !== '' && !invalidPerHunt;
   const mouse = findMouseByName(mice, mouseName);
   const titleOptions = titles.map(({ id, name, image }) => ({ value: id, name, image }));
   const mouseOptions = useMemo(
@@ -251,13 +259,13 @@ export function RankUpCalculator({
                 placeholder="e.g. 42.5"
                 value={progress}
                 disabled={Boolean(exactWisdom) || !next}
-                aria-invalid={progressTooHigh || undefined}
-                aria-describedby={progressTooHigh ? 'title-progress-error' : undefined}
+                aria-invalid={invalidProgress || undefined}
+                aria-describedby={invalidProgress ? 'title-progress-error' : undefined}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                  change({ progress: cleanNumber(e.target.value, true, true) })
+                  change({ progress: decimalInput(e.target.value, 'percent') })
                 }
               />
-              {progressTooHigh && (
+              {invalidProgress && (
                 <span id="title-progress-error" role="alert" className="text-xs font-normal text-destructive">
                   Enter a percentage from 0 to 100.
                 </span>
@@ -277,14 +285,30 @@ export function RankUpCalculator({
                 inputMode="numeric"
                 autoComplete="off"
                 placeholder="e.g. 7,500,000"
-                value={exactWisdom ? formatNumber(Number(exactWisdom)) : ''}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                  accept(e.target.value, (wisdom) => change({ wisdom }))
-                }
+                value={displayedWisdom}
+                aria-invalid={invalidWisdom || undefined}
+                aria-describedby={invalidWisdom || refused ? 'wisdom-error' : undefined}
+                onChange={(event) => {
+                  const input = event.currentTarget;
+                  const edit = event.nativeEvent as InputEvent;
+                  // A digit edit can leave the field's own commas out of place. Validate pasted separators as typed.
+                  const regroup =
+                    !invalidWisdom &&
+                    displayedWisdom.includes(',') &&
+                    (edit.inputType?.startsWith('delete') || /^\d+$/.test(edit.data ?? ''));
+                  accept(regroup ? input.value.replaceAll(',', '') : input.value, (wisdom) => {
+                    if (!Number.isSafeInteger(Number(wisdom))) return refuse();
+                    const digitsAfter = input.value
+                      .slice(input.selectionStart ?? input.value.length)
+                      .replaceAll(',', '').length;
+                    caret.current = { input, digitsAfter, backwards: edit.inputType === 'deleteContentBackward' };
+                    change({ wisdom });
+                  });
+                }}
               />
-              {refused && (
-                <p role="alert" className="mt-1 text-xs text-destructive">
-                  {WHOLE_NUMBERS_ONLY}
+              {(invalidWisdom || refused) && (
+                <p id="wisdom-error" role="alert" className="mt-1 text-xs text-destructive">
+                  {WHOLE_NUMBERS_ONLY} Enter up to {formatNumber(Number.MAX_SAFE_INTEGER)}.
                 </p>
               )}
             </div>
@@ -300,22 +324,28 @@ export function RankUpCalculator({
             />
           </div>
           <StartOver value={entries} empty={!started} onClear={startOver} onRestore={change} />
-          {target && needed > 0 && <JumpToResults target="results" label={formatNumber(needed) + ' wisdom'} />}
+          {!entryError && target && needed > 0 && (
+            <JumpToResults target="results" label={formatNumber(needed) + ' wisdom'} />
+          )}
         </form>
 
         <Announce>
-          {!target
-            ? `${current.name} is the top title.`
-            : needed === 0
-              ? `You've already reached ${target.name}.`
-              : `${formatNumber(needed)} wisdom needed for ${target.name}.${
-                  mouse
-                    ? ` ${formatCount(Math.ceil(needed / (mouse.wisdom ?? 1)), 'catch', 'catches')} of ${mouse.name}.`
-                    : ''
-                }${perHunt > 0 ? ` About ${formatCount(Math.ceil(needed / perHunt), 'hunt')}.` : ''}`}
+          {entryError
+            ? ''
+            : !target
+              ? `${current.name} is the top title.`
+              : needed === 0
+                ? `You've already reached ${target.name}.`
+                : `${formatNumber(needed)} wisdom needed for ${target.name}.${
+                    mouse
+                      ? ` ${formatCount(Math.ceil(needed / (mouse.wisdom ?? 1)), 'catch', 'catches')} of ${mouse.name}.`
+                      : ''
+                  }${showHunts ? ` About ${formatCount(hunts, 'hunt')}.` : ''}`}
         </Announce>
         <section aria-label="Result" id="results" className={styles.panel}>
-          {!target ? (
+          {entryError ? (
+            <p>{entryError}</p>
+          ) : !target ? (
             <p className="text-sm text-zinc-700 dark:text-zinc-300">{current.name} is the top title.</p>
           ) : needed === 0 ? (
             <p className="text-sm text-zinc-700 dark:text-zinc-300">
@@ -352,7 +382,7 @@ export function RankUpCalculator({
                     onChange={(name) => change({ mouse: name })}
                     onUse={() => {
                       setWantsMice(true);
-                      if (miceFailed) setTries(tries + 1);
+                      if (miceFailed) retry();
                     }}
                     loading={!mice && !miceFailed}
                     failed={!mice && miceFailed}
@@ -386,19 +416,23 @@ export function RankUpCalculator({
                     inputMode="decimal"
                     autoComplete="off"
                     placeholder="e.g. 450"
-                    value={entries.perhunt}
+                    value={perHuntText}
+                    aria-invalid={invalidPerHunt || undefined}
+                    aria-describedby={invalidPerHunt ? 'per-hunt-error' : undefined}
                     onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                      change({ perhunt: cleanNumber(e.target.value, true) })
+                      change({ perhunt: decimalInput(e.target.value, 'wisdom') })
                     }
                   />
                 </label>
-                {perHunt > 0 ? (
+                {invalidPerHunt ? (
+                  <p id="per-hunt-error" role="alert" className="mt-1 text-xs text-destructive">
+                    Enter a positive average up to 1,000,000,000 wisdom per hunt.
+                  </p>
+                ) : showHunts ? (
                   <p className="mt-3 text-sm text-zinc-700 dark:text-zinc-300">
-                    About{' '}
-                    <strong className="font-semibold text-zinc-950 dark:text-white">
-                      {formatNumber(Math.ceil(needed / perHunt))}
-                    </strong>{' '}
-                    {Math.ceil(needed / perHunt) === 1 ? 'hunt' : 'hunts'} at {formatNumber(perHunt)} wisdom per hunt.
+                    About <strong className="font-semibold text-zinc-950 dark:text-white">{formatNumber(hunts)}</strong>{' '}
+                    {hunts === 1 ? 'hunt' : 'hunts'} at{' '}
+                    {perHunt.toLocaleString('en-US', { maximumSignificantDigits: 15 })} wisdom per hunt.
                   </p>
                 ) : (
                   <p className="mt-2 text-xs text-zinc-600 dark:text-zinc-400">
@@ -418,7 +452,7 @@ export function RankUpCalculator({
         </section>
       </div>
 
-      {target && needed > 0 && steps.length > 1 && (
+      {!entryError && target && needed > 0 && steps.length > 1 && (
         <section aria-labelledby="rank-steps-heading">
           <h2 id="rank-steps-heading" className="text-base/7 font-semibold text-zinc-900 dark:text-white">
             Titles on the way
