@@ -555,9 +555,11 @@ test('camp matching explains an unreachable luck total and keeps applied bonuses
   await expect(page.getByText(/Enter up to .* power and .* luck/)).toBeVisible();
   await page.getByLabel('Luck shown').fill('9999');
   await expect(page.getByText(/can’t match both totals/)).toBeVisible();
-  await match.click();
+  await match.press('Enter');
   await expect(page).toHaveURL(/bonus_luck=1000/);
   const bonus = page.getByLabel('Power bonus %');
+  // Match disables itself once the totals are cleared, so focus moves to the bonus it filled in.
+  await expect(bonus).toBeFocused();
   await bonus.fill('12.5');
   await expect(page).toHaveURL(/bonus_power=12.5/);
   await page.reload();

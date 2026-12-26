@@ -361,6 +361,7 @@ function BonusCard({ catalog, setup, onChange }: { catalog: Catalog; setup: Setu
   const [shownPower, setShownPower] = useState('');
   const [shownLuck, setShownLuck] = useState('');
   const { refused, accept } = useWholeNumbers();
+  const bonusFields = useRef<HTMLDivElement>(null);
   // Starts open when there's a bonus to show, then stays how the hunter leaves it: following the bonus instead
   // would shut the panel on them the moment they clear a field.
   const [open, setOpen] = useState(Boolean(setup.bonusPower || setup.bonusLuck));
@@ -382,7 +383,7 @@ function BonusCard({ catalog, setup, onChange }: { catalog: Catalog; setup: Setu
         )}
       </summary>
       <div className="mt-4 space-y-4">
-        <div className="grid grid-cols-2 gap-3">
+        <div ref={bonusFields} className="grid grid-cols-2 gap-3">
           <NumberField
             fractional
             label="Power bonus %"
@@ -455,6 +456,8 @@ function BonusCard({ catalog, setup, onChange }: { catalog: Catalog; setup: Setu
               onChange({ ...setup, bonusPower: matched.bonusPower, bonusLuck: matched.bonusLuck });
               setShownPower('');
               setShownLuck('');
+              // Match disables itself once the totals are cleared. Continue at the bonus it just filled in.
+              bonusFields.current?.querySelector('input')?.focus();
             }}
             className="mt-2 rounded-lg px-3 py-1.5 text-sm font-semibold text-(--plum) ring-1 ring-(--field-edge) hover:bg-(--blush) disabled:cursor-not-allowed disabled:opacity-50"
           >
