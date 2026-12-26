@@ -7,11 +7,12 @@ import { loadCatchRateData } from '@/lib/client-index';
 import { buildCatalog } from '@/lib/catch-rate/data';
 import { trapStats } from '@/lib/catch-rate/engine';
 import clsx from 'clsx';
-import React, { type ChangeEvent } from 'react';
+import React, { useState, type ChangeEvent } from 'react';
 
-import { cleanNumber } from '@/lib/rank-up';
-import { sameEntries } from '@/lib/saved-entries';
-import { useStoredState } from '@/lib/use-stored-state';
+import { ISLAND_TYPES } from './island-data';
+import { decimalInput, validRate } from '@/lib/decimal-input';
+import { restoreFields, sameEntries } from '@/lib/saved-entries';
+import { useStoredPlan } from '@/lib/use-stored-state';
 import { WHOLE_NUMBERS_ONLY, useWholeNumbers } from '@/lib/whole-number';
 
 import { StatIcon } from '@/components/trap-stat';
@@ -118,20 +119,21 @@ export const EMPTY: Entries = {
 
 const isTile = (value: unknown): value is Tile => TILES.includes(value as Tile);
 
-const DECIMAL = /^\d*\.?\d*$/;
+const validStat = (value: string) => /^\d*$/.test(value) && Number.isSafeInteger(Number(value));
 
 /**
  * Entries saved on an earlier visit or carried by a link, if they still make sense. A typed number that doesn't
  * (the boss catch-rate field once let through a second decimal point) is left blank and the rest of the setup is kept.
  */
 export function parseEntries(saved: unknown): Entries | undefined {
-  if (!saved || typeof saved !== 'object') return undefined;
-  const entries = { ...EMPTY, ...saved } as Entries;
-  for (const key of ['power', 'luck', 'wardenRate'] as const) {
-    if (typeof entries[key] !== 'string' || !DECIMAL.test(entries[key])) entries[key] = '';
+  const entries = restoreFields(saved, EMPTY);
+  if (!entries) return undefined;
+  for (const key of ['power', 'luck'] as const) {
+    if (typeof entries[key] !== 'string' || !validStat(entries[key])) entries[key] = '';
   }
+  if (!validRate(entries.wardenRate)) entries.wardenRate = '';
   const valid =
-    typeof entries.powerType === 'string' &&
+    ISLAND_TYPES.some((type) => type === entries.powerType) &&
     Array.isArray(entries.tiles) &&
     entries.tiles.length === 4 &&
     entries.tiles.every(isTile) &&
@@ -176,13 +178,16 @@ function RetreatRow({ name, retreat }: { name: string; retreat: Retreat }) {
 }
 
 export function FloatingIslandsCalculator({ islands }: { islands: Island[] }) {
-  const [entries, setEntries] = useStoredState('mouse.rip:floating-islands-calculator', EMPTY, parseEntries);
+  const [gearVersion, resetGear] = useState(0);
+  const [entries, setEntries] = useStoredPlan('mouse.rip:floating-islands-calculator', EMPTY, parseEntries);
   const { powerType, highAltitude, tiles, power, luck, wardenRate, windBefore, windAfter, shrines, oculus } = entries;
   const set =
     <K extends keyof Entries>(key: K) =>
     (value: Entries[K]) =>
       setEntries((current) => ({ ...current, [key]: value }));
-  const { refused, accept } = useWholeNumbers();
+  const { refused, refuse, accept } = useWholeNumbers();
+  const editStat = (key: 'power' | 'luck', input: string) =>
+    accept(input, (digits) => (validStat(digits) ? set(key)(digits) : refuse()));
   const setTile = (index: number, tile: Tile) =>
     setEntries((current) => {
       const next = [...current.tiles] as Board;
@@ -202,13 +207,13 @@ export function FloatingIslandsCalculator({ islands }: { islands: Island[] }) {
   const bossName = highAltitude ? 'Paragon' : 'Warden';
   const bossLower = highAltitude ? 'Paragon' : 'warden';
   const computedWarden = boss && ready ? bossCatchRate(boss, trapPower, trapLuck) : undefined;
-  // 0% is a real answer (a boss the trap can't catch), so only a blank or unreadable field falls back.
-  const enteredWarden = parseFloat(wardenRate);
-  const entered = Number.isFinite(enteredWarden);
-  const wardenCatchRate = entered ? Math.min(enteredWarden, 100) / 100 : computedWarden;
+  const entered = wardenRate !== '';
+  const valid = validRate(wardenRate);
+  const wardenCatchRate = entered ? Number(wardenRate) / 100 : computedWarden;
+  const message = valid ? NO_ESTIMATE : 'Enter a catch rate from 0 to 100%.';
 
   const result =
-    ready && wardenCatchRate !== undefined
+    ready && valid && wardenCatchRate !== undefined
       ? simulate({
           tiles,
           highAltitude,
@@ -236,7 +241,7 @@ export function FloatingIslandsCalculator({ islands }: { islands: Island[] }) {
         location="floating-islands"
         title="Expected loot"
         figure={headline && amount(headline.total.glass) + ' Sky Glass'}
-        message={NO_ESTIMATE}
+        message={message}
         breakdown={result ? 'Compare retreat points' : undefined}
         summary={
           <>
@@ -302,12 +307,13 @@ export function FloatingIslandsCalculator({ islands }: { islands: Island[] }) {
                 </ul>
               </>
             ) : null}
-            {!result && <p>{NO_ESTIMATE}</p>}
+            {!result && <p>{message}</p>}
           </>
         }
       >
         <form className="space-y-5" aria-label="Floating Islands calculator" onSubmit={(e) => e.preventDefault()}>
           <GearLoader
+            key={gearVersion}
             label="Load saved trap stats"
             entries={entries}
             example={{ powerType: 'arcane', power: '17631', luck: '82', wardenRate: '' }}
@@ -361,7 +367,7 @@ export function FloatingIslandsCalculator({ islands }: { islands: Island[] }) {
                     autoComplete="off"
                     placeholder="e.g. 17,631"
                     value={power}
-                    onChange={(e: ChangeEvent<HTMLInputElement>) => accept(e.target.value, set('power'))}
+                    onChange={(e: ChangeEvent<HTMLInputElement>) => editStat('power', e.target.value)}
                   />
                 </label>
 
@@ -375,13 +381,13 @@ export function FloatingIslandsCalculator({ islands }: { islands: Island[] }) {
                     autoComplete="off"
                     placeholder="e.g. 82"
                     value={luck}
-                    onChange={(e: ChangeEvent<HTMLInputElement>) => accept(e.target.value, set('luck'))}
+                    onChange={(e: ChangeEvent<HTMLInputElement>) => editStat('luck', e.target.value)}
                   />
                 </label>
               </div>
               {refused && (
                 <p role="alert" className="mt-1 text-xs text-destructive">
-                  {WHOLE_NUMBERS_ONLY}
+                  {WHOLE_NUMBERS_ONLY} Enter up to {formatNumber(Number.MAX_SAFE_INTEGER)}.
                 </p>
               )}
               <label className={labelClasses}>
@@ -392,11 +398,18 @@ export function FloatingIslandsCalculator({ islands }: { islands: Island[] }) {
                   autoComplete="off"
                   placeholder={computedWarden !== undefined ? (computedWarden * 100).toFixed(1) : 'e.g. 50'}
                   value={wardenRate}
+                  aria-invalid={!valid}
+                  aria-describedby={!valid ? 'boss-rate-error' : undefined}
                   // Digits and one decimal point. A comma counts as the point, as many locales write "72,5".
                   onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                    set('wardenRate')(cleanNumber(e.target.value, true, true))
+                    set('wardenRate')(decimalInput(e.target.value, 'percent'))
                   }
                 />
+                {!valid && (
+                  <span id="boss-rate-error" role="alert" className="text-xs text-destructive">
+                    {message}
+                  </span>
+                )}
                 <span className="text-xs font-normal text-zinc-500 dark:text-zinc-400">
                   Leave blank to calculate it from your power and luck.
                 </span>
@@ -449,9 +462,13 @@ export function FloatingIslandsCalculator({ islands }: { islands: Island[] }) {
           <StartOver
             value={entries}
             empty={sameEntries(entries, EMPTY)}
-            onClear={() => setEntries(EMPTY)}
+            onClear={() => {
+              // Also discard a pending load, even when all the trap fields were already empty.
+              resetGear((version) => version + 1);
+              setEntries(EMPTY);
+            }}
             onRestore={setEntries}
-            plan={entries}
+            plan={valid ? entries : undefined}
           />
         </form>
       </CalculatorWorkspace>

@@ -30,14 +30,15 @@ import {
   strongClasses,
   tdClasses,
   thClasses,
+  countWithinRange,
   withinRange,
 } from '@/components/field-guide/calculator';
 import styles from '@/components/field-guide/calculator.module.css';
 import { buildCatalog, type Catalog, type RawCatchRateData } from '@/lib/catch-rate/data';
 import { itemPath } from '@/lib/crafting';
 import { itemImageUrl } from '@/lib/image-urls';
-import { optionalNumber, sameEntries, savedEntries, type SavedEntries } from '@/lib/saved-entries';
-import { useStoredState } from '@/lib/use-stored-state';
+import { optionalNumber, restoreFields, sameEntries, savedEntries, type SavedEntries } from '@/lib/saved-entries';
+import { useStoredPlan } from '@/lib/use-stored-state';
 import { formatCount, formatNumber } from '@/utils';
 
 import { NumberField, Toggle } from '../catch-rate-estimator/fields';
@@ -112,8 +113,9 @@ export const EMPTY_SAVED = toSaved(EMPTY);
  * field's range.
  */
 export function parseEntries(saved: unknown): Saved | undefined {
-  if (!saved || typeof saved !== 'object') return undefined;
-  const entries: Entries = { ...EMPTY, ...fromSaved(saved as Saved) };
+  const fields = restoreFields(saved, EMPTY_SAVED);
+  if (!fields) return undefined;
+  const entries = fromSaved(fields);
   const valid =
     validBonuses(entries) &&
     [entries.weapon, entries.base, entries.chargeCharm, entries.drainCharm, entries.catchCharm].every(
@@ -130,9 +132,9 @@ export function parseEntries(saved: unknown): Saved | undefined {
     bonusesWithinRange({
       ...entries,
       obelisk: withinRange(entries.obelisk, 0, OBELISK_CHARGE),
-      acolyteSand: withinRange(entries.acolyteSand, 0, 10_000),
-      sand: withinRange(entries.sand, 0, 1_000_000),
-      catches: withinRange(entries.catches, 0, 1_000_000),
+      acolyteSand: countWithinRange(entries.acolyteSand, 10_000),
+      sand: countWithinRange(entries.sand, 1_000_000),
+      catches: countWithinRange(entries.catches, 1_000_000),
     }),
   );
 }
@@ -162,7 +164,7 @@ const CHARM_KEY: Record<StepKey, 'chargeCharm' | 'drainCharm' | 'catchCharm'> = 
 
 export function SandCalculator({ data, loot }: { data: RawCatchRateData; loot: ChargingLoot }) {
   const catalog = useMemo(() => buildCatalog(data), [data]);
-  const [saved, setSaved] = useStoredState('mouse.rip:bristle-woods-sand-calculator', EMPTY_SAVED, parseEntries);
+  const [saved, setSaved] = useStoredPlan('mouse.rip:bristle-woods-sand-calculator', EMPTY_SAVED, parseEntries);
   const entries = useMemo(() => fromSaved(saved), [saved]);
   const set =
     <K extends keyof Entries>(key: K) =>
@@ -360,6 +362,7 @@ function Calculator({
               </label>
               <div className="grid grid-cols-2 items-end gap-3">
                 <NumberField
+                  fractional
                   label="Obelisk charge"
                   hint="%"
                   value={entries.obelisk}

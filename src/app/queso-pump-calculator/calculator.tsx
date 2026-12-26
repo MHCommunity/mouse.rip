@@ -5,9 +5,9 @@ import { StartOver } from '@/components/field-guide/start-over';
 import clsx from 'clsx';
 import React, { useState, type ChangeEvent } from 'react';
 
-import { cleanNumber } from '@/lib/rank-up';
+import { decimalInput, validRate } from '@/lib/decimal-input';
 import { sameEntries } from '@/lib/saved-entries';
-import { useStoredState } from '@/lib/use-stored-state';
+import { useStoredPlan } from '@/lib/use-stored-state';
 import { WHOLE_NUMBERS_ONLY, useWholeNumbers } from '@/lib/whole-number';
 
 import { Input } from '@/components/ui/input';
@@ -36,7 +36,7 @@ import {
   type PumpCharm,
   type PumpOptions,
 } from './calc';
-import { DEFAULT_RATES, EMPTY, parseEntries, validRate, type Entries } from './entries';
+import { DEFAULT_RATES, EMPTY, parseEntries, type Entries } from './entries';
 
 function Rate({
   label,
@@ -59,14 +59,14 @@ function Rate({
         placeholder={placeholder}
         value={value}
         // Digits and one decimal point. A comma counts as the point, as many locales write "72,5".
-        onChange={(e) => change(cleanNumber(e.target.value, true, true))}
+        onChange={(e) => change(decimalInput(e.target.value, 'percent'))}
       />
     </label>
   );
 }
 
 export function QuesoPumpCalculator() {
-  const [entries, setEntries] = useStoredState('mouse.rip:queso-pump-calculator', EMPTY, parseEntries);
+  const [entries, setEntries] = useStoredPlan('mouse.rip:queso-pump-calculator', EMPTY, parseEntries);
   const { nachore, pumpLevel, useMagicEssence, useOesb, useQpc, pumpCharm } = entries;
   const set =
     <K extends keyof Entries>(key: K) =>
@@ -82,6 +82,7 @@ export function QuesoPumpCalculator() {
   const setUseOesb = set('useOesb');
 
   const { river, plains, quarry, overrides } = entries;
+  const validGoal = Number.isSafeInteger(Number(nachore));
   const valid = [river, plains, quarry, ...overrides].every(validRate);
   const custom = [river, plains, quarry, ...overrides].some((v) => v !== '');
   const override = (index: number) => (value: string) =>
@@ -100,19 +101,24 @@ export function QuesoPumpCalculator() {
     pumpCharm,
   };
 
-  const strategies = valid && Number.isSafeInteger(options.nachore) ? calculateStrategies(options) : [];
+  const strategies = valid && validGoal ? calculateStrategies(options) : [];
   const best = bestStrategy(strategies);
 
-  const perfect = best && custom ? calculateStrategies({ ...options, rates: undefined })[best.tier] : undefined;
+  const perfect =
+    best && custom
+      ? calculateStrategies({ ...options, rates: undefined }).find((s) => s.tier === best.tier)
+      : undefined;
   const basePump = PUMP_LEVELS[pumpLevel - 1];
   const boostedPump = effectivePumpRate(options);
   const nextNachore = NEXT_PUMP_NACHORE[pumpLevel - 1];
   // What the result says when there is no cheese to recommend.
-  const noResult = !valid
-    ? 'Enter catch rates from 0 to 100%.'
-    : options.nachore > 0
-      ? 'No cheese can reach this goal. Check your catch rates and Nachore target.'
-      : `Enter a Nachore goal${nextNachore === null ? '' : ' or use the cost of your next pump upgrade'}.`;
+  const noResult = !validGoal
+    ? 'Enter a smaller Nachore goal.'
+    : !valid
+      ? 'Enter catch rates from 0 to 100%.'
+      : options.nachore > 0
+        ? 'No cheese can reach this goal. Check your catch rates and Nachore target.'
+        : `Enter a Nachore goal${nextNachore === null ? '' : ' or use the cost of your next pump upgrade'}.`;
 
   return (
     <>
@@ -196,9 +202,16 @@ export function QuesoPumpCalculator() {
                 autoComplete="off"
                 placeholder="e.g. 1000"
                 value={nachore}
+                aria-invalid={!validGoal}
+                aria-describedby={!validGoal ? 'nachore-error' : undefined}
                 // Takes "1,000" as the game shows it, and refuses anything that is not a whole number.
                 onChange={(e: ChangeEvent<HTMLInputElement>) => accept(e.target.value, setNachore)}
               />
+              {!validGoal && (
+                <span id="nachore-error" role="alert" className="text-xs font-normal text-destructive">
+                  Enter at most {formatNumber(Number.MAX_SAFE_INTEGER)} Nachore.
+                </span>
+              )}
               {refused && (
                 <span role="alert" className="text-xs font-normal text-destructive">
                   {WHOLE_NUMBERS_ONLY}
@@ -312,7 +325,7 @@ export function QuesoPumpCalculator() {
             empty={sameEntries(entries, EMPTY)}
             onClear={() => setEntries(EMPTY)}
             onRestore={setEntries}
-            plan={entries}
+            plan={valid && validGoal ? entries : undefined}
           />
         </form>
       </CalculatorWorkspace>

@@ -1,3 +1,5 @@
+import { restoreFields } from '@/lib/saved-entries';
+import { validRate } from '@/lib/decimal-input';
 import { wholeNumber } from '@/lib/parse-whole-number';
 
 import { PUMP_CHARMS, PUMP_LEVELS, type PumpCharm } from './calc';
@@ -27,18 +29,13 @@ export const EMPTY: Entries = {
   pumpCharm: 'pump',
 };
 
-/** A catch rate as typed: blank, or a percentage from 0 to 100. */
-export function validRate(value: unknown): value is string {
-  return typeof value === 'string' && (value === '' || (/^(?:\d+\.?\d*|\.\d+)$/.test(value) && Number(value) <= 100));
-}
-
 /**
  * Entries saved on an earlier visit or carried by a link. A field that doesn't make sense takes its default, and the
  * rest of the form is kept. The keys stay in EMPTY's order, which the form's "nothing entered" check compares as JSON.
  */
 export function parseEntries(saved: unknown): Entries | undefined {
-  if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return undefined;
-  const from = saved as Record<string, unknown>;
+  const from = restoreFields(saved, EMPTY);
+  if (!from) return undefined;
   const rate = (value: unknown) => (validRate(value) ? value : '');
   const overrides = Array.isArray(from.overrides) ? from.overrides : [];
   const { pumpLevel, pumpCharm } = from;

@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Page, Route } from '@playwright/test';
 import { expect, picked, test } from './fixtures';
 import { hydrated } from './hydrated';
 
@@ -32,13 +32,13 @@ test('a pump upgrade fills the goal, compares cheeses and keeps a custom goal wh
 });
 
 test('changing a floor keeps the next Eclipse and the shared address in sync', async ({ page }) => {
-  await page.goto('/valour-rift-floors?floor=7', { waitUntil: 'networkidle' });
+  await page.goto('/valour-rift-floors?floor=7#results', { waitUntil: 'networkidle' });
   const values = page.locator('main dl dd');
   await expect(values).toHaveText(['7', '8']);
   await page.getByRole('button', { name: 'Next floor' }).click();
   await expect(values).toHaveText(['8', '16']);
   await expect(page.locator('li[aria-current=step]')).toContainText('Eclipse');
-  await expect(page).toHaveURL(/floor=8$/);
+  await expect(page).toHaveURL(/floor=8#results$/);
   await page.getByRole('button', { name: 'Previous floor' }).click();
   await expect(values).toHaveText(['7', '8']);
   await page.getByLabel('Current floor').fill('1');
@@ -285,6 +285,8 @@ test('undoing island gear restores the entered boss rate and keeps later tile ed
   await expect(page.locator('#results dd')).toHaveCount(2);
   const tile = page.getByRole('combobox', { name: 'Tile 2', exact: true });
   await tile.selectOption('ore');
+  // Picking the same example again must not replace the original Undo with a no-op.
+  await example.click();
   await page.getByRole('button', { name: 'Undo', exact: true }).click();
   await expect(example).toBeFocused();
   await expect(page.getByLabel('Trap power')).toHaveValue('');
@@ -385,4 +387,212 @@ test('essences put back from the last visit are not read out until the first edi
 
   await aleth.fill('12');
   await expect(result.getByRole('status')).toHaveText('1 Cynd and 1 Ber');
+});
+
+test('floor numbers keep the same meaning after edits and reloads', async ({ page }) => {
+  await page.goto('/valour-rift-floors?floor=12.5');
+  await hydrated(page);
+  const current = page.getByLabel('Current floor');
+  await expect(page.locator('li[aria-current=step]')).toHaveCount(0);
+  await current.fill('9,999,999');
+  await expect(page.getByRole('button', { name: 'Next floor' })).toBeDisabled();
+  await current.fill('12345678');
+  await expect(current).toHaveValue('9999999');
+  await page.reload();
+  await hydrated(page);
+  await expect(current).toHaveValue('9999999');
+});
+
+test('a malformed rate never turns into a different catch or farming estimate', async ({ page }) => {
+  await page.goto('/floating-islands-calculator');
+  await hydrated(page);
+  await page.getByRole('button', { name: 'Try an example' }).click();
+  const copy = page.getByRole('button', { name: 'Copy setup link' });
+  const boss = page.getByLabel(/Warden catch rate/);
+  await boss.fill('48.5.1');
+  await expect(copy).toHaveCount(0);
+  await expect(boss).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.locator('#results dd')).toHaveCount(0);
+  await boss.fill('150');
+  await expect(page.locator('#results dd')).toHaveCount(0);
+  await boss.fill('48,5%');
+  await expect(boss).toHaveValue('48.5');
+  await expect(copy).toBeVisible();
+  await expect(page.locator('#results dd')).toHaveCount(2);
+
+  await page.goto('/queso-pump-calculator');
+  await hydrated(page);
+  await page.getByLabel('Nachore wanted').fill('1000');
+  const river = page.getByLabel('River', { exact: true });
+  await river.fill('-35');
+  await expect(copy).toHaveCount(0);
+  await expect(river).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.locator('#results dd')).toHaveCount(0);
+  await river.fill('35%');
+  await expect(copy).toBeVisible();
+  await expect(page.locator('#results dd')).toHaveCount(2);
+
+  await page.goto('/furoma-rift-calculator');
+  await hydrated(page);
+  const rate = page.getByLabel('Enerchi per hunt', { exact: true });
+  await rate.fill('12345678');
+  await expect(rate).toHaveAttribute('aria-invalid', 'true');
+  await expect(copy).toHaveCount(0);
+  await rate.fill('1e3');
+  await expect(rate).toHaveAttribute('aria-invalid', 'true');
+  await rate.fill('0,5');
+  await expect(rate).toHaveValue('0.5');
+  await expect(copy).toBeVisible();
+  await expect(rate).toHaveAttribute('aria-invalid', 'false');
+});
+
+async function delayedIslandGear(page: Page) {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'mouse.rip:field-notes',
+      JSON.stringify({
+        setups: [
+          {
+            name: 'Test trap',
+            location: 'Fort Rox',
+            href: '/catch-rate-estimator?location=fort_rox&weapon=dark_magic_mirror_weapon&base=clockwork_base',
+          },
+        ],
+      }),
+    );
+  });
+  const pending = Promise.withResolvers<Route>();
+  await page.route('**/data/catch-rate.json', (route) => pending.resolve(route), { times: 1 });
+  await page.goto('/floating-islands-calculator');
+  const picker = page.getByLabel('Load saved trap stats');
+  await expect(picker).toBeVisible();
+  return { picker, pending };
+}
+
+test('starting over cancels a pending trap load even if only the board had changed', async ({ page }) => {
+  const { picker, pending } = await delayedIslandGear(page);
+  const tile = page.getByRole('combobox', { name: 'Tile 2', exact: true });
+  await tile.selectOption('ore');
+  await picker.fill('Test trap');
+  await page.getByRole('option', { name: /Test trap/ }).click();
+  const request = await pending.promise;
+  await page.getByRole('button', { name: 'Start over' }).click();
+  await expect(tile).toHaveValue('glass');
+  const example = page.getByRole('button', { name: 'Try an example' });
+  await expect(example).toBeEnabled();
+  const loaded = page.waitForResponse('**/data/catch-rate.json');
+  await request.continue();
+  await (await loaded).finished();
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  await expect(tile).toHaveValue('ore');
+  await expect(page.getByLabel('Trap power')).toHaveValue('');
+  await expect(page.getByText(/Loaded Test trap/)).toHaveCount(0);
+});
+
+test('slow island gear loads respect newer edits and still allow another try', async ({ page }) => {
+  const { picker, pending } = await delayedIslandGear(page);
+  const power = page.getByLabel('Trap power');
+  const load = async () => {
+    await picker.fill('Test trap');
+    await page.getByRole('option', { name: /Test trap/ }).click();
+  };
+  await load();
+  const request = await pending.promise;
+  await power.fill('12345');
+  await request.continue();
+  await expect(page.getByText('Kept your edits. Load the gear again to replace them.')).toBeVisible();
+  await expect(power).toHaveValue('12345');
+  await load();
+  await expect(page.getByText(/Loaded Test trap/)).toBeVisible();
+  await expect(power).not.toHaveValue('12345');
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  await expect(power).toHaveValue('12345');
+});
+
+test('a fractional item count keeps the last valid inventory', async ({ page }) => {
+  await page.goto('/fort-rox-calculator');
+  await hydrated(page);
+  const howlite = page.getByRole('spinbutton', { name: /^Howlite/ });
+  await howlite.fill('10');
+  await howlite.fill('15.5');
+  await expect(howlite).toHaveAttribute('aria-invalid', 'true');
+  await howlite.blur();
+  await expect(howlite).toHaveValue('10');
+  await page.reload();
+  await expect(howlite).toHaveValue('10');
+});
+
+test('edits to a shared plan survive reload when browser storage is blocked', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get() {
+        throw new DOMException('Storage unavailable', 'SecurityError');
+      },
+    });
+  });
+  const params = new URLSearchParams({ plan: JSON.stringify({ nachore: '350', pumpLevel: 5 }), source: 'guide' });
+  await page.goto('/queso-pump-calculator?' + params + '#results');
+  const amount = page.getByLabel('Nachore wanted');
+  await expect(amount).toHaveValue('350');
+  await amount.fill('700');
+  await expect.poll(() => new URL(page.url()).searchParams.get('plan')).toContain('"nachore":"700"');
+  await page.reload();
+  await expect(amount).toHaveValue('700');
+  await expect(page.getByLabel('Pump level')).toHaveValue('5');
+  await expect(page).toHaveURL(/source=guide#results$/);
+});
+
+test('a link from another form does not replace saved gear or carry hidden fields into a new link', async ({
+  page,
+}) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
+  await page.goto('/floating-islands-calculator');
+  await hydrated(page);
+  const power = page.getByLabel('Trap power');
+  await power.fill('15000');
+  const path = '/floating-islands-calculator?plan=';
+  await page.goto(path + encodeURIComponent(JSON.stringify({ nachore: '1200' })));
+  await expect(power).toHaveValue('15000');
+  await page.goto(path + encodeURIComponent(JSON.stringify({ power: '12500', obsolete: 'extra data' })));
+  await expect(power).toHaveValue('12500');
+  await page.getByRole('button', { name: 'Copy setup link' }).click();
+  const shared = await page.getByLabel('Setup link', { exact: true }).inputValue();
+  const plan = JSON.parse(new URL(shared).searchParams.get('plan')!);
+  expect(plan.power).toBe('12500');
+  expect(plan).not.toHaveProperty('obsolete');
+});
+
+test('a goal too large for an exact calculation can be corrected before sharing', async ({ page }) => {
+  await page.goto('/queso-pump-calculator');
+  await hydrated(page);
+  const amount = page.getByLabel('Nachore wanted');
+  await amount.fill('9007199254740992');
+  await expect(amount).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.locator('#nachore-error')).toBeVisible();
+  const copy = page.getByRole('button', { name: 'Copy setup link' });
+  await expect(copy).toHaveCount(0);
+  await amount.fill('450');
+  await expect(copy).toBeVisible();
+  await expect(amount).toHaveAttribute('aria-invalid', 'false');
+  await page.getByLabel('River', { exact: true }).fill('0'.repeat(12001));
+  await copy.click();
+  await expect(page.getByText(/too long to share/)).toBeVisible();
+});
+
+test('a full browser store never puts a local inventory into an unrelated link', async ({ page }) => {
+  await page.addInitScript(() => {
+    const key = 'mouse.rip:queso-pump-calculator';
+    localStorage.setItem(key, JSON.stringify({ nachore: '3800', pumpLevel: 5 }));
+    const save = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (name, value) {
+      if (name === key) throw new DOMException('No space left', 'QuotaExceededError');
+      save.call(this, name, value);
+    };
+  });
+  await page.goto('/queso-pump-calculator?plan=broken&source=guide');
+  const amount = page.getByLabel('Nachore wanted');
+  await expect(amount).toHaveValue('3800');
+  await amount.fill('5900');
+  await expect(page).toHaveURL(/queso-pump-calculator\?source=guide$/);
+  await expect(amount).toHaveValue('5900');
 });

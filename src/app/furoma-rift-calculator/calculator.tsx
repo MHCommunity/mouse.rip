@@ -30,7 +30,7 @@ import {
   strongClasses,
   tdClasses,
   thClasses,
-  withinRange,
+  countWithinRange,
 } from '@/components/field-guide/calculator';
 import styles from '@/components/field-guide/calculator.module.css';
 import { buildCatalog, type Catalog, type RawCatchRateData } from '@/lib/catch-rate/data';
@@ -38,9 +38,9 @@ import { estimate, type Setup } from '@/lib/catch-rate/engine';
 import { EMPTY_SETUP, cheesesFor } from '@/lib/catch-rate/options';
 import { itemPath } from '@/lib/crafting';
 import { itemImageUrl } from '@/lib/image-urls';
-import { cleanNumber } from '@/lib/rank-up';
-import { optionalNumber, sameEntries, savedEntries, type SavedEntries } from '@/lib/saved-entries';
-import { useStoredState } from '@/lib/use-stored-state';
+import { decimalInput } from '@/lib/decimal-input';
+import { optionalNumber, restoreFields, sameEntries, savedEntries, type SavedEntries } from '@/lib/saved-entries';
+import { useStoredPlan } from '@/lib/use-stored-state';
 import { formatCount, formatNumber } from '@/utils';
 
 import { NumberField, Toggle } from '../catch-rate-estimator/fields';
@@ -122,7 +122,7 @@ export const EMPTY_SAVED = toSaved(EMPTY);
 
 /** A measured Enerchi rate as typed: blank, or a number of 0 or more with up to six decimals. */
 function validRate(rate: unknown): rate is string {
-  return typeof rate === 'string' && (rate === '' || /^(?:\d{1,7}\.?\d{0,6}|\.\d{1,6})$/.test(rate));
+  return typeof rate === 'string' && (rate === '' || /^(?:\d{1,7}(?:\.\d{0,6})?|\.\d{1,6})$/.test(rate));
 }
 
 /**
@@ -130,9 +130,9 @@ function validRate(rate: unknown): rate is string {
  * not take is left blank and the rest of the setup is kept, and each number is held to its field's range.
  */
 export function parseEntries(saved: unknown): Saved | undefined {
-  if (!saved || typeof saved !== 'object') return undefined;
-  const partial: Partial<Entries> = fromSaved(saved as Saved);
-  const entries: Entries = { ...EMPTY, ...partial, cheese: { ...EMPTY.cheese, ...partial.cheese } };
+  const fields = restoreFields(saved, EMPTY_SAVED);
+  if (!fields) return undefined;
+  const entries = fromSaved(fields);
   if (!validRate(entries.measured)) entries.measured = '';
   const valid =
     validBonuses(entries) &&
@@ -148,8 +148,9 @@ export function parseEntries(saved: unknown): Saved | undefined {
   return toSaved(
     bonusesWithinRange({
       ...entries,
-      enerchi: withinRange(entries.enerchi, 0, 1_000_000),
-      fragments: withinRange(entries.fragments, 0, 1_000_000),
+      target: Math.max(entries.target, Math.min(MAX_BATTERY, entries.highest + 1)),
+      enerchi: countWithinRange(entries.enerchi, 1_000_000),
+      fragments: countWithinRange(entries.fragments, 1_000_000),
     }),
   );
 }
@@ -250,7 +251,7 @@ export function FuromaRiftCalculator({
   enerchi: TrainingGroundsEnerchi;
 }) {
   const catalog = useMemo(() => buildCatalog(data), [data]);
-  const [saved, setSaved] = useStoredState('mouse.rip:furoma-rift-calculator', EMPTY_SAVED, parseEntries);
+  const [saved, setSaved] = useStoredPlan('mouse.rip:furoma-rift-calculator', EMPTY_SAVED, parseEntries);
   const entries = useMemo(() => fromSaved(saved), [saved]);
   const setEntries = (update: (current: Entries) => Entries) =>
     setSaved((current) => {
@@ -510,7 +511,7 @@ function Calculator({
                   <div className="grid grid-cols-2 items-end gap-3">
                     <LevelPicker
                       label="Repair up to"
-                      value={Math.max(target, highest + 1)}
+                      value={target}
                       from={highest + 1}
                       to={MAX_BATTERY}
                       onChange={(value) => setLevels({ target: value })}
@@ -593,17 +594,12 @@ function Calculator({
                       aria-invalid={!valid}
                       aria-describedby="rate-source"
                       placeholder={estimate === undefined ? 'Your average' : estimate.toFixed(2)}
-                      onChange={(e) => {
-                        // Digits and one decimal point. A comma counts as the point, as many locales write "2,5".
-                        const typed = cleanNumber(e.target.value, true, true);
-                        // A lone point is the start of ".5". Anything else the field can't hold is left out.
-                        if (validRate(typed) || typed === '.') set('measured')(typed);
-                      }}
+                      onChange={(e) => set('measured')(decimalInput(e.target.value, 'average'))}
                     />
                   </label>
                   <span className={hintClasses} id="rate-source">
                     {!valid ? (
-                      'Enter 0 or more.'
+                      'Enter 0 or more with up to 7 digits before the decimal point and 6 after.'
                     ) : measured !== '' ? (
                       <>
                         Using your average, including bonuses and misses.{' '}
@@ -631,7 +627,7 @@ function Calculator({
             empty={sameEntries(toSaved(entries), EMPTY_SAVED)}
             onClear={() => loadGear(EMPTY)}
             onRestore={loadGear}
-            plan={toSaved(entries)}
+            plan={valid ? toSaved(entries) : undefined}
           />
         </form>
       </CalculatorWorkspace>

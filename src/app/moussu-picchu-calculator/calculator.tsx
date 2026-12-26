@@ -31,7 +31,7 @@ import {
   tdClasses,
   thClasses,
   totalRowClasses,
-  withinRange,
+  countWithinRange,
 } from '@/components/field-guide/calculator';
 import styles from '@/components/field-guide/calculator.module.css';
 import { buildCatalog, type Catalog, type RawCatchRateData } from '@/lib/catch-rate/data';
@@ -39,8 +39,8 @@ import type { Setup } from '@/lib/catch-rate/engine';
 import { EMPTY_SETUP } from '@/lib/catch-rate/options';
 import { itemPath } from '@/lib/crafting';
 import { itemImageUrl } from '@/lib/image-urls';
-import { optionalNumber, sameEntries, swapCleared, type SavedEntries } from '@/lib/saved-entries';
-import { useStoredState } from '@/lib/use-stored-state';
+import { optionalNumber, restoreFields, sameEntries, swapCleared, type SavedEntries } from '@/lib/saved-entries';
+import { useStoredPlan } from '@/lib/use-stored-state';
 import { formatCount, formatNumber } from '@/utils';
 
 import { NumberField, Toggle } from '../catch-rate-estimator/fields';
@@ -124,9 +124,9 @@ export const EMPTY_SAVED = toSaved(EMPTY);
  * field's range.
  */
 export function parseEntries(saved: unknown): Saved | undefined {
-  if (!saved || typeof saved !== 'object') return undefined;
-  const partial: Partial<Entries> = fromSaved(saved as Saved);
-  const entries: Entries = { ...EMPTY, ...partial, bag: { ...EMPTY.bag, ...partial.bag } };
+  const fields = restoreFields(saved, EMPTY_SAVED);
+  if (!fields) return undefined;
+  const entries = fromSaved(fields);
   const valid =
     validBonuses(entries) &&
     [entries.arcane, entries.shadow, entries.draconic, entries.base, entries.charm].every(
@@ -143,9 +143,9 @@ export function parseEntries(saved: unknown): Saved | undefined {
   return toSaved(
     bonusesWithinRange({
       ...entries,
-      targetScales: withinRange(entries.targetScales, 0, 100_000),
+      targetScales: countWithinRange(entries.targetScales, 100_000),
       bag: Object.fromEntries(
-        Object.entries(entries.bag).map(([key, count]) => [key, withinRange(count, 0, 1_000_000)]),
+        Object.entries(entries.bag).map(([key, count]) => [key, countWithinRange(count, 1_000_000)]),
       ) as Entries['bag'],
     }),
   );
@@ -218,7 +218,7 @@ function phasesFor(catalog: Catalog, entries: Equipment): Phases | undefined {
 
 export function MoussuPicchuCalculator({ data, loot }: { data: RawCatchRateData; loot: StormLoot }) {
   const catalog = useMemo(() => buildCatalog(data), [data]);
-  const [saved, setSaved] = useStoredState('mouse.rip:moussu-picchu-calculator', EMPTY_SAVED, parseEntries);
+  const [saved, setSaved] = useStoredPlan('mouse.rip:moussu-picchu-calculator', EMPTY_SAVED, parseEntries);
   const entries = useMemo(() => fromSaved(saved), [saved]);
   const setEntries = (update: (current: Entries) => Entries) =>
     setSaved((current) => toSaved(update(fromSaved(current))));

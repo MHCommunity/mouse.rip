@@ -1,8 +1,10 @@
 'use client';
 
+import { replaceQuery } from '@/lib/replace-query';
+
 import { StartOver } from '@/components/field-guide/start-over';
 import clsx from 'clsx';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import React, { useState } from 'react';
 
 import { Metrics } from '@/components/field-guide/calculator';
@@ -11,19 +13,15 @@ import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/16/solid';
 import { Input } from '@/components/ui/input';
 import { Announce } from '@/components/announce';
 import { formatNumber } from '@/utils';
-import { WHOLE_NUMBERS_ONLY, useWholeNumbers } from '@/lib/whole-number';
+import { wholeNumber, useWholeNumbers } from '@/lib/whole-number';
 
-import { FLOOR_ORDER, LAST_START, MAX_DIGITS, reorderFloors } from './calc';
+import { FLOOR_ORDER, LAST_START, reorderFloors } from './calc';
 
 /** The floors for the link's `?floor=`. It reads the address, so the page wraps it in a Suspense boundary. */
 export function ValourRiftFloorsFromUrl() {
   const searchParams = useSearchParams();
-  return (
-    <ValourRiftFloors
-      initialFloor={(searchParams.get('floor') ?? '').replace(/\D/g, '').slice(0, MAX_DIGITS)}
-      syncUrl
-    />
-  );
+  const floor = searchParams.get('floor') ?? '';
+  return <ValourRiftFloors initialFloor={wholeNumber(floor) ?? floor} syncUrl />;
 }
 
 export function ValourRiftFloors({
@@ -34,9 +32,8 @@ export function ValourRiftFloors({
   /** Off for the prerendered fallback, which mustn't rewrite a link it couldn't read. */
   syncUrl: boolean;
 }) {
-  const pathname = usePathname();
   const [currentFloor, setCurrentFloor] = useState(initialFloor);
-  const { refused, accept } = useWholeNumbers();
+  const { refused, refuse, accept } = useWholeNumbers();
 
   const changeFloor = (value: string) => {
     setCurrentFloor(value);
@@ -45,13 +42,11 @@ export function ValourRiftFloors({
     const params = new URLSearchParams(window.location.search);
     if (value) params.set('floor', value);
     else params.delete('floor');
-    const query = params.toString();
-    // Written straight to the address bar: router.replace would ask the server for the page again on every change.
-    window.history.replaceState(null, '', query ? `${pathname}?${query}` : pathname);
+    replaceQuery(params);
   };
 
   const floorNum = Number(currentFloor);
-  const hasFloor = Number.isSafeInteger(floorNum) && floorNum >= 1 && floorNum <= LAST_START;
+  const hasFloor = /^\d+$/.test(currentFloor) && floorNum >= 1 && floorNum <= LAST_START;
   const reorderedFloors = reorderFloors(hasFloor ? floorNum : 1);
   const untilEclipse = reorderedFloors.findIndex((floor) => floor.name === 'Eclipse');
 
@@ -78,7 +73,11 @@ export function ValourRiftFloors({
             pattern="[0-9]*"
             autoComplete="off"
             placeholder="e.g. 12"
-            onChange={(e) => accept(e.target.value, (digits) => changeFloor(digits.slice(0, MAX_DIGITS)))}
+            aria-invalid={Boolean(currentFloor) && !hasFloor}
+            aria-describedby={refused || (currentFloor && !hasFloor) ? 'floor-error' : undefined}
+            onChange={(e) =>
+              accept(e.target.value, (digits) => (Number(digits) > LAST_START ? refuse() : changeFloor(digits)))
+            }
             value={currentFloor}
           />
           <button
@@ -91,9 +90,9 @@ export function ValourRiftFloors({
             <ChevronRightIcon width={20} />
           </button>
         </div>
-        {refused && (
-          <p role="alert" className="mt-1 text-xs text-destructive">
-            {WHOLE_NUMBERS_ONLY}
+        {(refused || (currentFloor && !hasFloor)) && (
+          <p id="floor-error" role="alert" className="mt-1 text-xs text-destructive">
+            Enter a whole number from 1 to {formatNumber(LAST_START)}.
           </p>
         )}
         <StartOver
@@ -112,15 +111,13 @@ export function ValourRiftFloors({
             : ''}
         </Announce>
         <div className="mt-4">
-          {hasFloor ? (
+          {hasFloor && (
             <Metrics
               items={[
                 [reorderedFloors[0].name, formatNumber(floorNum)],
                 ['Next Eclipse', formatNumber(floorNum + (untilEclipse || FLOOR_ORDER.length))],
               ]}
             />
-          ) : (
-            currentFloor && <p>Enter a valid floor number starting at 1.</p>
           )}
         </div>
       </div>

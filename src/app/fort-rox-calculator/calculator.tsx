@@ -32,7 +32,7 @@ import {
   tdClasses,
   thClasses,
   totalRowClasses,
-  withinRange,
+  countWithinRange,
 } from '@/components/field-guide/calculator';
 import styles from '@/components/field-guide/calculator.module.css';
 import { buildCatalog, type Catalog, type RawCatchRateData } from '@/lib/catch-rate/data';
@@ -40,8 +40,8 @@ import type { Setup } from '@/lib/catch-rate/engine';
 import { EMPTY_SETUP } from '@/lib/catch-rate/options';
 import { itemPath } from '@/lib/crafting';
 import { itemImageUrl } from '@/lib/image-urls';
-import { optionalNumber, sameEntries, savedEntries, type SavedEntries } from '@/lib/saved-entries';
-import { useStoredState } from '@/lib/use-stored-state';
+import { optionalNumber, restoreFields, sameEntries, savedEntries, type SavedEntries } from '@/lib/saved-entries';
+import { useStoredPlan } from '@/lib/use-stored-state';
 import { formatNumber } from '@/utils';
 
 import { LevelSelect, NumberField, Toggle } from '../catch-rate-estimator/fields';
@@ -184,15 +184,10 @@ export const ORDER_LIMIT = 50;
  * field's range, and the upgrade list to ORDER_LIMIT.
  */
 export function parseEntries(saved: unknown): Saved | undefined {
-  if (!saved || typeof saved !== 'object') return undefined;
-  const partial: Partial<Entries> = fromSaved(saved as Saved);
-  const entries: Entries = {
-    ...EMPTY,
-    ...partial,
-    cheese: { ...EMPTY.cheese, ...partial.cheese },
-    fort: { ...EMPTY.fort, ...partial.fort },
-    order: Array.isArray(partial.order) ? partial.order.slice(0, ORDER_LIMIT) : EMPTY.order,
-  };
+  const fields = restoreFields(saved, EMPTY_SAVED);
+  if (!fields) return undefined;
+  const entries = fromSaved(fields);
+  entries.order = Array.isArray(entries.order) ? entries.order.slice(0, ORDER_LIMIT) : EMPTY.order;
   const valid =
     validBonuses(entries) &&
     [entries.shadow, entries.arcane, entries.base, entries.charm].every((value) => typeof value === 'string') &&
@@ -207,9 +202,9 @@ export function parseEntries(saved: unknown): Saved | undefined {
   return toSaved(
     bonusesWithinRange({
       ...entries,
-      health: withinRange(entries.health, 0, WALL_HEALTH[entries.fort.wall]),
-      howlite: withinRange(entries.howlite, 0, 1_000_000),
-      bloodstone: withinRange(entries.bloodstone, 0, 1_000_000),
+      health: countWithinRange(entries.health, WALL_HEALTH[entries.fort.wall]),
+      howlite: countWithinRange(entries.howlite, 1_000_000),
+      bloodstone: countWithinRange(entries.bloodstone, 1_000_000),
     }),
   );
 }
@@ -294,7 +289,7 @@ const stepsOf = (choices: Choices) =>
 
 export function FortRoxCalculator({ data, loot }: { data: RawCatchRateData; loot: LootPerMouse }) {
   const catalog = useMemo(() => buildCatalog(data), [data]);
-  const [saved, setSaved] = useStoredState('mouse.rip:fort-rox-calculator', EMPTY_SAVED, parseEntries);
+  const [saved, setSaved] = useStoredPlan('mouse.rip:fort-rox-calculator', EMPTY_SAVED, parseEntries);
   const entries = useMemo(() => fromSaved(saved), [saved]);
   const setEntries = (update: (current: Entries) => Entries) =>
     setSaved((current) => toSaved(update(fromSaved(current))));

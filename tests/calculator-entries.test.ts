@@ -126,6 +126,10 @@ describe('Floating Islands entries', () => {
 
   test.each([
     ['power', '17,631'],
+    ['power', '12.5'],
+    ['luck', '.'],
+    ['luck', '9007199254740992'],
+    ['wardenRate', '101'],
     ['power', 17631],
     ['luck', '-4'],
     ['wardenRate', '48.5.1'],
@@ -135,6 +139,8 @@ describe('Floating Islands entries', () => {
 
   test('a board or a choice that the form does not offer is not loaded', () => {
     expect(parseEntries(stored({ ...filled, tiles: ['ore', 'ore'] }))).toBeUndefined();
+    expect(parseEntries(stored({ ...filled, powerType: 'missing' }))).toBeUndefined();
+    expect(parseEntries([])).toBeUndefined();
     expect(parseEntries(stored({ ...filled, tiles: ['ore', 'ore', 'glass', 'lava'] }))).toBeUndefined();
     expect(parseEntries(stored({ ...filled, shrines: 5 }))).toBeUndefined();
     expect(parseEntries(null)).toBeUndefined();
@@ -167,7 +173,7 @@ describe('Furoma Rift entries', () => {
     expect(parseEntries(stored(filled))).toEqual(filled);
   });
 
-  test.each(['2,5', '2.5 ', '-', '1e3', '.', 3.8])(
+  test.each(['2,5', '2.5 ', '-', '1e3', '.', '12345678', '1.1234567', 3.8])(
     'a measured rate of %j is left blank and the rest of the setup is kept',
     (measured) => {
       expect(parseEntries(stored({ ...filled, measured }))).toEqual({ ...filled, measured: '' });
@@ -185,6 +191,11 @@ describe('Furoma Rift entries', () => {
   test('entries from before the measured rate existed load without one', () => {
     const { measured: _measured, bonuses: _bonuses, dragonsMight: _dragonsMight, ...old } = filled;
     expect(parseEntries(stored(old))).toEqual({ ...filled, measured: '' });
+  });
+
+  test('a restored repair target starts above the highest repaired battery', () => {
+    expect(parseEntries({ ...filled, target: 4 })?.target).toBe(9);
+    expect(parseEntries({ ...filled, target: 10 })?.target).toBe(10);
   });
 
   test('a battery cycle the form could not hold is not loaded', () => {
@@ -264,6 +275,15 @@ describe('Fort Rox entries', () => {
     expect(parseEntries(stored({ ...filled, fort: { ...filled.fort, wall: 1 } }))?.health).toBe(50);
   });
 
+  test('a fractional inventory or floor does not alter other saved settings', () => {
+    expect(parseEntries(stored({ ...filled, howlite: 3.5, umbraFloor: 2.1, bonusPower: 11.5 }))).toEqual({
+      ...filled,
+      howlite: null,
+      umbraFloor: null,
+      bonusPower: 11.5,
+    });
+  });
+
   test('a long upgrade list is cut to the limit, and an empty one stays empty', () => {
     const long = Array.from({ length: ORDER_LIMIT * 4 }, (_, index) => (index % 2 ? 'wall' : 'moat'));
     expect(parseEntries(stored({ ...filled, order: long }))?.order).toEqual(long.slice(0, ORDER_LIMIT));
@@ -308,5 +328,41 @@ describe('Moussu Picchu entries', () => {
     expect(parseEntries(stored({ ...filled, fuelAt: 42 }))).toBeUndefined();
     expect(parseEntries(stored({ ...filled, bag: { ...filled.bag, gruyere: 'some' } }))).toBeUndefined();
     expect(parseEntries(null)).toBeUndefined();
+  });
+});
+
+describe('shared setup fields', () => {
+  for (const [name, parse] of [
+    ['Bristle Woods', bristleWoods.parseEntries],
+    ['Fort Rox', fortRox.parseEntries],
+    ['Moussu Picchu', moussuPicchu.parseEntries],
+    ['Furoma Rift', furomaRift.parseEntries],
+    ['Floating Islands', floatingIslands.parseEntries],
+    ['Queso', quesoPump.parseEntries],
+  ] as const) {
+    test(name + ' ignores unrelated links and never copies fields outside the form', () => {
+      for (const invalid of [[], ['gear'], { unrelated: 'ignore' }]) expect(parse(invalid)).toBeUndefined();
+      const setup =
+        name === 'Queso'
+          ? { pumpLevel: 4 }
+          : name === 'Floating Islands'
+            ? { power: '82' }
+            : { base: 'clockwork_base' };
+      expect(parse({ ...setup, unrelated: 'ignore' })).toEqual(parse(setup));
+      expect(parse(setup)).toMatchObject(setup);
+    });
+  }
+
+  test('partial field groups keep defaults and discard unknown inventory and level keys', () => {
+    const bag = moussuPicchu.parseEntries({ bag: { gruyere: null, extra: 42 } });
+    expect(bag?.bag).toEqual({ ...moussuPicchu.EMPTY_SAVED.bag, gruyere: null });
+    const fort = fortRox.parseEntries({ fort: { wall: 2, extra: 42 }, cheese: { extra: 'cheese' } });
+    expect(fort?.fort).toEqual({ ...fortRox.EMPTY_SAVED.fort, wall: 2 });
+    expect(fort?.cheese).toEqual(fortRox.EMPTY_SAVED.cheese);
+    expect(furomaRift.parseEntries({ cheese: { extra: 'cheese' }, entry: 9 })?.cheese).toEqual(
+      furomaRift.EMPTY_SAVED.cheese,
+    );
+    expect(fortRox.parseEntries({ fort: ['wall'] })).toBeUndefined();
+    expect(moussuPicchu.parseEntries({ bag: 'bad' })).toBeUndefined();
   });
 });

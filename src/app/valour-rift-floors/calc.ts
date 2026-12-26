@@ -14,10 +14,8 @@ export const FLOOR_ORDER: FloorGroup[] = [
   { name: 'Eclipse', floors: [8, 16, 24] },
 ];
 
-// Leave room for the last floor shown, three full cycles from the one entered.
-/** Nobody climbs past a seven-digit floor, and a longer number breaks the headline across two lines. */
-export const MAX_DIGITS = 7;
-export const LAST_START = Number.MAX_SAFE_INTEGER - (3 * FLOOR_ORDER.length - 1);
+/** Keep the headline on one line, including when advancing with Next floor. */
+export const LAST_START = 9_999_999;
 
 /** Rotate the cycle so the entered floor's type comes first. */
 export function reorderFloors(floorNum: number): FloorGroup[] {
