@@ -52,14 +52,90 @@ test('a shared link keeps its mice in the address while the page loads', async (
   await page.goto('/map-planner');
   await page.getByRole('textbox').first().fill(MAP.slice(0, 3).join('\n'));
   await expect(page).toHaveURL(/mice=\d+(%2C\d+){2}/);
-  const shared = page.url();
-
+  // A link with unescaped commas needs a normalization pass after the list is read.
+  const shared = page.url() + '#setups-heading';
   await page.goto('about:blank');
-  await page.goto(shared);
+  await page.goto(shared.replaceAll('%2C', ','));
   await expect(page.getByRole('list', { name: 'Mice in the plan' }).getByRole('listitem')).toHaveCount(3);
   const written = () => page.evaluate(() => (window as unknown as { addressesWritten: string[] }).addressesWritten);
   // The page writes the address again once it has read the list in the box. Wait for that, then look at them all.
   await expect.poll(async () => (await written()).filter((url) => url.includes('mice=')).length).toBeGreaterThan(0);
   expect((await written()).filter((url) => !url.includes('mice='))).toEqual([]);
   expect(page.url()).toBe(shared);
+});
+
+test('a shared map accepts mouse types, preserves corrections and restores the sort', async ({ page }) => {
+  await page.goto('/map-planner?mice=glazed,Zombie,Burglar,958oops&sort=hunts');
+  const plan = page.getByRole('list', { name: 'Mice in the plan' });
+  await expect(plan.getByRole('listitem')).toHaveCount(3);
+  await expect(plan).toContainText('Glazy Mouse');
+  await expect(page.getByText(/Not recognized: 958oops/)).toBeVisible();
+  const sort = page.getByRole('combobox', { name: /Sort/ });
+  await expect(sort).toHaveValue('hunts');
+  await sort.selectOption('mice');
+  await expect(page).toHaveURL(/sort=mice/);
+  await page.reload();
+  await expect(sort).toHaveValue('mice');
+  await expect(plan.getByRole('listitem')).toHaveCount(3);
+  await expect(page.getByText(/Not recognized: 958oops/)).toBeVisible();
+  await sort.selectOption('best');
+  await expect(page).not.toHaveURL(/sort=/);
+});
+
+test('the planner distinguishes closed event areas, small samples and missing setups', async ({ page }) => {
+  await page.route('**/data/map-planner.json', (route) =>
+    route.fulfill({
+      json: {
+        locations: ['Event Area'],
+        stages: [''],
+        cheeses: ['Cheddar Cheese'],
+        charms: [''],
+        mice: { 958: [[0, 0, 0, 10000, 1]] },
+      },
+    }),
+  );
+  await page.goto('/map-planner?mice=glazed,Zombie');
+  const high = page.getByRole('region', { name: /Attracted on 99%/ });
+  await expect(high).toContainText('closed at last update');
+  await expect(high).toContainText('only 1 recorded hunt');
+  await expect(page.getByText('No matching setup in the planner data')).toBeVisible();
+});
+
+test('pasted names can omit punctuation and spacing and still be removed', async ({ page }) => {
+  await page.goto('/map-planner');
+  const box = page.getByRole('textbox', { name: 'Mice on your map' });
+  await box.fill("Fulmina the Mountain Queen\nFul'Mina the Mountain Queen\nAbominableSnow");
+  const plan = page.getByRole('list', { name: 'Mice in the plan' });
+  await expect(plan.getByRole('listitem')).toHaveCount(2);
+  await expect(page.getByText(/Not recognized:/)).toHaveCount(0);
+  await plan.getByRole('button', { name: /Remove Ful/ }).click();
+  await expect(box).toHaveValue('AbominableSnow');
+  await expect(plan.getByRole('listitem')).toHaveCount(1);
+});
+
+test('expanding hunting spots from the keyboard focuses the first newly ranked setup', async ({ page }) => {
+  await page.goto('/map-planner');
+  await page.getByRole('textbox', { name: 'Mice on your map' }).fill(MAP.slice(0, 7).join('\n'));
+  const more = page.getByRole('button', { name: /Show all .* hunting spots/ });
+  await expect(more).toBeVisible();
+  const cards = page.locator('main ol > li');
+  const before = await cards.allTextContents();
+  await more.press('Enter');
+  await expect(more).toHaveCount(0);
+  const index = (await cards.allTextContents()).findIndex((value, i) => value !== before[i]);
+  expect(index).toBeGreaterThanOrEqual(0);
+  await expect(cards.nth(index)).toBeFocused();
+});
+
+test('sharing immediately after changing a map uses the new list and keeps corrections', async ({ page }) => {
+  await page.goto('/map-planner?mice=glazed&sort=hunts#setups-heading');
+  const box = page.getByRole('textbox', { name: 'Mice on your map' });
+  await expect(box).toHaveValue('Glazy Mouse');
+  await page.clock.install();
+  await page.clock.pauseAt(new Date(Date.now() + 1000));
+  await box.fill('Zombie\nBurglar\nUnknown');
+  await expect(page).toHaveURL(/mice=\d+%2C\d+&sort=hunts&other=Unknown#setups-heading$/);
+  await page.clock.resume();
+  await page.reload();
+  await expect(box).toHaveValue('Zombie Mouse\nBurglar Mouse\nUnknown');
 });

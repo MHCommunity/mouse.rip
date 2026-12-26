@@ -42,7 +42,7 @@ export default function MapPlannerPage() {
         {...pageIcons['/map-planner']}
       />
       {/* The planner reads ?mice= with useSearchParams, which needs a Suspense boundary to prerender. */}
-      <Suspense fallback={<MapPlanner places={places} initialIds={[]} syncUrl={false} />}>
+      <Suspense fallback={<MapPlanner places={places} syncUrl={false} />}>
         <MapPlannerFromUrl places={places} />
       </Suspense>
     </div>

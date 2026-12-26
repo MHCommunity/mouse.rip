@@ -10,8 +10,11 @@ import {
   expectedHuntsToClear,
   formatHunts,
   formatRate,
+  indexMouseNames,
   initialSetups,
+  linkedMouseNames,
   normalizeMouseName,
+  mouseNameKey,
   parseMice,
   plannerPlaces,
   rankSetups,
@@ -36,6 +39,17 @@ function data(mice: PlannerData['mice']): PlannerData {
   };
 }
 const mouse = (id: number, name = `Mouse ${id}`): PlanMouse => ({ id, name, type: `mouse_${id}` });
+
+test('links resolve IDs and types without mistaking the start of a name for an ID', () => {
+  const mice = [{ id: 42, type: 'some_mouse', name: 'Some Mouse' }];
+  expect(linkedMouseNames(['42', 'some_mouse', 'some-mouse', '42oops', 'Zombie'], mice)).toEqual([
+    'Some Mouse',
+    'Some Mouse',
+    'Some Mouse',
+    '42oops',
+    'Zombie',
+  ]);
+});
 
 describe('normalizeMouseName', () => {
   test.each([
@@ -62,6 +76,11 @@ describe('parseMice', () => {
     expect(matched.map((m) => m.id)).toEqual([1, 2, 3]);
   });
 
+  test('accepts carriage returns from a copied map with a cached name index', () => {
+    const index = indexMouseNames(mice);
+    expect(parseMice('Glazy\rZombie Mouse\r\nGlazy', index)).toEqual({ matched: [mice[0], mice[2]], unmatched: [] });
+  });
+
   test('ignores bullets and numbering', () => {
     const { matched, unmatched } = parseMice('- Glazy\n* Zombie Mouse\n• Abominable Snow\n1. Glazy\n2) Zombie', mice);
     expect(matched.map((m) => m.id)).toEqual([1, 3, 2]);
@@ -82,7 +101,8 @@ describe('parseMice', () => {
 
   test('every mouse can be pasted back by its short name', () => {
     const named = allMice.filter((m) => m.abbreviated_name);
-    const misses = named.filter((m) => parseMice(m.abbreviated_name ?? '', allMice).matched[0]?.id !== m.id);
+    const index = indexMouseNames(allMice);
+    const misses = named.filter((m) => parseMice(m.abbreviated_name ?? '', index).matched[0]?.id !== m.id);
     expect(misses.map((m) => `${m.abbreviated_name} → ${m.name}`)).toEqual([]);
   });
 
@@ -90,7 +110,7 @@ describe('parseMice', () => {
     const seen = new Map<string, string>();
     const clashes: string[] = [];
     for (const m of allMice) {
-      const key = normalizeMouseName(m.name);
+      const key = mouseNameKey(m.name);
       if (seen.has(key)) clashes.push(`${seen.get(key)} / ${m.name}`);
       seen.set(key, m.name);
     }
@@ -203,6 +223,16 @@ describe('buildPlan', () => {
     const plan = buildPlan([mouse(1)], data({ 1: [[0, 0, 0, 9000, 1000]] }));
     expect(plan.setups[0].raw).toBe(90);
     expect(plan.setups[0].capped).toBe(33);
+  });
+
+  test('equal high rates favor the larger sample, regardless of data order', () => {
+    const rows: PlannerData['mice'][string] = [
+      [0, 0, 0, 10000, 1],
+      [0, 0, 1, 10000, 400],
+    ];
+    for (const order of [rows, [...rows].reverse()]) {
+      expect(buildPlan([mouse(1)], data({ 1: order })).guaranteed[0].hunts).toBe(400);
+    }
   });
 
   test('a mouse attracted every hunt somewhere is guaranteed, not planned', () => {

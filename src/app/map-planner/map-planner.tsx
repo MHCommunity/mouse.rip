@@ -1,9 +1,12 @@
 'use client';
 
+import { replaceQuery } from '@/lib/replace-query';
+
 import { HEADLINE_PANEL } from '@/components/panel';
 import { Textarea } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import clsx from 'clsx';
+import { LoadFailed } from '@/components/load-failed';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ChevronDownIcon, XMarkIcon } from '@heroicons/react/20/solid';
@@ -12,7 +15,10 @@ import { GameImage } from '@/components/game-image';
 import { Link } from '@/components/site-link';
 import { SectionHeading } from '@/components/section-heading';
 import { loadMouseIndex, loadPlannerData, type IndexedMouse } from '@/lib/client-index';
+import { locationWithAvailability } from '@/lib/event-locations';
 import { mouseImageUrl } from '@/lib/image-urls';
+import { useResultFocus } from '@/lib/use-result-focus';
+import { useClientIndex } from '@/lib/use-client-index';
 import { useDebouncedValue } from '@/lib/use-debounced-value';
 import {
   GUARANTEED_RATE,
@@ -23,13 +29,14 @@ import {
   buildPlan,
   formatHunts,
   formatRate,
+  indexMouseNames,
   initialSetups,
-  normalizeMouseName,
+  linkedMouseNames,
+  mouseNameKey,
   parseMice,
   plainName,
   suggestMouse,
   rankSetups,
-  type PlannerData,
   type Place,
   type Row,
   type Setup,
@@ -39,111 +46,123 @@ import { formatCount, formatNumber } from '@/utils';
 
 const INITIAL_SETUPS = 20;
 const OTHER_SETUPS_PER_MOUSE = 3;
+const MAX_CORRECTIONS = 30;
 
 const linkClasses = 'font-medium text-pink-700 hover:text-pink-900 dark:text-pink-300 dark:hover:text-pink-200';
 
+const loadMap = () => Promise.all([loadMouseIndex(), loadPlannerData()]);
+
 export function MapPlannerFromUrl({ places }: { places: Record<string, Place> }) {
   const searchParams = useSearchParams();
-  const initialIds = (searchParams.get('mice') ?? '')
+  const sort = searchParams.get('sort');
+  const initialMice = (searchParams.get('mice') ?? '')
     .split(',')
-    .map((id) => Number.parseInt(id, 10))
-    .filter((id) => id > 0);
+    .map((value) => value.trim().slice(0, 60))
+    .filter(Boolean);
   // Names the planner didn't recognize, kept so a reload or a shared link still shows what to correct.
   const initialOther = (searchParams.get('other') ?? '')
     .split(',')
     .map((name) => name.trim().slice(0, 60))
     .filter(Boolean)
-    .slice(0, 30);
-  return <MapPlanner places={places} initialIds={initialIds} initialOther={initialOther} syncUrl />;
+    .slice(0, MAX_CORRECTIONS);
+  return (
+    <MapPlanner
+      places={places}
+      initialMice={initialMice}
+      initialOther={initialOther}
+      initialSort={sort === 'mice' || sort === 'hunts' ? sort : 'best'}
+      syncUrl
+    />
+  );
 }
 
 export function MapPlanner({
   places,
-  initialIds,
+  initialMice = [],
+  initialSort = 'best',
   initialOther = [],
   syncUrl,
 }: {
   places: Record<string, Place>;
   /** Mice from a shared ?mice= link. */
-  initialIds: number[];
+  initialMice?: string[];
+  initialSort?: SortKey;
   /** Unrecognized names from the same link. */
   initialOther?: string[];
   /** Off for the prerendered fallback, which mustn't rewrite a link it couldn't read. */
   syncUrl: boolean;
 }) {
-  const [mice, setMice] = useState<IndexedMouse[] | null>(null);
-  const [data, setData] = useState<PlannerData | null>(null);
-  const [loadFailed, setLoadFailed] = useState(false);
-  const [text, setText] = useState('');
-  const [sort, setSort] = useState<SortKey>('best');
+  const { data: loaded, failed: loadFailed, retry } = useClientIndex(loadMap);
+  const mice = loaded?.[0];
+  const data = loaded?.[1];
+  const [sort, setSort] = useState<SortKey>(initialSort);
   const [showAll, setShowAll] = useState(false);
-
-  // A shared link's mice, kept from the first render so the load below fills them in once.
-  const linkedIds = useRef(initialIds);
-  const linkedOther = useRef(initialOther);
   const textRef = useRef<HTMLTextAreaElement>(null);
 
-  useEffect(() => {
-    let alive = true;
-    Promise.all([loadMouseIndex(), loadPlannerData()])
-      .then(([loadedMice, loadedData]) => {
-        if (!alive) return;
-        setMice(loadedMice);
-        setData(loadedData);
-        const byId = new Map(loadedMice.map((mouse) => [mouse.id, mouse]));
-        const names = [...linkedIds.current.map((id) => byId.get(id)?.name).filter(Boolean), ...linkedOther.current];
-        if (names.length > 0) setText((current) => current || names.join('\n'));
-      })
-      .catch(() => alive && setLoadFailed(true));
-    return () => {
-      alive = false;
-    };
-  }, []);
-
-  const debouncedText = useDebouncedValue(text, 200);
-  const { matched, unmatched } = useMemo(
-    () => (mice ? parseMice(debouncedText, mice) : { matched: [], unmatched: [] }),
-    [debouncedText, mice],
+  // Edits made before the indexes arrive, including clearing the box, take priority over the shared link.
+  const [link] = useState({ initialMice, initialOther });
+  const linkedText = useMemo(
+    () => (mice ? [...linkedMouseNames(link.initialMice, mice), ...link.initialOther].join('\n') : ''),
+    [link, mice],
   );
+  const [edited, setText] = useState<string>();
+  const text = edited ?? linkedText;
+  const names = useMemo(() => mice && indexMouseNames(mice), [mice]);
+  const parsed = useMemo(() => names && parseMice(text, names), [text, names]);
 
+  // Keep links current even if the hunter shares or leaves before the expensive plan has settled.
   useEffect(() => {
-    // While the parsed list is behind the box (a link's mice were just filled in, or a name is being typed), the
-    // address keeps what it has. Writing then would take ?mice= out of a link for a moment as the page loads.
-    if (!syncUrl || !mice || debouncedText !== text) return;
+    if (!syncUrl || !parsed) return;
+    const { matched, unmatched } = parsed;
     const params = new URLSearchParams(window.location.search);
     if (matched.length > 0) params.set('mice', matched.map((mouse) => mouse.id).join(','));
     else params.delete('mice');
     if (unmatched.length > 0) params.set('other', unmatched.join(','));
     else params.delete('other');
-    const next = params.toString();
-    window.history.replaceState(null, '', next ? `?${next}` : window.location.pathname);
-  }, [matched, unmatched, mice, syncUrl, debouncedText, text]);
+    if (sort !== 'best') params.set('sort', sort);
+    else params.delete('sort');
+    replaceQuery(params);
+  }, [parsed, syncUrl, sort]);
 
-  // The closest mouse to each name that matched nothing, to offer in its place.
+  const settled = useDebouncedValue(parsed, 200);
+  const { matched, unmatched } = (edited === undefined || !text.trim() ? parsed : settled) ?? {
+    matched: [],
+    unmatched: [],
+  };
+
+  // Only run the spelling check once per distinct name, up to the number a link can keep.
   const suggestions = useMemo(
-    () => new Map(unmatched.map((name) => [name, mice ? suggestMouse(name, mice) : undefined])),
+    () =>
+      new Map(
+        [...new Set(unmatched)]
+          .slice(0, MAX_CORRECTIONS)
+          .map((name) => [name, mice ? suggestMouse(name, mice) : undefined]),
+      ),
     [unmatched, mice],
   );
-  const applySuggestion = (typed: string, name: string) =>
-    setText((current) =>
-      current
-        .split(/([\n,;\t]+)/)
+  const applySuggestion = (typed: string, name: string) => {
+    setText(
+      text
+        .split(/([\r\n,;\t]+)/)
         .map((part) => (plainName(part) === typed ? name : part))
         .join(''),
     );
+    textRef.current?.focus();
+  };
 
   const plan = useMemo(() => (data && matched.length > 0 ? buildPlan(matched, data) : null), [matched, data]);
   const ranked = useMemo(() => (plan ? rankSetups(plan.setups, sort) : []), [plan, sort]);
   // Every mouse appears in the first view, even when its only setups rank low.
   const initial = useMemo(() => initialSetups(ranked, INITIAL_SETUPS), [ranked]);
   const visible = showAll ? ranked : initial;
+  const { listRef, focusNext } = useResultFocus<HTMLOListElement>(visible.length, ':scope > li');
 
   const removeMouse = (mouse: IndexedMouse) => {
-    const names = new Set([normalizeMouseName(mouse.name), normalizeMouseName(mouse.abbreviated_name ?? '')]);
-    setText((current) =>
-      current
-        .split(/[\n,;\t]+/)
-        .filter((part) => !names.has(normalizeMouseName(plainName(part))))
+    const names = new Set([mouseNameKey(mouse.name), mouseNameKey(mouse.abbreviated_name ?? '')].filter(Boolean));
+    setText(
+      text
+        .split(/[\r\n,;\t]+/)
+        .filter((part) => !names.has(mouseNameKey(plainName(part))))
         .join('\n'),
     );
     // The chip and its button are gone now; put the keyboard back in the list they came from.
@@ -177,10 +196,21 @@ export function MapPlanner({
           className="mt-2"
         />
 
-        {loadFailed && (
-          <p role="alert" className="mt-3 text-sm text-destructive">
-            The attraction data didn't load. Reload the page to try again.
+        {!loadFailed && !data && (text.trim() || initialMice.length > 0 || initialOther.length > 0) && (
+          <p role="status" className="mt-3 text-sm text-muted-foreground">
+            Loading attraction data…
           </p>
+        )}
+        {loadFailed && (
+          <LoadFailed
+            className="mt-3 text-sm text-destructive"
+            retry={() => {
+              retry();
+              textRef.current?.focus();
+            }}
+          >
+            The attraction data didn't load.
+          </LoadFailed>
         )}
 
         {matched.length > 0 && (
@@ -307,14 +337,22 @@ export function MapPlanner({
               )}
             </div>
 
-            <ol className="mt-4 space-y-3">
+            <ol ref={listRef} className="mt-4 space-y-3">
               {visible.map((setup) => (
                 <SetupCard key={setup.key} setup={setup} places={places} rowsByMouse={plan.rowsByMouse} />
               ))}
             </ol>
 
             {!showAll && ranked.length > initial.length && (
-              <button type="button" onClick={() => setShowAll(true)} className={clsx(linkClasses, 'mt-4 text-sm')}>
+              <button
+                type="button"
+                onClick={(event) => {
+                  // The first view can include extra rows further down the ranking.
+                  if (event.detail === 0) focusNext(ranked.findIndex((setup, i) => setup !== initial[i]));
+                  setShowAll(true);
+                }}
+                className={clsx(linkClasses, 'mt-4 text-sm')}
+              >
                 Show all {formatNumber(ranked.length)} hunting spots
               </button>
             )}
@@ -335,7 +373,7 @@ export function MapPlanner({
                 {plan.noData.map((mouse) => (
                   <li key={mouse.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 text-sm">
                     <MouseName mouse={mouse} />
-                    <span className="text-zinc-600 dark:text-zinc-400">No attraction data on MHCT</span>
+                    <span className="text-zinc-600 dark:text-zinc-400">No matching setup in the planner data</span>
                   </li>
                 ))}
               </ul>
@@ -360,13 +398,7 @@ function MouseName({ mouse }: { mouse: { name: string; type: string } }) {
 }
 
 /** "Location (stage) with Cheese", the location linked when it has a page. */
-function PlaceName({
-  row,
-  places,
-}: {
-  row: Pick<Row, 'location' | 'stage' | 'cheese' | 'charm'>;
-  places: Record<string, Place>;
-}) {
+function PlaceName({ row, places }: { row: Row; places: Record<string, Place> }) {
   const href = places[row.location]?.href;
   return (
     <>
@@ -378,10 +410,11 @@ function PlaceName({
           {row.location}
         </Link>
       ) : (
-        <span className="font-medium text-zinc-800 dark:text-zinc-200">{row.location}</span>
+        <span className="font-medium text-zinc-800 dark:text-zinc-200">{locationWithAvailability(row.location)}</span>
       )}
       {row.stage && <> ({row.stage})</>} with {row.cheese}
       {row.charm && <> and {row.charm}</>}
+      {row.hunts !== null && fewHunts(row.hunts) && <> (only {formatCount(row.hunts, 'recorded hunt')})</>}
     </>
   );
 }
@@ -403,7 +436,7 @@ function SetupCard({
   });
 
   return (
-    <li className={HEADLINE_PANEL}>
+    <li tabIndex={-1} className={HEADLINE_PANEL}>
       <div className="flex gap-3 px-4 pt-4 pb-3">
         {place?.image ? (
           <GameImage src={place.image} width={44} height={44} className="size-11 shrink-0 rounded-md object-cover" />
@@ -418,7 +451,7 @@ function SetupCard({
                   {setup.location}
                 </Link>
               ) : (
-                setup.location
+                locationWithAvailability(setup.location)
               )}
               {setup.stage && <span className="font-normal text-zinc-600 dark:text-zinc-400"> ({setup.stage})</span>}
             </h3>

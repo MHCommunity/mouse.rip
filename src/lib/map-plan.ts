@@ -6,10 +6,11 @@
  * compact attraction table that scripts/update-data.js writes to map-planner.json.
  */
 
+import { plainName } from '@/lib/normalize-search-text';
 import { locationImageUrl } from '@/lib/image-urls';
 import { LOCATION_ALIASES, preferOpen } from '@/lib/event-locations';
 
-export { LOCATION_ALIASES };
+export { LOCATION_ALIASES, plainName };
 
 /**
  * map-planner.json: name tables, and per mouse id, rows of [location, stage, cheese, rate, hunts, charm?]. `hunts` is
@@ -145,6 +146,9 @@ export function rowsForMouse(data: PlannerData, id: number): Row[] {
 export function expectedHuntsToClear(rates: number[]): number {
   if (rates.length === 0) return 0;
   if (rates.some((rate) => !(rate > 0))) return Infinity;
+  // For one or two mice the exact wait is cheaper. For two, subtract the shared wait for the first arrival.
+  if (rates.length === 1) return 1 / rates[0];
+  if (rates.length === 2) return 1 / rates[0] + 1 / rates[1] - 1 / (rates[0] + rates[1]);
   const unseen = (t: number) => 1 - rates.reduce((all, rate) => all * (1 - Math.exp(-rate * t)), 1);
   // Past here every mouse has almost surely turned up: the integrand is below n·e^(−p_min·t) < 1e-6.
   const end = Math.log(rates.length * 1e6) / Math.min(...rates);
@@ -172,7 +176,10 @@ export function buildPlan(mice: PlanMouse[], data: PlannerData): Plan {
       continue;
     }
 
-    const best = rows.reduce((top, row) => (row.rate > top.rate ? row : top));
+    // Several cheeses can have a 100% rate. Prefer the one backed by more hunts on a tie.
+    const best = rows.reduce((top, row) =>
+      row.rate > top.rate || (row.rate === top.rate && (row.hunts ?? 0) > (top.hunts ?? 0)) ? row : top,
+    );
     if (best.rate >= GUARANTEED_RATE) {
       guaranteed.push({ mouse, ...best });
       continue;
@@ -254,6 +261,18 @@ export function rankSetups(setups: Setup[], sort: SortKey): Setup[] {
   return ranked;
 }
 
+/** Shared links use IDs. The calculator API also accepts game types, page slugs and names. */
+export function linkedMouseNames(values: string[], mice: PlanMouse[]): string[] {
+  if (!values.length) return [];
+  const names = new Map<string, string>();
+  for (const mouse of mice) {
+    names.set(String(mouse.id), mouse.name);
+    names.set(mouse.type, mouse.name);
+  }
+  // Leave names for parseMice and keep unrecognized entries visible for correction.
+  return values.map((value) => names.get(value.toLowerCase().replaceAll('-', '_')) ?? value);
+}
+
 /** Lowercase, plain apostrophes, no punctuation or trailing "mouse", so pasted names match loosely. */
 export function normalizeMouseName(name: string): string {
   return name
@@ -265,9 +284,19 @@ export function normalizeMouseName(name: string): string {
     .replace(/ mouse$/, '');
 }
 
-/** A pasted name without the bullet or number a list puts in front of it: "- Glazy", "2. Glazy", "3) Glazy". */
-export function plainName(part: string): string {
-  return part.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '').trim();
+/** As in site search, punctuation and spaces can be left out of a pasted game name. */
+export function mouseNameKey(name: string): string {
+  return normalizeMouseName(name).replaceAll(/[ ']/g, '');
+}
+
+/** Reuse the full and abbreviated names while a hunter edits the same map. */
+export function indexMouseNames<T extends PlanMouse & { abbreviated_name?: string }>(mice: T[]) {
+  const byName = new Map<string, T>();
+  for (const mouse of mice) {
+    byName.set(mouseNameKey(mouse.name), mouse);
+    if (mouse.abbreviated_name) byName.set(mouseNameKey(mouse.abbreviated_name), mouse);
+  }
+  return byName;
 }
 
 /**
@@ -276,21 +305,16 @@ export function plainName(part: string): string {
  */
 export function parseMice<T extends PlanMouse & { abbreviated_name?: string }>(
   text: string,
-  mice: T[],
+  mice: T[] | ReadonlyMap<string, T>,
 ): { matched: T[]; unmatched: string[] } {
-  const byName = new Map<string, T>();
-  for (const mouse of mice) {
-    byName.set(normalizeMouseName(mouse.name), mouse);
-    if (mouse.abbreviated_name) byName.set(normalizeMouseName(mouse.abbreviated_name), mouse);
-  }
-
+  const byName = Array.isArray(mice) ? indexMouseNames(mice) : mice;
   const matched: T[] = [];
   const unmatched: string[] = [];
   const seen = new Set<number>();
-  for (const part of text.split(/[\n,;\t]+/)) {
+  for (const part of text.split(/[\r\n,;\t]+/)) {
     const cleaned = plainName(part);
     if (!cleaned) continue;
-    const mouse = byName.get(normalizeMouseName(cleaned));
+    const mouse = byName.get(mouseNameKey(cleaned));
     if (!mouse) {
       unmatched.push(cleaned);
       continue;

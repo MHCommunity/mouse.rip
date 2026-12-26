@@ -40,3 +40,8 @@ export function compactSearchParts(parts: (string | number | null | undefined)[]
 export function hasSearchWords(compactText: string, words: string[]): boolean {
   return words.every((word) => compactText.includes(word));
 }
+
+/** A pasted name without the bullet or number a list puts in front of it: "- Glazy", "2. Glazy", "3) Glazy". */
+export function plainName(part: string): string {
+  return part.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '').trim();
+}
