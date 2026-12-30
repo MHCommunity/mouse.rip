@@ -4,9 +4,9 @@ If you're a returning player, your old Limited Edition traps might still beat so
 
 The tables list gear in upgrade order and show the rank you need for each piece. **BiS** means Best in Slot, the strongest trap for that power type.
 
-**Traps** · [Physical](#physical) · [Tactical](#tactical) · [Shadow](#shadow) · [Hydro](#hydro) · [Arcane](#arcane) · [Forgotten](#forgotten) · [Draconic](#draconic) · [Rift](#rift) · [Law](#law)
+**Traps:** [Physical](#physical), [Tactical](#tactical), [Shadow](#shadow), [Hydro](#hydro), [Arcane](#arcane), [Forgotten](#forgotten), [Draconic](#draconic), [Rift](#rift), [Law](#law)
 
-**Bases** · [Standard](#standard-bases) · [Skyport chrome](#skyport-chrome-bases) · [Special](#special-bases)
+**Bases:** [Standard](#standard-bases), [Skyport chrome](#skyport-chrome-bases), [Special](#special-bases)
 
 ## Traps
 
@@ -29,7 +29,7 @@ Smoldering Stone Sentinel usually beats Chrome MonstroBot on price. You don't st
 
 ### Tactical
 
-#### Option 1 · Lower cost
+#### Option 1: Lower cost
 
 | Unlock | Trap |
 | --- | --- |
@@ -41,7 +41,7 @@ Smoldering Stone Sentinel usually beats Chrome MonstroBot on price. You don't st
 
 You save about 500,000 gold compared with Option 2, but your trap is slightly weaker. Collect 40 sludge from daily gifts or a pollution kit. You can buy Ambush to use while you wait.
 
-#### Option 2 · Higher catch rate
+#### Option 2: Higher catch rate
 
 | Unlock | Trap |
 | --- | --- |
