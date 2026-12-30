@@ -244,7 +244,7 @@ test('a failed scavenger lookup stays unknown and retries only that item', async
   await expect(page.getByText('Gouda', { exact: true })).toBeVisible();
   await expect(page.getByText('Brie', { exact: true })).toBeHidden();
   await page.getByText('Other cheeses (1)').click();
-  await expect(page.getByText(/1 catch in 1 hunt · small sample/)).toBeVisible();
+  await expect(page.getByText(/1 catch in 1 hunt, small sample/)).toBeVisible();
   await page.getByRole('button', { name: 'Retry failed items' }).click();
   await expect(page.getByText('2 of 2 items')).toBeVisible();
   expect(requests.sort()).toEqual(['246', '3', '3']);

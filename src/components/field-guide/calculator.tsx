@@ -111,7 +111,7 @@ export function CalculatorWorkspace({
           {figure && (
             <div className={styles.jumpBar}>
               <a className={buttonVariants()} href="#results">
-                See results · {figure} <ArrowDownIcon width={16} aria-hidden />
+                See results ({figure}) <ArrowDownIcon width={16} aria-hidden />
               </a>
             </div>
           )}

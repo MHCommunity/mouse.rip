@@ -51,7 +51,7 @@ function Ingredients({ tree, choose, depth = 0 }: { tree: Branch[]; choose: Choo
             {recipe && (
               <small>
                 {batches
-                  ? `${formatCount(batches, 'batch', 'batches')} · ${formatNumber(batches * recipe.quantity)} made`
+                  ? `${formatCount(batches, 'batch', 'batches')}, ${formatNumber(batches * recipe.quantity)} made`
                   : 'Use the extra from an earlier batch.'}
               </small>
             )}

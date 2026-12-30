@@ -31,7 +31,7 @@ export async function generateMetadata({
   if (!shared) return defaults;
   const { card, query } = shared;
   const title = card.rate + ' catch rate in ' + card.location;
-  const description = [card.stage, ...card.items.map((item) => item.name)].filter(Boolean).join(' · ');
+  const description = [card.stage, ...card.items.map((item) => item.name)].filter(Boolean).join(', ');
   const data = JSON.stringify(card);
   const sig = signOgCard({ title: data }, 'catch-rate');
   const image = sig ? '/og/catch-rate?' + new URLSearchParams({ data, sig }) : undefined;

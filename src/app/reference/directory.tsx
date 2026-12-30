@@ -329,7 +329,7 @@ export function Directory({
               {!inlineLinks && !hideGroups && item.group && (
                 <small>
                   {item.group}
-                  {item.limited && item.detail !== 'Limited edition' && ' · Limited edition'}
+                  {item.limited && item.detail !== 'Limited edition' && ', Limited edition'}
                 </small>
               )}
               <strong>{item.href ? <Link href={item.href}>{item.name}</Link> : item.name}</strong>

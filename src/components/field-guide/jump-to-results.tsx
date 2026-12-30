@@ -8,7 +8,7 @@ export function JumpToResults({ target, label }: { target: string; label?: strin
   return (
     <div className="sticky bottom-3 z-10 flex justify-center lg:hidden">
       <a href={`#${target}`} className={buttonVariants()}>
-        {label && <span>{label} · </span>}See results
+        See results{label ? ` (${label})` : ''}
         <span aria-hidden="true">↓</span>
       </a>
     </div>

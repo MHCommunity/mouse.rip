@@ -209,7 +209,7 @@ function SlotOptions({
   return (
     <>
       {(ranked ? ranked.length : expected) > 0 && (
-        <p className="px-2 py-1.5 text-sm text-muted-foreground">Weapon and base · catch rate</p>
+        <p className="px-2 py-1.5 text-sm text-muted-foreground">Weapon and base, catch rate</p>
       )}
       {/* Each rate is a button 2.75rem tall. */}
       <div style={{ minHeight: `${expected * 2.75}rem` }}>

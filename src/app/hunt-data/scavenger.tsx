@@ -275,7 +275,7 @@ function CheeseDrop({ drop }: { drop: Drop }) {
       <span className="text-(--muted)">
         <strong className="text-(--ink)">{drop.drop_pct}%</strong> across{' '}
         {formatCount(drop.total_catches, 'catch', 'catches')} in {formatCount(drop.total_hunts, 'hunt')}
-        {drop.total_hunts < SMALL_SAMPLE && ' · small sample'}
+        {drop.total_hunts < SMALL_SAMPLE && ', small sample'}
       </span>
     </div>
   );
