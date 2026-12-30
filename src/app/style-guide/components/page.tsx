@@ -60,7 +60,7 @@ function Example({
     <section id={id}>
       <div className={guide.bar}>
         <h2>{sections[id]}</h2>
-        {preview && <span className={styles.status}>ui · {preview}</span>}
+        {preview && <span className={styles.status}>ui: {preview}</span>}
       </div>
       <p>{description}</p>
       {id === 'search' ? children : <Preview>{children}</Preview>}
@@ -96,7 +96,7 @@ export default function Components() {
     ? getMouseAttraction(glazy.id)
         .filter((row) => !row.charm && !row.inferredFromCharm && row.cheese === 'Glazed Pecan Pecorino Cheese')
         .map((row) => ({
-          name: row.stage ? `${row.location} · ${row.stage}` : row.location,
+          name: row.stage ? `${row.location}, ${row.stage}` : row.location,
           count: row.total_hunts,
           rate: row.rate,
           display: formatAttractionRate(row.rate),
@@ -292,7 +292,7 @@ import { SearchField } from '@/components/field-guide/search-field';
             >
               <h3>Minlucks</h3>
               <Minlucks mice={mice} />
-              <h3 className={styles.subheading}>Bark Mouse · Living Garden</h3>
+              <h3 className={styles.subheading}>Bark Mouse, Living Garden</h3>
               <BaitComparison stages={stages} />
             </Example>
             <Example

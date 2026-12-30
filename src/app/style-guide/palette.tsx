@@ -71,7 +71,7 @@ export function Palette({ wild }: { wild: PaletteTokens & { aliases: Record<stri
         pink behind a selected row.
       </p>
       <div className={styles.export}>
-        <h3>Wild Rose · {mode === 'dark' ? 'Night' : 'Day'}</h3>
+        <h3>Wild Rose ({mode === 'dark' ? 'Night' : 'Day'})</h3>
       </div>
       <div
         style={

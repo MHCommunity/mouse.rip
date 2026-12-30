@@ -106,7 +106,7 @@ export function MinluckExamples({ mice }: { mice: SlimMouse[] }) {
       <MinluckLegend />
       <div role="status" className={styles.count}>
         {visible.length
-          ? `${formatCount(visible.length, 'mouse', 'mice')} · ${power ? 'Lowest minluck first' : 'By mouse name'}`
+          ? `${formatCount(visible.length, 'mouse', 'mice')}, ${power ? 'lowest minluck first' : 'by mouse name'}`
           : 'No sample mice have a listed minluck for this type. Try All types.'}
       </div>
       <ul className={styles.lookup}>

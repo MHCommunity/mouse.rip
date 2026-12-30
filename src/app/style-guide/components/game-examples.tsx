@@ -90,7 +90,7 @@ export function StatSamples() {
             <GameImage width={52} height={52} src={itemImageUrl(weapon.type)} />
             <div>
               <strong>{weapon.name}</strong>
-              <small>{base.name} · No charm or shield bonus</small>
+              <small>{base.name}, no charm or shield bonus</small>
             </div>
           </div>
           <TrapStats trap={trap} />

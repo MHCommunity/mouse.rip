@@ -31,7 +31,7 @@ export function ToolSample({ groups, tools }: { groups: string[]; tools: { name:
     <>
       <ToolCategories groups={groups} value={category} onChange={setCategory} />
       <p role="status">
-        {formatCount(matches.length, 'tool')} ·{' '}
+        {formatCount(matches.length, 'tool')}:{' '}
         {matches
           .slice(0, 3)
           .map((tool) => tool.name)

@@ -75,8 +75,8 @@ export function Results({ attraction, loot }: { attraction: Row[]; loot: Row[] }
         <>
           <p className={styles.note}>
             {view === 'loot'
-              ? 'Glazy Mouse · Most frequent drops per catch across locations'
-              : 'Glazy Mouse · Glazed Pecan Pecorino Cheese without a charm'}
+              ? 'Glazy Mouse: most frequent drops per catch across locations'
+              : 'Glazy Mouse: Glazed Pecan Pecorino Cheese without a charm'}
           </p>
           {/* Keyed, so each table starts in its own sort order. */}
           <Rates key={view} loot={view === 'loot'} rows={view === 'loot' ? loot : attraction} />
