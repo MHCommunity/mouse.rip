@@ -1,6 +1,6 @@
 /**
  * The event guides link to mouse, item, and location pages by slug, and to the event pages under /events. Every
- * slug must name something in the game data, and every guide must say which year it describes.
+ * slug must name something in the game data or an event page, and every guide must say which year it describes.
  */
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
@@ -8,6 +8,8 @@ import { join } from 'node:path';
 
 import { getGameItemBySlug, getMouseBySlug } from '@/lib/game-data';
 import { getLocation } from '@/lib/site-data';
+import { getEventBySlug } from '@/lib/event-records';
+import { getEventArea } from '@/lib/event-locations';
 
 const EVENT_GUIDES = [
   'birthday',
@@ -18,14 +20,6 @@ const EVENT_GUIDES = [
   'treasure-map-mega-party',
   'valentines',
 ];
-const EVENT_IDS = new Set([
-  'birthday',
-  'halloween',
-  'kings_giveaway',
-  'lunar_new_year',
-  'spring_egg_hunt',
-  'valentines',
-]);
 
 const body = (slug: string) => readFileSync(join(process.cwd(), 'src/content/guides', `${slug}.md`), 'utf8');
 const links = (text: string) => [...text.matchAll(/\]\((\/[^)\s]*)\)/g)].map((match) => match[1]);
@@ -40,9 +34,9 @@ describe('event guides', () => {
         case 'items':
           return !getGameItemBySlug(id);
         case 'locations':
-          return !getLocation(id);
+          return !getLocation(id) && !getEventArea(id);
         case 'events':
-          return !EVENT_IDS.has(id);
+          return !getEventBySlug(id);
         default:
           return false;
       }

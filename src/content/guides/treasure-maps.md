@@ -28,7 +28,7 @@ Most scroll cases cost [Ancient Relics](/items/ancient-relic-collectible). Each 
 | [Sealed Wanted Poster](/items/wanted-poster-convertible) | A Wanted Poster for one gang | Wanted Posters have their own slot, so they don't use up your treasure map slot |
 | [Golden Jade Scroll Case](/items/relic-scroll-case-convertible) | Golden Jade Map | 90,000 gold at Ronza's Traveling Shoppe while she visits |
 
-Party Size scroll cases open the same maps with room for more hunters. Event scroll cases come from the event's own areas and shops.
+Party Size scroll cases open the same maps with room for more hunters. During the [Treasure Map Mega Party](/guides/treasure-map-mega-party) each November, most maps hold twice as many hunters. Event scroll cases come from the event's own areas and shops.
 
 ## Chests and auras
 

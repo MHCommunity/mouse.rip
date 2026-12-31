@@ -4,6 +4,7 @@ import { Link } from '@/components/site-link';
 
 import lookup from '@/data/generated/name-lookup.json';
 import { LOCATION_ALIASES } from '@/lib/map-plan';
+import { eventAreaPath } from '@/lib/event-locations';
 import { formatQuantity } from '@/lib/reward-values';
 import { formatCount } from '@/utils';
 
@@ -30,10 +31,12 @@ export function LocationCell({ location, stage }: { location: string; stage?: st
   // MHCT logs a few areas under their own names; those link to the location page they're part of.
   const name = location.trim();
   const slug = locationLookup[name.toLowerCase()] ?? locationLookup[(LOCATION_ALIASES[name] ?? '').toLowerCase()];
+  // Event areas aren't in the regions list, but have pages of their own.
+  const href = slug ? `/locations/${slug}` : eventAreaPath(name);
   return (
     <span className="text-zinc-800 dark:text-zinc-200">
-      {slug ? (
-        <Link href={`/locations/${slug}`} className={linkClass}>
+      {href ? (
+        <Link href={href} className={linkClass}>
           {location}
         </Link>
       ) : (

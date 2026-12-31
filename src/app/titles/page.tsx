@@ -112,13 +112,16 @@ export default function TitlesPage() {
                 </div>
               </div>
 
-              {adventureRanks.has(title.id) && (
-                <div className="mt-3 text-sm">
+              <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+                {adventureRanks.has(title.id) && (
                   <Link className="source-link" href={'/items/type/adventure#' + title.id}>
                     {title.name} adventures
                   </Link>
-                </div>
-              )}
+                )}
+                <Link className="source-link" href={'/upgrade-planner?rank=' + title.id}>
+                  What you can buy at this rank
+                </Link>
+              </div>
               {unlock && (
                 <ul className="mt-4 list-disc space-y-2 pl-4 text-sm text-zinc-600 dark:text-zinc-300">
                   <li>

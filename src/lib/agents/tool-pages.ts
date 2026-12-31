@@ -6,8 +6,32 @@ import { cleanDescription } from '@/utils';
 import { calculators } from './tools';
 import { origin } from './http';
 import { list } from './markdown';
-import { FLOOR_ORDER } from '@/app/valour-rift-floors/calc';
 import type { Page } from './documents';
+import { bountifulBeanstalkMarkdown } from '../beanstalk-markdown';
+import { crownPlannerMarkdown } from '../crown-planner-markdown';
+import { cheeseCostMarkdown, profitPerHuntMarkdown } from '../economy-markdown';
+import { golemPlannerMarkdown } from '../golem-planner-markdown';
+import { itemFarmingPlannerMarkdown } from '../item-farming-markdown';
+import { mouseFilterLinksMarkdown } from '../mice-filters-markdown';
+import { upgradePlannerMarkdown } from '../upgrade-markdown';
+import { valourRiftFloorsMarkdown, valourRiftSimulatorMarkdown } from '../valour-rift-markdown';
+import { fieryWarpathMarkdown, sunkenCityMarkdown } from '../warpath-sunken-markdown';
+
+/** Tools whose Markdown is written by the feature itself. */
+const TOOL_MARKDOWN: Record<string, () => string> = {
+  'bountiful-beanstalk-calculator': bountifulBeanstalkMarkdown,
+  'cheese-cost-calculator': () => cheeseCostMarkdown(),
+  'crown-planner': crownPlannerMarkdown,
+  'fiery-warpath-calculator': fieryWarpathMarkdown,
+  'golem-planner': golemPlannerMarkdown,
+  'item-farming-planner': () => itemFarmingPlannerMarkdown(),
+  minlucks: () => mouseFilterLinksMarkdown('/minlucks'),
+  'profit-per-hunt': profitPerHuntMarkdown,
+  'sunken-city-calculator': sunkenCityMarkdown,
+  'upgrade-planner': () => upgradePlannerMarkdown(),
+  'valour-rift-floors': valourRiftFloorsMarkdown,
+  'valour-rift-simulator': () => valourRiftSimulatorMarkdown(),
+};
 
 function lookupDetails(slug: string, kind?: string) {
   if (kind) {
@@ -36,13 +60,7 @@ function lookupDetails(slug: string, kind?: string) {
           '## ' + location + '\n\n' + list(effects.map(({ name, effect }) => name + ': ' + cleanDescription(effect))),
       )
       .join('\n\n');
-  if (slug === 'valour-rift-floors')
-    return (
-      '## Floor cycle\n\nThe tower repeats these eight floor types in order. Every eighth floor is an Eclipse.\n\n' +
-      list(
-        FLOOR_ORDER.map((floor) => floor.name + ': floors ' + floor.floors.join(', ') + ', and every 8 floors after'),
-      )
-    );
+  if (Object.hasOwn(TOOL_MARKDOWN, slug)) return TOOL_MARKDOWN[slug]();
   if (slug === 'relic-hunter') {
     const names = new Map(getEnvironments().map((e) => [e.id, e.name]));
     return (
@@ -68,12 +86,18 @@ export function toolPages(): Page[] {
     const slug = path.slice(1);
     const spec = calculators.get(slug);
     const [kind, hunt] = Object.entries(huntTools).find(([, r]) => r.slug === slug) ?? [];
+    // In a tool's own document, a link to the tool means the page to use, not this document again.
+    const details = lookupDetails(slug, kind)
+      ?.replaceAll('](' + path + ')', '](' + origin + path + ')')
+      .replaceAll('](' + path + '?', '](' + origin + path + '?');
+    // A feature's own Markdown may already explain its address and link an example.
+    const explained = details?.includes('[Run example]');
     const body = [
       hunt?.metaDescription ?? record.subtitle,
-      lookupDetails(slug, kind),
-      spec && spec[1],
-      spec && '[Run example](' + origin + path + '.md?' + spec[0] + ')',
-      '[Open ' + record.title + '](' + origin + path + ')',
+      details,
+      spec && !explained && spec[1],
+      spec && !explained && '[Run example](' + origin + path + '.md?' + spec[0] + ')',
+      !details?.includes('](' + origin + path + ')') && '[Open ' + record.title + '](' + origin + path + ')',
       '[Search the game catalog](https://api.mouse.rip/search?q=acolyte) for item and mouse types. See [API operations](https://api.mouse.rip/docs) for programmatic lookups.',
     ]
       .filter(Boolean)

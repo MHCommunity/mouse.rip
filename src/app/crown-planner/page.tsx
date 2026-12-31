@@ -1,4 +1,3 @@
-import { TrophyIcon } from '@heroicons/react/20/solid';
 import React from 'react';
 
 import { Breadcrumbs } from '@/components/breadcrumbs';
@@ -6,6 +5,7 @@ import { PageHeader } from '@/components/page-header';
 import { PageLink } from '@/components/page-link';
 
 import { CrownPlanner } from './planner';
+import { pageIcons } from '@/components/page-icons';
 
 export default function CrownPlannerPage() {
   return (
@@ -14,7 +14,7 @@ export default function CrownPlannerPage() {
         items={[{ name: 'Home', href: '/' }, { name: 'Tools', href: '/tools' }, { name: 'Crown planner' }]}
       />
       <PageHeader
-        icon={TrophyIcon}
+        {...pageIcons['/crown-planner']}
         title="Crown planner"
         description="Paste your catch counts and your trap to find the mice closest to a King’s Crown and the spots that catch the most mice you still need."
       />

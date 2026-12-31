@@ -60,6 +60,7 @@ import { recipeUnlock, recipesUnlockedBy, type UnlockPart } from '@/lib/recipe-u
 import { GUIDE_BODIES, guideMentions, guideSectionIds } from '@/lib/guide-mentions';
 import { POWER_TYPES } from '@/lib/power-types';
 import { AttractedMice, ATTRACTED_LIMIT } from './attracted-mice';
+import { itemTools } from '@/lib/item-tools';
 import { GearEffects } from './gear-effects';
 
 export const dynamic = 'force-static';
@@ -340,6 +341,7 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
     ? estimatorParamFor(item.type)
     : undefined;
   const environments = entry ? [] : itemEnvironments(item);
+  const tools = itemTools(item);
   const drops = getItemDrops(item.id);
   const foundIn = getConvertiblesContaining(item.id);
   const sources = getItemSources(item.type);
@@ -563,6 +565,7 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
               openingEffects[item.type] && !contents.length ? 'What it does' : "What's inside",
             ],
           (canObtain || noSource) && ['obtain', 'How to get it'],
+          tools.length > 0 && ['tools', 'Tools'],
           Boolean(
             sources.trades.length ||
             sources.ingredientFor.length ||
@@ -661,6 +664,20 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
               <span className="sr-only"> (opens in a new tab)</span>
             </a>
           </p>
+        </section>
+      )}
+      {tools.length > 0 && (
+        <section className="mt-8">
+          <SectionHeading id="tools">Tools</SectionHeading>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {tools.map((tool) => (
+              <li key={tool.href}>
+                <Link href={tool.href} className="pill-link">
+                  {tool.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
       {attracted.length > 0 && (

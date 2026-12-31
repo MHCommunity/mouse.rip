@@ -85,7 +85,17 @@ test('the phone menu opens on the current region, links the community, and close
   await expect(menu.getByRole('link', { name: 'Meadow', exact: true })).toHaveAttribute('aria-current', 'page');
   await expect(menu.getByRole('link', { name: 'Town of Gnawnia', exact: true })).toBeVisible();
   await expect(menu.getByRole('link', { name: 'Catacombs', exact: true })).toBeHidden();
-  for (const name of ['Mice', 'Items', 'Tools', 'Guides', 'Extensions', 'Userscripts', 'Spreadsheets', 'About']) {
+  for (const name of [
+    'Mice',
+    'Items',
+    'Tools',
+    'Guides',
+    'Events',
+    'Extensions',
+    'Userscripts',
+    'Spreadsheets',
+    'About',
+  ]) {
     await expect(menu.getByRole('link', { name, exact: true }).locator('svg')).toHaveCount(1);
   }
   await expect(menu.getByRole('link', { name: /Discord/ })).toHaveAttribute('href', 'https://discord.gg/mousehunt');
@@ -105,7 +115,7 @@ test('the header stays in view, with the smaller sections under More', async ({ 
   }
   const more = nav.getByRole('button', { name: 'More' });
   await more.click();
-  for (const name of ['Extensions', 'Userscripts', 'Spreadsheets', 'About']) {
+  for (const name of ['Events', 'Extensions', 'Userscripts', 'Spreadsheets', 'About']) {
     await expect(nav.getByRole('link', { name, exact: true })).toHaveAttribute('href', '/' + name.toLowerCase());
     await expect(nav.getByRole('link', { name, exact: true }).locator('svg')).toHaveCount(1);
   }

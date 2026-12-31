@@ -260,9 +260,12 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
             <div className={statCell}>
               <dt className="text-xs text-zinc-600 dark:text-zinc-400">Power</dt>
               <dd className="mt-0.5">
-                <span className="text-sm font-semibold text-zinc-900 tabular-nums sm:text-lg dark:text-white">
+                <Link
+                  href={`/mice/rankings?by=power&mouse=${slug}`}
+                  className="text-sm font-semibold text-zinc-900 tabular-nums underline decoration-zinc-300 underline-offset-2 hover:text-pink-700 hover:decoration-pink-400 sm:text-lg dark:text-white dark:decoration-zinc-600 dark:hover:text-pink-300"
+                >
                   {power.power.toLocaleString('en-US')}
-                </span>
+                </Link>
                 <span className="block text-xs text-zinc-600 tabular-nums dark:text-zinc-400">
                   #{power.rank.toLocaleString('en-US')} of {power.total.toLocaleString('en-US')}
                 </span>

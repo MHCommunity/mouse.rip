@@ -11,28 +11,6 @@ import { springEggs } from '../spring-eggs';
 import { currencyEntries } from '@/app/reference/directory-data';
 import { itemLink, join, link, list, listFormat, table } from './markdown';
 
-/** The same text as the Hunting mechanics page (src/app/reference/reading.tsx). */
-export const mechanics = join(
-  '## What happens on a hunt?',
-  'Suppose you attract a mouse on 90% of hunts and catch 80% of the mice that turn up. Over 100 hunts, expect about 90 visits, 72 catches, and 18 escapes. The remaining 10 hunts have no visitor.',
-  '[Try a setup](/catch-rate-estimator) and pin it. Change one piece of gear to see which mice account for the difference.',
-  '## Cheese and attraction',
-  'Cheese, location, stage, and sometimes a charm determine the mix of mice. The estimator applies your attraction bonus to the chance of an empty hunt.',
-  'With Gouda, a 20% attraction bonus turns two of those 10 empty hunts into visits on average. Your attraction rate rises from 90% to 92%.',
-  '### Freshness',
-  'Freshness affects the chance that bait goes stale when you fail to attract a mouse. The estimator leaves cheese loss out of the catch calculation.',
-  '[Look up a cheese](/items/type/bait)',
-  '## Power and luck',
-  'Effective power is trap power multiplied by the mouse’s effectiveness for that [power type](/reference/power-types). A 120% match turns 5,000 power into 6,000.',
-  'The standard formula, capped at 100%:',
-  '```text\nCatch rate = (E × P + 2 × ⌊min(E, 1.4) × L⌋²) ÷ (E × P + M)\n```',
-  'E is the effectiveness, P is trap power, L is trap luck, and M is the mouse’s power. ⌊ ⌋ means round down.',
-  'For example, a trap with 5,000 power and 20 luck at 100% effectiveness, against a mouse with 3,000 power: (5,000 + 2 × 20²) ÷ (5,000 + 3,000) = 5,800 ÷ 8,000 = 72.5%.',
-  '### Minluck',
-  'Under the standard rules, once the luck part of the formula, 2 × ⌊min(E, 1.4) × L⌋², reaches the mouse’s power, you catch it every time it visits. Special encounters can change the rules.',
-  '[Check minluck by mouse](/minlucks)',
-);
-
 /** Weapons and bases by the rank that unlocks them, one table per rank, as on Trap progression. */
 export function trapTables(power?: PowerType, heading = '##') {
   const entries = trapEntries(power);

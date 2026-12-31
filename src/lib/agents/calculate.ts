@@ -24,6 +24,17 @@ import { drainHunts } from '@/app/bristle-woods-sand-calculator/calc';
 import { MIN_LEVEL, resolveUpgrades, PARTS, type Part } from '@/app/fort-rox-calculator/calc';
 import { DROPS, simulate, TILES, type Tile } from '@/app/floating-islands-calculator/calc';
 import { GOLEM_GUARDIAN_TYPES, ISLE_IDOL_SKINS } from '../catch-rate/special';
+import { bountifulBeanstalkCalculate } from '../beanstalk-markdown';
+import { cheeseCostLines } from '../economy-markdown';
+import { itemFarmingLines } from '../item-farming-markdown';
+import { isCompleteTrap, trapFromQuery } from '../hunter-trap';
+import { wisdomSpotLines } from '../hunt-helpers-markdown';
+import { wisdomPlaces } from '../wisdom-places';
+import { valourRiftData } from '../valour-rift-mice';
+import { simulate as simulateValourRift, type FireMode, type UltimateMode } from '@/app/valour-rift-simulator/calc';
+import { EMPTY as VALOUR_RIFT_ENTRIES, FIRE_MODES, ULTIMATE_MODES, runFrom } from '@/app/valour-rift-simulator/entries';
+import { WAVES, flatOdds, runWave, type WaveNumber } from '@/app/fiery-warpath-calculator/calc';
+import { ANCHORS, OXYGEN_BURST, WATER_JETS, flatDive } from '@/app/sunken-city-calculator/calc';
 import { locationWithAvailability } from '../event-locations';
 import { formatCount, formatNumber } from '@/utils';
 import { origin } from './http';
@@ -51,7 +62,26 @@ function findMouse(value: string) {
 
 const FORT_ROX_COSTS = { howlite: 'Howlite', bloodstone: 'Bloodstone', gold: 'gold' } as const;
 
+/** The trap parameters the rank-up calculator takes, in the catch rate estimator's names. */
+const RANK_UP_TRAP = ['weapon', 'base', 'charm', 'type', 'power', 'luck'] as const;
+
+/** Options the Valour Rift simulator takes beyond its example. */
+const VALOUR_RIFT_OPTIONS = ['power', 'luck', 'step', 'hunts', 'retreat'] as const;
+
+/** Charms the Sunken City calculator knows how far a hunt moves with. */
+const SUNKEN_CITY_CHARMS = new Set([...WATER_JETS, ...ANCHORS, OXYGEN_BURST]);
+
+/** The most mice a map planner calculation takes. */
+const MAP_MICE = 40;
+/** Runs for a Valour Rift simulation: enough for steady percentages, quick enough for a request. */
+const VALOUR_RIFT_RUNS = 2000;
+
 export class InvalidInput extends Error {}
+
+/** Lines written with the site's own paths, as calculation answers link: in full, since they aren't documents. */
+function linkedInFull(lines: string[]) {
+  return lines.map((line) => line.replaceAll('](/', '](' + origin + '/'));
+}
 function check(ok: unknown): asserts ok {
   if (!ok) throw new InvalidInput();
 }
@@ -64,7 +94,10 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
   const spec = calculators.get(tool);
   check(spec);
   const inputs = new Set(new URLSearchParams(spec[0]).keys());
-  if (tool === 'rank-up-calculator') inputs.add('target');
+  if (tool === 'rank-up-calculator') for (const key of ['target', ...RANK_UP_TRAP]) inputs.add(key);
+  if (tool === 'valour-rift-simulator') for (const key of VALOUR_RIFT_OPTIONS) inputs.add(key);
+  if (tool === 'sunken-city-calculator') inputs.add('charm');
+  if (tool === 'item-farming-planner') for (const key of ['weapon', 'base', 'charm', 'charms']) inputs.add(key);
   if (tool === 'catch-rate-estimator' || tool === 'best-setup') {
     // The UI parser normalizes old bookmarks and clamps out-of-range bonuses.
     // Reject lossy conversions here so the answer describes exactly what was requested.
@@ -170,7 +203,8 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
     }
     case 'map-planner': {
       await prepareGameData(['mice.json', 'map-planner.json']);
-      const wanted = new Set(values('mice').map((name) => findMouse(name)?.id));
+      // A real map holds 20 to 40 mice.
+      const wanted = new Set(values('mice', MAP_MICE).map((name) => findMouse(name)?.id));
       check(!wanted.has(undefined));
       const mice = getAllMice().filter((m) => wanted.has(m.id));
       const plan = buildPlan(mice, getMapPlannerData());
@@ -221,12 +255,47 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
       const result = rankUp(titles, { currentIndex: 0, targetIndex, progress: '', exactWisdom: String(wisdom) });
       const hunts = perHunt ? Math.ceil(result.needed / Number(perHunt)) : 0;
       check(Number.isSafeInteger(hunts));
-      return result.target
-        ? [
-            result.current.name + ' → ' + result.target.name + ': ' + formatNumber(result.needed) + ' wisdom remaining',
-            ...(perHunt ? [formatCount(hunts, 'hunt')] : []),
-          ]
-        : ['Highest known rank reached.'];
+      const spots: string[] = [];
+      if (RANK_UP_TRAP.some((key) => q.has(key))) {
+        await prepareGameData(['catch-rate.json']);
+        catalog ??= buildCatalog(getCatchRateData());
+        const trap = trapFromQuery(q.toString());
+        check(isCompleteTrap(trap));
+        if (trap.manual) check(!q.has('weapon') && !q.has('base') && !q.has('charm'));
+        else
+          check(
+            !q.has('type') &&
+              !q.has('power') &&
+              !q.has('luck') &&
+              catalog.weapons.has(trap.weapon) &&
+              catalog.bases.has(trap.base) &&
+              (!q.has('charm') || catalog.charms.has(q.get('charm')!)),
+          );
+        spots.push(
+          ...linkedInFull(
+            wisdomSpotLines(catalog, trap, wisdomPlaces(), {
+              titles: titles.map((t) => t.id),
+              title: result.current.id,
+              needed: result.needed,
+              targetName: result.target?.name,
+            }),
+          ),
+        );
+      }
+      return [
+        ...(result.target
+          ? [
+              result.current.name +
+                ' → ' +
+                result.target.name +
+                ': ' +
+                formatNumber(result.needed) +
+                ' wisdom remaining',
+              ...(perHunt ? [formatCount(hunts, 'hunt')] : []),
+            ]
+          : ['Highest known rank reached.']),
+        ...spots,
+      ];
     }
     case 'valour-rift-floors': {
       const start = n('floor', 1, LAST_START);
@@ -308,6 +377,110 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
         'Hunts to treasure: ' +
           (sim.milestones.treasure == null ? 'not reached' : formatNumber(sim.milestones.treasure)),
         ...DROPS.map(({ key, name }) => name + ': ' + sim.noRetreat.total[key].toFixed(2)),
+      ];
+    }
+    case 'bountiful-beanstalk-calculator':
+      try {
+        return bountifulBeanstalkCalculate(q);
+      } catch {
+        // It explains a bad value in plain words; the answer here is the calculator's contract.
+        throw new InvalidInput();
+      }
+    case 'item-farming-planner': {
+      await prepareGameData([
+        'game-items.json',
+        'mice.json',
+        'catch-rate.json',
+        'item-drops.json',
+        'mouse-drops.json',
+        'location-loot.json',
+        'convertible-contents.json',
+        'item-found-in.json',
+      ]);
+      if (q.has('quantity')) n('quantity', 1, 1e6);
+      check(!q.has('charms') || q.get('charms') === 'mine');
+      const manual = q.has('type') || q.has('power') || q.has('luck');
+      check(manual ? !q.has('weapon') && !q.has('base') && !q.has('charm') : q.has('weapon') && q.has('base'));
+      if (!manual) {
+        catalog ??= buildCatalog(getCatchRateData());
+        check(
+          catalog.weapons.has(q.get('weapon')!) &&
+            catalog.bases.has(q.get('base')!) &&
+            (!q.has('charm') || catalog.charms.has(q.get('charm')!)),
+        );
+      }
+      const lines = itemFarmingLines(q);
+      check(lines);
+      return linkedInFull(lines);
+    }
+    case 'cheese-cost-calculator': {
+      if (q.has('free')) check(values('free', 50));
+      const lines = cheeseCostLines(q);
+      check(lines);
+      return linkedInFull(lines);
+    }
+    case 'fiery-warpath-calculator': {
+      const wave = n('wave', 1, 3) as WaveNumber;
+      check(WAVES.includes(wave));
+      const catchRate = n('catch', 1, 100) / 100;
+      const result = runWave({ wave, oddsFor: () => flatOdds(wave, catchRate) });
+      check(!result.stalled);
+      return [
+        formatCount(Math.round(result.hunts), 'hunt') + ' to clear wave ' + wave,
+        formatNumber(Math.round(result.cheese)) + ' pieces of cheese',
+        formatNumber(Math.round(result.streakRetreats)) + ' mice removed by streak retreats',
+      ];
+    }
+    case 'sunken-city-calculator': {
+      const canisters = n('canisters', 10, 1e6);
+      const charm = q.get('charm') ?? '';
+      check(!q.has('charm') || SUNKEN_CITY_CHARMS.has(charm));
+      const dive = flatDive(canisters, n('catch', 1, 100) / 100, charm);
+      return [
+        formatNumber(Math.round(dive.depth)) + ' metres deep',
+        formatCount(dive.hunts, 'hunt') + ' before the oxygen runs out',
+      ];
+    }
+    case 'valour-rift-simulator': {
+      const flag = (key: string) => {
+        check(!q.has(key) || ['0', '1'].includes(q.get(key)!));
+        return q.get(key) === '1';
+      };
+      const fire = (q.get('fire') ?? 'off') as FireMode;
+      const ultimate = (q.get('ultimate') ?? 'none') as UltimateMode;
+      check(Object.hasOwn(FIRE_MODES, fire) && Object.hasOwn(ULTIMATE_MODES, ultimate));
+      const text = (key: string) => {
+        if (!q.has(key)) return '';
+        amount(q.get(key));
+        return q.get(key)!;
+      };
+      const { options } = runFrom({
+        ...VALOUR_RIFT_ENTRIES,
+        speed: n('speed', 1, 10),
+        sync: n('sync', 1, 7),
+        siphon: n('siphon', 1, 5),
+        umbra: flag('umbra'),
+        superSiphon: flag('ssi'),
+        stringStepping: flag('sste'),
+        fire,
+        ultimate,
+        power: text('power'),
+        luck: text('luck'),
+        step: text('step'),
+        hunts: text('hunts'),
+        retreat: text('retreat'),
+      });
+      check(options);
+      await prepareGameData(['catch-rate.json']);
+      const run = simulateValourRift(options, valourRiftData(getCatchRateData()), VALOUR_RIFT_RUNS);
+      const pct = (value: number) => (value * 100).toFixed(1) + '%';
+      return [
+        'Average floor ' + run.floor.toFixed(1) + ' over ' + formatNumber(run.runs) + ' runs',
+        formatNumber(Math.round(run.hunts)) + ' hunts on average',
+        run.loot.toFixed(0) + (options.umbra ? ' Cores of the Eclipse' : ' Fragments of the Eclipse'),
+        ...run.eclipses.map(
+          (row) => 'Ends past Eclipse ' + row.value + ': ' + pct(row.exactly) + ' (at least: ' + pct(row.atLeast) + ')',
+        ),
       ];
     }
     default:

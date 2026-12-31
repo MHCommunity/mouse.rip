@@ -136,9 +136,9 @@ export function LootTable({
       </ScrollTable>
       {showValue && reference && (
         <p className="mt-2 max-w-prose text-sm text-zinc-600 dark:text-zinc-400">
-          About {formatGold(total)} gold of loot a hunt
-          {sb ? ` (${formatSb(total / sb)} SUPER|brie+)` : ''} with {reference}, at Markethunt prices, if you catch
-          every mouse you attract. For your own trap, use{' '}
+          About {formatGold(total)} gold
+          {sb ? ` (${formatSb(total / sb)} SUPER|brie+)` : ''} of loot a hunt with {reference}, at Markethunt prices, if
+          you catch every mouse you attract. For your own trap, use{' '}
           <Link href="/profit-per-hunt" className="source-link">
             Profit per hunt
           </Link>

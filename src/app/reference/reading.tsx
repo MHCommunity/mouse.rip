@@ -34,11 +34,7 @@ function BlockView({ block }: { block: Block }) {
     case 'h3':
       return <h3>{block.text}</h3>;
     case 'formula':
-      return (
-        <p className="overflow-x-auto rounded-md bg-(--wash) px-3 py-2 font-mono text-sm whitespace-nowrap">
-          {block.text}
-        </p>
-      );
+      return <p className="rounded-md bg-(--wash) px-3 py-2 font-mono text-sm">{block.text}</p>;
     case 'list':
       return (
         <ul className="list-disc pl-5">

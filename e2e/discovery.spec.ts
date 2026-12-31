@@ -31,12 +31,15 @@ test('find a hunting area by mouse or drop and go straight to its records', asyn
   await area.click();
   await expect(page.locator('#local-loot')).toContainText('Howlite');
   await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Locations' }).click();
-  await search.fill('glazy');
-  await expect(page.getByText('No locations match "glazy".')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Search mice for “glazy”' })).toHaveAttribute('href', '/mice?q=glazy');
-  await expect(page).toHaveURL(/\/locations\?q=glazy$/);
+  await search.fill('leprechaun');
+  await expect(page.getByText('No locations match "leprechaun".')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Search mice for “leprechaun”' })).toHaveAttribute(
+    'href',
+    '/mice?q=leprechaun',
+  );
+  await expect(page).toHaveURL(/\/locations\?q=leprechaun$/);
   await page.reload();
-  await expect(search).toHaveValue('glazy');
+  await expect(search).toHaveValue('leprechaun');
   await page.getByRole('button', { name: 'Clear filters' }).click();
   await expect(search).toHaveValue('');
   await expect(page).toHaveURL(/\/locations$/);

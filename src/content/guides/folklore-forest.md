@@ -263,12 +263,12 @@ Each later area opens with a map piece from the area before it, and each one add
 
 | Area | Power type | Map piece | Where to get it |
 | --- | --- | --- | --- |
-| [Bountiful Beanstalk](/locations/bountiful-beanstalk) | Physical | [Tale of the Bountiful Beanstalk](/items/bountiful-beanstalk-map-piece) | Folklore Forest Cartographers, after *Outwrite the Mythweaver* |
+| [Bountiful Beanstalk](/guides/bountiful-beanstalk) | Physical | [Tale of the Bountiful Beanstalk](/items/bountiful-beanstalk-map-piece) | Folklore Forest Cartographers, after *Outwrite the Mythweaver* |
 | [School of Sorcery](/locations/school-of-sorcery) | Arcane and Shadow | [Tale of the Sorcerer's Apprentice](/items/school-of-sorcery-map-piece) | Bountiful Beanstalk Cartographer (1,000,000 gold and 1,000 Golden Goose Eggs, after *Slay the Mythical Giant King*), or from the M1000 |
 | [Draconic Depths](/locations/draconic-depths) | Draconic | [Tale of the First Dragons](/items/draconic-depths-map-piece) | School of Sorcery Cartographer (1,000,000 gold and 1,000 Sorcerer's Sapphire, after *Become a Master Sorcerer*) |
 | [Afterword Acres](/locations/afterword-acres), [Epilogue Falls](/locations/epilogue-falls), and [Conclusion Cliffs](/locations/conclusion-cliffs) | Tactical, Hydro, and Law | [Mythweaver's Guide to World Domination](/items/folklore-forest-finale-map-piece) | Draconic Depths Cartographer (1,000,000 gold and 2,000 Dragon's Breath Opal, after *Vanquish the Mythical Dragon Emperor*) |
 
-All of them need the Viceroy title. Bountiful Beanstalk has its own guide.
+All of them need the Viceroy title. Bountiful Beanstalk has [its own guide](/guides/bountiful-beanstalk).
 
 ### School of Sorcery
 

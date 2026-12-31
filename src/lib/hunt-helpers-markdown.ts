@@ -5,7 +5,7 @@ import { cheeseWays } from '@/lib/cheese-sources';
 import { itemPath, type Part } from '@/lib/crafting';
 import type { HunterTrap } from '@/lib/hunter-trap';
 import { huntsFor, openPlaces, wisdomSpots, type WisdomPlace } from '@/lib/wisdom-spots';
-import { formatNumber } from '@/utils';
+import { formatCount, formatNumber } from '@/utils';
 import { join, link, list } from '@/lib/agents/markdown';
 
 const parts = (rows: Part[]) =>
@@ -106,7 +106,7 @@ export function wisdomSpotLines(
         formatNumber(Math.round(spot.wisdom * 10) / 10) +
         ' wisdom per hunt' +
         (hunts !== undefined && needed > 0 && targetName
-          ? ', about ' + formatNumber(hunts) + ' hunts to ' + targetName
+          ? ', about ' + formatCount(hunts, 'hunt') + ' to ' + targetName
           : '')
       );
     });

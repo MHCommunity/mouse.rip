@@ -1,4 +1,4 @@
-Lunar New Year runs for two weeks around the Lunar New Year holiday. There's no event area: you hunt in regular locations marked as lunar stockpiles, catch costumed mice for candles, and burn the candles in a lantern that multiplies mouse loot and adds luck. This guide describes Lunar New Year 2026, the Year of the Horse, which ran from 10 to 24 February 2026, with lantern rewards and shop purchases open until 3 March. For the event's dates at a glance, see the [Lunar New Year event page](/events/lunar_new_year).
+Lunar New Year runs for two weeks around the Lunar New Year holiday. There's no event area: you hunt in regular locations marked as lunar stockpiles, catch costumed mice for candles, and burn the candles in a lantern that multiplies mouse loot and adds luck. This guide describes Lunar New Year 2026, the Year of the Horse, which ran from 10 to 24 February 2026, with lantern rewards and shop purchases open until 3 March. For the event's dates at a glance, see the [Lunar New Year event page](/events/lunar-new-year).
 
 ## The short version
 

@@ -4,6 +4,7 @@ import { Breadcrumbs } from '@/components/breadcrumbs';
 import type { FilterGroup } from '@/components/mouse-filter-fields';
 import { luckIcon } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
+import { PageLink } from '@/components/page-link';
 import { getAllMice, getAllMiceGroups } from '@/lib/game-data';
 import { mouseGroupImageUrl } from '@/lib/image-urls';
 import { subgroupsOf } from '@/lib/mice-filters';
@@ -29,7 +30,12 @@ export default function MinLucksPage() {
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Tools', href: '/tools' }, { name: 'Minlucks' }]} />
       <PageHeader
         title="Minlucks"
-        description="Minluck is the least luck you need to guarantee a catch if you attract the mouse. It varies by power type."
+        description={
+          <>
+            Minluck is the least luck you need to guarantee a catch if you attract the mouse. It varies by power type.{' '}
+            <PageLink href="/reference/mechanics">How power and luck add up</PageLink>
+          </>
+        }
         {...luckIcon}
       />
       {/* Until the link's filters are readable, show the page unfiltered rather than nothing. */}

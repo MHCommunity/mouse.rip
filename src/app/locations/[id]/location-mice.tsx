@@ -138,10 +138,13 @@ function StageGroups({ groups }: { groups: StageGroup<LocationMouse>[] }) {
 
 export function LocationMice({
   locationName,
+  locationId,
   groups,
   total,
 }: {
   locationName: string;
+  /** The page's id, which the minluck table filters by. */
+  locationId: string;
   groups: CheeseGroup[];
   total: number;
 }) {
@@ -153,8 +156,8 @@ export function LocationMice({
           <SectionHeading>
             <span className="tabular-nums">{total}</span> {total === 1 ? 'mouse' : 'mice'} found here
           </SectionHeading>
-          <Link href="/minlucks" className="text-sm source-link">
-            Full minluck table
+          <Link href={`/minlucks?location=${locationId}`} className="text-sm source-link">
+            Minlucks for these mice
           </Link>
         </div>
         <LiveStageNote

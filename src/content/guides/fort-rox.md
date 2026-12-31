@@ -137,7 +137,7 @@ Dawn Dust buys, at the Fort Rox shop and Cartographer:
 - Animatronic Bird: 500 Dawn Dust
 - [Sunrise Cheese](/items/fort-rox-lair-cheese): 25 Dawn Dust
 - [Fort Rox Portal Projector](/items/fort-rox-lair-key-stat-item): 100 Dawn Dust plus a Portal Core and Portal Console
-- [Queso Dowsing Rod](/items/queso-canyon-map-piece): 50 Dawn Dust, 200,000 gold, and the [Inert Queso Dowsing Rod](/items/inert-dowsing-rod-stat-item) from the Count/Countess adventure. This is how you reach Queso Canyon, so save 50 Dawn Dust for it if you're heading there.
+- [Queso Dowsing Rod](/items/queso-canyon-map-piece): 50 Dawn Dust, 200,000 gold, and the [Inert Queso Dowsing Rod](/items/inert-dowsing-rod-stat-item) from the Count/Countess adventure. This is how you reach [Queso Canyon](/guides/queso-canyon), so save 50 Dawn Dust for it if you're heading there.
 
 Bolts and Birds are tradable, so compare the Marketplace price before you spend Dawn Dust on them.
 

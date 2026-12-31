@@ -92,12 +92,16 @@ import {
   currencies,
   groupMice,
   hunterHammer,
-  mechanics,
   powerIndex,
   powerPage,
   springEggHunt,
   trapTables,
 } from './reference-docs';
+import { mechanicsMarkdown } from '../mechanics-markdown';
+import { itemTypeTableMarkdown } from '../item-table-markdown';
+import { highestPowerMarkdown, mouseFilterLinksMarkdown } from '../mice-filters-markdown';
+import { eventPages } from '../events-markdown';
+import { itemTools } from '../item-tools';
 
 export { list };
 
@@ -174,7 +178,7 @@ function groupWhereToHunt(group: Parameters<typeof getMiceForGroup>[0]) {
   const even = evenlyHitMice(mice);
   if (!locations.length && !weaknesses.length && !even) return '';
   const minlucks = (power?: string) =>
-    origin + '/minlucks?' + new URLSearchParams({ q: group.name, ...(power && { power }) }).toString();
+    origin + '/minlucks?' + new URLSearchParams({ group: group.name, ...(power && { power }) }).toString();
   return join(
     '## Where to hunt',
     locations.length > 0 &&
@@ -182,7 +186,10 @@ function groupWhereToHunt(group: Parameters<typeof getMiceForGroup>[0]) {
         list(
           locations.map(
             (l) =>
-              link(l.id ? l.name : area(l.name), l.id && '/locations/' + l.id) +
+              link(
+                l.id ? l.name : area(l.name),
+                l.id ? '/locations/' + l.id : l.eventArea && '/locations/' + l.eventArea.id,
+              ) +
               ': ' +
               formatCount(l.mice, 'mouse', 'mice'),
           ),
@@ -682,6 +689,10 @@ function itemPage(item: GameItem): Page {
         ]),
       section('Historical records and notes', notes),
       section(
+        'Tools',
+        itemTools(item).map((tool) => link(tool.name, origin + tool.href)),
+      ),
+      section(
         'Where to use it',
         environments.map((env) => link(env.name, env.id && '/locations/' + env.id)),
       ),
@@ -736,14 +747,17 @@ export function catalogPages(): Page[] {
   add(
     '/mice',
     'Mice by group',
-    list(
-      groups.map(
-        (g) =>
-          link(g.name, '/groups/' + g.id) +
-          ': ' +
-          formatCount(g.mouse_ids.length, 'mouse', 'mice') +
-          (g.description_short ? '. ' + cleanDescription(g.description_short) : ''),
+    join(
+      list(
+        groups.map(
+          (g) =>
+            link(g.name, '/groups/' + g.id) +
+            ': ' +
+            formatCount(g.mouse_ids.length, 'mouse', 'mice') +
+            (g.description_short ? '. ' + cleanDescription(g.description_short) : ''),
+        ),
       ),
+      mouseFilterLinksMarkdown('/mice'),
     ),
   );
   add(
@@ -759,6 +773,7 @@ export function catalogPages(): Page[] {
             .map((m) => mouseLink(m) + ': ' + formatNumber(m[key])),
         ),
       )
+      .concat(highestPowerMarkdown())
       .join('\n\n'),
   );
   const types = orderClassifications(getAllGameItems().map((i) => i.classification || 'other'));
@@ -767,9 +782,11 @@ export function catalogPages(): Page[] {
     add(
       '/items/type/' + type,
       classificationLabel(type),
-      list(items.filter((i) => i.classification === type).map(itemLink)) || 'No detailed records in this category.',
+      itemTypeTableMarkdown(type) ??
+        (list(items.filter((i) => i.classification === type).map(itemLink)) || 'No detailed records in this category.'),
     );
   pages.push(...locationPages());
+  pages.push(...eventPages());
   const scripts = getResourcesByCategory('userscript');
   const scriptLink = (s: (typeof scripts)[number]) => link(s.name, '/userscripts/' + s.id);
   for (const s of scripts)
@@ -863,7 +880,7 @@ export function catalogPages(): Page[] {
       'Weapons and bases by the rank that unlocks them, lowest power first. [Compare setups](/best-setup). See also the [trap and base progression guide](/guides/trap-progression), [Weapons](/items/type/weapon), and [Bases](/items/type/base).',
       trapTables(),
     ),
-    mechanics,
+    mechanics: mechanicsMarkdown(),
     crafting: join(
       list(recipes.map((r) => r.quantity + ' × ' + itemLink(r.result) + ' requires ' + partText(r.ingredients))),
       'Looking for parts? [Check what the Hunter’s Hammer gives you](/reference/hunters-hammer).',

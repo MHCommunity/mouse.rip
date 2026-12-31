@@ -32,6 +32,9 @@ export default function EssenceCalculatorPage() {
         }
       />
       <EssenceCalculator />
+      <footer className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-(--muted)">
+        <PageLink href="/guides/sandtail-desert">Living Garden, Lost City, and Sand Dunes guide</PageLink>
+      </footer>
     </>
   );
 }

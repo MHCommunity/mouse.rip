@@ -10,8 +10,11 @@ export const redirects = [
   { source: '/reference', destination: '/guides#reference-heading', permanent: true },
   { source: '/reference/cheese', destination: '/items/type/bait', permanent: true },
   { source: '/relic-hunter-history', destination: '/relic-hunter', permanent: true },
-  { source: '/event-countdown', destination: '/guides', permanent: true },
-  { source: '/reference/events', destination: '/guides', permanent: true },
+  // What hunters call the crown tools on other sites.
+  { source: '/crowns', destination: '/crown-planner', permanent: true },
+  { source: '/crown-solver', destination: '/crown-planner', permanent: true },
+  { source: '/event-countdown', destination: '/events', permanent: true },
+  { source: '/reference/events', destination: '/events', permanent: true },
   { source: '/mhct-stats', destination: '/tools', permanent: true },
   { source: '/reference/data', destination: '/tools', permanent: true },
   // Prices are on each item's page now.

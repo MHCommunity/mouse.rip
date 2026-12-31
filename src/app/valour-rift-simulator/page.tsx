@@ -2,7 +2,7 @@ import React from 'react';
 
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { ToolJsonLd } from '@/components/json-ld';
-import { floorsIcon } from '@/components/page-icons';
+import { pageIcons } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
 import { PageLink } from '@/components/page-link';
 import { getCatchRateData } from '@/lib/game-data';
@@ -27,7 +27,7 @@ export default function ValourRiftSimulatorPage() {
       <Breadcrumbs
         items={[{ name: 'Home', href: '/' }, { name: 'Tools', href: '/tools' }, { name: 'Valour Rift simulator' }]}
       />
-      <PageHeader {...floorsIcon} title="Valour Rift simulator" />
+      <PageHeader {...pageIcons['/valour-rift-simulator']} title="Valour Rift simulator" />
       <ValourRiftSimulator data={data} />
       <footer className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-(--muted)">
         <PageLink href="/valour-rift-floors">Valour Rift floors</PageLink>

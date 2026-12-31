@@ -1,3 +1,4 @@
+import { EVENT_AREAS } from './event-locations';
 import { getAllGameItems } from './game-data';
 import { classificationLabel } from './item-classifications';
 import { powerTypeLabel } from './power-types';
@@ -57,11 +58,16 @@ export function rankNote(item: GameItem, stats: GameItemStats): string | null {
  * items; a tag naming a location counts too, as it does for the location page's item list (getItemsForEnvironment).
  */
 export function itemEnvironments(item: GameItem): { id: string | null; name: string }[] {
+  // Event areas have pages of their own, outside the regions list.
+  const page = (env: string) => {
+    const area = EVENT_AREAS.find((entry) => entry.environmentId === env);
+    return getLocationForEnvironment(env) ?? (area && { id: area.id, name: area.name });
+  };
   const named = (item.environment ?? [])
     .filter((env) => !/^\d+$/.test(env))
-    .map((env) => getLocationForEnvironment(env) ?? { id: null, name: titleCase(env) });
+    .map((env) => page(env) ?? { id: null, name: titleCase(env) });
   const tagged = (item.tags ?? []).flatMap((tag) => {
-    const location = getLocationForEnvironment(tag);
+    const location = page(tag);
     return location ? [location] : [];
   });
   const seen = new Set<string>();

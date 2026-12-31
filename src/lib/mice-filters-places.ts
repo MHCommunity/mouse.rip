@@ -7,8 +7,7 @@ import environments from '@/data/generated/environments.json';
 import eventEnvironments from '@/data/generated/environments-events.json';
 import regions from '@/data/locations.json';
 import type { MousePlace, MouseRegion } from '@/lib/mice-filters';
-
-const slugify = (id: string) => id.replaceAll('_', '-');
+import { eventAreaSlug } from '@/lib/event-locations';
 
 export function mousePlaces(): MousePlace[] {
   // The game's ids and the site's location slugs differ for some areas (desert_oasis is Living Garden), so areas
@@ -38,7 +37,13 @@ export function mousePlaces(): MousePlace[] {
   const seen = new Set(located.map((place) => place.id));
   const events = eventEnvironments
     .filter((environment) => !seen.has(environment.id) && !pages.has(environment.name))
-    .map((environment) => ({ id: environment.id, slug: slugify(environment.id), name: environment.name, region: '' }));
+    // Named like their location pages, which use the location template.
+    .map((environment) => ({
+      id: environment.id,
+      slug: eventAreaSlug(environment.name),
+      name: environment.name,
+      region: '',
+    }));
 
   return [...located, ...events];
 }

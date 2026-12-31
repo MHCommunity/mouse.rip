@@ -1,8 +1,9 @@
-// The Bountiful Beanstalk calculator's rules as Markdown for agents, and its `.well-known/calculate` answer. The
-// integration step registers both (see the registration note); nothing here is wired up yet.
+// The Bountiful Beanstalk calculator's rules as Markdown for agents (/bountiful-beanstalk-calculator.md), and its
+// `.well-known/calculate` answer.
 
 import lootFile from '@/data/generated/beanstalk-loot.json';
 import shops from '@/data/generated/shops.json';
+import { calculators } from '@/lib/agents/tools';
 import {
   AREAS,
   AREA_NAME,
@@ -111,14 +112,8 @@ export function bountifulBeanstalkMarkdown(): string {
   ].join('\n\n');
 }
 
-const QUERY_EXAMPLE =
-  'area=great_hall&room=egg&quality=ultimate&cheese=royal_beanster_cheese&catch=45&boss=30&cc=1&feather=quill';
-
-/** The `.well-known/calculate` example query and its instructions. */
-export const BEANSTALK_CALCULATE_SPEC: [string, string] = [
-  QUERY_EXAMPLE,
-  'Choose area (beanstalk, dungeon, ballroom, great_hall), room (magic, lapis, ruby, harp, egg, mystery), quality (standard, super, extreme, ultimate), and cheese type. Enter catch, the share of hunts that catch a mouse, and boss, the catch rate on the giant or Vinneus, as percentages. cc=1 lights Condensed Creativity; feather is none, feather, or quill. Every room counts as the same type and quality, and the giant wakes when the meter fills.',
-];
+/** The `.well-known/calculate` example query and its instructions, kept with the other calculators'. */
+export const BEANSTALK_CALCULATE_SPEC = calculators.get('bountiful-beanstalk-calculator')!;
 
 /** Lines answering a calculate query, or an error message when a value is out of range. */
 export function bountifulBeanstalkCalculate(params: URLSearchParams): string[] {

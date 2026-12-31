@@ -1,6 +1,6 @@
 import 'server-only';
 import { historicalSources } from './item-records';
-import { shopLink } from './item-sources';
+import { locations as locationPages } from './item-sources';
 import { getAllGameItems, getAllMice, getCatchRateData, getMiceForRegionName, mouseSlug } from './game-data';
 import { getTitles } from './site-data';
 import { itemPath } from './crafting';
@@ -87,7 +87,9 @@ export function powerTypePlaces(type: PowerType) {
   return getCatchRateData()
     .locations.map((location) => {
       const count = getMiceForRegionName(location.name).filter((m) => matching.has(m.id)).length;
-      return { ...location, count, href: shopLink(location.name) };
+      // Year-round locations only: an event area is open a few weeks a year.
+      const page = locationPages.get(location.name);
+      return { ...location, count, href: page && '/locations/' + page };
     })
     .filter((place) => place.count && place.href)
     .sort((a, b) => b.count - a.count);

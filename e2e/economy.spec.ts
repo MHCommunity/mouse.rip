@@ -60,7 +60,7 @@ test('a location’s loot shows its value a hunt once prices load', async ({ pag
   await prices(page);
   await page.goto('/locations/fort-rox', { waitUntil: 'networkidle' });
   await expect(page.getByRole('columnheader', { name: 'Gold a hunt' })).toBeVisible();
-  await expect(page.getByText(/gold of loot a hunt with/)).toBeVisible();
+  await expect(page.getByText(/gold.* of loot a hunt with/)).toBeVisible();
 });
 
 test('the crafting planner prices what is missing', async ({ page }) => {

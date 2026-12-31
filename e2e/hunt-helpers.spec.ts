@@ -6,7 +6,7 @@ const TRAP = 'trap=' + encodeURIComponent('weapon=tacky_glue_trap_weapon&base=wo
 test('a location page says how to buy or make its cheese', async ({ page }) => {
   await page.goto('/locations/meadow');
   const section = page.getByRole('region', { name: 'How to get the cheese' });
-  await expect(section.getByRole('heading', { name: 'Cheddar Cheese' })).toBeVisible();
+  await expect(section.getByRole('heading', { name: 'Cheddar Cheese', exact: true })).toBeVisible();
   await expect(section).toContainText('Buy here');
   await expect(section.getByRole('link', { name: 'Brie Potion' }).first()).toHaveAttribute(
     'href',
@@ -48,6 +48,7 @@ test('the map planner weights hunting spots by the catch rate', async ({ page })
     .fill('Uncaught mice (4)\nMeadow\nGlazy\nWhite\nBrown\nTown of Gnawnia\nDwarf');
   await expect(page.getByText('Not recognized')).toHaveCount(0);
   await expect(page.getByText('Count your catch rates (on)')).toBeVisible();
-  await expect(page.locator('main ol > li').first()).toContainText('catch');
+  // The first setup card, after the breadcrumb's list.
+  await expect(page.locator('main ol.space-y-3 > li').first()).toContainText('catch');
   await expect(page).toHaveURL(/trap=/);
 });

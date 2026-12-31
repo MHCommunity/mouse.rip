@@ -7,6 +7,7 @@ import {
   AcademicCapIcon,
   Bars3Icon,
   BoltIcon,
+  CalendarDaysIcon,
   ChevronDownIcon,
   InformationCircleIcon,
   MapIcon,
@@ -33,6 +34,7 @@ const primary = [
 ] as const;
 /** Under More on a wide screen. The phone menu lists these after the others. */
 const more = [
+  ['events', 'Events', CalendarDaysIcon],
   ['extensions', 'Extensions', BoltIcon],
   ['userscripts', 'Userscripts', SwatchIcon],
   ['spreadsheets', 'Spreadsheets', TableCellsIcon],

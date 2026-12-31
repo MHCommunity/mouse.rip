@@ -21,6 +21,7 @@ export default function QuesoPumpCalculatorPage() {
       <PageHeader {...pumpIcon} title="Queso pump calculator" />
       <QuesoPumpCalculator />
       <footer className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-(--muted)">
+        <PageLink href="/guides/queso-canyon">Queso Canyon guide</PageLink>
         <PageLink href="/locations/cantera-quarry">Mice and loot</PageLink>
         <span>Based on fysh’s Queso Canyon Resource Calculator</span>
       </footer>

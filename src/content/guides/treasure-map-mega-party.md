@@ -1,4 +1,4 @@
-The Treasure Map Mega Party is a short November event that doubles the number of hunters a treasure map can hold. It first ran from 13 to 28 November 2024 to celebrate an overhaul of the Relic Hunter, and it has come back each November since. In 2026 it ran for the week of 17 to 25 November: MHWiki's event list gives 17 to 24 November and its event page gives 18 to 25 November.
+The Treasure Map Mega Party is a short November event that doubles the number of hunters a [treasure map](/guides/treasure-maps) can hold. It first ran from 13 to 28 November 2024 to celebrate an overhaul of the Relic Hunter, and it has come back each November since. In 2026 it ran for the week of 17 to 25 November: MHWiki's event list gives 17 to 24 November and its event page gives 18 to 25 November.
 
 ## What changes
 

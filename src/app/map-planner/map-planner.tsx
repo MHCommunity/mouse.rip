@@ -521,7 +521,8 @@ function MouseName({ mouse }: { mouse: { name: string; type: string } }) {
 
 /** "Location (stage) with Cheese", the location linked when it has a page. */
 function PlaceName({ row, places }: { row: Row; places: Record<string, Place> }) {
-  const href = places[row.location]?.href;
+  const place = places[row.location];
+  const href = place?.href;
   return (
     <>
       {href ? (
@@ -529,7 +530,7 @@ function PlaceName({ row, places }: { row: Row; places: Record<string, Place> })
           href={href}
           className="font-medium text-zinc-800 hover:text-pink-700 hover:underline dark:text-zinc-200 dark:hover:text-pink-300"
         >
-          {row.location}
+          {place.event ? locationWithAvailability(row.location) : row.location}
         </Link>
       ) : (
         <span className="font-medium text-zinc-800 dark:text-zinc-200">{locationWithAvailability(row.location)}</span>
@@ -576,7 +577,7 @@ function SetupCard({
             <h3 className="text-base font-semibold tracking-tight text-zinc-950 dark:text-white">
               {place?.href ? (
                 <Link href={place.href} className="hover:text-pink-700 hover:underline dark:hover:text-pink-300">
-                  {setup.location}
+                  {place.event ? locationWithAvailability(setup.location) : setup.location}
                 </Link>
               ) : (
                 locationWithAvailability(setup.location)

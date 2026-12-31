@@ -31,4 +31,10 @@ export function typeSlug(type: string): string {
   return type.replaceAll('_', '-');
 }
 
-export type EntityDataFile = 'map-planner.json' | (typeof ITEM_PAGE_DATA)[number] | (typeof MOUSE_PAGE_DATA)[number];
+/** Other files the Worker's calculations read: the item farming planner ranks locations by their loot tables. */
+export const CALCULATION_DATA = ['map-planner.json', 'location-loot.json'] as const;
+
+export type EntityDataFile =
+  | (typeof CALCULATION_DATA)[number]
+  | (typeof ITEM_PAGE_DATA)[number]
+  | (typeof MOUSE_PAGE_DATA)[number];

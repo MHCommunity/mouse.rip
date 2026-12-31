@@ -8,7 +8,7 @@
 
 import { plainName } from '@/lib/normalize-search-text';
 import { locationImageUrl } from '@/lib/image-urls';
-import { LOCATION_ALIASES, preferOpen } from '@/lib/event-locations';
+import { EVENT_AREAS, LOCATION_ALIASES, eventAreaImageUrl, preferOpen } from '@/lib/event-locations';
 import type { Catalog } from '@/lib/catch-rate/data';
 import { mouseCatch, trapStats, type Trap } from '@/lib/catch-rate/engine';
 import { setupAt, type HunterTrap } from '@/lib/hunter-trap';
@@ -34,7 +34,7 @@ export interface PlanMouse {
 }
 
 export interface Place {
-  /** The site's location page, when it has one. */
+  /** The site's location page, or the event area's page, when it has one. */
   href?: string;
   image?: string;
   /** An event area or one that isn't open any more: only used when a mouse has nowhere else. */
@@ -132,7 +132,7 @@ export const MIN_HUNTS = 250;
 /** A sample known to be small. An unknown sample size isn't one: those rates come from a source without counts. */
 export const fewHunts = (hunts: number | null) => hunts !== null && hunts < MIN_HUNTS;
 
-/** Each location the planner can suggest, resolved to its page. Anything without one is an event area. */
+/** Each location the planner can suggest, resolved to its page. Anything outside the regions list is an event area. */
 export function plannerPlaces(
   names: string[],
   regions: { locations: { id: string; name: string }[] }[],
@@ -141,7 +141,12 @@ export function plannerPlaces(
   const places: Record<string, Place> = {};
   for (const name of names) {
     const id = pages.get(LOCATION_ALIASES[name] ?? name);
-    places[name] = id ? { href: `/locations/${id}`, image: locationImageUrl(id) } : { event: true };
+    const area = id ? undefined : EVENT_AREAS.find((entry) => entry.name === name || entry.miceRegion === name);
+    places[name] = id
+      ? { href: `/locations/${id}`, image: locationImageUrl(id) }
+      : area
+        ? { href: `/locations/${area.id}`, image: eventAreaImageUrl(area.environmentId), event: true }
+        : { event: true };
   }
   return places;
 }

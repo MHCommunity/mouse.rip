@@ -5,7 +5,7 @@ const groupHeadings = (page: import('@playwright/test').Page) => page.locator('#
 
 test('a staged location lists its mice by stage in game order, with how to reach each', async ({ page }) => {
   await page.goto('/locations/seasonal-garden');
-  await hydrated(page);
+  await hydrated(page, 'header nav a');
   const headings = await groupHeadings(page).allTextContents();
   const order = ['Spring', 'Summer', 'Fall', 'Winter'].map((season) =>
     headings.findIndex((heading) => heading.startsWith(season)),
@@ -23,7 +23,7 @@ test('a staged location lists its mice by stage in game order, with how to reach
 
 test('the running stage is tagged once the timer loads', async ({ page }) => {
   await page.goto('/locations/forbidden-grove');
-  await hydrated(page);
+  await hydrated(page, 'header nav a');
   const open = groupHeadings(page).filter({ hasText: /^Open/ });
   await expect(open.getByText('Running now')).toBeVisible();
   await expect(
@@ -35,14 +35,14 @@ test('the running stage is tagged once the timer loads', async ({ page }) => {
 
 test('a location without stages keeps its cheese groups', async ({ page }) => {
   await page.goto('/locations/meadow');
-  await hydrated(page);
-  await expect(groupHeadings(page).filter({ hasText: 'Cheddar Cheese' })).toBeVisible();
+  await hydrated(page, 'header nav a');
+  await expect(groupHeadings(page).filter({ hasText: /^Cheddar Cheese/ })).toBeVisible();
   await expect(page.getByText('Every stage')).toHaveCount(0);
 });
 
 test('a mouse page row says how to reach its stage', async ({ page }) => {
   await page.goto('/mice/firefly');
-  await hydrated(page);
+  await hydrated(page, 'header nav a');
   await expect(
     page.locator('#attraction').locator('..').getByText('Summer, when Tactical is the strongest power type.').first(),
   ).toBeVisible();

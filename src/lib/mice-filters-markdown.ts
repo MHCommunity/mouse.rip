@@ -24,7 +24,7 @@ export function highestPowerMarkdown(limit = 20): string {
 /** How to link to a filtered list of mice, for the /mice and /minlucks documents. */
 export function mouseFilterLinksMarkdown(path: '/mice' | '/minlucks'): string {
   const rows = [
-    '`location`: a location page slug, such as `meadow`, or an event area, such as `winter-hunt-grove` for Cinnamon Hill',
+    '`location`: a location page slug, such as `meadow`, or an event area, such as `cinnamon-hill`',
     '`region`: a region slug, such as `gnawnia` or `riftopia`',
     '`group`: a group name, such as `Event Mice`, and `subgroup`: one of its subgroups, such as `Great Winter Hunt`',
   ];

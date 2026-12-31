@@ -76,6 +76,10 @@ export default function MapPlannerPage() {
       <Suspense fallback={<MapPlanner places={places} estimator={estimator} mapGroups={mapGroups} syncUrl={false} />}>
         <MapPlannerFromUrl places={places} estimator={estimator} mapGroups={mapGroups} />
       </Suspense>
+      <footer className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-(--muted)">
+        <PageLink href="/guides/treasure-maps">Treasure maps guide</PageLink>
+        <PageLink href="/guides/treasure-map-mega-party">Treasure Map Mega Party guide</PageLink>
+      </footer>
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 
 import {
+  CALCULATION_DATA,
   ITEM_PAGE_DATA,
   MOUSE_PAGE_DATA,
   SLUG_INDEX,
@@ -20,7 +21,7 @@ if (build.exitCode !== 0) process.exit(build.exitCode);
 const assetDir = join('.open-next/assets', WORKER_GAME_DATA_PATH);
 mkdirSync(assetDir, { recursive: true });
 
-for (const file of [...ITEM_PAGE_DATA, ...MOUSE_PAGE_DATA, 'map-planner.json']) {
+for (const file of [...ITEM_PAGE_DATA, ...MOUSE_PAGE_DATA, ...CALCULATION_DATA]) {
   copyFileSync(join('src/data/generated', file), join(assetDir, file));
 }
 for (const [kind, source] of [

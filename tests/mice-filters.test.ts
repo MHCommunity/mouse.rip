@@ -86,7 +86,7 @@ describe('places', () => {
 
   test('put event areas last, in no region', () => {
     const cinnamon = places.find((place) => place.name === 'Cinnamon Hill');
-    expect(cinnamon).toMatchObject({ slug: 'winter-hunt-grove', region: '' });
+    expect(cinnamon).toMatchObject({ slug: 'cinnamon-hill', region: '' });
     const firstEvent = places.findIndex((place) => !place.region);
     expect(places.slice(firstEvent).every((place) => !place.region)).toBe(true);
     expect(places[0].name).toBe('Meadow');
@@ -151,7 +151,7 @@ describe('links', () => {
 
 describe('filters', () => {
   test('a location finds the mice that live there', () => {
-    const cinnamon = names({ location: 'winter-hunt-grove' });
+    const cinnamon = names({ location: 'cinnamon-hill' });
     expect(cinnamon).toContain('Glazy Mouse');
     expect(names({ location: 'living-garden' }).length).toBeGreaterThan(0);
     expect(names({ location: 'meadow' })).toContain('White Mouse');
@@ -196,7 +196,7 @@ describe('filters', () => {
     expect(arcane.length).toBeGreaterThan(0);
     expect(arcane.every((name) => names({ region: 'gnawnia' }).includes(name))).toBe(true);
     // Every power type works equally well on Glazy Mouse, so it isn't weak to any one of them.
-    expect(names({ location: 'winter-hunt-grove', weakTo: 'arcane' })).not.toContain('Glazy Mouse');
+    expect(names({ location: 'cinnamon-hill', weakTo: 'arcane' })).not.toContain('Glazy Mouse');
   });
 });
 

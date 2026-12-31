@@ -11,6 +11,8 @@ import { bestPowerTypes, minlucksByValue, powerTypeSetLabel } from '@/lib/power-
 import { itemImageUrl, locationImageUrl, mouseGroupImageUrl, mouseImageUrl, titleImageUrl } from '@/lib/image-urls';
 import { TIMER_LOCATION_NAMES } from '@/lib/timer-locations';
 import { formatCount } from '@/utils';
+import { EVENTS, eventForArea, eventPath } from '@/lib/event-records';
+import { EVENT_AREAS, eventAreaImageUrl } from '@/lib/event-locations';
 
 export type SearchGroup = 'Pages' | 'Mice' | 'Groups' | 'Locations' | 'Items' | 'Guides' | 'Resources' | 'Titles';
 
@@ -82,17 +84,30 @@ const PAGE_RECORDS: SearchRecord[] = [
     '/mice',
     'Mice and groups',
     'Browse mice by group or power type',
-    'mice mouse bestiary stats minluck groups clan tribe',
+    'mice mouse bestiary stats minluck groups clan tribe mice by location mice by region event mice',
   ],
   [
     '/mice/rankings',
     'Mouse rankings',
-    'Rank every mouse by the points, gold, or wisdom it gives.',
-    'mice rankings ranked most points gold wisdom best highest',
+    'Rank every mouse by the points, gold, or wisdom it gives, or by its power.',
+    'mice rankings ranked most points gold wisdom best highest power mouse power strongest mice',
   ],
   ['/items', 'Items', 'Stats, drop rates, and contents', 'items weapons bases charms cheese collectibles'],
   // Hunters say "cheese" for what the game calls bait. This is the page that lists every one.
-  ['/items/type/bait', 'Cheese', 'Every cheese and other bait, common cheeses first', 'cheese cheeses bait baits list'],
+  [
+    '/items/type/bait',
+    'Cheese',
+    'Every cheese and other bait, common cheeses first',
+    'cheese cheeses bait baits list bait list cheese prices cheese recipes',
+  ],
+  [
+    '/items/type/weapon',
+    'Weapons',
+    'Every weapon with its power, luck, and power type',
+    'weapons traps weapon stats trap power power type traps by power trap luck',
+  ],
+  ['/items/type/base', 'Bases', 'Every base with its power and luck', 'bases base stats base luck'],
+  ['/items/type/trinket', 'Charms', 'Every charm with its power, luck, and effects', 'charms trinkets charm stats'],
   [
     '/locations',
     'Locations',
@@ -114,7 +129,7 @@ const PAGE_RECORDS: SearchRecord[] = [
     '/minlucks',
     'Minlucks',
     'Minimum luck to guarantee a catch once a mouse is attracted',
-    'minluck minlucks luck catch rate power type mouse',
+    'minluck minlucks luck catch rate power type mouse mouse power minluck by location',
   ],
   [
     '/titles',
@@ -130,6 +145,12 @@ const PAGE_RECORDS: SearchRecord[] = [
     'trap base special effects bonus location',
   ],
   ['/valour-rift-floors', 'Valour Rift floors', 'Which floor comes next', 'valour rift floors tower eclipse'],
+  [
+    '/valour-rift-simulator',
+    'Valour Rift simulator',
+    'Simulate a Valour Rift run: floor reached, chance at each Eclipse, and Cores or Fragments',
+    "valour rift simulator vr sim vrift sim vr simulator uu run ultimate umbra te simulator eclipse prestige push simulator re's sim aaron's sim",
+  ],
   [
     '/essence-calculator',
     'Essence calculator',
@@ -148,18 +169,48 @@ const PAGE_RECORDS: SearchRecord[] = [
     'Rank traps by catches, points, or gold',
     'best setup trap weapon base charm optimal which trap most gold points profit',
   ],
+  [
+    '/upgrade-planner',
+    'Upgrade planner',
+    'The next weapon and base to buy for your rank and gold',
+    'upgrade planner what should i buy what to buy next next trap next weapon next base trap upgrade gear upgrade shop buy trap',
+  ],
+  [
+    '/cheese-cost-calculator',
+    'Cheese cost calculator',
+    'What a piece of cheese costs in gold and SUPER|brie+',
+    'cheese cost calculator price gold sb super brie potion recipe craft runic ancient rumble checkmate fusion fondue how much does cheese cost',
+  ],
+  [
+    '/profit-per-hunt',
+    'Profit per hunt',
+    'Where your trap earns the most gold',
+    'profit per hunt gold per hunt sb per hunt farm gold money loot value markethunt where to farm sb best place for gold',
+  ],
+  [
+    '/crown-planner',
+    'Crown planner',
+    'Mice closest to a King’s Crown and where to hunt them',
+    'crown planner solver kings crowns king’s crown bronze silver gold platinum diamond catches catch count collector mhi crown tracker tsitu',
+  ],
   ...huntToolList.map((tool) => ['/' + tool.slug, tool.title, tool.description, `mhct ${tool.alias}`]),
   [
     '/map-planner',
     'Map planner',
     'Find hunting spots for the mice on your map.',
-    'treasure map planner plan mice solver route mhct map helper',
+    'treasure map planner plan mice solver route mhct map helper whole map catch rate map map with my trap',
+  ],
+  [
+    '/item-farming-planner',
+    'Item farming planner',
+    'Where to farm an item with your trap, and the hunts and cheese it takes',
+    'item farming planner farm farming where to farm where to get loot planner drop planner hunts for item item drops per hunt farm calculator',
   ],
   [
     '/rank-up-calculator',
     'Rank-up calculator',
     'Wisdom to your next title',
-    'rank up title wisdom calculator next rank',
+    'rank up title wisdom calculator next rank where to hunt for wisdom best wisdom per hunt wisdom farming rank up fast',
   ],
   [
     '/queso-pump-calculator',
@@ -196,6 +247,36 @@ const PAGE_RECORDS: SearchRecord[] = [
     'Furoma Rift calculator',
     'Pagoda cycle, battery, and Enerchi planning',
     'furoma rift calculator pagoda battery enerchi battery fragments cycle droid repair',
+  ],
+  [
+    '/fiery-warpath-calculator',
+    'Fiery Warpath calculator',
+    'Wave, streak, and Warpath charm planning',
+    'fiery warpath fw calculator wave streak warmonger theurgy warden warpath charm super warpath commander gargantua caravan guard crimson commander marching flame warpath victory',
+  ],
+  [
+    '/sunken-city-calculator',
+    'Sunken City calculator',
+    'Dive depth, oxygen, and treasure planning',
+    'sunken city sc calculator dive depth oxygen canister water jet smart water jet anchor ultimate anchor oxygen burst golden anchor treasure sand dollar barnacle mouse scale coral zone',
+  ],
+  [
+    '/bountiful-beanstalk-calculator',
+    'Bountiful Beanstalk calculator',
+    'Beans, harps, eggs, and Fabled Fertilizer per castle run',
+    'bountiful beanstalk bb calculator castle clouds giant noise beanster royal lavish leaping golden goose egg harp fabled fertilizer tall vine',
+  ],
+  [
+    '/golem-planner',
+    'Golem planner',
+    'Snow Golem rewards by location and level',
+    'golem golems snow golem gwh great winter hunt hailstone reinforced ice shard magical holiday hat scarf reward track',
+  ],
+  [
+    '/events',
+    'Events',
+    'Each MouseHunt event: when it runs, its areas, mice, items, shops, and past years',
+    "events event seasonal gwh great winter hunt halloween birthday seh spring egg hunt lny lunar new year ronza king's giveaway valentine's new year's tmmp treasure map mega party big jaq farm to table",
   ],
   // The home page's "Location timers" strip is the one place every rotating location's timer is together.
   [
@@ -272,6 +353,66 @@ function capitalize(value: string) {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
+/** What hunters call the events for short. */
+const EVENT_ABBREVIATIONS: Record<string, string> = {
+  great_winter_hunt: 'gwh',
+  spring_egg_hunt: 'seh',
+  lunar_new_year: 'lny',
+  treasure_map_mega_party: 'tmmp',
+  birthday: 'mh birthday sb+ factory',
+  kings_giveaway: 'kg',
+  halloween: 'gloomy greenwood',
+};
+
+/**
+ * Event areas and event pages are open a few weeks a year, so on a tie they come after the items and locations
+ * hunters use all year ("brei" is Brie Cheese before the SUPER|brie+ Factory). An area comes before its event page
+ * when they share a name, as Ronza's does.
+ */
+const EVENT_AREA_WEIGHT = -30;
+const EVENT_WEIGHT = -40;
+
+/** Other names for the event areas. */
+const EVENT_AREA_NAMES: Record<string, string> = {
+  'super-brie-factory': 'sb factory super brie factory',
+  'ronzas-traveling-shoppe': "ronza's shoppe",
+};
+
+/** Words hunters search the site's own guides by, beyond their names and descriptions, by resource id. */
+const GUIDE_KEYWORDS: Record<string, string> = {
+  'floating-islands-guide': 'fi sky palace oculus paragon warden',
+  'queso-canyon-guide': 'qc queso nachore geyser kalor inferna pump',
+  'furoma-rift-guide': 'frift f-rift pagoda enerchi battery mynorca',
+  'sunken-city-guide': 'sc dive oxygen tritus fishy fromage',
+  'folklore-forest-guide':
+    'ff folklore foreword farm prologue pond toc table of contents mythweaver gnawbel school of sorcery sos draconic depths afterword acres epilogue falls conclusion cliffs',
+  'rift-progression-guide':
+    'rift route riftwalker riftstalker rift set gnawnia rift burroughs rift whisker woods rift wwr furoma rift null gauntlet rift detector',
+  'seasonal-garden-and-zugzwangs-tower-guide':
+    'sg seasonal garden zt zugzwang zzt crystal library cl amplifier checkmate chess master zurreal',
+  'sandtail-desert-guide':
+    'lg living garden twisted garden tg lost city lc cursed city cc sand dunes sd sand crypts twisted carmine essence pouring salt',
+  'bountiful-beanstalk-guide': 'bb beanstalk castle in the clouds giant beanster magic bean tall vine kingbot',
+  'great-winter-hunt-guide': 'gwh golems frost king captain crook winter sky raid pecan pecorino',
+  'treasure-maps-guide':
+    'treasure map maps scroll case map dust rare map dust dusting leech snipe relic hunter map chest slayer map chrome map rainbow map',
+  'cheese-crafting-guide':
+    'cheese recipe craft cheese potion cheese potion how to make cheese rumble checkmate runic ancient gnarled havarti fusion fondue beanster',
+  'halloween-guide': 'hween gloomy greenwood baba gaga evil extract cauldron',
+  'birthday-guide': 'super brie factory sb factory vincent coggy colby bday',
+  'lunar-new-year-guide': 'lny lantern dumpling nian gao’da',
+  'spring-egg-hunt-guide': 'seh chocolatonium eggscavator eggs',
+  'kings-giveaway-guide': 'kg prize mice mystery prize pack king’s vault',
+  'valentines-guide': 'cupid romeo juliyes gilded cheese',
+  'treasure-map-mega-party-guide': 'tmmp map party double map slots',
+};
+
+/** Extra words for pages whose records are built from other lists. */
+const PAGE_KEYWORDS: Record<string, string> = {
+  '/reference/mechanics':
+    'power bonus rift set bonus riftstalker aura codex lucky golden shield lgs attraction bonus freshness cheese effect minluck formula catch rate formula',
+};
+
 let staticRecords: SearchRecord[] | null = null;
 
 /** A page's name as the site lists it, for code that has only the address. */
@@ -342,12 +483,42 @@ export function getStaticSearchRecords(): SearchRecord[] {
     }
   }
 
+  for (const event of EVENTS) {
+    records.push({
+      id: `page-${eventPath(event)}`,
+      group: 'Pages',
+      kind: 'page',
+      title: event.name,
+      subtitle: 'Event',
+      href: eventPath(event),
+      keywords: `${event.name} ${EVENT_ABBREVIATIONS[event.id] ?? ''} event`.toLowerCase(),
+      weighting: { always: EVENT_WEIGHT },
+    });
+  }
+
+  for (const area of EVENT_AREAS) {
+    const event = eventForArea(area.environmentId);
+    records.push({
+      id: `location-${area.id}`,
+      group: 'Locations',
+      kind: 'location',
+      title: area.name,
+      subtitle: event ? `${event.name} area` : 'Event area',
+      href: `/locations/${area.id}`,
+      image: eventAreaImageUrl(area.environmentId),
+      environment: area.environmentId,
+      keywords:
+        `${area.name} ${area.miceRegion} ${EVENT_AREA_NAMES[area.id] ?? ''} ${event?.name ?? ''} event area location`.toLowerCase(),
+      weighting: { always: EVENT_AREA_WEIGHT },
+    });
+  }
+
   for (const item of getResources()) {
     const isGuide = item.category === 'guide';
     // Userscripts always resolve to their on-site detail page, like the Item card.
     const href = item.category === 'userscript' ? `/userscripts/${item.id}` : item.url;
     const keywords =
-      `${item.name} ${item.description} ${item.category} ${item.source ?? ''} ${(item.tags ?? []).join(' ')}`.toLowerCase();
+      `${item.name} ${item.description} ${item.category} ${item.source ?? ''} ${(item.tags ?? []).join(' ')} ${GUIDE_KEYWORDS[item.id] ?? ''}`.toLowerCase();
     // The site's own tools are listed as resources too. One result per page: the listing's words go on the page's.
     const page = pageByHref.get(href);
     if (page) {
@@ -378,6 +549,11 @@ export function getStaticSearchRecords(): SearchRecord[] {
       image: titleImageUrl(title.id),
       keywords: `${title.name} title rank wisdom`.toLowerCase(),
     });
+  }
+
+  for (const record of records) {
+    const more = Object.hasOwn(PAGE_KEYWORDS, record.href) ? PAGE_KEYWORDS[record.href] : undefined;
+    if (more) record.keywords = `${record.keywords} ${more}`.toLowerCase();
   }
 
   staticRecords = records;

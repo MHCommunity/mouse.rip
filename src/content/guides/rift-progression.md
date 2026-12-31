@@ -23,7 +23,7 @@ The Codex costs 100,000 gold and 1 [Clockwork Cog](/items/rift-clockwork-cog-sta
 
 ## Getting into the Rift
 
-All six areas use the same map piece, the [Rift Detector](/items/rift-detector-map-piece). The [Living Garden](/locations/living-garden) Cartographer sells it for 120,000 gold and 5 [Dol Essence](/items/essence-d-crafting-item). Living Garden mice drop [Aleth Essence](/items/essence-a-crafting-item), and you craft 3 Aleth into 1 Ber, 3 Ber into 1 Cynd, and 3 Cynd into 1 Dol, using an [Essence Prism](/items/essence-prism-crafting-item) (500 gold) for each craft. The [Essence calculator](/essence-calculator) works out how much you need.
+All six areas use the same map piece, the [Rift Detector](/items/rift-detector-map-piece). The [Living Garden](/locations/living-garden) Cartographer sells it for 120,000 gold and 5 [Dol Essence](/items/essence-d-crafting-item). [Living Garden mice](/guides/sandtail-desert#essence) drop [Aleth Essence](/items/essence-a-crafting-item), and you craft 3 Aleth into 1 Ber, 3 Ber into 1 Cynd, and 3 Cynd into 1 Dol, using an [Essence Prism](/items/essence-prism-crafting-item) (500 gold) for each craft. The [Essence calculator](/essence-calculator) works out how much you need.
 
 | Area | Rank |
 | --- | --- |

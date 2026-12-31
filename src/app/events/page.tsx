@@ -4,6 +4,7 @@ import React from 'react';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { CollectionJsonLd } from '@/components/json-ld';
 import { PageHeader } from '@/components/page-header';
+import { pageIcons } from '@/components/page-icons';
 import { SectionHeading } from '@/components/section-heading';
 import { ToolCard } from '@/components/tool-card';
 import styles from '@/components/field-guide/directory.module.css';
@@ -79,7 +80,7 @@ export default function EventsPage() {
         description={description}
         entries={sorted.map((event) => ({ name: event.name, path: eventPath(event), image: eventImage(event) }))}
       />
-      <PageHeader title="Events" icon={CalendarDaysIcon} />
+      <PageHeader title="Events" {...pageIcons['/events']} />
 
       {running.length > 0 && (
         <section aria-labelledby="running-heading">

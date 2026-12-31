@@ -16,6 +16,7 @@ const browse = [
   { href: '/locations', label: 'Locations' },
   { href: '/tools', label: 'Tools' },
   { href: '/guides', label: 'Guides' },
+  { href: '/events', label: 'Events' },
   { href: '/minlucks', label: 'Minlucks' },
 ];
 
@@ -33,7 +34,7 @@ export function Footer() {
         <div className="grid grid-cols-3 gap-4">
           <div className="col-span-2">
             <div className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Browse</div>
-            <ul className="mt-3 grid grid-flow-col grid-cols-2 grid-rows-3 gap-x-4 gap-y-1">
+            <ul className="mt-3 grid grid-flow-col grid-cols-2 grid-rows-4 gap-x-4 gap-y-1">
               {browse.map((item) => (
                 <li key={item.href}>
                   <Link

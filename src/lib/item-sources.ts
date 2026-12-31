@@ -5,7 +5,7 @@ import potions from '@/data/generated/potions.json';
 import { recipeNotes } from './item-records';
 import shops from '@/data/generated/shops.json';
 import { compareCheeseOrder } from '@/lib/cheese-order';
-import { preferOpen } from '@/lib/event-locations';
+import { eventAreaPath, preferOpen } from '@/lib/event-locations';
 import rawRecipes from '@/data/generated/recipes.json';
 import type { Recipe, Part } from '@/lib/crafting';
 import { formatNumber } from '@/utils';
@@ -48,7 +48,7 @@ export const listings = shops.flatMap((shop) =>
 );
 export function shopLink(name: string) {
   const id = locations.get(name);
-  return id ? '/locations/' + id : undefined;
+  return id ? '/locations/' + id : eventAreaPath(name);
 }
 
 type Listing = (typeof listings)[number];

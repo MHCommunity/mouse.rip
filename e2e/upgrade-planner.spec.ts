@@ -59,7 +59,7 @@ test('imports gear from a MouseHunt Improved inventory export', async ({ page })
   await page.getByRole('button', { name: 'Replace my gear with these' }).click();
   await expect(page.getByText(/You own 1 weapon and 1 base/)).toBeVisible();
   await page.getByLabel('Add a weapon').fill('Ambush Trap');
-  await page.getByRole('option', { name: 'Ambush Trap', exact: true }).click();
+  await page.getByRole('option', { name: /^Ambush Trap/ }).click();
   await picked(page);
   await expect(page.getByText(/You own 2 weapons and 1 base/)).toBeVisible();
 });

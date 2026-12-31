@@ -1,4 +1,3 @@
-import { ScaleIcon } from '@heroicons/react/20/solid';
 import React, { Suspense } from 'react';
 
 import { Breadcrumbs } from '@/components/breadcrumbs';
@@ -9,6 +8,7 @@ import { getBaitEconomy } from '@/lib/economy-data';
 
 import { CheeseCostCalculator, CheeseCostFromUrl } from './calculator';
 import { tool } from './metadata';
+import { pageIcons } from '@/components/page-icons';
 
 export { metadata } from './metadata';
 
@@ -22,7 +22,7 @@ export default function CheeseCostCalculatorPage() {
         items={[{ name: 'Home', href: '/' }, { name: 'Tools', href: '/tools' }, { name: 'Cheese cost calculator' }]}
       />
       <PageHeader
-        icon={ScaleIcon}
+        {...pageIcons['/cheese-cost-calculator']}
         title="Cheese cost calculator"
         description="For each ingredient, the cheaper of buying it and making it, through every shop, recipe, and potion."
       />
