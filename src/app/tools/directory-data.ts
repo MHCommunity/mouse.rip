@@ -8,14 +8,14 @@ const aliases: Record<string, string[]> = {
   'catch-rates': ['cre'],
   'best-setup': ['setup optimizer'],
   'valour-rift-floors': ['vr', 'vrift'],
-  'moussu-picchu-calculator': ['mopi'],
-  'bristle-woods-sand-calculator': ['bwr', 'bwrift', 'time sand'],
-  'floating-islands-calculator': ['fi'],
-  'furoma-rift-calculator': ['frift'],
+  'moussu-picchu-calculator': ['mopi', 'vines', 'potions', 'dragonvine cheese'],
+  'bristle-woods-sand-calculator': ['bwr', 'bwrift', 'time sand', 'obelisk'],
+  'floating-islands-calculator': ['fi', 'sky glass', 'sky ore', 'curds'],
+  'furoma-rift-calculator': ['frift', 'training grounds'],
   'fort-rox-calculator': ['frox'],
-  'fiery-warpath-calculator': ['fw', 'warpath'],
-  'valour-rift-simulator': ['vr sim', 'vrift sim'],
-  'golem-planner': ['gwh', 'golem', 'golems', 'snow golem'],
+  'fiery-warpath-calculator': ['fw', 'warpath', 'charms', 'streaks'],
+  'valour-rift-simulator': ['vr sim', 'vrift sim', 'cores', 'fragments'],
+  'golem-planner': ['gwh', 'golem', 'golems', 'snow golem', 'reinforced ice shards'],
 };
 const groups = [
   {

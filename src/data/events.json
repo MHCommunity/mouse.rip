@@ -12,7 +12,7 @@
     "maps": ["Naughty", "Nice "],
     "guideTerms": ["Great Winter Hunt"],
     "links": [{"name": "Golem planner", "href": "/golem-planner"}],
-    "description": "A yearly winter event from early December into January. In 2026 it has four areas in the Great Winter Taiga, open from Recruit rank. Hunters build Snow Golems and send them to other locations for loot. The Hailstone they bring back smashes the Ice Fortress shield, and the Frost King drops the Cerulean Frost Globe Cannonball that hunters fire at Captain Crook’s ship in Winter Sky Raid.",
+    "description": "Send Snow Golems for loot. Use Hailstone to break the Ice Fortress shield, then fire the Frost King’s Cerulean Frost Globe Cannonball at Captain Crook’s ship in Winter Sky Raid.",
     "wiki": "Great Winter Hunt",
     "years": [
       {"year": 2026, "name": "Great Winter Hunt 2026", "wiki": "Great Winter Hunt 2026", "start": "2026-12-08", "end": "2027-01-05", "closes": "2027-01-12"},
@@ -47,7 +47,7 @@
     "maps": ["New Year's Party"],
     "guideTerms": ["New Year's"],
     "partOf": ["great_winter_hunt", "lunar_new_year"],
-    "description": "New Year mice join the Great Winter Hunt near its end (from 29 December in 2026) and have also appeared during Lunar New Year.",
+    "description": "New Year mice join the Great Winter Hunt near its end (December 29 in 2026). They’ve also appeared during Lunar New Year.",
     "wiki": "New Year's",
     "years": [
       {"year": 2026, "name": "Great Winter Hunt 2026", "wiki": "Great Winter Hunt 2026", "start": "2026-12-29", "end": "2027-01-05", "closes": "2027-01-12"}
@@ -64,7 +64,7 @@
     "shops": [],
     "maps": ["Lunar", "Lantern Lighter"],
     "guideTerms": ["Lunar New Year"],
-    "description": "A yearly event for the Lunar New Year holiday, in January or February. In some years it ran together with Valentine’s Day.",
+    "description": "Lunar New Year falls in January or February and sometimes overlaps with Valentine’s Day.",
     "wiki": "Lunar New Year",
     "years": [
       {"year": 2026, "name": "Lunar New Year 2026", "wiki": "Lunar New Year 2026", "start": "2026-01-10", "end": "2026-01-24"},
@@ -98,7 +98,7 @@
     "maps": ["Valentine's"],
     "guideTerms": ["Valentine's Day"],
     "retired": true,
-    "description": "An event around 14 February, sometimes run together with Lunar New Year. Its mice, such as Cupid Mouse, have moved to other mouse groups.",
+    "description": "Valentine’s mice, including Cupid Mouse, have moved to other groups. Some years the event ran alongside Lunar New Year.",
     "wiki": "Valentine's Day",
     "years": [
       {"year": 2023, "name": "Valentine's Day 2023", "wiki": "Valentine's Day 2023", "start": "2023-02-13", "end": "2023-02-22"},
@@ -128,7 +128,7 @@
     "shops": ["super_brie_factory"],
     "maps": ["Birthday", "Time Traveler"],
     "guideTerms": ["MouseHunt Birthday", "SUPER|brie+ Factory"],
-    "description": "A yearly event for MouseHunt’s birthday on 7 March. Since 2019 it has opened the SUPER|brie+ Factory.",
+    "description": "The March 7 birthday celebration has opened the SUPER|brie+ Factory since 2019.",
     "wiki": "MouseHunt Birthday",
     "years": [
       {"year": 2026, "name": "MouseHunt Birthday 2026", "wiki": "The SUPER brie+ Factory 2026", "start": "2026-03-03", "end": "2026-03-17"},
@@ -163,7 +163,7 @@
     "guideTerms": ["Spring Egg Hunt"],
     "dataFile": "spring-egg-hunt.json",
     "links": [{"name": "Where to find each egg", "href": "/reference/spring-egg-hunt"}],
-    "description": "A yearly event for Easter. Mice throughout the Kingdom can drop eggs while it runs.",
+    "description": "Mice across the Kingdom can drop eggs during the hunt.",
     "wiki": "Spring Egg Hunt",
     "years": [
       {"year": 2026, "name": "Spring Egg Hunt 2026", "wiki": "Spring Egg Hunt 2026", "start": "2026-03-24", "end": "2026-04-21"},
@@ -194,7 +194,7 @@
     "areas": [],
     "shops": [],
     "guideTerms": ["King's Giveaway"],
-    "description": "A Kingdom-wide event with more Prize Mice than usual. It has run in different months each year.",
+    "description": "Prize Mice appear more often across the Kingdom. Dates vary each year.",
     "wiki": "King's Giveaway",
     "years": [
       {"year": 2026, "name": "King's Giveaway (2026)", "wiki": "King's Giveaway (2026)", "start": "2026-08-18", "end": "2026-09-01"},
@@ -219,7 +219,7 @@
     "areas": ["ronzas_traveling_shoppe"],
     "shops": ["ronzas_traveling_shoppe"],
     "guideTerms": ["Ronza"],
-    "description": "Ronza is a traveling merchant who sells goods from her airship. While she visits, her shoppe is an area hunters can travel to.",
+    "description": "Travel to Ronza’s airship to shop during her visit.",
     "wiki": "Ronza's Traveling Shoppe",
     "years": [
       {"year": 2026, "name": "Ronza's Traveling Shoppe 2026", "wiki": "Ronza's Traveling Shoppe 2026", "start": "2026-06-16", "end": "2026-07-07"},
@@ -254,7 +254,7 @@
     "shops": [],
     "locations": ["queso-river", "prickly-plains", "cantera-quarry", "queso-geyser"],
     "guideTerms": ["Big Jaq"],
-    "description": "A mini-event in the Queso Canyon locations. Mice there can drop kegs of Bland Queso, and the General Store in each area exchanges spice leaves and cork crafting items for higher tiers.",
+    "description": "Queso Canyon mice can drop kegs of Bland Queso. Trade spice leaves and cork materials for higher tiers at local General Stores.",
     "wiki": "Big Jaq's Spice Shack Event",
     "years": [
       {"year": 2025, "name": "Big Jaq and Lil Jill (2025)", "wiki": "Big Jaq and Lil Jill (2025)", "start": "2025-06-03", "end": "2025-06-17"},
@@ -275,7 +275,7 @@
     "shops": [],
     "locations": ["foreword-farm", "prologue-pond", "table-of-contents"],
     "guideTerms": ["Farm to Table"],
-    "description": "Extra loot in Foreword Farm, Prologue Pond, and Table of Contents: mice drop double Folklore Forest loot, and publishing a book in Table of Contents gives double Gnawbel Prizes for Literature.",
+    "description": "Mice in Foreword Farm, Prologue Pond, and Table of Contents drop double Folklore Forest loot. Publishing a book earns double Gnawbel Prizes for Literature.",
     "wiki": "Farm to Table Loot Event",
     "years": [
       {"year": 2025, "name": "Farm to Table Loot Event", "wiki": "Farm to Table Loot Event", "start": "2025-08-19", "end": "2025-09-02"},
@@ -293,7 +293,7 @@
     "shops": ["halloween_event_location"],
     "maps": ["Halloween", "Undead", "Grand Ghostship"],
     "guideTerms": ["Halloween"],
-    "description": "A yearly event from mid October into early November, held in Gloomy Greenwood.",
+    "description": "Halloween usually runs in Gloomy Greenwood from mid-October to early November.",
     "wiki": "Halloween",
     "years": [
       {"year": 2026, "name": "Halloween 2026", "wiki": "Halloween 2026", "start": "2026-10-13", "end": "2026-11-02", "closes": "2026-11-09"},
@@ -325,7 +325,7 @@
     "areas": [],
     "shops": [],
     "guideTerms": ["Treasure Map Mega Party"],
-    "description": "An event in November when every map except Solo Maps and Wanted Posters has twice as many hunter slots. Hunters already on a map stay on it when the event ends.",
+    "description": "Maps have twice as many hunter slots except Solo Maps and Wanted Posters. Hunters keep their spots when the event ends.",
     "wiki": "Treasure Map Mega Party",
     "years": [
       {"year": 2026, "name": "Treasure Map Mega Party 2026", "wiki": "Treasure Map Mega Party", "start": "2026-11-17", "end": "2026-11-24"},

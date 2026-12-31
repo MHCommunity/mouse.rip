@@ -146,7 +146,7 @@
   {
     "id": "mousehunt-community-tools",
     "name": "MHCT",
-    "description": "Log hunts with MouseHunt Community Tools and look up attraction rates, loot drops, and map clues.",
+    "description": "Log hunts and look up attraction rates, drops, and map clues.",
     "url": "https://mhct.win/",
     "source": "mhct.win",
     "category": "tool",
@@ -161,7 +161,7 @@
   {
     "id": "tsitu-mh-tools",
     "name": "Tsitu's MH Tools",
-    "description": "Estimate catch rates, find your best trap setup, and plan where to hunt the mice on a treasure map.",
+    "description": "Compare setups, estimate catch rates, and plan treasure maps.",
     "url": "https://tsitu.github.io/MH-Tools/",
     "source": "tsitu.github.io",
     "category": "tool",
@@ -178,7 +178,7 @@
   {
     "id": "markethunt",
     "name": "Markethunt",
-    "description": "Check price history for tradable Marketplace items. Markethunt supplies the prices on mouse.rip item pages.",
+    "description": "Price and trade history for Marketplace items.",
     "url": "https://markethunt.win/",
     "source": "markethunt.win",
     "category": "tool",
@@ -195,7 +195,7 @@
   {
     "id": "mouse-and-item-drops",
     "name": "Mouse & Item Drops",
-    "description": "Check loot, drop rates, and quantities for each mouse.",
+    "description": "Drop chances and quantities by mouse.",
     "url": "https://public.tableau.com/app/profile/alex.claxton/viz/MH-by-mouse-ID2/MouseDroppingsandItemDroppers",
     "category": "tool",
     "source": "Tableau"
@@ -203,7 +203,7 @@
   {
     "id": "valour-rift-floors",
     "name": "Valour Rift floors",
-    "description": "See which floors are coming up in your Valour Rift run.",
+    "description": "Upcoming mice and minlucks by floor.",
     "url": "/valour-rift-floors",
     "category": "tool",
     "tags": [
@@ -217,7 +217,7 @@
   {
     "id": "valour-rift-simulator",
     "name": "Valour Rift simulator",
-    "description": "Simulate a Valour Rift run: the floor you reach, your chance at each Eclipse, and the Cores or Fragments you take home.",
+    "description": "Estimate your odds of reaching each Eclipse and the loot you’ll earn.",
     "url": "/valour-rift-simulator",
     "category": "tool",
     "tags": [
@@ -231,7 +231,7 @@
   {
     "id": "valour-rift-simulator-sheet",
     "name": "Valour Rift Simulator spreadsheet",
-    "description": "See how far a Valour Rift run is likely to get with your setup.",
+    "description": "Estimate your final floor in a spreadsheet.",
     "url": "https://docs.google.com/spreadsheets/d/1xJcJo7byeqbIiKzm2VRmdbVZbhee5vk2vsza860-JwQ/edit",
     "source": "Google Sheets",
     "category": "tool",
@@ -261,7 +261,7 @@
   {
     "id": "queso-pump-calculator",
     "name": "Queso pump calculator",
-    "description": "Compare cheeses by how many hunts you need to collect Nachore for a Queso River pump upgrade.",
+    "description": "Compare bait for collecting Nachore to upgrade your pump.",
     "url": "/queso-pump-calculator",
     "category": "tool",
     "tags": [
@@ -278,7 +278,7 @@
   {
     "id": "moussu-picchu-calculator",
     "name": "Moussu Picchu calculator",
-    "description": "Count the hunts, potions, vines, and Dragonvine Cheese it takes to reach Storm max and collect Dragon Scales.",
+    "description": "Estimate supplies for a storm and a Dragon Scale run.",
     "url": "/moussu-picchu-calculator",
     "category": "tool",
     "tags": [
@@ -292,7 +292,7 @@
   {
     "id": "floating-islands-calculator",
     "name": "Floating Islands calculator",
-    "description": "Estimate hunts to the warden and the Sky Glass, Sky Ore, and curds you collect on each retreat.",
+    "description": "Hunts to the Warden and loot per retreat.",
     "url": "/floating-islands-calculator",
     "category": "tool",
     "tags": [
@@ -306,7 +306,7 @@
   {
     "id": "bristle-woods-sand-calculator",
     "name": "Bristle Woods Rift sand calculator",
-    "description": "Work out the hunts and Time Sand it takes to charge the Obelisk, drain the Absolute Acolyte, and catch him.",
+    "description": "Time Sand and hunts to catch the Absolute Acolyte.",
     "url": "/bristle-woods-sand-calculator",
     "category": "tool",
     "tags": [
@@ -334,7 +334,7 @@
   {
     "id": "furoma-rift-calculator",
     "name": "Furoma Rift calculator",
-    "description": "Estimate hunts, cheese, and Battery Fragments for a Pagoda cycle. Check how many Training Grounds hunts will cover an Enerchi shortage.",
+    "description": "Budget cheese and Battery Fragments for a Pagoda cycle.",
     "url": "/furoma-rift-calculator",
     "category": "tool",
     "tags": [
@@ -348,7 +348,7 @@
   {
     "id": "fiery-warpath-calculator",
     "name": "Fiery Warpath calculator",
-    "description": "Estimate hunts and cheese for each wave and the Warmonger, with Warpath charms and streaks.",
+    "description": "Hunts and cheese per wave, including the Warmonger.",
     "url": "/fiery-warpath-calculator",
     "category": "tool",
     "tags": [
@@ -362,7 +362,7 @@
   {
     "id": "catch-rates",
     "name": "Catch rate estimator",
-    "description": "Check catch rates and minlucks for your trap.",
+    "description": "Catch rates and minlucks for your trap.",
     "url": "/catch-rate-estimator",
     "category": "tool",
     "tags": [
@@ -394,7 +394,7 @@
   {
     "id": "location-timers",
     "name": "Location timers",
-    "description": "Check the next tide, season, stage change, and daily reset.",
+    "description": "Next tides, seasons, stage changes, and daily reset.",
     "url": "/#timers-heading",
     "category": "tool"
   },
@@ -422,7 +422,7 @@
   {
     "id": "titles",
     "name": "Titles and ranks",
-    "description": "See what each title unlocks and how much wisdom it takes.",
+    "description": "Wisdom requirements and unlocks by rank.",
     "url": "/titles",
     "category": "tool",
     "tags": [
@@ -443,7 +443,7 @@
   {
     "id": "relic-hunter",
     "name": "Relic Hunter",
-    "description": "See the Relic Hunter’s last reported location and the riddles for each hiding place.",
+    "description": "Last sighting and location riddles.",
     "url": "/relic-hunter",
     "category": "tool",
     "tags": [
@@ -453,7 +453,7 @@
   {
     "id": "golem-planner",
     "name": "Golem planner",
-    "description": "See what a Snow Golem brings back from each location at each level, the parts and Reinforced Ice Shards it costs, and how many golems to send for guaranteed rewards.",
+    "description": "Find rewards by level or destination and count the parts and shards you need.",
     "url": "/golem-planner",
     "category": "tool",
     "tags": [
@@ -470,7 +470,7 @@
   {
     "id": "trap-progression-guide",
     "name": "Trap and base progression guide",
-    "description": "Recommended trap and base upgrade paths for every power type, from Novice to Viceroy.",
+    "description": "Weapon and base upgrades by power type, from Novice to Viceroy.",
     "url": "/guides/trap-progression",
     "sourceUrl": "https://pastebin.com/SA7eRfgm",
     "authors": [
@@ -487,7 +487,7 @@
   {
     "id": "ranks-beyond-mhbasics",
     "name": "Baron to Viceroy progression guide",
-    "description": "Which traps and bases to get and which areas to hunt from Baron through Viceroy (the Shellnut Guide).",
+    "description": "Where to hunt and which gear to buy at each rank (Shellnut Guide).",
     "url": "/guides/rank-progression",
     "sourceUrl": "https://pastebin.com/mfXiFLYA",
     "authors": [
@@ -503,7 +503,7 @@
   {
     "id": "shellnut-checklist",
     "name": "Baron to Viceroy progression checklist",
-    "description": "A printable checklist of traps, bases, and adventures to finish from Baron through Archduke and Viceroy.",
+    "description": "Printable checklist of traps, bases, and adventures.",
     "url": "/guides/progression-checklist",
     "sourceUrl": "https://pastebin.com/bNr3v7Ws",
     "authors": [
@@ -521,7 +521,7 @@
   {
     "id": "labyrinth-guide",
     "name": "Labyrinth and Zokor guide",
-    "description": "Clue management, hallway strategy, and trap and base progression for the 100-clue maze.",
+    "description": "Plan your hallways and reach the right district.",
     "url": "/guides/labyrinth-and-zokor",
     "authors": [
       "Aard"
@@ -541,7 +541,7 @@
   {
     "id": "valour-rift-guide",
     "name": "Valour Rift guide",
-    "description": "How Ultimate Umbra runs work, what to upgrade first, and which traps to bring.",
+    "description": "First climbs, upgrade order, and Ultimate Umbra.",
     "url": "/guides/valour-rift",
     "sourceUrl": "https://pastebin.com/UCAqCgGg",
     "authors": [
@@ -570,7 +570,7 @@
   {
     "id": "valour-rift-strategy-guides",
     "name": "Valour Rift advanced strategy and prestige push",
-    "description": "When to retreat, how to collect Ultimate Charms, and how to plan a UC Prestige push.",
+    "description": "When to retreat and how to plan an Ultimate Charm Prestige push.",
     "url": "/guides/valour-rift-prestige-push",
     "authors": [
       "Dajka"
@@ -589,7 +589,7 @@
   {
     "id": "kings-gauntlet-guide",
     "name": "King's Gauntlet guide",
-    "description": "Compare rewards, potion drops, cheese conversions, and estimated catches across all eight tiers.",
+    "description": "Potion drops, cheese yields, and rewards across all eight tiers.",
     "url": "/guides/kings-gauntlet",
     "published": "2026-07-07",
     "updated": "2026-12-30",
@@ -605,7 +605,7 @@
   {
     "id": "jungle-of-dread-peppers",
     "name": "Jungle of Dread peppers and cheese",
-    "description": "Which pepper seeds to plant for each Havarti cheese, the mouse it attracts, and its minluck.",
+    "description": "Seeds, Havarti recipes, and minluck for each mouse.",
     "url": "/guides/jungle-of-dread-peppers",
     "published": "2026-07-07",
     "updated": "2026-12-30",
@@ -621,7 +621,7 @@
   {
     "id": "fort-rox-guide",
     "name": "Fort Rox guide",
-    "description": "Getting in, fort upgrades, the five night phases, Dawn, and the Heart of the Meteor, with trap picks by power type.",
+    "description": "Fort upgrades, night phases, and the Heart of the Meteor.",
     "url": "/guides/fort-rox",
     "originalAuthors": [
       "Silvermane"
@@ -640,7 +640,7 @@
   {
     "id": "bristle-woods-rift-guide",
     "name": "Bristle Woods Rift guide",
-    "description": "Choose chambers and Rift gear, play the mini-games, charge the Obelisk, and drain the Absolute Acolyte’s sand before catching him.",
+    "description": "Choose chambers, charge the Obelisk, and drain the Absolute Acolyte.",
     "url": "/guides/bristle-woods-rift",
     "sourceUrl": "https://web.archive.org/web/20251015114148/http://www.cherecwich.com/bristle-woods-rift.html",
     "originalAuthors": [
@@ -660,7 +660,7 @@
   {
     "id": "moussu-picchu-guide",
     "name": "Moussu Picchu guide",
-    "description": "Collecting potions and vines, raising the wind and rain to a storm, and collecting Dragon Scales from Ful'Mina.",
+    "description": "Grow vines, raise a storm, and collect Dragon Scales.",
     "url": "/guides/moussu-picchu",
     "sourceUrl": "https://web.archive.org/web/20251110075054/http://www.cherecwich.com/moussu-picchu.html",
     "originalAuthors": [
@@ -680,7 +680,7 @@
   {
     "id": "treasure-maps-guide",
     "name": "Treasure maps guide",
-    "description": "How treasure maps work, where scroll cases and Rare Map Dust come from, what the chests hold, and how to plan a map.",
+    "description": "Scroll cases, Rare Map Dust, map etiquette, and chest rewards.",
     "url": "/guides/treasure-maps",
     "published": "2026-12-30",
     "updated": "2026-12-30",
@@ -693,7 +693,7 @@
   {
     "id": "rift-progression-guide",
     "name": "Rift progression guide",
-    "description": "Work through the six Rift areas in order, with what each boss drops, the Rift set bonus, and which Rift traps and bases to buy.",
+    "description": "Which Rift areas to unlock and what gear to buy next.",
     "url": "/guides/rift-progression",
     "published": "2026-12-30",
     "updated": "2026-12-30",
@@ -714,7 +714,7 @@
   {
     "id": "floating-islands-guide",
     "name": "Floating Islands guide",
-    "description": "Flying islands, catching the Wardens and Paragons, upgrading the Oculus, the Sky Palace and Empyrean Empress, and the Floating Islands traps.",
+    "description": "Island selection, Oculus upgrades, and the route to the Sky Palace.",
     "url": "/guides/floating-islands",
     "published": "2026-12-30",
     "updated": "2026-12-30",
@@ -730,7 +730,7 @@
   {
     "id": "queso-canyon-guide",
     "name": "Queso Canyon guide",
-    "description": "Pumping Bland Queso, crafting hotter queso, collecting Nachore, catching Inferna, and building corks for Queso Geyser eruptions and Kalor'ignis.",
+    "description": "From pumping Bland Queso to building your first cork.",
     "url": "/guides/queso-canyon",
     "published": "2026-12-30",
     "updated": "2026-12-30",
@@ -749,7 +749,7 @@
   {
     "id": "furoma-rift-guide",
     "name": "Furoma Rift guide",
-    "description": "Collecting Enerchi, charging the Combat Droid, repairing batteries, crafting the Pagoda cheeses, and buying the Enerchi Induction Bases and MYNORCA.",
+    "description": "Collect Enerchi, repair batteries, and plan Pagoda runs.",
     "url": "/guides/furoma-rift",
     "published": "2026-12-30",
     "updated": "2026-12-30",
@@ -765,7 +765,7 @@
   {
     "id": "sunken-city-guide",
     "name": "Sunken City guide",
-    "description": "Collecting oxygen, diving through the zones, crafting Fishy Fromage, catching Tritus, and buying the School of Sharks traps.",
+    "description": "Where to dive, when to use charms, and how to catch Tritus.",
     "url": "/guides/sunken-city",
     "published": "2026-12-30",
     "updated": "2026-12-30",
@@ -781,7 +781,7 @@
   {
     "id": "folklore-forest-guide",
     "name": "Folklore Forest guide",
-    "description": "Run the Farm, Pond, and Table of Contents loop, buy the upgrades in order, catch the Mythweaver, and unlock Bountiful Beanstalk.",
+    "description": "Farm, Pond, and Table upgrades on the way to the Mythweaver.",
     "url": "/guides/folklore-forest",
     "published": "2026-12-30",
     "updated": "2026-12-30",
@@ -799,7 +799,7 @@
   {
     "id": "bountiful-beanstalk-guide",
     "name": "Bountiful Beanstalk guide",
-    "description": "Climbing the Beanstalk for Magic Beans, the Castle in the Clouds floors and their giants, noise and the loot multiplier, Beanster cheese, and the route to a Tall Vine and the Legendary KingBot.",
+    "description": "Vine costs, castle floors, and how to manage noise around giants.",
     "url": "/guides/bountiful-beanstalk",
     "sourceUrl": "https://mhwiki.hitgrab.com/wiki/index.php/Bountiful_Beanstalk",
     "published": "2026-12-30",
@@ -816,7 +816,7 @@
   {
     "id": "seasonal-garden-and-zugzwangs-tower-guide",
     "name": "Seasonal Garden and Zugzwang's Tower guide",
-    "description": "Collect the Key Shards, charge the amplifier, catch both Kings in the tower, and finish the Crystal Library research for Zurreal.",
+    "description": "Charge the amplifier, catch both Kings, and finish Library research.",
     "url": "/guides/seasonal-garden-and-zugzwangs-tower",
     "published": "2026-12-30",
     "updated": "2026-12-30",
@@ -834,7 +834,7 @@
   {
     "id": "sandtail-desert-guide",
     "name": "Living Garden, Lost City, and Sand Dunes guide",
-    "description": "Follow the Camembert chain through the normal and Twisted areas, craft essence for the Rift Detector, and catch Twisted Carmine.",
+    "description": "Follow the Camembert chain and craft the Rift Detector.",
     "url": "/guides/sandtail-desert",
     "published": "2026-12-30",
     "updated": "2026-12-30",
