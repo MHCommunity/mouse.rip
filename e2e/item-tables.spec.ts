@@ -105,3 +105,37 @@ test('other item types still list their items', async ({ page }) => {
   await expect(page.locator('main table')).toHaveCount(0);
   await expect(page.locator('main li a[href^="/items/"]')).not.toHaveCount(0);
 });
+
+test('an inverted power range tells the player what to fix', async ({ page }) => {
+  await page.goto('/items/type/weapon?minpower=3000&maxpower=1');
+  await expect(page.getByText('Maximum power is below minimum power.')).toBeVisible();
+  await page.getByRole('textbox', { name: 'Power up to' }).fill('4000');
+  await expect(page.locator(firstName)).toBeVisible();
+});
+
+for (const kind of ['weapon', 'base', 'trinket', 'bait']) {
+  test(`${kind} keeps the first stat reachable at double text size`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto('/items/type/' + kind);
+    await hydrated(page);
+    const name = page.locator(firstName);
+    await expect(name).toHaveCSS('position', 'sticky');
+    await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
+    await expect(name).toHaveCSS('position', 'static');
+    await expect(page.locator('main thead th').first()).toHaveCSS('position', 'static');
+    await expect(page.getByRole('button', { name: 'Open navigation' })).toBeInViewport({ ratio: 1 });
+    const button = page.locator('main thead th:nth-child(2) button');
+    await button.focus();
+    await button.press('Enter');
+    await expect(button).toBeFocused();
+    await expect(button).toBeInViewport({ ratio: 1 });
+    const frame = page.locator('main table').locator('..');
+    await frame.evaluate((el) => {
+      el.scrollLeft = el.scrollWidth;
+    });
+    await expect(name).not.toBeInViewport();
+    await expect(page.locator('main thead th').last()).toBeInViewport();
+    await name.locator('a').focus();
+    await expect(name).toBeInViewport();
+  });
+}

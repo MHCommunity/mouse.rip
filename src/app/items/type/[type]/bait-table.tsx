@@ -86,11 +86,11 @@ export function BaitTable({ rows }: { rows: BaitRow[] }) {
         )}
       </div>
 
-      <div className="mt-2">
+      <div className="@container mt-2">
         <ScrollTable
           label="Bait, prices, and where it's used"
           rows={shown.length}
-          className="bg-white shadow-xs ring-1 ring-zinc-200 scroll-shadows dark:bg-zinc-900 dark:ring-zinc-800"
+          className="bg-white shadow-xs ring-1 ring-zinc-200 scroll-shadows @min-[19rem]:scroll-ps-[9.5rem] @min-[26rem]:scroll-ps-[12.5rem] dark:bg-zinc-900 dark:ring-zinc-800"
         >
           <table className="w-full text-sm" aria-describedby={`${id}-count`}>
             <thead className="border-b border-zinc-200 bg-zinc-50 text-xs text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
@@ -101,7 +101,7 @@ export function BaitTable({ rows }: { rows: BaitRow[] }) {
                   align="left"
                   sort={view.sort}
                   onSort={onSort}
-                  className="sticky left-0 z-10 bg-zinc-50 dark:bg-zinc-900"
+                  className="left-0 z-10 bg-zinc-50 @min-[19rem]:sticky dark:bg-zinc-900"
                 />
                 <SortHeader column="price" label="Shop price" sort={view.sort} onSort={onSort} />
                 <SortHeader column="recipe" label="Recipe" align="left" sort={view.sort} onSort={onSort} />
@@ -114,15 +114,15 @@ export function BaitTable({ rows }: { rows: BaitRow[] }) {
                 <tr key={row.slug}>
                   <th
                     scope="row"
-                    className="sticky left-0 bg-white px-3 py-2 text-left align-top font-medium dark:bg-zinc-900"
+                    className="left-0 bg-white px-3 py-2 text-left align-top font-medium @min-[19rem]:sticky dark:bg-zinc-900"
                   >
                     <Link
                       href={`/items/${row.slug}`}
-                      className="flex w-32 items-center gap-2 row-link sm:w-auto sm:min-w-36"
+                      className="flex w-32 items-center gap-2 row-link @min-[26rem]:w-44"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={itemImageUrl(row.slug)} alt="" loading="lazy" className="size-6 shrink-0 rounded" />
-                      <span>{row.name}</span>
+                      <span className="wrap-anywhere">{row.name}</span>
                     </Link>
                   </th>
                   <td className="min-w-32 px-3 py-2 text-right align-top tabular-nums">

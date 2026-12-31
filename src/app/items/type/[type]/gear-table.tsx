@@ -117,7 +117,15 @@ export function GearTable({ kind, rows, titles }: { kind: GearKind; rows: GearRo
   const table = React.useRef<HTMLTableElement>(null);
   const onSort = (key: GearSortKey) => {
     update({ sort: nextSort(draft.sort, key) });
-    if (narrow && table.current?.parentElement) table.current.parentElement.scrollLeft = 0;
+    if (!narrow) return;
+    // After reordering, keep the sorted column in view even when enlarged text unpins the name.
+    requestAnimationFrame(() => {
+      const frame = table.current?.parentElement;
+      const sorted = table.current?.querySelector<HTMLElement>('th[aria-sort]');
+      if (!frame || !sorted) return;
+      const name = table.current?.tHead?.rows[0]?.cells[0];
+      frame.scrollLeft = name && getComputedStyle(name).position === 'sticky' ? 0 : sorted.offsetLeft;
+    });
   };
 
   const [one, many] = NOUNS[kind];
@@ -164,11 +172,13 @@ export function GearTable({ kind, rows, titles }: { kind: GearKind; rows: GearRo
   const visibleColumns = columns.filter(({ key }) => (weapons || key !== 'powerType') && (ranked || key !== 'rank'));
   if (narrow) visibleColumns.sort((a, b) => Number(b.key === view.sort.key) - Number(a.key === view.sort.key));
   const filtered = isFiltered(view.filters);
+  const { minPower, maxPower } = view.filters;
+  const reversed = minPower !== null && maxPower !== null && maxPower < minPower;
   const invalid = (text: string) => text.trim() !== '' && parseCount(text) === null;
 
   return (
     <div className="mt-6">
-      <div className="space-y-3">
+      <div className="@container space-y-3">
         <SearchField
           type="search"
           aria-label={`Search ${many} by name`}
@@ -195,7 +205,7 @@ export function GearTable({ kind, rows, titles }: { kind: GearKind; rows: GearRo
           </button>
         )}
         {showFilters && (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]">
+          <div className="grid gap-3 @min-[17rem]:grid-cols-2 @min-[36rem]:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]">
             <NumberField
               label="Power from"
               value={draft.minPower}
@@ -264,11 +274,11 @@ export function GearTable({ kind, rows, titles }: { kind: GearKind; rows: GearRo
         )}
       </div>
 
-      <div className="mt-2">
+      <div className="@container mt-2">
         <ScrollTable
           label={`${many.charAt(0).toUpperCase() + many.slice(1)} and their stats`}
           rows={shown.length}
-          className="bg-white shadow-xs ring-1 ring-zinc-200 scroll-shadows dark:bg-zinc-900 dark:ring-zinc-800"
+          className="bg-white shadow-xs ring-1 ring-zinc-200 scroll-shadows @min-[19rem]:scroll-ps-[9.5rem] @min-[26rem]:scroll-ps-[12.5rem] dark:bg-zinc-900 dark:ring-zinc-800"
         >
           <table ref={table} className="w-full text-sm" aria-describedby={`${id}-count`}>
             <thead className="border-b border-zinc-200 bg-zinc-50 text-xs text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
@@ -279,7 +289,7 @@ export function GearTable({ kind, rows, titles }: { kind: GearKind; rows: GearRo
                   align="left"
                   sort={view.sort}
                   onSort={onSort}
-                  className="sticky left-0 z-10 bg-zinc-50 dark:bg-zinc-900"
+                  className="left-0 z-10 bg-zinc-50 @min-[19rem]:sticky dark:bg-zinc-900"
                 />
                 {visibleColumns.map((column) => (
                   <SortHeader
@@ -296,15 +306,18 @@ export function GearTable({ kind, rows, titles }: { kind: GearKind; rows: GearRo
             <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
               {shown.map((row) => (
                 <tr key={row.slug}>
-                  <th scope="row" className="sticky left-0 bg-white px-3 py-2 text-left font-medium dark:bg-zinc-900">
+                  <th
+                    scope="row"
+                    className="left-0 bg-white px-3 py-2 text-left font-medium @min-[19rem]:sticky dark:bg-zinc-900"
+                  >
                     <Link
                       href={`/items/${row.slug}`}
-                      className="flex w-32 items-center gap-2 row-link sm:w-auto sm:min-w-36"
+                      className="flex w-32 items-center gap-2 row-link @min-[26rem]:w-44"
                     >
                       {/* A plain image: a component in every row is a lot for the browser to start up. */}
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={itemImageUrl(row.slug)} alt="" loading="lazy" className="size-6 shrink-0 rounded" />
-                      <span>{row.name}</span>
+                      <span className="wrap-anywhere">{row.name}</span>
                     </Link>
                   </th>
                   {visibleColumns.map((column) => (
@@ -320,8 +333,8 @@ export function GearTable({ kind, rows, titles }: { kind: GearKind; rows: GearRo
             </tbody>
           </table>
           {shown.length === 0 && (
-            <p className="px-3 py-6 text-center text-sm text-zinc-600 dark:text-zinc-400">
-              No {many} match these filters.
+            <p role="alert" className="px-3 py-6 text-center text-sm text-zinc-600 dark:text-zinc-400">
+              {reversed ? 'Maximum power is below minimum power.' : `No ${many} match these filters.`}
             </p>
           )}
         </ScrollTable>
