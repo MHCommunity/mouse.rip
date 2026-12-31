@@ -7,7 +7,9 @@ test('only deeper pages show a breadcrumb trail', async ({ page }) => {
   const trail = page.getByRole('navigation', { name: 'Breadcrumb' });
   await page.goto('/events');
   await expect(trail).toHaveCount(0);
-  await expect(page.locator('script[type="application/ld+json"]').filter({ hasText: 'BreadcrumbList' })).toHaveCount(1);
+  const schemas = await page.locator('script[type="application/ld+json"]').allTextContents();
+  const breadcrumb = schemas.map((text) => JSON.parse(text)).find((schema) => schema['@type'] === 'BreadcrumbList');
+  expect(breadcrumb?.itemListElement).toMatchObject([{ name: 'Home' }, { name: 'Events' }]);
   await page.locator('main a[href="/events/great-winter-hunt"]').click();
   await expect(trail.getByRole('link')).toHaveText(['Home', 'Events']);
   await trail.getByRole('link', { name: 'Events' }).click();
