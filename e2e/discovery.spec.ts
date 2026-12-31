@@ -291,3 +291,20 @@ test('tool abbreviations and category survive a visit and Back', async ({ page }
   await expect(cards).toHaveAttribute('href', '/map-planner');
   await expect(page).toHaveURL(/\/tools\?q=map\+planner$/);
 });
+
+test('userscripts keep working tag links and installation help beside the download', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/userscripts');
+  const main = page.locator('main');
+  await main.getByRole('link', { name: /Minluck and catch rate tool/ }).click();
+  await expect(main.getByRole('link', { name: /Install on Greasy Fork/ })).toHaveAttribute(
+    'href',
+    /^https:\/\/greasyfork\.org\/en\/scripts\/447193-/,
+  );
+  await expect(main.getByRole('link', { name: 'MouseHunt Improved' })).toHaveAttribute('href', '/mousehunt-improved');
+  await main.getByText('Userscript managers by browser').press('Enter');
+  await expect(main.getByText(/Allow User Scripts/)).toBeVisible();
+  await main.getByRole('link', { name: 'Stats', exact: true }).click();
+  await expect(page).toHaveURL(/userscripts\/tags\/stats$/);
+  await expect(main.getByRole('link', { name: /Minluck and catch rate tool/ })).toBeVisible();
+});

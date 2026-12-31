@@ -5,12 +5,11 @@ import { Resource } from '@/types';
 
 type ItemListProps = {
   items: Array<Resource>;
-  showtags?: boolean;
   /** Heading level for each row's title; pass 3 when the list sits under a section h2. */
   headingLevel?: 2 | 3;
   /** Hide the per-row category badge on pages that list a single category. */
   showCategory?: boolean;
-  /** Less space above, for a short list beneath a page's main tools (the home page). */
+  /** Less space above lists nested in a section. */
   compact?: boolean;
 };
 
@@ -18,13 +17,7 @@ type ItemListProps = {
  * Resources as one list of rows. They're links to read and pick from, so they
  * stack like the data tables elsewhere on the site rather than sitting in cards.
  */
-export function ItemList({
-  items,
-  showtags = false,
-  headingLevel = 2,
-  showCategory = true,
-  compact = false,
-}: ItemListProps) {
+export function ItemList({ items, headingLevel = 2, showCategory = true, compact = false }: ItemListProps) {
   if (!items.length) {
     return (
       <div className="mt-8 rounded-lg border border-dashed border-zinc-300 p-10 text-center text-sm text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
@@ -46,7 +39,7 @@ export function ItemList({
     >
       {items.map((item) => (
         <li key={item.id}>
-          <Item item={item} showtags={showtags} headingLevel={headingLevel} showCategory={showCategory} />
+          <Item item={item} headingLevel={headingLevel} showCategory={showCategory} />
         </li>
       ))}
     </ul>

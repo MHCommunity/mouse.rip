@@ -15,7 +15,7 @@ export const metadata = pageMetadata({
   path: '/userscripts',
 });
 
-export default async function Userscripts() {
+export default function Userscripts() {
   const items = getResourcesByCategory('userscript');
 
   return (
@@ -25,14 +25,13 @@ export default async function Userscripts() {
         title="MouseHunt userscripts"
         description={
           <>
-            Install scripts separately or get most features with{' '}
-            <PageLink href="/mousehunt-improved">MouseHunt Improved</PageLink>.
+            <PageLink href="/mousehunt-improved">MouseHunt Improved</PageLink> covers most of these features.
           </>
         }
         {...pageIcons['/userscripts']}
       />
       <UserscriptTagBar scripts={items} />
-      <ItemList items={items} showCategory={false} showtags />
+      <ItemList items={items} showCategory={false} />
     </>
   );
 }

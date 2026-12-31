@@ -59,7 +59,7 @@ export default async function UserscriptTagPage({ params }: { params: Promise<{ 
       <PageHeader icon={SwatchIcon} title={`${userscriptTagName(decoded)} userscripts`} />
 
       <UserscriptTagBar scripts={getResourcesByCategory('userscript')} current={decoded} />
-      <ItemList items={items} showCategory={false} showtags />
+      <ItemList items={items} showCategory={false} />
     </>
   );
 }

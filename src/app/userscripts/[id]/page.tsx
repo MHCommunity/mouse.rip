@@ -1,30 +1,24 @@
-import { HEADLINE_PANEL } from '@/components/panel';
 import { buttonVariants } from '@/components/ui/button';
 import { notFound } from 'next/navigation';
 
-import { getResourcesByCategory } from '@/lib/site-data';
-
-import React from 'react';
-
-import { ArrowRightIcon, SwatchIcon } from '@heroicons/react/20/solid';
+import { ArrowUpRightIcon, SwatchIcon } from '@heroicons/react/20/solid';
 import { Badge } from '@/components/badge';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { PageHeader } from '@/components/page-header';
 import { PageLink } from '@/components/page-link';
 import { Link } from '@/components/site-link';
+import { getResourcesByCategory } from '@/lib/site-data';
 import { pageMetadata, notFoundMetadata } from '@/seo';
 import { userscriptTagName, userscriptTagPages } from '@/lib/userscript-tags';
 
-/** Only userscripts get a page here; other resources share the same id space. */
-function getUserscript(id: string) {
-  return getResourcesByCategory('userscript').find((item) => item.category === 'userscript' && item.id === id);
-}
+const scripts = getResourcesByCategory('userscript').filter((item) => item.category === 'userscript');
+const tagPages = new Set(userscriptTagPages(scripts).map(({ tag }) => tag));
 
 export const dynamicParams = false;
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
-  const resolvedParams = await params;
-  const item = getUserscript(resolvedParams.id);
+  const { id } = await params;
+  const item = scripts.find((script) => script.id === id);
 
   if (!item) {
     return notFoundMetadata();
@@ -33,116 +27,81 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   return pageMetadata({
     title: `${item.name} userscript for MouseHunt`,
     description: item.description,
-    path: `/userscripts/${resolvedParams.id}`,
+    path: `/userscripts/${id}`,
   });
 }
 
 export function generateStaticParams() {
-  const paths: { id: string }[] = getResourcesByCategory('userscript').map((item) => ({
-    id: item.id,
-  }));
-
-  return paths;
+  return scripts.map(({ id }) => ({ id }));
 }
 
 export default async function UserscriptPage({ params }: { params: Promise<{ id: string }> }) {
-  const resolvedParams = await params;
+  const { id } = await params;
+  const item = scripts.find((script) => script.id === id);
+  if (!item) notFound();
 
-  if (!resolvedParams || !resolvedParams.id) {
-    notFound();
-  }
-
-  const item = getUserscript(resolvedParams.id);
-
-  if (!item) {
-    notFound();
-  }
-
-  const installLabel = item.source ? `Install via ${item.source}` : 'Install script';
-  const tagPages = new Set(userscriptTagPages(getResourcesByCategory('userscript')).map(({ tag }) => tag));
-
+  const source = item.source === 'GreasyFork' ? 'Greasy Fork' : item.source;
+  const tags = [...new Set(item.tags)].filter((tag) => tagPages.has(tag));
   return (
     <div className="max-w-3xl">
       <Breadcrumbs
         items={[{ name: 'Home', href: '/' }, { name: 'Userscripts', href: '/userscripts' }, { name: item.name }]}
       />
 
-      <div className="mt-6">
-        <PageHeader icon={SwatchIcon} title={item.name} description={item.description} />
-      </div>
-
-      {/* Tags */}
-      {item.tags && item.tags.length > 0 && (
+      <PageHeader icon={SwatchIcon} title={item.name} description={item.description} />
+      {tags.length > 0 && (
         <div className="flex flex-wrap gap-2">
-          {[...new Set(item.tags)].map((tag) =>
-            tagPages.has(tag) ? (
-              <Link
-                key={tag}
-                href={`/userscripts/tags/${encodeURIComponent(tag)}`}
-                className="group relative inline-flex rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              >
-                {/* At least 44×44px to tap on a touch screen. */}
-                <span className="touch-target" aria-hidden="true" />
-                <Badge color="zinc">{userscriptTagName(tag)}</Badge>
-              </Link>
-            ) : (
-              <Badge key={tag} color="zinc">
-                {userscriptTagName(tag)}
-              </Badge>
-            ),
-          )}
+          {tags.map((tag) => (
+            <Link
+              key={tag}
+              href={`/userscripts/tags/${encodeURIComponent(tag)}`}
+              className="group relative inline-flex rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              <span className="touch-target" aria-hidden="true" />
+              <Badge color="zinc">{userscriptTagName(tag)}</Badge>
+            </Link>
+          ))}
         </div>
       )}
 
       {item.mhImproved && (
         <p className="mt-6 text-sm/6 text-zinc-600 dark:text-zinc-400">
-          <PageLink href="/mousehunt-improved">MouseHunt Improved</PageLink> already includes this feature.
+          <PageLink href="/mousehunt-improved">MouseHunt Improved</PageLink> includes this feature.
         </p>
       )}
 
-      <div className="mt-6">
-        {/* The install page is another site, so a plain outbound link (the shared Button's link mode breaks prerendering). */}
-        <a href={item.url || '#'} target="_blank" rel="noopener noreferrer" className={buttonVariants()}>
-          {installLabel}
-          <ArrowRightIcon className="size-4" aria-hidden="true" />
+      <div className="mt-6 space-y-3 text-sm/6 wrap-anywhere text-(--muted)">
+        <a
+          href={item.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={buttonVariants({ className: 'max-w-full' })}
+        >
+          {source ? `Install on ${source}` : 'Install script'}
+          <ArrowUpRightIcon aria-hidden="true" />
           <span className="sr-only"> (opens in a new tab)</span>
         </a>
+        <p>You’ll need a userscript manager. Reload MouseHunt after installing the script.</p>
+        <details id="how-to-heading">
+          <summary className="cursor-pointer font-semibold text-(--plum)">Userscript managers by browser</summary>
+          <ul className="mt-2 list-disc space-y-2 pl-5">
+            <li>
+              <PageLink href="https://www.tampermonkey.net/">Tampermonkey</PageLink> for Chrome, Edge, or Firefox. In
+              Chrome and Edge, turn on Allow User Scripts in the extension’s details.
+            </li>
+            <li>
+              <PageLink href="https://violentmonkey.github.io/">Violentmonkey</PageLink> for Firefox, including{' '}
+              <PageLink href="https://play.google.com/store/apps/details?id=org.mozilla.firefox">
+                Firefox for Android
+              </PageLink>
+              .
+            </li>
+            <li>
+              <PageLink href="https://itunes.apple.com/us/app/userscripts/id1463298887">Userscripts</PageLink> for iOS.
+            </li>
+          </ul>
+        </details>
       </div>
-
-      <section
-        aria-labelledby="how-to-heading"
-        className={`mt-10 p-5 text-sm/6 text-zinc-700 sm:p-6 dark:text-zinc-300 ${HEADLINE_PANEL}`}
-      >
-        <h2 id="how-to-heading" className="text-lg font-semibold text-zinc-950 dark:text-white">
-          Installation
-        </h2>
-        <ol className="mt-3 list-inside list-decimal space-y-2">
-          <li>
-            Install a userscript manager.
-            <ul className="mt-1 ml-5 list-inside list-disc space-y-1">
-              <li>
-                Chrome or Edge: <PageLink href="https://www.tampermonkey.net/">Tampermonkey</PageLink>. In the
-                extension’s Details, turn on Allow User Scripts.
-              </li>
-              <li>
-                Firefox: <PageLink href="https://violentmonkey.github.io/">Violentmonkey</PageLink> or Tampermonkey.
-              </li>
-              <li>
-                Android:{' '}
-                <PageLink href="https://play.google.com/store/apps/details?id=org.mozilla.firefox">Firefox</PageLink>{' '}
-                with Violentmonkey.
-              </li>
-              <li>
-                iOS: <PageLink href="https://itunes.apple.com/us/app/userscripts/id1463298887">Userscripts</PageLink>.
-              </li>
-            </ul>
-          </li>
-          <li>
-            Select <strong className="font-semibold text-zinc-950 dark:text-white">{installLabel}</strong> above.
-          </li>
-          <li>Reload MouseHunt.</li>
-        </ol>
-      </section>
     </div>
   );
 }
