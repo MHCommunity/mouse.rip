@@ -5,7 +5,10 @@ test('a batch of golems shows its haul, the parts it is short, and the golems a 
   await page.goto('/golem-planner', { waitUntil: 'networkidle' });
   await hydrated(page);
   const results = page.locator('#results');
-  await expect(results.getByRole('heading')).toHaveText('Choose where to send your golems');
+  await expect(results.getByRole('heading')).toHaveText('Level 1 golem');
+  await expect(page.getByLabel('How many')).toBeHidden();
+  await expect(page.getByLabel('Heads')).toBeHidden();
+  await expect(page.getByLabel('Magical Holiday Hats')).toBeHidden();
 
   const destination = page.getByRole('combobox', { name: 'Send them to' });
   await destination.fill('Meadow');
@@ -38,14 +41,23 @@ test('a batch of golems shows its haul, the parts it is short, and the golems a 
 test('the reward track and level table follow what has been claimed and saved', async ({ page }) => {
   await page.goto('/golem-planner', { waitUntil: 'networkidle' });
   await hydrated(page);
-  await page.getByLabel('Golems claimed so far').fill('12');
+  await expect(page.getByLabel('Golems claimed so far')).toBeHidden();
   await page.getByText('Reward track milestones').click();
+  await page.getByLabel('Golems claimed so far').fill('12');
   const track = page.getByRole('region', { name: 'Reward track' });
   await expect(track.getByRole('row').filter({ hasText: 'Queso Quenched Cinnamon Tree Trap' })).toContainText(
     '3 golems to go',
   );
   await page.getByLabel('Reinforced Ice Shards you have').fill('264');
   await expect(page.getByText('Your shards raise your golems to level 10 (264 shards).')).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel('Golems claimed so far')).toBeVisible();
+  await expect(page.getByLabel('Golems claimed so far')).toHaveValue('12');
+  await page.getByLabel('Golems claimed so far').clear();
+  await expect(page.getByLabel('Golems claimed so far')).toBeFocused();
+  await page.getByLabel('Golem level', { exact: true }).fill('100');
+  await expect(page.getByLabel('Reinforced Ice Shards you have')).toBeHidden();
+  await expect(page.getByText(/Level 101 takes/)).toHaveCount(0);
 });
 
 test('Hailstone needs no destination', async ({ page }) => {

@@ -14,6 +14,7 @@ import {
   thClasses,
 } from '@/components/field-guide/calculator';
 import styles from '@/components/field-guide/calculator.module.css';
+import { useRevealFields } from '@/components/field-guide/use-reveal-fields';
 import { StartOver } from '@/components/field-guide/start-over';
 import { ItemPicker, type PickerOption } from '@/components/item-picker';
 import { PageLink } from '@/components/page-link';
@@ -118,21 +119,22 @@ export function GolemPlanner() {
       setEntries((current) => ({ ...current, [key]: value }));
 
   const location = GOLEM_LOCATIONS.find((row) => row.id === entries.location);
+  const rewardTrackRef = useRevealFields(entries.claimed !== undefined);
   const level = entries.level ?? 1;
   const owned: Parts = { heads: entries.heads ?? 0, torsos: entries.torsos ?? 0, limbs: entries.limbs ?? 0 };
   const hasParts = entries.heads !== undefined || entries.torsos !== undefined || entries.limbs !== undefined;
   const buildable = golemsFromParts(owned);
-  const golems = entries.golems ?? (hasParts ? buildable : 1);
-  const hats = Math.min(entries.hats ?? 0, golems);
-  const scarves = Math.min(entries.scarves ?? 0, golems);
+  const golems = location ? (entries.golems ?? (hasParts ? buildable : 1)) : 1;
+  const hats = location ? Math.min(entries.hats ?? 0, golems) : 0;
+  const scarves = location ? Math.min(entries.scarves ?? 0, golems) : 0;
   const short = partsShort(golems, owned);
   const missing = short.heads + short.torsos + short.limbs > 0;
   const stats = levelStats(level);
-  const haul = location ? batchHaul(location, level, golems, hats, scarves) : [];
+  const haul = location && entries.target ? batchHaul(location, level, golems, hats, scarves) : [];
   const hailstone = golems * stats.hailstone;
   const shardsBack = golems * stats.shards;
 
-  const title = location ? `${formatCount(golems, 'golem')} to ${location.name}` : 'Choose where to send your golems';
+  const title = location ? `${formatCount(golems, 'golem')} to ${location.name}` : `Level ${level} golem`;
 
   return (
     <>
@@ -140,33 +142,35 @@ export function GolemPlanner() {
         title={title}
         location={location?.slug ?? ''}
         figure={location ? formatCount(hailstone, 'Hailstone', 'Hailstone') : undefined}
-        message="Choose where to send your golems."
+        message={`${title}, ${hailstone} Hailstone and ${formatCount(shardsBack, 'Reinforced Ice Shard')}.`}
         breakdown={location ? 'Rewards per golem' : undefined}
         summary={
-          location ? (
-            <>
-              <Metrics
-                items={[
-                  ['Hailstone', formatNumber(hailstone)],
-                  ['Reinforced Ice Shards', formatNumber(shardsBack)],
-                  ['Winter Aura', formatCount(auraHours(golems, hats), 'hour')],
-                ]}
-              />
+          <>
+            <Metrics
+              items={[
+                ['Hailstone', formatNumber(hailstone)],
+                ['Reinforced Ice Shards', formatNumber(shardsBack)],
+                ['Winter Aura', formatCount(auraHours(golems, hats), 'hour')],
+              ]}
+            />
+            {location && (
               <p>
                 Level {formatNumber(level)} golems with {formatCount(level, 'Area Loot slot')} each
                 {hats > 0 && <>, {formatNumber(hats)} in a hat</>}
                 {scarves > 0 && <>, {formatNumber(scarves)} in a scarf</>}.
               </p>
-              {hasParts && entries.golems === undefined && <p>Your parts build {formatCount(buildable, 'golem')}.</p>}
-              {hasParts && missing && <p>You need {partsList(short)} more.</p>}
-              <p className={mutedClasses}>Each golem takes {formatCount(GOLEM.hunts, 'hunt')} to come back.</p>
-            </>
-          ) : null
+            )}
+            {location && hasParts && entries.golems === undefined && (
+              <p>Your parts build {formatCount(buildable, 'golem')}.</p>
+            )}
+            {location && hasParts && missing && <p>You need {partsList(short)} more.</p>}
+            <p className={mutedClasses}>Each golem takes {formatCount(GOLEM.hunts, 'hunt')} to come back.</p>
+          </>
         }
       >
         <form className="space-y-5" aria-label="Golem planner" onSubmit={(event) => event.preventDefault()}>
           <fieldset className={clsx(styles.panel, 'space-y-4')}>
-            <legend className={styles.legend}>Golems</legend>
+            <legend className="sr-only">Golems</legend>
             <ItemPicker
               label="Item you want"
               options={itemOptions}
@@ -176,14 +180,16 @@ export function GolemPlanner() {
               clearable
               clearLabel="No item"
             />
-            <NumberField
-              label="How many"
-              placeholder="0"
-              value={entries.wanted}
-              onChange={set('wanted')}
-              min={0}
-              max={MAX_COUNT}
-            />
+            {entries.target && (
+              <NumberField
+                label="How many"
+                placeholder="0"
+                value={entries.wanted}
+                onChange={set('wanted')}
+                min={0}
+                max={MAX_COUNT}
+              />
+            )}
             <ItemPicker
               label="Send them to"
               options={locationOptions}
@@ -200,82 +206,68 @@ export function GolemPlanner() {
                 min={1}
                 max={MAX_GOLEM_LEVEL}
               />
-              <NumberField
-                label="Golems to send"
-                placeholder={hasParts ? formatNumber(buildable) : '1'}
-                value={entries.golems}
-                onChange={set('golems')}
-                min={0}
-                max={MAX_COUNT}
-              />
-              <NumberField
-                label="Magical Holiday Hats"
-                placeholder="0"
-                value={entries.hats}
-                onChange={set('hats')}
-                min={0}
-                max={MAX_COUNT}
-              />
-              <NumberField
-                label="Magical Holiday Scarves"
-                placeholder="0"
-                value={entries.scarves}
-                onChange={set('scarves')}
-                min={0}
-                max={MAX_COUNT}
-              />
+              {location && (
+                <>
+                  {' '}
+                  <NumberField
+                    label="Golems to send"
+                    placeholder={hasParts ? formatNumber(buildable) : '1'}
+                    value={entries.golems}
+                    onChange={set('golems')}
+                    min={0}
+                    max={MAX_COUNT}
+                  />
+                  <NumberField
+                    label="Magical Holiday Hats"
+                    placeholder="0"
+                    value={entries.hats}
+                    onChange={set('hats')}
+                    min={0}
+                    max={MAX_COUNT}
+                  />
+                  <NumberField
+                    label="Magical Holiday Scarves"
+                    placeholder="0"
+                    value={entries.scarves}
+                    onChange={set('scarves')}
+                    min={0}
+                    max={MAX_COUNT}
+                  />
+                </>
+              )}{' '}
             </div>
           </fieldset>
-          <fieldset className={clsx(styles.panel, 'space-y-4')}>
-            <legend className={styles.legend}>Parts you have</legend>
-            <div className="grid grid-cols-3 gap-3">
-              <NumberField
-                label="Heads"
-                placeholder="0"
-                value={entries.heads}
-                onChange={set('heads')}
-                min={0}
-                max={MAX_COUNT}
-              />
-              <NumberField
-                label="Torsos"
-                placeholder="0"
-                value={entries.torsos}
-                onChange={set('torsos')}
-                min={0}
-                max={MAX_COUNT}
-              />
-              <NumberField
-                label="Limbs"
-                placeholder="0"
-                value={entries.limbs}
-                onChange={set('limbs')}
-                min={0}
-                max={MAX_COUNT}
-              />
-            </div>
-          </fieldset>
-          <fieldset className={clsx(styles.panel, 'space-y-4')}>
-            <legend className={styles.legend}>Goals</legend>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <NumberField
-                label="Golems claimed so far"
-                placeholder="0"
-                value={entries.claimed}
-                onChange={set('claimed')}
-                min={0}
-                max={MAX_COUNT}
-              />
-              <NumberField
-                label="Reinforced Ice Shards you have"
-                placeholder="0"
-                value={entries.shards}
-                onChange={set('shards')}
-                min={0}
-                max={MAX_COUNT}
-              />
-            </div>
-          </fieldset>
+          {location && (
+            <fieldset className={clsx(styles.panel, 'space-y-4')}>
+              <legend className={styles.legend}>Parts you have</legend>
+              <div className="grid grid-cols-3 gap-3">
+                <NumberField
+                  label="Heads"
+                  placeholder="0"
+                  value={entries.heads}
+                  onChange={set('heads')}
+                  min={0}
+                  max={MAX_COUNT}
+                />
+                <NumberField
+                  label="Torsos"
+                  placeholder="0"
+                  value={entries.torsos}
+                  onChange={set('torsos')}
+                  min={0}
+                  max={MAX_COUNT}
+                />
+                <NumberField
+                  label="Limbs"
+                  placeholder="0"
+                  value={entries.limbs}
+                  onChange={set('limbs')}
+                  min={0}
+                  max={MAX_COUNT}
+                />
+              </div>
+            </fieldset>
+          )}{' '}
           <StartOver
             value={saved}
             empty={sameEntries(entries, EMPTY)}
@@ -286,7 +278,7 @@ export function GolemPlanner() {
         </form>
       </CalculatorWorkspace>
 
-      {location && haul.length > 0 && entries.target && (
+      {entries.target && (
         <TargetSection
           location={location}
           level={level}
@@ -295,13 +287,20 @@ export function GolemPlanner() {
           planned={haul.find((line) => line.type === entries.target)}
         />
       )}
-      {!location && entries.target && (
-        <TargetSection location={undefined} level={level} target={entries.target} wanted={entries.wanted ?? 0} />
-      )}
       {location && <HaulTable location={location} level={level} golems={golems} hats={hats} scarves={scarves} />}
-      <LevelTable level={level} shards={entries.shards} shardsBack={stats.shards} />
-      <details className="mt-6">
+      <LevelTable level={level} shards={entries.shards} shardsBack={stats.shards} onShards={set('shards')} />
+      <details id="golem-track" className="mt-6" ref={rewardTrackRef}>
         <summary className="cursor-pointer font-semibold">Reward track milestones</summary>
+        <div className="mt-3 max-w-xs">
+          <NumberField
+            label="Golems claimed so far"
+            placeholder="0"
+            value={entries.claimed}
+            onChange={set('claimed')}
+            min={0}
+            max={MAX_COUNT}
+          />
+        </div>
         <RewardTrack claimed={entries.claimed ?? 0} sending={location ? golems : 0} />
       </details>
     </>
@@ -547,7 +546,17 @@ function TargetSection({
   );
 }
 
-function LevelTable({ level, shards, shardsBack }: { level: number; shards: number | undefined; shardsBack: number }) {
+function LevelTable({
+  level,
+  shards,
+  shardsBack,
+  onShards,
+}: {
+  level: number;
+  shards: number | undefined;
+  shardsBack: number;
+  onShards: (n: number | undefined) => void;
+}) {
   const reach = shards === undefined ? undefined : affordableLevel(level, shards);
   const last = Math.min(MAX_GOLEM_LEVEL, Math.max(level + 8, 10));
   const rows = [];
@@ -557,7 +566,19 @@ function LevelTable({ level, shards, shardsBack }: { level: number; shards: numb
       <h2 id="golem-levels" className={headingClasses}>
         Golem levels
       </h2>
-      {reach && (
+      {level < MAX_GOLEM_LEVEL && (
+        <div className="mt-3 max-w-xs">
+          <NumberField
+            label="Reinforced Ice Shards you have"
+            placeholder="0"
+            value={entries.shards}
+            onChange={onShards}
+            min={0}
+            max={MAX_COUNT}
+          />
+        </div>
+      )}
+      {level < MAX_GOLEM_LEVEL && reach && (
         <p className={clsx(mutedClasses, 'mt-2')}>
           {reach.level > level
             ? `Your shards raise your golems to level ${formatNumber(reach.level)} (${formatNumber(reach.spent)} shards).`
@@ -639,10 +660,7 @@ const STATUS = { claimed: 'Claimed', reached: 'With these golems' } as const;
 function RewardTrack({ claimed, sending }: { claimed: number; sending: number }) {
   const track = rewardTrack(claimed, sending);
   return (
-    <section className="mt-8" aria-labelledby="golem-track">
-      <h2 id="golem-track" className={headingClasses}>
-        Reward track
-      </h2>
+    <>
       <TableRegion label="Reward track" className="mt-4">
         <table className={tableClasses}>
           <thead className={headClasses}>
@@ -684,6 +702,6 @@ function RewardTrack({ claimed, sending }: { claimed: number; sending: number })
         Every milestone also gives 5 Festive Spirit (10 at the last), and the 25-golem milestone adds 10 Cerulean Frost
         Globe Cannonballs. Claim each reward by hand. From <PageLink href={SOURCES.rewardTrack}>MHWiki</PageLink>.
       </p>
-    </section>
+    </>
   );
 }
