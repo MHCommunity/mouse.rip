@@ -7,7 +7,11 @@ import { Breadcrumbs } from '@/components/breadcrumbs';
 import { adventures } from '@/lib/adventures';
 import { AdventureBook } from '@/components/adventure-book';
 import { JsonLd } from '@/components/json-ld';
-import { Link } from '@/components/site-link';
+import { Heading } from '@/components/heading';
+import { GameImage } from '@/components/game-image';
+import { categoryGroups } from '@/lib/item-category';
+import { TYPE_ART } from '../../type-art';
+import { CategoryList } from './category-list';
 
 import { compareCheeseNames } from '@/lib/cheese-order';
 import { getAllGameItems, getItemDrops, itemSlug, prepareGameData } from '@/lib/game-data';
@@ -16,10 +20,7 @@ import {
   classificationLabel,
   classificationName,
   itemDisplayName,
-  itemSubgroup,
   orderClassifications,
-  subgroupLabel,
-  subgroupsPresent,
 } from '@/lib/item-classifications';
 import { pageMetadata, ogCard, notFoundMetadata } from '@/seo';
 import { formatNumber } from '@/utils';
@@ -46,10 +47,19 @@ export function generateStaticParams() {
   return orderClassifications(present).map((type) => ({ type }));
 }
 
+const byName = new Intl.Collator('en', { numeric: true });
+
 function itemsOfType(type: string) {
   return getAllGameItems()
     .filter((item) => (item.classification || 'other') === type)
-    .sort(type === 'bait' ? compareCheeseNames : (a, b) => a.name.localeCompare(b.name));
+    .sort(
+      type === 'bait'
+        ? compareCheeseNames
+        : (a, b) => {
+            // Put named items before the long run of dated event chests.
+            return Number(/^\d{4} /.test(a.name)) - Number(/^\d{4} /.test(b.name)) || byName.compare(a.name, b.name);
+          },
+    );
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ type: string }> }) {
@@ -100,14 +110,9 @@ export default async function ItemTypePage({ params }: { params: Promise<{ type:
   const listed = new Set(book.map((entry) => entry.item.type));
   const others = type === 'adventure' ? items.filter((i) => !listed.has(i.type)) : [];
   const ordered = book.length ? [...book.map((entry) => entry.item), ...others] : items;
-  // The big types are split into the groups the game uses, each its own section.
-  const byGroup = new Map<string, typeof items>();
-  for (const item of items) {
-    const id = itemSubgroup(item);
-    if (id) byGroup.set(id, [...(byGroup.get(id) ?? []), item]);
-  }
-  const groups =
-    byGroup.size > 1 ? subgroupsPresent(type, byGroup.keys()).map((id) => ({ id, items: byGroup.get(id)! })) : null;
+  if (type === 'convertible')
+    await prepareGameData(['convertible-contents.json', 'map-relations.json', 'item-found-in.json']);
+  const art = TYPE_ART[type];
   // Weapons, bases, charms, and bait get a table with their stats, prices, and sources, which has its own search.
   const table = isGearKind(type) ? (
     <GearTable kind={type} rows={gearRows(type)} titles={type === 'trinket' ? [] : rankTitles()} />
@@ -136,93 +141,28 @@ export default async function ItemTypePage({ params }: { params: Promise<{ type:
 
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Items', href: '/items' }, { name: label }]} />
 
-      <PageHeader
-        title={label}
-        icon={CheeseIcon}
-        description={
-          !book.length &&
-          !table && (
-            <Link href={`/items?type=${type}`} className="font-semibold text-(--plum) underline underline-offset-2">
-              Search or filter
-            </Link>
-          )
-        }
-      />
-      {table ? (
-        table
-      ) : book.length > 0 ? (
-        <>
-          <AdventureBook entries={book} />
-          {others.length > 0 && (
-            <>
-              <h2 className="mt-8 section-title">Other adventures</h2>
-              <ItemColumns items={others} />
-            </>
-          )}
-        </>
-      ) : groups ? (
-        <>
-          <nav aria-label={`${label} by group`} className="mt-6 flex flex-wrap gap-2">
-            {groups.map(({ id, items: inGroup }) => (
-              <a
-                key={id}
-                href={`#${id}`}
-                className="rounded-full bg-zinc-100 px-3 py-1 text-sm font-medium text-zinc-700 transition hover:bg-pink-50 hover:text-pink-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-pink-950/40 dark:hover:text-pink-300"
-              >
-                {subgroupLabel(type, id)}
-                <span className="ml-1.5 text-xs font-normal tabular-nums">{formatNumber(inGroup.length)}</span>
-              </a>
-            ))}
-          </nav>
-          <div className="mt-7 space-y-8">
-            {groups.map(({ id, items: inGroup }) => (
-              <section key={id} id={id} aria-labelledby={`${id}-heading`} className="scroll-mt-4">
-                <h2 id={`${id}-heading`} className="section-title">
-                  {subgroupLabel(type, id)}
-                  <span className="ml-2 text-xs font-normal text-zinc-500 tabular-nums dark:text-zinc-400">
-                    {formatNumber(inGroup.length)}
-                  </span>
-                </h2>
-                <ItemColumns items={inGroup} />
-              </section>
-            ))}
-          </div>
-        </>
+      {art ? (
+        <header className="mb-5 flex items-center gap-3">
+          <GameImage src={itemImageUrl(art)} width={48} height={48} className="size-12 shrink-0 object-contain" />
+          <Heading className="min-w-0 wrap-anywhere">{label}</Heading>
+        </header>
       ) : (
-        <ItemColumns items={items} className="mt-8" />
+        <PageHeader title={label} icon={CheeseIcon} />
       )}
+      {table ??
+        (book.length ? (
+          <>
+            <AdventureBook entries={book} />
+            {others.length > 0 && (
+              <>
+                <h2 className="mt-8 section-title">Other adventures</h2>
+                <CategoryList label="Other adventures" groups={categoryGroups(type, others)} />
+              </>
+            )}
+          </>
+        ) : (
+          <CategoryList label={label} groups={categoryGroups(type, items)} />
+        ))}
     </div>
-  );
-}
-
-/**
- * The row styles are written once, on the list: a type can have 1,394 rows, and classes repeated on every link,
- * picture, and name were a third of the page.
- */
-const ROWS = [
-  '[&>li]:break-inside-avoid',
-  '[&_a]:flex [&_a]:items-center [&_a]:gap-2 [&_a]:py-1 [&_a]:text-sm [&_a]:text-zinc-600 [&_a]:transition',
-  '[&_a:hover]:text-pink-700 dark:[&_a]:text-zinc-400 dark:[&_a:hover]:text-pink-300',
-  '[&_img]:size-5 [&_img]:shrink-0 [&_img]:rounded [&_span]:wrap-anywhere',
-].join(' ');
-
-function ItemColumns({ items, className }: { items: ReturnType<typeof itemsOfType>; className?: string }) {
-  return (
-    <ul className={`${className ?? 'mt-3'} columns-1 gap-x-6 min-[28rem]:columns-2 sm:columns-3 lg:columns-4 ${ROWS}`}>
-      {items.map((item) => {
-        const slug = itemSlug(item.type);
-        return (
-          <li key={item.id}>
-            <Link href={`/items/${slug}`}>
-              {/* A plain image, not GameImage: at 20px there is no moving version to swap in, and a component in
-                  every row is a lot for the browser to start up. A missing icon leaves its space empty. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={itemImageUrl(slug)} alt="" loading="lazy" />
-              <span>{itemDisplayName(item)}</span>
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
   );
 }

@@ -33,6 +33,7 @@ import {
   itemDisplayName,
   orderClassifications,
 } from '../item-classifications';
+import { categoryDetail } from '../item-category';
 import { itemDetails } from '../item-details';
 import { formatChance, formatQuantity } from '../reward-values';
 import { origin } from './http';
@@ -824,7 +825,15 @@ export function catalogPages(): Page[] {
       '/items/type/' + type,
       classificationLabel(type),
       itemTypeTableMarkdown(type) ??
-        (list(items.filter((i) => i.classification === type).map(itemLink)) || 'No detailed records in this category.'),
+        (list(
+          items
+            .filter((i) => i.classification === type)
+            .map((item) => {
+              const { hint } = categoryDetail(item);
+              return hint ? itemLink(item) + ' (' + hint + ')' : itemLink(item);
+            }),
+        ) ||
+          'No detailed records in this category.'),
     );
   pages.push(...locationPages());
   pages.push(...eventPages());

@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 import ItemTypePage from '@/app/items/type/[type]/page';
+import { categoryDetail } from '@/lib/item-category';
 import { getAllGameItems } from '@/lib/game-data';
 
 import {
@@ -350,10 +351,19 @@ describe('type pages', () => {
     expect(bait).toContain('/reference/crafting?item=');
   });
 
+  test('only recorded rewards contribute a count', () => {
+    const detail = (type: string) => categoryDetail(getAllGameItems().find((item) => item.type === type)!);
+    expect(detail('birthday_gift_convertible').hint).toBeUndefined();
+    expect(detail('catacombs_treasure_chest_convertible').hint).toBe('10 listed rewards');
+    expect(detail('keepers_candle_map_piece').hint).toContain('Acolyte Realm');
+  });
+
   test('other types keep their lists', async () => {
     const html = await render('potion');
     expect(html).not.toContain('<table');
-    expect(html).toContain('[&amp;_a]:flex');
+    expect(html).toContain('/items/runic-cheese-potion');
+    expect(html).toContain('Makes Runic Cheese');
+    expect(await render('crafting_item')).toContain('Used in 11 recipes');
   });
 });
 

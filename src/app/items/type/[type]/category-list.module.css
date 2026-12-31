@@ -1,0 +1,57 @@
+.rows {
+  display: grid;
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--line);
+  box-shadow: var(--lift);
+}
+.rows a {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem 0.75rem 0.75rem;
+  background: var(--panel);
+  font-size: 0.875rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  outline-offset: -3px;
+}
+.rows a:hover {
+  background: var(--blush);
+  color: var(--plum);
+}
+.rows a::after {
+  content: '';
+  flex: none;
+  margin-left: auto;
+  width: 0.375rem;
+  height: 0.375rem;
+  border-top: 1px solid var(--muted);
+  border-right: 1px solid var(--muted);
+  transform: rotate(45deg);
+}
+.rows img {
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+  object-fit: contain;
+}
+.rows small {
+  display: block;
+  margin-top: 0.125rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+@media (width >= 40rem) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grid:has(> :last-child:nth-child(odd))::after {
+    content: '';
+    background: var(--panel);
+  }
+}

@@ -1,4 +1,5 @@
-import { expect, marketHistory, test } from './fixtures';
+import { hydrated } from './hydrated';
+import { expect, marketHistory, stubOutsideServices, test } from './fixtures';
 
 for (const viewport of [
   { name: 'desktop', width: 1280, height: 900 },
@@ -29,10 +30,47 @@ test("Special items split into the game's own groups", async ({ page }) => {
   await expect(page).toHaveURL(/sub=currency/);
 });
 
-test('a type page links to each of its groups', async ({ page }) => {
+test('a shared category search keeps its group and layout', async ({ page }) => {
   await page.goto('/items/type/stat');
-  const nav = page.getByRole('navigation', { name: /by group/ });
-  await expect(nav.getByRole('link')).not.toHaveCount(0);
+  await hydrated(page);
+  const groups = page.getByRole('group', { name: /by group/ });
+  const currency = groups.getByRole('button', { name: /Currency/ });
+  await currency.click();
+  await expect(page).toHaveURL(/sub=currency/);
+  await page.getByRole('button', { name: 'List', exact: true }).click();
+  const search = page.getByRole('searchbox', { name: 'Search special items' });
+  await search.fill('zzzzzz');
+  await expect(page.getByText('No matching items')).toBeVisible();
+  await page.reload();
+  await expect(currency).toHaveAttribute('aria-pressed', 'true');
+  await expect(search).toHaveValue('zzzzzz');
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await expect(page).toHaveURL('/items/type/stat?view=list');
+  await expect(page.locator('#currency')).toBeVisible();
+});
+
+test('category links and group anchors work without scripts', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    const page = await context.newPage();
+    await stubOutsideServices(page);
+    await page.goto('/items/type/stat');
+    await page
+      .getByRole('navigation', { name: /by group/ })
+      .getByRole('link', { name: /Currency/ })
+      .click();
+    await expect(page.locator('#currency')).toBeInViewport();
+    await expect(page.locator('#currency a[href^="/items/"]').first()).toBeVisible();
+  } finally {
+    await context.close();
+  }
+});
+
+test('potions can be found by what they make', async ({ page }) => {
+  await page.goto('/items/type/potion');
+  await hydrated(page);
+  await page.getByRole('searchbox', { name: 'Search potions' }).fill('Runic Cheese');
+  await expect(page.locator('main a[href="/items/runic-cheese-potion"]')).toContainText('Makes Runic Cheese');
 });
 
 test('a price shows its trend while the item is trading', async ({ page }) => {
