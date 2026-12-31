@@ -3,6 +3,18 @@ import { expect, test } from './fixtures';
 
 const slug = (id: string) => id.replaceAll('_', '-');
 
+test('only deeper pages show a breadcrumb trail', async ({ page }) => {
+  const trail = page.getByRole('navigation', { name: 'Breadcrumb' });
+  await page.goto('/events');
+  await expect(trail).toHaveCount(0);
+  await expect(page.locator('script[type="application/ld+json"]').filter({ hasText: 'BreadcrumbList' })).toHaveCount(1);
+  await page.locator('main a[href="/events/great-winter-hunt"]').click();
+  await expect(trail.getByRole('link')).toHaveText(['Home', 'Events']);
+  await trail.getByRole('link', { name: 'Events' }).click();
+  await expect(page).toHaveURL('/events');
+  await expect(trail).toHaveCount(0);
+});
+
 test('the directory omits retired events and keeps the other event links', async ({ page }) => {
   await page.goto('/events');
   await expect(page.getByRole('heading', { level: 1, name: 'Events' })).toBeVisible();

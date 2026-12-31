@@ -13,11 +13,9 @@ export type Crumb = {
   href?: string;
 };
 
-/**
- * Visible breadcrumb trail plus matching BreadcrumbList JSON-LD. The last item
- * is treated as the current page (rendered as text with aria-current).
- */
+/** The current page is read by screen readers but doesn't repeat the heading visually. */
 export function Breadcrumbs({ items }: { items: Crumb[] }) {
+  const homeOnly = items.length === 2 && items[0].href === '/';
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -30,38 +28,40 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
   };
 
   return (
-    <div className="mb-3 flex flex-wrap items-center justify-between gap-2 sm:mb-4">
-      <nav aria-label="Breadcrumb">
-        <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-zinc-500 dark:text-zinc-400">
-          {items.map((crumb, index) => {
-            const isLast = index === items.length - 1;
-            return (
-              <li key={`${crumb.name}-${index}`} className={isLast ? 'sr-only' : 'flex items-center gap-x-1.5'}>
-                {index > 0 && !isLast && (
-                  <Icon name="chevron-right" className="size-4 shrink-0 text-zinc-300 dark:text-zinc-600" />
-                )}
-                {crumb.href && !isLast ? (
-                  <Link
-                    href={crumb.href}
-                    className="inline-block rounded py-0.5 transition-colors hover:text-zinc-800 dark:hover:text-zinc-200"
-                  >
-                    {crumb.name}
-                  </Link>
-                ) : (
-                  <span
-                    aria-current={isLast ? 'page' : undefined}
-                    className="font-medium text-zinc-700 dark:text-zinc-300"
-                  >
-                    {crumb.name}
-                  </span>
-                )}
-              </li>
-            );
-          })}
-        </ol>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: scriptJson(jsonLd) }} />
-      </nav>
+    <>
+      {!homeOnly && (
+        <nav aria-label="Breadcrumb" className="mb-3 sm:mb-4">
+          <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-zinc-500 dark:text-zinc-400">
+            {items.map((crumb, index) => {
+              const isLast = index === items.length - 1;
+              return (
+                <li key={`${crumb.name}-${index}`} className={isLast ? 'sr-only' : 'flex items-center gap-x-1.5'}>
+                  {index > 0 && !isLast && (
+                    <Icon name="chevron-right" className="size-4 shrink-0 text-zinc-300 dark:text-zinc-600" />
+                  )}
+                  {crumb.href && !isLast ? (
+                    <Link
+                      href={crumb.href}
+                      className="inline-block rounded py-0.5 transition-colors hover:text-zinc-800 dark:hover:text-zinc-200"
+                    >
+                      {crumb.name}
+                    </Link>
+                  ) : (
+                    <span
+                      aria-current={isLast ? 'page' : undefined}
+                      className="font-medium text-zinc-700 dark:text-zinc-300"
+                    >
+                      {crumb.name}
+                    </span>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        </nav>
+      )}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: scriptJson(jsonLd) }} />
       <RememberPage name={items.at(-1)?.name ?? ''} />
-    </div>
+    </>
   );
 }
