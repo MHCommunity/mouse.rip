@@ -124,7 +124,7 @@ export function AttractedMice({
               {mice.map(({ type, name, spots: [best, ...others], href }) => (
                 <tr key={type}>
                   <td className="min-w-20 p-2 align-top wrap-anywhere sm:px-4">
-                    <Link href={'/mice/' + mouseSlug(type)} className="row-link">
+                    <Link href={'/mice/' + mouseSlug(type)} className="block min-h-6 w-fit py-0.5 row-link">
                       {name}
                     </Link>
                     {href && (
