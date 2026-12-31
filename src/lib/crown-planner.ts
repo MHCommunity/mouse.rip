@@ -394,6 +394,7 @@ export function groupByLocation(ranked: RankedSpot[], sort: CrownSort): Location
 }
 
 export interface BestSpot {
+  sample?: number;
   location: string;
   stage: string;
   cheese: string;
@@ -408,7 +409,14 @@ export function bestSpotByMouse(spots: SpotRates[]): Map<string, BestSpot> {
     for (const { weapon, mice } of spot.byWeapon) {
       for (const { type, perHunt } of mice) {
         if (perHunt > (best.get(type)?.perHunt ?? 0)) {
-          best.set(type, { location: spot.location, stage: spot.stage, cheese: spot.cheese, weapon, perHunt });
+          best.set(type, {
+            sample: spot.sample,
+            location: spot.location,
+            stage: spot.stage,
+            cheese: spot.cheese,
+            weapon,
+            perHunt,
+          });
         }
       }
     }

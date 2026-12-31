@@ -19,6 +19,10 @@ test('pasted catches and example gear rank spots, and the paste is kept after a 
   await page.getByRole('button', { name: /^Gold/ }).click();
   await expect(page.getByText(/mice short of a Gold crown/).first()).toBeVisible();
 
+  await expect(page.getByRole('row', { name: /Bionic Mouse/ }).first()).toContainText(
+    /Attraction sample: [\d,]+ hunts/,
+  );
+
   await page.reload();
   await hydrated(page, 'main textarea');
   await expect(page.getByLabel('Catch counts')).toHaveValue(/Glazy Mouse\t96/);

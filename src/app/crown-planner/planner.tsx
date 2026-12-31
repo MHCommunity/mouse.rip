@@ -289,7 +289,7 @@ export function Planner({
                 <p>
                   <strong className="text-(--ink)">{spotName(catalog, best)}</strong> and{' '}
                   {catalog.weapons.get(best.weapon)?.name}: {per100(best.catches)} catches per 100 hunts of mice short
-                  of a {target.name} crown.
+                  of a {target.name} crown. {sampleLabel(best.sample)}.
                 </p>
                 <Metrics
                   items={[
@@ -644,11 +644,7 @@ function WhereToHunt({
                     <td className={firstTdClasses}>
                       {spot.stage !== '-' && spot.stage + ', '}
                       {catalog.cheeseName.get(spot.cheese) ?? spot.cheese}
-                      <span className="cell-sub">
-                        {spot.sample
-                          ? formatNumber(spot.sample) + ' hunts' + (spot.sample < 100 ? ', small sample' : '')
-                          : 'Sample unknown'}
-                      </span>
+                      <span className="cell-sub">{sampleLabel(spot.sample)}</span>
                     </td>
                     <td className={leftTdClasses}>
                       <Link
@@ -705,6 +701,16 @@ function WhereToHunt({
   );
 }
 
+function sampleLabel(sample?: number) {
+  if (!sample) return 'Attraction sample unknown';
+  return (
+    'Attraction sample: ' +
+    formatNumber(sample) +
+    (sample === 1 ? ' hunt' : ' hunts') +
+    (sample < 100 ? ' (small sample)' : '')
+  );
+}
+
 function ClosestCrowns({ catalog, closest }: { catalog: Catalog; closest: ReturnType<typeof closestCrowns> }) {
   const [shown, setShown] = useState(MICE_SHOWN);
   if (!closest.length) return null;
@@ -750,9 +756,14 @@ function ClosestCrowns({ catalog, closest }: { catalog: Catalog; closest: Return
                 <td className={leftTdClasses}>{need.next.name}</td>
                 <td className={tdClasses}>{formatNumber(need.toNext)}</td>
                 <td className={leftTdClasses}>
-                  {spot
-                    ? spotName(catalog, spot) + ' (' + (catalog.weapons.get(spot.weapon)?.name ?? spot.weapon) + ')'
-                    : 'No data for your trap'}
+                  {spot ? (
+                    <>
+                      {spotName(catalog, spot)} ({catalog.weapons.get(spot.weapon)?.name ?? spot.weapon})
+                      <span className="cell-sub">{sampleLabel(spot.sample)}</span>
+                    </>
+                  ) : (
+                    'No data for your trap'
+                  )}
                 </td>
                 <td className={tdClasses}>{Number.isFinite(hunts) ? formatHunts(hunts) : ''}</td>
               </tr>
