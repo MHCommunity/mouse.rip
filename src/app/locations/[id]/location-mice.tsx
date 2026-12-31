@@ -1,12 +1,11 @@
 import { HEADLINE_PANEL } from '@/components/panel';
-import { PowerTypeSet } from '@/components/power-type';
 import 'server-only';
 
 import React from 'react';
 
 import { Link } from '@/components/site-link';
 
-import { ColorScaleBadge } from '@/components/color-scale-badge';
+import { LocalMinluck } from '@/components/local-minluck';
 import { GameImage } from '@/components/game-image';
 import { SectionHeading } from '@/components/section-heading';
 import { itemImageUrl, mouseImageUrl } from '@/lib/image-urls';
@@ -70,9 +69,19 @@ function MouseRow({ entry, detail }: { entry: LocationMouse; detail?: React.Reac
   const { mouse, slug, best, minluck } = entry;
   const requirement = encounterRequirement(mouse.type);
   return (
-    <LiveStageRow stage={best?.stage} className="flex items-center gap-3 px-3 py-2.5 sm:px-4">
+    <LiveStageRow
+      stage={best?.stage}
+      className="flex items-center gap-3 px-3 py-2.5 sm:px-4 @max-[17rem]/location:flex-col @max-[17rem]/location:items-start"
+    >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={mouseImageUrl(slug)} alt="" width={40} height={40} loading="lazy" className="stage-picture" />
+      <img
+        src={mouseImageUrl(slug)}
+        alt=""
+        width={40}
+        height={40}
+        loading="lazy"
+        className="stage-picture @max-[17rem]/location:hidden"
+      />
       <div className="min-w-0 flex-1">
         <Link href={`/mice/${slug}`} className="font-medium row-link">
           {mouse.name}
@@ -90,19 +99,7 @@ function MouseRow({ entry, detail }: { entry: LocationMouse; detail?: React.Reac
         )}
         {requirement && <p className="mt-1 text-sm">{requirement}</p>}
       </div>
-      <div className="flex shrink-0 flex-col items-end gap-0.5">
-        {minluck ? (
-          <>
-            <span className="sr-only">Minluck</span>
-            <ColorScaleBadge value={minluck.value} />
-            <span className="max-w-32 text-right text-xs text-zinc-600 sm:max-w-48 dark:text-zinc-400">
-              <PowerTypeSet types={minluck.types} />
-            </span>
-          </>
-        ) : (
-          <span className="text-sm text-zinc-600 dark:text-zinc-400">Minluck unknown</span>
-        )}
-      </div>
+      <LocalMinluck minluck={minluck} />
     </LiveStageRow>
   );
 }
@@ -126,7 +123,10 @@ function StageGroups({ groups }: { groups: StageGroup<LocationMouse>[] }) {
               </h3>
               {group.note && <p className="mt-0.5 text-xs text-zinc-600 dark:text-zinc-400">{group.note}</p>}
             </div>
-            <span aria-hidden="true" className="shrink-0 self-start text-xs text-zinc-600 dark:text-zinc-400">
+            <span
+              aria-hidden="true"
+              className="shrink-0 self-start text-xs text-zinc-600 @max-[17rem]/location:hidden dark:text-zinc-400"
+            >
               Minluck
             </span>
           </div>
@@ -189,7 +189,10 @@ export function LocationMice({
                     </span>
                   </h3>
                   {/* Each row reads its own "Minluck" to a screen reader. */}
-                  <span aria-hidden="true" className="shrink-0 text-xs text-zinc-600 dark:text-zinc-400">
+                  <span
+                    aria-hidden="true"
+                    className="shrink-0 text-xs text-zinc-600 @max-[17rem]/location:hidden dark:text-zinc-400"
+                  >
                     Minluck
                   </span>
                 </div>

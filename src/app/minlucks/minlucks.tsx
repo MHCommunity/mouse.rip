@@ -162,7 +162,7 @@ export function MinLucks({
       </div>
 
       {/* Tall enough for the footer to start off screen, so the list arriving doesn't push it down. */}
-      <div className="mt-4 min-h-svh">
+      <div className="@container/luck mt-4 min-h-svh wrap-anywhere">
         {loadFailed ? (
           <LoadFailed
             retry={() => {
@@ -203,7 +203,7 @@ export function MinLucks({
             {/* Column headings for sighted readers. Each row names its power for a screen reader. */}
             <div
               aria-hidden="true"
-              className="flex gap-3 border-b border-zinc-200 pb-1.5 text-xs font-medium text-zinc-600 dark:border-zinc-800 dark:text-zinc-400"
+              className="flex gap-3 border-b border-zinc-200 pb-1.5 text-xs font-medium text-zinc-600 @max-[31rem]/luck:hidden dark:border-zinc-800 dark:text-zinc-400"
             >
               <span className="flex-1 pl-15">Mouse</span>
               <span className={POWER_COLUMN}>Power</span>

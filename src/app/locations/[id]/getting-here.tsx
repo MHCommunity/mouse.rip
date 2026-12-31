@@ -23,8 +23,13 @@ export function GettingHere({ rank, items }: { rank?: Rank; items: { type: strin
             <dt className="text-xs text-(--muted)">Rank</dt>
             <dd className="mt-1">
               <Link href={rankHref(rank.id)} className={linkClass}>
-                <GameImage src={titleImageUrl(rank.id)} width={20} height={20} className="size-5 shrink-0" />
-                {rank.name} or higher
+                <GameImage
+                  src={titleImageUrl(rank.id)}
+                  width={20}
+                  height={20}
+                  className="size-5 shrink-0 @max-[15rem]/location:hidden"
+                />
+                <span>{rank.name} or higher</span>
               </Link>
             </dd>
           </div>

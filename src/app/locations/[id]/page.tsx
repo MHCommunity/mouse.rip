@@ -137,7 +137,8 @@ function regionFor(locationId: string) {
 
 /** Shares one timer fetch between the timer panel and the mice list's live stage. */
 function WithTimers({ enabled, children }: { enabled: boolean; children: React.ReactNode }) {
-  return enabled ? <TimersProvider>{children}</TimersProvider> : <>{children}</>;
+  const content = <div className="@container/location wrap-anywhere">{children}</div>;
+  return enabled ? <TimersProvider>{content}</TimersProvider> : content;
 }
 
 export default async function Location({ params }: { params: Promise<{ id: string }> }) {
@@ -235,7 +236,7 @@ export default async function Location({ params }: { params: Promise<{ id: strin
             width={54}
             height={54}
             loading="eager"
-            className="size-11 shrink-0 rounded-lg ring-1 ring-(--brass) sm:size-[54px]"
+            className="size-11 shrink-0 rounded-lg ring-1 ring-(--brass) sm:size-[54px] @max-[17rem]/location:hidden"
           />
           <Heading>{name}</Heading>
         </div>
@@ -366,7 +367,7 @@ export default async function Location({ params }: { params: Promise<{ id: strin
             </Link>
           </p>
           <div className={`mt-4 overflow-hidden ${HEADLINE_PANEL}`}>
-            <table className="w-full text-sm">
+            <table className="w-full text-sm @max-[21rem]/location:[&_thead]:sr-only @max-[21rem]/location:[&_tr]:grid">
               <thead className="border-b border-zinc-200 bg-zinc-50 text-left text-xs text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-400">
                 <tr>
                   <th scope="col" className="px-3 py-2 font-medium sm:px-4">

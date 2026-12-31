@@ -3,10 +3,9 @@ import 'server-only';
 import { MapPinIcon } from '@heroicons/react/20/solid';
 import React from 'react';
 
-import { ColorScaleBadge } from '@/components/color-scale-badge';
+import { LocalMinluck } from '@/components/local-minluck';
 import { GameImage } from '@/components/game-image';
 import { HEADLINE_PANEL } from '@/components/panel';
-import { PowerTypeSet } from '@/components/power-type';
 import { Link } from '@/components/site-link';
 import { formatAttractionRate } from '@/lib/attraction';
 import type { EventPlace } from '@/lib/events';
@@ -35,7 +34,7 @@ function CheeseName({ cheese }: { cheese: string | null }) {
 export function PlaceMice({ place, headingLevel = 3 }: { place: EventPlace; headingLevel?: 2 | 3 }) {
   const Title = `h${headingLevel}` as const;
   return (
-    <section className={`overflow-hidden ${HEADLINE_PANEL}`}>
+    <section className={`@container/location overflow-hidden wrap-anywhere ${HEADLINE_PANEL}`}>
       <div className="flex items-center justify-between gap-3 border-b border-zinc-200 px-3 py-2.5 sm:px-4 dark:border-zinc-800">
         <Title className="flex min-w-0 flex-wrap items-center gap-x-2 font-semibold">
           {place.href ? (
@@ -49,7 +48,10 @@ export function PlaceMice({ place, headingLevel = 3 }: { place: EventPlace; head
             {place.total} {place.total === 1 ? 'mouse' : 'mice'}
           </span>
         </Title>
-        <span aria-hidden="true" className="shrink-0 text-xs text-zinc-600 dark:text-zinc-400">
+        <span
+          aria-hidden="true"
+          className="shrink-0 text-xs text-zinc-600 @max-[17rem]/location:hidden dark:text-zinc-400"
+        >
           Minluck
         </span>
       </div>
@@ -60,7 +62,10 @@ export function PlaceMice({ place, headingLevel = 3 }: { place: EventPlace; head
           </div>
           <ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
             {group.mice.map(({ mouse, slug, best, minluck }) => (
-              <li key={mouse.id} className="flex items-center gap-3 px-3 py-2 sm:px-4">
+              <li
+                key={mouse.id}
+                className="flex items-center gap-3 px-3 py-2 sm:px-4 @max-[17rem]/location:flex-col @max-[17rem]/location:items-start"
+              >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={mouseImageUrl(slug)}
@@ -68,7 +73,7 @@ export function PlaceMice({ place, headingLevel = 3 }: { place: EventPlace; head
                   width={36}
                   height={36}
                   loading="lazy"
-                  className="size-9 shrink-0"
+                  className="size-9 shrink-0 @max-[17rem]/location:hidden"
                 />
                 <div className="min-w-0 flex-1">
                   <Link href={`/mice/${slug}`} className="font-medium row-link">
@@ -82,19 +87,7 @@ export function PlaceMice({ place, headingLevel = 3 }: { place: EventPlace; head
                     </div>
                   )}
                 </div>
-                <div className="flex shrink-0 flex-col items-end gap-0.5">
-                  {minluck ? (
-                    <>
-                      <span className="sr-only">Minluck</span>
-                      <ColorScaleBadge value={minluck.value} />
-                      <span className="max-w-32 text-right text-xs text-zinc-600 sm:max-w-48 dark:text-zinc-400">
-                        <PowerTypeSet types={minluck.types} />
-                      </span>
-                    </>
-                  ) : (
-                    <span className="text-sm text-zinc-600 dark:text-zinc-400">Minluck unknown</span>
-                  )}
-                </div>
+                <LocalMinluck minluck={minluck} />
               </li>
             ))}
           </ul>

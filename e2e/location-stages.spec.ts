@@ -90,3 +90,20 @@ test('area guides stay beside the applicable tool without promoting a pump for a
     if (location === 'queso-geyser') await expect(plan.locator('a[href="/queso-pump-calculator"]')).toHaveCount(0);
   }
 });
+
+test('large text keeps travel requirements and mouse stats on screen', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 780 });
+  for (const path of ['/locations/fort-rox', '/locations/meadow', '/minlucks?q=Warmonger']) {
+    await page.goto(path);
+    await page.addStyleTag({ content: ':root { font-size: 200% !important }' });
+    const row = page
+      .locator(path.startsWith('/locations/') ? '#local-mice li' : 'main li:has(a[href="/mice/desert-boss"])')
+      .first();
+    await row.scrollIntoViewIfNeeded();
+    await expect(row.locator('.minluck-badge').first()).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    const name = await row.locator('a[href^="/mice/"]').first().boundingBox();
+    const badge = await row.locator('.minluck-badge').first().boundingBox();
+    expect(badge!.y).toBeGreaterThanOrEqual(name!.y + name!.height);
+  }
+});

@@ -19,7 +19,12 @@ export function MinluckPowerRow({ mouse, power }: { mouse: SlimMouse & { power?:
 
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-zinc-100 py-2.5 [contain-intrinsic-size:auto_72px] [content-visibility:auto] last:border-b-0 dark:border-zinc-800">
-      <GameImage src={mouseImageUrl(mouse.type)} width={48} height={48} className="size-12 shrink-0" />
+      <GameImage
+        src={mouseImageUrl(mouse.type)}
+        width={48}
+        height={48}
+        className="size-12 shrink-0 @max-[15rem]/luck:hidden"
+      />
       <div className="min-w-0 flex-1">
         <Link
           href={`/mice/${mouse.type.replaceAll('_', '-')}`}
@@ -34,20 +39,25 @@ export function MinluckPowerRow({ mouse, power }: { mouse: SlimMouse & { power?:
           </div>
         )}
       </div>
-      <div className={`${POWER_COLUMN} text-sm text-zinc-700 tabular-nums dark:text-zinc-300`}>
-        <span className="sr-only">Power </span>
+      <div
+        className={`${POWER_COLUMN} text-sm text-zinc-700 tabular-nums @max-[31rem]/luck:w-full @max-[31rem]/luck:text-left dark:text-zinc-300`}
+      >
+        <span className="sr-only @max-[31rem]/luck:not-sr-only">Power </span>
         {mouse.power ? formatNumber(mouse.power) : <span className="text-zinc-600 dark:text-zinc-400">Unknown</span>}
       </div>
-      <dl className="flex max-w-[50%] min-w-0 flex-col items-end gap-1">
+      <dl className="flex max-w-[50%] min-w-0 flex-col items-end gap-1 @max-[31rem]/luck:w-full @max-[31rem]/luck:max-w-full">
         {rows.length === 0 ? (
           <dd className="text-sm text-zinc-600 dark:text-zinc-400">No data</dd>
         ) : (
           rows.map((row) => (
-            <div key={row.value} className="flex items-center gap-2">
-              <dt className="text-right text-sm text-pretty text-zinc-700 dark:text-zinc-300">
+            <div
+              key={row.value}
+              className="flex items-center gap-2 @max-[31rem]/luck:w-full @max-[31rem]/luck:justify-between"
+            >
+              <dt className="text-right text-sm text-pretty text-zinc-700 @max-[31rem]/luck:min-w-0 @max-[31rem]/luck:text-left dark:text-zinc-300">
                 <PowerTypeSet types={row.types} />
               </dt>
-              <dd>
+              <dd className="shrink-0">
                 <ColorScaleBadge value={row.value} />
               </dd>
             </div>
