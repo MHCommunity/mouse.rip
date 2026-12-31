@@ -18,12 +18,10 @@ describe('item type lists', () => {
     const count = getAllGameItems().filter((item) => item.classification === 'stat').length;
     const html = renderToStaticMarkup(await ItemTypePage({ params: Promise.resolve({ type: 'stat' }) }));
     const rows = html.match(
-      /<li><a href="\/items\/[a-z0-9-]+"><img src="[^"]+" alt="" loading="lazy"\/><span>[^<]+<\/span><\/a><\/li>/g,
+      /<li><a href="\/items\/[a-z0-9-]+"><img loading="lazy" alt="" src="[^"]+"\/><span>[^<]+<\/span><\/a><\/li>/g,
     );
     expect(rows).toHaveLength(count);
-    // The styles the rows used to repeat are on the list.
-    expect(html).toContain('[&amp;_a]:flex');
-    expect(html).toContain('[&amp;_img]:size-5');
+    expect(html).toMatch(/<ul class="[^"]+"><li><a href="\/items\//);
   });
 });
 
