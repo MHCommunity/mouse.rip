@@ -42,6 +42,7 @@ export type IndexedMouse = SlimMouse & {
     charm?: string;
     rate: number;
     hunts?: number | null;
+    source?: 'mhct' | 'mh-tools';
     inferredFromCharm?: boolean;
   };
 };

@@ -106,7 +106,7 @@ export function results(kind: Exclude<Lookup, 'loot'>, data: unknown): DataSet {
     const parsed = rows(data).map((row) => ({ ...hunt(row), rate: rate(row.rate, 10_000) }));
     return {
       title: 'Attraction by location',
-      note: 'Each result covers at least 100 hunts. The margin of error uses a 95% confidence level.',
+      note: 'MHCT results use the selected period and at least 100 hunts. Profiles also use MH-Tools samples. Margins use 95% confidence.',
       columns: ['Location', 'Stage', 'Cheese', 'Attraction %', 'Margin of error %', 'Hunts'],
       sort: 3,
       rows: parsed.map((r) => [

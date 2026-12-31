@@ -192,6 +192,7 @@ describe('best spot', () => {
             page.inferredFromCharm !== index.inferredFromCharm ||
             page.stage !== (index.stage ?? null) ||
             page.charm !== (index.charm ?? null) ||
+            page.source !== index.source ||
             page.total_hunts !== index.hunts
           : Boolean(page) !== Boolean(index)
       ) {
@@ -205,7 +206,7 @@ describe('best spot', () => {
     const stale = (miceSearch as { id: number; name: string; best?: { location: string; rate: number } }[]).filter(
       (mouse) => {
         const expected = bestSpot(attraction[mouse.id] ?? []);
-        return expected?.location !== mouse.best?.location || expected?.rate !== mouse.best?.rate;
+        return JSON.stringify(expected) !== JSON.stringify(mouse.best);
       },
     );
     expect(stale.map((mouse) => mouse.name)).toEqual([]);

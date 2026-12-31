@@ -421,7 +421,7 @@ export function MapPlanner({
                         </span>{' '}
                         means no other spot in this plan attracts that mouse.
                       </li>
-                      <li>An asterisk means MHCT recorded fewer than {formatNumber(MIN_HUNTS)} attractions.</li>
+                      <li>An asterisk marks fewer than {formatNumber(MIN_HUNTS)} attractions.</li>
                       {plan.weighted ? (
                         <>
                           <li>“Per hunt” is your chance to catch any listed mouse.</li>
@@ -661,7 +661,7 @@ function SetupCard({
             title={[
               entry.onlyHere ? 'The only location in this plan for this mouse' : '',
               entry.hunts !== null && fewHunts(entry.hunts)
-                ? `Only ${formatCount(entry.hunts, 'attraction')} recorded on MHCT`
+                ? `Only ${formatCount(entry.hunts, 'attraction')} recorded`
                 : '',
             ]
               .filter(Boolean)

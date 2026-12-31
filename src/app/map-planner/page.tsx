@@ -18,8 +18,7 @@ import { MapPlanner, MapPlannerFromUrl, type EstimatorIds } from './map-planner'
 
 const tool = {
   title: 'MouseHunt treasure map planner',
-  description:
-    'Compare MHCT attraction rates by location, cheese, and charm for the mice on your MouseHunt treasure map.',
+  description: 'Compare attraction rates by location, cheese, and charm for the mice on your MouseHunt treasure map.',
   path: '/map-planner',
 };
 
@@ -67,7 +66,8 @@ export default function MapPlannerPage() {
         description={
           <>
             Paste your remaining mice to find shared hunting spots. Attraction rates from{' '}
-            <PageLink href="https://www.mhct.win/">MHCT</PageLink>.
+            <PageLink href="https://www.mhct.win/">MHCT</PageLink> and{' '}
+            <PageLink href="https://github.com/tsitu/MH-Tools">MH-Tools</PageLink>.
           </>
         }
         {...pageIcons['/map-planner']}

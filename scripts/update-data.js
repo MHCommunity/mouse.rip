@@ -784,6 +784,7 @@ export const bestSpot = (all) => {
     rate: pick.rate,
     // Null for MH-Tools rates, which publish no sample size.
     hunts: pick.total_hunts ?? null,
+    source: pick.source,
     ...(pick.inferredFromCharm && { inferredFromCharm: true }),
   };
 };
@@ -995,6 +996,7 @@ const updateRelationalData = async (items, mice) => {
         // In hundredths of a percent, as MHCT reports it.
         rate: Math.round(mouse.rate * 100),
         total_hunts: population.sample_size ?? null,
+        source: population.source,
       });
     }
   }

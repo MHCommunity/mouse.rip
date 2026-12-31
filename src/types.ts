@@ -383,6 +383,7 @@ export interface SetupLoot {
 
 /** Where a mouse is attracted, and how often. `rate` is in hundredths of a percent. */
 export interface AttractionRow {
+  source?: 'mhct' | 'mh-tools';
   /** The displayed no-charm rate comes from hunts with a charm that doesn't affect attraction. */
   inferredFromCharm?: boolean;
   location: string;

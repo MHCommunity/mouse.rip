@@ -12,13 +12,14 @@ export function measuredFirst(a: { sample?: number }, b: { sample?: number }) {
   return Number(wellSampled(b.sample)) - Number(wellSampled(a.sample));
 }
 
-type Evidence = Pick<AttractionRow, 'total_hunts' | 'inferredFromCharm'>;
+type Evidence = Pick<AttractionRow, 'total_hunts' | 'inferredFromCharm' | 'source'>;
 
-export function attractionEvidence({ total_hunts: count, inferredFromCharm }: Evidence) {
+export function attractionEvidence({ total_hunts: count, inferredFromCharm, source }: Evidence) {
   const size = !count
     ? 'Sample size unknown'
     : `${count.toLocaleString('en-US')} ${count === 1 ? 'attraction' : 'attractions'}${wellSampled(count) ? '' : ' (small sample)'}`;
-  return size + (inferredFromCharm ? ', inferred from charm hunts' : '');
+  const provider = source === 'mhct' ? 'MHCT' : source === 'mh-tools' ? 'MH-Tools' : '';
+  return size + (provider ? ' (' + provider + ')' : '') + (inferredFromCharm ? ', inferred from charm hunts' : '');
 }
 
 /** Prefer a directly measured setup. A charm-derived sample can stand in for a missing row. */

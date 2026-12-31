@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { bestAttractionRow, withoutIrrelevantCharms } from '@/lib/attraction';
+import { attractionEvidence, bestAttractionRow, withoutIrrelevantCharms } from '@/lib/attraction';
 import type { AttractionRow } from '@/types';
 
 const row = (
@@ -55,4 +55,12 @@ describe('withoutIrrelevantCharms', () => {
       { ...row(null, 600, 500, 'Gouda Cheese'), inferredFromCharm: true },
     ]);
   });
+});
+
+test('a source without a count is unknown, distinct from a measured small sample', () => {
+  expect(attractionEvidence({ total_hunts: 0, source: 'mh-tools' })).toBe('Sample size unknown (MH-Tools)');
+  expect(attractionEvidence({ total_hunts: 15, source: 'mhct', inferredFromCharm: true })).toMatch(
+    /15 attractions.*small sample.*MHCT.*inferred/,
+  );
+  expect(attractionEvidence({ total_hunts: 6249, source: 'mh-tools' })).toBe('6,249 attractions (MH-Tools)');
 });
