@@ -214,6 +214,17 @@ describe('groupMiceByStage', () => {
     ]);
   });
 
+  test('a charm-only record names the required charm and never counts as every stage', () => {
+    const groups = groupMiceByStage('Seasonal Garden', [
+      {
+        name: 'Charmed Mouse',
+        rows: ['Winter', 'Spring'].map((stage) => ({ ...row(stage, 200), charm: 'Scholar Charm' })),
+      },
+    ])!;
+    expect(groups[0].kind).toBe('stage');
+    expect(groups[0].entries[0].best?.charm).toBe('Scholar Charm');
+  });
+
   test('a location without stage records is left to the cheese grouping', () => {
     expect(groupMiceByStage('Meadow', [{ name: 'Glazy Mouse', rows: [] }])).toBeUndefined();
   });

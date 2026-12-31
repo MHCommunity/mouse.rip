@@ -3,27 +3,16 @@ import 'server-only';
 import miceRegions from '@/data/generated/mice-regions.json';
 import shops from '@/data/generated/shops.json';
 import { adventures, type Adventure } from './adventures';
-import { bestAttractionRow } from './attraction';
-import { compareCheeseOrder } from './cheese-order';
 import { EVENT_AREAS, eventAreaPath, type EventArea } from './event-locations';
 import { type GameEvent, eventsForItem, eventsForMouse } from './event-records';
-import {
-  getAllGameItems,
-  getAllMice,
-  getGameItemBySlug,
-  getMouseAttraction,
-  getMouseMaps,
-  itemSlug,
-  mouseSlug,
-} from './game-data';
+import { getAllGameItems, getAllMice, getGameItemBySlug, getMouseMaps, itemSlug } from './game-data';
 import { GUIDE_BODIES, type GuideMention } from './guide-mentions';
 import { headingSlug } from './heading-id';
 import { CLASSIFICATION_ORDER, classificationLabel } from './item-classifications';
 import { isRetiredMap } from './mouse-maps';
 import { PAST_SOURCE_EVENTS, pastSourcesForEvent, type PastSourceEvent } from './past-sources';
-import { minlucksByValue } from './power-types';
 import { getLocations, getOnSiteGuides } from './site-data';
-import type { CheeseGroup, LocationMouse } from './location-details';
+import { miceByCheese, type CheeseGroup } from './location-details';
 import type { GameItem, MiceRegion, Mouse } from '@/types';
 
 /** The mice in an event's mouse subgroup, in the game's order. */
@@ -41,42 +30,6 @@ export function eventAreas(event: GameEvent): EventArea[] {
 export function eventLocations(event: GameEvent): { id: string; name: string }[] {
   const pages = getLocations().flatMap((region) => region.locations);
   return (event.locations ?? []).flatMap((id) => pages.find((page) => page.id === id) ?? []);
-}
-
-/**
- * Mice grouped by the cheese that attracts each best at a location, as location pages show them: common cheeses
- * first, then bigger groups, then mice with no attraction data there.
- */
-export function miceByCheese(mice: Mouse[], attractionName: string): CheeseGroup[] {
-  const rows = mice.map<LocationMouse>((mouse) => ({
-    mouse,
-    slug: mouseSlug(mouse.type),
-    best: bestAttractionRow(
-      getMouseAttraction(mouse.id).filter((row) => row.location === attractionName && row.charm === null),
-    ),
-    minluck: minlucksByValue(mouse.minlucks)[0],
-  }));
-  const byCheese = new Map<string | null, LocationMouse[]>();
-  for (const row of rows) {
-    const key = row.best?.cheese ?? null;
-    byCheese.set(key, [...(byCheese.get(key) ?? []), row]);
-  }
-  return [...byCheese.entries()]
-    .map(([cheese, entries]) => ({
-      cheese,
-      mice: entries.sort(
-        (a, b) => (b.best?.rate ?? 0) - (a.best?.rate ?? 0) || a.mouse.name.localeCompare(b.mouse.name),
-      ),
-    }))
-    .sort((a, b) => {
-      if (a.cheese === null) return 1;
-      if (b.cheese === null) return -1;
-      return (
-        compareCheeseOrder(a.cheese, b.cheese) ||
-        b.mice.length - a.mice.length ||
-        (b.mice[0].best?.rate ?? 0) - (a.mice[0].best?.rate ?? 0)
-      );
-    });
 }
 
 const regions = miceRegions as MiceRegion[];

@@ -1,5 +1,6 @@
 import { formatCount, formatNumber } from '@/utils';
-import { formatAttractionRate } from './attraction';
+import { encounterRequirement } from './encounter';
+import { attractionEvidence, formatAttractionRate } from './attraction';
 import { join, link, list, mouseLink } from './agents/markdown';
 import { cheeseSlug } from './location-details';
 import { getLocationMiceByStage } from './location-stage-mice';
@@ -14,7 +15,7 @@ export function locationStageMiceMarkdown(locationName: string, total: number): 
   if (!groups || total === 0) return;
   return join(
     '## ' + formatCount(total, 'mouse', 'mice') + ' found here',
-    'Grouped by the stage that attracts each mouse best here without a charm, in game order. [Full minluck table](/minlucks)',
+    'Each mouse appears once, in stage order. [Full minluck table](/minlucks)',
     ...groups.map((group) =>
       join(
         '### ' + group.name + ' (' + formatCount(group.entries.length, 'mouse', 'mice') + ')',
@@ -25,13 +26,15 @@ export function locationStageMiceMarkdown(locationName: string, total: number): 
               mouseLink(mouse),
               best &&
                 formatAttractionRate(best.rate) +
-                  ' attraction with ' +
+                  ' of attractions with ' +
                   link(best.cheese, cheeseSlug(best.cheese) && '/items/' + cheeseSlug(best.cheese)),
+              best?.charm,
               best?.stage && best.stage !== group.name && best.stage,
-              best?.total_hunts && formatCount(best.total_hunts, 'hunt'),
+              best && attractionEvidence(best),
               minluck
                 ? 'minluck ' + formatNumber(minluck.value) + ' (' + powerTypeSetLabel(minluck.types) + ')'
                 : 'minluck unknown',
+              encounterRequirement(mouse.type),
             ]
               .filter(Boolean)
               .join(', '),

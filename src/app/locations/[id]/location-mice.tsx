@@ -10,7 +10,8 @@ import { ColorScaleBadge } from '@/components/color-scale-badge';
 import { GameImage } from '@/components/game-image';
 import { SectionHeading } from '@/components/section-heading';
 import { itemImageUrl, mouseImageUrl } from '@/lib/image-urls';
-import { formatAttractionRate } from '@/lib/attraction';
+import { encounterRequirement } from '@/lib/encounter';
+import { attractionEvidence, formatAttractionRate, wellSampled } from '@/lib/attraction';
 import { cheeseSlug, getLocationMiceByCheese, type CheeseGroup, type LocationMouse } from '@/lib/location-details';
 import { getLocationMiceByStage, type StageGroup } from '@/lib/location-stage-mice';
 import {
@@ -51,7 +52,7 @@ function StageDetail({ entry, group }: { entry: LocationMouse; group: StageGroup
   const slug = cheeseSlug(best.cheese);
   return (
     <div className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">
-      <span className="tabular-nums">{formatAttractionRate(best.rate)}</span> attraction with{' '}
+      <span className="tabular-nums">{formatAttractionRate(best.rate)}</span> of attractions with{' '}
       {slug ? (
         <Link href={`/items/${slug}`} className="link-dotted">
           {best.cheese}
@@ -59,6 +60,7 @@ function StageDetail({ entry, group }: { entry: LocationMouse; group: StageGroup
       ) : (
         best.cheese
       )}
+      {best.charm && ` and ${best.charm}`}
       {best.stage && best.stage !== group.name && <LiveStageLabel stage={best.stage} />}
     </div>
   );
@@ -66,6 +68,7 @@ function StageDetail({ entry, group }: { entry: LocationMouse; group: StageGroup
 
 function MouseRow({ entry, detail }: { entry: LocationMouse; detail?: React.ReactNode }) {
   const { mouse, slug, best, minluck } = entry;
+  const requirement = encounterRequirement(mouse.type);
   return (
     <LiveStageRow stage={best?.stage} className="flex items-center gap-3 px-3 py-2.5 sm:px-4">
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -77,10 +80,15 @@ function MouseRow({ entry, detail }: { entry: LocationMouse; detail?: React.Reac
         {detail ??
           (best && (
             <div className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">
-              <span className="tabular-nums">{formatAttractionRate(best.rate)}</span> attraction
+              <span className="tabular-nums">{formatAttractionRate(best.rate)}</span> of attractions
+              {best.charm && ` with ${best.charm}`}
               {best.stage && <LiveStageLabel stage={best.stage} />}
             </div>
           ))}
+        {best && (!wellSampled(best.total_hunts) || best.inferredFromCharm) && (
+          <p className="text-xs text-(--muted)">{attractionEvidence(best)}</p>
+        )}
+        {requirement && <p className="mt-1 text-sm">{requirement}</p>}
       </div>
       <div className="flex shrink-0 flex-col items-end gap-0.5">
         {minluck ? (
@@ -166,9 +174,7 @@ export function LocationMice({
 
         {stageGroups ? (
           <>
-            <p className="mb-3 text-sm text-(--muted)">
-              Each mouse appears once, with its best recorded stage when known. It may visit other stages.
-            </p>
+            <p className="mb-3 text-sm text-(--muted)">Each mouse appears once, even if it visits several stages.</p>
             <StageGroups groups={stageGroups} />
           </>
         ) : (

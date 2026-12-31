@@ -26,11 +26,11 @@ const HEADINGS: Record<Exclude<StageGroupKind, 'stage'>, { name: string; note?: 
 };
 
 /**
- * Every mouse at a staged location, each listed once under the stage group that attracts it best without a charm,
+ * Every mouse at a staged location, each listed once under its best recorded stage group,
  * in game order. A mouse recorded in every group goes under "Every stage" instead, so it doesn't make one stage
  * look like the place for it. Returns undefined for a location without stage records.
  *
- * `rows` are the mouse's attraction rows; only charm-free rows at this location count.
+ * `rows` are the mouse's attraction rows; use charm-only records when no plain sample exists.
  */
 export function groupMiceByStage<T extends { name: string; rows: AttractionRow[] }>(
   location: string,
@@ -39,9 +39,13 @@ export function groupMiceByStage<T extends { name: string; rows: AttractionRow[]
   if (!hasStageData(location)) return;
 
   const placed = mice.map(({ rows, ...entry }) => {
-    const here = rows.filter((row) => row.location === location && row.charm === null);
+    const local = rows.filter((row) => row.location === location);
+    const plain = local.filter((row) => !row.charm);
+    const here = plain.length ? plain : local;
     const staged = here.filter((row) => stageInfo(location, row.stage));
-    const groups = new Set(staged.filter(trusted).map((row) => stageInfo(location, row.stage)!.group));
+    const groups = new Set(
+      staged.filter((row) => !row.charm && trusted(row)).map((row) => stageInfo(location, row.stage)!.group),
+    );
     return { entry, here, staged, groups };
   });
   const allGroups = new Set(placed.flatMap(({ staged }) => staged.map((row) => stageInfo(location, row.stage)!.group)));
@@ -90,7 +94,7 @@ export function getLocationMiceByStage(locationName: string): StageGroup<Locatio
       mouse,
       slug: mouseSlug(mouse.type),
       minluck: minlucksByValue(mouse.minlucks)[0],
-      rows: getMouseAttraction(mouse.id),
+      rows: getMouseAttraction(mouse.id, locationName),
     })),
   );
 }

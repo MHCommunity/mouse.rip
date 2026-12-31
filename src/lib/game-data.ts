@@ -285,10 +285,13 @@ export function getItemsForEnvironment(environmentId: string): GameItem[] {
 
 const getAttraction = lazy(() => readJson<Record<string, AttractionRow[]>>('mice-attraction.json'));
 
-/** Where a mouse is attracted and how often, best rate first (from MHCT and MH-Tools), naming a charm only where it changes attraction. */
-/** Where a mouse is attracted, leaving out closed event areas when it lives anywhere else. */
-export function getMouseAttraction(mouseId: number): AttractionRow[] {
-  return attractionRows(getAttraction()[String(mouseId)] ?? []);
+/**
+ * A general lookup prefers open areas. On a specific area's page, scope the records
+ * first so the archive keeps its own hunts even when the mouse lives elsewhere too.
+ */
+export function getMouseAttraction(mouseId: number, location?: string): AttractionRow[] {
+  const rows = getAttraction()[String(mouseId)] ?? [];
+  return attractionRows(location ? rows.filter((row) => row.location === location) : rows);
 }
 
 const getMouseMapRows = lazy(() => readJson<Record<string, MouseMapRow[]>>('mouse-maps.json'));

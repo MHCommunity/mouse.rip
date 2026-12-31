@@ -16,7 +16,7 @@ test('a staged location lists its mice by stage in game order, with how to reach
   await expect(
     page
       .locator('#local-mice')
-      .getByText(/attraction with/)
+      .getByText(/of attractions with/)
       .first(),
   ).toBeVisible();
 });
@@ -46,4 +46,13 @@ test('a mouse page row says how to reach its stage', async ({ page }) => {
   await expect(
     page.locator('#attraction').locator('..').getByText('Summer, when Tactical is the strongest power type.').first(),
   ).toBeVisible();
+});
+
+test('location minlucks carry boss gates, even for charm-only mice', async ({ page }) => {
+  await page.goto('/locations/bristle-woods-rift');
+  const here = page.locator('#local-mice');
+  await expect(here.getByText('Drain the Absolute Acolyte’s sand first.')).toBeVisible();
+  await page.goto('/locations/crystal-library');
+  await expect(here.getByText(/Scholar Charm to attract Zurreal/)).toBeVisible();
+  await expect(here.getByText(/of attractions with Scholar Charm/).first()).toBeVisible();
 });

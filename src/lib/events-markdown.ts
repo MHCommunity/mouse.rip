@@ -2,7 +2,7 @@ import { wikiUrl } from '@/components/external-refs';
 import { formatCount, formatNumber } from '@/utils';
 import type { Page } from './agents/documents';
 import { guideMentionsSection, itemLink, join, link, list, mouseLink, section, table } from './agents/markdown';
-import { formatAttractionRate } from './attraction';
+import { attractionEvidence, formatAttractionRate } from './attraction';
 import { powerTypeSetLabel } from './power-types';
 import {
   EVENTS,
@@ -103,7 +103,9 @@ export function eventMarkdown(event: GameEvent): string {
                   group.mice.map(({ mouse, best, minluck }) =>
                     [
                       mouseLink(mouse),
-                      best && formatAttractionRate(best.rate) + ' attraction',
+                      best && formatAttractionRate(best.rate) + ' of attractions',
+                      best?.charm,
+                      best && attractionEvidence(best),
                       best?.stage,
                       minluck
                         ? 'minluck ' + formatNumber(minluck.value) + ' (' + powerTypeSetLabel(minluck.types) + ')'

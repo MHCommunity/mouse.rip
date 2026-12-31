@@ -1,7 +1,8 @@
 import { wikiUrl } from '@/components/external-refs';
 import { cleanDescription, formatCount, formatNumber } from '@/utils';
 import { adventures } from '../adventures';
-import { formatAttractionRate } from '../attraction';
+import { encounterRequirement } from '../encounter';
+import { attractionEvidence, formatAttractionRate } from '../attraction';
 import { compareCheeseOrder } from '../cheese-order';
 import {
   getAllGameItems,
@@ -79,7 +80,7 @@ function foundHere(name: string, groups: ReturnType<typeof getLocationMiceByChee
     locationStageMiceMarkdown(name, total) ??
     join(
       '## ' + formatCount(total, 'mouse', 'mice') + ' found here',
-      'Grouped by the cheese that attracts each mouse best here without a charm. [Full minluck table](/minlucks)',
+      'Grouped by cheese. Charm-only records name the charm. [Full minluck table](/minlucks)',
       ...groups.map(
         (group) =>
           '### ' +
@@ -91,12 +92,14 @@ function foundHere(name: string, groups: ReturnType<typeof getLocationMiceByChee
             group.mice.map(({ mouse, best, minluck }) =>
               [
                 mouseLink(mouse),
-                best && formatAttractionRate(best.rate) + ' attraction',
+                best && formatAttractionRate(best.rate) + ' of attractions',
+                best?.charm,
                 best?.stage,
-                best?.total_hunts && formatCount(best.total_hunts, 'hunt'),
+                best && attractionEvidence(best),
                 minluck
                   ? 'minluck ' + formatNumber(minluck.value) + ' (' + powerTypeSetLabel(minluck.types) + ')'
                   : 'minluck unknown',
+                encounterRequirement(mouse.type),
               ]
                 .filter(Boolean)
                 .join(', '),

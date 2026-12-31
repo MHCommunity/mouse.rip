@@ -26,23 +26,21 @@ export function cheeseSlug(cheese: string): string | undefined {
   return cheeseLookup[key] ?? cheeseLookup[`${key} cheese`];
 }
 
-/** The best charm-free attraction row for a mouse here, skipping tiny samples when possible. */
-function bestRowAt(mouseId: number, locationName: string): AttractionRow | undefined {
-  return bestAttractionRow(
-    getMouseAttraction(mouseId).filter((row) => row.location === locationName && row.charm === null),
-  );
-}
-
 /**
  * Every mouse the game lists for this location, grouped by the cheese that
  * attracts each one best here. Common cheeses come first, then groups by size,
  * then mice with no attraction data.
  */
 export function getLocationMiceByCheese(locationName: string): { groups: CheeseGroup[]; total: number } {
-  const mice = getMiceForRegionName(locationName).map<LocationMouse>((mouse) => ({
+  const mice = getMiceForRegionName(locationName);
+  return { groups: miceByCheese(mice, locationName), total: mice.length };
+}
+
+export function miceByCheese(roster: Mouse[], locationName: string): CheeseGroup[] {
+  const mice = roster.map<LocationMouse>((mouse) => ({
     mouse,
     slug: mouseSlug(mouse.type),
-    best: bestRowAt(mouse.id, locationName),
+    best: bestAttractionRow(getMouseAttraction(mouse.id, locationName)),
     minluck: minlucksByValue(mouse.minlucks)[0],
   }));
 
@@ -67,7 +65,7 @@ export function getLocationMiceByCheese(locationName: string): { groups: CheeseG
     );
   });
 
-  return { groups, total: mice.length };
+  return groups;
 }
 
 /** A resource tagged to more locations than this is general advice, not about this place. */
