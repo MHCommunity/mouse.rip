@@ -13,7 +13,7 @@ import type { TrapEffect } from '@/types';
 import { EffectsBrowser, type EffectItem, type EffectLocation, type SharedEffect } from './effects-browser';
 
 export const metadata = pageMetadata({
-  title: 'Trap and Base Special Effects',
+  title: 'Trap and base special effects',
   description:
     'Look up traps, bases, and charms by MouseHunt location. Check where they grant bonus loot, trigger instacatches, or change attraction rates.',
   path: '/trap-special-effects',

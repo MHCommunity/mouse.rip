@@ -15,7 +15,7 @@ import { WISDOM_BY_TITLE, WISDOM_ITEM_URL } from '@/lib/titles';
 import { LOCATION_COUNT, rankUnlocks, type RankLocation } from '@/lib/location-access';
 
 export const metadata = pageMetadata({
-  title: 'MouseHunt Titles & Ranks',
+  title: 'MouseHunt titles and ranks',
   description: 'Check how much wisdom each MouseHunt rank requires and what it unlocks, from Novice to Fabled.',
   path: '/titles',
   image: ogCard({ title: 'Titles and ranks', icon: 'trophy', accent: 'amber' }),

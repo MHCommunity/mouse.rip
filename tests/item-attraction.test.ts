@@ -160,4 +160,16 @@ describe('the real catch rate data', () => {
     expect(sprite?.spots[0].locationName).toBe('Whisker Woods Rift');
     expect(spotEstimatorLink(real, 'rift_cherry', sprite!.spots[0])?.href).toContain('charm=cherry_trinket');
   });
+
+  test('the Rotten Charms bring in the Lab Technician and Hazmat Mice at Toxic Spill', () => {
+    const technician = miceAttractedByCharm(real, 'staling_trinket').find((mouse) => mouse.type === 'lab_technician');
+    expect(technician?.spots[0].locationName).toBe('Toxic Spill');
+    const hazmat = miceAttractedByCharm(real, 'super_staling_trinket').find((mouse) => mouse.type === 'hazmat');
+    expect(hazmat?.spots[0].locationName).toBe('Toxic Spill');
+  });
+
+  test('the Artisan Charm brings in the Blacksmith in Muridae Market', () => {
+    const blacksmith = miceAttractedByCharm(real, 'artisan_trinket').find((mouse) => mouse.type === 'blacksmith');
+    expect(blacksmith?.spots[0].locationName).toBe('Muridae Market');
+  });
 });

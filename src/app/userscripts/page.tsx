@@ -10,7 +10,7 @@ import React from 'react';
 import { UserscriptTagBar } from '@/components/userscript-tag-bar';
 
 export const metadata = pageMetadata({
-  title: 'MouseHunt Userscripts',
+  title: 'MouseHunt userscripts',
   description: 'Add Marketplace price charts, event puzzle helpers, and map tools to MouseHunt with userscripts.',
   path: '/userscripts',
 });

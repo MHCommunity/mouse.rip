@@ -10,7 +10,7 @@ import { pageMetadata } from '@/seo';
 import { ItemsBrowser, ItemsBrowserFromUrl } from './items-browser';
 
 export const metadata = pageMetadata({
-  title: 'MouseHunt Items',
+  title: 'MouseHunt items',
   description:
     'Find MouseHunt items by name or type. Check trap stats, see which mice drop an item, or look inside a chest.',
   path: '/items',

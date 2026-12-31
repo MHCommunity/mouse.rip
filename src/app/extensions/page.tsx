@@ -11,7 +11,7 @@ import { getResourcesByCategory } from '@/lib/site-data';
 import { pageMetadata } from '@/seo';
 
 export const metadata = pageMetadata({
-  title: 'MouseHunt Browser Extensions',
+  title: 'MouseHunt browser extensions',
   description: 'Browser extensions that add in-game improvements to MouseHunt and log your hunts for community tools.',
   path: '/extensions',
 });

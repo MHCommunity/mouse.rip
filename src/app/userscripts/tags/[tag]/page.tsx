@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ tag: stri
   const decoded = decodeURIComponent(tag);
 
   return pageMetadata({
-    title: `MouseHunt ${userscriptTagName(decoded)} userscripts`,
+    title: `${userscriptTagName(decoded)} userscripts for MouseHunt`,
     description:
       userscriptTagDescription(decoded) ?? `MouseHunt userscripts for ${userscriptTagName(decoded).toLowerCase()}.`,
     path: `/userscripts/tags/${tag}`,

@@ -2,7 +2,7 @@ import { itemImageUrl } from '@/lib/image-urls';
 import { ogCard, pageMetadata } from '@/seo';
 
 export const tool = {
-  title: 'MouseHunt Item Farming Planner',
+  title: 'MouseHunt item farming planner',
   description:
     'Find where to farm a MouseHunt item with your trap. Rank locations, stages, cheeses, and charms by expected drops per hunt, with the hunts and cheese a goal takes.',
   path: '/item-farming-planner',

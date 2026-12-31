@@ -8,7 +8,7 @@ import { getToolDirectory } from './directory-data';
 import { ToolDirectory } from './tool-directory';
 
 export const metadata = pageMetadata({
-  title: 'MouseHunt Tools',
+  title: 'MouseHunt tools',
   description:
     'Find MouseHunt calculators, map planners, loot and convertible lookups, location timers, and regional tools.',
   path: '/tools',

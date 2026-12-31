@@ -12,7 +12,7 @@ import { pageMetadata } from '@/seo';
 import { MiceBrowser, MiceBrowserFromUrl, type BrowserOptions } from './mice-browser';
 
 export const metadata = pageMetadata({
-  title: 'MouseHunt Mice & Groups',
+  title: 'MouseHunt mice and groups',
   description:
     'Look up MouseHunt stats, minlucks, and attraction rates by mouse name, location, region, group, event, or power type.',
   path: '/mice',

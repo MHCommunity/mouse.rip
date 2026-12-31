@@ -14,7 +14,7 @@ import { ogCard, pageMetadata } from '@/seo';
 import { RankUpCalculator, RankUpCalculatorFromUrl, type RankTitle } from './rank-up-calculator';
 
 const tool = {
-  title: 'MouseHunt Rank-Up Calculator',
+  title: 'MouseHunt rank-up calculator',
   description: 'Choose a MouseHunt title to see how much wisdom you need and how many hunts or catches it could take.',
   path: '/rank-up-calculator',
 };

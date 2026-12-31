@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!group) return notFoundMetadata();
 
   return pageMetadata({
-    title: `${group.name}: MouseHunt Mouse Group`,
+    title: `${group.name}: MouseHunt mouse group`,
     description:
       truncateAtWord(cleanDescription(group.description), 158) ||
       `Every mouse in the ${group.name} group in MouseHunt.`,

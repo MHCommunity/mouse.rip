@@ -10,7 +10,7 @@ import { ogCard, pageMetadata } from '@/seo';
 import { CatchRateEstimator, CatchRateEstimatorFromUrl } from './estimator';
 
 export const tool = {
-  title: 'MouseHunt Catch Rate Estimator (CRE)',
+  title: 'MouseHunt catch rate estimator (CRE)',
   description:
     'Calculate MouseHunt catch rates, attraction, and minluck by location, stage, and cheese. Choose your gear or enter trap stats, compare setups, and share the results.',
   path: '/catch-rate-estimator',

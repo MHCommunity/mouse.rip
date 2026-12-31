@@ -5,7 +5,7 @@ import type { MetadataRoute } from 'next';
 // Next serves this at /manifest.webmanifest and auto-adds the <link rel="manifest">.
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'mouse.rip: MouseHunt Resources',
+    name: 'mouse.rip: MouseHunt guides, tools, and resources',
     short_name: 'mouse.rip',
     description: 'MouseHunt guides, calculators, mice, and items.',
     start_url: '/',
