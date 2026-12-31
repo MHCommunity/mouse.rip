@@ -380,7 +380,7 @@ describe('Markdown', () => {
       targetName: 'Master',
     });
     expect(lines.length).toBe(5);
-    expect(lines[0]).toMatch(/wisdom per hunt, about [\d,]+ hunts to Master · [\d,]+ attractions$/);
+    expect(lines[0]).toMatch(/wisdom per hunt, about [\d,]+ hunts to Master\. [\d,]+ attractions$/);
   });
 });
 

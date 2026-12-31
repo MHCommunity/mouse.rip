@@ -203,6 +203,10 @@ export function mechanicsSections(raw: RawCatchRateData): MechanicsSection[] {
           kind: 'p',
           text: 'Cheese a location doesn’t use attracts nothing there. Hunters at Recruit and below attract a mouse on every hunt.',
         },
+        {
+          kind: 'p',
+          text: 'A mouse’s share of attractions excludes empty hunts. Multiply it by the chance of attracting anything for visits per hunt, then by the catch chance per visit for catches per hunt.',
+        },
         { kind: 'action', text: 'Look up a cheese', href: '/items/type/bait' },
       ],
     },

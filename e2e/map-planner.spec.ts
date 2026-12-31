@@ -37,6 +37,10 @@ test('a mouse that only comes with a charm says which', async ({ page }) => {
     .filter({ hasText: 'per hunt' })
     .first();
   await expect(card).toContainText('Scholar Charm');
+  await expect(card.getByRole('link', { name: 'Check your catch rates here' })).toHaveAttribute(
+    'href',
+    /target=library_boss/,
+  );
 });
 
 test('a shared link keeps its mice in the address while the page loads', async ({ page }) => {
@@ -91,7 +95,8 @@ test('the planner distinguishes closed event areas, small samples and missing se
       json: {
         locations: [closed],
         stages: [''],
-        cheeses: ['Cheddar Cheese'],
+        cheeses: ['SUPER|brie+'],
+        cheeseTypes: ['super_brie_cheese'],
         charms: [''],
         mice: { 958: [[0, 0, 0, 10000, 1]] },
       },
@@ -100,7 +105,7 @@ test('the planner distinguishes closed event areas, small samples and missing se
   await page.goto('/map-planner?mice=glazed,Zombie');
   const high = page.getByRole('region', { name: /Attracted on 99%/ });
   await expect(high).toContainText('closed at last update');
-  await expect(high).toContainText('only 1 recorded hunt');
+  await expect(high).toContainText('only 1 attraction');
   await expect(page.getByText('No matching setup in the planner data')).toBeVisible();
 });
 
@@ -141,4 +146,24 @@ test('sharing immediately after changing a map uses the new list and keeps corre
   await page.clock.resume();
   await page.reload();
   await expect(box).toHaveValue('Zombie Mouse\nBurglar Mouse\nUnknown');
+});
+
+test('White and Grey include Cheddar misses before and after entering a trap', async ({ page }) => {
+  for (const trap of ['', '&trap=type%3Dphysical%26power%3D5000%26luck%3D20%26attraction%3D0']) {
+    await page.goto('/map-planner?mice=white,grey' + trap);
+    const card = page
+      .locator('main ol > li')
+      .filter({ has: page.getByRole('heading', { name: 'Town of Gnawnia' }) })
+      .first();
+    await expect(card).toContainText('Cheddar Cheese');
+    await expect(card).toContainText('25.7% per hunt, 2 mice, ~12 hunts');
+    await expect(card).toContainText('13.1%');
+    await expect(card).toContainText('12.6%');
+    await expect(card).toContainText('6,249 attractions');
+    if (trap)
+      await expect(card.getByRole('link', { name: 'Check your catch rates here' })).toHaveAttribute(
+        'href',
+        /type=physical.*power=5000.*luck=20/,
+      );
+  }
 });

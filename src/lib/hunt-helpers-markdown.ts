@@ -109,7 +109,7 @@ export function wisdomSpotLines(
         (hunts !== undefined && needed > 0 && targetName
           ? ', about ' + formatCount(hunts, 'hunt') + ' to ' + targetName
           : '') +
-        ' · ' +
+        '. ' +
         attractionEvidence({ total_hunts: spot.sample })
       );
     });

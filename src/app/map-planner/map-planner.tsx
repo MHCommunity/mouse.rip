@@ -383,7 +383,7 @@ export function MapPlanner({
           {plan.guaranteed.length > 0 && (
             <section aria-labelledby="guaranteed-heading">
               <SectionHeading id="guaranteed-heading">
-                Attracted on at least {GUARANTEED_RATE}% of hunts without bonuses
+                Attracted on {GUARANTEED_RATE}% of hunts or more without bonuses
               </SectionHeading>
               <ul className={`mt-3 divide-y divide-zinc-100 dark:divide-zinc-800 ${HEADLINE_PANEL}`}>
                 {plan.guaranteed.map((entry) => (
@@ -407,7 +407,7 @@ export function MapPlanner({
                     ? 'No matching spots to rank.'
                     : plan.weighted
                       ? 'Chance to catch any listed mouse per hunt with your trap.'
-                      : 'Chance to attract any listed mouse per hunt with no attraction bonus.'}
+                      : `${formatCount(ranked.length, 'hunting spot')} ${ranked.length === 1 ? 'attracts' : 'attract'} at least one of your mice on ${RATE_FLOOR}% of hunts or more without bonuses.`}
                 </p>
                 {ranked.length > 0 && (
                   <details className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">

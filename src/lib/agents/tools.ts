@@ -19,7 +19,7 @@ export const calculators = new Map<string, [string, string]>([
     'map-planner',
     [
       'mice=acolyte,glazed',
-      'Supply up to 40 comma-separated mouse types or names. Plans use recorded attraction rates and assume successful catches.',
+      'Supply up to 40 comma-separated mouse types or names. Each rate is the chance of attracting that mouse per hunt with no attraction bonus. Catches depend on your trap.',
     ],
   ],
   [

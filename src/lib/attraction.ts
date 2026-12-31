@@ -18,7 +18,7 @@ export function attractionEvidence({ total_hunts: count, inferredFromCharm }: Ev
   const size = !count
     ? 'Sample size unknown'
     : `${count.toLocaleString('en-US')} ${count === 1 ? 'attraction' : 'attractions'}${wellSampled(count) ? '' : ' (small sample)'}`;
-  return size + (inferredFromCharm ? ' · Inferred from charm hunts' : '');
+  return size + (inferredFromCharm ? ', inferred from charm hunts' : '');
 }
 
 /** Prefer a directly measured setup. A charm-derived sample can stand in for a missing row. */
