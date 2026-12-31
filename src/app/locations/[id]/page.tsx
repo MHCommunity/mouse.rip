@@ -5,6 +5,8 @@ import React from 'react';
 import { AdventureLinks } from '@/components/adventure-book';
 import { adventures } from '@/lib/adventures';
 import { LibraryResearch } from '@/components/research-assignments';
+import { LibraryTasks, LocationMapGroups } from '@/components/upstream-facts';
+import { mapGroupsForLocation } from '@/lib/upstream-data';
 import { SectionLinks } from '@/components/field-guide/section-links';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { CollectionJsonLd } from '@/components/json-ld';
@@ -243,6 +245,7 @@ export default async function Location({ params }: { params: Promise<{ id: strin
         sections={[
           Boolean(catchRateLocation) && ['plan-heading', 'Plan your hunt'],
           miceTotal > 0 && ['local-mice', formatCount(miceTotal, 'mouse', 'mice')],
+          mapGroupsForLocation(location.id).length > 0 && ['map-groups', 'Map groups'],
           loot.length > 0 && ['local-loot', formatCount(loot.length, 'drop')],
           location.id === 'crystal-library' && ['research', 'Research assignments'],
           localAdventures.length > 0 && ['adventures', 'Adventures'],
@@ -292,6 +295,7 @@ export default async function Location({ params }: { params: Promise<{ id: strin
           <LocationMice locationName={location.name} groups={cheeseGroups} total={miceTotal} />
         </div>
       )}
+      <LocationMapGroups locationId={location.id} />
 
       {loot.length > 0 && (
         <div id="local-loot">
@@ -300,6 +304,7 @@ export default async function Location({ params }: { params: Promise<{ id: strin
       )}
 
       {location.id === 'crystal-library' && <LibraryResearch />}
+      {location.id === 'crystal-library' && <LibraryTasks />}
       {localAdventures.length > 0 && (
         <section className="mt-10">
           <SectionHeading id="adventures">Adventures</SectionHeading>

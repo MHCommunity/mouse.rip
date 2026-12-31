@@ -11,6 +11,7 @@ import { baseForStage, pickerStage } from '@/lib/catch-rate/stages';
 import { getCatchRateData } from '@/lib/game-data';
 import { plannerPlaces } from '@/lib/map-plan';
 import { getLocations } from '@/lib/site-data';
+import { plannerMapGroups } from '@/lib/upstream-data';
 import { ToolJsonLd } from '@/components/json-ld';
 import { ogCard, pageMetadata } from '@/seo';
 import { MapPlanner, MapPlannerFromUrl, type EstimatorIds } from './map-planner';
@@ -55,6 +56,7 @@ function estimatorIds(): EstimatorIds {
 export default function MapPlannerPage() {
   const places = plannerPlaces(planner.locations, getLocations());
   const estimator = estimatorIds();
+  const mapGroups = plannerMapGroups();
 
   return (
     <div>
@@ -71,8 +73,8 @@ export default function MapPlannerPage() {
         {...pageIcons['/map-planner']}
       />
       {/* The planner reads ?mice= with useSearchParams, which needs a Suspense boundary to prerender. */}
-      <Suspense fallback={<MapPlanner places={places} estimator={estimator} syncUrl={false} />}>
-        <MapPlannerFromUrl places={places} estimator={estimator} />
+      <Suspense fallback={<MapPlanner places={places} estimator={estimator} mapGroups={mapGroups} syncUrl={false} />}>
+        <MapPlannerFromUrl places={places} estimator={estimator} mapGroups={mapGroups} />
       </Suspense>
     </div>
   );

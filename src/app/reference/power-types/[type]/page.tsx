@@ -6,6 +6,7 @@ import { powerPages } from '@/lib/reference';
 import { pageMetadata } from '@/seo';
 import { PowerDetails } from '../../catalog';
 import styles from '../../reference.module.css';
+import { MasteryMice } from './mastery';
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -35,6 +36,7 @@ export default async function Power({ params }: Props) {
       <PageHeader title={page.name} {...powerIcon} />
       <div className={styles.body}>
         <PowerDetails type={page.slug} />
+        <MasteryMice type={page.slug} />
       </div>
     </>
   );

@@ -49,6 +49,8 @@ import { bestAttractionRow, formatAttractionRate } from '@/lib/attraction';
 
 import { eggsByMouse } from '@/lib/spring-eggs';
 import { MouseData } from './mouse-data';
+import { MouseUpstreamFacts } from '@/components/upstream-facts';
+import { libraryTasksForMouse, mapGroupsForMouse, masteryForMouse } from '@/lib/upstream-data';
 import { GuideMentions, LocationGuides, MouseAdventures, RecipeUnlocks } from './mouse-extras';
 import { guideMentions } from '@/lib/guide-mentions';
 import { SectionHeading } from '@/components/section-heading';
@@ -278,6 +280,11 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
             'maps',
             maps.every((row) => isRetiredMap(row.map)) ? 'Found on past maps' : 'Found on maps',
           ],
+          mapGroupsForMouse(mouse.id).length > 0 && ['map-groups', 'Map groups'],
+          (libraryTasksForMouse(mouse.id).length > 0 || masteryForMouse(mouse.id).length > 0) && [
+            'counts-toward',
+            'Counts toward',
+          ],
           unlocks.length > 0 && ['unlocks', 'Catching it unlocks'],
           mouseAdventures.length > 0 && ['adventure', mouseAdventures.length === 1 ? 'Adventure' : 'Adventures'],
           mentions.length > 0 && ['guides', 'Mentioned in guides'],
@@ -396,6 +403,7 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
         catchRateLink={(row) => estimatorLinkFor(rateCatalog, mouse.type, row)}
         mapPlannerHref={bestSpot ? `/map-planner?mice=${mouse.type}` : undefined}
       />
+      <MouseUpstreamFacts id={mouse.id} type={mouse.type} maps={maps} />
 
       {(unlocks.length > 0 || mouseAdventures.length > 0 || mentions.length > 0) && (
         <div className="mt-10 space-y-10">
