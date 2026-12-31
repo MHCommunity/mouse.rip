@@ -90,7 +90,7 @@ export const calculators = new Map<string, [string, string]>([
     'fiery-warpath-calculator',
     [
       'wave=1&catch=80',
-      'Enter a wave (1–3) and a catch rate (1–100) for the mouse you target. Assumes every hunt attracts a mouse, spread evenly over the wave’s groups.',
+      'Simplified single-wave estimate. The browser uses your trap and charms. Enter a wave (1–3) and a catch rate (1–100) for the mouse you target. Assumes every hunt attracts a mouse, spread evenly over the wave’s groups.',
     ],
   ],
 ]);

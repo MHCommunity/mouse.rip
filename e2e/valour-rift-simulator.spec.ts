@@ -1,7 +1,9 @@
+import { hydrated } from './hydrated';
 import { expect, test } from './fixtures';
 
 test('an Ultimate Charm push needs no power or luck and reports the chance of each Eclipse', async ({ page }) => {
-  await page.goto('/valour-rift-simulator', { waitUntil: 'networkidle' });
+  await page.goto('/valour-rift-simulator', { waitUntil: 'domcontentloaded' });
+  await hydrated(page);
   const results = page.locator('#results');
   await expect(results).toContainText('Enter your trap’s power and luck.');
   await page.getByRole('combobox', { name: /^Speed/ }).selectOption('10');
@@ -19,7 +21,8 @@ test('an Ultimate Charm push needs no power or luck and reports the chance of ea
 });
 
 test('a run in progress starts from its floor and a retreat floor ends it', async ({ page }) => {
-  await page.goto('/valour-rift-simulator', { waitUntil: 'networkidle' });
+  await page.goto('/valour-rift-simulator', { waitUntil: 'domcontentloaded' });
+  await hydrated(page);
   await page.getByLabel('Power', { exact: true }).fill('20000');
   await page.getByLabel('Luck', { exact: true }).fill('60');
   await page.getByRole('textbox', { name: /^Steps/ }).fill('351');

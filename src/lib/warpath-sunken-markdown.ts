@@ -59,7 +59,7 @@ export function fieryWarpathMarkdown(): string {
     return charms ? [[GROUP_NAME[group], charm(charms.warpath), charm(charms.super)]] : [];
   });
   return join(
-    '[Open the calculator](/fiery-warpath-calculator) to estimate the hunts and cheese for each wave from your own trap and charms. Attraction rates come from MHCT and MH-Tools for the ' +
+    '[Open the calculator](/fiery-warpath-calculator) to estimate the hunts and cheese for each wave from your own trap and charms. Bring extra cheese for misses. The calculation endpoint uses a single catch rate and equal attraction across groups for one wave. The browser uses attraction rates from MHCT and MH-Tools for the ' +
       (catalog().locationName.get(WARPATH) ?? 'Fiery Warpath') +
       '.',
     '## Waves\n\n' +

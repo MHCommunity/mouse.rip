@@ -381,6 +381,7 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
       const result = runWave({ wave, oddsFor: () => flatOdds(wave, catchRate) });
       check(!result.stalled);
       return [
+        'Simplified estimate using one catch rate and equal attraction across groups. Bring extra cheese for misses.',
         formatCount(Math.round(result.hunts), 'hunt') + ' to clear wave ' + wave,
         formatNumber(Math.round(result.cheese)) + ' pieces of cheese',
         formatNumber(Math.round(result.streakRetreats)) + ' mice removed by streak retreats',

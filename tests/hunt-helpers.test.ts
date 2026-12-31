@@ -249,6 +249,20 @@ describe('map plans with catch rates', () => {
     expect(formatHunts(Infinity)).toBe('not every mouse can be caught');
   });
 
+  test('Mountain includes failed attractions in the time to catch Brown and White', () => {
+    const setup = trapFromQuery('weapon=mouse_trebuchet_weapon&base=stone_base');
+    const weight = plannerCatchRates(
+      catalog,
+      { locations: { Mountain: 'mountain' }, cheeses: { 'Cheddar Cheese': 'cheddar_cheese' }, charms: {}, stages: {} },
+      setup,
+    );
+    const mice = miceSearch.filter((mouse) => mouse.type === 'white' || mouse.type === 'brown') as PlanMouse[];
+    const plan = buildPlan(mice, plannerJson as unknown as PlannerData, weight);
+    const spot = plan.setups.find((row) => row.location === 'Mountain' && row.cheese === 'Cheddar Cheese')!;
+    expect(spot.raw.toFixed(1)).toBe('26.4');
+    expect(Math.round(spot.hunts)).toBe(11);
+  });
+
   test('work out the hunter’s catch rate from the real data', () => {
     const ids: EstimatorIds = {
       locations: { Meadow: 'meadow' },
