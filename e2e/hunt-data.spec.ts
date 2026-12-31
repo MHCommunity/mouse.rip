@@ -411,3 +411,30 @@ test('record lookups accept full mouse names and prioritize bait abbreviations b
     await expect(page).toHaveURL(mouse ? /id=165/ : /id=114/);
   }
 });
+
+test('changing loot and returning from an estimate keeps the trap until the comparison is closed', async ({ page }) => {
+  await page.goto('/loot-drops?item=scrap_metal_craft_item');
+  const toggle = page.getByText('Compare drops per hunt with my trap');
+  await toggle.click();
+  await page.getByText('Enter stats', { exact: true }).click();
+  await page.getByRole('combobox', { name: 'Power type' }).fill('Phys');
+  await page.getByRole('option', { name: 'Physical' }).click();
+  const power = page.getByLabel('Power', { exact: true });
+  await power.fill('5000');
+  await page.getByLabel('Luck', { exact: true }).fill('20');
+  await expect(page.getByText(/Long-run averages for Scrap Metal/)).toBeVisible();
+  await page.getByRole('combobox', { name: 'Item', exact: true }).fill('Sludge');
+  await page.getByRole('option', { name: 'Radioactive Sludge' }).click();
+  await expect(page.getByText(/Long-run averages for Radioactive Sludge/)).toBeVisible();
+  await expect(power).toHaveValue('5000');
+  await page.locator('details a[href^="/catch-rate-estimator?"]').first().click();
+  await expect(page).toHaveURL(/catch-rate-estimator\?.*power=5000/);
+  await page.goBack();
+  await expect(power).toHaveValue('5000');
+  await expect(page.getByLabel('Luck', { exact: true })).toHaveValue('20');
+  await toggle.click();
+  await expect(page).not.toHaveURL(/trap=/);
+  await expect(page).toHaveURL(/id=3/);
+  await toggle.click();
+  await expect(power).toHaveValue('5000');
+});

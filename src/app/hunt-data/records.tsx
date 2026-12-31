@@ -193,7 +193,11 @@ function LookupForm({ kind, timed = false }: { kind: Lookup; timed?: boolean }) 
     picked.current = true;
     setSpoken('');
     const url = new URL(window.location.href);
-    if (name === 'id') url.searchParams.delete('item');
+    if (name === 'id') {
+      url.searchParams.delete('item');
+      if (kind === 'loot' && (!value || options?.find((o) => o.value === value)?.type === 'bland_queso_cheese'))
+        url.searchParams.delete('trap');
+    }
     if (value) url.searchParams.set(name, value);
     else url.searchParams.delete(name);
     window.history.replaceState(null, '', url);
@@ -283,7 +287,9 @@ function LookupForm({ kind, timed = false }: { kind: Lookup; timed?: boolean }) 
         </p>
       )}
       {linked && options && !id && <p role="alert">No matching item in the MHCT records.</p>}
-      {kind === 'loot' && page && <LootYield slug={page.href.slice('/items/'.length)} />}
+      {kind === 'loot' && (
+        <LootYield slug={page?.href.slice('/items/'.length)} initialTrap={params.get('trap') ?? ''} />
+      )}
       {id && valid === false && (
         <p role="alert" className="text-sm text-destructive">
           MHCT has no match for this link. Choose another {lookups[kind].toLowerCase()}.

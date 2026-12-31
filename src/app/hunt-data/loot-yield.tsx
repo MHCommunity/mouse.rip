@@ -5,29 +5,44 @@ import { HunterTrapFields, useLazyCatalog } from '@/components/hunter-trap-field
 import { Link } from '@/components/site-link';
 import type { Catalog } from '@/lib/catch-rate/data';
 import { percent } from '@/lib/catch-rate/percent';
-import { EMPTY_TRAP, isCompleteTrap, setupAt } from '@/lib/hunter-trap';
+import { isCompleteTrap, setupAt, trapFromQuery, trapToQuery, type HunterTrap } from '@/lib/hunter-trap';
 import { bestPerLocation, formatPerHunt, rankSpots, type FarmingData } from '@/lib/item-farming-plan';
+import { replaceQuery } from '@/lib/replace-query';
 import { useClientIndex } from '@/lib/use-client-index';
 import { formatCount } from '@/utils';
 
-export function LootYield({ slug }: { slug: string }) {
-  const [open, setOpen] = useState(false);
-  const [trap, setTrap] = useState(EMPTY_TRAP);
-  const catalog = useLazyCatalog(open);
-  if (slug === 'bland-queso-cheese')
+export function LootYield({ slug, initialTrap }: { slug?: string; initialTrap: string }) {
+  const [open, setOpen] = useState(Boolean(initialTrap));
+  const [trap, setTrap] = useState(() => trapFromQuery(initialTrap));
+  const pump = slug === 'bland-queso-cheese';
+  const catalog = useLazyCatalog(open && !!slug && !pump);
+
+  // Share the active comparison. Closing it keeps the inputs here but removes them from the link.
+  function update(expanded: boolean, next: HunterTrap) {
+    setOpen(expanded);
+    setTrap(next);
+    const params = new URLSearchParams(window.location.search);
+    const query = expanded ? trapToQuery(next) : '';
+    if (query) params.set('trap', query);
+    else params.delete('trap');
+    replaceQuery(params);
+  }
+
+  if (!slug) return null;
+  if (pump)
     return (
       <p>
         For Bland Queso, use the <Link href="/queso-pump-calculator">Queso pump calculator</Link>.
       </p>
     );
   return (
-    <details className="rounded-lg border p-4" onToggle={(event) => setOpen(event.currentTarget.open)}>
+    <details className="rounded-lg border p-4" open={open} onToggle={(event) => update(event.currentTarget.open, trap)}>
       <summary className="cursor-pointer font-semibold">Compare drops per hunt with my trap</summary>
       {open && (
         <div className="mt-4 max-w-3xl space-y-4">
           {catalog.data ? (
             <>
-              <HunterTrapFields catalog={catalog.data} trap={trap} onChange={setTrap} />
+              <HunterTrapFields catalog={catalog.data} trap={trap} onChange={(next) => update(true, next)} />
               <YieldResults key={slug} slug={slug} trap={trap} catalog={catalog.data} />
             </>
           ) : catalog.failed ? (
@@ -43,7 +58,7 @@ export function LootYield({ slug }: { slug: string }) {
   );
 }
 
-function YieldResults({ slug, trap, catalog }: { slug: string; trap: typeof EMPTY_TRAP; catalog: Catalog }) {
+function YieldResults({ slug, trap, catalog }: { slug: string; trap: HunterTrap; catalog: Catalog }) {
   const load = useCallback(async (): Promise<FarmingData | false> => {
     const response = await fetch('/loot-drops/data/' + encodeURIComponent(slug));
     if (response.status === 404) return false;
@@ -80,8 +95,8 @@ function YieldResults({ slug, trap, catalog }: { slug: string; trap: typeof EMPT
   return (
     <>
       <p className="text-sm">
-        Long-run averages for {data.item.name} use all-time drops regardless of the time filter. Rare bundles can take
-        many hunts. Small or unknown samples rank last.
+        Long-run averages for {data.item.name} always use all-time drops. Rare bundles can take many hunts. Small or
+        unknown samples rank last.
       </p>
       <ol className="space-y-3">
         {spots.map(({ spot }) => (
