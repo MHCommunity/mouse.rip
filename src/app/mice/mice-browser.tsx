@@ -3,7 +3,6 @@
 import { replaceQuery } from '@/lib/replace-query';
 
 import { HEADLINE_PANEL } from '@/components/panel';
-import { useNarrowScreen } from '@/lib/use-narrow-screen';
 import { PowerFilter } from '@/components/field-guide/power-filter';
 import { LoadFailed } from '@/components/load-failed';
 import { useClientIndex } from '@/lib/use-client-index';
@@ -18,6 +17,7 @@ import { loadMouseIndex } from '@/lib/client-index';
 import {
   MOUSE_SORTS,
   NO_FILTERS,
+  exactMouseFirst,
   filtersFromParams,
   hasPlaceOrGroupFilter,
   isMouseSort,
@@ -137,9 +137,6 @@ export function MiceBrowser({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search]);
 
-  const narrow = useNarrowScreen();
-  const [expanded, setExpanded] = useState<boolean>();
-  const showFilters = !narrow || (expanded ?? (hasPlaceOrGroupFilter(place) || sort !== 'name'));
   const filtering = query.trim().length > 0 || activePower !== null || hasPlaceOrGroupFilter(place) || sort !== 'name';
 
   const { data: mice, failed: loadFailed, retry } = useClientIndex(loadMouseIndex, filtering);
@@ -162,7 +159,7 @@ export function MiceBrowser({
         return words.length ? hasSearchWords(name, words) : mouse.name.includes(raw);
       })
       .map(({ mouse }) => mouse);
-    return sort === 'name' ? found : sortMice(found, sort);
+    return sort === 'name' ? exactMouseFirst(found, raw) : sortMice(found, sort);
   }, [sortedMice, query, activePower, place, places, sort, filtering]);
 
   const clearFilters = () => {
@@ -227,38 +224,23 @@ export function MiceBrowser({
       </div>
 
       <div className="mt-4">
-        {narrow && (
-          <button
-            type="button"
-            className="mb-2 min-h-10 text-sm font-medium text-(--plum)"
-            aria-expanded={showFilters}
-            onClick={() => setExpanded(!showFilters)}
-          >
-            {showFilters ? 'Hide filters' : 'Filters and sort'}
-          </button>
-        )}
-        {showFilters && (
-          <MouseFilterFields
-            value={place}
-            onChange={setPlace}
-            places={places}
-            regions={regions}
-            groups={filterGroups}
-            events={events}
-          >
-            <SelectField
-              label="Sort by"
-              value={sort}
-              onChange={(value) => setSort(isMouseSort(value) ? value : 'name')}
-            >
-              {MOUSE_SORTS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.value === 'name' ? option.label : `${option.label}, highest first`}
-                </option>
-              ))}
-            </SelectField>
-          </MouseFilterFields>
-        )}
+        <MouseFilterFields
+          value={place}
+          onChange={setPlace}
+          places={places}
+          regions={regions}
+          groups={filterGroups}
+          events={events}
+          sort={sort}
+        >
+          <SelectField label="Sort by" value={sort} onChange={(value) => setSort(isMouseSort(value) ? value : 'name')}>
+            {MOUSE_SORTS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.value === 'name' ? option.label : `${option.label}, highest first`}
+              </option>
+            ))}
+          </SelectField>
+        </MouseFilterFields>
       </div>
 
       {filtering ? (

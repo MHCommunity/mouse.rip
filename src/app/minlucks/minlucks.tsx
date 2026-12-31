@@ -20,6 +20,7 @@ import { compactSearchParts, hasSearchWords, searchWords } from '@/lib/normalize
 import { loadMouseIndex } from '@/lib/client-index';
 import {
   NO_FILTERS,
+  exactMouseFirst,
   filtersFromParams,
   hasPlaceOrGroupFilter,
   knownFilters,
@@ -131,7 +132,8 @@ export function MinLucks({
     const matching = searchable
       .filter(({ mouse, text }) => inPlace(mouse) && hasSearchWords(text, words))
       .map(({ mouse }) => mouse);
-    return miceForPower(matching, power);
+    const sorted = miceForPower(matching, power);
+    return power ? sorted : exactMouseFirst(sorted, debouncedFilter);
   }, [searchable, debouncedFilter, power, place, places]);
 
   return (

@@ -5,6 +5,18 @@
  */
 
 import { isWeakTo } from '@/lib/power-types';
+import { compactSearchText } from '@/lib/normalize-search-text';
+
+/** In name order, put White Mouse ahead of Amplified White Mouse for "white". */
+export function exactMouseFirst<T extends { name: string }>(matches: T[], query: string): T[] {
+  const name = compactSearchText(query);
+  if (!name) return matches;
+  const index = matches.findIndex((mouse) => {
+    const full = compactSearchText(mouse.name);
+    return full === name || full === name + 'mouse';
+  });
+  return index > 0 ? [matches[index], ...matches.slice(0, index), ...matches.slice(index + 1)] : matches;
+}
 
 /** An area a mouse can live in: a location with a page, or an event area. */
 export interface MousePlace {

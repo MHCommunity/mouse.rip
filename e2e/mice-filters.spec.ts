@@ -80,3 +80,34 @@ test('minluck results show conditions that still apply at the threshold', async 
     if (mouse === 'rift-acolyte') await expect(row).toContainText('124');
   }
 });
+
+test('phone minlucks keep the search result in view and identify collapsed location filters', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/minlucks?q=white');
+  const location = page.getByRole('combobox', { name: 'Location', exact: true });
+  await expect(location).toBeHidden();
+  await expect(page.locator('main a[href="/mice/white"]').first()).toBeInViewport();
+  await page.getByRole('button', { name: 'Location and group' }).press('Enter');
+  await location.fill('Meadow');
+  await page.getByRole('option', { name: 'Meadow', exact: true }).click();
+  await picked(page);
+  await page.getByRole('button', { name: 'Hide filters' }).press('Enter');
+  await expect(page.getByRole('button', { name: /Location and group.*Meadow/ })).toHaveAttribute(
+    'aria-expanded',
+    'false',
+  );
+  await expect(page).toHaveURL(/location=meadow/);
+  await page.reload();
+  await expect(location).toHaveValue('Meadow');
+  await page.setViewportSize({ width: 1200, height: 800 });
+  await expect(location).toBeVisible();
+});
+
+test('exact mouse names lead alphabetical searches but respect stat sorting', async ({ page }) => {
+  await page.goto('/mice?q=white');
+  const links = page.locator('main ul a[href^="/mice/"]');
+  await expect(links.first()).toHaveText('White Mouse');
+  await page.getByLabel('Sort by').selectOption('power');
+  await expect(links.first()).not.toHaveAttribute('href', '/mice/white');
+  await expect(links.filter({ hasText: /^White Mouse/ })).toHaveCount(1);
+});
