@@ -571,7 +571,7 @@ function LevelTable({
           <NumberField
             label="Reinforced Ice Shards you have"
             placeholder="0"
-            value={entries.shards}
+            value={shards}
             onChange={onShards}
             min={0}
             max={MAX_COUNT}
