@@ -4,7 +4,7 @@ import path from 'node:path';
 import chestAliases from '../src/data/chest-aliases.json' with { type: 'json' };
 import { buildCatchRateData } from './catch-rate-data.js';
 import { extraDataFiles } from './update-extra-data.js';
-import { preferOpen } from '../src/lib/event-locations.ts';
+import { attractionRows, bestAttractionRow } from '../src/lib/attraction.ts';
 import { minluck } from '../src/lib/catch-rate/engine.ts';
 import { TRAP_ART_RULE } from '../src/lib/trap-art.ts';
 
@@ -773,21 +773,8 @@ export const withoutGlobalLoot = (lootByLocation) => {
   );
 };
 
-/**
- * The most useful single place to hunt a mouse, for the search index.
- *
- * The highest rate without a charm, preferring rows with a real sample (MH-Tools
- * rows have none and count as fine). When every row needs a charm, the charm is
- * part of the answer, so it's kept. Keep in step with bestAttractionRow() in
- * src/lib/attraction.ts.
- */
 export const bestSpot = (all) => {
-  // As on the mouse page: a closed event area only when the mouse lives nowhere else.
-  const rows = preferOpen(all, (row) => row.location);
-  const plain = rows.filter((row) => !row.charm);
-  const pool = plain.length > 0 ? plain : rows;
-  const trusted = pool.filter((row) => null === row.total_hunts || row.total_hunts >= 100);
-  const pick = [...(trusted.length > 0 ? trusted : pool)].sort((a, b) => b.rate - a.rate)[0];
+  const pick = bestAttractionRow(attractionRows(all));
   if (!pick) return undefined;
   return {
     location: pick.location,
@@ -797,6 +784,7 @@ export const bestSpot = (all) => {
     rate: pick.rate,
     // Null for MH-Tools rates, which publish no sample size.
     hunts: pick.total_hunts ?? null,
+    ...(pick.inferredFromCharm && { inferredFromCharm: true }),
   };
 };
 

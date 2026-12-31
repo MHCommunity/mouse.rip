@@ -35,7 +35,15 @@ export type IndexedMouse = SlimMouse & {
   /** Non-zero power-type effectivenesses; feed to bestPowerTypes(). */
   eff?: Record<string, number>;
   /** The best place to hunt it (no charm if possible, trusted sample), for search's quick answer. */
-  best?: { location: string; stage?: string; cheese: string; charm?: string; rate: number; hunts?: number | null };
+  best?: {
+    location: string;
+    stage?: string;
+    cheese: string;
+    charm?: string;
+    rate: number;
+    hunts?: number | null;
+    inferredFromCharm?: boolean;
+  };
 };
 
 /**

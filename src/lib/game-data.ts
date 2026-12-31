@@ -24,7 +24,7 @@ import type {
 } from '@/types';
 import type { PlannerData } from './map-plan';
 import type { RawCatchRateData } from '@/lib/catch-rate/data';
-import { withoutIrrelevantCharms } from '@/lib/attraction';
+import { attractionRows } from '@/lib/attraction';
 import { currentMapRows } from '@/lib/mouse-maps';
 import { SLUG_INDEX, WORKER_GAME_DATA_PATH, typeSlug, type EntityDataFile } from '@/lib/game-data-files';
 
@@ -288,7 +288,7 @@ const getAttraction = lazy(() => readJson<Record<string, AttractionRow[]>>('mice
 /** Where a mouse is attracted and how often, best rate first (from MHCT and MH-Tools), naming a charm only where it changes attraction. */
 /** Where a mouse is attracted, leaving out closed event areas when it lives anywhere else. */
 export function getMouseAttraction(mouseId: number): AttractionRow[] {
-  return preferOpen(withoutIrrelevantCharms(getAttraction()[String(mouseId)] ?? []), (row) => row.location);
+  return attractionRows(getAttraction()[String(mouseId)] ?? []);
 }
 
 const getMouseMapRows = lazy(() => readJson<Record<string, MouseMapRow[]>>('mouse-maps.json'));

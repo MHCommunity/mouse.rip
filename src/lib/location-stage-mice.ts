@@ -1,4 +1,4 @@
-import { MIN_SAMPLE, bestAttractionRow } from './attraction';
+import { wellSampled, bestAttractionRow } from './attraction';
 import { getMiceForRegionName, getMouseAttraction, mouseSlug } from './game-data';
 import type { LocationMouse } from './location-details';
 import { minlucksByValue } from './power-types';
@@ -17,7 +17,7 @@ export interface StageGroup<T> {
   entries: (T & { best?: AttractionRow })[];
 }
 
-const trusted = (row: AttractionRow) => row.total_hunts === null || row.total_hunts >= MIN_SAMPLE;
+const trusted = (row: AttractionRow) => wellSampled(row.total_hunts);
 
 const HEADINGS: Record<Exclude<StageGroupKind, 'stage'>, { name: string; note?: string }> = {
   every: { name: 'Every stage', note: 'Recorded in every stage here. Each row names the stage with the best rate.' },

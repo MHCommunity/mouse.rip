@@ -244,8 +244,10 @@ describe('bestAttractionRow', () => {
     expect(bestAttractionRow([row(9000, { total_hunts: 5 })])?.rate).toBe(9000);
   });
 
-  test('MH-Tools rows have no sample size and count as trusted', () => {
-    expect(bestAttractionRow([row(4000, { total_hunts: null }), row(1000)])?.rate).toBe(4000);
+  test('unknown sample sizes only lead when no measured setup qualifies', () => {
+    expect(bestAttractionRow([row(4000, { total_hunts: null }), row(1000)])?.rate).toBe(1000);
+    expect(bestAttractionRow([row(4000, { total_hunts: 0 }), row(1000)])?.rate).toBe(1000);
+    expect(bestAttractionRow([row(4000, { total_hunts: null })])?.rate).toBe(4000);
   });
 
   test('no rows, no answer', () => {

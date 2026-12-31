@@ -33,7 +33,16 @@ describe('mouse pages', () => {
     expect(glazy).toBeDefined();
     if (!glazy) return;
     const { description } = mouseSeo(glazy, getMouseAttraction(glazy.id));
-    expect(description).toMatch(/^.+ has a \d+\.\d+% attraction rate in .+ with .+\./);
+    expect(description).toMatch(/^.+ accounts for \d+\.\d+% of attractions in .+ with .+\./);
+  });
+
+  test('encounter gates precede minluck in snippets and survive in structured data', () => {
+    const mouse = mice.find((m) => m.type === 'rift_acolyte')!;
+    const model = mouseJsonLd(mouse, getMouseAttraction(mouse.id), mouseSlug(mouse.type));
+    expect(model.description).toMatch(/Absolute Acolyte.*sand/);
+    expect(model.additionalProperty).toContainEqual(
+      expect.objectContaining({ name: 'Encounter requirement', value: expect.stringContaining('sand') }),
+    );
   });
 
   test('a long description is cut at a word, with an ellipsis', () => {

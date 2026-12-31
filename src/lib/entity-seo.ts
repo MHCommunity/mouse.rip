@@ -7,7 +7,8 @@ import { getItemSources } from '@/lib/item-sources';
 import { POWER_TYPES, powerTypeLabel } from '@/lib/power-types';
 import { cleanDescription, formatNumber } from '@/utils';
 import { mouseImageUrl } from '@/lib/image-urls';
-import { bestAttractionRow, formatAttractionRate } from '@/lib/attraction';
+import { encounterRequirement } from './encounter';
+import { attractionEvidence, bestAttractionRow, formatAttractionRate } from '@/lib/attraction';
 
 /**
  * Titles and descriptions for the mouse and item pages.
@@ -68,8 +69,9 @@ export function mouseSeo(mouse: Mouse, attraction: AttractionRow[]) {
   const best = bestAttractionRow(attraction);
   const minluck = bestMinluck(mouse);
 
+  const requirement = encounterRequirement(mouse.type);
   const where = best
-    ? `${mouse.name} has ${article(formatAttractionRate(best.rate))} ${formatAttractionRate(best.rate)} attraction rate in ${best.location}${best.stage ? ` (${best.stage})` : ''} with ${best.cheese}${best.charm ? ` and ${best.charm}` : ''}.`
+    ? `${requirement ? 'It' : mouse.name} accounts for ${formatAttractionRate(best.rate)} of attractions in ${best.location}${best.stage ? ` (${best.stage})` : ''} with ${best.cheese}${best.charm ? ` and ${best.charm}` : ''}.`
     : null;
 
   const luck = minluck ? `${powerTypeLabel(minluck.type)} minluck: ${formatNumber(minluck.value)}.` : null;
@@ -85,7 +87,12 @@ export function mouseSeo(mouse: Mouse, attraction: AttractionRow[]) {
   return {
     title: pageTitle(mouse.name, best ? 'minluck and attraction rates' : 'minluck and stats', 'minluck'),
     description:
-      sentences(where ?? (luck || worth ? mouse.name + '.' : null), luck, worth) ||
+      sentences(
+        requirement && mouse.name + '. ' + requirement,
+        where ?? (!requirement && (luck || worth) ? mouse.name + '.' : null),
+        luck,
+        worth,
+      ) ||
       trim(fallback) ||
       `${mouse.name} in MouseHunt.`,
   };
@@ -229,15 +236,19 @@ export function mouseJsonLd(mouse: Mouse, attraction: AttractionRow[], slug: str
   const minluck = bestMinluck(mouse);
   const best = bestAttractionRow(attraction);
 
+  const requirement = encounterRequirement(mouse.type);
   const properties = [
     property('Points', mouse.points),
+    requirement ? property('Encounter requirement', requirement) : null,
+    best?.stage ? property('Stage', best.stage) : null,
+    best ? property('Attraction sample', attractionEvidence(best)) : null,
     property('Gold', mouse.gold),
     mouse.group ? property('Group', mouse.group) : null,
     minluck ? property(`Minluck (${powerTypeLabel(minluck.type)})`, minluck.value) : null,
     best ? property('Cheese for attraction rate', best.cheese) : null,
     best?.charm ? property('Charm for attraction rate', best.charm) : null,
     best ? property('Location for attraction rate', best.location) : null,
-    best ? property('Attraction rate', `${(best.rate / 100).toFixed(2)}%`) : null,
+    best ? property('Share of attractions', `${(best.rate / 100).toFixed(2)}%`) : null,
   ].filter(Boolean);
 
   return {

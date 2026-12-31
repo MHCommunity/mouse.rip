@@ -14,7 +14,7 @@ import { formatCount, formatNumber } from '@/utils';
 export const ATTRACTED_LIMIT = 30;
 
 /** A sample's hunt count, or a dash when the source doesn't give one. */
-const sampleText = (spot: AttractionSpot) => (spot.sample ? formatCount(spot.sample, 'hunt') : 'No count');
+const sampleText = (spot: AttractionSpot) => (spot.sample ? formatCount(spot.sample, 'attraction') : 'No count');
 
 /** The rate without the charm: the same setup sampled without it, where it was. */
 function withoutText(spot: AttractionSpot) {
@@ -106,7 +106,7 @@ export function AttractedMice({
                   Location
                 </th>
                 <th scope="col" className="px-3 py-2 text-right font-medium sm:px-4">
-                  Rate
+                  Share of attractions
                 </th>
                 {charm && (
                   <th scope="col" className="hidden px-3 py-2 text-right font-medium sm:table-cell sm:px-4">
@@ -135,6 +135,9 @@ export function AttractedMice({
                   </td>
                   <td className="px-3 py-2 cell-figure sm:px-4">
                     {formatAttractionRate(best.rate)}
+                    {best.sampleCharmName && !best.charm && (
+                      <small className="block text-(--muted)">Inferred from charm hunts</small>
+                    )}
                     {/* On phones the Without and Sample columns are hidden, so they ride under the rate. */}
                     {charm && best.withoutCharm !== undefined && (
                       <span className="cell-note whitespace-nowrap">Without it: {withoutText(best).toLowerCase()}</span>

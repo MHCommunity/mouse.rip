@@ -1,4 +1,3 @@
-import { preferOpen } from '@/lib/event-locations';
 import { describe, expect, test } from 'bun:test';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -6,7 +5,7 @@ import path from 'node:path';
 
 import attractionJson from '@/data/generated/mice-attraction.json';
 import trapArt from '@/data/generated/item-trap-art.json';
-import { getAllGameItems } from '@/lib/game-data';
+import { getAllGameItems, getMouseAttraction } from '@/lib/game-data';
 import { itemImageUrl } from '@/lib/image-urls';
 import { trapArtChecker } from '@/lib/trap-art';
 import miceSearch from '@/data/generated/mice-search.json';
@@ -183,9 +182,19 @@ describe('best spot', () => {
   test('the search index and the mouse page pick the same place for every mouse', () => {
     const differ: string[] = [];
     for (const [id, rows] of Object.entries(attraction)) {
-      const page = bestAttractionRow(preferOpen(rows, (row) => row.location));
+      const page = bestAttractionRow(getMouseAttraction(Number(id)));
       const index = bestSpot(rows);
-      if (page?.rate !== index?.rate || page?.location !== index?.location || page?.cheese !== index?.cheese) {
+      if (
+        page && index
+          ? page.rate !== index.rate ||
+            page.location !== index.location ||
+            page.cheese !== index.cheese ||
+            page.inferredFromCharm !== index.inferredFromCharm ||
+            page.stage !== (index.stage ?? null) ||
+            page.charm !== (index.charm ?? null) ||
+            page.total_hunts !== index.hunts
+          : Boolean(page) !== Boolean(index)
+      ) {
         differ.push(id);
       }
     }

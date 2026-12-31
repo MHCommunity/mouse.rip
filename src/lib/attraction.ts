@@ -1,28 +1,38 @@
+import { preferOpen } from './event-locations';
 import type { AttractionRow } from '@/types';
 
-/** Rows from fewer hunts than this are noise; only fall back to them when nothing better exists. */
 export const MIN_SAMPLE = 100;
 
-/**
- * The most useful single place to hunt a mouse, for its page, metadata and structured data.
- *
- * The highest rate without a charm, avoiding known small samples.
- * A missing hunt count is treated as unknown. Keep in step with
- * bestSpot() in scripts/update-data.js, which bakes the same answer into the
- * search index from the same stored rows.
- */
+/** A curated population without a count is usable, but cannot establish a measured lead. */
+export function wellSampled(count: number | null | undefined) {
+  return (count ?? 0) >= MIN_SAMPLE;
+}
+
+type Evidence = Pick<AttractionRow, 'total_hunts' | 'inferredFromCharm'>;
+
+export function attractionEvidence({ total_hunts: count, inferredFromCharm }: Evidence) {
+  const size = !count
+    ? 'Sample size unknown'
+    : `${count.toLocaleString('en-US')} ${count === 1 ? 'attraction' : 'attractions'}${wellSampled(count) ? '' : ' (small sample)'}`;
+  return size + (inferredFromCharm ? ' · Inferred from charm hunts' : '');
+}
+
+/** Prefer a directly measured setup. A charm-derived sample can stand in for a missing row. */
+export function attractionQuality(row: Evidence) {
+  return (wellSampled(row.total_hunts) ? 2 : 0) + (row.inferredFromCharm ? 0 : 1);
+}
+
 export function bestAttractionRow(rows: AttractionRow[]): AttractionRow | undefined {
   const plain = rows.filter((row) => !row.charm);
-  const pool = plain.length > 0 ? plain : rows;
-  const trusted = pool.filter((row) => row.total_hunts === null || row.total_hunts >= MIN_SAMPLE);
-  // A charm-only sample can stand in for a missing row in the table, but the
-  // estimator can't reproduce it without the charm. Prefer a measured setup.
-  const measured = trusted.filter((row) => !row.inferredFromCharm);
-  const candidates = measured.length ? measured : trusted.length ? trusted : pool;
-  return candidates.reduce<AttractionRow | undefined>(
-    (best, row) => (!best || row.rate > best.rate ? row : best),
-    undefined,
-  );
+  return (plain.length ? plain : rows).toSorted(
+    (a, b) =>
+      attractionQuality(b) - attractionQuality(a) || b.rate - a.rate || (b.total_hunts ?? 0) - (a.total_hunts ?? 0),
+  )[0];
+}
+
+/** Both search generation and mouse pages start with the same saved raw observations. */
+export function attractionRows(rows: AttractionRow[]) {
+  return preferOpen(withoutIrrelevantCharms(rows), (row) => row.location);
 }
 
 /** An attraction rate in hundredths of a percent, as MHCT reports it: "29.8%", or "0.45%" below one percent. */

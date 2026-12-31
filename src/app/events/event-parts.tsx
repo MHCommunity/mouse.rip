@@ -76,7 +76,7 @@ export function PlaceMice({ place, headingLevel = 3 }: { place: EventPlace; head
                   </Link>
                   {best && (
                     <div className="text-sm text-zinc-600 dark:text-zinc-400">
-                      <span className="tabular-nums">{formatAttractionRate(best.rate)}</span> attraction
+                      <span className="tabular-nums">{formatAttractionRate(best.rate)}</span> of attractions
                       {best.stage && ` (${best.stage})`}
                     </div>
                   )}

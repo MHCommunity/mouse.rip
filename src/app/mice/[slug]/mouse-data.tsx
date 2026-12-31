@@ -127,7 +127,7 @@ function AttractionTable({
               </th>
             )}
             <th scope="col" className="px-3 py-2 text-right font-medium sm:px-4">
-              Rate
+              Share of attractions
             </th>
             <th scope="col" className="hidden px-3 py-2 text-right font-medium sm:table-cell sm:px-4">
               Sample
@@ -178,7 +178,7 @@ function AttractionTable({
                 {row.inferredFromCharm && <small className="block text-(--muted)">Inferred from charm hunts</small>}
                 {/* On phones the Sample column is hidden, so the sample rides under the rate. */}
                 <span className="cell-note whitespace-nowrap">
-                  {row.total_hunts ? formatCount(row.total_hunts, 'hunt') : 'No count'}
+                  {row.total_hunts ? formatCount(row.total_hunts, 'attraction') : 'No count'}
                 </span>
               </td>
               <td className="cell-extra">
