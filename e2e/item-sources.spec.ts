@@ -167,3 +167,31 @@ test('shared recipe and brew requirements appear once and different ranks stay b
   await expect(conversions.getByText('Novice and up')).toHaveCount(1);
   await expect(conversions.getByRole('listitem')).toHaveCount(6);
 });
+
+test('common bait keeps every hunting location behind one keyboard toggle', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto('/items/brie-cheese');
+  const locations = page.locator('main header details');
+  const links = locations.locator('a');
+  const summary = locations.locator('summary');
+  await expect(summary).toHaveText(`Catch rates in ${await links.count()} locations`);
+  await expect(links.first()).toBeHidden();
+  await summary.press('Enter');
+  await locations.getByRole('link', { name: 'Town of Gnawnia', exact: true }).click();
+  await expect(page.getByRole('combobox', { name: 'Location', exact: true })).toHaveValue('Town of Gnawnia');
+  await expect(page.getByRole('combobox', { name: 'Cheese', exact: true })).toHaveValue('Brie Cheese');
+});
+
+test('a phone shows the attraction share and target link together', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  for (const item of ['brie-cheese', 'cherry-trinket']) {
+    await page.goto('/items/' + item);
+    const table = page.locator('#attracted').locator('..').getByRole('table');
+    await expect(table.getByRole('columnheader', { name: 'Share of attractions' })).toBeVisible();
+    expect(await table.evaluate((el) => el.scrollWidth <= el.parentElement!.clientWidth)).toBe(true);
+    await expect(table.getByRole('link', { name: /^Catch rate for / }).first()).toHaveAttribute(
+      'href',
+      /[?&]target=.+/,
+    );
+  }
+});

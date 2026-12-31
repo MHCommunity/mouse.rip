@@ -419,6 +419,15 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
     item.classification === 'weapon' && !mentions.some(({ guide }) => guide.slug === 'trap-progression')
       ? progressionSection(stats?.power_type)
       : undefined;
+  const huntLinks = (
+    <div className="mt-1 flex flex-wrap gap-x-4">
+      {hunts.map((hunt) => (
+        <Link key={hunt.href} className="py-1 source-link" href={hunt.href}>
+          {hunt.name}
+        </Link>
+      ))}
+    </div>
+  );
   const toolLinks = tools.length > 0 && (
     <div id="tools" className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
       {tools.map((tool) => (
@@ -502,31 +511,20 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
                 )}
               </p>
             )}
-            {hunts.length > 0 && (
-              <div className="mt-3 text-sm">
-                <p className="font-semibold">Check catch rates with {item.name}</p>
-                <div className="mt-1 flex flex-wrap gap-x-4">
-                  {hunts.slice(0, 4).map((hunt) => (
-                    <Link key={hunt.href} className="py-1 source-link" href={hunt.href}>
-                      {hunt.name}
-                    </Link>
-                  ))}
+            {hunts.length > 4 ? (
+              <details className="mt-3 text-sm">
+                <summary className="cursor-pointer py-1 font-semibold text-(--plum)">
+                  Catch rates in {formatCount(hunts.length, 'location')}
+                </summary>
+                {huntLinks}
+              </details>
+            ) : (
+              hunts.length > 0 && (
+                <div className="mt-3 text-sm">
+                  <p className="font-semibold">Catch rates by location</p>
+                  {huntLinks}
                 </div>
-                {hunts.length > 4 && (
-                  <details className="mt-1">
-                    <summary className="cursor-pointer font-semibold text-(--plum)">
-                      Show {hunts.length - 4} more {hunts.length === 5 ? 'location' : 'locations'}
-                    </summary>
-                    <div className="mt-2 flex flex-wrap gap-x-4">
-                      {hunts.slice(4).map((hunt) => (
-                        <Link key={hunt.href} className="py-1 source-link" href={hunt.href}>
-                          {hunt.name}
-                        </Link>
-                      ))}
-                    </div>
-                  </details>
-                )}
-              </div>
+              )
             )}
             {!drops.length && toolLinks}
             {skinFor && (
