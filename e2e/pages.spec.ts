@@ -144,9 +144,11 @@ test('a trap effects link opens on its location, and the list is in the page wit
   await page.goto('/trap-special-effects?location=meadow');
   await expect(page.getByLabel('Location', { exact: true })).toHaveValue('Meadow');
   await expect(page).toHaveURL(/location=meadow/);
-  await expect(
-    page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Tools' }),
-  ).toHaveAttribute('href', '/tools');
+  await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Tools' })).toHaveAttribute(
+    'href',
+    '/tools',
+  );
   await expect(page.getByRole('heading', { level: 2, name: 'Meadow' })).toBeVisible();
 
   const context = await browser.newContext({ javaScriptEnabled: false });

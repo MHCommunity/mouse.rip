@@ -1,6 +1,7 @@
 import { RememberPage } from './field-guide/remember-page';
 import React from 'react';
 
+import { menuPaths } from '@/lib/navigation-sections';
 import { Icon } from '@/components/icon';
 import { Link } from '@/components/site-link';
 import { scriptJson } from '@/components/json-ld';
@@ -15,7 +16,8 @@ export type Crumb = {
 
 /** The current page is read by screen readers but doesn't repeat the heading visually. */
 export function Breadcrumbs({ items }: { items: Crumb[] }) {
-  const homeOnly = items.length === 2 && items[0].href === '/';
+  const redundant =
+    items[0]?.href === '/' && (items.length === 2 || (items.length === 3 && menuPaths.has(items[1].href ?? '')));
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -29,7 +31,7 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
 
   return (
     <>
-      {!homeOnly && (
+      {!redundant && (
         <nav aria-label="Breadcrumb" className="mb-3 sm:mb-4">
           <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-zinc-500 dark:text-zinc-400">
             {items.map((crumb, index) => {

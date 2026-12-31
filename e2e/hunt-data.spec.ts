@@ -111,7 +111,9 @@ test('narrow screens show rates alongside the location without horizontal scroll
   await expect(entries).toContainText('50%');
   await expect(page.getByRole('combobox', { name: 'Sort by', exact: true })).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
-  await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Tools' }).click();
+  await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Open navigation' }).click();
+  await page.getByRole('navigation', { name: 'Mobile' }).getByRole('link', { name: 'Tools' }).click();
   await expect(page).toHaveURL(/\/tools$/);
 });
 

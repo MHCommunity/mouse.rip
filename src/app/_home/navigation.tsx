@@ -3,20 +3,7 @@
 import { Wordmark } from '@/components/field-guide/wordmark';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import {
-  AcademicCapIcon,
-  Bars3Icon,
-  BoltIcon,
-  CalendarDaysIcon,
-  ChevronDownIcon,
-  InformationCircleIcon,
-  MapIcon,
-  MapPinIcon,
-  SwatchIcon,
-  TableCellsIcon,
-  WrenchIcon,
-  XMarkIcon,
-} from '@heroicons/react/20/solid';
+import { Bars3Icon, ChevronDownIcon, MapIcon, MapPinIcon, XMarkIcon } from '@heroicons/react/20/solid';
 import { SearchButton } from '@/components/search/search-button';
 import { CheeseIcon, MouseIcon } from '@/components/game-icons';
 import { GameImage } from '@/components/game-image';
@@ -25,22 +12,8 @@ import { Link } from '@/components/site-link';
 import { loadMouseIndex } from '@/lib/client-index';
 import { TOOL_PATHS } from '@/lib/tool-paths';
 import regions from '@/data/locations.json';
+import { primary, more, sections, menuPaths } from '@/lib/navigation-sections';
 import styles from './home.module.css';
-
-/** The sections after Locations, in the header's order. */
-const primary = [
-  ['tools', 'Tools', WrenchIcon],
-  ['guides', 'Guides', AcademicCapIcon],
-] as const;
-/** Under More on a wide screen. The phone menu lists these after the others. */
-const more = [
-  ['events', 'Events', CalendarDaysIcon],
-  ['extensions', 'Extensions', BoltIcon],
-  ['userscripts', 'Userscripts', SwatchIcon],
-  ['spreadsheets', 'Spreadsheets', TableCellsIcon],
-  ['about', 'About', InformationCircleIcon],
-] as const;
-const sections = [...primary, ...more];
 
 type Region = (typeof regions)[number];
 
@@ -275,7 +248,7 @@ function currentSection(pathname: string) {
   if (root === 'groups') return 'mice';
   if (root === 'mousehunt-improved') return 'extensions';
   // A missing page belongs to no section.
-  if (['mice', 'items', 'locations'].includes(root) || sections.some(([name]) => name === root)) return root;
+  if (menuPaths.has('/' + root)) return root;
   return undefined;
 }
 
