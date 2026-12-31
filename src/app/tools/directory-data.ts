@@ -15,7 +15,7 @@ const aliases: Record<string, string[]> = {
   'furoma-rift-calculator': ['frift', 'training grounds'],
   'fort-rox-calculator': ['frox'],
   'fiery-warpath-calculator': ['fw', 'warpath', 'charms', 'streaks'],
-  'valour-rift-simulator': ['vr sim', 'vrift sim', 'cores', 'fragments'],
+  'valour-rift-simulator': ['vr', 'vrift', 'vr sim', 'vrift sim', 'cores', 'fragments'],
   'golem-planner': ['gwh', 'golem', 'golems', 'snow golem', 'reinforced ice shards'],
 };
 const groups = [

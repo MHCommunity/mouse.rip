@@ -1,8 +1,8 @@
 'use client';
 
-import { replaceQuery } from '@/lib/replace-query';
+import { useDirectoryFilters } from '@/lib/use-directory-filters';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ItemPicker } from '@/components/item-picker';
 import { SearchField } from '@/components/field-guide/search-field';
@@ -51,42 +51,13 @@ export function locationResult(area: Area, region: string, words: string[]) {
  */
 export function LocationDirectoryFromUrl({ regions }: { regions: Region[] }) {
   const params = useSearchParams();
-  return <LocationDirectory regions={regions} search={params.toString()} syncUrl />;
+  return <LocationDirectory regions={regions} search={params.toString()} />;
 }
 
-export function LocationDirectory({
-  regions,
-  search = '',
-  syncUrl = false,
-}: {
-  regions: Region[];
-  /** The address's query string. Empty for the prerendered view. */
-  search?: string;
-  /** Off for the prerendered view, which mustn't rewrite an address it couldn't read. */
-  syncUrl?: boolean;
-}) {
+export function LocationDirectory({ regions, search }: { regions: Region[]; search?: string }) {
   const searchRef = useRef<HTMLInputElement>(null);
-  const initial = new URLSearchParams(search);
-  const [text, setText] = useState(initial.get('q') ?? '');
-  const [region, setRegion] = useState(() => knownRegion(regions, initial.get('region')));
-  // replaceState feeds back into useSearchParams, so remember what was written to tell it apart from a navigation.
-  const written = useRef(search);
-  useEffect(() => {
-    if (!syncUrl) return;
-    const params = new URLSearchParams(window.location.search);
-    if (text.trim()) params.set('q', text.trim());
-    else params.delete('q');
-    if (region) params.set('region', region);
-    else params.delete('region');
-    written.current = params.toString();
-    replaceQuery(written.current);
-  }, [text, region, syncUrl]);
-  useEffect(() => {
-    if (search === written.current) return;
-    const next = new URLSearchParams(search);
-    setText(next.get('q') ?? '');
-    setRegion(knownRegion(regions, next.get('region')));
-  }, [search, regions]);
+  const selected = knownRegion(regions, new URLSearchParams(search).get('region'));
+  const { query: text, filter: region, change } = useDirectoryFilters(search, 'region', selected);
   const words = searchWords(text);
   const filtering = Boolean(words.length || region);
   const found = regions
@@ -101,8 +72,7 @@ export function LocationDirectory({
   const groups = region ? found.filter((r) => region === r.id) : found;
   const count = groups.reduce((total, r) => total + r.locations.length, 0);
   function clear() {
-    setText('');
-    setRegion('');
+    change('', '');
     searchRef.current?.focus();
   }
   return (
@@ -114,7 +84,7 @@ export function LocationDirectory({
           aria-label="Find a location, mouse, or drop"
           placeholder="Location, mouse, or drop…"
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => change(e.target.value, region)}
         />
 
         <div className={styles.region}>
@@ -122,7 +92,7 @@ export function LocationDirectory({
             label="Filter by region"
             hideLabel
             value={region}
-            onChange={setRegion}
+            onChange={(value) => change(text, value)}
             placeholder="All regions"
             clearable
             clearLabel="All regions"
@@ -156,7 +126,7 @@ export function LocationDirectory({
           <button
             type="button"
             onClick={() => {
-              setRegion('');
+              change(text, '');
               searchRef.current?.focus();
             }}
           >

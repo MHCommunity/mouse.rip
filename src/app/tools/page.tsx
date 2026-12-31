@@ -1,11 +1,11 @@
 import { pageIcons } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
-import React from 'react';
+import React, { Suspense } from 'react';
 import { CollectionJsonLd } from '@/components/json-ld';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { pageMetadata } from '@/seo';
 import { getToolDirectory } from './directory-data';
-import { ToolDirectory } from './tool-directory';
+import { ToolDirectory, ToolDirectoryFromUrl } from './tool-directory';
 
 export const metadata = pageMetadata({
   title: 'MouseHunt tools',
@@ -25,7 +25,9 @@ export default function Tools() {
         entries={items.filter((item) => !item.external).map((item) => ({ name: item.name, path: item.url }))}
       />
       <PageHeader title="MouseHunt tools" {...pageIcons['/tools']} />
-      <ToolDirectory items={items} groups={groups} />
+      <Suspense fallback={<ToolDirectory items={items} groups={groups} />}>
+        <ToolDirectoryFromUrl items={items} groups={groups} />
+      </Suspense>
     </>
   );
 }

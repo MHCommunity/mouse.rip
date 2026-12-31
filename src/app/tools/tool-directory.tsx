@@ -1,5 +1,7 @@
 'use client';
-import React, { useRef, useState } from 'react';
+import React, { useRef } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { useDirectoryFilters } from '@/lib/use-directory-filters';
 import { ToolCategories } from '@/components/field-guide/directory-filters';
 import { SearchField } from '@/components/field-guide/search-field';
 import { SectionHeading } from '@/components/section-heading';
@@ -20,38 +22,63 @@ type Entry = Resource & {
   region?: { id: string; name: string };
 };
 
-export function ToolDirectory({ items, groups }: { items: Entry[]; groups: string[] }) {
-  const search = useRef<HTMLInputElement>(null);
-  const [query, setQuery] = useState('');
-  const [category, setCategory] = useState<string | null>(null);
+type DirectoryProps = { items: Entry[]; groups: string[] };
+export function ToolDirectoryFromUrl(props: DirectoryProps) {
+  const params = useSearchParams();
+  return <ToolDirectory {...props} search={params.toString()} />;
+}
+
+const groupId = (name: string) => name.toLowerCase().replaceAll(' ', '-');
+
+export function ToolDirectory({ items, groups, search }: DirectoryProps & { search?: string }) {
+  const input = useRef<HTMLInputElement>(null);
+  const requested = new URLSearchParams(search).get('category');
+  const { query, filter, change } = useDirectoryFilters(
+    search,
+    'category',
+    requested && groups.some((group) => groupId(group) === requested) ? requested : '',
+  );
+  const category = groups.find((group) => groupId(group) === filter) ?? null;
   const gold = goldComparison(query);
-  const terms = normalizeSearchText(query).split(' ');
-  const found = items.filter((item) => {
-    if (gold) return item.id === 'best-setup';
-    const keywords = normalizeSearchText(
-      [item.name, item.description, item.group, item.region?.name, item.external, ...(item.tags ?? [])].join(' '),
-    );
-    return terms.every((word) => keywords.includes(word));
-  });
+  const normalized = normalizeSearchText(query);
+  const terms = normalized.split(' ');
+  // Short area initials such as FI otherwise match every description containing "find".
+  const exact = items.filter(
+    (item) =>
+      normalizeSearchText(item.name) === normalized || (normalized.length <= 3 && item.tags?.includes(normalized)),
+  );
+  const found = gold
+    ? items.filter((item) => item.id === 'best-setup')
+    : exact.length
+      ? exact
+      : items.filter((item) => {
+          const keywords = normalizeSearchText(
+            [item.name, item.description, item.group, item.region?.name, item.external, ...(item.tags ?? [])].join(' '),
+          );
+          return terms.every((word) => keywords.includes(word));
+        });
   const matches = category === null ? found : found.filter((item) => item.group === category);
   const filtered = !!query || category !== null;
   function showAll(keepQuery: boolean) {
-    if (!keepQuery) setQuery('');
-    setCategory(null);
-    search.current?.focus();
+    change(keepQuery ? query : '', '');
+    input.current?.focus();
   }
   return (
     <div className={styles.directory}>
       <SearchField
-        ref={search}
+        ref={input}
         className={styles.search}
         aria-label="Search tools by name or abbreviation"
         placeholder="Search tools by name or abbreviation"
         value={query}
-        onChange={(e) => setQuery(e.target.value)}
+        onChange={(e) => change(e.target.value, filter)}
       />
       <div className="mt-4">
-        <ToolCategories groups={groups} value={category} onChange={setCategory} />
+        <ToolCategories
+          groups={groups}
+          value={category}
+          onChange={(value) => change(query, value ? groupId(value) : '')}
+        />
       </div>
       <div className={filtered ? styles.summary : 'sr-only'}>
         <p role="status">

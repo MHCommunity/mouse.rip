@@ -268,3 +268,26 @@ test('exact item aliases win over partial names in the directory and stat tables
   await expect(page.getByRole('link', { name: 'Goldfrost Crossbow Trap', exact: true })).toBeVisible();
   await expect(page.locator('main a[href="/items/super-brie-cheese"]')).toHaveCount(0);
 });
+
+test('tool abbreviations and category survive a visit and Back', async ({ page }) => {
+  await page.goto('/tools?category=by-region&from=home');
+  const search = page.getByRole('searchbox', { name: 'Search tools by name or abbreviation' });
+  await expect(page.getByRole('button', { name: 'By region' })).toHaveAttribute('aria-pressed', 'true');
+  await search.pressSequentially('FI');
+  const cards = page.locator('main .tool-card');
+  await expect(cards).toHaveCount(1);
+  await cards.first().click();
+  await expect(page).toHaveURL(/floating-islands-calculator/);
+  await page.goBack();
+  await expect(search).toHaveValue('FI');
+  await expect(page.getByRole('button', { name: 'By region' })).toHaveAttribute('aria-pressed', 'true');
+  await search.fill('VR');
+  await expect(cards).toHaveCount(2);
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await expect(page).toHaveURL(/\/tools\?from=home$/);
+  await expect(search).toBeFocused();
+  await page.goto('/tools?category=gone&q=map+planner');
+  await expect(cards).toHaveCount(1);
+  await expect(cards).toHaveAttribute('href', '/map-planner');
+  await expect(page).toHaveURL(/\/tools\?q=map\+planner$/);
+});
