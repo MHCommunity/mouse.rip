@@ -12,7 +12,7 @@ import {
   getMiceForRegionName,
 } from '../game-data';
 import { listings } from '../item-sources';
-import { essentialsGuideResource, locationRank, rankHref, travelItems } from '../location-access';
+import { essentialsGuideLink, locationRank, rankHref, travelItems } from '../location-access';
 import { cheeseSlug, firstSentence, getLocationMiceByCheese, huntAdvice, localResourcesFor } from '../location-details';
 import { POWER_TYPES, isWeakTo, powerTypeLabel, powerTypeSetLabel } from '../power-types';
 import { libraryResearch } from '../research-assignments';
@@ -129,9 +129,8 @@ function locationPage(region: Region | undefined, id: string, name: string, area
   const { groups, total } = area ? eventAreaMice(area) : getLocationMiceByCheese(name);
   const mice = groups.flatMap((group) => group.mice.map((row) => row.mouse));
   const catchRateLocation = getCatchRateData().locations.find((entry) => entry.name === name)?.id;
-  const { localTool, localResources: writtenHere } = localResourcesFor(id, Boolean(catchRateLocation));
-  const guideSection = essentialsGuideResource(id);
-  const localResources = guideSection ? [guideSection, ...writtenHere] : writtenHere;
+  const { localTool, localResources } = localResourcesFor(id, Boolean(catchRateLocation));
+  const guideSection = essentialsGuideLink(id);
   const rank = area ? { id: area.title, name: area.titleName } : locationRank(id);
   const travel = travelItems(environment, getAllGameItems());
   const localAdventures = adventures(getAllGameItems()).filter(
@@ -159,12 +158,13 @@ function locationPage(region: Region | undefined, id: string, name: string, area
       region && (region.name !== name || region.locations.length > 1) && link(region.name, '/regions/' + region.id),
       cleanDescription(location?.description ?? ''),
       area && eventAreaNote(area),
-      (rank || travel.length > 0) &&
+      (rank || travel.length > 0 || guideSection) &&
         section('Getting here', [
           ...(rank ? ['Rank: ' + link(rank.name + ' or higher', origin + rankHref(rank.id))] : []),
           ...(travel.length
             ? [(travel.length === 1 ? 'Travel item: ' : 'Travel items: ') + travel.map(itemLink).join(', ')]
             : []),
+          ...(guideSection ? [link('MouseHunt Essentials Guide', guideSection.url)] : []),
         ]),
       huntAdvice.get(id),
       powerTypes.length &&

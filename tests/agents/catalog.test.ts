@@ -78,6 +78,13 @@ test('missing quantities and odds stay distinct from observed rewards', () => {
   expect(formatChance('40.00')).toBe('40.00%');
 });
 
+const sectionOf = (doc: string, heading: string) => {
+  const start = doc.indexOf('## ' + heading + '\n');
+  expect(start).toBeGreaterThanOrEqual(0);
+  const end = doc.indexOf('\n## ', start + 3);
+  return doc.slice(start, end < 0 ? undefined : end);
+};
+
 test('documents carry the sections their HTML pages show', () => {
   const pages = catalogPages();
   const body = (path: string) => pages.find((p) => p.path === path)!.body;
@@ -113,6 +120,8 @@ test('documents carry the sections their HTML pages show', () => {
   expect(fortRox).toContain('[Fort Rox guide](/guides/fort-rox)');
   expect(fortRox).toContain('[Fort Rox calculator](/fort-rox-calculator)');
   expect(fortRox).toContain('Baron/Baroness or higher');
+  expect(sectionOf(fortRox, 'Getting here')).toContain('https://guide.mouse.rip/guide/baron-baroness#fort-rox');
+  expect(body('/locations/meadow')).not.toContain('## Local guides and tools');
 
   const gauntlet = body('/groups/gauntlet');
   expect(gauntlet).toMatch(/^### Tier 1: Puppet \(\d+\)$/m);
@@ -141,13 +150,6 @@ test('documents carry the sections their HTML pages show', () => {
 test('item and mouse documents carry the sections the newer HTML pages added', () => {
   const pages = catalogPages();
   const body = (path: string) => pages.find((p) => p.path === path)!.body;
-  const sectionOf = (doc: string, heading: string) => {
-    const start = doc.indexOf('## ' + heading + '\n');
-    expect(start).toBeGreaterThanOrEqual(0);
-    const end = doc.indexOf('\n## ', start + 3);
-    return doc.slice(start, end < 0 ? undefined : end);
-  };
-
   // The Markdown can't load the HTML table's module, so the two caps are checked here.
   expect(DOC_ATTRACTED_LIMIT).toBe(ATTRACTED_LIMIT);
   const cheddar = body('/items/cheddar-cheese');

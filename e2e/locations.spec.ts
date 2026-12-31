@@ -64,10 +64,16 @@ test('a location page says which rank and travel item it needs', async ({ page }
     'href',
     '/items/fort-rox-map-piece',
   );
-  await expect(page.getByRole('link', { name: /MouseHunt Essentials Guide/ })).toHaveAttribute(
+  await expect(panel.getByRole('link', { name: /MouseHunt Essentials Guide/ })).toHaveAttribute(
     'href',
     'https://guide.mouse.rip/guide/baron-baroness#fort-rox',
   );
+
+  await expect(page.getByRole('heading', { name: 'Local guides and tools' })).toHaveCount(0);
+  await expect(page.locator('#local-guides')).toHaveAttribute('href', '/guides/fort-rox');
+  await page.goto('/locations/meadow#local-guides');
+  await expect(page.locator('#local-guides')).toHaveAttribute('href', 'https://guide.mouse.rip/guide/novice#meadow');
+  await expect(page.locator('#local-guides')).toBeInViewport();
 
   // No item opens the route to Muridae Market, so only its rank shows.
   await page.goto('/locations/muridae-market');

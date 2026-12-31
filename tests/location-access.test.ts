@@ -5,7 +5,6 @@ import locations from '@/data/locations.json';
 import {
   LOCATION_COUNT,
   essentialsGuideLink,
-  essentialsGuideResource,
   locationRank,
   rankHref,
   rankUnlocks,
@@ -144,17 +143,5 @@ describe('essentialsGuideLink', () => {
     expect(essentialsGuideLink('kings-arms')).toBeUndefined();
     expect(essentialsGuideLink('valour-rift')).toBeUndefined();
     expect(essentialsGuideLink('cerulean_skyport')).toBeUndefined();
-  });
-
-  test('describes the section as a guide entry', () => {
-    expect(essentialsGuideResource('fort-rox')).toMatchObject({
-      name: 'MouseHunt Essentials Guide',
-      description: 'Read about Fort Rox in the Baron/Baroness chapter.',
-      url: 'https://guide.mouse.rip/guide/baron-baroness#fort-rox',
-      source: 'guide.mouse.rip',
-      category: 'guide',
-    });
-    expect(essentialsGuideResource('meadow')?.description).toBe('Read about the Meadow in the Novice chapter.');
-    expect(essentialsGuideResource('valour-rift')).toBeUndefined();
   });
 });
