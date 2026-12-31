@@ -183,7 +183,7 @@ Dragon Scales buy the Ballista line, Ful'Mina's Teeth, Fire Bowl Fuel, Dragonban
 
 ### The way to Floating Islands
 
-The cartographer sells the [Dirigible and Flight License](/items/floating-islands-map-piece), which opens [Floating Islands](/locations/floating-islands) at Archduke or Archduchess. It costs 2,500,000 gold, a [Skyfarer's Oculus](/items/oculus-stat-item), and four Warden Stones: [Wind](/items/wind-warden-stone-stat-item), [Rain](/items/rain-warden-stone-stat-item), [Fog](/items/fog-warden-stone-stat-item), and [Frost](/items/frost-warden-stone-stat-item). Ful'Mina drops the [Damaged Oculus](/items/damaged-oculus-crafting-item), and the recipe to repair it into a Skyfarer's Oculus unlocks after you've caught her three times. The repair takes other crafting items too, some from the Storm Dragons. Once you carry a working Oculus, any Storm Dragon can drop the Warden Stones.
+The cartographer sells the [Dirigible and Flight License](/items/floating-islands-map-piece), which opens [Floating Islands](/guides/floating-islands) at Archduke or Archduchess. It costs 2,500,000 gold, a [Skyfarer's Oculus](/items/oculus-stat-item), and four Warden Stones: [Wind](/items/wind-warden-stone-stat-item), [Rain](/items/rain-warden-stone-stat-item), [Fog](/items/fog-warden-stone-stat-item), and [Frost](/items/frost-warden-stone-stat-item). Ful'Mina drops the [Damaged Oculus](/items/damaged-oculus-crafting-item), and the recipe to repair it into a Skyfarer's Oculus unlocks after you've caught her three times. The repair takes other crafting items too, some from the Storm Dragons. Once you carry a working Oculus, any Storm Dragon can drop the Warden Stones.
 
 ### Journal theme
 

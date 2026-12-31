@@ -4,6 +4,8 @@ If you're a returning player, your old Limited Edition traps might still beat so
 
 The tables list gear in upgrade order and show the rank you need for each piece. **BiS** means Best in Slot, the strongest trap for that power type.
 
+Compare these with your own gear in the [upgrade planner](/upgrade-planner).
+
 **Traps:** [Physical](#physical), [Tactical](#tactical), [Shadow](#shadow), [Hydro](#hydro), [Arcane](#arcane), [Forgotten](#forgotten), [Draconic](#draconic), [Rift](#rift), [Law](#law)
 
 **Bases:** [Standard](#standard-bases), [Rift](#rift-bases), [Skyport chrome](#skyport-chrome-bases), [Special](#special-bases)
@@ -167,7 +169,7 @@ Dragon Devastator Multi-cannon is very strong, though it mostly matters for [Dra
 
 Going directly from Crystal Tower to Timesplit Dissonance Trap works if you pair it with Chrome Slayer Aura and strong charms (Rift 202x, Rift Super/Extreme Luck) in [Bristle Woods Rift](/locations/bristle-woods-rift), or if you come back later with better bases. Otherwise, buy a trap to use until then, like Multi-Crystal Laser or the Ronza Derelict Trap.
 
-Your trap's stats don't matter much in [Furoma Rift](/locations/furoma-rift) anyway, since the battery mechanic provides most of your power and luck.
+Your trap's stats don't matter much in [Furoma Rift](/locations/furoma-rift) anyway, since [the battery mechanic](/guides/furoma-rift#the-batteries) provides most of your power and luck.
 
 ### Law
 

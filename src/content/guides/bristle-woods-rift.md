@@ -11,6 +11,8 @@
 
 Bristle Woods Rift needs the Grand Duke or Grand Duchess title and the [Rift Detector](/items/rift-detector-map-piece), which the [Living Garden](/locations/living-garden) Cartographer sells for 120,000 gold and 5 [Dol Essence](/items/essence-d-crafting-item). You arrive at the Entrance, where a single portal leads to the Gearworks. From there you travel through portals from chamber to chamber until you reach the Acolyte Chamber, and catching the Absolute Acolyte sends you back to the Entrance to start again.
 
+For the Rift areas before this one, see the [Rift Progression Guide](/guides/rift-progression).
+
 ## Traps and setup
 
 Every mouse here is a Rift mouse, so arm a Rift trap. The location's highest minlucks with Rift power are the Absolute Acolyte at 124, the [Portal Pursuer](/mice/rift-stalker) at 100, the Portal Paladin at 64, the [Timeless Lich](/mice/rift-lich) at 50, the [Timeslither Pythoness](/mice/rift-gorgon) at 48, and the [Carrion Medium](/mice/rift-wight) at 46. No Rift setup reaches 124 luck, so power matters for the Acolyte. Check your numbers in the [catch rate estimator](/catch-rate-estimator) and on the [minlucks](/minlucks) page.

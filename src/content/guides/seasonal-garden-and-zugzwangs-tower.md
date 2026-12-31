@@ -128,7 +128,7 @@ Check your tower setup in the [catch rate estimator](/catch-rate-estimator), whi
 
 ### Capture the Mystic and Technic Kings
 
-The adventure asks for the four Key Shards, the Tower Key, and one catch of every Mystic and Technic piece, Pawn to King. Its reward is the [Sandtail Call to Arms](/items/king-desert-letter-map-piece), the map piece for [Fiery Warpath](/locations/fiery-warpath), along with 85,000 gold and 2,800,000 points. You need this to reach the Sandtail Desert and the Baron areas after it.
+The adventure asks for the four Key Shards, the Tower Key, and one catch of every Mystic and Technic piece, Pawn to King. Its reward is the [Sandtail Call to Arms](/items/king-desert-letter-map-piece), the map piece for [Fiery Warpath](/locations/fiery-warpath), along with 85,000 gold and 2,800,000 points. You need this to reach the Sandtail Desert and the [Baron areas after it](/guides/sandtail-desert).
 
 The Kings also drop the parts for the [Spellbook Base](/items/spellbook-base) (500 power, 20% power bonus, 7 luck): 3 Torn Mystic Pages, 3 Torn Technic Pages, and Master Bindings from the Chess Master, plus 1,296,000 gold.
 

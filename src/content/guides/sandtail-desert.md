@@ -51,7 +51,7 @@ Aleth → Ber → Cynd → Dol → Est → Fel → Gur → Hix → Icuri
 
 The [Essence calculator](/essence-calculator) shows how far your essence goes up the chain and what's left over. What you spend it on:
 
-- [Rift Detector](/items/rift-detector-map-piece): 120,000 gold and 5 [Dol Essence](/items/essence-d-crafting-item), from the Living Garden Cartographer. This is the map piece for every Rift area, and finishing it completes the *Obtain a Rift Detector* adventure.
+- [Rift Detector](/items/rift-detector-map-piece): 120,000 gold and 5 [Dol Essence](/items/essence-d-crafting-item), from the Living Garden Cartographer. This is the map piece for [every Rift area](/guides/rift-progression), and finishing it completes the *Obtain a Rift Detector* adventure.
 - Charms: the [Sponge Charm](/items/sponge-trinket), [Searcher Charm](/items/searcher-trinket), and [Grubling Chow Charm](/items/grubling-chow-trinket) each cost 1 Aleth Essence and some gold (200, 350, and 350). The [Shattering Charm](/items/shattering-trinket) costs an [Icuri Essence](/items/essence-i-crafting-item), an Epic Orb (125,000 gold), Aromatic Oil (1,000,000 gold), and 1,000 Charmbits.
 - [Living Base](/items/living-base): sold in Gnawnia Rift for 12 Aleth, 4 Ber, 2 Cynd, and 1 Dol Essence along with Rift materials and 899,000 gold.
 - Traps sold in all three normal areas: the [Phantasmic Oasis Trap](/items/phantasmic-oasis-weapon) (Hydro), [Clockwork Portal Trap](/items/clockwork-portal-weapon) (Shadow), and [Grand Arcanum Trap](/items/grand-arcanum-weapon) (Arcane). Each upgrades an older trap with high-tier essence; see the table under the traps section.
@@ -167,7 +167,7 @@ The [Rift Base](/items/rift-base) is sold in the Living Garden, Lost City, and S
 - [Rift Mist](/items/rift-mist-crafting-item), from Shattered Carmine's Shattered Chest
 - [Rift Stars](/items/rift-stars-crafting-item), from the Dark Magi's Dark Chest
 
-All three bosses need the Shattering Charm. You need the Rift Base for the Fissure Base in Whisker Woods Rift, and through it, the Clockwork Base in Bristle Woods Rift.
+All three bosses need the Shattering Charm. You need the Rift Base for the Fissure Base in [Whisker Woods Rift](/guides/rift-progression#whisker-woods-rift), and through it, the Clockwork Base in Bristle Woods Rift.
 
 ## Traps
 

@@ -24,9 +24,9 @@ For details on each step, see the [Baron to Viceroy Progression Guide](/guides/r
 
 ## Duke
 
-- [ ] *(optional)* Finish the [Whisker Woods Rift](/locations/whisker-woods-rift) adventure and get [Fracture Base](/items/fracture-base)
+- [ ] *(optional)* Finish the [Whisker Woods Rift](/guides/rift-progression#whisker-woods-rift) adventure and get [Fracture Base](/items/fracture-base)
 - [ ] *(optional)* Get [Fissure Base](/items/fissure-base) (you need it to buy the [Clockwork Base](/items/clockwork-base) in Bristle Woods Rift)
-- [ ] Finish the [Burroughs Rift](/locations/burroughs-rift) adventure and get [Null Gauntlet](/items/null-gauntlet-stat-item)
+- [ ] Finish the [Burroughs Rift](/guides/rift-progression#burroughs-rift) adventure and get [Null Gauntlet](/items/null-gauntlet-stat-item)
 - [ ] Finish the [Fungal Cavern](/locations/fungal-cavern) adventure
 - [ ] Get the [Labyrinth Key](/items/labyrinth-map-piece) (the [Labyrinth](/locations/labyrinth) map piece)
 - [ ] Get [Labyrinth Base](/items/labyrinth-base)
@@ -45,7 +45,7 @@ For details on each step, see the [Baron to Viceroy Progression Guide](/guides/r
 - [ ] Finish the Kalor adventure
 - [ ] Finish the [Bristle Woods Rift](/locations/bristle-woods-rift) adventure
 - [ ] Get the [Riftstalker Codex](/items/rift-luck-codex-stat-item)
-- [ ] Finish the [Furoma Rift](/locations/furoma-rift) adventure
+- [ ] Finish the [Furoma Rift](/guides/furoma-rift) adventure
 - [ ] Get [Attuned Enerchi Induction Base](/items/furoma-rift-energy-upgraded-base)
 - [ ] *(optional)* Get [MYNORCA](/items/rift-mynorca-weapon) (if you don't have Laser)
 
@@ -70,13 +70,13 @@ For details on each step, see the [Baron to Viceroy Progression Guide](/guides/r
 - [ ] Get the [High Altitude Flight License](/items/high-altitude-license-stat-item)
 - [ ] Get [Sleeping Stone Trap](/items/floating-tactical-weapon)
 - [ ] Get [Circlet of Seeking](/items/floating-arcane-weapon)
-- [ ] Finish the [Floating Islands](/locations/floating-islands) adventure
+- [ ] Finish the [Floating Islands](/guides/floating-islands) adventure
 - [ ] Get [Slumbering Boulder](/items/floating-tactical-upgraded-weapon)
 - [ ] Finish the Sky Palace adventure
 - [ ] Get [Thought Manipulator](/items/floating-forgotten-weapon) and [Chrome Thought Obliterator](/items/chrome-floating-forgotten-upgraded-weapon)
 - [ ] Get [Circlet of Pursuing](/items/floating-arcane-upgraded-weapon)
 - [ ] Get [S.T.I.N.G. Trap](/items/floating-law-weapon) and [S.T.I.N.G.E.R. Trap](/items/floating-law-upgraded-weapon)
 - [ ] Reach Oculus 9
-- [ ] Finish the Folklore Forest adventure
+- [ ] Finish the [Folklore Forest](/guides/folklore-forest) adventure
 - [ ] Get the [Dark Magic Mirrors Trap](/items/dark-magic-mirror-weapon)
 - [ ] Get [Charming PrinceBot](/items/charming-princebot-weapon)
