@@ -6,7 +6,7 @@
  * HitGrab confirmed in May 2020.
  */
 
-import { blockedEncounter } from '../encounter.ts';
+import { blockedEncounter } from './encounter.ts';
 import { group, type Catalog, type Item, type Population } from './data.ts';
 import { BONUSES } from './bonuses.ts';
 import { resolveStage } from './stages.ts';
