@@ -11,6 +11,7 @@ import { itemImageUrl } from '@/lib/image-urls';
 import { findRecipes, materials, itemPath, type Branch, type Recipe } from '@/lib/crafting';
 import { formatCount, formatNumber } from '@/utils';
 import styles from './reference.module.css';
+import { IngredientCosts } from './crafting-costs';
 
 type Choose = (type: string, recipe: string) => void;
 
@@ -276,22 +277,7 @@ export function Crafting({
                   {result.output > Number(amount) && <> {formatNumber(result.output - Number(amount))} left over.</>}
                 </p>
                 <h3>Ingredients needed</h3>
-                <ul className={styles.materials}>
-                  {result.parts.map((part) => (
-                    <li key={part.type}>
-                      <GameImage src={itemImageUrl(part.type)} width={34} height={34} />
-                      <div>
-                        <Link href={itemPath(part.type)}>{part.name}</Link>
-                        {part.source && (
-                          <Link className={styles.route} href={itemPath(part.type) + '#obtain'}>
-                            {part.source}
-                          </Link>
-                        )}
-                      </div>
-                      <b>× {formatNumber(part.quantity)}</b>
-                    </li>
-                  ))}
-                </ul>
+                <IngredientCosts parts={result.parts} />
                 {result.tree.some((branch) => branch.choices.length > 0) && (
                   <div>
                     <h3>Crafting tree</h3>
