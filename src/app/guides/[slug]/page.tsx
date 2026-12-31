@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     ? guide.name.startsWith('MouseHunt')
       ? guide.name
       : `MouseHunt ${guide.name}`
-    : `${guide.name}: MouseHunt Guide`;
+    : `${guide.name}: MouseHunt guide`;
 
   return pageMetadata({
     title: seoTitle,

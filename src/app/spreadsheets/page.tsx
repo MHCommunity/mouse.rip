@@ -8,7 +8,7 @@ import { pageMetadata } from '@/seo';
 import React from 'react';
 
 export const metadata = pageMetadata({
-  title: 'MouseHunt Spreadsheets',
+  title: 'MouseHunt spreadsheets',
   description:
     'Community-maintained MouseHunt spreadsheets for minlucks, wisdom, crowns, item data, and location trap effects.',
   path: '/spreadsheets',

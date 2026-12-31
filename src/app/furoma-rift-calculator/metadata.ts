@@ -2,7 +2,7 @@ import { itemImageUrl } from '@/lib/image-urls';
 import { ogCard, pageMetadata } from '@/seo';
 
 export const tool = {
-  title: 'MouseHunt Furoma Rift Calculator',
+  title: 'MouseHunt Furoma Rift calculator',
   description:
     'Estimate hunts, cheese, and Battery Fragments at each battery level in the Furoma Rift Pagoda. Check how much Enerchi you need to recharge.',
   path: '/furoma-rift-calculator',

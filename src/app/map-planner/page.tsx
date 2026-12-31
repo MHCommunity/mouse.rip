@@ -16,7 +16,7 @@ import { ogCard, pageMetadata } from '@/seo';
 import { MapPlanner, MapPlannerFromUrl, type EstimatorIds } from './map-planner';
 
 const tool = {
-  title: 'MouseHunt Treasure Map Planner',
+  title: 'MouseHunt treasure map planner',
   description:
     'Compare MHCT attraction rates by location, cheese, and charm for the mice on your MouseHunt treasure map.',
   path: '/map-planner',

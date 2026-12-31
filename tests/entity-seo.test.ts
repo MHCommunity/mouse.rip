@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
 import { itemJsonLd, itemSeo, mouseJsonLd, mouseSeo } from '@/lib/entity-seo';
+import { itemDisplayName } from '@/lib/item-classifications';
 import {
   getAllGameItems,
   getAllMice,
@@ -82,5 +83,21 @@ describe('item pages', () => {
       if (BROKEN.test(rest)) problems.push(`${item.name}: structured data`);
     }
     expect(problems.slice(0, 10)).toEqual([]);
+  });
+
+  test('titles add their detail in sentence case', () => {
+    const glazy = getAllMice().find((mouse) => mouse.type === 'glazed');
+    expect(glazy && mouseSeo(glazy, getMouseAttraction(glazy.id)).title).toBe(
+      'Glazy Mouse: minluck and attraction rates',
+    );
+    const shouting = /: (?!MouseHunt )\S*[A-Z]/;
+    const loud = getAllGameItems()
+      .map((item) => ({
+        name: itemDisplayName(item),
+        title: itemSeo(item, { contents: getConvertibleContents(item.id), drops: getItemDrops(item.id) }).title,
+      }))
+      .filter(({ name, title }) => shouting.test(title.slice(name.length)))
+      .map(({ title }) => title);
+    expect(loud.slice(0, 10)).toEqual([]);
   });
 });

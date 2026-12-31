@@ -19,7 +19,7 @@ import { PlacePill } from './event-parts';
 const description = 'MouseHunt events by the month they usually run, with their areas, mice, items, and past years.';
 
 export const metadata = pageMetadata({
-  title: 'MouseHunt Events',
+  title: 'MouseHunt events',
   path: '/events',
   description,
   image: ogCard({ title: 'Events', accent: 'green' }),

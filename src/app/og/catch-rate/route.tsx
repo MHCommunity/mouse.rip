@@ -55,7 +55,7 @@ export async function GET(request: Request) {
         <img src={STAR} width={46} height={46} alt="" />
         mouse.rip
         <span style={{ marginLeft: 'auto', fontSize: 27, color: '#685958', fontWeight: 400 }}>
-          MouseHunt Catch Rate Estimator
+          MouseHunt catch rate estimator
         </span>
       </div>
       <div style={{ display: 'flex', alignItems: 'center', flex: 1, gap: 52 }}>

@@ -12,7 +12,7 @@ import { packMice, type RankedMouse } from '@/lib/rankings';
 import { RankingsTable, RankingsTableFromUrl } from './rankings-table';
 
 export const metadata = pageMetadata({
-  title: 'MouseHunt Mice Ranked by Points, Gold, Wisdom & Power',
+  title: 'MouseHunt mice ranked by points, gold, wisdom, and power',
   description: 'Every MouseHunt mouse ranked by the points, gold, and wisdom it gives when caught, and by its power.',
   path: '/mice/rankings',
 });

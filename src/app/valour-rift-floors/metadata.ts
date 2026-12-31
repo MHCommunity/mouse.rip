@@ -1,7 +1,7 @@
 import { ogCard, pageMetadata } from '@/seo';
 
 export const tool = {
-  title: 'MouseHunt Valour Rift Floor Order',
+  title: 'MouseHunt Valour Rift floor order',
   description:
     'Find your next Eclipse floor and see when each floor type repeats in the Valour Rift’s eight-floor cycle.',
   path: '/valour-rift-floors',

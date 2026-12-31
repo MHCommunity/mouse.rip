@@ -57,7 +57,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   if (!event) return notFoundMetadata();
   const mice = eventMice(event).length;
   return pageMetadata({
-    title: `${event.name}: MouseHunt Event`,
+    title: `${event.name}: MouseHunt event`,
     description: truncateAtWord(event.description, 158),
     path: eventPath(event),
     image: ogCard({

@@ -83,7 +83,7 @@ export function mouseSeo(mouse: Mouse, attraction: AttractionRow[]) {
   const fallback = cleanDescription(mouse.description ?? '');
 
   return {
-    title: pageTitle(mouse.name, best ? 'Minluck & Attraction Rates' : 'Minluck & Stats', 'Minluck'),
+    title: pageTitle(mouse.name, best ? 'minluck and attraction rates' : 'minluck and stats', 'minluck'),
     description:
       sentences(where ?? (luck || worth ? mouse.name + '.' : null), luck, worth) ||
       trim(fallback) ||
@@ -118,14 +118,14 @@ export function itemSeo(item: GameItem, { contents, drops }: { contents: Convert
       ? `Past ${entry.rank.name} adventure${entry.year ? ' from ' + entry.year : ''}.`
       : `Requires the rank of ${entry.rank.name} or higher.`;
     return {
-      title: pageTitle(name, 'Adventure'),
+      title: pageTitle(name, 'adventure'),
       description: trim(`${name}. ${text} Hunting locations include ${areas}.`),
     };
   }
   const achievement = titleAchievement(item);
   if (achievement)
     return {
-      title: pageTitle(name, 'Wisdom Required'),
+      title: pageTitle(name, 'wisdom required'),
       description: `Reach ${formatNumber(achievement.wisdom)} wisdom to earn the ${achievement.rank.name} title. Calculate how many hunts you need and see what this rank unlocks.`,
     };
   const fallback = cleanDescription(item.obtain_hint || item.description || '');
@@ -139,7 +139,7 @@ export function itemSeo(item: GameItem, { contents, drops }: { contents: Convert
   if (!source && !contents.length && !drops.length && !stats && smashedFrom.length) {
     const parent = smashedFrom[0];
     return {
-      title: pageTitle(name, 'How to Get It'),
+      title: pageTitle(name, 'how to get it'),
       description: sentences(
         `Use the Hunter’s Hammer on ${parent.name} to get ${formatNumber(parent.quantity)} × ${name}. Smashing consumes the original item.`,
       ),
@@ -159,7 +159,7 @@ export function itemSeo(item: GameItem, { contents, drops }: { contents: Convert
         : `${name} can contain ${top}.`;
 
     return {
-      title: pageTitle(name, "What's Inside & Drop Odds", 'Contents'),
+      title: pageTitle(name, "what's inside and drop odds", 'contents'),
       description: sentences(yields, source),
     };
   }
@@ -175,7 +175,7 @@ export function itemSeo(item: GameItem, { contents, drops }: { contents: Convert
     ].filter(Boolean);
 
     return {
-      title: pageTitle(name, stats.has_luck && stats.luck ? 'Power, Luck & Stats' : 'Power & Stats', 'Stats'),
+      title: pageTitle(name, stats.has_luck && stats.luck ? 'power, luck, and stats' : 'power and stats', 'stats'),
       description: sentences(
         `${name}: ${parts.join(', ')}.`,
         stats.has_cheese_effect && stats.cheese_effect ? `Cheese effect: ${stats.cheese_effect}.` : null,
@@ -188,7 +188,7 @@ export function itemSeo(item: GameItem, { contents, drops }: { contents: Convert
   const bestDrop = drops[0];
   if (bestDrop) {
     return {
-      title: pageTitle(name, 'Drop Rates & Locations', 'Drop Rates'),
+      title: pageTitle(name, 'drop rates and locations', 'drop rates'),
       description: sentences(
         `${name} drops from ${bestDrop.mouse_name} in ${bestDrop.locations[0]}, at ${article(String(bestDrop.drop_likelihood))} ${bestDrop.drop_likelihood}% drop rate.`,
         drops.length > 1 ? `Dropped by ${formatNumber(drops.length)} mice.` : null,
@@ -200,11 +200,11 @@ export function itemSeo(item: GameItem, { contents, drops }: { contents: Convert
     title: pageTitle(
       name,
       recipes.length
-        ? 'Crafting Recipes'
+        ? 'crafting recipes'
         : shops.length
-          ? 'Shop Prices'
-          : 'MouseHunt ' + classificationName(item.classification),
-      classificationName(item.classification),
+          ? 'shop prices'
+          : 'MouseHunt ' + classificationName(item.classification).toLowerCase(),
+      classificationName(item.classification).toLowerCase(),
     ),
     description: sentences(`${name} in MouseHunt.`, source ?? fallback),
   };

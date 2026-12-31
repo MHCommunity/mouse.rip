@@ -10,7 +10,7 @@ import { ogCard, pageMetadata } from '@/seo';
 import { BestSetup, BestSetupFromUrl } from './best-setup';
 
 const tool = {
-  title: 'MouseHunt Best Setup Calculator',
+  title: 'MouseHunt best setup calculator',
   description:
     'Find the best MouseHunt weapon, base, and charm for a location or mouse. Compare catch rates, gold, and points with your own gear, auras, and codexes.',
   path: '/best-setup',

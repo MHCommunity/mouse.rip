@@ -93,7 +93,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
       ].join(' ')
     : `Find hunting tools and guides for ${name} in MouseHunt.`;
   return pageMetadata({
-    title: mice ? `${name}: Mice, Cheese & Minlucks` : `${name}: MouseHunt Location`,
+    title: mice ? `${name}: mice, cheese, and minlucks` : `${name}: MouseHunt location`,
     description: area ? `${name} is an event area. ${description}` : description,
     path: `/locations/${resolvedParams.id}`,
     image: location.name

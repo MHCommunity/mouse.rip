@@ -1,7 +1,7 @@
 import { ogCard, pageMetadata } from '@/seo';
 
 export const tool = {
-  title: 'MouseHunt Cheese Cost Calculator',
+  title: 'MouseHunt cheese cost calculator',
   description:
     'See what a piece of MouseHunt cheese costs in gold and SUPER|brie+, through every shop, recipe, and potion, at today’s Markethunt prices.',
   path: '/cheese-cost-calculator',

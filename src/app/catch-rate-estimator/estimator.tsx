@@ -188,7 +188,7 @@ function EstimatorForm({
   const place = catalog.locationName.get(setup.location);
   useEffect(() => {
     document.title =
-      (rate && place ? `${rate} catch rate in ${place}` : 'MouseHunt Catch Rate Estimator (CRE)') + ' | mouse.rip';
+      (rate && place ? `${rate} catch rate in ${place}` : 'MouseHunt catch rate estimator (CRE)') + ' | mouse.rip';
   }, [rate, place]);
   const powerType = result?.trap.powerType ?? catalog.weapons.get(setup.weapon)?.powerType;
   const empty = setupToParams(setup).size === 0;

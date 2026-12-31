@@ -69,7 +69,7 @@ export async function generateMetadata({ params }: { params: Promise<{ type: str
   const offer = new Intl.ListFormat('en').format(offers);
 
   return pageMetadata({
-    title: `All MouseHunt ${label}`,
+    title: `All MouseHunt ${label.toLowerCase()}`,
     description:
       type === 'adventure'
         ? 'Find MouseHunt adventures by rank, with hunting locations, target mice, and past events.'

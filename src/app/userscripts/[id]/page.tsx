@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   }
 
   return pageMetadata({
-    title: `${item.name} Userscript for MouseHunt`,
+    title: `${item.name} userscript for MouseHunt`,
     description: item.description,
     path: `/userscripts/${resolvedParams.id}`,
   });
