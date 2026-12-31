@@ -3,27 +3,37 @@ import { getOnSiteGuides } from './site-data';
 
 // Bundled as text rather than read from disk, so pages rendered on the Worker (which has no file system) get them
 // too. Bun reads `type`, Turbopack reads `turbopackModuleType`. A test checks every on-site guide is listed here.
+import birthday from '@/content/guides/birthday.md' with { type: 'text', turbopackModuleType: 'text' };
 import bristleWoodsRift from '@/content/guides/bristle-woods-rift.md' with {
   type: 'text',
   turbopackModuleType: 'text',
 };
 import fortRox from '@/content/guides/fort-rox.md' with { type: 'text', turbopackModuleType: 'text' };
+import halloween from '@/content/guides/halloween.md' with { type: 'text', turbopackModuleType: 'text' };
 import jungleOfDreadPeppers from '@/content/guides/jungle-of-dread-peppers.md' with {
   type: 'text',
   turbopackModuleType: 'text',
 };
 import kingsGauntlet from '@/content/guides/kings-gauntlet.md' with { type: 'text', turbopackModuleType: 'text' };
+import kingsGiveaway from '@/content/guides/kings-giveaway.md' with { type: 'text', turbopackModuleType: 'text' };
 import labyrinthAndZokor from '@/content/guides/labyrinth-and-zokor.md' with {
   type: 'text',
   turbopackModuleType: 'text',
 };
+import lunarNewYear from '@/content/guides/lunar-new-year.md' with { type: 'text', turbopackModuleType: 'text' };
 import moussuPicchu from '@/content/guides/moussu-picchu.md' with { type: 'text', turbopackModuleType: 'text' };
 import progressionChecklist from '@/content/guides/progression-checklist.md' with {
   type: 'text',
   turbopackModuleType: 'text',
 };
 import rankProgression from '@/content/guides/rank-progression.md' with { type: 'text', turbopackModuleType: 'text' };
+import springEggHunt from '@/content/guides/spring-egg-hunt.md' with { type: 'text', turbopackModuleType: 'text' };
 import trapProgression from '@/content/guides/trap-progression.md' with { type: 'text', turbopackModuleType: 'text' };
+import treasureMapMegaParty from '@/content/guides/treasure-map-mega-party.md' with {
+  type: 'text',
+  turbopackModuleType: 'text',
+};
+import valentines from '@/content/guides/valentines.md' with { type: 'text', turbopackModuleType: 'text' };
 import valourRiftPrestigePush from '@/content/guides/valour-rift-prestige-push.md' with {
   type: 'text',
   turbopackModuleType: 'text',
@@ -36,15 +46,22 @@ import valourRift from '@/content/guides/valour-rift.md' with { type: 'text', tu
 
 /** Each on-site guide's Markdown, by slug. */
 export const GUIDE_BODIES: Record<string, string> = {
+  birthday,
   'bristle-woods-rift': bristleWoodsRift,
   'fort-rox': fortRox,
+  halloween,
   'jungle-of-dread-peppers': jungleOfDreadPeppers,
   'kings-gauntlet': kingsGauntlet,
+  'kings-giveaway': kingsGiveaway,
   'labyrinth-and-zokor': labyrinthAndZokor,
+  'lunar-new-year': lunarNewYear,
   'moussu-picchu': moussuPicchu,
   'progression-checklist': progressionChecklist,
   'rank-progression': rankProgression,
+  'spring-egg-hunt': springEggHunt,
   'trap-progression': trapProgression,
+  'treasure-map-mega-party': treasureMapMegaParty,
+  valentines,
   'valour-rift-prestige-push': valourRiftPrestigePush,
   'valour-rift-upgrades-and-simulators': valourRiftUpgrades,
   'valour-rift': valourRift,
