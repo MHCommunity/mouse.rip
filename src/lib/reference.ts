@@ -38,7 +38,7 @@ export const references = [
   {
     slug: 'hunters-hammer',
     name: 'Hunter’s Hammer',
-    description: 'See what one smash yields. Smashing consumes the original item.',
+    description: 'See what one smash yields.',
     image: itemImageUrl('powercore_hammer_crafting_item', 'large'),
   },
   {

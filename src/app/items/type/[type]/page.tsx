@@ -140,18 +140,11 @@ export default async function ItemTypePage({ params }: { params: Promise<{ type:
         title={label}
         icon={CheeseIcon}
         description={
-          book.length ? (
-            <>
-              {book.filter((e) => !e.archived).length} current adventures by rank and{' '}
-              {book.filter((e) => e.archived).length} past adventures.
-            </>
-          ) : table ? undefined : (
-            <>
-              {type === 'stat' && <>{CLASSIFICATION_DESCRIPTIONS[type]} </>}
-              <Link href={`/items?type=${type}`} className="font-semibold text-(--plum) underline underline-offset-2">
-                Search or filter
-              </Link>
-            </>
+          !book.length &&
+          !table && (
+            <Link href={`/items?type=${type}`} className="font-semibold text-(--plum) underline underline-offset-2">
+              Search or filter
+            </Link>
           )
         }
       />

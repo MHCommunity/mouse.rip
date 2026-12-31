@@ -173,7 +173,7 @@ export function ConvertibleContents({ itemId, rows }: { itemId: number; rows: Co
             ))}
           .{' '}
           <span className="text-zinc-500 dark:text-zinc-400">
-            Latest Markethunt prices for {pricedCount} of {valued.length} {valued.length === 1 ? 'reward' : 'rewards'}.
+            Latest prices for {pricedCount} of {valued.length} {valued.length === 1 ? 'reward' : 'rewards'}.
           </span>
         </p>
       )}

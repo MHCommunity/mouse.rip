@@ -282,7 +282,7 @@ test('historical gift contents are distinct from measured rewards', async ({ pag
     '/items/birthday-cake-base',
   );
   await page.locator('a[href="/items/birthday-gift-convertible"]').first().click();
-  await expect(page.getByText(/has no record of the contents yet/)).toBeVisible();
+  await expect(page.getByText('No contents recorded yet.')).toBeVisible();
 });
 
 test('long adventure ranks fit beside their links on desktop and above them on phones', async ({ page }) => {

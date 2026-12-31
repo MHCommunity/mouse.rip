@@ -21,7 +21,6 @@ import { ScrollTable } from '@/components/scroll-table';
 import { getGameItemBySlug, itemSlug } from '@/lib/game-data';
 import { archiveSightings, pastSourceLabel, type pastSources } from '@/lib/past-sources';
 import { eventPath, getEvent } from '@/lib/event-records';
-import { SourceLink } from '@/components/source-link';
 import { GameImage } from '@/components/game-image';
 
 function DropsTable({ rows }: { rows: ItemDropper[] }) {
@@ -143,14 +142,9 @@ export function ItemData({
                 </p>
               )}
               <p className="mt-2 text-sm text-(--muted)">
-                {packRewards[0].quantity ? (
-                  'Quantities from the in-game listing.'
-                ) : (
-                  <>
-                    <SourceLink source="mhct" /> recorded these rewards in bulk openings. Individual drop rates are
-                    unknown.
-                  </>
-                )}
+                {packRewards[0].quantity
+                  ? 'Quantities from the in-game listing.'
+                  : 'Rewards recorded in bulk openings. Individual drop rates are unknown.'}
               </p>
             </>
           ) : past?.rewards?.length && past.source ? (
@@ -165,9 +159,7 @@ export function ItemData({
               </p>
             </>
           ) : (
-            <p className="mt-2 text-sm text-(--muted)">
-              <SourceLink source="mhct" /> has no record of the contents yet.
-            </p>
+            <p className="mt-2 text-sm text-(--muted)">No contents recorded yet.</p>
           )}
         </section>
       )}
@@ -243,8 +235,7 @@ export function ItemData({
           {past?.related?.length && <PastItems types={past.related} />}
           {sighting && (
             <p className="mt-3 max-w-prose text-sm/6 text-(--ink)">
-              In {sighting.year}, <SourceLink source="mhct" /> recorded this item on{' '}
-              {sighting.catches.toLocaleString('en-US')} catches of{' '}
+              In {sighting.year}, hunters found this item on {sighting.catches.toLocaleString('en-US')} catches of{' '}
               <Link className="source-link" href={'/mice/' + sighting.mouse.replaceAll('_', '-')}>
                 {sighting.name}
               </Link>

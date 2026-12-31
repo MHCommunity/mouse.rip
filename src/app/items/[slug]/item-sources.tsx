@@ -353,7 +353,6 @@ export function Salvage({ sources, itemName }: { sources: Sources; itemName: str
   return (
     <SourceList
       title="Hunter’s Hammer"
-      hint="Smashing consumes the original item."
       rows={sources.smashedFrom}
       render={(item) => (
         <>

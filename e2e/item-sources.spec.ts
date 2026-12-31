@@ -128,7 +128,7 @@ test('Bland Queso leads with pumping and keeps destructive recovery secondary', 
   await expect(section).toContainText('Each catch pumps Bland Queso');
   await expect(section).toContainText('Queso Dowsing Rod');
   const hammer = section.getByRole('heading', { name: 'Hunter’s Hammer' }).locator('..');
-  await expect(hammer.getByText('Smashing consumes the original item.')).toBeVisible();
+  await expect(hammer).not.toContainText('Smashing consumes the original item.');
   await expect(hammer.getByRole('link', { name: "Flamin' Queso" })).toBeVisible();
   await expect(hammer.getByRole('link', { name: 'Mild Queso' })).toBeVisible();
   const more = section.locator('summary').filter({ hasText: 'in Containers' });

@@ -60,7 +60,7 @@ test('a price response that has changed shape leaves the page standing', async (
   );
   await page.goto('/items/super-brie-cheese', { waitUntil: 'networkidle' });
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/SUPER/);
-  await expect(page.getByText('Markethunt has no price history for this item.')).toBeVisible();
+  await expect(page.getByText('No price history for this item.')).toBeVisible();
 });
 
 test('the price chart can be read as a table', async ({ page }) => {

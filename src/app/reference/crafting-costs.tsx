@@ -136,7 +136,7 @@ export function IngredientCosts({
               {sb !== undefined && <> ({formatSb(sb)} SUPER|brie+)</>}
               {unpriced > 0 && <> + {formatCount(unpriced, 'ingredient')} without a gold price</>}
               <small className="block text-(--muted)">
-                Whole batches at {market?.date ? 'shop and Markethunt prices' : 'shop prices'}.
+                Whole batches at {market?.date ? 'shop and Marketplace prices' : 'shop prices'}.
               </small>
             </>
           )}

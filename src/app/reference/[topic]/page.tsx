@@ -41,11 +41,7 @@ export default async function Reference({ params }: Props) {
       <PageHeader
         title={page.name}
         description={
-          page.slug === 'power-types' ? (
-            <PageLink href="/reference/mechanics">How power affects a catch</PageLink>
-          ) : page.slug === 'hunters-hammer' ? (
-            'Smashing consumes the original item.'
-          ) : undefined
+          page.slug === 'power-types' && <PageLink href="/reference/mechanics">How power affects a catch</PageLink>
         }
         {...(isTool ? pageIcons['/tools'] : pageIcons['/guides'])}
       />
