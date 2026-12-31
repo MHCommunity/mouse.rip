@@ -7,7 +7,9 @@ import bristleWoodsRift from '@/content/guides/bristle-woods-rift.md' with {
   type: 'text',
   turbopackModuleType: 'text',
 };
+import floatingIslands from '@/content/guides/floating-islands.md' with { type: 'text', turbopackModuleType: 'text' };
 import fortRox from '@/content/guides/fort-rox.md' with { type: 'text', turbopackModuleType: 'text' };
+import furomaRift from '@/content/guides/furoma-rift.md' with { type: 'text', turbopackModuleType: 'text' };
 import jungleOfDreadPeppers from '@/content/guides/jungle-of-dread-peppers.md' with {
   type: 'text',
   turbopackModuleType: 'text',
@@ -22,7 +24,9 @@ import progressionChecklist from '@/content/guides/progression-checklist.md' wit
   type: 'text',
   turbopackModuleType: 'text',
 };
+import quesoCanyon from '@/content/guides/queso-canyon.md' with { type: 'text', turbopackModuleType: 'text' };
 import rankProgression from '@/content/guides/rank-progression.md' with { type: 'text', turbopackModuleType: 'text' };
+import sunkenCity from '@/content/guides/sunken-city.md' with { type: 'text', turbopackModuleType: 'text' };
 import trapProgression from '@/content/guides/trap-progression.md' with { type: 'text', turbopackModuleType: 'text' };
 import valourRiftPrestigePush from '@/content/guides/valour-rift-prestige-push.md' with {
   type: 'text',
@@ -37,13 +41,17 @@ import valourRift from '@/content/guides/valour-rift.md' with { type: 'text', tu
 /** Each on-site guide's Markdown, by slug. */
 export const GUIDE_BODIES: Record<string, string> = {
   'bristle-woods-rift': bristleWoodsRift,
+  'floating-islands': floatingIslands,
   'fort-rox': fortRox,
+  'furoma-rift': furomaRift,
   'jungle-of-dread-peppers': jungleOfDreadPeppers,
   'kings-gauntlet': kingsGauntlet,
   'labyrinth-and-zokor': labyrinthAndZokor,
   'moussu-picchu': moussuPicchu,
   'progression-checklist': progressionChecklist,
+  'queso-canyon': quesoCanyon,
   'rank-progression': rankProgression,
+  'sunken-city': sunkenCity,
   'trap-progression': trapProgression,
   'valour-rift-prestige-push': valourRiftPrestigePush,
   'valour-rift-upgrades-and-simulators': valourRiftUpgrades,
