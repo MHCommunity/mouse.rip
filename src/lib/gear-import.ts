@@ -1,11 +1,3 @@
-/**
- * Import owned gear into Best Setup.
- *
- * Three things can be pasted: MouseHunt Improved's Inventory export (Kingdom menu, Export Data, as JSON or CSV), the
- * Best Setup link its "Compare my gear" button opens, or a plain list of names. The first two list everything the
- * hunter owns; a list adds to what's there.
- */
-
 import { ownedFromParams } from './catch-rate/best-setup-link';
 import type { OwnedItems } from './catch-rate/camp';
 import type { Catalog, Item } from './catch-rate/data';
@@ -122,17 +114,15 @@ export function parseInventoryExport(raw: string): { items: OwnedItems; names: M
   if (!rows) return null;
   const items = empty();
   const names = new Map<string, string>();
-  let gear = 0;
   for (const row of rows) {
+    if (!Object.hasOwn(CLASSIFICATIONS, row.classification)) continue;
     const kind = CLASSIFICATIONS[row.classification];
-    if (!kind) continue;
-    gear++;
     if (row.quantity <= 0 || items[kind].includes(row.type)) continue;
     items[kind].push(row.type);
     names.set(row.type, row.name);
   }
   // A file of cheese and crafting items only has no gear to read, which is a different message from "not an export".
-  return gear || rows.length ? { items, names } : null;
+  return rows.length ? { items, names } : null;
 }
 
 /** The items in a pasted Best Setup link, as MouseHunt Improved's "Compare my gear" button opens it. */
@@ -161,6 +151,8 @@ export interface GearImport {
   source: 'inventory' | 'link' | 'list';
   /** Everything the export or link lists, for replacing the hunter's list instead of adding to it. */
   complete?: OwnedItems;
+  /** Gear that replacing the list would remove. */
+  removed?: number;
 }
 
 const KINDS = ['weapons', 'bases', 'charms'] as const;
@@ -184,23 +176,27 @@ function mergeComplete(
         unknown.push(names?.get(type) ?? type);
         continue;
       }
-      known[kind].push(type);
+      if (!known[kind].includes(type)) known[kind].push(type);
       if (items[kind].includes(type)) continue;
       items[kind].push(type);
       added.push(item);
     }
   }
-  return { items, added, unknown, ambiguous: [], source, complete: known };
+  const removed = KINDS.reduce((count, kind) => count + items[kind].length - known[kind].length, 0);
+  return { items, added, unknown, ambiguous: [], source, complete: known, removed };
 }
 
-/**
- * Whatever a hunter pasted, as gear for their list: an Inventory export, a Best Setup link, or names separated by
- * commas or line breaks.
- */
-export function readGearText(raw: string, catalog: Catalog, existing: OwnedItems): GearImport {
+/** Files must be inventory exports. Never interpret a broken export as a list of names. */
+export function readInventory(raw: string, catalog: Catalog, existing: OwnedItems) {
   const exported = parseInventoryExport(raw);
-  if (exported) return mergeComplete(exported.items, catalog, existing, exported.names, 'inventory');
+  return exported && mergeComplete(exported.items, catalog, existing, exported.names, 'inventory');
+}
+
+export function readGearText(raw: string, catalog: Catalog, existing: OwnedItems, saved: string[] = []): GearImport {
+  const inventory = readInventory(raw, catalog, existing);
+  if (inventory) return inventory;
   const linked = parseGearLink(raw);
   if (linked) return mergeComplete(linked, catalog, existing, undefined, 'link');
-  return { ...parseGearList(raw, catalog, existing), source: 'list' };
+  // Only mix estimator gear into a list of names. Appending it to JSON or a link breaks the import.
+  return { ...parseGearList([raw, ...saved].join('\n'), catalog, existing), source: 'list' };
 }

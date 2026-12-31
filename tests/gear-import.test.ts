@@ -103,6 +103,7 @@ describe('an Inventory export from MouseHunt Improved', () => {
       charms: [],
     });
     expect(result.source).toBe('inventory');
+    expect(result.removed).toBe(1);
     expect(result.unknown).toEqual(['Brand New Trap']);
     expect(result.added.map((item) => item.name)).toEqual(['500 Pound Spiked Crusher', 'Stone Base', 'Power Charm']);
     // Adding keeps the Ambush Trap the hunter ticked; replacing takes the export as it is.
@@ -120,7 +121,8 @@ describe('a pasted Best Setup link', () => {
       bases: ['stone_base'],
       charms: [],
     });
-    const result = readGearText(link, catalog, none);
+    const result = readGearText(link, catalog, none, ['Clockwork Base']);
+    expect(result.removed).toBe(0);
     expect(result.source).toBe('link');
     expect(result.complete?.bases).toEqual(['stone_base']);
   });

@@ -171,7 +171,7 @@ test('preview pasted gear, merge, undo and keep only the chosen setup in a share
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto(FORT_ROX);
-  const paste = page.getByText(/Paste a gear list/);
+  const paste = page.getByText('Import gear', { exact: true });
   await paste.click();
   const names = page.getByLabel('Gear list', { exact: true });
   await names.fill('1. DMM\n2) Clockwork Base\n3. Power Charm\n4. Not a trap');
@@ -220,7 +220,7 @@ test('reuses an estimate, with optional gear and editable auras and codexes', as
   await expect(shield).not.toBeChecked();
   await shield.check();
   await page.getByRole('checkbox', { name: 'Lucky Codex' }).check();
-  await page.getByText(/Paste a gear list/).click();
+  await page.getByText('Import gear', { exact: true }).click();
   await page.getByLabel('Include gear from the estimator').check();
   await page.getByRole('button', { name: 'Add to my items' }).click();
   await expect(page.locator('#results ol > li')).toHaveCount(1);
@@ -416,7 +416,7 @@ test('bulk actions with nothing to change cannot wipe out Undo', async ({ page }
 test('undoing a paste into an empty inventory brings back the item picker', async ({ page }) => {
   await page.goto(FORT_ROX);
   await page.getByRole('radio', { name: 'Only mine' }).click();
-  await page.getByText(/Paste a gear list/).click();
+  await page.getByText('Import gear', { exact: true }).click();
   await page.getByLabel('Gear list', { exact: true }).fill('DMM, Clockwork Base');
   await page.getByRole('button', { name: 'Add to my items' }).click();
   await page.getByRole('button', { name: 'Undo', exact: true }).press('Enter');

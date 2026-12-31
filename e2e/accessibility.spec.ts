@@ -56,7 +56,7 @@ const FILLED: {
     fill: async (page) => {
       await expect(page.locator('#results ol > li')).toHaveCount(2);
       await page.getByRole('button', { name: 'Edit my items' }).click();
-      await page.getByText('Paste a gear list').click();
+      await page.getByText('Import gear', { exact: true }).click();
       await page
         .getByLabel('Gear list', { exact: true })
         .fill(

@@ -7,7 +7,7 @@ import { itemImageUrl } from '@/lib/image-urls';
 import type { Catalog } from '@/lib/catch-rate/data';
 import type { OwnedItems } from '@/lib/catch-rate/camp';
 import type { Setup } from '@/lib/catch-rate/engine';
-import { MAX_GEAR_TEXT, readGearText } from '@/lib/gear-import';
+import { MAX_GEAR_TEXT, readGearText, readInventory } from '@/lib/gear-import';
 import { InventoryFile } from '@/components/field-guide/inventory-file';
 import { formatCount } from '@/utils';
 import actions from '@/components/field-guide/actions.module.css';
@@ -33,9 +33,16 @@ export function AddGear({
     if (recent) gear.push(recent);
     return [...new Set(gear.flatMap(({ weapon, base, charm }) => [weapon, base, charm]).filter(Boolean))];
   }, [setups, recent]);
-  const names = file ? file.text : includeSaved ? [text, ...saved].join('\n') : text;
-  const preview = useMemo(() => (names.trim() ? readGearText(names, catalog, items) : null), [names, catalog, items]);
-  const finish = (event: React.MouseEvent<HTMLButtonElement>) => {
+  const preview = useMemo(() => {
+    if (file) return readInventory(file.text, catalog, items);
+    if (text.trim() || includeSaved) return readGearText(text, catalog, items, includeSaved ? saved : []);
+  }, [file, text, catalog, items, includeSaved, saved]);
+  const replacement =
+    preview?.removed && preview.complete && (preview.complete.weapons.length || preview.complete.bases.length)
+      ? preview.complete
+      : null;
+  const finish = (next: OwnedItems) => (event: React.MouseEvent<HTMLButtonElement>) => {
+    onAdd(next);
     setText('');
     setFile(null);
     setIncludeSaved(false);
@@ -46,16 +53,9 @@ export function AddGear({
 
   return (
     <details className="min-w-0 text-sm">
-      <summary className="cursor-pointer font-semibold text-(--plum)">
-        Paste a gear list or inventory export{saved.length > 0 && ', or use saved gear'}
-      </summary>
+      <summary className="cursor-pointer font-semibold text-(--plum)">Import gear</summary>
       <div className="mt-2 space-y-2">
-        <p>Separate gear names or abbreviations with commas or line breaks.</p>
-        <p>
-          In MouseHunt Improved, open Export Data in the Kingdom menu and choose Inventory. Open or paste the JSON or
-          CSV file here.
-        </p>
-        {saved.length > 0 && (
+        {!file && !preview?.complete && saved.length > 0 && (
           <label className="flex items-center gap-2">
             <input type="checkbox" checked={includeSaved} onChange={(event) => setIncludeSaved(event.target.checked)} />
             Include gear from the estimator
@@ -70,17 +70,20 @@ export function AddGear({
           </p>
         ) : (
           <>
+            <p>Paste a list, a Best Setup link or an inventory export.</p>
             <Textarea
               aria-label="Gear list"
               rows={3}
               maxLength={MAX_GEAR_TEXT}
               value={text}
-              placeholder={'Dark Magic Mirrors Trap\nClockwork Base\nUltimate Ancient Charm'}
+              placeholder={'DMM, Clockwork Base\nUltimate Ancient Charm'}
               onChange={(event) => setText(event.target.value)}
             />
+            {!text && <p>MouseHunt Improved → Kingdom → Export Data → Inventory (JSON or CSV).</p>}
             <InventoryFile onText={(fileText, name) => setFile({ name, text: fileText })} />
           </>
         )}
+        {file && !preview && <p role="alert">Choose an Inventory export from MouseHunt Improved.</p>}
         {preview && (
           <>
             <p role="status" className="wrap-anywhere text-(--muted)">
@@ -98,41 +101,29 @@ export function AddGear({
                   ' more than one item, so use the full name.'}
             </p>
             {preview.added.length > 0 && (
-              <>
-                <ScrollRegion label="Gear to add" className="max-h-40 overflow-auto focus-visible:outline-ring">
-                  <ul className="space-y-1">
-                    {preview.added.map(({ type, name }) => (
-                      <li key={type} className="flex items-center gap-2">
-                        <GameImage src={itemImageUrl(type)} width={24} height={24} />
-                        {name}
-                      </li>
-                    ))}
-                  </ul>
-                </ScrollRegion>
-                <button
-                  type="button"
-                  className={actions.action + ' scroll-mb-24'}
-                  onClick={(event) => {
-                    onAdd(preview.items);
-                    finish(event);
-                  }}
-                >
+              <ScrollRegion label="Gear to add" className="max-h-40 overflow-auto focus-visible:outline-ring">
+                <ul className="space-y-1">
+                  {preview.added.map(({ type, name }) => (
+                    <li key={type} className="flex items-center gap-2">
+                      <GameImage src={itemImageUrl(type)} width={24} height={24} />
+                      {name}
+                    </li>
+                  ))}
+                </ul>
+              </ScrollRegion>
+            )}
+            <div className={actions.actions}>
+              {preview.added.length > 0 && (
+                <button type="button" className="scroll-mb-24" onClick={finish(preview.items)}>
                   Add to my items
                 </button>
-              </>
-            )}
-            {preview.complete && (preview.complete.weapons.length > 0 || preview.complete.bases.length > 0) && (
-              <button
-                type="button"
-                className={actions.action + ' ml-2 scroll-mb-24'}
-                onClick={(event) => {
-                  onAdd(preview.complete!);
-                  finish(event);
-                }}
-              >
-                Replace my items with these
-              </button>
-            )}
+              )}
+              {replacement && (
+                <button type="button" className="scroll-mb-24" onClick={finish(replacement)}>
+                  Replace my items (remove {formatCount(preview.removed!, 'item')})
+                </button>
+              )}
+            </div>
           </>
         )}
       </div>
