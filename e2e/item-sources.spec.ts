@@ -195,3 +195,15 @@ test('a phone shows the attraction share and target link together', async ({ pag
     );
   }
 });
+
+test('guide links are visible on short lists and longer lists link every relevant section', async ({ page }) => {
+  await page.goto('/items/bland-queso-cheese');
+  const guides = page.locator('section:has(> #guides)');
+  await expect(guides.locator('summary')).toHaveCount(0);
+  await expect(guides.locator('a[href="/guides/queso-canyon"]')).toBeVisible();
+
+  await page.goto('/items/clockwork-base');
+  await expect(guides.locator('a[href="/guides/trap-progression"]')).toBeVisible();
+  await guides.locator('summary').click();
+  await expect(guides.locator('a[href="/guides/rift-progression#bases"]')).toBeVisible();
+});

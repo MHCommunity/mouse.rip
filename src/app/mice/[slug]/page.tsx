@@ -1,3 +1,4 @@
+import { GuideMentions } from '@/components/guide-mentions';
 import { RelatedMouseCard } from '@/components/mouse-grid';
 import { PowerTypeName } from '@/components/power-type';
 import { notFound } from 'next/navigation';
@@ -54,7 +55,7 @@ import { attractionEvidence, bestAttractionRow, formatAttractionRate } from '@/l
 import { eggsByMouse } from '@/lib/spring-eggs';
 import { MouseData } from './mouse-data';
 import { MouseUpstreamFacts } from '@/components/upstream-facts';
-import { GuideMentions, LocationGuides, MouseAdventures, RecipeUnlocks } from './mouse-extras';
+import { LocationGuides, MouseAdventures, RecipeUnlocks } from './mouse-extras';
 import { guideMentions } from '@/lib/guide-mentions';
 import { SectionHeading } from '@/components/section-heading';
 import { ColorScaleBadge } from '@/components/color-scale-badge';
@@ -417,7 +418,7 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
         <div className="mt-10 space-y-10">
           {unlocks.length > 0 && <RecipeUnlocks unlocks={unlocks} />}
           {mouseAdventures.length > 0 && <MouseAdventures entries={mouseAdventures} />}
-          {mentions.length > 0 && <GuideMentions mentions={mentions} />}
+          <GuideMentions mentions={mentions} />
         </div>
       )}
 

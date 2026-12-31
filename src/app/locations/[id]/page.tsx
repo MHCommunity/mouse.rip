@@ -1,3 +1,4 @@
+import { GuideMentions } from '@/components/guide-mentions';
 import { HEADLINE_PANEL } from '@/components/panel';
 import { notFound } from 'next/navigation';
 import React from 'react';
@@ -41,7 +42,6 @@ import { LocationTimerPanel, TimersProvider } from '@/components/timers';
 import { TIMER_LOCATION_NAMES } from '@/lib/timer-locations';
 import { TrapEffectName } from '@/components/trap-effect-name';
 import { GettingHere } from './getting-here';
-import { GuideMentions } from '@/app/mice/[slug]/mouse-extras';
 import { guideMentions } from '@/lib/guide-mentions';
 import { EVENT_AREAS, eventAreaImageUrl, getEventArea } from '@/lib/event-locations';
 import { eventForArea, eventPath } from '@/lib/event-records';
@@ -408,11 +408,7 @@ export default async function Location({ params }: { params: Promise<{ id: strin
         </section>
       )}
 
-      {mentions.length > 0 && (
-        <div className="mt-10">
-          <GuideMentions mentions={mentions} />
-        </div>
-      )}
+      <GuideMentions mentions={mentions} className="mt-10" />
 
       {location.name && <ExternalRefs name={location.name} kind="locations" />}
     </WithTimers>

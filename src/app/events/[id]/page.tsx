@@ -1,3 +1,4 @@
+import { GuideMentions } from '@/components/guide-mentions';
 import { notFound } from 'next/navigation';
 import React from 'react';
 
@@ -14,7 +15,6 @@ import { SectionHeading } from '@/components/section-heading';
 import { Link } from '@/components/site-link';
 import { ToolCard } from '@/components/tool-card';
 import { wikiUrl } from '@/components/external-refs';
-import { GuideMentions } from '@/app/mice/[slug]/mouse-extras';
 import { eventAreaImageUrl } from '@/lib/event-locations';
 import {
   EVENTS,
@@ -389,11 +389,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
         </section>
       )}
 
-      {guides.length > 0 && (
-        <div className="mt-10">
-          <GuideMentions mentions={guides} />
-        </div>
-      )}
+      <GuideMentions mentions={guides} className="mt-10" />
 
       <p className="mt-10 text-sm">
         <a href={wikiUrl(event.wiki)} {...externalLink} className="pill-external">

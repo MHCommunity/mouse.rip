@@ -228,8 +228,6 @@ function groupWhereToHunt(group: Parameters<typeof getMiceForGroup>[0]) {
 }
 
 let rateCatalog: Catalog | undefined;
-/** Sections named beside a guide that mentions an item, as on the item page; the guide link covers the rest. */
-const GUIDE_SECTIONS = 3;
 /**
  * Rows in "Mice it attracts", as in src/app/items/[slug]/attracted-mice.tsx. That file loads next/link, which this
  * build can't, so a test keeps the two equal.
@@ -758,7 +756,7 @@ function itemPage(item: GameItem): Page {
           ),
         ),
       section('Skins', skins.map(itemLink)),
-      guideMentionsSection(mentions, GUIDE_SECTIONS),
+      guideMentionsSection(mentions),
       section(relatedTitle(item), related.map(itemLink)),
       [
         link('Source data', records + '/sources'),

@@ -1,3 +1,4 @@
+import { GuideMentions } from '@/components/guide-mentions';
 import { StatIcon, type Stat } from '@/components/trap-stat';
 import { LocationCell } from '@/components/mhct-cells';
 import { adventure, titleAchievement } from '@/lib/adventures';
@@ -65,9 +66,6 @@ import { itemTools } from '@/lib/item-tools';
 import { GearEffects } from './gear-effects';
 
 export const dynamic = 'force-static';
-
-/** Sections named beside a guide that mentions the item; the guide link covers the rest. */
-const GUIDE_SECTIONS = 3;
 
 const ACCENT_LINK =
   'font-medium text-pink-700 underline decoration-pink-700/30 underline-offset-2 hover:text-pink-800 hover:decoration-current dark:text-pink-300 dark:decoration-pink-300/40 dark:hover:text-pink-200';
@@ -733,39 +731,7 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
         </section>
       )}
 
-      {mentions.length > 0 && (
-        <section className="mt-8">
-          <SectionHeading id="guides">Mentioned in guides</SectionHeading>
-          <details open={mentions.length <= 3}>
-            <summary className="mt-2 cursor-pointer text-sm">View {formatCount(mentions.length, 'guide')}</summary>
-            <ul className="mt-3 space-y-1 text-sm/6">
-              {mentions.map(({ guide, sections }) => (
-                <li key={guide.slug}>
-                  <Link href={guide.href} className="source-link">
-                    {guide.name}
-                  </Link>
-                  {sections.length > 0 && (
-                    <span className="text-(--muted)">
-                      {' ('}
-                      {sections.slice(0, GUIDE_SECTIONS).map((section, index) => (
-                        <React.Fragment key={section.id}>
-                          {index > 0 && ', '}
-                          <a href={`${guide.href}#${section.id}`} className="link-quiet">
-                            {section.title}
-                          </a>
-                        </React.Fragment>
-                      ))}
-                      {sections.length > GUIDE_SECTIONS &&
-                        `, and ${formatCount(sections.length - GUIDE_SECTIONS, 'more section')}`}
-                      {')'}
-                    </span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </details>
-        </section>
-      )}
+      <GuideMentions mentions={mentions} className="mt-8" />
 
       {related.length > 0 && (
         <section className="mt-10">

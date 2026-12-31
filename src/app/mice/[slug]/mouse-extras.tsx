@@ -5,7 +5,6 @@ import type { Adventure } from '@/lib/adventures';
 import { itemPath } from '@/lib/crafting';
 import { itemImageUrl } from '@/lib/image-urls';
 import type { RecipeUnlock } from '@/lib/mouse-extras';
-import type { GuideMention } from '@/lib/guide-mentions';
 import type { Resource } from '@/types';
 import React from 'react';
 
@@ -94,42 +93,5 @@ export function LocationGuides({ location, resources }: { location: string; reso
         ))}
       </ul>
     </div>
-  );
-}
-
-/** The on-site guides that link to this mouse, with the sections that do, as item pages list them. */
-export function GuideMentions({ mentions }: { mentions: GuideMention[] }) {
-  return (
-    <section>
-      <SectionHeading id="guides">Mentioned in guides</SectionHeading>
-      <details open={mentions.length <= 3}>
-        <summary className="mt-2 cursor-pointer text-sm">
-          View {mentions.length} {mentions.length === 1 ? 'guide' : 'guides'}
-        </summary>
-        <ul className="mt-3 space-y-1 text-sm/6">
-          {mentions.map(({ guide, sections }) => (
-            <li key={guide.slug}>
-              <Link href={guide.href} className="source-link">
-                {guide.name}
-              </Link>
-              {sections.length > 0 && (
-                <span className="text-(--muted)">
-                  {' ('}
-                  {sections.slice(0, 3).map((section, index) => (
-                    <React.Fragment key={section.id}>
-                      {index > 0 && ', '}
-                      <a href={`${guide.href}#${section.id}`} className="link-quiet">
-                        {section.title}
-                      </a>
-                    </React.Fragment>
-                  ))}
-                  {')'}
-                </span>
-              )}
-            </li>
-          ))}
-        </ul>
-      </details>
-    </section>
   );
 }
