@@ -640,32 +640,38 @@ function SetupCard({
               </span>
             </p>
           </div>
-          <p className="mt-0.5 text-sm text-zinc-700 dark:text-zinc-300">
-            {setup.cheese}
-            {setup.charm && (
-              <>
-                {' '}
-                and <span className="font-medium text-zinc-950 dark:text-white">{setup.charm}</span>
-              </>
-            )}
-            <span className="text-(--muted)">
-              , {setup.mice[0].hunts ? formatCount(setup.mice[0].hunts!, 'attraction') : 'sample size unknown'}
-            </span>
-            {alternatives.length > 0 && (
-              <span className="text-zinc-600 dark:text-zinc-400">
-                {' '}
-                (or {alternatives.slice(0, 3).join(', ')}
-                {alternatives.length > 3 && `, and ${alternatives.length - 3} more`})
+          <div className="mt-0.5 flex flex-wrap items-baseline gap-x-3 text-sm text-zinc-700 dark:text-zinc-300">
+            <p>
+              {setup.cheese}
+              {setup.charm && (
+                <>
+                  {' '}
+                  and <span className="font-medium text-zinc-950 dark:text-white">{setup.charm}</span>
+                </>
+              )}
+              <span className="text-(--muted)">
+                , {setup.mice[0].hunts ? formatCount(setup.mice[0].hunts!, 'attraction') : 'sample size unknown'}
               </span>
-            )}
-          </p>
-          {catchRates && (
-            <p className="mt-1 text-sm">
-              <Link className="source-link" href={catchRates}>
-                Check your catch rates here
-              </Link>
+              {alternatives.length > 0 && (
+                <span className="text-zinc-600 dark:text-zinc-400">
+                  {' '}
+                  (or {alternatives.slice(0, 3).join(', ')}
+                  {alternatives.length > 3 && `, and ${alternatives.length - 3} more`})
+                </span>
+              )}
             </p>
-          )}
+            {catchRates && (
+              <Link className="leading-6 source-link" href={catchRates}>
+                Catch rates
+                <span className="sr-only">
+                  {' '}
+                  in {setup.location}
+                  {setup.stage && ` (${setup.stage})`} with {setup.cheese}
+                  {setup.charm && ` and ${setup.charm}`}
+                </span>
+              </Link>
+            )}
+          </div>
         </div>
       </div>
 

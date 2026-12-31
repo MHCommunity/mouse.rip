@@ -43,7 +43,7 @@ test('a mouse that only comes with a charm says which', async ({ page }) => {
     .filter({ hasText: 'per hunt' })
     .first();
   await expect(card).toContainText('Scholar Charm');
-  await expect(card.getByRole('link', { name: 'Check your catch rates here' })).toHaveAttribute(
+  await expect(card.getByRole('link', { name: /Catch rates in Crystal Library.*Scholar Charm/ })).toHaveAttribute(
     'href',
     /target=library_boss/,
   );
@@ -171,9 +171,8 @@ test('White and Grey include Cheddar misses before and after entering a trap', a
       trap ? 'catch chances per hunt' : 'attraction chances per hunt',
     );
     if (trap)
-      await expect(card.getByRole('link', { name: 'Check your catch rates here' })).toHaveAttribute(
-        'href',
-        /type=physical.*power=5000.*luck=20/,
-      );
+      await expect(
+        card.getByRole('link', { name: 'Catch rates in Town of Gnawnia with Cheddar Cheese' }),
+      ).toHaveAttribute('href', /type=physical.*power=5000.*luck=20/);
   }
 });
