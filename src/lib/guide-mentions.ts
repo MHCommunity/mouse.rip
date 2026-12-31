@@ -10,6 +10,10 @@ import bristleWoodsRift from '@/content/guides/bristle-woods-rift.md' with {
   turbopackModuleType: 'text',
 };
 import floatingIslands from '@/content/guides/floating-islands.md' with { type: 'text', turbopackModuleType: 'text' };
+import folkloreForest from '@/content/guides/folklore-forest.md' with {
+  type: 'text',
+  turbopackModuleType: 'text',
+};
 import fortRox from '@/content/guides/fort-rox.md' with { type: 'text', turbopackModuleType: 'text' };
 import furomaRift from '@/content/guides/furoma-rift.md' with { type: 'text', turbopackModuleType: 'text' };
 import halloween from '@/content/guides/halloween.md' with { type: 'text', turbopackModuleType: 'text' };
@@ -33,6 +37,15 @@ import quesoCanyon from '@/content/guides/queso-canyon.md' with { type: 'text', 
 import rankProgression from '@/content/guides/rank-progression.md' with { type: 'text', turbopackModuleType: 'text' };
 import sunkenCity from '@/content/guides/sunken-city.md' with { type: 'text', turbopackModuleType: 'text' };
 import springEggHunt from '@/content/guides/spring-egg-hunt.md' with { type: 'text', turbopackModuleType: 'text' };
+import riftProgression from '@/content/guides/rift-progression.md' with {
+  type: 'text',
+  turbopackModuleType: 'text',
+};
+import sandtailDesert from '@/content/guides/sandtail-desert.md' with { type: 'text', turbopackModuleType: 'text' };
+import seasonalGarden from '@/content/guides/seasonal-garden-and-zugzwangs-tower.md' with {
+  type: 'text',
+  turbopackModuleType: 'text',
+};
 import trapProgression from '@/content/guides/trap-progression.md' with { type: 'text', turbopackModuleType: 'text' };
 import treasureMapMegaParty from '@/content/guides/treasure-map-mega-party.md' with {
   type: 'text',
@@ -56,6 +69,7 @@ export const GUIDE_BODIES: Record<string, string> = {
   'bristle-woods-rift': bristleWoodsRift,
   'floating-islands': floatingIslands,
   'cheese-crafting': cheeseCrafting,
+  'folklore-forest': folkloreForest,
   'fort-rox': fortRox,
   'furoma-rift': furomaRift,
   halloween,
@@ -70,6 +84,9 @@ export const GUIDE_BODIES: Record<string, string> = {
   'rank-progression': rankProgression,
   'sunken-city': sunkenCity,
   'spring-egg-hunt': springEggHunt,
+  'rift-progression': riftProgression,
+  'sandtail-desert': sandtailDesert,
+  'seasonal-garden-and-zugzwangs-tower': seasonalGarden,
   'trap-progression': trapProgression,
   'treasure-map-mega-party': treasureMapMegaParty,
   valentines,
