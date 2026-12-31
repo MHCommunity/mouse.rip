@@ -1,6 +1,24 @@
 import { expect, test } from './fixtures';
 import { hydrated } from './hydrated';
 
+for (const directory of ['tools', 'locations', 'events']) {
+  test(`${directory} cards keep their text inside the link at 320px with double text`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto('/' + directory);
+    await hydrated(page, 'main .tool-card');
+    const cards = page.locator('main .tool-card');
+    await expect(cards.first()).toBeVisible();
+    await page.evaluate(async () => {
+      document.documentElement.style.fontSize = '200%';
+      await document.fonts.ready;
+    });
+    const overflow = await cards.evaluateAll((links) =>
+      links.filter((link) => link.scrollWidth > link.clientWidth + 1).map((link) => link.getAttribute('href')),
+    );
+    expect(overflow).toEqual([]);
+  });
+}
+
 test('search and trap selection fit at 320px with double text', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto(

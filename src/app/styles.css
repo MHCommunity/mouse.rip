@@ -196,6 +196,14 @@ table,
 
 @utility tool-card {
   @apply flex h-full items-center gap-4 rounded-(--radius-panel) border border-(--line) bg-(--panel) p-3.5 shadow-(--lift) transition-colors hover:border-(--plum) sm:p-4;
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+  /* Leave the full width for text when the artwork would crowd the title. */
+  @container (width < 14rem) {
+    & > :first-child:not(:only-child) {
+      display: none;
+    }
+  }
   & :is(h2, h3, h4) {
     font: var(--weight-heading) 1.1rem/1.25 var(--font-sans);
     letter-spacing: -0.015em;
