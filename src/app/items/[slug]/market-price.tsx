@@ -2,7 +2,7 @@
 
 import { HEADLINE_PANEL } from '@/components/panel';
 import { ArrowUpRightIcon } from '@heroicons/react/20/solid';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import { formatGold, formatSb } from '@/utils';
 import { ScrollRegion } from '@/components/wide-table';
@@ -35,13 +35,10 @@ function formatCompact(value: number): string {
   return new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(value);
 }
 
-// Chart geometry (SVG user units; the element itself is responsive).
-const W = 640;
+// The canvas and its HTML labels share the same proportions at every width.
 const H = 220;
 const PRICE_TOP = 10;
 const PRICE_BOTTOM = 168;
-const VOL_TOP = 178;
-const VOL_BOTTOM = 214;
 
 function PriceChart({ series }: { series: PricePoint[] }) {
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
@@ -49,38 +46,41 @@ function PriceChart({ series }: { series: PricePoint[] }) {
   const last = series[series.length - 1];
   const span = last.time - first.time;
 
-  const geometry = useMemo(() => {
-    const prices = series.map((point) => point.price);
-    const min = Math.min(...prices);
-    const max = Math.max(...prices);
-    const ticks = max === min ? [min] : [max, (max + min) / 2, min];
-    const xFor = (index: number) => ((series[index].time - first.time) / span) * W;
-    const yFor = (price: number) =>
-      max === min
-        ? (PRICE_TOP + PRICE_BOTTOM) / 2
-        : PRICE_BOTTOM - ((price - min) / (max - min)) * (PRICE_BOTTOM - PRICE_TOP);
-
-    // SVG paths keep every day's price and volume without creating thousands of DOM nodes.
-    const line = series
-      .map((point, index) => `${index === 0 ? 'M' : 'L'}${xFor(index).toFixed(1)},${yFor(point.price).toFixed(1)}`)
-      .join(' ');
-    const area = `${line} L${W},${PRICE_BOTTOM} L0,${PRICE_BOTTOM} Z`;
-
-    const maxVolume = Math.max(...series.map((point) => point.volume ?? 0), 1);
-    const volumeWidth = Math.min(12, Math.max(1, (W * DAY_MS) / span - 1));
-    const volumes = series
-      .map((point, index) => {
-        if (!point.volume) return '';
-        const height = (point.volume / maxVolume) * (VOL_BOTTOM - VOL_TOP);
-        return `M${xFor(index).toFixed(1)},${VOL_BOTTOM}v-${height.toFixed(1)}`;
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [failed, setFailed] = useState(false);
+  const { min, max } = useMemo(
+    () => ({
+      min: series.reduce((v, p) => Math.min(v, p.price), first.price),
+      max: series.reduce((v, p) => Math.max(v, p.price), first.price),
+    }),
+    [first.price, series],
+  );
+  const ticks = min === max ? [min] : [max, (max + min) / 2, min];
+  const top = (price: number) => {
+    const fraction = min === max ? 0.5 : (max - price) / (max - min);
+    return ((PRICE_TOP + fraction * (PRICE_BOTTOM - PRICE_TOP)) / H) * 100 + '%';
+  };
+  useEffect(() => {
+    const element = canvas.current;
+    if (!element) return;
+    let active = true;
+    let destroy: (() => void) | undefined;
+    import('./price-plot')
+      .then(({ drawPricePlot }) => {
+        if (active) destroy = drawPricePlot(element, series, min, max);
       })
-      .join('');
-    return { min, max, ticks, xFor, yFor, line, area, volumes, volumeWidth };
-  }, [series, first.time, span]);
+      .catch(() => {
+        if (active) setFailed(true);
+      });
+    return () => {
+      active = false;
+      destroy?.();
+    };
+  }, [series, min, max]);
 
   const hovered = hoverIndex !== null ? series[hoverIndex] : null;
 
-  const handlePointerMove = (event: React.PointerEvent<SVGSVGElement>) => {
+  const handlePointerMove = (event: React.PointerEvent<HTMLCanvasElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
     const fraction = (event.clientX - rect.left) / rect.width;
     setHoverIndex(nearestTrade(series, first.time + fraction * span));
@@ -89,8 +89,10 @@ function PriceChart({ series }: { series: PricePoint[] }) {
   const stroke = last.price === first.price ? 'currentColor' : last.price > first.price ? '#059669' : '#e11d48';
   const summary = `Price history from ${formatDate(first.date)} to ${formatDate(last.date)}: ${formatGold(first.price)} to ${formatGold(
     last.price,
-  )} gold, ranging ${formatGold(geometry.min)} to ${formatGold(geometry.max)}.`;
+  )} gold, ranging ${formatGold(min)} to ${formatGold(max)}.`;
 
+  if (failed)
+    return <p className="text-sm text-(--muted)">Chart unavailable. Open the table below for daily prices.</p>;
   return (
     <div>
       {/* Hover readout. Holds its height when empty so the chart doesn't jump. */}
@@ -105,75 +107,51 @@ function PriceChart({ series }: { series: PricePoint[] }) {
         )}
       </div>
       <div className="mt-1 flex">
-        {/* Y-axis labels sit in their own gutter so the line never runs over them. Text lives in HTML,
-            not the SVG: the SVG stretches to fit, which would distort it. */}
         <div aria-hidden="true" className="relative w-11 shrink-0">
-          {geometry.ticks.map((value, i) => (
+          {ticks.map((value, i) => (
             <span
               key={i}
               className="pointer-events-none absolute right-2 -translate-y-1/2 text-[11px] text-zinc-600 tabular-nums dark:text-zinc-400"
-              style={{ top: `${(geometry.yFor(value) / H) * 100}%` }}
+              style={{ top: top(value) }}
             >
               {formatCompact(value)}
             </span>
           ))}
         </div>
-        <svg
-          viewBox={`0 0 ${W} ${H}`}
-          className="min-w-0 flex-1"
-          preserveAspectRatio="none"
-          role="img"
-          aria-label={summary}
-          onPointerMove={handlePointerMove}
-          onPointerLeave={() => setHoverIndex(null)}
-        >
-          {/* Gridlines at min / mid / max */}
-          {geometry.ticks.map((value, i) => (
-            <g key={i}>
-              <line
-                x1={0}
-                x2={W}
-                y1={geometry.yFor(value)}
-                y2={geometry.yFor(value)}
-                className="stroke-zinc-200 dark:stroke-zinc-800"
-                strokeWidth={1}
-                strokeDasharray="4 4"
-              />
-            </g>
+        <div className="relative aspect-[640/220] min-w-0 flex-1" style={{ color: stroke }}>
+          {ticks.map((value) => (
+            <div
+              key={value}
+              aria-hidden="true"
+              className="absolute inset-x-0 border-t border-dashed border-zinc-200 dark:border-zinc-800"
+              style={{ top: top(value) }}
+            />
           ))}
-
-          <path d={geometry.area} fill={stroke} opacity={0.08} />
-          <path
-            d={geometry.line}
-            fill="none"
-            stroke={stroke}
-            strokeWidth={2}
-            strokeLinejoin="round"
-            strokeLinecap="round"
-          />
-
-          {/* Volume bars */}
-          <path
-            d={geometry.volumes}
-            strokeWidth={geometry.volumeWidth}
-            className="stroke-zinc-300 dark:stroke-zinc-700"
-          />
-
-          {/* Hover crosshair */}
-          {hovered && hoverIndex !== null && (
-            <g>
-              <line
-                x1={geometry.xFor(hoverIndex)}
-                x2={geometry.xFor(hoverIndex)}
-                y1={PRICE_TOP}
-                y2={VOL_BOTTOM}
-                className="stroke-zinc-400 dark:stroke-zinc-500"
-                strokeWidth={1}
+          <div className="absolute inset-0">
+            <canvas
+              ref={canvas}
+              role="img"
+              aria-label={summary}
+              className="size-full [--volume:var(--color-zinc-300)] dark:[--volume:var(--color-zinc-700)]"
+              onPointerMove={handlePointerMove}
+              onPointerLeave={() => setHoverIndex(null)}
+              onPointerCancel={() => setHoverIndex(null)}
+            />
+          </div>
+          {hovered && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0"
+              style={{ left: ((hovered.time - first.time) / span) * 100 + '%' }}
+            >
+              <div className="absolute top-[4.55%] bottom-[2.73%] w-px bg-zinc-400 dark:bg-zinc-500" />
+              <div
+                className="absolute size-[7px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-current"
+                style={{ top: top(hovered.price) }}
               />
-              <circle cx={geometry.xFor(hoverIndex)} cy={geometry.yFor(hovered.price)} r={3.5} fill={stroke} />
-            </g>
+            </div>
           )}
-        </svg>
+        </div>
       </div>
       <div
         aria-hidden="true"
