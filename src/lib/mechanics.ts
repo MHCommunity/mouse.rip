@@ -378,7 +378,7 @@ export function mechanicsSections(raw: RawCatchRateData): MechanicsSection[] {
           kind: 'p',
           text: 'Once the luck part of the formula, 2 × ⌊min(E, 1.4) × L⌋², reaches the mouse’s power, the top of the fraction is at least the bottom, whatever your power. That luck is the mouse’s minluck for that power type, and you catch it every time it visits.',
         },
-        { kind: 'formula', text: 'Minluck = ⌈√(M ÷ 2) ÷ min(E, 1.4)⌉' },
+        { kind: 'formula', text: 'Minluck = ⌈⌈√(M ÷ 2)⌉ ÷ min(E, 1.4)⌉' },
         {
           kind: 'p',
           text: `For the Abominable Snow: √(${number(snow.power)} ÷ 2) is about ${Math.sqrt(snow.power / 2).toFixed(1)}, so its minluck is ${snowMinluck} with any type at 100%. Above 140% effectiveness, minluck stops falling. Special encounters, such as bosses with their own rules, can change this.`,

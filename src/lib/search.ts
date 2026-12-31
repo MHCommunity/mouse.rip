@@ -776,6 +776,8 @@ const PHRASES: [RegExp, string][] = [
   // Only strip question openings. "Catch" still matters in "catch rate estimator".
   [/^(?:where|how) (?:to |(?:do|can|should) i )?catch (?!rates?\b)(?:an? )?/, 'mouse '],
   [/^(?:where|how) (?:to |(?:do|can|should) i )?(?:find|get|obtain) (?:(?:a|an|to) )?/, ''],
+  [/^where (?:to |(?:do|can|should) i )?hunt (.+) mouse$/, '$1 mouse'],
+  [/^how much does (.+) cost$/, '$1'],
   // Fort Rox as it sounds.
   [/\bfort rocks?\b/g, 'fort rox'],
 ];

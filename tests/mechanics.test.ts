@@ -29,6 +29,7 @@ describe('hunting mechanics', () => {
 
   test('applies the catch formula and minluck', () => {
     expect(text('Catch rate')).toContain('(4,745 + 32) ÷ (4,745 + 1,900) = 71.9%');
+    expect(text('Minluck')).toContain('⌈⌈√(M ÷ 2)⌉ ÷ min(E, 1.4)⌉');
     expect(text('Minluck')).toContain('its minluck is 31');
   });
 

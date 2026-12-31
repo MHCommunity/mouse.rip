@@ -51,9 +51,9 @@ There are also bonus zones: the Oxygen Stream from 2,000 to 14,990 meters and th
 
 ### Charms that control a dive
 
-- Anchor Charms keep you in the zone you're in: a catch moves you only 10 meters. The [Empowered Anchor Charm](/items/anchor-trinket) and [Festive Anchor Charm](/items/festive-anchor-trinket) only slow you, the [Golden Anchor Charm](/items/golden-anchor-trinket) adds a Sand Dollar to each catch's loot, the [Spiked Anchor Charm](/items/spiked-anchor-trinket) adds power, and the [Ultimate Anchor Charm](/items/ultimate-anchoring-trinket) guarantees the catch.
+- Anchor Charms keep you in the zone you're in: a catch moves you only 10 meters. The [Empowered Anchor Charm](/items/anchor-trinket) and [Festive Anchor Charm](/items/festive-anchor-trinket) only slow you, the [Golden Anchor Charm](/items/golden-anchor-trinket) adds a Sand Dollar when the mouse drops one, the [Spiked Anchor Charm](/items/spiked-anchor-trinket) adds power, and the [Ultimate Anchor Charm](/items/ultimate-anchoring-trinket) guarantees the catch.
 - Water Jet Charms move you through a zone quickly. The Smart Water Jet Charm disarms itself after each catch, so it doesn't use more than you meant to. The Brilliant Water Jet Charm takes you to the end of the zone in one catch.
-- The [Oxygen Burst Charm](/items/oxygen-burst-trinket) adds an Oxygen Canister to each catch, and the [Treasure Trawling Charm](/items/treasure-trawling-trinket) adds loot to every hunt.
+- The [Oxygen Burst Charm](/items/oxygen-burst-trinket) adds an Oxygen Canister when the mouse drops one, and the [Treasure Trawling Charm](/items/treasure-trawling-trinket) gives you a chance at extra loot.
 
 Arm an Anchor Charm in a zone whose loot you want, and a Water Jet Charm in one you want to get through. The Sunken City shop sells the Water Jet Charm for 3,000 gold, 3 Sand Dollars, and 50 each of Barnacles, Mouse Scales, and Damaged Coral Fragments. You can craft the Empowered Anchor Charm from 40 [Charmbits](/items/charmbit-crafting-item), a [Flawless Orb](/items/flawless-orb-crafting-item), and a [Scrap Metal](/items/scrap-metal-craft-item).
 

@@ -108,6 +108,8 @@ describe('searchRecords', () => {
     ['where to catch acolyte mouse', 'Acolyte Mouse'],
     ['where can I catch a Lycan?', 'Lycan Mouse'],
     ['how do I catch zombie', 'Zombie Mouse'],
+    ['where to hunt White Mouse', 'White Mouse'],
+    ['how much does gouda cost', 'Gouda Cheese'],
     ['where to catch glazy', 'Glazy Mouse'],
     ['where to catch The Menace Mouse', 'The Menace Mouse'],
     ['The Menace minluck', 'The Menace Mouse'],
