@@ -3,6 +3,12 @@ import React from 'react';
 
 import { Wordmark } from '@/components/field-guide/wordmark';
 import { Link } from '@/components/site-link';
+import snapshot from '@/data/generated/snapshot.json';
+
+const dataDate = new Date(snapshot.date + 'T00:00:00Z').toLocaleDateString('en-US', {
+  dateStyle: 'long',
+  timeZone: 'UTC',
+});
 
 const browse = [
   { href: '/mice', label: 'Mice' },
@@ -107,7 +113,8 @@ export function Footer() {
         >
           Markethunt
         </a>
-        . MouseHunt and its artwork belong to HitGrab Inc.
+        . Game data updated <time dateTime={snapshot.date}>{dataDate}</time>. MouseHunt and its artwork belong to
+        HitGrab Inc.
       </div>
     </footer>
   );
