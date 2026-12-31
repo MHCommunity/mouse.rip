@@ -28,7 +28,7 @@ import {
   MIN_HUNTS,
   fewHunts,
   RATE_FLOOR,
-  SORTS,
+  RATE_CAP,
   buildPlan,
   formatHunts,
   formatRate,
@@ -422,15 +422,18 @@ export function MapPlanner({
                         </span>{' '}
                         means no other spot in this plan attracts that mouse.
                       </li>
+                      {ranked.length > 1 && (
+                        <li>
+                          Best overall adds up {plan.weighted ? 'catch' : 'attraction'} chances per hunt, counting at
+                          most {RATE_CAP}% per mouse.
+                        </li>
+                      )}
                       <li>An asterisk marks fewer than {formatNumber(MIN_HUNTS)} attractions.</li>
                       {plan.weighted ? (
                         <>
-                          <li>“Per hunt” is your chance to catch any listed mouse.</li>
                           <li>The hunt estimate counts each mouse’s first catch.</li>
-                          <li>
-                            Each mouse lists its visit chance per hunt, then your catch chance per visit. Spots without
-                            estimates are hidden.
-                          </li>
+                          <li>Mouse odds show the chance of a visit per hunt, then a catch per visit.</li>
+                          <li>Spots without estimates are hidden.</li>
                         </>
                       ) : (
                         <>
@@ -445,16 +448,10 @@ export function MapPlanner({
               {ranked.length > 1 && (
                 <label className="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
                   Sort
-                  <NativeSelect
-                    value={sort}
-                    title={SORTS[sort].title}
-                    onChange={(event) => setSort(event.target.value as SortKey)}
-                  >
-                    {(Object.keys(SORTS) as SortKey[]).map((key) => (
-                      <option key={key} value={key} title={SORTS[key].title}>
-                        {SORTS[key].label}
-                      </option>
-                    ))}
+                  <NativeSelect value={sort} onChange={(event) => setSort(event.target.value as SortKey)}>
+                    <option value="best">Best overall</option>
+                    <option value="mice">Most mice</option>
+                    <option value="hunts">Quickest to clear</option>
                   </NativeSelect>
                 </label>
               )}
@@ -652,8 +649,7 @@ function SetupCard({
               </>
             )}
             <span className="text-(--muted)">
-              {' '}
-              · {setup.mice[0].hunts ? formatCount(setup.mice[0].hunts!, 'attraction') : 'Sample size unknown'}
+              , {setup.mice[0].hunts ? formatCount(setup.mice[0].hunts!, 'attraction') : 'sample size unknown'}
             </span>
             {alternatives.length > 0 && (
               <span className="text-zinc-600 dark:text-zinc-400">

@@ -166,6 +166,10 @@ test('White and Grey include Cheddar misses before and after entering a trap', a
     await expect(card).toContainText('13.1%');
     await expect(card).toContainText('12.6%');
     await expect(card).toContainText('6,249 attractions');
+    await page.getByText('How to read this', { exact: true }).click();
+    await expect(page.getByText(/Best overall adds up/)).toContainText(
+      trap ? 'catch chances per hunt' : 'attraction chances per hunt',
+    );
     if (trap)
       await expect(card.getByRole('link', { name: 'Check your catch rates here' })).toHaveAttribute(
         'href',
