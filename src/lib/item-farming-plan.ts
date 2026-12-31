@@ -1,6 +1,5 @@
 /**
- * The item farming planner's arithmetic: for each place, cheese, and charm with attraction data, how many of an item
- * a hunt brings in with the hunter's trap.
+ * Average yield in Loot drops for the selected trap, location, cheese and charm.
  *
  * Expected drops per hunt = Σ over the mice attracted there of
  * (attraction rate × catch rate × drop chance × average quantity a drop).

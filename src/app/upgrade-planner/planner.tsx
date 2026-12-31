@@ -34,13 +34,11 @@ import {
   MAX_GOLD,
   gainOf,
   latestLocation,
-  nextLocation,
   pickForType,
   plan,
   plannerSettingsFromParams,
   plannerSettingsToParams,
   rankUpgrades,
-  setupAt,
   type Blocked,
   type Change,
   type Cost,
@@ -177,7 +175,6 @@ export function LoadedPlanner({
   }, [catalog, data, rank, settings.setup]);
   useSavedQuery(SETTINGS_KEY, plannerSettingsToParams({ ...settings, setup }).toString());
 
-  const next = useMemo(() => rank && nextLocation(data, rank.order), [data, rank]);
   const input = useMemo(
     () =>
       rank && setup.location
@@ -186,10 +183,9 @@ export function LoadedPlanner({
             gold: settings.gold,
             owned: items,
             setup,
-            next: next ? setupAt(catalog, next.id, setup.goldenShield) : undefined,
           }
         : undefined,
-    [rank, setup, settings.gold, items, next, catalog],
+    [rank, setup, settings.gold, items],
   );
   // Comparing every item takes a moment on a phone. Typing stays quick and the results catch up.
   const wanted = useDeferredValue(input);
@@ -260,7 +256,6 @@ export function LoadedPlanner({
               result={result}
               items={items}
               settings={settings}
-              next={next}
               onSort={(sort) => update({ sort })}
               onOverBudget={(overBudget) => update({ overBudget })}
             />
@@ -470,7 +465,6 @@ function Results({
   result,
   items,
   settings,
-  next,
   onSort,
   onOverBudget,
 }: {
@@ -479,21 +473,18 @@ function Results({
   result: Plan;
   items: OwnedItems;
   settings: PlannerSettings;
-  next?: { id: string; rank: string };
   onSort: (sort: SortBy) => void;
   onOverBudget: (overBudget: boolean) => void;
 }) {
   const [shown, setShown] = useState(SHOWN);
   const here = catalog.locationName.get(result.here.setup.location) ?? '';
-  const nextName = next ? catalog.locationName.get(next.id) : undefined;
   // In a sentence: "at the Meadow".
   const hereAt = data.articles[result.here.setup.location] ?? here;
-  const nextAt = next && nextName ? (data.articles[next.id] ?? nextName) : undefined;
   const ranked = rankUpgrades(result.upgrades, settings.sort);
   const budget = settings.gold !== undefined && !settings.overBudget;
   const gold = budget ? ranked.gold.filter((upgrade) => upgrade.affordable) : ranked.gold;
   const overBudget = ranked.gold.length - gold.length;
-  const context = { catalog, data, here, nextName, hereAt, nextAt, setup: result.here.setup };
+  const context = { catalog, data, here, hereAt, setup: result.here.setup };
   const best = result.here.best;
 
   return (
@@ -505,12 +496,6 @@ function Results({
             {catalog.weapons.get(best.weapon)?.name} and {catalog.bases.get(best.base)?.name}, with{' '}
             {catalog.cheeseName.get(cheeseType(result.here.setup))}: <strong>{percent(best.catchRate * 100)}</strong>{' '}
             catch rate.
-            {result.next?.best && nextName && (
-              <>
-                {' '}
-                At {nextAt}, which opens at {next!.rank}: {percent(result.next.best.catchRate * 100)}.
-              </>
-            )}
           </p>
         ) : (
           <p className="text-sm text-zinc-700 dark:text-zinc-300">
@@ -599,9 +584,7 @@ interface Context {
   data: UpgradeCatalog;
   /** Location names, by themselves and in a sentence. */
   here: string;
-  nextName?: string;
   hereAt: string;
-  nextAt?: string;
   setup: Plan['here']['setup'];
 }
 
@@ -723,7 +706,6 @@ function UpgradeRow({
   upgrade,
   catalog,
   here,
-  nextName,
   setup,
   items,
 }: { rank: number; upgrade: Upgrade; items: OwnedItems } & Context) {
@@ -744,7 +726,6 @@ function UpgradeRow({
       </div>
       <div className={styles.points}>
         <RateChange label={here} change={upgrade.here} />
-        {nextName && <RateChange label={nextName} change={upgrade.next} />}
         {link && (
           <Link href={`/catch-rate-estimator?${link.toString()}`} className={styles.compare}>
             See each mouse
@@ -773,7 +754,6 @@ function TypeCard({
   catalog,
   data,
   hereAt,
-  nextAt,
 }: {
   kind: 'weapon' | 'base';
   powerType?: string;
@@ -789,7 +769,6 @@ function TypeCard({
   const shownUpgrade = step?.upgrade?.affordable ? step.upgrade : (pick.best ?? step?.upgrade);
   const fromPath = shownUpgrade && shownUpgrade === step?.upgrade;
   const changeHere = kind === 'weapon' ? shownUpgrade?.ofType : shownUpgrade?.here;
-  const changeNext = kind === 'weapon' ? shownUpgrade?.nextOfType : shownUpgrade?.next;
   return (
     <section className={clsx(cardClasses, 'space-y-2 text-sm text-zinc-600 dark:text-zinc-400')}>
       <h3 className="flex items-center gap-2 text-base font-semibold text-zinc-950 dark:text-white">
@@ -811,7 +790,6 @@ function TypeCard({
           <CostLines cost={shownUpgrade.cost} catalog={catalog} items={items} />
           <StatChange upgrade={shownUpgrade} catalog={catalog} />
           {changeHere && <RateChange label={`Catch rate at ${hereAt}`} change={changeHere} />}
-          {nextAt && changeNext && <RateChange label={`At ${nextAt}`} change={changeNext} />}
           {!shownUpgrade.affordable && <p className="text-destructive">More than the gold you have.</p>}
         </div>
       ) : (

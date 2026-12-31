@@ -31,8 +31,8 @@ export function typeSlug(type: string): string {
   return type.replaceAll('_', '-');
 }
 
-/** Other files the Worker's calculations read: the item farming planner ranks locations by their loot tables. */
-export const CALCULATION_DATA = ['map-planner.json', 'location-loot.json'] as const;
+/** Other files the Worker's calculations read. */
+export const CALCULATION_DATA = ['map-planner.json'] as const;
 
 export type EntityDataFile =
   | (typeof CALCULATION_DATA)[number]

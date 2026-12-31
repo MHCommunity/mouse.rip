@@ -9,7 +9,6 @@ import {
   gainOf,
   isCost,
   latestLocation,
-  nextLocation,
   nextOnPath,
   pickForType,
   plan,
@@ -202,7 +201,6 @@ describe('ranking upgrades', () => {
     gold: 600_000,
     owned: starter,
     setup: where,
-    next: setupAt(catalog, nextLocation(upgrades, LEGENDARY)!.id, true),
   });
 
   test('the hunter’s best pair is the starting point, and every item is measured against it', () => {
@@ -285,10 +283,8 @@ describe('the guide’s next step', () => {
 });
 
 describe('ranks and locations', () => {
-  test('the next location is the first one a higher rank opens', () => {
-    expect(nextLocation(upgrades, rankOf('novice'))).toEqual({ id: 'town_of_gnawnia', rank: 'Recruit' });
+  test('the starter location is Meadow', () => {
     expect(latestLocation(upgrades, rankOf('novice'))).toBe('meadow');
-    expect(nextLocation(upgrades, Math.max(...upgrades.ranks.map((rank) => rank.order)))).toBeUndefined();
   });
 });
 

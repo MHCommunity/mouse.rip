@@ -64,8 +64,6 @@ const RANK_UP_TRAP = ['weapon', 'base', 'charm', 'type', 'power', 'luck'] as con
 /** Options the Valour Rift simulator takes beyond its example. */
 const VALOUR_RIFT_OPTIONS = ['power', 'luck', 'step', 'hunts', 'retreat'] as const;
 
-/** Charms the Sunken City calculator knows how far a hunt moves with. */
-
 /** The most mice a map planner calculation takes. */
 const MAP_MICE = 40;
 /** Runs for a Valour Rift simulation: enough for steady percentages, quick enough for a request. */

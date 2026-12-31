@@ -27,8 +27,8 @@
     "test": "bun test",
     "test:e2e": "playwright test",
     "update": "bun run update:data && bun run update:images",
-    "update:data": "bun ./scripts/update-data.js && bun run update:derived && bun run report:coverage",
-    "update:derived": "bun scripts/sunken-city-loot.ts && bun scripts/beanstalk-loot.ts",
+    "update:data": "bun ./scripts/update-data.js && bun run report:coverage",
+    "update:deferred-loot": "bun scripts/sunken-city-loot.ts && bun scripts/beanstalk-loot.ts",
     "report:coverage": "bun ./scripts/coverage.js",
     "update:images": "bun ./scripts/update-images.js",
     "update:golem-rewards": "bun scripts/golem-rewards.ts"

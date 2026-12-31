@@ -181,12 +181,10 @@ export interface Upgrade {
   item: Item;
   cost: Cost;
   affordable: boolean;
-  /** At the location the hunter picked, and at the next one their rank unlocks. */
+  /** At the location the hunter picked. */
   here?: Change;
-  next?: Change;
-  /** Weapons only: against the hunter's best weapon of the same power type, here and at the next location. */
+  /** Weapons only: against the hunter's best weapon of the same power type. */
   ofType?: Change;
-  nextOfType?: Change;
   /** The new item's power and luck, less those of the owned item it's compared with. */
   power: number;
   luck: number;
@@ -237,23 +235,19 @@ export interface PlannerInput {
   owned: OwnedItems;
   /** Where the hunter is hunting: location, stage, cheese, and shield. The weapon and base are ignored. */
   setup: Setup;
-  /** The first location the next rank opens, set up the same way, if there is one with hunt records. */
-  next?: Setup;
 }
 
 export interface Plan {
   here: Standing;
-  next?: Standing;
   /** Everything the hunter can buy at their rank, compared. */
   upgrades: Upgrade[];
   /** Items not on sale to them yet, by type, and why. */
   blocked: Map<string, Blocked>;
 }
 
-/** Every weapon and base the hunter can buy, measured where they hunt and where they go next. */
+/** Every weapon and base the hunter can buy, measured where they hunt. */
 export function plan(catalog: Catalog, upgrades: UpgradeCatalog, input: PlannerInput): Plan {
   const here = standing(catalog, input.setup, input.owned);
-  const next = input.next ? standing(catalog, input.next, input.owned) : undefined;
   const list: Upgrade[] = [];
   const blocked = new Map<string, Blocked>();
   for (const option of upgrades.options) {
@@ -276,15 +270,13 @@ export function plan(catalog: Catalog, upgrades: UpgradeCatalog, input: PlannerI
       cost,
       affordable: input.gold === undefined || cost.gold <= input.gold,
       here: withItem(catalog, here, option),
-      next: next && withItem(catalog, next, option),
       ofType,
-      nextOfType: next && againstType(catalog, next, option),
       power: item.power - (compared?.power ?? 0),
       luck: item.luck - (compared?.luck ?? 0),
       versus: compared?.type,
     });
   }
-  return { here, next, upgrades: list, blocked };
+  return { here, upgrades: list, blocked };
 }
 
 /** The owned weapon of a power type with the most power, when catch rates can't say which is best. */
@@ -359,13 +351,6 @@ export function pickForType(
 /** Where to compare: a location set up with its most hunted stage and cheese. */
 export function setupAt(catalog: Catalog, location: string, goldenShield: boolean): Setup {
   return applyChanges(catalog, { ...EMPTY_SETUP, goldenShield }, { location });
-}
-
-/** The first location with hunt records that a rank above the hunter's opens. */
-export function nextLocation(upgrades: UpgradeCatalog, rank: number): { id: string; rank: string } | undefined {
-  for (const next of upgrades.ranks) {
-    if (next.order > rank && next.locations[0]) return { id: next.locations[0].id, rank: next.name };
-  }
 }
 
 /** The last location the hunter's rank opened, as somewhere to start. */
