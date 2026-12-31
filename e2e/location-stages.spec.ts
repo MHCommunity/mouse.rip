@@ -56,3 +56,37 @@ test('location minlucks carry boss gates, even for charm-only mice', async ({ pa
   await expect(here.getByText(/Scholar Charm to attract Zurreal/)).toBeVisible();
   await expect(here.getByText(/of attractions with Scholar Charm/).first()).toBeVisible();
 });
+
+test('Fort Rox shows the phase plan before the area-wide tally and links to the wall and night advice', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/locations/fort-rox');
+  const advice = page.getByRole('region', { name: 'What to hunt' });
+  await expect(advice).toContainText(/Law.*Shadow at Twilight and Midnight.*Arcane from Pitch.*Dawn Dust/);
+  const counts = advice.getByRole('link', { name: /Arcane/ });
+  await expect(counts).toBeHidden();
+  await advice.locator('summary').press('Enter');
+  await expect(counts).toBeVisible();
+  const plan = page.getByRole('navigation', { name: 'Plan your hunt' });
+  await expect(plan.getByRole('link', { name: /Fort Rox calculator/ })).toHaveAttribute('href', '/fort-rox-calculator');
+  await plan.getByRole('link', { name: 'Fort Rox guide' }).click();
+  await expect(page.locator('article')).toContainText('ACRONYM');
+});
+
+test('area guides stay beside the applicable tool without promoting a pump for an eruption', async ({ page }) => {
+  for (const [location, guide] of [
+    ['queso-geyser', 'queso-canyon'],
+    ['moussu-picchu', 'moussu-picchu'],
+    ['floating-islands', 'floating-islands'],
+    ['furoma-rift', 'furoma-rift'],
+    ['bristle-woods-rift', 'bristle-woods-rift'],
+    ['valour-rift', 'valour-rift'],
+    ['bountiful-beanstalk', 'bountiful-beanstalk'],
+  ]) {
+    await page.goto('/locations/' + location);
+    const plan = page.getByRole('navigation', { name: 'Plan your hunt' });
+    await expect(plan.locator(`a[href="/guides/${guide}"]`)).toBeVisible();
+    if (location === 'queso-geyser') await expect(plan.locator('a[href="/queso-pump-calculator"]')).toHaveCount(0);
+  }
+});

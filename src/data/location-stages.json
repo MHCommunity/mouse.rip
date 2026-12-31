@@ -136,7 +136,7 @@
       },
       {
         "name": "Acolyte",
-        "note": "The Acolyte Chamber, home of the Absolute Acolyte."
+        "note": "Bring the Ancient Hourglass and Time Sand. Charge the Obelisk before draining the Acolyte’s sand."
       }
     ],
     "stages": [
@@ -637,7 +637,7 @@
       {
         "stage": "Wave 4",
         "changes": "progress",
-        "note": "The fourth wave, led by the Warmonger."
+        "note": "The Warmonger is protected until you catch all 12 Theurgy Wardens."
       },
       {
         "stage": "Portal",
@@ -937,37 +937,37 @@
       {
         "stage": "Day",
         "changes": "choice",
-        "note": "Daytime. Collect Meteorite Pieces, then click Defend Fort to start the night."
+        "note": "Hunt with Law for Meteorite Pieces. Select Defend Fort to start the night."
       },
       {
         "stage": "Twilight",
         "changes": "progress",
-        "note": "The first phase of the night."
+        "note": "Use Shadow against weremice. Crescent and Moon Cheese keep out the Battering Ram."
       },
       {
         "stage": "Midnight",
         "changes": "progress",
-        "note": "The second phase of the night."
+        "note": "Mostly weremice. Stay on Shadow if it beats your Arcane trap."
       },
       {
         "stage": "Pitch",
         "changes": "progress",
-        "note": "The third phase of the night."
+        "note": "A mix of weremice and cosmic mice. Switch to Arcane if Nightfire is costing you wall health."
       },
       {
         "stage": "Utter Darkness",
         "changes": "progress",
-        "note": "The fourth phase of the night."
+        "note": "Arcane counters the cosmic mice that now dominate the hunt."
       },
       {
         "stage": "First Light",
         "changes": "progress",
-        "note": "The last phase of the night."
+        "note": "Use Arcane against Nightfire and the last cosmic mice."
       },
       {
         "stage": "Dawn",
         "changes": "progress",
-        "note": "The end of a night your wall survived. Dawn Dust drops only here."
+        "note": "Stay on Arcane for Dawn Dust. Each Monster catch makes the next miss more costly."
       },
       {
         "stage": "Heart of the Meteor",

@@ -18,22 +18,16 @@ export function shopCount(id: string) {
   return shopStock(id).length;
 }
 
-export function HuntOverview({ mice }: { mice: Mouse[] }) {
+export function HuntOverview({ mice, advice }: { mice: Mouse[]; advice?: string }) {
   const matches = POWER_TYPES.map((type) => ({
     type,
     count: mice.filter((mouse) => isWeakTo(mouse.effectivenesses, type)).length,
   }))
     .filter((row) => row.count)
     .sort((a, b) => b.count - a.count);
-  if (!matches.length) return null;
-  return (
-    <section
-      className="mt-6 rounded-2xl border border-(--line) bg-(--panel) p-4 text-sm sm:p-5"
-      aria-labelledby="power-types-heading"
-    >
-      <h2 id="power-types-heading" className="mb-1.5 text-base font-semibold">
-        Most effective power types
-      </h2>
+  if (!matches.length && !advice) return null;
+  const counts = (
+    <>
       <div className="flex flex-wrap gap-x-5 gap-y-2">
         {matches.map(({ type, count }) => (
           <Link
@@ -49,6 +43,34 @@ export function HuntOverview({ mice }: { mice: Mouse[] }) {
       <p className="mt-1.5 text-xs text-(--muted)">
         Ties count for each top type unless all types tie. Bait and stage affect attraction.
       </p>
+    </>
+  );
+  return (
+    <section
+      className="mt-6 rounded-2xl border border-(--line) bg-(--panel) p-4 text-sm sm:p-5"
+      aria-labelledby="power-types-heading"
+    >
+      {advice ? (
+        <>
+          <h2 id="power-types-heading" className="sr-only">
+            What to hunt
+          </h2>
+          <p className="max-w-prose leading-6">{advice}</p>
+          {!!matches.length && (
+            <details className="mt-2 open:space-y-2">
+              <summary className="cursor-pointer font-semibold text-(--plum)">Power types by mouse count</summary>
+              {counts}
+            </details>
+          )}
+        </>
+      ) : (
+        <>
+          <h2 id="power-types-heading" className="mb-1.5 text-base font-semibold">
+            Most effective power types
+          </h2>
+          {counts}
+        </>
+      )}
     </section>
   );
 }

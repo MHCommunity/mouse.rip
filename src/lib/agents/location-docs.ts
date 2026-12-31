@@ -13,7 +13,7 @@ import {
 } from '../game-data';
 import { listings } from '../item-sources';
 import { essentialsGuideResource, locationRank, rankHref, travelItems } from '../location-access';
-import { cheeseSlug, firstSentence, getLocationMiceByCheese, localResourcesFor } from '../location-details';
+import { cheeseSlug, firstSentence, getLocationMiceByCheese, huntAdvice, localResourcesFor } from '../location-details';
 import { POWER_TYPES, isWeakTo, powerTypeLabel, powerTypeSetLabel } from '../power-types';
 import { libraryResearch } from '../research-assignments';
 import { guideMentions } from '../guide-mentions';
@@ -166,6 +166,7 @@ function locationPage(region: Region | undefined, id: string, name: string, area
             ? [(travel.length === 1 ? 'Travel item: ' : 'Travel items: ') + travel.map(itemLink).join(', ')]
             : []),
         ]),
+      huntAdvice.get(id),
       powerTypes.length &&
         '## Most effective power types\n\n' +
           list(

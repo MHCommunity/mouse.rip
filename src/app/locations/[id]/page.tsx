@@ -16,7 +16,7 @@ import { ItemList } from '@/components/item-list';
 import { Link } from '@/components/site-link';
 
 import { getLocation, getLocations, getTrapEffects } from '@/lib/site-data';
-import { localResourcesFor } from '@/lib/location-details';
+import { huntAdvice, localResourcesFor } from '@/lib/location-details';
 import { essentialsGuideResource, locationRank, travelItems } from '@/lib/location-access';
 import { getAllGameItems, getCatchRateData, getItemsForEnvironment, getLocationLoot, itemSlug } from '@/lib/game-data';
 import { ogCard, pageMetadata, notFoundMetadata } from '@/seo';
@@ -177,13 +177,23 @@ export default async function Location({ params }: { params: Promise<{ id: strin
 
   const { localTool, localResources: writtenHere } = localResourcesFor(resolvedParams.id, Boolean(catchRateLocation));
   const guideSection = essentialsGuideResource(resolvedParams.id);
-  const localResources = guideSection ? [guideSection, ...writtenHere] : writtenHere;
+  const advice = huntAdvice.get(resolvedParams.id);
+  const mainGuide =
+    advice && catchRateLocation
+      ? writtenHere.find(
+          (resource) =>
+            resource.url === `/guides/${resolvedParams.id}` || resource.url === `/guides/${regionEntry?.id}`,
+        )
+      : undefined;
+  const localResources = (guideSection ? [guideSection, ...writtenHere] : writtenHere).filter(
+    (resource) => resource !== mainGuide,
+  );
   const rank = eventArea ? { id: eventArea.title, name: eventArea.titleName } : locationRank(resolvedParams.id);
   const travel = travelItems(environmentKey, getAllGameItems());
   const loot = location.name ? getLocationLoot(location.name) : [];
   // A guide already under "Local guides and tools" isn't listed again.
   const mentions = guideMentions('locations', resolvedParams.id).filter(
-    ({ guide }) => !localResources.some((resource) => resource.url === guide.href),
+    ({ guide }) => guide.href !== mainGuide?.url && !localResources.some((resource) => resource.url === guide.href),
   );
 
   return (
@@ -253,7 +263,7 @@ export default async function Location({ params }: { params: Promise<{ id: strin
       {rotating && location.name && <LocationTimerPanel locationName={location.name} />}
 
       <GettingHere rank={rank} items={travel} />
-      <HuntOverview mice={cheeseGroups.flatMap((group) => group.mice.map((row) => row.mouse))} />
+      <HuntOverview advice={advice} mice={cheeseGroups.flatMap((group) => group.mice.map((row) => row.mouse))} />
       {catchRateLocation && (
         <nav id="plan-heading" aria-label="Plan your hunt" className="mt-4 flex flex-wrap gap-2 text-sm">
           <Link className="pill-link" href={`/catch-rate-estimator?location=${catchRateLocation}`}>
@@ -265,6 +275,11 @@ export default async function Location({ params }: { params: Promise<{ id: strin
           {localTool && (
             <Link className="pill-link" href={localTool.url}>
               {localTool.name}
+            </Link>
+          )}
+          {mainGuide && (
+            <Link id={localResources.length ? undefined : 'local-guides'} className="pill-link" href={mainGuide.url}>
+              {mainGuide.name}
             </Link>
           )}
         </nav>
