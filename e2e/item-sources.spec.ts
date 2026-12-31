@@ -49,6 +49,24 @@ test('library envelopes lead to the actual assignment and its points', async ({ 
   );
 });
 
+test('trap cards link directly to a source and estimator and accept gear initials', async ({ page }) => {
+  await page.goto('/reference/trap-progression');
+  await hydrated(page);
+  const guide = page.getByRole('region', { name: 'weapons and bases' });
+  const base = guide.locator('li').filter({ has: page.getByRole('link', { name: 'Wooden Base', exact: true }) });
+  await expect(base.getByRole('link', { name: 'Town of Gnawnia: 300 gold' })).toHaveAttribute(
+    'href',
+    '/locations/town-of-gnawnia',
+  );
+  await expect(base.locator('details')).toHaveCount(0);
+  await expect(base.getByRole('link', { name: 'Try in the estimator (Wooden Base)' })).toHaveAttribute(
+    'href',
+    '/catch-rate-estimator?base=wooden_base',
+  );
+  await guide.getByRole('searchbox').fill('SSDB');
+  await expect(guide.getByRole('link', { name: 'Signature Series Denture Base', exact: true })).toBeVisible();
+});
+
 test('trap progression finds a trap when its apostrophe or periods are left out', async ({ page }) => {
   await page.goto('/reference/trap-progression');
   await hydrated(page);
@@ -85,6 +103,12 @@ test('currencies load their trades when opened and list each currency once', asy
   await expect(entries).toHaveCount(48);
   const names = await entries.locator('strong').allInnerTexts();
   expect(new Set(names).size).toBe(names.length);
+
+  await guide.getByRole('searchbox').fill('Packet of Flour');
+  await expect(
+    guide.getByRole('link', { name: 'Windmill: 5-Pack of Grilled Cheese for 60 × Packet of Flour' }),
+  ).toBeVisible();
+  await expect(guide.locator('details')).toHaveCount(0);
 });
 
 test('an egg found in three places lists them with a comma before "and"', async ({ page }) => {

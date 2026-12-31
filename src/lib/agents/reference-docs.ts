@@ -40,7 +40,8 @@ export function trapTables(power?: PowerType, heading = '##') {
                 formatNumber(entry.stats!.luck),
                 entry.stats!.powerBonus ?? '',
                 entry.text ?? '',
-                (entry.detail ?? '') + (entry.limited && entry.detail !== 'Limited edition' ? ', limited edition' : ''),
+                (entry.detailHref && entry.detail ? link(entry.detail, entry.detailHref) : (entry.detail ?? '')) +
+                  (entry.limited && entry.detail !== 'Limited edition' ? ', limited edition' : ''),
               ]),
             )
         : '';

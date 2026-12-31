@@ -25,6 +25,9 @@ export type Entry = {
   limited?: boolean;
   stats?: { power: number; luck: number; powerBonus?: string };
   detail?: string;
+  detailHref?: string;
+  estimator?: string;
+  aliases?: string[];
   type?: string;
   group?: string;
   links?: { name: string; href?: string }[];
@@ -67,7 +70,6 @@ export function Directory({
   groupImages,
   ranks,
   types = false,
-  inlineLinks = false,
   noun,
   hideGroups = false,
 }: {
@@ -86,7 +88,6 @@ export function Directory({
   ranks?: { name: string; order: number }[];
   groupImages?: Record<string, string>;
   types?: boolean;
-  inlineLinks?: boolean;
 }) {
   const search = useRef<HTMLInputElement>(null);
   const [upToRank, setUpToRank] = useState(true);
@@ -113,6 +114,7 @@ export function Directory({
     loadReferenceEntries<Entry>(rest.file).then(setAll, () => setRestFailed(true));
   }
   const terms = searchWords(query);
+  const exact = terms.join('');
   const rank = ranks?.find((r) => r.name === group);
   const options = ranks?.map((r) => r.name) ?? [
     ...new Set(entries.map((item) => item.group).filter((value): value is string => !!value)),
@@ -122,7 +124,7 @@ export function Directory({
     if (rank && upToRank) {
       if (item.rank === undefined || item.rank > rank.order) return false;
     } else if (group && item.group !== group) return false;
-    return hasSearchWords(textOf(item), terms);
+    return item.aliases?.includes(exact) || hasSearchWords(textOf(item), terms);
   });
   const filtered = limited ? matching : matching.filter((item) => !item.limited);
   if (sort === 'power' || sort === 'luck') {
@@ -326,7 +328,7 @@ export function Directory({
           <li tabIndex={-1} className={styles.entry} key={item.href ?? item.name}>
             {item.image && <GameImage src={item.image} width={46} height={46} />}
             <div className="min-w-0">
-              {!inlineLinks && !hideGroups && item.group && (
+              {!hideGroups && item.group && (
                 <small>
                   {item.group}
                   {item.limited && item.detail !== 'Limited edition' && ', limited edition'}
@@ -354,7 +356,7 @@ export function Directory({
                 </div>
               )}
               {item.text && <p>{item.text}</p>}
-              {inlineLinks &&
+              {!item.more &&
                 item.links?.map((link) => (
                   <div key={link.name}>
                     {link.href ? (
@@ -366,11 +368,30 @@ export function Directory({
                     )}
                   </div>
                 ))}
-              {item.detail && <small>{item.detail}</small>}
-              {!inlineLinks && (item.links?.length || item.linksAt) && (
+              {item.detail && (
+                <small>
+                  {item.detailHref ? (
+                    <Link className={styles.resultLink} href={item.detailHref}>
+                      {item.detail}
+                    </Link>
+                  ) : (
+                    item.detail
+                  )}
+                </small>
+              )}
+              {item.estimator && (
+                <Link
+                  className="inline-block py-1 text-sm"
+                  href={item.estimator}
+                  aria-label={`Try in the estimator (${item.name})`}
+                >
+                  Try in the estimator
+                </Link>
+              )}
+              {item.more && (item.links?.length || item.linksAt) && (
                 // One element for both states, so an entry opened while its links load stays open when they arrive.
                 <details onToggle={item.links ? undefined : (event) => event.currentTarget.open && loadRest()}>
-                  <summary>{item.more ?? 'Details'}</summary>
+                  <summary>{item.more}</summary>
                   {item.links ? (
                     <ul>
                       {item.links.map((link, i) => (

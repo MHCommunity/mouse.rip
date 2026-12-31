@@ -73,10 +73,12 @@ export function currencyEntries(): Entry[] {
         href: item ? itemPath(part.type) : undefined,
         image: item ? itemImageUrl(part.type) : undefined,
         detail:
-          'Spend in ' +
-          shops.slice(0, 2).join(' or ') +
-          (shops.length > 2 ? ' and ' + formatCount(shops.length - 2, 'more location') : ''),
-        more: 'What it buys (' + trades.length + ')',
+          trades.length === 1
+            ? undefined
+            : 'Spend in ' +
+              shops.slice(0, 2).join(' or ') +
+              (shops.length > 2 ? ' and ' + formatCount(shops.length - 2, 'more location') : ''),
+        more: trades.length > 1 ? 'What it buys (' + trades.length + ')' : undefined,
         links: trades.map((row) => ({
           name: row.shop + ': ' + row.name + ' for ' + row.price + row.requirement,
           href: itemSlugForId(row.id) ? itemPath(row.type) : undefined,
@@ -99,7 +101,11 @@ const LOCATION_NOTES: Record<string, { detail: string; aliases?: string[] }> = {
 
 export function glossaryEntries() {
   const terms = [
-    ['AR', 'Attraction rate', 'How often a mouse visits per hunt. In a list, each rate applies to one mouse.'],
+    [
+      'AR',
+      'Attraction rate',
+      'Chance of attracting a mouse per hunt. For a specific mouse, multiply the bait’s attraction rate by that mouse’s share of visits.',
+    ],
     ['CR', 'Catch rate', 'The share of encounters that end in a catch.'],
     ['CRE', 'Catch rate estimator', 'Uses your location, cheese, and gear.'],
     ['FTA', 'Failure to attract', 'A hunt where no mouse visits your trap.'],

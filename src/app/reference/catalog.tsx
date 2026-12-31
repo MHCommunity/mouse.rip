@@ -43,7 +43,7 @@ export function Hammer() {
     .sort((a, b) => a.name.localeCompare(b.name));
   return (
     <>
-      <Directory entries={entries} label="items or parts" by="categories" inlineLinks />
+      <Directory entries={entries} label="items or parts" by="categories" hideGroups />
       <p>
         <Link href="/reference/crafting">Craft with these parts</Link>
       </p>
@@ -74,7 +74,7 @@ export function SpringEggs() {
     .sort((a, b) => a.name.localeCompare(b.name));
   return (
     <>
-      <Directory entries={entries} label="eggs" by="sources" inlineLinks />
+      <Directory entries={entries} label="eggs" by="sources" hideGroups />
       <p>
         We list locations where hunters found the egg at least five times in one season. We name a mouse only when every
         catch in the <SourceLink source="mhct" /> records points to it. Requirements can change each spring.
