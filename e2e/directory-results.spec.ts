@@ -10,7 +10,8 @@ test('a single result needs no type picker, but an active type can always be cle
 
   await page.goto('/items?q=Clockwork+Base&type=weapon');
   await expect(types.getByRole('button', { name: /Weapon/ })).toHaveAttribute('aria-pressed', 'true');
-  await types.getByRole('button', { name: 'All', exact: true }).click();
+  await types.getByRole('button', { name: 'All', exact: true }).press('Enter');
+  await expect(page.getByLabel('Search items by name')).toBeFocused();
   await expect(page.getByRole('link', { name: 'Clockwork Base', exact: true })).toBeVisible();
   await expect(types).toHaveCount(0);
   await expect(page).toHaveURL(/q=Clockwork\+Base$/);

@@ -93,16 +93,17 @@ export function ItemsBrowser({
   // A sub-group of the chosen type, for the types the game splits up.
   const [sub, setSub] = useState<string | null>(initial.sub);
   const subgroups = active ? SUBGROUPS[active] : undefined;
+  const searchRef = useRef<HTMLInputElement>(null);
   const chooseType = (key: string | null) => {
     setActive(key);
     setSub(null);
+    if (!key) searchRef.current?.focus();
   };
 
   // Reflect the active filters back into the URL so the view stays shareable.
   // replaceState feeds back into useSearchParams, so remember what we wrote to
   // tell our own edits apart from a real navigation.
   // Save filters before opening a result, so a quick visit and Back restores the same list.
-  const searchRef = useRef<HTMLInputElement>(null);
   const written = useRef(search);
   useEffect(() => {
     if (!syncUrl) return;
@@ -209,13 +210,12 @@ export function ItemsBrowser({
 
   // What each type chip would show if picked: every filter except the type itself.
   const chipCounts = useMemo(() => {
-    if (!items) return counts;
     const out: Record<string, number> = {};
     for (const { item } of matchingItems) {
       out[item.classification] = (out[item.classification] ?? 0) + 1;
     }
     return out;
-  }, [items, counts, matchingItems]);
+  }, [matchingItems]);
 
   const filterKey = [debouncedQuery.trim(), active, sub, tradableOnly, tag].join('|');
   const { limit, listRef, showAll } = useDirectoryResults<HTMLDivElement>(
@@ -273,7 +273,6 @@ export function ItemsBrowser({
               setQuery('');
               setTradableOnly(false);
               setTag(null);
-              searchRef.current?.focus();
             }}
             className="min-h-9 px-1 text-sm font-medium text-(--plum) underline underline-offset-2"
           >
@@ -281,14 +280,14 @@ export function ItemsBrowser({
           </button>
         )}
       </div>
-      {filtering && (
+      {filtering && items && (
         <div className="mt-4 empty:hidden">
           <ItemFilters
             order={classificationOrder}
             counts={chipCounts}
             active={active}
             onType={chooseType}
-            subCounts={subgroups && items ? subCounts : undefined}
+            subCounts={subgroups ? subCounts : undefined}
             sub={sub}
             onSub={setSub}
           />
@@ -392,14 +391,7 @@ export function ItemsBrowser({
 
           {/* The search may match items of another type; offer the way there first. */}
           {active && Object.entries(chipCounts).some(([key, count]) => key !== active && count > 0) && (
-            <button
-              type="button"
-              onClick={() => {
-                chooseType(null);
-                searchRef.current?.focus();
-              }}
-              className={emptyActionClasses + ' mt-3'}
-            >
+            <button type="button" onClick={() => chooseType(null)} className={emptyActionClasses + ' mt-3'}>
               Search every type
             </button>
           )}
