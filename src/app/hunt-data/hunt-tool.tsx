@@ -73,10 +73,6 @@ export function HuntTool({ kind }: { kind: View }) {
           <Records kind={kind} />
         </Suspense>
       </div>
-      <p className="mt-8 text-sm text-zinc-600 dark:text-zinc-300">
-        Hunts recorded by players with <PageLink href="https://www.mhct.win/">MHCT</PageLink> (MouseHunt Community
-        Tools).
-      </p>
     </div>
   );
 }

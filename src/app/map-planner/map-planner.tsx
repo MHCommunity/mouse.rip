@@ -649,9 +649,7 @@ function SetupCard({
                   and <span className="font-medium text-zinc-950 dark:text-white">{setup.charm}</span>
                 </>
               )}
-              <span className="text-(--muted)">
-                , {setup.mice[0].hunts ? formatCount(setup.mice[0].hunts!, 'attraction') : 'sample size unknown'}
-              </span>
+              {!setup.mice[0].hunts && <span className="text-(--muted)"> (sample size unknown)</span>}
               {alternatives.length > 0 && (
                 <span className="text-zinc-600 dark:text-zinc-400">
                   {' '}

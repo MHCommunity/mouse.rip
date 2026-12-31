@@ -23,7 +23,6 @@ import type { AttractionRow, MouseDrop, MouseMapRow } from '@/types';
 import { formatCount, formatNumber } from '@/utils';
 import { SectionHeading } from '@/components/section-heading';
 import { ScrollTable } from '@/components/scroll-table';
-import { SourceLink } from '@/components/source-link';
 import { formatAttractionRate } from '@/lib/attraction';
 import { huntTools } from '@/lib/hunt-tools';
 import { isRetiredMap } from '@/lib/mouse-maps';
@@ -311,8 +310,8 @@ function SpecialHunt({ type, subgroup }: { type: string; subgroup?: string }) {
   if (['romeno', 'romeo', 'juliyes'].includes(type))
     return (
       <>
-        Try <CheeseCell cheese="Gilded Cheese" /> in the <LocationCell location="Town of Gnawnia" />.{' '}
-        <SourceLink source="mhct" /> recorded sightings there in 2026 with no charm armed.
+        Try <CheeseCell cheese="Gilded Cheese" /> in the <LocationCell location="Town of Gnawnia" />. Hunters saw it
+        there without a charm in 2026.
       </>
     );
   return (
@@ -415,9 +414,7 @@ export function MouseData({
           <div className="mt-2 text-sm text-(--muted)">
             {mouseType === 'm400' ? (
               <>
-                <p>
-                  Hunters reported 368 M400 catches to <SourceLink source="mhct" /> from January 1 to December 15, 2026.
-                </p>
+                <p>Based on 368 M400 catches from January 1 to December 15, 2026.</p>
                 <ul className="mt-2 max-w-lg divide-y divide-(--line)">
                   {[
                     { type: 'm400_monstrobot_skin', name: 'M400 Sandstorm MonstroBot Skin', count: 72 },

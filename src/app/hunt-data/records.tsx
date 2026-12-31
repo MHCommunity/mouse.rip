@@ -299,13 +299,13 @@ function LookupForm({ kind, timed = false }: { kind: Lookup; timed?: boolean }) 
           Loading records…
         </p>
       )}
-      {linked && options && !id && <p role="alert">No matching item in the MHCT records.</p>}
+      {linked && options && !id && <p role="alert">No records for this item.</p>}
       {kind === 'loot' && (
         <LootYield slug={page?.href.slice('/items/'.length)} initialTrap={params.get('trap') ?? ''} />
       )}
       {id && valid === false && (
         <p role="alert" className="text-sm text-destructive">
-          MHCT has no match for this link. Choose another {lookups[kind].toLowerCase()}.
+          No match for this link. Choose another {lookups[kind].toLowerCase()}.
         </p>
       )}
       {valid &&

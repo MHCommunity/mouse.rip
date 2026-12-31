@@ -48,10 +48,7 @@ export function BaitOdds({ baits }: { baits: Bait[] }) {
           );
         })}
       </div>
-      <small className={styles.sampleNote}>
-        Sample sizes from <a href="https://mhct.win/">MHCT</a>.{' '}
-        {hunts > 1 && 'Assumes independent hunts with the same odds.'}
-      </small>
+      {hunts > 1 && <small className={styles.sampleNote}>Assumes independent hunts with the same odds.</small>}
     </>
   );
 }

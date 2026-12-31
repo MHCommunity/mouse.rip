@@ -21,7 +21,7 @@ const trusted = (row: AttractionRow) => wellSampled(row.total_hunts);
 
 const HEADINGS: Record<Exclude<StageGroupKind, 'stage'>, { name: string; note?: string }> = {
   every: { name: 'Every stage', note: 'Recorded in every stage here. Each row names the stage with the best rate.' },
-  unrecorded: { name: 'Stage not recorded', note: 'MHCT has hunts for these mice here without a stage.' },
+  unrecorded: { name: 'Stage not recorded' },
   none: { name: 'No attraction data' },
 };
 

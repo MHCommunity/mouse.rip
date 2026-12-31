@@ -137,7 +137,7 @@ export function Results({
       <SectionHeading>{title}</SectionHeading>
       {!rows.length ? (
         <div>
-          <p role="status">MHCT has no records for this selection.</p>
+          <p role="status">No records for this selection.</p>
           {showAllTime && (
             <button type="button" className={action + ' min-h-10'} onClick={showAllTime}>
               Search all time

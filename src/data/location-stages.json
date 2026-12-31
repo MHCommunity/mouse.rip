@@ -346,7 +346,7 @@
       {
         "stage": "Undead String Emmental",
         "changes": "item",
-        "note": "Hunts with Undead String Emmental, which MHCT records apart from the mist levels."
+        "note": "Hunts with Undead String Emmental are grouped separately from mist levels."
       }
     ]
   },

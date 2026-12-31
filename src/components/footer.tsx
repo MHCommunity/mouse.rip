@@ -96,7 +96,7 @@ export function Footer() {
       </div>
 
       <div className="mt-8 border-t border-zinc-100 py-6 text-xs text-zinc-600 dark:border-zinc-800/60 dark:text-zinc-400">
-        Hunt data from <SourceLink source="mhct" /> and <SourceLink source="mh-tools-site" />. Prices from{' '}
+        Hunt data from <SourceLink source="mhct" /> and <SourceLink source="mh-tools" />. Prices from{' '}
         <SourceLink source="markethunt" />. Catalog updated <time dateTime={snapshot.date}>{dataDate}</time>. MouseHunt
         and its artwork belong to HitGrab Inc.
       </div>

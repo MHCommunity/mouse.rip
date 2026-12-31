@@ -55,7 +55,7 @@ import {
 import regions from '@/data/locations.json';
 import { LOCATION_ALIASES, isOpenNow } from '@/lib/event-locations';
 import { itemImageUrl, mouseImageUrl } from '@/lib/image-urls';
-import { attractionEvidence } from '@/lib/attraction';
+import { attractionNote } from '@/lib/attraction';
 import { formatHunts } from '@/lib/map-plan';
 import { optionalNumber, restoreFields, sameEntries, savedEntries, type SavedEntries } from '@/lib/saved-entries';
 import { useStoredState } from '@/lib/use-stored-state';
@@ -245,6 +245,7 @@ export function Planner({
   const required = { 'a weapon': weapons.length ? 'yes' : '', 'a base': base };
   const hasCatches = parsed.counts.size > 0 || entries.missing;
   const best = ranked[0];
+  const note = best && attractionNote(best.sample);
   const computing = deferredGear !== gear;
 
   const options = useItemOptions(catalog, OPTIONS_SETUP);
@@ -290,7 +291,7 @@ export function Planner({
                 <p>
                   <strong className="text-(--ink)">{spotName(catalog, best)}</strong> and{' '}
                   {catalog.weapons.get(best.weapon)?.name}: {per100(best.catches)} catches per 100 hunts of mice short
-                  of a {target.name} crown. {sampleLabel(best.sample)}.
+                  of a {target.name} crown.{note && ' ' + note + '.'}
                 </p>
                 <Metrics
                   items={[
@@ -645,7 +646,7 @@ function WhereToHunt({
                     <td className={firstTdClasses}>
                       {spot.stage !== '-' && spot.stage + ', '}
                       {catalog.cheeseName.get(spot.cheese) ?? spot.cheese}
-                      <span className="cell-sub">{sampleLabel(spot.sample)}</span>
+                      <SampleNote sample={spot.sample} />
                     </td>
                     <td className={leftTdClasses}>
                       <Link
@@ -702,8 +703,9 @@ function WhereToHunt({
   );
 }
 
-function sampleLabel(sample?: number) {
-  return attractionEvidence({ total_hunts: sample ?? null });
+function SampleNote({ sample }: { sample?: number }) {
+  const note = attractionNote(sample);
+  return note && <span className="cell-sub">{note}</span>;
 }
 
 function ClosestCrowns({
@@ -764,7 +766,7 @@ function ClosestCrowns({
                       <Link className="source-link" href={estimatorHref(gear, spot, need.type)}>
                         {spotName(catalog, spot)} ({catalog.weapons.get(spot.weapon)?.name ?? spot.weapon})
                       </Link>
-                      <span className="cell-sub">{sampleLabel(spot.sample)}</span>
+                      <SampleNote sample={spot.sample} />
                     </>
                   ) : (
                     'No data for your trap'

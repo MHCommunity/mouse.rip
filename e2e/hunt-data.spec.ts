@@ -85,7 +85,7 @@ test('loot search survives reload and time changes', async ({ page }) => {
   await page.getByRole('combobox', { name: 'Time period', exact: true }).fill('Last 3 days');
   await page.getByRole('option', { name: 'Last 3 days', exact: true }).click();
   await picked(page);
-  await expect(page.getByText('MHCT has no records for this selection.')).toBeVisible();
+  await expect(page.getByText('No records for this selection.')).toBeVisible();
   await expect(page).toHaveURL(/time=3_days/);
   await page.getByRole('button', { name: 'Search all time' }).click();
   await expect(page).toHaveURL(/loot-drops\?id=246$/);
@@ -402,6 +402,7 @@ test('loot yields keep the linked item and omit target times', async ({ page }) 
   await expect(page.getByText(/Long-run averages for Scrap Metal/)).toBeVisible();
   await expect(page.locator('details a[href^="/catch-rate-estimator?"]').first()).toBeVisible();
   const evidence = page.locator('details details').filter({ hasText: 'drop chance' }).first();
+  await expect(evidence.locator('summary')).not.toContainText(/MHCT|MH-Tools|[\d,]+ attractions/);
   await evidence.locator('summary').click();
   await expect(evidence.getByText(/visit per hunt × .* catch per visit × .* drop chance/).first()).toBeVisible();
   await page.getByLabel('Power', { exact: true }).fill('0');

@@ -2,7 +2,6 @@ import 'server-only';
 import { LOCATION_ALIASES } from '@/lib/map-plan';
 import { classificationName } from '@/lib/item-classifications';
 import { springEggs } from '@/lib/spring-eggs';
-import { SourceLink } from '@/components/source-link';
 import { archiveSightings, pastSources } from '@/lib/past-sources';
 import { areaSources, historicalSources } from '@/lib/item-records';
 import { locations, shopLink, getItemSources, partText } from '@/lib/item-sources';
@@ -76,8 +75,8 @@ export function SpringEggs() {
     <>
       <Directory entries={entries} label="eggs" by="sources" hideGroups />
       <p>
-        We list locations where hunters found the egg at least five times in one season. We name a mouse only when every
-        catch in the <SourceLink source="mhct" /> records points to it. Requirements can change each spring.
+        Locations need at least five finds in one season. We list a mouse only when every recorded catch points to it.
+        Requirements can change each spring.
       </p>
     </>
   );

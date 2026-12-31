@@ -333,7 +333,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
                 </li>
               ))}
             </ul>
-            <p className="mt-2 text-sm text-(--muted)">Counts include only mice MHCT has recorded on each map.</p>
+            <p className="mt-2 text-sm text-(--muted)">Counts include only mice recorded on each map.</p>
           </details>{' '}
         </section>
       )}

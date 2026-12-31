@@ -61,17 +61,7 @@ export default function MapPlannerPage() {
     <div>
       <ToolJsonLd name={tool.title} description={tool.description} path={tool.path} />
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Tools', href: '/tools' }, { name: 'Map planner' }]} />
-      <PageHeader
-        title="Map planner"
-        description={
-          <>
-            Paste your remaining mice to find shared hunting spots. Attraction rates from{' '}
-            <PageLink href="https://www.mhct.win/">MHCT</PageLink> and{' '}
-            <PageLink href="https://github.com/tsitu/MH-Tools">MH-Tools</PageLink>.
-          </>
-        }
-        {...pageIcons['/map-planner']}
-      />
+      <PageHeader title="Map planner" {...pageIcons['/map-planner']} />
       {/* The planner reads ?mice= with useSearchParams, which needs a Suspense boundary to prerender. */}
       <Suspense fallback={<MapPlanner places={places} estimator={estimator} mapGroups={mapGroups} syncUrl={false} />}>
         <MapPlannerFromUrl places={places} estimator={estimator} mapGroups={mapGroups} />

@@ -109,12 +109,12 @@ function YieldResults({ slug, trap, catalog }: { slug: string; trap: HunterTrap;
             {spot.closed && ' (closed)'} <strong>{formatPerHunt(spot.perHunt)} per hunt</strong>
             <details className="mt-1 text-sm text-muted-foreground">
               <summary className="cursor-pointer">
-                {spot.source === 'mhct' ? 'MHCT' : 'MH-Tools'}{' '}
-                {spot.sample ? formatCount(spot.sample, 'attraction') : 'sample size unknown'}, {spot.mice[0].name}{' '}
-                {spot.dropCatches ? formatCount(spot.dropCatches, 'catch', 'catches') : 'catch count unknown'}
-                {spot.mice[0].pooled && ' across locations'}
-                {(spot.fewHunts || spot.fewCatches) && ', small sample'}
+                Drop breakdown<span className="sr-only"> for {spot.locationName}</span>
+                {spot.fewHunts || spot.fewCatches
+                  ? ' (small sample)'
+                  : (!spot.sample || !spot.dropCatches) && ' (sample size unknown)'}
               </summary>
+              <p>{spot.sample ? formatCount(spot.sample, 'attraction') : 'Attraction sample size unknown'}</p>
               <ul className="mt-1 space-y-1">
                 {spot.mice.map((mouse) => (
                   <li key={mouse.type}>
