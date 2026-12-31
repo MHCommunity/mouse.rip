@@ -27,5 +27,16 @@ test('the Fiery Warpath calculator plans every wave and follows the starting wav
   await expect(page.getByLabel('Wave 1 cheese')).toHaveCount(0);
 
   await page.reload({ waitUntil: 'networkidle' });
-  await expect(page.getByRole('combobox', { name: 'Start at' })).toHaveValue('3');
+  const start = page.getByRole('combobox', { name: 'Start at' });
+  await expect(start).toHaveValue('3');
+  const commander = page.getByRole('combobox', { name: 'Super Warpath Commander’s Charm' });
+  await commander.selectOption('4');
+  await start.selectOption('4');
+  await expect(commander).toBeHidden();
+  await expect(page.getByLabel('Tactical weapon (Cavalry)')).toBeHidden();
+  await expect(page.getByLabel('Wave 4 charm', { exact: true })).toBeVisible();
+  await expect(results).toContainText('12 Theurgy Wardens');
+  await expect(page.getByRole('heading', { name: 'Streak value' })).toBeHidden();
+  await start.selectOption('3');
+  await expect(commander).toHaveValue('4');
 });

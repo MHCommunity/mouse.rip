@@ -428,6 +428,7 @@ function Calculator({
     ],
   );
   const { start, commander } = entries;
+  const powerTypes = start === 4 ? (['physical'] as const) : POWER_TYPES;
   const plan = useMemo(() => odds && planFor(odds, { start, commander }), [odds, start, commander]);
 
   const cheeseName = (type: string) => catalog.cheeseName.get(type) ?? type;
@@ -444,7 +445,7 @@ function Calculator({
         figure={complete ? formatCount(whole(plan.hunts), 'hunt') : undefined}
         message={plan ? plan.missing.map((row) => row.reason).join(' ') : gearPrompt(gear)}
         longForm
-        breakdown={plan ? 'Waves, groups, and streaks' : undefined}
+        breakdown={plan ? (start === 4 ? 'Wardens and Warmonger' : 'Waves, groups, and streaks') : undefined}
         summary={
           <>
             {plan && (
@@ -477,7 +478,7 @@ function Calculator({
           <div className="grid items-start gap-5 md:grid-cols-2">
             <fieldset className={clsx(styles.panel, 'space-y-4')}>
               <legend className={styles.legend}>Your traps</legend>
-              {POWER_TYPES.map((type) => (
+              {powerTypes.map((type) => (
                 <ItemPicker
                   key={type}
                   powerType={type}
@@ -491,7 +492,7 @@ function Calculator({
                 />
               ))}
               <ItemPicker label="Base" options={options.bases} value={entries.base} onChange={set('base')} />
-              <RegionalBonusFields entries={entries} location={LOCATION} powerTypes={POWER_TYPES} onChange={loadGear} />
+              <RegionalBonusFields entries={entries} location={LOCATION} powerTypes={powerTypes} onChange={loadGear} />
             </fieldset>
 
             <div className="space-y-5">
@@ -526,38 +527,45 @@ function Calculator({
               </fieldset>
 
               <fieldset className={clsx(styles.panel, 'space-y-4')}>
-                <legend className={styles.legend}>Charms</legend>
-                <div className="grid grid-cols-2 gap-3">
-                  {GROUPS.filter((group) => GROUP_CHARMS[group]).map((group) => (
-                    <label key={group} className={labelClasses}>
-                      {GROUP_NAME[group]}
+                <legend className={start === 4 ? 'sr-only' : styles.legend}>Charms</legend>
+                {start < 4 && (
+                  <>
+                    <div className="grid grid-cols-2 gap-3">
+                      {GROUPS.filter((group) => GROUP_CHARMS[group]).map((group) => (
+                        <label key={group} className={labelClasses}>
+                          {GROUP_NAME[group]}
+                          <NativeSelect
+                            value={entries.charms[group]}
+                            onChange={(e) => setCharm(group)(e.target.value as CharmTier)}
+                          >
+                            {TIERS.map((tier) => (
+                              <option key={tier} value={tier}>
+                                {TIER_NAME[tier]}
+                              </option>
+                            ))}
+                          </NativeSelect>
+                        </label>
+                      ))}
+                    </div>
+                    <p className={hintClasses}>
+                      Artillery has no Warpath charm, so Flame Ordnance are hunted with no charm.
+                    </p>
+                    <label className={labelClasses}>
+                      Super Warpath Commander’s Charm
                       <NativeSelect
-                        value={entries.charms[group]}
-                        onChange={(e) => setCharm(group)(e.target.value as CharmTier)}
+                        value={entries.commander}
+                        onChange={(e) => set('commander')(Number(e.target.value))}
                       >
-                        {TIERS.map((tier) => (
-                          <option key={tier} value={tier}>
-                            {TIER_NAME[tier]}
+                        <option value={0}>Don’t use</option>
+                        {Array.from({ length: MAX_STREAK - 1 }, (_, i) => i + 2).map((streak) => (
+                          <option key={streak} value={streak}>
+                            Arm at a streak of {streak}
                           </option>
                         ))}
                       </NativeSelect>
                     </label>
-                  ))}
-                </div>
-                <p className={hintClasses}>
-                  Artillery has no Warpath charm, so Flame Ordnance are hunted with no charm.
-                </p>
-                <label className={labelClasses}>
-                  Super Warpath Commander’s Charm
-                  <NativeSelect value={entries.commander} onChange={(e) => set('commander')(Number(e.target.value))}>
-                    <option value={0}>Don’t use</option>
-                    {Array.from({ length: MAX_STREAK - 1 }, (_, i) => i + 2).map((streak) => (
-                      <option key={streak} value={streak}>
-                        Arm at a streak of {streak}
-                      </option>
-                    ))}
-                  </NativeSelect>
-                </label>
+                  </>
+                )}
                 <ItemPicker
                   label="Wave 4 charm"
                   options={options.charms}
@@ -584,14 +592,16 @@ function Calculator({
         <>
           <WaveTable plan={plan} cheeseName={cheeseName} cheese={entries.cheese} />
           <GroupTable plan={plan} odds={odds} mouseName={mouseName} />
-          <div className="mt-6 grid gap-6 lg:grid-cols-2">
-            <CharmTable plan={plan} charmName={charmName} />
-            <StreakTable />
-          </div>
+          {plan.waves.length > 0 && (
+            <div className="mt-6 grid gap-6 lg:grid-cols-2">
+              <CharmTable plan={plan} charmName={charmName} />
+              <StreakTable />
+            </div>
+          )}
         </>
       )}
 
-      <Notes />
+      {start < 4 && <Notes />}
     </>
   );
 }
@@ -619,7 +629,7 @@ function Headline({ plan, start }: { plan: Plan; start: number }) {
         {start === 1
           ? 'From Wave 1 to the Warmonger, for one Warpath Victory.'
           : start === 4
-            ? 'Wave 4 and the Warmonger.'
+            ? `Catch ${WARDENS_TO_CATCH} Theurgy Wardens, then the Warmonger.`
             : `From Wave ${start} to the Warmonger.`}
       </p>
       {plan.noCommanderData.length > 0 && (
@@ -753,10 +763,11 @@ function GroupTable({
       <h2 id="warpath-groups" className={headingClasses}>
         Each group
       </h2>
-      <p className={noteClasses}>
-        Groups are hunted in this order. Hunts and catch rates cover the hunts spent on each group; other groups’ mice
-        caught along the way count toward their own group.
-      </p>
+      {plan.waves.length > 0 && (
+        <p className={noteClasses}>
+          Hunt the groups in order. Catches from other groups count toward their own totals.
+        </p>
+      )}
       <TableRegion label="Each group" className="mt-3">
         <table className={clsx(styles.rows, 'min-w-full divide-y divide-zinc-200 dark:divide-zinc-800')}>
           <thead className="bg-zinc-50 dark:bg-zinc-800/50">
