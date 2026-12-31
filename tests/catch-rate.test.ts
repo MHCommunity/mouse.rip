@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
 import raw from '@/data/generated/catch-rate.json';
+import { CODEXES } from '@/lib/catch-rate/bonuses';
 import { buildCatalog, POWER_TYPE_ORDER, type RawCatchRateData } from '@/lib/catch-rate/data';
 import {
   attractionRate,
@@ -157,6 +158,12 @@ describe('trap totals', () => {
 
   test('the Golden Shield adds 7 luck', () => {
     expect(trap({ goldenShield: true }).luck - trap().luck).toBe(7);
+  });
+
+  test('the saved Lucky Codex bonus adds one luck for 2027 and ignores the expired 2026 codex', () => {
+    const lucky = CODEXES.filter((book) => book.icon.endsWith('_lucky_codex_stat_item'));
+    expect(lucky.map(({ id, icon }) => [id, icon])).toEqual([['lucky', '2027_lucky_codex_stat_item']]);
+    expect(trap({ bonuses: ['lucky'] }).luck).toBe(trap().luck + 1);
   });
 
   test('two Rift pieces add 20% power bonus, three add 5 luck, and the Riftstalker Codex doubles both', () => {

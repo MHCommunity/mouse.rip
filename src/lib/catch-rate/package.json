@@ -1,6 +1,6 @@
 {
   "name": "mousehunt-catch-rate",
-  "version": "0.2.0",
+  "version": "0.2.2",
   "description": "Estimate MouseHunt catch rates, calculate minimum luck, and rank trap setups.",
   "license": "MIT",
   "author": "Brad Parbs and the MouseHunt Community",
