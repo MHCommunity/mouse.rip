@@ -425,3 +425,17 @@ describe('questions', () => {
     expect(searchRecords(records, 'zzzzqqq for the best trap')).toEqual([]);
   });
 });
+
+test('hunting questions lead with the named mouse or a choice of directories', () => {
+  for (const question of ['how to catch Acolyte', 'where to hunt Acolyte', 'where can I hunt for an Acolyte Mouse?']) {
+    expect(top(question)[0]?.href).toBe('/mice/acolyte');
+  }
+  expect(top('where to hunt', 2).map((row) => row.href)).toEqual(['/mice', '/locations']);
+  expect(top('map route')[0]?.href).toBe('/map-planner');
+  expect(top('trap upgrade')[0]?.href).toBe('/guides/trap-progression');
+  for (const question of ['gold farming', 'farm gold', 'where to farm gold', 'gold per hunt', 'gph']) {
+    const match = top(question)[0];
+    expect(match.href).toBe('/best-setup?aim=gold');
+    expect(match.subtitle).toContain('before bait and charm costs');
+  }
+});

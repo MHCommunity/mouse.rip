@@ -6,7 +6,8 @@ import { toolArt } from '@/components/field-guide/tools';
 
 const aliases: Record<string, string[]> = {
   'catch-rates': ['cre'],
-  'best-setup': ['setup optimizer'],
+  'best-setup': ['setup optimizer', 'best trap', 'trap upgrade'],
+  'map-planner': ['map route'],
   'valour-rift-floors': ['vr', 'vrift'],
   'moussu-picchu-calculator': ['mopi', 'vines', 'potions', 'dragonvine cheese'],
   'bristle-woods-sand-calculator': ['bwr', 'bwrift', 'time sand', 'obelisk'],

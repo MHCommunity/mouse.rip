@@ -173,3 +173,22 @@ test('Enter immediately after replacing a query opens only the newly typed name'
   await box.press('Enter');
   await expect(page).toHaveURL(/\/locations\/floating-islands$/);
 });
+
+test('tool and site search take gold questions to catch rewards with the right goal', async ({ page }) => {
+  await page.goto('/tools');
+  const tools = page.getByRole('searchbox', { name: 'Search tools by name or abbreviation' });
+  for (const [query, path] of [
+    ['map route', '/map-planner'],
+    ['trap upgrade', '/best-setup'],
+    ['best trap', '/best-setup'],
+    ['farm gold', '/best-setup?aim=gold'],
+  ]) {
+    await tools.fill(query);
+    await expect(page.locator(`main a[href="${path}"]`).first()).toBeVisible();
+  }
+  await page.keyboard.press('ControlOrMeta+k');
+  await page.getByRole('dialog', { name: 'Search' }).getByRole('combobox').fill('gold farming');
+  await expect(page.getByRole('option').first()).toContainText('before bait and charm costs');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('radio', { name: 'Most gold' })).toHaveAttribute('aria-checked', 'true');
+});

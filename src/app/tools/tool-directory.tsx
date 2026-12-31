@@ -7,6 +7,7 @@ import { Link } from '@/components/site-link';
 import { PageIcon } from '@/components/page-header';
 import { pageIconFor, pageIcons } from '@/components/page-icons';
 import { ToolCard } from '@/components/tool-card';
+import { goldComparison } from '@/lib/hunting-search';
 import { normalizeSearchText } from '@/lib/normalize-search-text';
 import type { Resource } from '@/types';
 import { formatCount } from '@/utils';
@@ -23,8 +24,10 @@ export function ToolDirectory({ items, groups }: { items: Entry[]; groups: strin
   const search = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<string | null>(null);
+  const gold = goldComparison(query);
   const terms = normalizeSearchText(query).split(' ');
   const found = items.filter((item) => {
+    if (gold) return item.id === 'best-setup';
     const keywords = normalizeSearchText(
       [item.name, item.description, item.group, item.region?.name, item.external, ...(item.tags ?? [])].join(' '),
     );
@@ -92,13 +95,13 @@ export function ToolDirectory({ items, groups }: { items: Entry[]; groups: strin
                     {tools.map((item) => (
                       <li key={item.id}>
                         <ToolCard
-                          href={item.url}
+                          href={gold?.href ?? item.url}
                           title={item.name}
                           image={item.image}
                           icon={
                             item.image ? undefined : <PageIcon {...(pageIconFor(item.url) ?? pageIcons['/tools'])} />
                           }
-                          description={item.description}
+                          description={gold?.description ?? item.description}
                           external={item.external}
                           headingLevel={region ? 4 : 3}
                         />

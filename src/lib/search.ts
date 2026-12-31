@@ -1,3 +1,4 @@
+import { goldComparison } from './hunting-search';
 import { references, powerPages } from './reference';
 import { huntToolList } from './hunt-tools';
 import { compactSearchText, normalizeSearchText } from './normalize-search-text';
@@ -738,7 +739,7 @@ const PHRASES: [RegExp, string][] = [
   // Only strip question openings. "Catch" still matters in "catch rate estimator".
   [/^(?:where|how) (?:to |(?:do|can|should) i )?catch (?!rates?\b)(?:an? )?/, 'mouse '],
   [/^(?:where|how) (?:to |(?:do|can|should) i )?(?:find|get|obtain) (?:(?:a|an|to) )?/, ''],
-  [/^where (?:to |(?:do|can|should) i )?hunt (.+) mouse$/, '$1 mouse'],
+  [/^where (?:to |(?:do|can|should) i )?hunt (?!for wisdom$)(?:for )?(?:an? )?(.+?)(?: mouse)?$/, '$1 mouse'],
   [/^how much does (.+) cost$/, '$1'],
   // Fort Rox as it sounds.
   [/\bfort rocks?\b/g, 'fort rox'],
@@ -902,6 +903,14 @@ const COMPACT_PREFIX_LENGTH = 6;
  * only make it a question.
  */
 export function searchRecords(records: SearchRecord[], query: string, limit = 40): SearchRecord[] {
+  const gold = goldComparison(query);
+  if (gold) {
+    const tool = records.find((record) => record.href === '/best-setup');
+    if (tool) return [{ ...tool, href: gold.href, subtitle: gold.description }].slice(0, limit);
+  }
+  if (/^where (?:to |(?:do|can|should) i )?hunt$/.test(normalizeSearchText(query))) {
+    return records.filter((record) => record.href === '/mice' || record.href === '/locations').slice(0, limit);
+  }
   const found = rankRecords(records, query, limit);
   return found.length > 0 ? found : withoutFillerWords(records, query, limit);
 }
