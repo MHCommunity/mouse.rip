@@ -152,7 +152,7 @@ export function WisdomPlaces({
                 </button>
               )}
               <p className="mt-3 text-xs text-zinc-600 dark:text-zinc-400">
-                MHCT samples of 250+ attractions rank ahead of uncounted MH-Tools rates. Excludes wisdom bonuses.
+                MHCT and MH-Tools samples of 250+ attractions rank ahead of uncounted rates. Excludes wisdom bonuses.
                 {!bosses && ' Single-mouse stages, including bosses, are hidden.'}
               </p>
             </>

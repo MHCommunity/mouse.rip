@@ -6,6 +6,7 @@ import { ScrollTable } from '@/components/scroll-table';
 import { SectionHeading } from '@/components/section-heading';
 import { Table, TableBody, TableHeader } from '@/components/ui/table';
 import { formatAttractionRate } from '@/lib/attraction';
+import { isOpenNow } from '@/lib/event-locations';
 import { mouseSlug } from '@/lib/game-data';
 import type { AttractedMouse, AttractionSpot } from '@/lib/item-attraction';
 import { formatCount, formatNumber } from '@/utils';
@@ -27,6 +28,7 @@ function SpotPlace({ spot, showCheese }: { spot: AttractionSpot; showCheese: boo
   return (
     <>
       <LocationCell location={spot.locationName} stage={spot.stage} />
+      {!isOpenNow(spot.locationName) && <span className="cell-sub">Event area closed at last update</span>}
       {showCheese ? (
         <span className="cell-sub">
           with <CheeseCell cheese={spot.cheeseName} />

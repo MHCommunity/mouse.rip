@@ -1,5 +1,6 @@
 import { attractionQuality, charmAffectsAttraction } from './attraction';
 import type { Catalog, Population } from './catch-rate/data';
+import { isOpenNow } from './event-locations';
 import { estimatorLinkFor } from './catch-rate/options';
 
 /** Where a cheese or charm brings a mouse in, in the units the attraction tables use. */
@@ -60,7 +61,10 @@ function spotFor(catalog: Catalog, population: Population, rate: number, charm: 
  */
 function byMouse(catalog: Catalog, entries: { mouse: string; spot: AttractionSpot }[]): AttractedMouse[] {
   const order = (a: AttractionSpot, b: AttractionSpot) =>
-    quality(b) - quality(a) || b.rate - a.rate || b.sample - a.sample;
+    Number(isOpenNow(b.locationName)) - Number(isOpenNow(a.locationName)) ||
+    quality(b) - quality(a) ||
+    b.rate - a.rate ||
+    b.sample - a.sample;
   const spots = new Map<string, AttractionSpot[]>();
   for (const { mouse, spot } of entries) {
     const list = spots.get(mouse);

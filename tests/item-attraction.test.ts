@@ -92,6 +92,17 @@ describe('miceAttractedByCheese', () => {
     });
   });
 
+  test('a closed event remains in the history but never displaces a current hunting spot', () => {
+    const data = catalog([
+      population('-', 'brie_cheese', '-', 5000, { white: 90, grey: 10 }, 'closed'),
+      population('-', 'brie_cheese', '-', 500, { white: 25, glazed: 75 }),
+    ]);
+    data.locationName.set('closed', 'Retired event area');
+    const rows = miceAttractedByCheese(data, 'brie_cheese');
+    expect(rows.find((row) => row.type === 'white')?.spots.map((s) => s.location)).toEqual(['meadow', 'closed']);
+    expect(rows.at(-1)?.type).toBe('grey');
+  });
+
   test('puts a small sample after a trusted one, whatever its rate', () => {
     const data = catalog([
       population('-', 'gouda_cheese', '-', 12, { white: 100 }),
