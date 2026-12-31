@@ -141,8 +141,14 @@ export function AdventureList({ rows }: { rows: Entry[] }) {
 function AdventureRow({ row }: { row: Entry }) {
   const targets = row.mice.filter((name) => !row.name.includes(name));
   return (
-    <li className="flex items-center gap-3 p-3 text-sm">
-      <GameImage src={row.art} width={44} height={44} className="size-11 shrink-0 object-cover" loading="lazy" />
+    <li className="flex items-center gap-3 p-3 text-sm @max-[16rem]:gap-2 @max-[16rem]:p-2">
+      <GameImage
+        src={row.art}
+        width={44}
+        height={44}
+        className="size-11 shrink-0 object-cover @max-[16rem]:size-6"
+        loading="lazy"
+      />
       <div className="min-w-0 wrap-anywhere">
         <Link href={'/items/' + row.slug} className="font-semibold hover:text-(--plum) hover:underline">
           {row.name}

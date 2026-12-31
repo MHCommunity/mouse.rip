@@ -98,6 +98,26 @@ test('adventure search keeps the rank across screen sizes and links to the hunt'
   await expect(page.locator('#legendary')).toHaveCount(0);
 });
 
+test('large text leaves room for category names and filters on narrow phones', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/items/type/convertible');
+  await hydrated(page);
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = '200%';
+  });
+  const groups = page.getByRole('combobox', { name: /by group/ });
+  await groups.selectOption('treasure_chests');
+  await expect(page).toHaveURL(/sub=treasure_chests/);
+  const heading = page.getByRole('heading', { level: 1 });
+  await expect
+    .poll(() => heading.evaluate((el) => el.clientHeight <= parseFloat(getComputedStyle(el).lineHeight) + 1))
+    .toBe(true);
+  await expect(page.locator('main li a[href="/items/catacombs-treasure-chest-convertible"]')).toContainText(
+    'listed rewards',
+  );
+  expect(await page.evaluate(() => document.body.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
 test('a price shows its trend while the item is trading', async ({ page }) => {
   const data = marketHistory(114);
   data.market_data.unshift(marketHistory(114, 90).market_data.at(-1)!);

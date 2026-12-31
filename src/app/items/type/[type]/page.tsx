@@ -143,9 +143,14 @@ export default async function ItemTypePage({ params }: { params: Promise<{ type:
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Items', href: '/items' }, { name: label }]} />
 
       {art ? (
-        <header className="mb-5 flex items-center gap-3">
-          <GameImage src={itemImageUrl(art)} width={48} height={48} className="size-12 shrink-0 object-contain" />
-          <Heading className="min-w-0 wrap-anywhere">{label}</Heading>
+        <header className="@container mb-5 flex items-center gap-3">
+          <GameImage
+            src={itemImageUrl(art)}
+            width={48}
+            height={48}
+            className="size-12 shrink-0 object-contain @max-[16rem]:hidden"
+          />
+          <Heading className="min-w-0 wrap-anywhere @max-[16rem]:[--size-title:1.45rem]">{label}</Heading>
         </header>
       ) : (
         <PageHeader title={label} icon={CheeseIcon} />

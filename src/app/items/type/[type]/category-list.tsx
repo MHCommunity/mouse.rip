@@ -134,10 +134,10 @@ export function CategoryList({ groups, label }: { groups: CategoryGroup[]; label
           </div>
         </>
       )}
-      <div className="space-y-7">
+      <div className="@container space-y-7">
         {shown.map((group) => (
           <section key={group.id} id={group.id || undefined} className="scroll-mt-4">
-            {group.id && !sub && <h2 className="mb-2 section-title">{group.label}</h2>}
+            {group.id && !sub && <h2 className="mb-2 section-title wrap-anywhere">{group.label}</h2>}
             <ul className={clsx(styles.rows, !list && !single && styles.grid)}>
               {group.rows.map((row) => (
                 <li key={row.slug}>
