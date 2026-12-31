@@ -44,6 +44,7 @@ import { researchEnvelopes, researchQuests } from '@/lib/research-assignments';
 import { HuntHistory } from './hunt-history';
 import { archiveSightings, pastSources } from '@/lib/past-sources';
 import { springEggs, type EggRecord } from '@/lib/spring-eggs';
+import { baitSources } from '@/lib/economy-data';
 import { areaSources, historicalSources, openingEffects, pastMapSource } from '@/lib/item-records';
 import { ChestPastMaps } from '@/components/upstream-facts';
 import { pastMapsForChest } from '@/lib/upstream-data';
@@ -648,7 +649,7 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
         </section>
       )}
       <ItemData
-        bait={item.classification === 'bait'}
+        bait={baitSources(item)}
         itemId={item.id}
         obtainHint={obtainHint}
         past={past}
@@ -671,7 +672,7 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
         <section className="mt-8">
           <SectionHeading id="obtain">How to get it</SectionHeading>
           <p className="mt-3 text-sm/6">
-            No source recorded.{' '}
+            {item.is_tradable ? 'Original source unknown. Check the Marketplace for listings.' : 'No source recorded.'}{' '}
             <a className="source-link" href={wikiUrl(item.name)} target="_blank" rel="noopener noreferrer">
               Check MHWiki
               <span className="sr-only"> (opens in a new tab)</span>

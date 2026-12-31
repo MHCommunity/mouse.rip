@@ -1,4 +1,4 @@
-import { baitBatches } from '@/lib/economy-data';
+import type { baitSources } from '@/lib/economy-data';
 import { HEADLINE_PANEL } from '@/components/panel';
 import React from 'react';
 
@@ -74,7 +74,7 @@ function DropsTable({ rows }: { rows: ItemDropper[] }) {
  */
 export function ItemData({
   itemId,
-  bait,
+  bait: { batches, checkMarket },
   itemType,
   itemName,
   sources,
@@ -92,7 +92,7 @@ export function ItemData({
   itemSlugs,
 }: {
   itemId: number;
-  bait?: boolean;
+  bait: ReturnType<typeof baitSources>;
   itemType: string;
   itemName: string;
   sources: ReturnType<typeof getItemSources>;
@@ -116,7 +116,6 @@ export function ItemData({
   const area = areaSources[itemType];
   const sighting = archiveSightings.get(itemType);
   const pastEvent = past?.event ? getEvent(past.event) : undefined;
-  const batches = bait ? baitBatches(itemType) : [];
   const listing = packListings[itemType];
   return (
     <div className="mt-10 space-y-10">
@@ -191,6 +190,14 @@ export function ItemData({
                   </Link>
                 </>
               )}
+            </p>
+          )}
+          {checkMarket && (
+            <p className="mt-3 text-sm/6">
+              No potion? Check the Marketplace for listings.{' '}
+              <a href="#marketplace" className="source-link">
+                Price history
+              </a>
             </p>
           )}
           {batches.map((batch) => (

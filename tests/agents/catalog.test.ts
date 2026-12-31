@@ -59,11 +59,16 @@ test('catalog coverage matches public routes and preserves rate units', () => {
 test('item rows carry no markup and name titles the way the item pages do', () => {
   const pages = catalogPages();
   expect(pages.filter((p) => /<br/i.test(p.body)).map((p) => p.path)).toEqual([]);
+  const sb = pages.find((p) => p.path === '/items/super-brie-cheese')!.body;
+  expect(sb).toMatch(
+    /Check the Marketplace[\s\S]*Epic Cheese Potion[\s\S]*past and seasonal listings[\s\S]*Paid store listing/,
+  );
+  expect(pages.find((p) => p.path === '/items/airship-hull-cloud-stat-item')!.body).toContain(
+    'Original source unknown. Check the Marketplace',
+  );
   const essence = pages.find((p) => p.path === '/items/magic-essence-craft-item')!.body;
   expect(essence).toContain("1 × Brewer's Boon Potion, 3 × Magic Essence → 6 × Magic Essence (Novice and up)");
-  expect(pages.find((p) => p.path === '/items/super-brie-cheese')!.body).toContain(
-    'Paid store listing: 1,200 SUPER|brie+ Plus 600 Mobile Charms! × 1200',
-  );
+  expect(sb).toContain('Paid store listing: 1,200 SUPER|brie+ Plus 600 Mobile Charms! × 1200');
 });
 
 test('missing quantities and odds stay distinct from observed rewards', () => {

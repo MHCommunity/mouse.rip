@@ -107,3 +107,17 @@ test('Bland Queso leads with pumping and keeps destructive recovery secondary', 
   await section.getByRole('link', { name: 'Queso pump calculator' }).click();
   await expect(page).toHaveURL(/queso-pump-calculator/);
 });
+
+test('tradable potion bait gives hunters without a potion a route to price history', async ({ page }) => {
+  await page.goto('/items/super-brie-cheese');
+  const obtain = page
+    .locator('section')
+    .filter({ has: page.locator('#obtain') })
+    .last();
+  await expect(obtain.locator('p').first()).toContainText('Check the Marketplace');
+  await expect(obtain).toContainText('150 gold for 15 (10 gold per piece), plus 1 Epic Cheese Potion');
+  await obtain.getByRole('link', { name: 'Price history' }).click();
+  await expect(page.locator('#marketplace')).toBeInViewport();
+  await page.goto('/items/gouda-cheese');
+  await expect(page.getByText(/No potion\?/)).toHaveCount(0);
+});

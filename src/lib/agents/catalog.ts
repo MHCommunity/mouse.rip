@@ -39,7 +39,7 @@ import { origin } from './http';
 import { itemPageIndexable } from '../item-index';
 import { areaSources, historicalSources, pastMapSource } from '../item-records';
 import { itemEnvironments, rankNote, relatedItems, relatedTitle, skinTarget } from '../item-relations';
-import { baitBatches } from '../economy-data';
+import { baitSources } from '../economy-data';
 import { getItemSources, partText, recipes } from '../item-sources';
 import { mapName } from '../map-names';
 import { adventureTypesFor, onSiteGuidesFor, powerRank, recipeUnlocksFor } from '../mouse-extras';
@@ -495,6 +495,7 @@ function itemPage(item: GameItem): Page {
     (row.title?.name ?? titleName(row.title_required)) +
     ' and up)';
   const source = areaSources[type];
+  const { batches, checkMarket } = baitSources(item);
   const obtain = [
     ...(source
       ? [
@@ -504,16 +505,21 @@ function itemPage(item: GameItem): Page {
             (source.tool ? ' ' + link('Queso pump calculator', source.tool) : ''),
         ]
       : []),
-    ...(item.classification === 'bait'
-      ? baitBatches(type).map((batch) => batch.method + '. At shop prices, ' + batch.price + batch.extra + '.')
+    ...(checkMarket
+      ? [
+          'No potion? Check the Marketplace for listings. ' +
+            link('Price history', 'https://markethunt.win/?item_id=' + id),
+        ]
       : []),
+    ...batches.map((batch) => batch.method + '. At shop prices, ' + batch.price + batch.extra + '.'),
     ...src.shops.map((row) => area(row.shop) + ': ' + row.price + row.requirement),
-    ...src.store.map((row) => 'Paid store listing: ' + row.name + ' × ' + row.quantity),
     ...src.recipes.map((r) => {
       const unlock = recipeUnlock(r.type);
       return 'Craft ' + r.quantity + ' with ' + partText(r.ingredients) + (unlock ? '. ' + unlockText(unlock) : '');
     }),
     ...src.madeWithPotion.map(potion),
+    ...(src.store.length ? ['Paid offers include past and seasonal listings. Check availability in-game.'] : []),
+    ...src.store.map((row) => 'Paid store listing: ' + row.name + ' × ' + row.quantity),
     ...getItemDrops(id).map((r) => link(r.mouse_name, '/mice/' + r.mouse_slug) + ': ' + dropText(r)),
     ...getConvertiblesContaining(id).map(
       (r) => 'If owned, possible reward from ' + link(r.name, r.slug ? '/items/' + r.slug : undefined),
@@ -653,7 +659,12 @@ function itemPage(item: GameItem): Page {
           ),
         ),
       section('How to obtain', obtain),
-      noSource && '## How to obtain\n\nNo source recorded. ' + link('Check MHWiki', wikiUrl(item.name)),
+      noSource &&
+        '## How to obtain\n\n' +
+          (item.is_tradable
+            ? 'Original source unknown. Check the Marketplace for listings. '
+            : 'No source recorded. ') +
+          link('Check MHWiki', wikiUrl(item.name)),
       section('Uses', [
         ...src.ingredientFor.map(
           (r) => 'Craft ' + r.quantity + ' × ' + itemLink(r.result) + ' with ' + partText(r.ingredients),

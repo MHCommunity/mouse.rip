@@ -1,5 +1,6 @@
 import 'server-only';
 
+import type { GameItem } from '@/types';
 import items from '@/data/generated/game-items-search.json';
 import potions from '@/data/generated/potions.json';
 import recipes from '@/data/generated/recipes.json';
@@ -73,4 +74,10 @@ export function baitBatches(type: string) {
   });
   options.sort((a, b) => a.missing - b.missing || a.unit - b.unit);
   return options.filter((option, i) => options.findIndex((other) => other.kind === option.kind) === i);
+}
+
+/** A potion's ingredient cost only helps hunters who have the potion. */
+export function baitSources(item: Pick<GameItem, 'classification' | 'type' | 'is_tradable'>) {
+  const batches = item.classification === 'bait' ? baitBatches(item.type) : [];
+  return { batches, checkMarket: item.is_tradable && batches[0]?.kind === 'potion' };
 }
