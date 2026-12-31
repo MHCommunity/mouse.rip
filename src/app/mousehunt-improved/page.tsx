@@ -6,6 +6,7 @@ import React from 'react';
 
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { JsonLd } from '@/components/json-ld';
+import { Link } from '@/components/site-link';
 import { getResourcesByCategory } from '@/lib/site-data';
 import { ogCard, pageMetadata } from '@/seo';
 
@@ -212,6 +213,14 @@ export default function MouseHuntImproved() {
               <p className={styles.answer}>
                 You can remove scripts that MouseHunt Improved already includes. Check the{' '}
                 <Out href={`${REPOSITORY}/wiki/Superseded-Userscripts`}>Superseded Userscripts</Out> wiki page.
+              </p>
+            </details>
+            <details>
+              <summary>Can I use its exports on mouse.rip?</summary>
+              <p className={styles.answer}>
+                Yes. Paste its King’s Crowns export into the <Link href="/crown-planner">crown planner</Link>.{' '}
+                <Link href="/best-setup">Best setup</Link> and the <Link href="/upgrade-planner">upgrade planner</Link>{' '}
+                read its Inventory export.
               </p>
             </details>
             <details>

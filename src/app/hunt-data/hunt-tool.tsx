@@ -40,6 +40,38 @@ const related: Partial<Record<View, { view: View; lead: string }>> = {
   loot: { view: 'scavenger', lead: 'Have several items to find? Use the' },
 };
 
+/** A second line under the lookup's lead, pointing to the guide or planner that goes further. */
+const further: Partial<Record<View, React.ReactNode>> = {
+  map: (
+    <>
+      New to treasure maps? Read the <PageLink href="/guides/treasure-maps">treasure maps guide</PageLink>.
+    </>
+  ),
+  mousemaps: (
+    <>
+      New to treasure maps? Read the <PageLink href="/guides/treasure-maps">treasure maps guide</PageLink>.
+    </>
+  ),
+  convertible: (
+    <>
+      The <PageLink href="/guides/treasure-maps#chests-and-auras">treasure maps guide</PageLink> explains the chests
+      that maps give.
+    </>
+  ),
+  loot: (
+    <>
+      To rank places by your own trap’s catch rate, use the{' '}
+      <PageLink href="/item-farming-planner">item farming planner</PageLink>.
+    </>
+  ),
+  scavenger: (
+    <>
+      To rank places by your own trap’s catch rate, use the{' '}
+      <PageLink href="/item-farming-planner">item farming planner</PageLink>.
+    </>
+  ),
+};
+
 export function HuntTool({ kind }: { kind: View }) {
   const { title, description, slug } = huntTools[kind];
   const other = related[kind];
@@ -54,6 +86,7 @@ export function HuntTool({ kind }: { kind: View }) {
           other && (
             <>
               {other.lead} <PageLink href={'/' + huntTools[other.view].slug}>{huntTools[other.view].title}</PageLink>.
+              {further[kind] && <> {further[kind]}</>}
             </>
           )
         }

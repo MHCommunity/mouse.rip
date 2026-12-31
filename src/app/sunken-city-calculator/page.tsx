@@ -25,6 +25,7 @@ export default function SunkenCityCalculatorPage() {
       <PageHeader {...pageIcons['/sunken-city-calculator']} title="Sunken City calculator" />
       <SunkenCityCalculator data={data} loot={loot} />
       <footer className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-(--muted)">
+        <PageLink href="/guides/sunken-city">Sunken City guide</PageLink>
         <PageLink href="/locations/sunken-city">Mice and loot</PageLink>
       </footer>
     </>

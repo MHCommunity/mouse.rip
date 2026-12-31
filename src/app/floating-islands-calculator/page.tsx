@@ -37,6 +37,7 @@ export default function FloatingIslandsCalculatorPage() {
       <PageHeader {...pageIcons['/floating-islands-calculator']} title="Floating Islands calculator" />
       <FloatingIslandsCalculator islands={islands} />
       <footer className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-(--muted)">
+        <PageLink href="/guides/floating-islands">Floating Islands guide</PageLink>
         <PageLink href="/locations/floating-islands">Mice and loot</PageLink>
         <span>
           Based on 50’s <PageLink href={SHEET_URL}>Floating Islands Sim</PageLink>

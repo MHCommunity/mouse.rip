@@ -34,10 +34,15 @@ export function EstimatorPage() {
       <Suspense fallback={<CatchRateEstimator syncUrl={false} />}>
         <CatchRateEstimatorFromUrl />
       </Suspense>
-      <p className="mt-8 text-sm text-(--muted)">
-        Based on <PageLink href="https://tsitu.github.io/MH-Tools/cre.html">tsitu’s catch rate estimator</PageLink> with
-        attraction rates from <PageLink href="https://www.mhct.win/">MHCT</PageLink>.
-      </p>
+      <footer className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-(--muted)">
+        <PageLink href="/reference/mechanics">How power and luck add up</PageLink>
+        <PageLink href="/upgrade-planner">Upgrade planner</PageLink>
+        <PageLink href="/crown-planner">Crown planner</PageLink>
+        <span>
+          Based on <PageLink href="https://tsitu.github.io/MH-Tools/cre.html">tsitu’s catch rate estimator</PageLink>{' '}
+          with attraction rates from <PageLink href="https://www.mhct.win/">MHCT</PageLink>.
+        </span>
+      </footer>
     </div>
   );
 }

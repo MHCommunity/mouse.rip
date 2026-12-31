@@ -3,6 +3,7 @@ import React from 'react';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { relicHunterIcon } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
+import { PageLink } from '@/components/page-link';
 
 import { getEnvironments, getLocationForEnvironment, getRelicHunterHints } from '@/lib/site-data';
 import { RelicHunterLive } from './relic-hunter-live';
@@ -55,6 +56,9 @@ export default function RelicHunterPage() {
           };
         })}
       />
+      <footer className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-(--muted)">
+        <PageLink href="/guides/treasure-maps#ancient-relics-and-the-relic-hunter">Treasure maps guide</PageLink>
+      </footer>
     </div>
   );
 }
