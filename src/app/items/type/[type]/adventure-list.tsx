@@ -150,7 +150,10 @@ function AdventureRow({ row }: { row: Entry }) {
         loading="lazy"
       />
       <div className="min-w-0 wrap-anywhere">
-        <Link href={'/items/' + row.slug} className="font-semibold hover:text-(--plum) hover:underline">
+        <Link
+          href={'/items/' + row.slug}
+          className="inline-block min-h-6 max-w-full font-semibold hover:text-(--plum) hover:underline"
+        >
           {row.name}
         </Link>
         <div className="mt-0.5 text-(--muted)">
@@ -159,7 +162,10 @@ function AdventureRow({ row }: { row: Entry }) {
               <Fragment key={place.slug || place.name}>
                 {index > 0 && ', '}
                 {place.slug ? (
-                  <Link className="hover:text-(--plum) hover:underline" href={'/locations/' + place.slug}>
+                  <Link
+                    className="inline-block min-h-6 max-w-full hover:text-(--plum) hover:underline"
+                    href={'/locations/' + place.slug}
+                  >
                     {place.name}
                   </Link>
                 ) : (
