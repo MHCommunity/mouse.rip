@@ -28,6 +28,7 @@ export default function BristleWoodsSandCalculatorPage() {
       <PageHeader {...pageIcons['/bristle-woods-sand-calculator']} title="Bristle Woods Rift sand calculator" />
       <SandCalculator data={data} loot={loot} />
       <footer className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-(--muted)">
+        <PageLink href="/guides/bristle-woods-rift">Bristle Woods Rift guide</PageLink>
         <PageLink href="/locations/bristle-woods-rift">Mice and loot</PageLink>
         <span>
           Based on Toast’s <PageLink href={SHEET_URL}>Sand Calculator</PageLink>

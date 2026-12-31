@@ -24,8 +24,10 @@ import {
   formatSb,
   isInternalPath,
   isOurUrl,
+  parseItemSet,
   titleCase,
 } from '@/utils';
+import { noDataHintText } from '@/app/catch-rate-estimator/fields';
 import type { AttractionRow } from '@/types';
 
 describe('numbers', () => {
@@ -57,6 +59,57 @@ describe('text', () => {
     expect(cleanDescription('<b>Bold</b> text')).toBe('Bold text');
     expect(cleanDescription('Grows here. Current season: Winter\nChanging to Spring in 1 day')).toBe('Grows here.');
     expect(cleanDescription('')).toBe('');
+  });
+
+  // As the game sends it for every Riftwalker piece: no spaces between the parts.
+  const RIFT_BASE =
+    'Something more to be discovered here.<div class="item_set"><div class="set_name">Riftwalker Set</div><b>Required:</b> Rift Base, Weapon, and Charm<div class="set_bonus_level">Set Bonus (2 pieces):</div><ul class="set_bonus_effects"><li>+20% Power Bonus</li></ul><div class="set_bonus_level">Set Bonus (3 pieces):</div><ul class="set_bonus_effects"><li>+20% Power Bonus</li><li>+5 Luck</li></ul></div>';
+
+  test('parseItemSet splits a trap set off the description', () => {
+    expect(parseItemSet(RIFT_BASE)).toEqual({
+      description: 'Something more to be discovered here.',
+      set: {
+        name: 'Riftwalker Set',
+        required: 'Rift Base, Weapon, and Charm',
+        bonuses: [
+          { pieces: 2, effects: ['+20% Power Bonus'] },
+          { pieces: 3, effects: ['+20% Power Bonus', '+5 Luck'] },
+        ],
+      },
+    });
+    // Single quotes and an unclosed <li>, as on the Haunted Estate pieces.
+    const haunted = parseItemSet(
+      "Stay forever!\n<div class='item_set'>\n<div class='set_name'>Haunted Estate Set</div>\n<b>Required:</b> The Haunted Manor, Condemned Base\n<div class='set_bonus_level'>Set Bonus (2 pieces):</div>\n<ul class='set_bonus_effects'><li>Upgrades the charm dropped to a Super Spooky Charm!</ul>\n</div>",
+    );
+    expect(haunted.set?.bonuses).toEqual([
+      { pieces: 2, effects: ['Upgrades the charm dropped to a Super Spooky Charm!'] },
+    ]);
+    // A charm's list of the mice that consume it is not a set.
+    const charm =
+      'Blasts dragons.<div class="item_set"><b>Only consumed when encountering:</b><ul><li>Icewing</li></ul></div>';
+    expect(parseItemSet(charm)).toEqual({ description: charm, set: null });
+  });
+
+  test('cleanDescription keeps set bonuses and block text from running together', () => {
+    expect(cleanDescription(RIFT_BASE)).toBe(
+      'Something more to be discovered here.\nRiftwalker Set. Required: Rift Base, Weapon, and Charm. Set bonus (2 pieces): +20% Power Bonus. Set bonus (3 pieces): +20% Power Bonus and +5 Luck.',
+    );
+    expect(cleanDescription('Obtain this map piece during the adventure:<br />Defeat Balack')).toBe(
+      'Obtain this map piece during the adventure:\nDefeat Balack',
+    );
+    expect(cleanDescription('One.<br />\n<br />\nTwo.')).toBe('One.\n\nTwo.');
+  });
+
+  test('the no-data hint names at most four charms in one list', () => {
+    expect(noDataHintText('Brie Cheese', [])).toBe('Try another cheese or stage.');
+    expect(noDataHintText('Brie Cheese', ['A', 'B'])).toBe(
+      'Brie Cheese only has attraction data here with a charm. Under Charm, pick A or B. Otherwise, try another cheese.',
+    );
+    const many = noDataHintText('Brie Cheese', ['A', 'B', 'C', 'D', 'E', 'F']);
+    expect(many).toBe(
+      'Brie Cheese only has attraction data here with a charm. Under Charm, pick A, B, C, D, or another charm marked "Own attraction data". Otherwise, try another cheese.',
+    );
+    expect(many.match(/\bor\b/g)).toHaveLength(1);
   });
 
   test('titleCase', () => {

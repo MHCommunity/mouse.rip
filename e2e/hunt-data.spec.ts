@@ -159,7 +159,7 @@ test('loot opens ranked by drop chance, with small samples after the rest', asyn
   await expect(rows.nth(1)).toContainText('Catacombs');
   await expect(rows.nth(2)).toContainText('Meadow');
   await expect(rows.nth(2)).toContainText('small sample');
-  await expect(rows.nth(0)).toContainText('1 per drop · 0.2 per hunt');
+  await expect(rows.nth(0)).toContainText('1 per drop, 0.2 per hunt');
 });
 
 test('the chosen mouse links to its own page, though MHCT leaves off “Mouse”', async ({ page }) => {

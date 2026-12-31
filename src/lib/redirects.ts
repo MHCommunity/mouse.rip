@@ -5,6 +5,9 @@ export const redirects = [
   { source: '/favicon.svg', destination: '/images/logo-72.png', permanent: true },
   // The style guide moved out of the retired /field-guide section.
   { source: '/field-guide/style-guide', destination: '/style-guide', permanent: true },
+  // The reference topics have no index of their own: most are listed under Game reference on /guides, and the
+  // ones that work as calculators on /tools.
+  { source: '/reference', destination: '/guides#reference-heading', permanent: true },
   { source: '/reference/cheese', destination: '/items/type/bait', permanent: true },
   { source: '/relic-hunter-history', destination: '/relic-hunter', permanent: true },
   { source: '/event-countdown', destination: '/guides', permanent: true },
@@ -17,6 +20,8 @@ export const redirects = [
   { source: '/groups', destination: '/mice', permanent: true },
   // The old site's mouse search, which still gets search traffic.
   { source: '/find-mouse', destination: '/mice', permanent: true },
+  // The one location id with an underscore, which the game uses. Hunters type it with a hyphen like the others.
+  { source: '/locations/cerulean-skyport', destination: '/locations/cerulean_skyport', permanent: true },
   // Retired userscripts that a listed one replaces.
   {
     source: '/userscripts/minluck-and-catch-rate-estimate',

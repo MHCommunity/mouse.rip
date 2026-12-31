@@ -562,17 +562,20 @@ export function EditSetup({ catalog, setup }: { catalog: Catalog; setup: Setup }
 
 export { JumpToResults } from '@/components/field-guide/jump-to-results';
 
+/** How many charms the hint names before it points at the rest by their label in the list. */
+const HINT_CHARMS = 4;
+
 /** What to try when a location, stage and cheese have no mice to show. */
+export function noDataHintText(cheese: string, charmsWithData: string[]): string {
+  if (charmsWithData.length === 0) return 'Try another cheese or stage.';
+  const choices = charmsWithData.slice(0, HINT_CHARMS);
+  if (charmsWithData.length > HINT_CHARMS) choices.push('another charm marked "Own attraction data"');
+  const list = new Intl.ListFormat('en', { type: 'disjunction' }).format(choices);
+  return `${cheese} only has attraction data here with a charm. Under Charm, pick ${list}. Otherwise, try another cheese.`;
+}
+
 export function NoDataHint({ cheese, charmsWithData }: { cheese: string; charmsWithData: string[] }) {
-  if (charmsWithData.length === 0) return <>Try another cheese or stage.</>;
-  const list = new Intl.ListFormat('en', { type: 'disjunction' }).format(charmsWithData.slice(0, 4));
-  return (
-    <>
-      {cheese} only has attraction data here with a charm. Pick {list}
-      {charmsWithData.length > 4 ? ', or another marked "Own attraction data",' : ''} under Charm, or try another
-      cheese.
-    </>
-  );
+  return <>{noDataHintText(cheese, charmsWithData)}</>;
 }
 
 export const startOverClasses =

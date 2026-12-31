@@ -53,7 +53,7 @@ export function ScrollTable({
         className={clsx(
           // scroll-pt keeps a focused row from landing under the sticky header row (32px tall).
           !open && 'max-h-[60vh]',
-          'scroll-pt-10 overflow-auto rounded-(--radius-panel) focus-visible:outline-ring [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-10',
+          'relative scroll-pt-10 overflow-auto rounded-(--radius-panel) focus-visible:outline-ring [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-10',
           className,
         )}
       >

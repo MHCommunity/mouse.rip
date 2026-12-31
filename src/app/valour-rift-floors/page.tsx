@@ -4,6 +4,7 @@ import { Breadcrumbs } from '@/components/breadcrumbs';
 import { ToolJsonLd } from '@/components/json-ld';
 import { floorsIcon } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
+import { PageLink } from '@/components/page-link';
 
 import { ValourRiftFloors, ValourRiftFloorsFromUrl } from './floors';
 import { tool } from './metadata';
@@ -23,6 +24,12 @@ export default function ValourRiftFloorsPage() {
       <Suspense fallback={<ValourRiftFloors initialFloor="" syncUrl={false} />}>
         <ValourRiftFloorsFromUrl />
       </Suspense>
+      <footer className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-(--muted)">
+        <PageLink href="/guides/valour-rift">Valour Rift guide</PageLink>
+        <PageLink href="/guides/valour-rift-upgrades-and-simulators">Upgrades and simulators</PageLink>
+        <PageLink href="/guides/valour-rift-prestige-push">Prestige push</PageLink>
+        <PageLink href="/locations/valour-rift">Mice and loot</PageLink>
+      </footer>
     </>
   );
 }

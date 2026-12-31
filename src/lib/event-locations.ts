@@ -20,9 +20,21 @@ export function isEventLocation(name: string): boolean {
   return !PAGES.has(LOCATION_ALIASES[name] ?? name);
 }
 
+/** MHCT logs hunts in event areas it has no name for under this one. */
+export const CATCH_ALL_EVENT_AREA = 'Event Area';
+
+/**
+ * Whether an area is open, given the event areas running. MHCT's catch-all "Event Area" stands for whichever event
+ * is on, so it's open while any event area is.
+ */
+export function isOpenWith(name: string, running: ReadonlySet<string>): boolean {
+  if (!isEventLocation(name)) return true;
+  return name === CATCH_ALL_EVENT_AREA ? running.size > 0 : running.has(name);
+}
+
 /** Whether a hunter can go there now: any location with a page, or an event area while its event runs. */
 export function isOpenNow(name: string): boolean {
-  return !isEventLocation(name) || RUNNING.has(name);
+  return isOpenWith(name, RUNNING);
 }
 
 export function locationWithAvailability(name: string): string {

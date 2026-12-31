@@ -31,7 +31,7 @@ export function ImprovedBanner() {
 
   return (
     <div ref={banner} className={styles.improved}>
-      <Link href="/extensions#mousehunt-improved">
+      <Link href="/mousehunt-improved">
         <GameImage src="/images/field-guide/mousehunt-improved.png" width={36} height={36} />
         <span>
           <strong>Get MouseHunt Improved</strong>

@@ -8,7 +8,7 @@ test('dismissing the MouseHunt Improved banner keeps it hidden on later visits',
   await page.goto('/');
   const link = page.getByRole('link', { name: /Get MouseHunt Improved/ });
   const dismiss = page.getByRole('button', { name: 'Dismiss MouseHunt Improved banner' });
-  await expect(link).toHaveAttribute('href', '/extensions#mousehunt-improved');
+  await expect(link).toHaveAttribute('href', '/mousehunt-improved');
   await dismiss.press('Enter');
   await expect(link).toBeHidden();
   await expect(page).toHaveURL('/');

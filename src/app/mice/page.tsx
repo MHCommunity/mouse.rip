@@ -2,6 +2,7 @@ import React, { Suspense } from 'react';
 
 import { pageIcons } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
+import { PageLink } from '@/components/page-link';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 
 import { getAllMiceGroups } from '@/lib/game-data';
@@ -26,7 +27,16 @@ export default function MiceIndexPage() {
   return (
     <div>
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Mice' }]} />
-      <PageHeader title="Mice" {...pageIcons['/mice']} />
+      <PageHeader
+        title="Mice"
+        description={
+          <>
+            Compare every mouse by the points, gold, and wisdom it gives in{' '}
+            <PageLink href="/mice/rankings">Mouse rankings</PageLink>.
+          </>
+        }
+        {...pageIcons['/mice']}
+      />
 
       {/* The browser reads its filters off the URL with useSearchParams, which would opt this page into dynamic
           rendering without a boundary here. The page must stay static: game-data reads its JSON off disk at build

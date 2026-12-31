@@ -22,6 +22,7 @@ export default function MoussuPicchuCalculatorPage() {
       <PageHeader {...pageIcons['/moussu-picchu-calculator']} title="Moussu Picchu calculator" />
       <MoussuPicchuCalculator data={data} loot={loot} />
       <footer className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-(--muted)">
+        <PageLink href="/guides/moussu-picchu">Moussu Picchu guide</PageLink>
         <PageLink href="/locations/moussu-picchu">Mice and loot</PageLink>
         <span>Based on chro’s Moussu Picchu Calculator</span>
       </footer>

@@ -58,6 +58,7 @@ export default async function UserscriptPage({ params }: { params: Promise<{ id:
     notFound();
   }
 
+  const installLabel = item.source ? `Install via ${item.source}` : 'Install script';
   const tagPages = new Set(userscriptTagPages(getResourcesByCategory('userscript')).map(({ tag }) => tag));
 
   return (
@@ -95,14 +96,14 @@ export default async function UserscriptPage({ params }: { params: Promise<{ id:
 
       {item.mhImproved && (
         <p className="mt-6 text-sm/6 text-zinc-600 dark:text-zinc-400">
-          <PageLink href="/extensions">MouseHunt Improved</PageLink> already includes this feature.
+          <PageLink href="/mousehunt-improved">MouseHunt Improved</PageLink> already includes this feature.
         </p>
       )}
 
       <div className="mt-6">
         {/* The install page is another site, so a plain outbound link (the shared Button's link mode breaks prerendering). */}
         <a href={item.url || '#'} target="_blank" rel="noopener noreferrer" className={buttonVariants()}>
-          {item.source ? `Install via ${item.source}` : 'Install script'}
+          {installLabel}
           <ArrowRightIcon className="size-4" aria-hidden="true" />
           <span className="sr-only"> (opens in a new tab)</span>
         </a>
@@ -124,20 +125,20 @@ export default async function UserscriptPage({ params }: { params: Promise<{ id:
                 Details page in your browser's extension settings and turn on Allow User Scripts.
               </li>
               <li>
-                Firefox: <PageLink href="https://violentmonkey.github.io/">Violentmonkey</PageLink> or Tampermonkey
+                Firefox: <PageLink href="https://violentmonkey.github.io/">Violentmonkey</PageLink> or Tampermonkey.
               </li>
               <li>
                 Android:{' '}
                 <PageLink href="https://play.google.com/store/apps/details?id=org.mozilla.firefox">Firefox</PageLink>{' '}
-                with Violentmonkey
+                with Violentmonkey.
               </li>
               <li>
-                iOS: <PageLink href="https://itunes.apple.com/us/app/userscripts/id1463298887">Userscripts</PageLink>
+                iOS: <PageLink href="https://itunes.apple.com/us/app/userscripts/id1463298887">Userscripts</PageLink>.
               </li>
             </ul>
           </li>
           <li>
-            Click the <strong className="font-semibold text-zinc-950 dark:text-white">install</strong> button above.
+            Select <strong className="font-semibold text-zinc-950 dark:text-white">{installLabel}</strong> above.
           </li>
           <li>Reload MouseHunt.</li>
         </ol>
