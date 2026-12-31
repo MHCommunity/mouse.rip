@@ -1,0 +1,983 @@
+[
+  {
+    "map": "Seventh Birthday Cupcake List Map",
+    "event": "birthday",
+    "years": [
+      2015
+    ],
+    "replacedBy": [
+      "Birthday Event Map"
+    ],
+    "chests": [
+      {
+        "type": "birthday_2015_treasure_chest_convertible",
+        "name": "2015 Birthday Treasure Chest"
+      },
+      {
+        "type": "rare_birthday_2015_treasure_chest_convertible",
+        "name": "2015 Rare Birthday Treasure Chest"
+      }
+    ],
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Seventh_Birthday_Cupcake_Event_Map"
+  },
+  {
+    "map": "Birthday Dance Hall List Map",
+    "event": "birthday",
+    "years": [
+      2014
+    ],
+    "replacedBy": [
+      "Birthday Event Map"
+    ],
+    "chests": [
+      {
+        "type": "birthday_2014_treasure_chest_convertible",
+        "name": "2014 Birthday Treasure Chest"
+      },
+      {
+        "type": "rare_birthday_2014_treasure_chest_convertible",
+        "name": "2014 Rare Birthday Treasure Chest"
+      }
+    ],
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Birthday_Dance_Hall_Event_Map"
+  },
+  {
+    "map": "9th Birthday Cupcake List Map",
+    "event": "birthday",
+    "years": [
+      2017
+    ],
+    "replacedBy": [
+      "Birthday Event Map"
+    ],
+    "chests": [
+      {
+        "type": "birthday_2017_treasure_chest_convertible",
+        "name": "2017 Birthday Treasure Chest"
+      },
+      {
+        "type": "rare_birthday_2017_treasure_chest_convertible",
+        "name": "2017 Rare Birthday Treasure Chest"
+      }
+    ],
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Birthday_Event_Map"
+  },
+  {
+    "map": "10th Birthday Map",
+    "event": "birthday",
+    "years": [
+      2018
+    ],
+    "replacedBy": [
+      "Birthday Event Map"
+    ],
+    "chests": [
+      {
+        "type": "birthday_2018_treasure_chest_convertible",
+        "name": "2018 Birthday Treasure Chest"
+      },
+      {
+        "type": "rare_birthday_2018_treasure_chest_convertible",
+        "name": "2018 Rare Birthday Treasure Chest"
+      }
+    ],
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Birthday_Event_Map"
+  },
+  {
+    "map": "10th Birthday Event Map",
+    "event": "birthday",
+    "years": [
+      2018
+    ],
+    "replacedBy": [
+      "Birthday Event Map"
+    ],
+    "chests": [
+      {
+        "type": "birthday_2018_treasure_chest_convertible",
+        "name": "2018 Birthday Treasure Chest"
+      },
+      {
+        "type": "rare_birthday_2018_treasure_chest_convertible",
+        "name": "2018 Rare Birthday Treasure Chest"
+      }
+    ],
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Birthday_Event_Map"
+  },
+  {
+    "map": "Gilded 10th Birthday Event Map",
+    "event": "birthday",
+    "years": [
+      2018
+    ],
+    "replacedBy": [
+      "Gilded Birthday Event Map"
+    ],
+    "chests": [
+      {
+        "type": "g_birthday_2018_treasure_chest_convertible",
+        "name": "2018 Gilded Birthday Treasure Chest"
+      },
+      {
+        "type": "rare_g_birthday_2018_treasure_chest_convertible",
+        "name": "2018 Rare Gilded Birthday Treasure Chest"
+      }
+    ],
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gilded_10th_Birthday_Event_Map"
+  },
+  {
+    "map": "Time Traveler Event Map",
+    "event": "birthday",
+    "years": [
+      2018
+    ],
+    "replacedBy": [
+      "Birthday Event Map"
+    ],
+    "chests": [
+      {
+        "type": "timetravel_2018_treasure_chest_convertible",
+        "name": "Time Traveler's Treasure Chest"
+      },
+      {
+        "type": "rare_timetravel_2018_treasure_chest_convertible",
+        "name": "Rare Time Traveler's Treasure Chest"
+      }
+    ],
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Time_Traveler_Event_Map"
+  },
+  {
+    "map": "Gilded Time Traveler Event Map",
+    "event": "birthday",
+    "years": [
+      2018
+    ],
+    "replacedBy": [
+      "Gilded Birthday Event Map"
+    ],
+    "chests": [
+      {
+        "type": "g_time_2018_treasure_chest_convertible",
+        "name": "Gilded Time Traveler's Treasure Chest"
+      },
+      {
+        "type": "rare_g_time_2018_treasure_chest_convertible",
+        "name": "Rare Gilded Time Traveler's Treasure Chest"
+      }
+    ],
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gilded_Time_Traveler_Event_Map"
+  },
+  {
+    "map": "11th Birthday Event Map",
+    "event": "birthday",
+    "years": [
+      2019
+    ],
+    "replacedBy": [
+      "Birthday Event Map"
+    ],
+    "chests": [
+      {
+        "type": "birthday_2019_treasure_chest_convertible",
+        "name": "2019 Birthday Treasure Chest"
+      },
+      {
+        "type": "rare_birthday_2019_treasure_chest_convertible",
+        "name": "2019 Rare Birthday Treasure Chest"
+      }
+    ],
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Birthday_Event_Map"
+  },
+  {
+    "map": "Gilded 11th Birthday Event Map",
+    "event": "birthday",
+    "years": [
+      2019
+    ],
+    "replacedBy": [
+      "Gilded Birthday Event Map"
+    ],
+    "chests": [
+      {
+        "type": "g_birthday_2019_treasure_chest_convertible",
+        "name": "2019 Gilded Birthday Treasure Chest"
+      },
+      {
+        "type": "rare_g_birthday_2019_treasure_chest_convertible",
+        "name": "2019 Rare Gilded Birthday Treasure Chest"
+      }
+    ],
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gilded_Birthday_Event_Map"
+  },
+  {
+    "map": "2012 Halloween Map",
+    "event": "halloween",
+    "years": [
+      2012,
+      2013
+    ],
+    "replacedBy": [
+      "Halloween Trick Map",
+      "Halloween Treat Map"
+    ],
+    "chests": [
+      {
+        "type": "halloween_treasure_chest_convertible",
+        "name": "2012 Halloween Treasure Chest"
+      },
+      {
+        "type": "rare_halloween_treasure_chest_convertible",
+        "name": "2012 Rare Halloween Treasure Chest"
+      }
+    ],
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Halloween_Treasure_Map_2012/2013"
+  },
+  {
+    "map": "Undead Map",
+    "event": "halloween",
+    "years": [
+      2013
+    ],
+    "replacedBy": [
+      "Halloween Trick Map",
+      "Halloween Treat Map"
+    ],
+    "chests": [
+      {
+        "type": "halloween_undead_treasure_chest_convertible",
+        "name": "2013 Undead Halloween Treasure Chest"
+      },
+      {
+        "type": "rare_halloween_undead_treasure_chest_convertible",
+        "name": "2013 Rare Undead Halloween Treasure Chest"
+      }
+    ],
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Undead_Halloween_Treasure_Map"
+  },
+  {
+    "map": "2014 Halloween Map",
+    "event": "halloween",
+    "years": [
+      2014
+    ],
+    "replacedBy": [
+      "Halloween Trick Map",
+      "Halloween Treat Map"
+    ],
+    "chests": [
+      {
+        "type": "halloween_spooky_treasure_chest_convertible",
+        "name": "2014 Halloween Treasure Chest"
+      },
+      {
+        "type": "rare_halloween_spooky_treasure_chest_convertible",
+        "name": "2014 Rare Halloween Treasure Chest"
+      }
+    ],
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Halloween_Treasure_Map_2014"
+  },
+  {
+    "map": "Eerie Halloween Map",
+    "event": "halloween",
+    "years": [
+      2016,
+      2017
+    ],
+    "replacedBy": [
+      "Halloween Trick Map",
+      "Halloween Treat Map"
+    ],
+    "chests": [
+      {
+        "type": "easy_treasure_chest_halloween_convertible",
+        "name": "2016 Eerie Halloween Treasure Chest"
+      },
+      {
+        "type": "rare_easy_treasure_chest_halloween_convertible",
+        "name": "2016 Rare Eerie Halloween Treasure Chest"
+      },
+      {
+        "type": "easy_hween2017_treasure_chest_convertible",
+        "name": "2017 Eerie Halloween Treasure Chest"
+      },
+      {
+        "type": "rare_easy_hween2017_treasure_chest_convertible",
+        "name": "2017 Rare Eerie Halloween Treasure Chest"
+      }
+    ],
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Eerie_Halloween_Treasure_Map"
+  },
+  {
+    "map": "Spooky Halloween Map",
+    "event": "halloween",
+    "years": [
+      2016,
+      2017
+    ],
+    "replacedBy": [
+      "Halloween Trick Map",
+      "Halloween Treat Map"
+    ],
+    "chests": [
+      {
+        "type": "medium_treasure_chest_halloween_convertible",
+        "name": "2016 Spooky Halloween Treasure Chest"
+      },
+      {
+        "type": "rare_medium_treasure_chest_halloween_convertible",
+        "name": "2016 Rare Spooky Halloween Treasure Chest"
+      },
+      {
+        "type": "medium_hween2017_treasure_chest_convertible",
+        "name": "2017 Spooky Halloween Treasure Chest"
+      },
+      {
+        "type": "rare_medium_hween2017_treasure_chest_convertible",
+        "name": "2017 Rare Spooky Halloween Treasure Chest"
+      }
+    ],
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Spooky_Halloween_Treasure_Map"
+  },
+  {
+    "map": "Haunted Halloween Map",
+    "event": "halloween",
+    "years": [
+      2016,
+      2017
+    ],
+    "replacedBy": [
+      "Halloween Trick Map",
+      "Halloween Treat Map"
+    ],
+    "chests": [
+      {
+        "type": "hard_treasure_chest_halloween_convertible",
+        "name": "2016 Haunted Halloween Treasure Chest"
+      },
+      {
+        "type": "rare_hard_treasure_chest_halloween_convertible",
+        "name": "2016 Rare Haunted Halloween Treasure Chest"
+      },
+      {
+        "type": "hard_hween2017_treasure_chest_convertible",
+        "name": "2017 Haunted Halloween Treasure Chest"
+      },
+      {
+        "type": "rare_hard_hween2017_treasure_chest_convertible",
+        "name": "2017 Rare Haunted Halloween Treasure Chest"
+      }
+    ],
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Haunted_Halloween_Treasure_Map"
+  },
+  {
+    "map": "Terrifying Halloween Map",
+    "event": "halloween",
+    "years": [
+      2016,
+      2017
+    ],
+    "replacedBy": [
+      "Halloween Trick Map",
+      "Halloween Treat Map"
+    ],
+    "chests": [
+      {
+        "type": "elab_treasure_chest_halloween_convertible",
+        "name": "2016 Terrifying Halloween Treasure Chest"
+      },
+      {
+        "type": "rare_elab_treasure_chest_halloween_convertible",
+        "name": "2016 Rare Terrifying Halloween Treasure Chest"
+      },
+      {
+        "type": "elab_hween2017_treasure_chest_convertible",
+        "name": "2017 Terrifying Halloween Treasure Chest"
+      },
+      {
+        "type": "rare_elab_hween2017_treasure_chest_convertible",
+        "name": "2017 Rare Terrifying Halloween Treasure Chest"
+      }
+    ],
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Terrifying_Halloween_Treasure_Map"
+  },
+  {
+    "map": "Athletic Lunar List Map",
+    "event": "lunar_new_year",
+    "years": [
+      2014
+    ],
+    "replacedBy": [
+      "Lantern Lighter Event Map"
+    ],
+    "chests": [
+      {
+        "type": "athletic_lunar_treasure_chest_convertible",
+        "name": "Athletic Lunar Treasure Chest"
+      },
+      {
+        "type": "rare_athletic_lunar_treasure_chest_convertible",
+        "name": "Rare Athletic Lunar Treasure Chest"
+      }
+    ],
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Athletic_Lunar_List_Treasure_Map"
+  },
+  {
+    "map": "Lunar New Year Map",
+    "event": "lunar_new_year",
+    "replacedBy": [
+      "Lantern Lighter Event Map"
+    ],
+    "chests": [
+      {
+        "type": "lunar_new_year_treasure_chest_convertible",
+        "name": "Lunar New Year Treasure Chest"
+      },
+      {
+        "type": "rare_lunar_new_year_treasure_chest_convertible",
+        "name": "Rare Lunar New Year Treasure Chest"
+      }
+    ],
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Lunar_New_Year_Treasure_Map_2015"
+  },
+  {
+    "map": "Lunar New Year Event Map",
+    "event": "lunar_new_year",
+    "replacedBy": [
+      "Lantern Lighter Event Map"
+    ],
+    "chests": [
+      {
+        "type": "lunar_new_year_treasure_chest_convertible",
+        "name": "Lunar New Year Treasure Chest"
+      },
+      {
+        "type": "rare_lunar_new_year_treasure_chest_convertible",
+        "name": "Rare Lunar New Year Treasure Chest"
+      }
+    ],
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Lunar_New_Year_Treasure_Map_2015"
+  },
+  {
+    "map": "Lantern Lighter Event Map (-2022)",
+    "event": "lunar_new_year",
+    "years": [
+      2021,
+      2022
+    ],
+    "retired": "2022",
+    "replacedBy": [
+      "Lantern Lighter Event Map"
+    ],
+    "chests": [
+      {
+        "type": "lantern_lighter_treasure_chest_convertible",
+        "name": "2023 Lantern Lighter Treasure Chest"
+      },
+      {
+        "type": "rare_lantern_lighter_treasure_chest_convertible",
+        "name": "2023 Rare Lantern Lighter Treasure Chest"
+      }
+    ],
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Lantern_Lighter_Event_Map"
+  },
+  {
+    "map": "Valentine's Map",
+    "event": "valentines",
+    "years": [
+      2015,
+      2017
+    ],
+    "replacedBy": [
+      "Valentine's Matchmaker Event Map"
+    ],
+    "chests": [
+      {
+        "type": "valentines_2015_chest_convertible",
+        "name": "Valentine's Treasure Chest"
+      },
+      {
+        "type": "rare_valentines_2015_chest_convertible",
+        "name": "Rare Valentine's Treasure Chest"
+      }
+    ],
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Valentine's_Treasure_Map"
+  },
+  {
+    "map": "Naughty 2019 List",
+    "event": "great_winter_hunt",
+    "years": [
+      2019
+    ],
+    "replacedBy": [
+      "Naughty List"
+    ],
+    "chests": [
+      {
+        "type": "naughty_2019_list_chest_convertible",
+        "name": "2019 Naughty Treasure Chest"
+      },
+      {
+        "type": "rare_naughty_2019_list_chest_convertible",
+        "name": "2019 Rare Naughty Treasure Chest"
+      }
+    ],
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Naughty_List"
+  },
+  {
+    "map": "Nice 2019 List",
+    "event": "great_winter_hunt",
+    "years": [
+      2019
+    ],
+    "replacedBy": [
+      "Nice List"
+    ],
+    "chests": [
+      {
+        "type": "nice_2018_list_chest_convertible",
+        "name": "2018 Nice Treasure Chest"
+      },
+      {
+        "type": "rare_nice_2018_list_chest_convertible",
+        "name": "2018 Rare Nice Treasure Chest"
+      }
+    ],
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Nice_List"
+  },
+  {
+    "map": "Naughty 2020 List",
+    "event": "great_winter_hunt",
+    "years": [
+      2020
+    ],
+    "replacedBy": [
+      "Naughty List"
+    ],
+    "chests": [
+      {
+        "type": "naughty_2020_list_chest_convertible",
+        "name": "2020 Naughty Treasure Chest"
+      },
+      {
+        "type": "rare_naughty_2020_list_chest_convertible",
+        "name": "2020 Rare Naughty Treasure Chest"
+      }
+    ],
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Naughty_List"
+  },
+  {
+    "map": "Nice 2020 List",
+    "event": "great_winter_hunt",
+    "years": [
+      2020
+    ],
+    "replacedBy": [
+      "Nice List"
+    ],
+    "chests": [
+      {
+        "type": "nice_2018_list_chest_convertible",
+        "name": "2018 Nice Treasure Chest"
+      },
+      {
+        "type": "rare_nice_2018_list_chest_convertible",
+        "name": "2018 Rare Nice Treasure Chest"
+      }
+    ],
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Nice_List"
+  },
+  {
+    "map": "Naughty 2021 List",
+    "event": "great_winter_hunt",
+    "years": [
+      2021
+    ],
+    "replacedBy": [
+      "Naughty List"
+    ],
+    "chests": [
+      {
+        "type": "naughty_2021_list_chest_convertible",
+        "name": "2021 Naughty Treasure Chest"
+      },
+      {
+        "type": "rare_naughty_2021_list_chest_convertible",
+        "name": "2021 Rare Naughty Treasure Chest"
+      }
+    ],
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Naughty_List"
+  },
+  {
+    "map": "Nice 2021 List",
+    "event": "great_winter_hunt",
+    "years": [
+      2021
+    ],
+    "replacedBy": [
+      "Nice List"
+    ],
+    "chests": [
+      {
+        "type": "nice_2021_list_chest_convertible",
+        "name": "2021 Nice Treasure Chest"
+      },
+      {
+        "type": "rare_nice_2021_list_chest_convertible",
+        "name": "2021 Rare Nice Treasure Chest"
+      }
+    ],
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Nice_List"
+  },
+  {
+    "map": "Naughty 2022 List",
+    "event": "great_winter_hunt",
+    "years": [
+      2022
+    ],
+    "replacedBy": [
+      "Naughty List"
+    ],
+    "chests": [
+      {
+        "type": "naughty_2022_list_chest_convertible",
+        "name": "Naughty Treasure Chest"
+      },
+      {
+        "type": "rare_naughty_2022_list_chest_convertible",
+        "name": "Rare Naughty Treasure Chest"
+      }
+    ],
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Naughty_List"
+  },
+  {
+    "map": "Nice 2022 List",
+    "event": "great_winter_hunt",
+    "years": [
+      2022
+    ],
+    "replacedBy": [
+      "Nice List"
+    ],
+    "chests": [
+      {
+        "type": "nice_2022_list_chest_convertible",
+        "name": "Nice Treasure Chest"
+      },
+      {
+        "type": "rare_nice_2022_list_chest_convertible",
+        "name": "Rare Nice Treasure Chest"
+      }
+    ],
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Nice_List"
+  },
+  {
+    "map": "Elite Map (-09.2022)",
+    "event": null,
+    "retired": "2022-09",
+    "replacedBy": [
+      "Elite Map"
+    ],
+    "chests": [
+      {
+        "type": "elite_treasure_chest_s7_convertible",
+        "name": "Elite Treasure Chest (Season 7)"
+      },
+      {
+        "type": "rare_elite_treasure_chest_s7_convertible",
+        "name": "Rare Elite Treasure Chest (Season 7)"
+      },
+      {
+        "type": "elite_treasure_chest_s8_convertible",
+        "name": "Elite Treasure Chest (Season 8)"
+      },
+      {
+        "type": "rare_elite_treasure_chest_s8_convertible",
+        "name": "Rare Elite Treasure Chest (Season 8)"
+      },
+      {
+        "type": "elite_treasure_chest_s9_convertible",
+        "name": "Elite Treasure Chest (Season 9)"
+      },
+      {
+        "type": "rare_elite_treasure_chest_s9_convertible",
+        "name": "Rare Elite Treasure Chest (Season 9)"
+      }
+    ],
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Elite_Treasure_Map"
+  },
+  {
+    "map": "Elite Slayer Map (-09.2022)",
+    "event": null,
+    "retired": "2022-09",
+    "replacedBy": [
+      "Elite Slayer Map"
+    ],
+    "chests": [
+      {
+        "type": "boss_elite_treasure_chest_convertible",
+        "name": "2020 Elite Slayer Treasure Chest"
+      },
+      {
+        "type": "rare_boss_elite_treasure_chest_convertible",
+        "name": "2020 Rare Elite Slayer Treasure Chest"
+      },
+      {
+        "type": "boss_elite_2021_treasure_chest_convertible",
+        "name": "Elite Slayer Treasure Chest"
+      },
+      {
+        "type": "rare_boss_elite_2021_treasure_chest_convertible",
+        "name": "Rare Elite Slayer Treasure Chest"
+      }
+    ],
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Elite_Slayer_Treasure_Map"
+  },
+  {
+    "map": "Elite Chrome Map (-09.2022)",
+    "event": null,
+    "retired": "2022-09",
+    "replacedBy": [
+      "Elite Chrome Map"
+    ],
+    "chests": [
+      {
+        "type": "chrome_elite_treasure_chest_convertible",
+        "name": "Elite Chrome Treasure Chest"
+      },
+      {
+        "type": "rare_chrome_elite_treasure_chest_convertible",
+        "name": "Rare Elite Chrome Treasure Chest"
+      }
+    ],
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Elite_Chrome_Treasure_Map"
+  },
+  {
+    "map": "Party Size Elite Chrome Map (-09.2022)",
+    "event": null,
+    "retired": "2022-09",
+    "replacedBy": [
+      "Party Size Elite Chrome Map"
+    ],
+    "chests": [
+      {
+        "type": "chrome_elite_treasure_chest_convertible",
+        "name": "Elite Chrome Treasure Chest"
+      },
+      {
+        "type": "rare_chrome_elite_treasure_chest_convertible",
+        "name": "Rare Elite Chrome Treasure Chest"
+      }
+    ],
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Party_Size_Elite_Chrome_Treasure_Map"
+  },
+  {
+    "map": "Elite Chrome Slayer Map (-09.2022)",
+    "event": null,
+    "retired": "2022-09",
+    "replacedBy": [
+      "Elite Chrome Slayer Map"
+    ],
+    "chests": [
+      {
+        "type": "chrome_boss_elite_treasure_chest_convertible",
+        "name": "Elite Chrome Slayer Treasure Chest"
+      },
+      {
+        "type": "rare_c_boss_elite_treasure_chest_convertible",
+        "name": "Rare Elite Chrome Slayer Treasure Chest"
+      }
+    ],
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Elite_Chrome_Slayer_Treasure_Map"
+  },
+  {
+    "map": "Easy Toxic Spill Map",
+    "event": null,
+    "retired": "2021-11",
+    "replacedBy": [
+      "Toxic Spill Map (Hero)"
+    ],
+    "chests": [
+      {
+        "type": "toxic_easy_treasure_chest_convertible",
+        "name": "Hero Toxic Spill Treasure Chest"
+      },
+      {
+        "type": "rare_toxic_easy_treasure_chest_convertible",
+        "name": "Rare Hero Toxic Spill Treasure Chest"
+      }
+    ],
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Toxic_Spill_Treasure_Map_(Hero)"
+  },
+  {
+    "map": "Medium Toxic Spill Map",
+    "event": null,
+    "retired": "2021-11",
+    "replacedBy": [
+      "Toxic Spill Map (Lord/Lady)"
+    ],
+    "chests": [
+      {
+        "type": "toxic_medium_treasure_chest_convertible",
+        "name": "Lord/Lady Toxic Spill Treasure Chest"
+      },
+      {
+        "type": "rare_toxic_medium_treasure_chest_convertible",
+        "name": "Rare Lord/Lady Toxic Spill Treasure Chest"
+      }
+    ],
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Toxic_Spill_Treasure_Map_(Lord/Lady)"
+  },
+  {
+    "map": "Hard Toxic Spill Map",
+    "event": null,
+    "retired": "2021-11",
+    "replacedBy": [
+      "Toxic Spill Map (Count/Countess)"
+    ],
+    "chests": [
+      {
+        "type": "toxic_hard_treasure_chest_convertible",
+        "name": "Count/Countess Toxic Spill Treasure Chest"
+      },
+      {
+        "type": "rare_toxic_hard_treasure_chest_convertible",
+        "name": "Rare Count/Countess Toxic Spill Treasure Chest"
+      }
+    ],
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Toxic_Spill_Treasure_Map_(Count/Countess)"
+  },
+  {
+    "map": "Elaborate Toxic Spill Map",
+    "event": null,
+    "retired": "2021-11",
+    "replacedBy": [
+      "Toxic Spill Map (Duke/Duchess)"
+    ],
+    "chests": [
+      {
+        "type": "toxic_elaborate_treasure_chest_convertible",
+        "name": "Duke/Duchess Toxic Spill Treasure Chest"
+      },
+      {
+        "type": "rare_toxic_elaborate_treasure_chest_convertible",
+        "name": "Rare Duke/Duchess Toxic Spill Treasure Chest"
+      }
+    ],
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Toxic_Spill_Treasure_Map_(Duke/Duchess)"
+  },
+  {
+    "map": "Arduous Toxic Spill Map",
+    "event": null,
+    "retired": "2021-11",
+    "replacedBy": [
+      "Toxic Spill Map (Grand Duke/Duchess)"
+    ],
+    "chests": [
+      {
+        "type": "toxic_arduous_treasure_chest_convertible",
+        "name": "Grand Duke/Duchess Toxic Spill Treasure Chest"
+      },
+      {
+        "type": "rare_toxic_arduous_treasure_chest_convertible",
+        "name": "Rare Grand Duke/Duchess Toxic Spill Treasure Chest"
+      }
+    ],
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Toxic_Spill_Treasure_Map_(Grand Duke/Duchess)"
+  },
+  {
+    "map": "Rift Stalkers Map (Old)",
+    "event": null,
+    "replacedBy": [
+      "Rift Stalker Map"
+    ],
+    "chests": [
+      {
+        "type": "riftstalker_treasure_chest_convertible",
+        "name": "Rift Stalker Treasure Chest"
+      },
+      {
+        "type": "rare_riftstalker_treasure_chest_convertible",
+        "name": "Rare Rift Stalker Treasure Chest"
+      }
+    ],
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Rift_Stalker_Treasure_Map"
+  },
+  {
+    "map": "Rift Walkers Map (Old)",
+    "event": null,
+    "replacedBy": [
+      "Rift Walker Map"
+    ],
+    "chests": [
+      {
+        "type": "riftwalker_treasure_chest_convertible",
+        "name": "Rift Walker Treasure Chest"
+      },
+      {
+        "type": "rare_riftwalker_treasure_chest_convertible",
+        "name": "Rare Rift Walker Treasure Chest"
+      }
+    ],
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Rift_Walker_Treasure_Map"
+  },
+  {
+    "map": "Tribal and Shelder Hunt Map (old)",
+    "event": null,
+    "replacedBy": [
+      "Tribal and Shelder Map"
+    ],
+    "chests": [
+      {
+        "type": "shelder_treasure_chest_convertible",
+        "name": "Shelder Treasure Chest"
+      },
+      {
+        "type": "rare_shelder_treasure_chest_convertible",
+        "name": "Rare Shelder Treasure Chest"
+      }
+    ],
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Tribal_and_Shelder_Treasure_Map"
+  },
+  {
+    "map": "Colossal Rainbow Map",
+    "event": null,
+    "chests": [
+      {
+        "type": "colossal_rainbow_treasure_chest_convertible",
+        "name": "Colossal Rainbow Treasure Chest"
+      },
+      {
+        "type": "rare_colossal_rainbow_treasure_chest_convertible",
+        "name": "Rare Colossal Rainbow Treasure Chest"
+      }
+    ],
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Colossal_Rainbow_Treasure_Map"
+  },
+  {
+    "map": "Party Size Colossal Rainbow Map",
+    "event": null,
+    "chests": [
+      {
+        "type": "colossal_rainbow_treasure_chest_convertible",
+        "name": "Colossal Rainbow Treasure Chest"
+      },
+      {
+        "type": "rare_colossal_rainbow_treasure_chest_convertible",
+        "name": "Rare Colossal Rainbow Treasure Chest"
+      }
+    ],
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Party_Size_Colossal_Rainbow_Treasure_Map"
+  },
+  {
+    "map": "Floating Isles Pirate Map",
+    "event": null,
+    "chests": [],
+    "note": "MHCT lists this map, but no source found ties it to an event, a replacement, or a chest."
+  },
+  {
+    "map": "Party Size Rainbow Map",
+    "event": null,
+    "chests": [],
+    "note": "MHCT lists this map, but no source found ties it to an event, a replacement, or a chest."
+  }
+]
