@@ -161,11 +161,11 @@ function Recipes({ row }: { row: BaitRow }) {
     );
   return (
     <span className="block min-w-28">
-      <Link className="source-link" href={'/reference/crafting?item=' + row.recipes[0].type}>
+      <Link className="inline-block min-h-6 source-link" href={'/reference/crafting?item=' + row.recipes[0].type}>
         Craft
       </Link>
       {(row.recipes.length > 1 || row.potion) && (
-        <Link className="cell-sub" href={'/items/' + row.slug + '#obtain'}>
+        <Link className="cell-sub py-1" href={'/items/' + row.slug + '#obtain'}>
           All sources
         </Link>
       )}
@@ -190,7 +190,7 @@ function Locations({ row }: { row: BaitRow }) {
       {links(row.locations.slice(0, LOCATIONS_SHOWN))}
       {rest > 0 && (
         <details className="mt-1">
-          <summary className="cursor-pointer text-xs font-semibold text-(--plum)">
+          <summary className="cursor-pointer py-1 text-xs font-semibold text-(--plum)">
             {formatNumber(rest)} more {rest === 1 ? 'location' : 'locations'}
           </summary>
           <span className="mt-1 block">{links(row.locations.slice(LOCATIONS_SHOWN))}</span>
