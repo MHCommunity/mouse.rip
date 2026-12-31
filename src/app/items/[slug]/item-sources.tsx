@@ -1,3 +1,4 @@
+import { ListPreview } from '@/components/list-preview';
 import React from 'react';
 import { Link } from '@/components/site-link';
 import { SectionHeading } from '@/components/section-heading';
@@ -73,15 +74,7 @@ function SourceList<T>({
     <div className="mt-4 rounded-(--radius-panel) border border-(--line) bg-(--panel) px-4 pt-3 text-sm/6">
       <h3 className="font-semibold">{title}</h3>
       {hint && <p className="text-(--muted)">{hint}</p>}
-      {list(rows.slice(0, 3))}
-      {rows.length > 3 && (
-        <details className="border-t border-(--line)">
-          <summary className="cursor-pointer py-3 font-semibold text-(--plum)">
-            Show {formatNumber(rows.length - 3)} more
-          </summary>
-          {list(rows.slice(3))}
-        </details>
-      )}
+      <ListPreview rows={rows} limit={3} label={title} render={list} />
     </div>
   );
 }

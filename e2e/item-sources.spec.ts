@@ -130,6 +130,12 @@ test('Bland Queso leads with pumping and keeps destructive recovery secondary', 
   const hammer = section.getByRole('heading', { name: 'Hunter’s Hammer' }).locator('..');
   await expect(hammer.getByText('Smashing consumes the original item.')).toBeVisible();
   await expect(hammer.getByRole('link', { name: "Flamin' Queso" })).toBeVisible();
+  await expect(hammer.getByRole('link', { name: 'Mild Queso' })).toBeVisible();
+  const more = section.locator('summary').filter({ hasText: 'in Containers' });
+  await more.press('Enter');
+  await expect(more).toHaveAccessibleName('Show fewer in Containers');
+  await more.press('Space');
+  await expect(more).toHaveAccessibleName(/Show \d+ more in Containers/);
   await section.getByRole('link', { name: 'Queso pump calculator' }).click();
   await expect(page).toHaveURL(/queso-pump-calculator/);
 });

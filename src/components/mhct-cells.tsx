@@ -52,12 +52,17 @@ export function LocationCell({ location, stage }: { location: string; stage?: st
  * The cells the item and mouse pages' drops tables share. Each table keeps its own first column and its own frame.
  */
 
-/** The Location cell of a drops table: the first location, with any others behind "+N more". */
+/** Keep a pair of locations visible. Longer lists expand below the most sampled location. */
 export function DropLocations({ locations }: { locations: string[] }) {
   return (
     <td className="px-3 py-2 align-top sm:px-4">
       <LocationCell location={locations[0]} />
-      {locations.length > 1 && (
+      {locations.length === 2 && (
+        <div className="mt-1">
+          <LocationCell location={locations[1]} />
+        </div>
+      )}
+      {locations.length > 2 && (
         <details className="group">
           <summary className="mt-1 cursor-pointer py-1 text-xs text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200">
             <span className="group-open:hidden">+{locations.length - 1} more</span>
@@ -107,7 +112,13 @@ export function DropFigureHeadings({ showSample = true }: { showSample?: boolean
 }
 
 /** The cells that end a row of a drops table: the quantity, the drop rate, and the number of catches it is from. */
-export function DropFigures({ row, showSample = true }: { row: DropSample; showSample?: boolean }) {
+export function DropFigures({
+  row,
+  showSample = true,
+}: {
+  row: Pick<DropSample, 'min' | 'max' | 'drop_likelihood' | 'catches'>;
+  showSample?: boolean;
+}) {
   const quantity = formatQuantity(row.min, row.max);
   const sample = formatCount(row.catches, 'catch', 'catches');
   return (

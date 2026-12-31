@@ -1,3 +1,4 @@
+import { ListPreview } from '@/components/list-preview';
 import { Table, TableHeader, TableBody } from '@/components/ui/table';
 import mapIds from '@/data/generated/map-ids.json';
 import lookup from '@/data/generated/name-lookup.json';
@@ -32,42 +33,8 @@ import { MouseNote } from '@/components/upstream-facts';
 
 export { mapName };
 
-// The attraction and drop tables scroll inside themselves past 60% of the screen, so they list every row (up to
-// the limit). Map chips aren't a table: they show this many before "Show all", so they don't bury what's below.
 const ATTRACTION_LIMIT = 50;
-const MAPS_PREVIEW = 10;
 const MAPS_LIMIT = 40;
-
-/**
- * Reveals the rows past the preview. "Show all" when that's everything; when the list is capped,
- * "Show N more", with the cap spelled out once it's open.
- */
-function ShowAll({
-  more,
-  shown,
-  total,
-  children,
-}: {
-  /** Rows the disclosure adds. */
-  more: number;
-  /** Rows on the page once it's open. */
-  shown: number;
-  total: number;
-  children: React.ReactNode;
-}) {
-  return (
-    <details className="group mt-2">
-      <summary className="inline-flex min-h-9 cursor-pointer items-center rounded-md px-1 text-sm font-medium text-pink-700 hover:text-pink-900 dark:text-pink-300 dark:hover:text-pink-200">
-        <span className="group-open:hidden">
-          {shown === total ? `Show all ${formatNumber(total)}` : `Show ${formatNumber(more)} more`}
-        </span>
-        <span className="hidden group-open:inline">Show fewer</span>
-      </summary>
-      <div className="mt-2">{children}</div>
-      <TopOf shown={shown} total={total} />
-    </details>
-  );
-}
 
 /** Says a list was cut short, when it was. */
 function TopOf({ shown, total }: { shown: number; total: number }) {
@@ -217,7 +184,7 @@ function AttractionTable({
 
 function MapChips({ rows }: { rows: MouseMapRow[] }) {
   return (
-    <ul className="flex flex-wrap gap-2">
+    <ul className="mt-3 flex flex-wrap gap-2">
       {rows.map((row) => {
         const id = (mapIds as Record<string, number>)[row.map];
         const counts = `${formatNumber(row.seen_maps)} of ${formatNumber(row.total_maps)} maps`;
@@ -514,14 +481,9 @@ export function MouseData({
       {maps.length > 0 && (
         <section>
           <SectionHeading id="maps">{pastMapsOnly ? 'Found on past maps' : 'Found on maps'}</SectionHeading>
-          <div className="mt-4">
-            <MapChips rows={mapRows.slice(0, MAPS_PREVIEW)} />
-          </div>
-          {mapRows.length > MAPS_PREVIEW && (
-            <ShowAll more={mapRows.length - MAPS_PREVIEW} shown={mapRows.length} total={maps.length}>
-              <MapChips rows={mapRows.slice(MAPS_PREVIEW)} />
-            </ShowAll>
-          )}
+          <ListPreview rows={mapRows} limit={10} label="Maps" render={(entries) => <MapChips rows={entries} />}>
+            <TopOf shown={mapRows.length} total={maps.length} />
+          </ListPreview>
           {mapPlannerHref && (
             <p className="mt-3 text-sm">
               <Link className="source-link" href={mapPlannerHref}>

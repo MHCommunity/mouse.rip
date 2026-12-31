@@ -1,3 +1,4 @@
+import { ListPreview } from '@/components/list-preview';
 import type { baitSources } from '@/lib/economy-data';
 import { HEADLINE_PANEL } from '@/components/panel';
 import React from 'react';
@@ -22,11 +23,6 @@ import { archiveSightings, pastSourceLabel, type pastSources } from '@/lib/past-
 import { eventPath, getEvent } from '@/lib/event-records';
 import { SourceLink } from '@/components/source-link';
 import { GameImage } from '@/components/game-image';
-
-// Common items (Gold, SB+) come from hundreds of openables; listing them all
-// makes the page several hundred KB.
-// Shown before the "Show all" disclosure, so the ranked drop table isn't pushed down.
-const FOUND_IN_PREVIEW = 8;
 
 function DropsTable({ rows }: { rows: ItemDropper[] }) {
   return (
@@ -273,30 +269,20 @@ export function ItemData({
                 Possible rewards from containers you own{' '}
                 <span className="font-normal text-zinc-600 dark:text-zinc-400">({formatNumber(foundIn.length)})</span>
               </h3>
-              <ul className="mt-3 flex flex-wrap gap-2">
-                {foundIn.slice(0, FOUND_IN_PREVIEW).map((source) => (
-                  <li key={source.id ?? source.name}>
-                    <SourceChip source={source} />
-                  </li>
-                ))}
-              </ul>
-              {foundIn.length > FOUND_IN_PREVIEW && (
-                <details className="group mt-2">
-                  <summary className="inline-flex min-h-9 cursor-pointer items-center rounded-md px-1 text-sm font-medium text-pink-700 hover:text-pink-900 dark:text-pink-300 dark:hover:text-pink-200">
-                    <span className="group-open:hidden">
-                      Show {formatNumber(foundIn.length - FOUND_IN_PREVIEW)} more
-                    </span>
-                    <span className="hidden group-open:inline">Show fewer</span>
-                  </summary>
-                  <ul className="mt-2 flex flex-wrap gap-2">
-                    {foundIn.slice(FOUND_IN_PREVIEW).map((source) => (
+              <ListPreview
+                rows={foundIn}
+                label="Containers"
+                limit={8}
+                render={(entries) => (
+                  <ul className="mt-3 flex flex-wrap gap-2">
+                    {entries.map((source) => (
                       <li key={source.id ?? source.name}>
                         <SourceChip source={source} />
                       </li>
                     ))}
                   </ul>
-                </details>
-              )}
+                )}
+              />
             </div>
           )}
           <Salvage sources={sources} itemName={itemName} />

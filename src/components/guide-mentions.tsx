@@ -1,3 +1,4 @@
+import { ListPreview } from '@/components/list-preview';
 import React from 'react';
 import { SectionHeading } from '@/components/section-heading';
 import { Link } from '@/components/site-link';
@@ -33,17 +34,15 @@ function GuideList({ mentions }: { mentions: GuideMention[] }) {
 
 export function GuideMentions({ mentions, className }: { mentions: GuideMention[]; className?: string }) {
   if (!mentions.length) return null;
-  const preview = mentions.length > 4 ? 3 : mentions.length;
   return (
     <section className={className}>
       <SectionHeading id="guides">Mentioned in guides</SectionHeading>
-      <GuideList mentions={mentions.slice(0, preview)} />
-      {mentions.length > preview && (
-        <details className="mt-2 text-sm/6">
-          <summary className="cursor-pointer text-(--plum)">{mentions.length - preview} more guides</summary>
-          <GuideList mentions={mentions.slice(preview)} />
-        </details>
-      )}
+      <ListPreview
+        rows={mentions}
+        limit={3}
+        label="Mentioned in guides"
+        render={(rows) => <GuideList mentions={rows} />}
+      />
     </section>
   );
 }

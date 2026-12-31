@@ -89,6 +89,13 @@ describe('drops tables', () => {
     expect(html.match(/<th /g)).toHaveLength(3);
   });
 
+  test('both locations stay visible when there are only two', () => {
+    const html = cells({ min: 1, max: 1, drop_likelihood: 50, catches: 10 }, ['Meadow', 'Harbour']);
+    expect(html).toContain('href="/locations/meadow"');
+    expect(html).toContain('href="/locations/harbour"');
+    expect(html).not.toContain('<details');
+  });
+
   test('an unknown quantity is a dash, and other locations wait behind "+N more"', () => {
     const html = cells({ min: 0, max: 0, drop_likelihood: 1, catches: 1 }, ['Meadow', 'Twisted Garden', 'Harbour']);
     expect(html).toContain('>—</td>');
