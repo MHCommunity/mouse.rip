@@ -1,4 +1,4 @@
-Plant two seeds to grow peppers for the [Jungle of Dread](/locations/jungle-of-dread). Each Havarti cheese targets one mouse, so start with the mice you still need.
+Plant two seeds in a [Plant Pot](/items/plant-pot-craft-item) to grow peppers for the [Jungle of Dread](/locations/jungle-of-dread). Each Havarti cheese targets one mouse, so start with the mice you still need.
 
 ## Seed combinations and target mice
 
@@ -15,14 +15,16 @@ Plant two seeds to grow peppers for the [Jungle of Dread](/locations/jungle-of-d
 
 </div>
 
+Every one of these mice drops [Fire Salt](/items/fire-salt-craft-item), and each also has a chance to drop one of the six parts of the [Ancient Box Trap](/items/ancient-box-trap-weapon). The Trapsmith here sells the trap for those six parts, three Ancient Blueprint Pieces, and 158,175 gold.
+
 Check your setup in the [catch rate estimator](/catch-rate-estimator) or compare power types on the [minlucks](/minlucks) page.
 
 ## Inferno Havarti and Dracano
 
-Plant one seed of each color to grow an Inferno Pepper Plant.
+Plant one seed of each color in a Plant Pot to grow an Inferno Pepper Plant. The recipe unlocks after you catch the [Elub](/mice/elub-chieftain), [Nerg](/mice/nerg-chieftain), and [Derr](/mice/derr-chieftain) Chieftains.
 
 <div class="flex w-max items-center whitespace-nowrap"><img class="icon" src="https://i.mouse.rip/images/items/thumbnail/red-pepper-seed-craft-item.png" alt="">Red</div>
 <div class="flex w-max items-center whitespace-nowrap"><img class="icon" src="https://i.mouse.rip/images/items/thumbnail/yellow-pepper-seed-craft-item.png" alt="">Yellow</div>
 <div class="flex w-max items-center whitespace-nowrap"><img class="icon" src="https://i.mouse.rip/images/items/thumbnail/blue-pepper-seed-craft-item.png" alt="">Blue</div>
 
-Use the peppers to make Inferno Havarti Cheese for Dracano. With a Draconic trap, the minlucks there are 139 for the Dragon Mouse, 26 for the Whelpling Mouse, and 82 for the Draconic Warden Mouse.
+Use the peppers to make [Inferno Havarti Cheese](/items/inferno-havarti-cheese) for [Dracano](/locations/dracano). One recipe makes 6 pieces from 6 Inferno Peppers, 6 Fire Salt, 16 Coconut Milk, and 18 Curds and Whey. With a Draconic trap, the minlucks there are 139 for the [Dragon Mouse](/mice/dragon), 26 for the [Whelpling Mouse](/mice/whelpling), and 82 for the [Draconic Warden Mouse](/mice/draconic-warden).

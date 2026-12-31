@@ -6,31 +6,32 @@ For details on each step, see the [Baron to Viceroy Progression Guide](/guides/r
 - [ ] Get [Sphynx Wrath](/items/sphynx-weapon)
 - [ ] Rebuild the [Muridae Market](/locations/muridae-market) Charm Shoppe
 - [ ] Get [Interdimensional Crossbow](/items/wolfsbane-weapon)
-- [ ] Get the Queso Dowsing Rod
-- [ ] Get the Rift Detector
+- [ ] Get the [Queso Dowsing Rod](/items/queso-canyon-map-piece)
+- [ ] Get the [Rift Detector](/items/rift-detector-map-piece)
 - [ ] Finish the [Fort Rox](/locations/fort-rox) adventure
-- [ ] Finish the Warpath adventure
+- [ ] Finish the [Fiery Warpath](/locations/fiery-warpath) adventure
 - [ ] *(optional)* Get [Meteor Prison Core](/items/meteor-prison-core-weapon)
 
 ## Count
 
 - [ ] *(optional)* Get [Overgrown Ember Stone Base](/items/queso-canyon-base) (skip if you already have [Birthday Banana Cake Base](/items/birthday-banana-cake-base))
-- [ ] Finish the Inferna adventure
-- [ ] Get the Fully-Functional [Queso Geyser](/locations/queso-geyser) Replica Clay Model
+- [ ] Finish the [Inferna](/mice/spice-sorcerer) adventure
+- [ ] Get the [Fully-Functional Queso Geyser Replica Clay Model](/items/queso-geyser-map-piece) (the [Queso Geyser](/locations/queso-geyser) map piece)
 - [ ] Get [Queso Fount Trap](/items/geyser-hydro-weapon)
-- [ ] *(optional)* Finish the Kalor adventure (only if you need the wisdom to rank up; just catch 1 Kalor)
+- [ ] *(optional)* Finish the [Kalor](/mice/geyser-eruption-dragon-wildfire) adventure (only if you need the wisdom to rank up; just catch 1 Kalor)
 - [ ] Get [Crystal Tower](/items/crystal-tower-weapon)
-- [ ] Get the [Fungal Cavern](/locations/fungal-cavern) Map Piece (from [Muridae Market](/locations/muridae-market))
+- [ ] Get the [Fungal Cavern Map Piece](/items/fungal-cavern-map-piece) (from [Muridae Market](/locations/muridae-market))
 
 ## Duke
 
-- [ ] *(optional)* Finish the Whisker Woods adventure and get [Fracture Base](/items/fracture-base)
+- [ ] *(optional)* Finish the [Whisker Woods Rift](/locations/whisker-woods-rift) adventure and get [Fracture Base](/items/fracture-base)
+- [ ] *(optional)* Get [Fissure Base](/items/fissure-base) (you need it to buy the [Clockwork Base](/items/clockwork-base) in Bristle Woods Rift)
 - [ ] Finish the [Burroughs Rift](/locations/burroughs-rift) adventure and get [Null Gauntlet](/items/null-gauntlet-stat-item)
 - [ ] Finish the [Fungal Cavern](/locations/fungal-cavern) adventure
-- [ ] Get the [Labyrinth](/locations/labyrinth) Key
+- [ ] Get the [Labyrinth Key](/items/labyrinth-map-piece) (the [Labyrinth](/locations/labyrinth) map piece)
 - [ ] Get [Labyrinth Base](/items/labyrinth-base)
 - [ ] Get [Endless Labyrinth](/items/endless-labyrinth-weapon)
-- [ ] Get the [Moussu Picchu](/locations/moussu-picchu) Climbing Route
+- [ ] Get the [Moussu Picchu Climbing Route](/items/moussu-picchu-map-piece) (the [Moussu Picchu](/locations/moussu-picchu) map piece)
 - [ ] Get [Infinite Labyrinth](/items/infinite-labyrinth-weapon)
 - [ ] Get [Event Horizon](/items/event-horizon-weapon)
 - [ ] *(optional)* Get (Chrome) [Temporal Turbine](/items/temporal-turbine)
@@ -39,12 +40,12 @@ For details on each step, see the [Baron to Viceroy Progression Guide](/guides/r
 ## Grand Duke
 
 - [ ] *(optional)* Unlock [Ancient String Cheese](/items/ancient-string-cheese) in the King's Calibrator (the sooner the better)
-- [ ] Finish the Ful'Mina adventure
+- [ ] Finish the [Ful'Mina](/mice/ful-mina-mountain-queen) adventure
 - [ ] Get the [Chrome Storm Wrought Ballista Trap](/items/chrome-storm-wrought-ballista-weapon)
 - [ ] Finish the Kalor adventure
-- [ ] Finish the Bristle Woods adventure
+- [ ] Finish the [Bristle Woods Rift](/locations/bristle-woods-rift) adventure
 - [ ] Get the [Riftstalker Codex](/items/rift-luck-codex-stat-item)
-- [ ] Finish the Furoma adventure
+- [ ] Finish the [Furoma Rift](/locations/furoma-rift) adventure
 - [ ] Get [Attuned Enerchi Induction Base](/items/furoma-rift-energy-upgraded-base)
 - [ ] *(optional)* Get [MYNORCA](/items/rift-mynorca-weapon) (if you don't have Laser)
 
@@ -57,12 +58,12 @@ For details on each step, see the [Baron to Viceroy Progression Guide](/guides/r
 
 ## Archduke
 
-- [ ] Get the Dirigible and Flight License
+- [ ] Get the [Dirigible and Flight License](/items/floating-islands-map-piece)
 - [ ] *(optional)* Get [Adorned Empyrean Refractor Base](/items/empyrean-jewel-base)
 - [ ] Get [Chrome Celestial Dissonance](/items/chrome-celestial-dissonance-weapon)
 - [ ] Get [Prestige Base](/items/valour-rift-prestige-base) (at least TE10)
 - [ ] Get [Ember Prison Core](/items/ember-prison-core-weapon)
-- [ ] Get [Smoldering Stone Sentinel](/items/geyser-physical-weapon) or (Chrome) MonstroBot
+- [ ] Get [Smoldering Stone Sentinel](/items/geyser-physical-weapon) or [Sandstorm MonstroBot](/items/sandstormbot-weapon) (or its Chrome upgrade, [Chrome MonstroBot](/items/chrome-monstrobot-weapon))
 - [ ] *(optional)* Get [Chrome Sphynx Wrath](/items/chrome-sphynx-weapon) (or go directly to the [Sleeping Stone Trap](/items/floating-tactical-weapon))
 - [ ] *(optional)* Get [Chrome School of Sharks](/items/chrome-school-of-sharks-weapon)
 - [ ] *(optional)* Get [Dragon Slayer Cannon](/items/geyser-draconic-weapon)
