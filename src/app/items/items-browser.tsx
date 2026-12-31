@@ -264,10 +264,10 @@ export function ItemsBrowser({
   );
 
   return (
-    <div>
+    <div className="@container">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
         <SearchField
-          className="grow basis-64"
+          className="relative grow basis-64 @max-[16rem]:mb-6"
           ref={searchRef}
           type="text"
           value={query}
@@ -276,7 +276,10 @@ export function ItemsBrowser({
           aria-label="Search items by name"
         >
           {/* Always there, so a screen reader hears the count change as the filters do. */}
-          <span role="status" className="shrink-0 text-xs text-zinc-600 tabular-nums dark:text-zinc-400">
+          <span
+            role="status"
+            className="shrink-0 text-xs text-zinc-600 tabular-nums @max-[16rem]:absolute @max-[16rem]:top-full @max-[16rem]:left-0 @max-[16rem]:mt-1 dark:text-zinc-400"
+          >
             {filtering ? items && formatCount(total, 'item') : formatCount(itemCount, 'item')}
           </span>
         </SearchField>
@@ -335,7 +338,9 @@ export function ItemsBrowser({
 
       {!filtering ? (
         <div className="mt-6">
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{featured.map((key) => typeLink(key, true))}</div>
+          <div className="grid grid-cols-1 gap-3 @min-[16rem]:grid-cols-2 @min-[36rem]:grid-cols-4">
+            {featured.map((key) => typeLink(key, true))}
+          </div>
           <SectionHeading className="mt-7">Browse by type</SectionHeading>
           <div className="mt-2 grid gap-x-8 sm:grid-cols-2">{mainTypes.map((key) => typeLink(key, false))}</div>
           {otherTypes.length > 0 && (

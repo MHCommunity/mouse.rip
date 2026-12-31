@@ -98,6 +98,22 @@ test('adventure search keeps the rank across screen sizes and links to the hunt'
   await expect(page.locator('#legendary')).toHaveCount(0);
 });
 
+test('equipment cards and search fit a narrow phone at double text size', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/items');
+  await hydrated(page);
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = '200%';
+  });
+  const input = page.getByRole('textbox', { name: 'Search items by name' });
+  expect(await input.evaluate((el) => el.clientWidth)).toBeGreaterThan(150);
+  const weapons = page.locator('main a[href="/items/type/weapon"]');
+  const bases = page.locator('main a[href="/items/type/base"]');
+  await expect(weapons).toBeVisible();
+  expect((await bases.boundingBox())!.y).toBeGreaterThan((await weapons.boundingBox())!.y);
+  expect(await page.evaluate(() => document.body.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
 test('large text leaves room for category names and filters on narrow phones', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto('/items/type/convertible');
