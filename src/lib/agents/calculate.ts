@@ -201,7 +201,9 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
       const plan = buildPlan(mice, getMapPlannerData());
       const ranked = rankSetups(plan.setups, 'best');
       const recordedRate = ({ rate, hunts }: { rate: number; hunts: number | null }) =>
-        rate + '%' + (fewHunts(hunts) ? ` (only ${hunts} recorded ${hunts === 1 ? 'hunt' : 'hunts'})` : '');
+        Number(rate.toFixed(3)) +
+        '% per hunt at zero attraction bonus' +
+        (!hunts ? ' (sample size unknown)' : fewHunts(hunts) ? ` (only ${hunts} recorded attractions)` : '');
       // Reserve one place per clue before filling remaining slots with alternatives.
       const covered = new Set<number>();
       const selected = new Set<(typeof ranked)[number]>();

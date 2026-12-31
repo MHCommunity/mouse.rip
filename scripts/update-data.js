@@ -1019,7 +1019,7 @@ const updateRelationalData = async (items, mice) => {
     Object.entries(attraction).map(([id, rows]) => [id, best(rows, 'rate', 50)]),
   );
   stage('mice-attraction', storedAttraction);
-  stage('map-planner', buildMapPlanner(attraction));
+  stage('map-planner', buildMapPlanner(attraction, new Map(populations.map((row) => [row.cheese_name, row.cheese]))));
 
   // The catch rate estimator and Best Setup: every population, with mouse and item stats to work catch rates out.
   console.log('Updating catch-rate...');
@@ -1076,7 +1076,7 @@ const PLANNER_MIN_RATE = 100;
  * has that, since a charm is a choice the planner shouldn't make for you. Names are
  * stored once in lookup tables and rows point into them by index.
  */
-export function buildMapPlanner(attraction) {
+export function buildMapPlanner(attraction, cheeseTypes = new Map()) {
   const tables = { locations: [], stages: [''], cheeses: [], charms: [''] };
   const indexes = Object.fromEntries(
     Object.keys(tables).map((key) => [key, new Map(tables[key].map((v, i) => [v, i]))]),
@@ -1116,7 +1116,7 @@ export function buildMapPlanner(attraction) {
       });
   }
 
-  return { ...tables, mice };
+  return { ...tables, cheeseTypes: tables.cheeses.map((name) => cheeseTypes.get(name) ?? name), mice };
 }
 
 if (import.meta.main) {

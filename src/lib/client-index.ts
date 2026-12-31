@@ -67,7 +67,9 @@ export const loadMouseIndex = loader<IndexedMouse[]>('mice-search.json', Array.i
 /** The map planner's attraction table; only the planner asks for it. */
 export const loadPlannerData = loader<PlannerData>(
   'map-planner.json',
-  (data) => Boolean(data?.mice) && [data.locations, data.stages, data.cheeses, data.charms].every(Array.isArray),
+  (data) =>
+    Boolean(data?.mice) &&
+    [data.locations, data.stages, data.cheeses, data.cheeseTypes, data.charms].every(Array.isArray),
 );
 
 /** The catch rate estimator's populations and stats; only the estimator and Best Setup ask for it. */

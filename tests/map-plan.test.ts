@@ -38,6 +38,7 @@ function data(mice: PlannerData['mice']): PlannerData {
     locations: ['Meadow', 'Town of Gnawnia', CLOSED_EVENT],
     stages: ['', 'Night'],
     cheeses: ['Cheddar', 'Brie', 'Gouda'],
+    cheeseTypes: ['Cheddar', 'Brie', 'Gouda'],
     charms: ['', 'Lucky Charm'],
     mice,
   };
@@ -291,14 +292,14 @@ describe('buildPlan', () => {
     expect(buildPlan([mouse(1)], thin).setups.map((s) => s.location)).toEqual(['Meadow']);
   });
 
-  test("a rate with no hunt count isn't treated as a small sample", () => {
+  test('a rate with no hunt count is a fallback when a measured alternative exists', () => {
     const uncounted = data({
       1: [
         [0, 0, 0, 4000, null],
         [1, 0, 0, 1000, MIN_HUNTS],
       ],
     });
-    expect(buildPlan([mouse(1)], uncounted).setups[0].location).toBe('Meadow');
+    expect(buildPlan([mouse(1)], uncounted).setups[0].location).toBe('Town of Gnawnia');
   });
 });
 
@@ -351,7 +352,8 @@ describe('formatting', () => {
     expect(formatHunts(0.2)).toBe('~1 hunt');
     expect(formatHunts(1.6)).toBe('~2 hunts');
     expect(formatHunts(7.4)).toBe('~7 hunts');
-    expect(formatHunts(23)).toBe('~25 hunts');
+    expect(formatHunts(11.68)).toBe('~12 hunts');
+    expect(formatHunts(23)).toBe('~23 hunts');
     expect(formatHunts(1234)).toBe('~1,235 hunts');
   });
 });

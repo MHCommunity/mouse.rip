@@ -200,6 +200,7 @@ describe('map plans with catch rates', () => {
     locations: ['Meadow', 'Town of Gnawnia'],
     stages: [''],
     cheeses: ['Cheddar', 'Brie'],
+    cheeseTypes: ['Cheddar', 'Brie'],
     charms: [''],
     mice: {
       1: [
@@ -247,6 +248,34 @@ describe('map plans with catch rates', () => {
     expect(meadow.hunts).toBe(Infinity);
     expect(rankSetups(plan.setups, 'hunts').map((setup) => setup.location)).toEqual(['Town of Gnawnia', 'Meadow']);
     expect(formatHunts(Infinity)).toBe('not every mouse can be caught');
+  });
+
+  test('Town with Cheddar uses the same failed-attraction odds before and after adding a guaranteed catch trap', () => {
+    const trap = trapFromQuery('type=physical&power=5000&luck=20&attraction=0');
+    const mice = miceSearch.filter((mouse) => mouse.type === 'white' || mouse.type === 'grey') as PlanMouse[];
+    const ids = {
+      locations: { 'Town of Gnawnia': 'town_of_gnawnia' },
+      cheeses: { 'Cheddar Cheese': 'cheddar_cheese' },
+      charms: {},
+      stages: {},
+    };
+    const target = estimate(
+      setupAt(trap, { location: 'town_of_gnawnia', stage: '-', cheese: 'cheddar_cheese' }),
+      catalog,
+    )!;
+    expect(target.attractionRate).toBeCloseTo(0.7);
+    for (const weight of [undefined, plannerCatchRates(catalog, ids, trap)]) {
+      const plan = buildPlan(mice, plannerJson as unknown as PlannerData, weight);
+      const spot = plan.setups.find((s) => s.location === 'Town of Gnawnia' && s.cheese === 'Cheddar Cheese')!;
+      for (const entry of spot.mice) {
+        const result = target.mice.find((m) => m.type === entry.mouse.type)!;
+        expect(result.catchRate).toBe(1);
+        expect(entry.rate).toBeCloseTo(result.attraction, 9);
+        expect(entry.rate).toBeCloseTo(entry.mouse.type === 'white' ? 13.104 : 12.6, 6);
+      }
+      expect(spot.raw).toBeCloseTo(25.704, 6);
+      expect(spot.hunts).toBeCloseTo(11.6773, 4);
+    }
   });
 
   test('Mountain includes failed attractions in the time to catch Brown and White', () => {

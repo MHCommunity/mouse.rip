@@ -10,7 +10,7 @@ import { plainName } from '@/lib/normalize-search-text';
 import { locationImageUrl } from '@/lib/image-urls';
 import { EVENT_AREAS, LOCATION_ALIASES, eventAreaImageUrl, preferOpen } from '@/lib/event-locations';
 import type { Catalog } from '@/lib/catch-rate/data';
-import { estimate, type Estimate } from '@/lib/catch-rate/engine';
+import { attractionRate, estimate, type Estimate } from '@/lib/catch-rate/engine';
 import { setupAt, type HunterTrap } from '@/lib/hunter-trap';
 
 export { LOCATION_ALIASES, plainName };
@@ -23,6 +23,8 @@ export interface PlannerData {
   locations: string[];
   stages: string[];
   cheeses: string[];
+  /** Cheese game types in the same order, for the base chance of attracting anything. */
+  cheeseTypes: string[];
   charms: string[];
   mice: Record<string, [number, number, number, number, number | null, number?][]>;
 }
@@ -46,7 +48,7 @@ export interface Row {
   stage: string;
   cheese: string;
   charm: string;
-  /** Percent. */
+  /** Percent of hunts attracting this mouse, including failed attractions in the denominator. */
   rate: number;
   /** Hunts the rate comes from; null when unknown. */
   hunts: number | null;
@@ -160,7 +162,7 @@ export function rowsForMouse(data: PlannerData, id: number): Row[] {
     stage: data.stages[stage] ?? '',
     cheese: data.cheeses[cheese],
     charm: charm === undefined ? '' : (data.charms[charm] ?? ''),
-    rate: rate / 100,
+    rate: (rate / 100) * attractionRate(data.cheeseTypes[cheese], 0),
     hunts,
   }));
 }
@@ -210,31 +212,30 @@ export function buildPlan(mice: PlanMouse[], data: PlannerData, catchRateFor?: C
       continue;
     }
 
-    // Several cheeses can have a 100% rate. Prefer the one backed by more hunts on a tie.
-    const best = rows.reduce((top, row) =>
-      row.rate > top.rate || (row.rate === top.rate && (row.hunts ?? 0) > (top.hunts ?? 0)) ? row : top,
+    // Apply the bait and bonus before testing the cutoff. An equipped trap can bring a mouse over it.
+    const rated = catchRateFor
+      ? rows.flatMap((row) => {
+          const rates = catchRateFor(mouse, row);
+          return rates ? [{ ...row, ...rates }] : [];
+        })
+      : rows;
+    if (!rated.length) {
+      noData.push(mouse);
+      continue;
+    }
+    const viable = rated.filter((row) => row.rate >= RATE_FLOOR);
+    const pool = viable.length ? viable : rated;
+    const measured = pool.filter((row) => row.hunts && !fewHunts(row.hunts));
+    const usable = (measured.length ? measured : pool).sort(
+      (a, b) => catchesPerHunt(b) - catchesPerHunt(a) || b.rate - a.rate || (b.hunts ?? 0) - (a.hunts ?? 0),
     );
+    const best = usable[0];
     if (!catchRateFor && best.rate >= GUARANTEED_RATE) {
       guaranteed.push({ mouse, ...best });
       continue;
     }
-
-    const viable = rows.filter((row) => row.rate >= RATE_FLOOR);
-    if (viable.length === 0) {
+    if (!viable.length) {
       hard.push({ mouse, ...best });
-      continue;
-    }
-
-    const trusted = viable.filter((row) => !fewHunts(row.hunts));
-    const usable = (trusted.length > 0 ? trusted : viable)
-      .flatMap((row) => {
-        if (!catchRateFor) return [row];
-        const rates = catchRateFor(mouse, row);
-        return rates ? [{ ...row, ...rates }] : [];
-      })
-      .sort((a, b) => catchesPerHunt(b) - catchesPerHunt(a) || b.rate - a.rate);
-    if (!usable.length) {
-      noData.push(mouse);
       continue;
     }
     rowsByMouse.set(mouse.id, usable);
@@ -490,7 +491,7 @@ export function formatRate(rate: number): string {
 export function formatHunts(hunts: number): string {
   if (!Number.isFinite(hunts)) return 'not every mouse can be caught';
   if (hunts < 1.5) return '~1 hunt';
-  if (hunts < 10) return `~${Math.round(hunts)} hunts`;
+  if (hunts < 50) return `~${Math.round(hunts)} hunts`;
   return `~${(Math.round(hunts / 5) * 5).toLocaleString('en-US')} hunts`;
 }
 

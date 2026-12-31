@@ -67,6 +67,7 @@ export function estimatorHref(
   ids: EstimatorIds,
   setup: Pick<Setup, 'location' | 'stage' | 'cheese' | 'charm'>,
   trapQuery = '',
+  target?: string,
 ) {
   const location = ids.locations[setup.location];
   const cheese = ids.cheeses[setup.cheese];
@@ -78,6 +79,7 @@ export function estimatorHref(
   params.set('cheese', cheese);
   for (const [key, value] of new URLSearchParams(trapQuery)) params.set(key, value);
   if (charm) params.set('charm', charm);
+  if (target) params.set('target', target);
   if (split) {
     params.set('base', split.base);
     params.set('keep', '1');
@@ -380,7 +382,9 @@ export function MapPlanner({
         <>
           {plan.guaranteed.length > 0 && (
             <section aria-labelledby="guaranteed-heading">
-              <SectionHeading id="guaranteed-heading">Attracted on {GUARANTEED_RATE}% of hunts or more</SectionHeading>
+              <SectionHeading id="guaranteed-heading">
+                Attracted on at least {GUARANTEED_RATE}% of hunts without bonuses
+              </SectionHeading>
               <ul className={`mt-3 divide-y divide-zinc-100 dark:divide-zinc-800 ${HEADLINE_PANEL}`}>
                 {plan.guaranteed.map((entry) => (
                   <li key={entry.mouse.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 text-sm">
@@ -399,9 +403,11 @@ export function MapPlanner({
               <div>
                 <SectionHeading id="setups-heading">Where to hunt</SectionHeading>
                 <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-                  {ranked.length > 0
-                    ? `${formatNumber(ranked.length)} ${ranked.length === 1 ? 'hunting spot attracts' : 'hunting spots attract'} at least one of your mice at ${RATE_FLOOR}% or more.`
-                    : `No hunting spots to rank. This list covers mice whose best attraction rate is at least ${RATE_FLOOR}% but below ${GUARANTEED_RATE}%.`}
+                  {!ranked.length
+                    ? 'No matching spots to rank.'
+                    : plan.weighted
+                      ? 'Chance to catch any listed mouse per hunt with your trap.'
+                      : 'Chance to attract any listed mouse per hunt with no attraction bonus.'}
                 </p>
                 {ranked.length > 0 && (
                   <details className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
@@ -415,7 +421,7 @@ export function MapPlanner({
                         </span>{' '}
                         means no other spot in this plan attracts that mouse.
                       </li>
-                      <li>An asterisk means MHCT recorded fewer than {formatNumber(MIN_HUNTS)} hunts.</li>
+                      <li>An asterisk means MHCT recorded fewer than {formatNumber(MIN_HUNTS)} attractions.</li>
                       {plan.weighted ? (
                         <>
                           <li>“Per hunt” is your chance to catch any listed mouse.</li>
@@ -491,7 +497,7 @@ export function MapPlanner({
                   <li key={entry.mouse.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 text-sm">
                     <MouseName mouse={entry.mouse} />
                     <span className="text-zinc-600 dark:text-zinc-400">
-                      Best rate is {formatRate(entry.rate)} at <PlaceName row={entry} places={places} />
+                      Attracted on {formatRate(entry.rate)} of hunts at <PlaceName row={entry} places={places} />
                     </span>
                   </li>
                 ))}
@@ -540,7 +546,9 @@ function PlaceName({ row, places }: { row: Row; places: Record<string, Place> })
       )}
       {row.stage && <> ({row.stage})</>} with {row.cheese}
       {row.charm && <> and {row.charm}</>}
-      {row.hunts !== null && fewHunts(row.hunts) && <> (only {formatCount(row.hunts, 'recorded hunt')})</>}
+      {!row.hunts
+        ? ' (sample size unknown)'
+        : fewHunts(row.hunts) && <> (only {formatCount(row.hunts, 'attraction')})</>}
     </>
   );
 }
@@ -561,7 +569,12 @@ function SetupCard({
 }) {
   const place = places[setup.location];
   const weighted = Boolean(trapQuery);
-  const catchRates = estimatorHref(estimator, setup, trapQuery);
+  const catchRates = estimatorHref(
+    estimator,
+    setup,
+    trapQuery,
+    setup.mice.length === 1 ? setup.mice[0].mouse.type : undefined,
+  );
   // Name the stage and the charm only when they differ from this setup's.
   const alternatives = setup.alternatives.map((alt) => {
     const bait = alt.charm && alt.charm !== setup.charm ? `${alt.cheese} and ${alt.charm}` : alt.cheese;
@@ -619,6 +632,10 @@ function SetupCard({
                 and <span className="font-medium text-zinc-950 dark:text-white">{setup.charm}</span>
               </>
             )}
+            <span className="text-(--muted)">
+              {' '}
+              · {setup.mice[0].hunts ? formatCount(setup.mice[0].hunts!, 'attraction') : 'Sample size unknown'}
+            </span>
             {alternatives.length > 0 && (
               <span className="text-zinc-600 dark:text-zinc-400">
                 {' '}
@@ -644,7 +661,7 @@ function SetupCard({
             title={[
               entry.onlyHere ? 'The only location in this plan for this mouse' : '',
               entry.hunts !== null && fewHunts(entry.hunts)
-                ? `Only ${formatCount(entry.hunts, 'hunt')} recorded on MHCT`
+                ? `Only ${formatCount(entry.hunts, 'attraction')} recorded on MHCT`
                 : '',
             ]
               .filter(Boolean)
@@ -663,7 +680,7 @@ function SetupCard({
               {fewHunts(entry.hunts) && (
                 <>
                   <span aria-hidden="true">*</span>
-                  <span className="sr-only"> (few hunts recorded)</span>
+                  <span className="sr-only"> (few attractions recorded)</span>
                 </>
               )}
             </span>
