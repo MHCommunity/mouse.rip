@@ -73,8 +73,8 @@ export function toolPages(): Page[] {
   const records = getStaticSearchRecords();
   for (const path of TOOL_PATHS) {
     const record = records.find((r) => r.href === path);
-    if (!record) throw new Error('Missing tool description ' + path);
-    links.push('[' + record.title + '](' + path + '): ' + record.subtitle);
+    if (!record?.description) throw new Error('Missing tool description ' + path);
+    links.push('[' + record.title + '](' + path + '): ' + record.description);
     if (path.startsWith('/reference/') || path === '/titles') continue;
     const slug = path.slice(1);
     const spec = calculators.get(slug);
@@ -86,7 +86,7 @@ export function toolPages(): Page[] {
     // A feature's own Markdown may already explain its address and link an example.
     const explained = details?.includes('[Run example]');
     const body = [
-      hunt?.metaDescription ?? record.subtitle,
+      hunt?.metaDescription ?? record.description,
       details,
       spec && !explained && spec[1],
       spec && !explained && '[Run example](' + origin + path + '.md?' + spec[0] + ')',

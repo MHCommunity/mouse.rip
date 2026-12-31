@@ -58,7 +58,7 @@ export function NotFoundSuggestions() {
             <ToolCard
               href={record.href}
               title={record.title}
-              description={record.subtitle ?? record.group}
+              description={record.subtitle ?? record.description ?? record.group}
               image={record.image}
               external={record.external ? new URL(record.href).hostname.replace(/^www\./, '') : undefined}
             />

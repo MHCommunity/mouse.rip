@@ -50,6 +50,21 @@ describe('the record set', () => {
     }
   });
 
+  test('generic descriptions stay searchable without repeating labels under results', () => {
+    const [extensions] = top('browser add-ons');
+    expect(extensions.href).toBe('/extensions');
+    expect(extensions.subtitle).toBeUndefined();
+    for (const record of records) {
+      if (['guide', 'group', 'title'].includes(record.kind)) expect(record.subtitle).toBeUndefined();
+    }
+  });
+
+  test('same-name destinations retain distinct labels', () => {
+    const eggs = top('spring egg hunt', 10).filter((record) => record.title === 'Spring Egg Hunt');
+    expect(eggs.map((record) => record.subtitle).sort()).toEqual(['Egg lookup', 'Event']);
+    expect(top('egg lookup')[0].href).toBe('/reference/spring-egg-hunt');
+  });
+
   test('ids are unique', () => {
     const seen = new Set<string>();
     const duplicates = records.filter((record) => seen.size === seen.add(record.id).size).map((record) => record.id);

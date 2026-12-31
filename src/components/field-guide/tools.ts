@@ -34,22 +34,10 @@ export const toolArt = {
 };
 
 export const fieldTools = [
-  {
-    href: '/catch-rate-estimator',
-    name: 'Catch rate estimator',
-    detail: 'Odds by mouse and setup',
-  },
-  { href: '/best-setup', name: 'Best setup', detail: 'Compare your traps' },
-  { href: '/minlucks', name: 'Minlucks', detail: 'Luck needed per mouse' },
-  { href: '/map-planner', name: 'Map planner', detail: 'Where to hunt the mice on a map' },
-  {
-    href: '/rank-up-calculator',
-    name: 'Rank-up calculator',
-    detail: 'Wisdom to your next title',
-  },
-  {
-    href: '/loot-drops',
-    name: 'Loot drops',
-    detail: 'Compare drop rates by location',
-  },
+  { href: '/catch-rate-estimator', name: 'Catch rate estimator' },
+  { href: '/best-setup', name: 'Best setup' },
+  { href: '/minlucks', name: 'Minlucks' },
+  { href: '/map-planner', name: 'Map planner' },
+  { href: '/rank-up-calculator', name: 'Rank-up calculator' },
+  { href: '/loot-drops', name: 'Loot drops' },
 ] as const;

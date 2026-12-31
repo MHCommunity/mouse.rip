@@ -143,7 +143,7 @@ test('opening search offers the same six shortcuts as the homepage', async ({ pa
   await page.getByRole('searchbox').click();
   const options = page.getByRole('option');
   await expect(options).toHaveCount(6);
-  await expect(options.locator('strong')).toHaveText(names);
+  await expect(options).toHaveText(names);
   const field = page.getByRole('dialog', { name: 'Search' }).getByRole('combobox');
   await expect(field).toBeFocused();
   await expect(field).toHaveAttribute('aria-expanded', 'true');
@@ -168,7 +168,8 @@ test('the tools directory shows game artwork, and search uses the same icon as t
   const path = await calculator.locator('svg path').first().getAttribute('d');
   expect(path).toBeTruthy();
   await page.getByRole('combobox').fill('cre');
-  const result = calculator.filter({ hasText: 'Your catch rate for every mouse' });
+  await expect(page.getByRole('dialog').getByText('Pages', { exact: true })).toBeVisible();
+  const result = page.getByRole('option', { name: 'Catch rate estimator', exact: true });
   await expect(result.locator('svg path').first()).toHaveAttribute('d', path!);
   await result.click();
   await expect(page.locator('main header svg path').first()).toHaveAttribute('d', path!);

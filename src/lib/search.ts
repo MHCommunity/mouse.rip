@@ -12,7 +12,6 @@ import { loadItemIndex, loadMouseIndex, type IndexedItem, type IndexedMouse } fr
 import { bestPowerTypes, minlucksByValue, powerTypeSetLabel } from '@/lib/power-types';
 import { itemImageUrl, locationImageUrl, mouseGroupImageUrl, mouseImageUrl, titleImageUrl } from '@/lib/image-urls';
 import { TIMER_LOCATION_NAMES } from '@/lib/timer-locations';
-import { formatCount } from '@/utils';
 import { EVENTS, eventForArea, eventPath } from '@/lib/event-records';
 import { EVENT_AREAS, eventAreaImageUrl } from '@/lib/event-locations';
 
@@ -61,6 +60,8 @@ export interface SearchRecord {
   kind: SearchKind;
   mouse?: MouseAnswer;
   title: string;
+  /** Full page copy for search matching and Markdown, separate from the short label in a result. */
+  description?: string;
   subtitle?: string;
   /** A short, highlighted fact shown on the right of the row (e.g. a mouse's minluck). */
   badge?: string;
@@ -74,6 +75,12 @@ export interface SearchRecord {
   /** A lean set where the record is made, for a whole class of records. WEIGHTS adds to it for single ones. */
   weighting?: Weighting;
 }
+
+// These share a name with an event or an external resource.
+const PAGE_SUBTITLES: Record<string, string> = {
+  '/reference/spring-egg-hunt': 'Egg lookup',
+  '/mousehunt-improved': 'Features and installation',
+};
 
 const PAGE_RECORDS: SearchRecord[] = [
   ...references.map((item) => [item.href, item.name, item.description, item.slug.replaceAll('-', ' ')]),
@@ -256,14 +263,15 @@ const PAGE_RECORDS: SearchRecord[] = [
   ],
   ['/agents', 'Data and agents', 'Markdown pages and game data', 'api agent markdown openapi mcp webmcp developers'],
   ['/about', 'About', "What's on the site and how to get involved", 'about contact info'],
-].map(([href, title, subtitle, keywords]) => ({
+].map(([href, title, description, keywords]) => ({
   id: `page-${href}`,
   group: 'Pages' as const,
   kind: 'page' as const,
   title,
-  subtitle,
+  description,
+  subtitle: PAGE_SUBTITLES[href],
   href,
-  keywords: `${title} ${subtitle} ${keywords}`.toLowerCase(),
+  keywords: `${title} ${description} ${keywords} ${PAGE_SUBTITLES[href] ?? ''}`.trim().toLowerCase(),
 }));
 
 /** What hunters call locations and regions for short, by name, each written as they write it ("BWR", "MoPi"). */
@@ -373,6 +381,7 @@ const GUIDE_KEYWORDS: Record<string, string> = {
 
 /** Extra words for pages whose records are built from other lists. */
 const PAGE_KEYWORDS: Record<string, string> = {
+  '/reference/hunters-hammer': 'smashing consumes original item',
   '/reference/mechanics':
     'power bonus rift set bonus riftstalker aura codex lucky golden shield lgs attraction bonus freshness cheese effect minluck formula catch rate formula',
 };
@@ -396,15 +405,12 @@ export function getStaticSearchRecords(): SearchRecord[] {
     id: string;
     name: string;
     description_short?: string;
-    banner?: string;
-    mouse_ids: number[];
   }[]) {
     records.push({
       id: `group-${group.id}`,
       group: 'Groups',
       kind: 'group',
       title: group.name,
-      subtitle: formatCount(group.mouse_ids.length, 'mouse', 'mice'),
       href: `/groups/${group.id}`,
       image: mouseGroupImageUrl(group.id),
       keywords: `${group.name} ${group.description_short ?? ''} group mice clan tribe`.toLowerCase(),
@@ -494,7 +500,7 @@ export function getStaticSearchRecords(): SearchRecord[] {
       group: isGuide ? 'Guides' : 'Resources',
       kind: item.category as SearchKind,
       title: item.name,
-      subtitle: isGuide ? 'Guide' : capitalize(item.category),
+      subtitle: isGuide ? undefined : capitalize(item.category),
       href,
       external: /^https?:/i.test(href),
       keywords,
@@ -507,7 +513,6 @@ export function getStaticSearchRecords(): SearchRecord[] {
       group: 'Titles',
       kind: 'title',
       title: title.name,
-      subtitle: 'Rank',
       // Each rank has its own entry on the Titles page.
       href: `/titles#${title.id}`,
       image: titleImageUrl(title.id),

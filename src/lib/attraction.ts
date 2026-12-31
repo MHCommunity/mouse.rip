@@ -12,6 +12,13 @@ export function measuredFirst(a: { sample?: number }, b: { sample?: number }) {
   return Number(wellSampled(b.sample)) - Number(wellSampled(a.sample));
 }
 
+/** Quick answers only need a note when the rate needs qualification. */
+export function attractionNote(count: number | null | undefined, inferredFromCharm = false) {
+  const sample = !count ? 'Sample size unknown' : wellSampled(count) ? null : 'Small sample';
+  if (!inferredFromCharm) return sample;
+  return sample ? sample + ' · Inferred from charm hunts' : 'Inferred from charm hunts';
+}
+
 type Evidence = Pick<AttractionRow, 'total_hunts' | 'inferredFromCharm' | 'source'>;
 
 export function attractionEvidence({ total_hunts: count, inferredFromCharm, source }: Evidence) {

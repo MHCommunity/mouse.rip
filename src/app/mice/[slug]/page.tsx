@@ -50,7 +50,7 @@ import { mouseImageUrl } from '@/lib/image-urls';
 import { encounterRequirement } from '@/lib/encounter';
 import { isOpenNow } from '@/lib/event-locations';
 import { ScrollRegion } from '@/components/wide-table';
-import { attractionEvidence, bestAttractionRow, formatAttractionRate } from '@/lib/attraction';
+import { attractionNote, bestAttractionRow, formatAttractionRate } from '@/lib/attraction';
 
 import { eggsByMouse } from '@/lib/spring-eggs';
 import { MouseData } from './mouse-data';
@@ -166,6 +166,7 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
   const drops = getMouseDrops(mouse.id);
   const maps = getMouseMaps(mouse.id);
   const bestSpot = bestAttractionRow(attraction);
+  const note = bestSpot && attractionNote(bestSpot.total_hunts, bestSpot.inferredFromCharm);
   const requirement = encounterRequirement(mouse.type);
   const rateCatalog = catchRateCatalog();
   const catchRateLink = bestSpot ? estimatorLinkFor(rateCatalog, mouse.type, bestSpot) : undefined;
@@ -323,7 +324,7 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
                         {formatAttractionRate(bestSpot.rate)}{' '}
                         <span className="text-sm font-medium">of attractions</span>
                       </p>
-                      <span className="text-(--muted)">{attractionEvidence(bestSpot)}</span>
+                      {note && <span className="text-(--muted)">{note}</span>}
                       {catchRateLink && (
                         <Link href={catchRateLink.href} className={`${accentLink} py-0.5`}>
                           {catchRateLink.label}

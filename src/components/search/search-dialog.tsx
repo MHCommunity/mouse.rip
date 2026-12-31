@@ -23,7 +23,7 @@ import { fieldTools } from '@/components/field-guide/tools';
 import styles from './search-dialog.module.css';
 import { ColorScaleBadge } from '@/components/color-scale-badge';
 import { locationWithAvailability } from '@/lib/event-locations';
-import { attractionEvidence, formatAttractionRate } from '@/lib/attraction';
+import { attractionNote, formatAttractionRate } from '@/lib/attraction';
 import { compactSearchText } from '@/lib/normalize-search-text';
 import { useClientIndex } from '@/lib/use-client-index';
 import { useDebouncedValue } from '@/lib/use-debounced-value';
@@ -164,6 +164,8 @@ export function SearchDialog({
 
   // When the best match is a mouse, answer in place: minluck, where to hunt, weaknesses.
   const answer = results[0]?.mouse ? results[0] : null;
+  const best = answer?.mouse?.best;
+  const note = best && attractionNote(best.hunts, best.inferredFromCharm);
 
   // Groups appear in the order of their best match, so "beginner guide" leads with guides.
   const grouped = useMemo(() => {
@@ -182,7 +184,7 @@ export function SearchDialog({
     const pages = getStaticSearchRecords();
     return fieldTools.flatMap((tool) => {
       const record = pages.find((entry) => entry.href === tool.href);
-      return record ? [{ ...record, title: tool.name, subtitle: tool.detail }] : [];
+      return record ? [record] : [];
     });
   }, []);
 
@@ -398,25 +400,20 @@ export function SearchDialog({
                           )}
                         </dd>
                       </div>
-                      {answer.mouse.best && (
+                      {best && (
                         <div>
                           <dt className="text-xs text-zinc-600 dark:text-zinc-400">Share of attractions</dt>
                           <dd className="mt-1 text-zinc-800 dark:text-zinc-200">
                             <span className="font-semibold text-zinc-900 tabular-nums dark:text-white">
-                              {formatAttractionRate(answer.mouse.best.rate)}
+                              {formatAttractionRate(best.rate)}
                             </span>{' '}
-                            with {answer.mouse.best.cheese}
-                            {answer.mouse.best.charm && ` and ${answer.mouse.best.charm}`}
+                            with {best.cheese}
+                            {best.charm && ` and ${best.charm}`}
                             <span className="block text-zinc-600 dark:text-zinc-400">
-                              {locationWithAvailability(answer.mouse.best.location)}
-                              {answer.mouse.best.stage ? ` (${answer.mouse.best.stage})` : ''}
+                              {locationWithAvailability(best.location)}
+                              {best.stage ? ` (${best.stage})` : ''}
                             </span>
-                            <span className="mt-0.5 block text-xs text-zinc-600 tabular-nums dark:text-zinc-400">
-                              {attractionEvidence({
-                                ...answer.mouse.best,
-                                total_hunts: answer.mouse.best.hunts ?? null,
-                              })}
-                            </span>
+                            {note && <span className="mt-0.5 block text-xs text-(--muted)">{note}</span>}
                           </dd>
                         </div>
                       )}
@@ -505,10 +502,7 @@ export function SearchDialog({
                 {quickLinks.map((record) => (
                   <ComboboxOption key={record.id} value={record} className={styles.row}>
                     <ResultIcon record={record} />
-                    <span className="flex-1 text-sm">
-                      <strong className="font-semibold">{record.title}</strong>
-                      <span className="block text-[var(--muted)]">{record.subtitle}</span>
-                    </span>
+                    <strong className="flex-1 text-sm font-semibold">{record.title}</strong>
                     <ArrowRightIcon width={18} />
                   </ComboboxOption>
                 ))}

@@ -10,7 +10,7 @@ import { GameImage } from '@/components/game-image';
 import { SectionHeading } from '@/components/section-heading';
 import { itemImageUrl, mouseImageUrl } from '@/lib/image-urls';
 import { encounterRequirement } from '@/lib/encounter';
-import { attractionEvidence, formatAttractionRate, wellSampled } from '@/lib/attraction';
+import { attractionNote, formatAttractionRate } from '@/lib/attraction';
 import { cheeseSlug, getLocationMiceByCheese, type CheeseGroup, type LocationMouse } from '@/lib/location-details';
 import { getLocationMiceByStage, type StageGroup } from '@/lib/location-stage-mice';
 import {
@@ -68,6 +68,7 @@ function StageDetail({ entry, group }: { entry: LocationMouse; group: StageGroup
 function MouseRow({ entry, detail }: { entry: LocationMouse; detail?: React.ReactNode }) {
   const { mouse, slug, best, minluck } = entry;
   const requirement = encounterRequirement(mouse.type);
+  const note = best && attractionNote(best.total_hunts, best.inferredFromCharm);
   return (
     <LiveStageRow
       stage={best?.stage}
@@ -94,9 +95,7 @@ function MouseRow({ entry, detail }: { entry: LocationMouse; detail?: React.Reac
               {best.stage && <LiveStageLabel stage={best.stage} />}
             </div>
           ))}
-        {best && (!wellSampled(best.total_hunts) || best.inferredFromCharm) && (
-          <p className="text-xs text-(--muted)">{attractionEvidence(best)}</p>
-        )}
+        {note && <p className="text-xs text-(--muted)">{note}</p>}
         {requirement && <p className="mt-1 text-sm">{requirement}</p>}
       </div>
       <LocalMinluck minluck={minluck} />

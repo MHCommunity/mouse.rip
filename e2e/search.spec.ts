@@ -14,6 +14,21 @@ test('the search box finds a mouse and opens its page', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Glazy/);
 });
 
+test('search keeps labels for pages that share a name', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/');
+  await hydrated(page);
+  await page.keyboard.press('ControlOrMeta+k');
+  const dialog = page.getByRole('dialog', { name: 'Search' });
+  const options = dialog.getByRole('option');
+  const box = dialog.getByRole('combobox');
+  await box.fill('browser add-ons');
+  await expect(options.first()).toHaveText('Extensions');
+  await box.fill('spring egg hunt');
+  await expect(dialog.getByRole('option', { name: 'Spring Egg Hunt Egg lookup', exact: true })).toBeVisible();
+  await expect(dialog.getByRole('option', { name: 'Spring Egg Hunt Event', exact: true })).toBeVisible();
+});
+
 test.describe('touch search', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
 
@@ -208,7 +223,7 @@ test('tool and site search take gold questions to catch rewards with the right g
   await expect(page.getByRole('radio', { name: 'Most gold' })).toHaveAttribute('aria-checked', 'true');
 });
 
-test('the same requirement and evidence accompany the quick answer and the mouse profile', async ({ page }) => {
+test('search and profiles keep hunting requirements without repeating attraction counts', async ({ page }) => {
   await page.goto('/');
   await hydrated(page);
   await page.keyboard.press('ControlOrMeta+k');
@@ -217,11 +232,14 @@ test('the same requirement and evidence accompany the quick answer and the mouse
   const answer = page.getByRole('option').first();
   await expect(answer).toContainText('Runic Cheese');
   await expect(answer).toContainText('Share of attractions');
+  await expect(answer).toContainText('Acolyte Realm');
+  await expect(answer).not.toContainText(/[\d,]+ attractions|MHCT|MH-Tools/);
   await box.fill('Absolute Acolyte');
   const gate = 'Drain the Absolute Acolyte’s sand first.';
   await expect(answer).toContainText(gate);
   await page.keyboard.press('Enter');
   const hunt = page.getByRole('region', { name: 'How to catch it' });
   await expect(hunt).toContainText(gate);
+  await expect(hunt).not.toContainText(/[\d,]+ attractions|MHCT|MH-Tools/);
   await expect(hunt).toContainText('124');
 });
