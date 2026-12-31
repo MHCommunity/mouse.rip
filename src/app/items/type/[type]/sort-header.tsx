@@ -32,6 +32,12 @@ export function SortHeader<K extends string>({
       <button
         type="button"
         onClick={() => onSort(column)}
+        onFocus={(event) => {
+          // Browsers may consider a sliver of the next column visible when tabbing sideways.
+          if (event.currentTarget.matches(':focus-visible')) {
+            event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+          }
+        }}
         className={clsx(
           'inline-flex min-h-10 w-full items-center gap-1 px-3 py-2 whitespace-nowrap hover:text-zinc-950 focus-visible:outline-offset-[-2px] dark:hover:text-white',
           align === 'right' && 'justify-end',
