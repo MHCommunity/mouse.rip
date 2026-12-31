@@ -248,11 +248,11 @@ The Queso Geyser sells four more traps. All but the Dragon Slayer Cannon need th
 
 At the Geyser, a Queso Thermal Spring costs 125,000 gold and 4,500 Solidified Amber Queso, a Thermal Chisel 150,000 gold and 7,000, and a Geyser Smolder Stone 200,000 gold and 12,500.
 
-The [Queso Fount Trap](/items/geyser-hydro-weapon) is the one to buy first. It's the strongest Hydro trap you can get for a long time, and you'll want it for [Gnawnia Rift](/locations/gnawnia-rift), the [Sunken City](/guides/sunken-city), and Floating Islands. The [Trap & Base Progression Guide](/guides/trap-progression) suggests skipping the Gouging Geyserite Trap, and calls the Smoldering Stone Sentinel optional but usually cheaper than the [Chrome MonstroBot](/items/chrome-monstrobot-weapon).
+The [Queso Fount Trap](/items/geyser-hydro-weapon) is the one to buy first. It's the strongest Hydro trap you can get for a long time, and you'll want it for [Gnawnia Rift](/locations/gnawnia-rift), the [Sunken City](/guides/sunken-city), and Floating Islands. The [Trap and base progression guide](/guides/trap-progression) suggests skipping the Gouging Geyserite Trap, and calls the Smoldering Stone Sentinel optional but usually cheaper than the [Chrome MonstroBot](/items/chrome-monstrobot-weapon).
 
 ## Order of play
 
-This follows the Count section of the [Baron to Viceroy Progression Guide](/guides/rank-progression):
+This follows the Count section of the [Baron to Viceroy progression guide](/guides/rank-progression):
 
 1. Pump Bland Queso, collect leaves, and collect Nachore until the pump reaches level 6, then catch Inferna. Catch plenty of Nachous along the way, with Wild Tonic on when you can.
 2. Buy the Overgrown Ember Stone Base and the Blazing Ember Spear Trap.
@@ -270,4 +270,4 @@ The [Queso Canyoneer Journal Theme](/items/queso-canyon-theme-collectible) takes
 
 ---
 
-*Mechanics from MHWiki's [Queso River](https://mhwiki.hitgrab.com/wiki/index.php/Queso_River), [Prickly Plains](https://mhwiki.hitgrab.com/wiki/index.php/Prickly_Plains), [Cantera Quarry](https://mhwiki.hitgrab.com/wiki/index.php/Cantera_Quarry), and [Queso Geyser](https://mhwiki.hitgrab.com/wiki/index.php/Queso_Geyser) pages and the game's item descriptions. Minlucks, attraction rates, and loot are from the game and MHCT data. Strategy follows the [Baron to Viceroy Progression Guide](/guides/rank-progression).*
+*Mechanics from MHWiki's [Queso River](https://mhwiki.hitgrab.com/wiki/index.php/Queso_River), [Prickly Plains](https://mhwiki.hitgrab.com/wiki/index.php/Prickly_Plains), [Cantera Quarry](https://mhwiki.hitgrab.com/wiki/index.php/Cantera_Quarry), and [Queso Geyser](https://mhwiki.hitgrab.com/wiki/index.php/Queso_Geyser) pages and the game's item descriptions. Minlucks, attraction rates, and loot are from the game and MHCT data. Strategy follows the [Baron to Viceroy progression guide](/guides/rank-progression).*

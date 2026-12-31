@@ -5,6 +5,7 @@
 
 import type { Catalog, Population } from '@/lib/catch-rate/data';
 import { attractionRate, mouseCatch, trapStats } from '@/lib/catch-rate/engine';
+import { stagesFor } from '@/lib/catch-rate/options';
 import { pickerStage, resolveStage } from '@/lib/catch-rate/stages';
 import { setupAt, type HunterTrap } from '@/lib/hunter-trap';
 
@@ -33,6 +34,11 @@ export interface WisdomSpot {
   catches: number;
   /** Hunts behind the attraction rates; 0 when the source doesn't say. */
   sample: number;
+  /**
+   * The hunt attracts only one mouse, at a location with other stages: a boss fight or a stage a hunter has to make
+   * progress to reach, which can top the list without being somewhere to stay. Left out unless asked for.
+   */
+  singleMouse: boolean;
 }
 
 /** Hunts with fewer recorded hunts than this are left out. */
@@ -86,9 +92,15 @@ function scorePopulation(catalog: Catalog, trap: HunterTrap, population: Populat
 
 /**
  * The best hunt at each place for this trap, best first. A place's hunts with a charm only count when the trap has
- * that charm, and replace the hunt without one. Iceberg stages count for the base the trap has.
+ * that charm, and replace the hunt without one. Iceberg stages count for the base the trap has. Stages with only one
+ * mouse, such as bosses, count only with `bosses`, as on Profit per hunt.
  */
-export function wisdomSpots(catalog: Catalog, trap: HunterTrap, places: WisdomPlace[]): WisdomSpot[] {
+export function wisdomSpots(
+  catalog: Catalog,
+  trap: HunterTrap,
+  places: WisdomPlace[],
+  { bosses = false }: { bosses?: boolean } = {},
+): WisdomSpot[] {
   const byId = new Map(places.map((place) => [place.id, place]));
   // One population per hunt: the trap's charm when it has its own data, otherwise no particular charm.
   const hunts = new Map<string, Population>();
@@ -114,7 +126,15 @@ export function wisdomSpots(catalog: Catalog, trap: HunterTrap, places: WisdomPl
   }
 
   const best = new Map<string, WisdomSpot>();
+  const staged = new Map<string, boolean>();
   for (const population of hunts.values()) {
+    let hasStages = staged.get(population.location);
+    if (hasStages === undefined) {
+      hasStages = stagesFor(catalog, population.location).length > 1;
+      staged.set(population.location, hasStages);
+    }
+    const singleMouse = population.mice.length === 1 && hasStages;
+    if (singleMouse && !bosses) continue;
     const score = scorePopulation(catalog, trap, population);
     if (!score || score.wisdom <= 0) continue;
     const top = best.get(population.location);
@@ -129,6 +149,7 @@ export function wisdomSpots(catalog: Catalog, trap: HunterTrap, places: WisdomPl
       wisdom: score.wisdom,
       catches: score.catches,
       sample: population.sample,
+      singleMouse,
     });
   }
   return [...best.values()].sort((a, b) => b.wisdom - a.wisdom || a.place.name.localeCompare(b.place.name));

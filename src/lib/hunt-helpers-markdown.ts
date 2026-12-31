@@ -85,15 +85,18 @@ export function wisdomSpotLines(
     needed,
     targetName,
     limit = 5,
+    bosses = false,
   }: {
     titles: string[];
     title: string;
     needed: number;
     targetName?: string;
     limit?: number;
+    /** Rank stages with only one mouse, such as bosses, too. */
+    bosses?: boolean;
   },
 ): string[] {
-  return wisdomSpots(catalog, trap, openPlaces(places, titles, title))
+  return wisdomSpots(catalog, trap, openPlaces(places, titles, title), { bosses })
     .slice(0, limit)
     .map((spot) => {
       const hunts = huntsFor(needed, spot.wisdom);

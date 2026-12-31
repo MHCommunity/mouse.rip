@@ -540,7 +540,7 @@
   },
   {
     "id": "trap-progression-guide",
-    "name": "Trap & Base Progression Guide",
+    "name": "Trap and base progression guide",
     "description": "Recommended trap and base upgrade paths for every power type, from Novice to Viceroy.",
     "url": "/guides/trap-progression",
     "sourceUrl": "https://pastebin.com/SA7eRfgm",
@@ -557,7 +557,7 @@
   },
   {
     "id": "ranks-beyond-mhbasics",
-    "name": "Baron to Viceroy Progression Guide",
+    "name": "Baron to Viceroy progression guide",
     "description": "Which traps and bases to get and which areas to hunt from Baron through Viceroy (the Shellnut Guide).",
     "url": "/guides/rank-progression",
     "sourceUrl": "https://pastebin.com/mfXiFLYA",
@@ -573,7 +573,7 @@
   },
   {
     "id": "shellnut-checklist",
-    "name": "Baron to Viceroy Progression Checklist",
+    "name": "Baron to Viceroy progression checklist",
     "description": "A printable checklist of traps, bases, and adventures to finish from Baron through Archduke and Viceroy.",
     "url": "/guides/progression-checklist",
     "sourceUrl": "https://pastebin.com/bNr3v7Ws",
@@ -591,7 +591,7 @@
   },
   {
     "id": "labyrinth-guide",
-    "name": "Labyrinth & Zokor Guide",
+    "name": "Labyrinth and Zokor guide",
     "description": "Clue management, hallway strategy, and trap and base progression for the 100-clue maze.",
     "url": "/guides/labyrinth-and-zokor",
     "authors": [
@@ -611,7 +611,7 @@
   },
   {
     "id": "valour-rift-guide",
-    "name": "Valour Rift Guide",
+    "name": "Valour Rift guide",
     "description": "How Ultimate Umbra runs work, what to upgrade first, and which traps to bring.",
     "url": "/guides/valour-rift",
     "sourceUrl": "https://pastebin.com/UCAqCgGg",
@@ -627,7 +627,7 @@
   },
   {
     "id": "valour-rift-additional-info",
-    "name": "Valour Rift Upgrades, Simulators & FAQ",
+    "name": "Valour Rift upgrades, simulators, and FAQ",
     "description": "Upgrade order, how to use the simulators, and answers to common Valour Rift questions.",
     "url": "/guides/valour-rift-upgrades-and-simulators",
     "sourceUrl": "https://pastebin.com/3E59L69r",
@@ -640,7 +640,7 @@
   },
   {
     "id": "valour-rift-strategy-guides",
-    "name": "Valour Rift Advanced Strategy & Prestige Push",
+    "name": "Valour Rift advanced strategy and prestige push",
     "description": "When to retreat, how to collect Ultimate Charms, and how to plan a UC Prestige push.",
     "url": "/guides/valour-rift-prestige-push",
     "authors": [
@@ -659,7 +659,7 @@
   },
   {
     "id": "kings-gauntlet-guide",
-    "name": "King's Gauntlet Guide",
+    "name": "King's Gauntlet guide",
     "description": "Compare rewards, potion drops, cheese conversions, and estimated catches across all eight tiers.",
     "url": "/guides/kings-gauntlet",
     "published": "2026-07-07",
@@ -675,7 +675,7 @@
   },
   {
     "id": "jungle-of-dread-peppers",
-    "name": "Jungle of Dread Peppers & Cheese",
+    "name": "Jungle of Dread peppers and cheese",
     "description": "Which pepper seeds to plant for each Havarti cheese, the mouse it attracts, and its minluck.",
     "url": "/guides/jungle-of-dread-peppers",
     "published": "2026-07-07",
@@ -691,7 +691,7 @@
   },
   {
     "id": "fort-rox-guide",
-    "name": "Fort Rox Guide",
+    "name": "Fort Rox guide",
     "description": "Getting in, fort upgrades, the five night phases, Dawn, and the Heart of the Meteor, with trap picks by power type.",
     "url": "/guides/fort-rox",
     "originalAuthors": [
@@ -710,7 +710,7 @@
   },
   {
     "id": "bristle-woods-rift-guide",
-    "name": "Bristle Woods Rift Guide",
+    "name": "Bristle Woods Rift guide",
     "description": "Choose chambers and Rift gear, play the mini-games, charge the Obelisk, and drain the Absolute Acolyte’s sand before catching him.",
     "url": "/guides/bristle-woods-rift",
     "sourceUrl": "https://web.archive.org/web/20251015114148/http://www.cherecwich.com/bristle-woods-rift.html",
@@ -730,7 +730,7 @@
   },
   {
     "id": "moussu-picchu-guide",
-    "name": "Moussu Picchu Guide",
+    "name": "Moussu Picchu guide",
     "description": "Collecting potions and vines, raising the wind and rain to a storm, and collecting Dragon Scales from Ful'Mina.",
     "url": "/guides/moussu-picchu",
     "sourceUrl": "https://web.archive.org/web/20251110075054/http://www.cherecwich.com/moussu-picchu.html",
@@ -750,7 +750,7 @@
   },
   {
     "id": "treasure-maps-guide",
-    "name": "Treasure Maps Guide",
+    "name": "Treasure maps guide",
     "description": "How treasure maps work, where scroll cases and Rare Map Dust come from, what the chests hold, and how to plan a map.",
     "url": "/guides/treasure-maps",
     "published": "2026-12-30",
@@ -763,7 +763,7 @@
   },
   {
     "id": "cheese-crafting-guide",
-    "name": "Cheese Crafting Guide",
+    "name": "Cheese crafting guide",
     "description": "Where to hunt with each cheese, where to buy it, how to craft it, and which potions make it.",
     "url": "/guides/cheese-crafting",
     "published": "2026-12-30",
@@ -775,7 +775,7 @@
   },
   {
     "id": "rift-progression-guide",
-    "name": "Rift Progression Guide",
+    "name": "Rift progression guide",
     "description": "Work through the six Rift areas in order, with what each boss drops, the Rift set bonus, and which Rift traps and bases to buy.",
     "url": "/guides/rift-progression",
     "published": "2026-12-30",
@@ -796,7 +796,7 @@
   },
   {
     "id": "floating-islands-guide",
-    "name": "Floating Islands Guide",
+    "name": "Floating Islands guide",
     "description": "Flying islands, catching the Wardens and Paragons, upgrading the Oculus, the Sky Palace and Empyrean Empress, and the Floating Islands traps.",
     "url": "/guides/floating-islands",
     "published": "2026-12-30",
@@ -812,7 +812,7 @@
   },
   {
     "id": "queso-canyon-guide",
-    "name": "Queso Canyon Guide",
+    "name": "Queso Canyon guide",
     "description": "Pumping Bland Queso, crafting hotter queso, collecting Nachore, catching Inferna, and building corks for Queso Geyser eruptions and Kalor'ignis.",
     "url": "/guides/queso-canyon",
     "published": "2026-12-30",
@@ -831,7 +831,7 @@
   },
   {
     "id": "furoma-rift-guide",
-    "name": "Furoma Rift Guide",
+    "name": "Furoma Rift guide",
     "description": "Collecting Enerchi, charging the Combat Droid, repairing batteries, crafting the Pagoda cheeses, and buying the Enerchi Induction Bases and MYNORCA.",
     "url": "/guides/furoma-rift",
     "published": "2026-12-30",
@@ -847,7 +847,7 @@
   },
   {
     "id": "sunken-city-guide",
-    "name": "Sunken City Guide",
+    "name": "Sunken City guide",
     "description": "Collecting oxygen, diving through the zones, crafting Fishy Fromage, catching Tritus, and buying the School of Sharks traps.",
     "url": "/guides/sunken-city",
     "published": "2026-12-30",
@@ -863,7 +863,7 @@
   },
   {
     "id": "folklore-forest-guide",
-    "name": "Folklore Forest Guide",
+    "name": "Folklore Forest guide",
     "description": "Run the Farm, Pond, and Table of Contents loop, buy the upgrades in order, catch the Mythweaver, and find your way through the Viceroy areas.",
     "url": "/guides/folklore-forest",
     "published": "2026-12-30",
@@ -886,7 +886,7 @@
   },
   {
     "id": "bountiful-beanstalk-guide",
-    "name": "Bountiful Beanstalk Guide",
+    "name": "Bountiful Beanstalk guide",
     "description": "Climbing the Beanstalk for Magic Beans, the Castle in the Clouds floors and their giants, noise and the loot multiplier, Beanster cheese, and the route to a Tall Vine and the Legendary KingBot.",
     "url": "/guides/bountiful-beanstalk",
     "sourceUrl": "https://mhwiki.hitgrab.com/wiki/index.php/Bountiful_Beanstalk",
@@ -903,7 +903,7 @@
   },
   {
     "id": "seasonal-garden-and-zugzwangs-tower-guide",
-    "name": "Seasonal Garden and Zugzwang's Tower Guide",
+    "name": "Seasonal Garden and Zugzwang's Tower guide",
     "description": "Collect the Key Shards, charge the amplifier, catch both Kings in the tower, and finish the Crystal Library research for Zurreal.",
     "url": "/guides/seasonal-garden-and-zugzwangs-tower",
     "published": "2026-12-30",
@@ -921,7 +921,7 @@
   },
   {
     "id": "sandtail-desert-guide",
-    "name": "Living Garden, Lost City, and Sand Dunes Guide",
+    "name": "Living Garden, Lost City, and Sand Dunes guide",
     "description": "Follow the Camembert chain through the normal and Twisted areas, craft essence for the Rift Detector, and catch Twisted Carmine.",
     "url": "/guides/sandtail-desert",
     "published": "2026-12-30",

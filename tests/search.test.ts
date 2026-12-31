@@ -173,7 +173,7 @@ describe('searchRecords', () => {
     ['getting started', 'MouseHunt Essentials Guide'],
     ['coming back', 'Returning Players'],
     // Asking for a kind of thing steers towards it.
-    ['vr guide', 'Valour Rift Guide'],
+    ['vr guide', 'Valour Rift guide'],
     ['fabled', 'Fabled'],
   ])('%p finds %p first', (query, expected) => {
     // Titles are compared with plain apostrophes, as the data has both kinds.
@@ -256,8 +256,8 @@ describe('more shorthand', () => {
   });
 
   test('"mopi guide" finds the guide first, not only the calculator', () => {
-    expect(titles('mopi guide', 1)).toEqual(['Moussu Picchu Guide']);
-    expect(titles('mopi', 6)).toContain('Moussu Picchu Guide');
+    expect(titles('mopi guide', 1)).toEqual(['Moussu Picchu guide']);
+    expect(titles('mopi', 6)).toContain('Moussu Picchu guide');
   });
 });
 
@@ -359,7 +359,7 @@ describe('location abbreviations', () => {
 
   test('an abbreviation also finds the guides and tools for the location', () => {
     expect(titles('bwr', 6)).toEqual(
-      expect.arrayContaining(['Bristle Woods Rift', 'Bristle Woods Rift Guide', 'Bristle Woods Rift sand calculator']),
+      expect.arrayContaining(['Bristle Woods Rift', 'Bristle Woods Rift guide', 'Bristle Woods Rift sand calculator']),
     );
   });
 

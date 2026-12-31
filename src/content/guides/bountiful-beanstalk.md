@@ -124,4 +124,4 @@ The [Bountiful Beanstalk Scroll Case](/items/bountiful-beanstalk-scroll-case-con
 
 ---
 
-*Built from the Viceroy section of the [Rank Progression Guide](/guides/rank-progression) and MHWiki's [Bountiful Beanstalk](https://mhwiki.hitgrab.com/wiki/index.php/Bountiful_Beanstalk) page. Shop prices are from the game's shop data, and drop rates are from [MHCT](https://www.mhct.win/).*
+*Built from the Viceroy section of the [Baron to Viceroy progression guide](/guides/rank-progression) and MHWiki's [Bountiful Beanstalk](https://mhwiki.hitgrab.com/wiki/index.php/Bountiful_Beanstalk) page. Shop prices are from the game's shop data, and drop rates are from [MHCT](https://www.mhct.win/).*

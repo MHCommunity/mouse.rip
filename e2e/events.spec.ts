@@ -66,3 +66,18 @@ test('the home page shows a running event with its areas', async ({ page }) => {
   const links = strip.locator('a[href^="/events/"]');
   expect(await links.count()).toBeGreaterThan(0);
 });
+
+test('an event page lists its limited edition items by year, and the items link back', async ({ page }) => {
+  await page.goto('/events/halloween');
+  const past = page.getByRole('region', { name: 'Limited edition items by year' });
+  await expect(past.getByRole('heading', { name: '2012' })).toBeVisible();
+  await expect(past.getByRole('link', { name: 'Terrifying Spider Trap' })).toHaveAttribute(
+    'href',
+    '/items/terrifying-spider-weapon',
+  );
+  await page.goto('/items/terrifying-spider-weapon');
+  await expect(page.getByRole('link', { name: 'More Halloween items by year' })).toHaveAttribute(
+    'href',
+    '/events/halloween#past-items',
+  );
+});

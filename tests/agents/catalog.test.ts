@@ -103,7 +103,7 @@ test('documents carry the sections their HTML pages show', () => {
     '## More references',
   ])
     expect(fortRox).toContain(heading);
-  expect(fortRox).toContain('[Fort Rox Guide](/guides/fort-rox)');
+  expect(fortRox).toContain('[Fort Rox guide](/guides/fort-rox)');
   expect(fortRox).toContain('[Fort Rox calculator](/fort-rox-calculator)');
   expect(fortRox).toContain('Baron/Baroness or higher');
 
@@ -168,7 +168,7 @@ test('item and mouse documents carry the sections the newer HTML pages added', (
   const ancientBox = body('/items/ancient-box-trap-weapon');
   expect(ancientBox).not.toContain('traps in the trap progression guide');
   expect(sectionOf(ancientBox, 'Mentioned in guides')).toContain(
-    '[Trap & Base Progression Guide](/guides/trap-progression) ([Forgotten](https://mouse.rip/guides/trap-progression#forgotten))',
+    '[Trap and base progression guide](/guides/trap-progression) ([Forgotten](https://mouse.rip/guides/trap-progression#forgotten))',
   );
 
   expect(body('/items/acronym-parts-crafting-item')).toContain(
@@ -195,13 +195,35 @@ test('item and mouse documents carry the sections the newer HTML pages added', (
     .filter((l) => l.startsWith('- ')))
     expect(line).toContain(', [catch rate](https://mouse.rip/catch-rate-estimator?');
   expect(sectionOf(body('/mice/aquos'), 'Mentioned in guides')).toContain(
-    "[King's Gauntlet Guide](/guides/kings-gauntlet) (",
+    "[King's Gauntlet guide](/guides/kings-gauntlet) (",
   );
 
   // Location pages list the guides that link to them, less the ones already under "Local guides and tools".
   const bazaar = sectionOf(body('/locations/bazaar'), 'Mentioned in guides');
-  expect(bazaar).toContain("[King's Gauntlet Guide](/guides/kings-gauntlet)");
+  expect(bazaar).toContain("[King's Gauntlet guide](/guides/kings-gauntlet)");
   const bristle = body('/locations/bristle-woods-rift');
   expect(sectionOf(bristle, 'Local guides and tools')).toContain('(/guides/bristle-woods-rift)');
   expect(sectionOf(bristle, 'Mentioned in guides')).not.toContain('(/guides/bristle-woods-rift)');
+});
+
+test('documents carry the map groups, mastery, past maps, and past sources the HTML pages show', () => {
+  const pages = catalogPages();
+  const body = (path: string) => pages.find((p) => p.path === path)!.body;
+  expect(body('/mice/m400')).toContain('## Where an M400 assignment can send you');
+  expect(body('/mice/elf')).toContain('## About its past maps');
+  expect(body('/mice/leprechaun')).toContain('Source: [MHWiki]');
+  expect(body('/locations/crystal-library')).toContain('## Mice the research assignments ask for');
+  expect(pages.some((p) => p.path.startsWith('/locations/') && p.body.includes('## Map groups'))).toBe(true);
+  expect(body('/items/halloween-treasure-chest-convertible')).toContain('## Maps that award it');
+  expect(body('/items/halloween-treasure-chest-convertible')).not.toContain('No source recorded');
+  expect(body('/reference/power-types/arcane')).toContain('## King’s Crowns mastery');
+  expect(body('/items/library-research-assignment-convertible')).toContain('/locations/crystal-library#research-tasks');
+  expect(body('/items/library-m400-assignment-convertible')).toContain('/mice/m400#m400-locations');
+  const halloween = body('/events/halloween');
+  expect(halloween).toContain('## Limited edition items by year');
+  expect(halloween).toContain('### 2012');
+  expect(halloween).toContain('[Terrifying Spider Trap](/items/terrifying-spider-weapon)');
+  expect(body('/items/terrifying-spider-weapon')).toContain(
+    '[More Halloween items by year](/events/halloween#past-items)',
+  );
 });

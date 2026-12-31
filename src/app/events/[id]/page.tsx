@@ -36,10 +36,12 @@ import {
   eventMaps,
   eventMice,
   eventMiceByPlace,
+  eventPastItems,
   eventShops,
 } from '@/lib/events';
 import { itemSlug, mouseSlug } from '@/lib/game-data';
 import { itemImageUrl, locationImageUrl, mouseImageUrl } from '@/lib/image-urls';
+import { pastSourceLabel } from '@/lib/past-sources';
 import { notFoundMetadata, ogCard, pageMetadata } from '@/seo';
 import { formatCount, truncateAtWord } from '@/utils';
 
@@ -85,6 +87,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
   const { places, unlisted } = eventMiceByPlace(event);
   const items = eventItems(event);
   const itemTotal = items.reduce((sum, group) => sum + group.items.length, 0);
+  const pastItems = eventPastItems(event);
   const shops = eventShops(event);
   const maps = eventMaps(event);
   const adventures = eventAdventures(event);
@@ -134,6 +137,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
           areas.length > 0 && ['areas', 'Areas'],
           mice.length > 0 && ['mice', formatCount(mice.length, 'mouse', 'mice')],
           itemTotal > 0 && ['items', formatCount(itemTotal, 'item')],
+          pastItems.length > 0 && ['past-items', 'Limited edition items by year'],
           shops.length > 0 && ['shops', shops.length === 1 ? 'Shop' : 'Shops'],
           adventures.length > 0 && ['adventures', 'Adventures'],
           maps.length > 0 && ['maps', 'Treasure maps'],
@@ -247,6 +251,47 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
                 </div>
               );
             })}
+          </div>
+        </section>
+      )}
+
+      {pastItems.length > 0 && (
+        <section className="mt-10" aria-labelledby="past-items">
+          <SectionHeading id="past-items">Limited edition items by year</SectionHeading>
+          <div className="mt-4 space-y-5">
+            {pastItems.map((entry) => (
+              <div key={entry.year ?? 'unknown'}>
+                <h3 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+                  {entry.year ?? 'Year not recorded'}
+                </h3>
+                <ul className="mt-2 space-y-2 text-sm/6">
+                  {entry.sources.map((record) => (
+                    <li key={record.items[0].type}>
+                      {record.items.map((item, index) => (
+                        <React.Fragment key={item.type}>
+                          {index > 0 && ', '}
+                          <Link href={`/items/${itemSlug(item.type)}`} className="source-link">
+                            {item.name}
+                          </Link>
+                        </React.Fragment>
+                      ))}
+                      <span className="text-(--muted)">
+                        : {record.hint}
+                        {record.source && (
+                          <>
+                            {' '}
+                            <a href={record.source} {...externalLink} className="link-quiet">
+                              {pastSourceLabel(record.source)}
+                              <span className="sr-only"> (opens in a new tab)</span>
+                            </a>
+                          </>
+                        )}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
         </section>
       )}

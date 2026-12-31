@@ -63,7 +63,7 @@ The goal here is the [Goliath Field Mouse](/mice/rift-field) and its [Raw Rift C
 3. Craft Resonator Cheese: 3 Riftgrass, 3 Rift Dust, 3 Magic Seeds, 1 Rift Curd, and 1 Ionized Salt make 3 (or 4 with a Magic Essence).
 4. Resonator Cheese attracts only the Goliath Field Mouse. He needs 75 Rift luck.
 
-The other mice here need 21 to 28 Rift luck. You won't have a Rift trap on your first visit, so the [Baron to Viceroy Progression Guide](/guides/rank-progression) uses the [Queso Fount Trap](/items/geyser-hydro-weapon) or [Overgrown Ember Stone Base](/items/queso-canyon-base) to collect the potions. You can also buy Riftiago potions with King's Credits.
+The other mice here need 21 to 28 Rift luck. You won't have a Rift trap on your first visit, so the [Baron to Viceroy progression guide](/guides/rank-progression) uses the [Queso Fount Trap](/items/geyser-hydro-weapon) or [Overgrown Ember Stone Base](/items/queso-canyon-base) to collect the potions. You can also buy Riftiago potions with King's Credits.
 
 Spend the Raw Rift Crystal on the [Crystal Tower](/items/crystal-tower-weapon) (4,900,000 gold), the trap that every later Rift weapon upgrades from or replaces. The Gnawnia Rift Trapsmith also sells the [Living Base](/items/living-base) for 899,000 gold and a list of Gnawnia Rift and Living Garden materials (10 Riftgrass, 10 Rift Dust, 10 Magic Seeds, 24 Magic Essence, 12 Aleth, 4 Ber, 2 Cynd, and 1 Dol Essence). The progression guide uses it for the [Twisted Carmine](/mice/twisted-carmine) adventure.
 
@@ -146,7 +146,7 @@ The Rift Blossom Branch upgrades the Enerchi Induction Base into the [Attuned En
 
 ## Bristle Woods Rift
 
-The [Bristle Woods Rift Guide](/guides/bristle-woods-rift) covers the chambers, the Ancient and Runic String Cheese, the Timesplit Obelisk, and the [Absolute Acolyte](/mice/rift-acolyte). The [Bristle Woods sand calculator](/bristle-woods-sand-calculator) works out the Acolyte chamber.
+The [Bristle Woods Rift guide](/guides/bristle-woods-rift) covers the chambers, the Ancient and Runic String Cheese, the Timesplit Obelisk, and the [Absolute Acolyte](/mice/rift-acolyte). The [Bristle Woods sand calculator](/bristle-woods-sand-calculator) works out the Acolyte chamber.
 
 Rift gear sold here:
 
@@ -162,7 +162,7 @@ Timesplit Runes are also sold here for 50 Clockwork Cogs and 50,000 gold each. K
 
 With the Chronometer, Rift Walker and Rift Stalker mice drop [Rift Distortion](/items/rift-temporal-distortion-stat-item). Trade 2,000 of them at the Bristle Woods Rift Cartographer for the [Valour Rift Map Piece](/items/rift-valour-map-piece), and go in at Archduke.
 
-The [Valour Rift Guide](/guides/valour-rift), [Valour Rift Upgrades, Simulators & FAQ](/guides/valour-rift-upgrades-and-simulators), and [Valour Rift Prestige Push](/guides/valour-rift-prestige-push) cover the tower, Ultimate Umbra runs, and upgrade order. The [Valour Rift floor tool](/valour-rift-floors) shows each floor's mice.
+The [Valour Rift guide](/guides/valour-rift), [Valour Rift upgrades, simulators, and FAQ](/guides/valour-rift-upgrades-and-simulators), and [Valour Rift advanced strategy and prestige push](/guides/valour-rift-prestige-push) cover the tower, Ultimate Umbra runs, and upgrade order. The [Valour Rift floor tool](/valour-rift-floors) shows each floor's mice.
 
 What you buy here:
 
@@ -184,7 +184,7 @@ What you buy here:
 | [Celestial Dissonance Trap](/items/celestial-dissonance-weapon) | 3,500 | 12% | 10 | Valour Rift |
 | [Chrome Celestial Dissonance Trap](/items/chrome-celestial-dissonance-weapon) | 4,750 | 15% | 13 | Upgrade of the Celestial Dissonance |
 
-The [Trap & Base Progression Guide](/guides/trap-progression#rift) treats the Multi-Crystal Laser, MYNORCA, and Derelict Airship as optional steps between the Crystal Tower and the Timesplit Dissonance Trap. Going straight from the Crystal Tower to the Timesplit Dissonance works if you pair it with the Chrome Slayer Aura and strong Rift charms in Bristle Woods Rift.
+The [Trap and base progression guide](/guides/trap-progression#rift) treats the Multi-Crystal Laser, MYNORCA, and Derelict Airship as optional steps between the Crystal Tower and the Timesplit Dissonance Trap. Going straight from the Crystal Tower to the Timesplit Dissonance works if you pair it with the Chrome Slayer Aura and strong Rift charms in Bristle Woods Rift.
 
 ### Bases
 
@@ -206,4 +206,4 @@ Every Rift charm in the Burroughs, Whisker Woods, Furoma, Bristle Woods, and Val
 
 ---
 
-*Mechanics from MHWiki's [Rift](https://mhwiki.hitgrab.com/wiki/index.php/Rift), [Gnawnia Rift](https://mhwiki.hitgrab.com/wiki/index.php/Gnawnia_Rift), [Burroughs Rift](https://mhwiki.hitgrab.com/wiki/index.php/Burroughs_Rift), [Whisker Woods Rift](https://mhwiki.hitgrab.com/wiki/index.php/Whisker_Woods_Rift), [Furoma Rift](https://mhwiki.hitgrab.com/wiki/index.php/Furoma_Rift), [Prestige Base](https://mhwiki.hitgrab.com/wiki/index.php/Prestige_Base), and [Adventure Book](https://mhwiki.hitgrab.com/wiki/index.php/Adventure_Book) pages. Shop prices, recipes, gear stats, and minlucks are from the game data on this site, and drop sources from MHCT. Strategy follows the [Baron to Viceroy Progression Guide](/guides/rank-progression) and [Trap & Base Progression Guide](/guides/trap-progression).*
+*Mechanics from MHWiki's [Rift](https://mhwiki.hitgrab.com/wiki/index.php/Rift), [Gnawnia Rift](https://mhwiki.hitgrab.com/wiki/index.php/Gnawnia_Rift), [Burroughs Rift](https://mhwiki.hitgrab.com/wiki/index.php/Burroughs_Rift), [Whisker Woods Rift](https://mhwiki.hitgrab.com/wiki/index.php/Whisker_Woods_Rift), [Furoma Rift](https://mhwiki.hitgrab.com/wiki/index.php/Furoma_Rift), [Prestige Base](https://mhwiki.hitgrab.com/wiki/index.php/Prestige_Base), and [Adventure Book](https://mhwiki.hitgrab.com/wiki/index.php/Adventure_Book) pages. Shop prices, recipes, gear stats, and minlucks are from the game data on this site, and drop sources from MHCT. Strategy follows the [Baron to Viceroy progression guide](/guides/rank-progression) and [Trap and base progression guide](/guides/trap-progression).*

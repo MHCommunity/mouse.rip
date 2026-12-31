@@ -42,7 +42,8 @@ import { getItemSources, partText, recipes } from '../item-sources';
 import { mapName } from '../map-names';
 import { adventureTypesFor, onSiteGuidesFor, powerRank, recipeUnlocksFor } from '../mouse-extras';
 import { isRetiredMap } from '../mouse-maps';
-import { archiveSightings, pastSources } from '../past-sources';
+import { archiveSightings, pastSourceLabel, pastSources } from '../past-sources';
+import { eventPath, getEvent } from '../event-records';
 import {
   bestPowerTypes,
   descriptionToParagraphs,
@@ -102,6 +103,13 @@ import { itemTypeTableMarkdown } from '../item-table-markdown';
 import { highestPowerMarkdown, mouseFilterLinksMarkdown } from '../mice-filters-markdown';
 import { eventPages } from '../events-markdown';
 import { itemTools } from '../item-tools';
+import {
+  chestPastMapsMarkdown,
+  mouseNoteMarkdown,
+  mouseUpstreamMarkdown,
+  powerTypeMasteryMarkdown,
+} from '../upstream-markdown';
+import { LIBRARY_ENVELOPES, pastMapsForChest } from '../upstream-data';
 
 export { list };
 
@@ -340,7 +348,7 @@ function mousePage(m: Mouse): Page {
                 return setup(r)! + (rate ? ', ' + link('catch rate', origin + rate.href) : '');
               }),
             )
-          : '## Where to find it\n\n' + specialHunt(m)),
+          : join('## Where to find it', specialHunt(m), mouseNoteMarkdown(m.type))),
       '## What it drops\n\n' +
         (drops.length
           ? list(drops.map((r) => link(r.name, r.slug ? '/items/' + r.slug : undefined) + ': ' + dropText(r)))
@@ -359,6 +367,7 @@ function mousePage(m: Mouse): Page {
           ),
           best && link('Plan a map with this mouse', origin + '/map-planner?mice=' + m.type),
         ),
+      mouseUpstreamMarkdown(m, maps),
       section(
         'Catching it unlocks',
         unlocks.map(
@@ -439,6 +448,7 @@ function itemPage(item: GameItem): Page {
   const src = getItemSources(type);
   const { hunts, pastHunts, contents, packRewards, effect, mapRelations } = itemDetails(item);
   const past = pastSources.get(type);
+  const pastEvent = past?.event ? getEvent(past.event) : undefined;
   const old = archiveSightings.get(type);
   const egg = springEggs.get(type);
   const quest = adventure(item);
@@ -509,7 +519,14 @@ function itemPage(item: GameItem): Page {
   const notes = [
     historicalSources[type],
     pastMapSource(item),
-    past && link(past.hint, past.source),
+    past &&
+      [
+        past.hint,
+        past.source && link(pastSourceLabel(past.source), past.source),
+        pastEvent && link('More ' + pastEvent.name + ' items by year', eventPath(pastEvent) + '#past-items'),
+      ]
+        .filter(Boolean)
+        .join(' '),
     old &&
       old.name +
         ': ' +
@@ -524,6 +541,7 @@ function itemPage(item: GameItem): Page {
     !item.obtain_hint &&
     !research &&
     !mapRelations.length &&
+    !pastMapsForChest(type).length &&
     !quest &&
     !title &&
     !egg &&
@@ -599,9 +617,16 @@ function itemPage(item: GameItem): Page {
           .filter(Boolean)
           .join('. ') + '.',
       research &&
-        [research.name + ': ' + research.assignments.map(itemLink).join(', ') + '.', assignmentNotes[type]]
+        [
+          research.name + ': ' + research.assignments.map(itemLink).join(', ') + '.',
+          assignmentNotes[type],
+          (LIBRARY_ENVELOPES as readonly string[]).includes(type) &&
+            link('Mice the research assignments ask for', '/locations/crystal-library#research-tasks'),
+        ]
           .filter(Boolean)
           .join(' '),
+      (type === 'library_m400_research_quest_item' || type === 'library_m400_assignment_convertible') &&
+        link('Where an M400 assignment can send you', '/mice/m400#m400-locations'),
       egg && 'Spring Egg Hunt: ' + eggText(egg),
       cleanDescription(item.obtain_hint ?? ''),
       itemSet &&
@@ -637,6 +662,7 @@ function itemPage(item: GameItem): Page {
         ),
         ...mapRelations.map((r) => r.map.name + ': ' + [itemLink(r.scrollCase), ...r.chests.map(itemLink)].join(', ')),
       ]),
+      chestPastMapsMarkdown(type),
       effect,
       section(
         'Recorded contents',
@@ -895,7 +921,8 @@ export function catalogPages(): Page[] {
     'spring-egg-hunt': springEggHunt(),
   };
   for (const r of referencePages) add(r.href, r.name, join(r.description, reference[r.slug]));
-  for (const p of powerPages) add(p.href, p.name, join(p.description, powerPage(p.slug)));
+  for (const p of powerPages)
+    add(p.href, p.name, join(p.description, powerPage(p.slug), powerTypeMasteryMarkdown(p.slug)));
   for (const page of pages) {
     if (/^\/(items|mice|groups|locations|regions|reference)(\/|$)/.test(page.path))
       page.meta = { snapshot_date: snapshot.date, data_source: api + '/docs', ...page.meta };

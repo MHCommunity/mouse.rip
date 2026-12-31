@@ -94,7 +94,7 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
   const spec = calculators.get(tool);
   check(spec);
   const inputs = new Set(new URLSearchParams(spec[0]).keys());
-  if (tool === 'rank-up-calculator') for (const key of ['target', ...RANK_UP_TRAP]) inputs.add(key);
+  if (tool === 'rank-up-calculator') for (const key of ['target', 'bosses', ...RANK_UP_TRAP]) inputs.add(key);
   if (tool === 'valour-rift-simulator') for (const key of VALOUR_RIFT_OPTIONS) inputs.add(key);
   if (tool === 'sunken-city-calculator') inputs.add('charm');
   if (tool === 'item-farming-planner') for (const key of ['weapon', 'base', 'charm', 'charms']) inputs.add(key);
@@ -255,6 +255,7 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
       const result = rankUp(titles, { currentIndex: 0, targetIndex, progress: '', exactWisdom: String(wisdom) });
       const hunts = perHunt ? Math.ceil(result.needed / Number(perHunt)) : 0;
       check(Number.isSafeInteger(hunts));
+      check(!q.has('bosses') || (q.get('bosses') === '1' && RANK_UP_TRAP.some((key) => q.has(key))));
       const spots: string[] = [];
       if (RANK_UP_TRAP.some((key) => q.has(key))) {
         await prepareGameData(['catch-rate.json']);
@@ -278,6 +279,7 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
               title: result.current.id,
               needed: result.needed,
               targetName: result.target?.name,
+              bosses: q.has('bosses'),
             }),
           ),
         );

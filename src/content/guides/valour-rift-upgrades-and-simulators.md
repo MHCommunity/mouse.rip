@@ -1,4 +1,4 @@
-Extra data and notes for [Valour Rift](/locations/valour-rift), meant to be read alongside the [Baron to Viceroy Progression Guide](/guides/rank-progression) and the main [Valour Rift Guide](/guides/valour-rift).
+Extra data and notes for [Valour Rift](/locations/valour-rift), meant to be read alongside the [Baron to Viceroy progression guide](/guides/rank-progression) and the main [Valour Rift guide](/guides/valour-rift).
 
 ## Valour Rift upgrade order
 
@@ -37,7 +37,7 @@ The mouse.rip simulator takes the same inputs as Re's sim below, and its "Chance
 - **Str. Step**: String Stepping augmentation, on or off.
 - **Bail Flr**: the floor where you plan to retreat. Leave this high unless you're simulating a retreat right after a Shade/TE. In that case, set it to the floor *after* that mouse.
 
-**Stats on the right-hand side:** your Power and Luck values for each stage. Upgrade levels and what each gives are in the [Valour Rift Guide](/guides/valour-rift#upgrades-and-augmentations).
+**Stats on the right-hand side:** your Power and Luck values for each stage. Upgrade levels and what each gives are in the [Valour Rift guide](/guides/valour-rift#upgrades-and-augmentations).
 
 - **EC**: Shade / Total Eclipse floor
 - **Lap 1**: floors 1–7

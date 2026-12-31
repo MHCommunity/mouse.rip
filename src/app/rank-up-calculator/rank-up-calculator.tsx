@@ -41,9 +41,11 @@ interface Entries {
   perhunt: string;
   /** The hunter's trap, as the catch rate estimator's parameters, for ranking places by wisdom. */
   trap: string;
+  /** '1' to rank stages with only one mouse, such as bosses, too. */
+  bosses: string;
 }
 
-const KEYS = ['title', 'target', 'progress', 'wisdom', 'mouse', 'perhunt', 'trap'] as const;
+const KEYS = ['title', 'target', 'progress', 'wisdom', 'mouse', 'perhunt', 'trap', 'bosses'] as const;
 const STORAGE_KEY = 'mouse.rip:rank-up-calculator';
 
 function writeAddress(entries: Entries) {
@@ -138,6 +140,7 @@ export function RankUpCalculator({
     mouse: '',
     perhunt: '',
     trap: '',
+    bosses: '',
     ...initial,
   }));
   const titleIndex = (id: string) => titles.findIndex((title) => title.id === id);
@@ -195,6 +198,7 @@ export function RankUpCalculator({
       mouse: '',
       perhunt: '',
       trap: '',
+      bosses: '',
     });
     try {
       window.localStorage.removeItem(STORAGE_KEY);
@@ -504,6 +508,8 @@ export function RankUpCalculator({
           targetName={target?.name}
           trap={entries.trap}
           onTrap={(trap) => change({ trap })}
+          bosses={entries.bosses === '1'}
+          onBosses={(bosses) => change({ bosses: bosses ? '1' : '' })}
           onUse={(perHunt) => {
             change({ perhunt: String(perHunt) });
             document.getElementById('results')?.scrollIntoView({ block: 'nearest' });

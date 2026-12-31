@@ -1,4 +1,4 @@
-Cat's trap upgrade path, adapted from Zafiast's Traps and Bases 2.0 guide and meant to go alongside the [Baron to Viceroy Progression Guide](/guides/rank-progression).
+Cat's trap upgrade path, adapted from Zafiast's Traps and Bases 2.0 guide and meant to go alongside the [Baron to Viceroy progression guide](/guides/rank-progression).
 
 If you're a returning player, your old Limited Edition traps might still beat some of these. Enter them in the [catch rate estimator](/catch-rate-estimator) to compare.
 
@@ -211,7 +211,7 @@ Ember Prison Core Trap is one of the cheapest strong traps you can bring into [F
 
 You can get the Fan Base for free by liking the MouseHunt Facebook page or claiming it on the MouseHunt website.
 
-The Labyrinth Base is strictly for the [Labyrinth](/locations/labyrinth). You can buy it after your first run by doing a Treasury run with 15–49 Treasury clues (see the [Labyrinth & Zokor guide](/guides/labyrinth-and-zokor)), or skip it altogether if you're boosting your catch rate with auras and strong charms.
+The Labyrinth Base is strictly for the [Labyrinth](/locations/labyrinth). You can buy it after your first run by doing a Treasury run with 15–49 Treasury clues (see the [Labyrinth and Zokor guide](/guides/labyrinth-and-zokor)), or skip it altogether if you're boosting your catch rate with auras and strong charms.
 
 The Prestige Base route isn't as popular as it used to be now that the Refractor base line is stronger.
 

@@ -21,6 +21,7 @@ import {
   type PlannerData,
 } from '@/lib/map-plan';
 import { MIN_SAMPLE, expectedWisdom, huntsFor, openPlaces, wisdomSpots, type WisdomPlace } from '@/lib/wisdom-spots';
+import { wisdomPlaces } from '@/lib/wisdom-places';
 
 const catalog = buildCatalog(raw as unknown as RawCatchRateData);
 const everywhere: WisdomPlace[] = catalog.locations.map(({ id, name }) => ({ id, name }));
@@ -135,6 +136,25 @@ describe('wisdomSpots', () => {
   test('a power type the mice ignore earns nothing', () => {
     const none = trapFromQuery('type=parental&power=5000&luck=20');
     expect(wisdomSpots(catalog, none, [{ id: 'meadow', name: 'Meadow' }])).toEqual([]);
+  });
+
+  test('leaves out stages with only one mouse, such as bosses, unless asked', () => {
+    // Recruits can visit the Great Winter Hunt areas, and the Ice Fortress boss would top the list.
+    const titles = ['novice', 'recruit'];
+    const open = openPlaces(wisdomPlaces(), titles, 'recruit');
+    const starter = trapFromQuery('weapon=500_pound_spiked_crusher_weapon&base=wooden_base_with_target');
+    const shown = wisdomSpots(catalog, starter, open);
+    expect(shown.length).toBeGreaterThan(0);
+    expect(shown.some((spot) => spot.singleMouse)).toBe(false);
+    expect(shown.some((spot) => spot.place.id === 'winter_hunt_fortress' && spot.stage === 'Boss')).toBe(false);
+    const withBosses = wisdomSpots(catalog, starter, open, { bosses: true });
+    expect(withBosses[0].singleMouse).toBe(true);
+    expect(withBosses[0].wisdom).toBeGreaterThan(shown[0].wisdom);
+    // A location with one stage and one mouse isn't a boss fight.
+    for (const spot of withBosses.filter((spot) => spot.singleMouse))
+      expect(
+        new Set(catalog.populations.filter((p) => p.location === spot.place.id).map((p) => p.stage)).size,
+      ).toBeGreaterThan(1);
   });
 
   test('a stronger trap earns at least as much wisdom', () => {

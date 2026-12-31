@@ -138,7 +138,7 @@ Check your setup in the [catch rate estimator](/catch-rate-estimator) and on the
 
 The Danger zones and the Lair of the Ancients, with minlucks up to 186, are where a stronger trap matters most.
 
-The [Trap & Base Progression Guide](/guides/trap-progression) treats the shark traps as optional, since the Queso Fount Trap from the Queso Geyser is stronger than the School of Sharks for less and works in more places. The rank guide still lists the Chrome School of Sharks Trap among the traps to buy at Archduke.
+The [Trap and base progression guide](/guides/trap-progression) treats the shark traps as optional, since the Queso Fount Trap from the Queso Geyser is stronger than the School of Sharks for less and works in more places. The rank guide still lists the Chrome School of Sharks Trap among the traps to buy at Archduke.
 
 ### Bases
 
@@ -163,7 +163,7 @@ If you have more of one material than the others, the shop trades 90 of it, a Sa
 
 ## Order of play
 
-The Sunken City is optional for rank. The Count section of the [Baron to Viceroy Progression Guide](/guides/rank-progression) lists it as something to finish while you collect points for Duke:
+The Sunken City is optional for rank. The Count section of the [Baron to Viceroy progression guide](/guides/rank-progression) lists it as something to finish while you collect points for Duke:
 
 1. Dock and hunt standard cheese until you have enough canisters for a first dive.
 2. Dive and collect materials, then craft Fishy Fromage and collect oxygen with it.
@@ -176,4 +176,4 @@ The [Sunken City Scroll Case](/items/sunken-city-scroll-case-convertible) costs 
 
 ---
 
-*Mechanics from MHWiki's [Sunken City](https://mhwiki.hitgrab.com/wiki/index.php/Sunken_City) page and the game's item descriptions. Minlucks, attraction rates, and loot are from the game and MHCT data. Strategy follows the [Baron to Viceroy Progression Guide](/guides/rank-progression) and the [Trap & Base Progression Guide](/guides/trap-progression).*
+*Mechanics from MHWiki's [Sunken City](https://mhwiki.hitgrab.com/wiki/index.php/Sunken_City) page and the game's item descriptions. Minlucks, attraction rates, and loot are from the game and MHCT data. Strategy follows the [Baron to Viceroy progression guide](/guides/rank-progression) and the [Trap and base progression guide](/guides/trap-progression).*

@@ -5,6 +5,7 @@ import { GameImage } from '@/components/game-image';
 import { itemPath } from '@/lib/crafting';
 import { itemImageUrl } from '@/lib/image-urls';
 import { libraryResearch, researchEnvelopes, researchQuests, assignmentNotes } from '@/lib/research-assignments';
+import { LIBRARY_ENVELOPES } from '@/lib/upstream-data';
 import { formatNumber } from '@/utils';
 
 export function LibraryResearch() {
@@ -118,10 +119,19 @@ export function ResearchSource({ type }: { type: string }) {
           to start the hunt.
         </p>
       )}
-      {type === 'library_m400_research_quest_item' && (
-        <Link className="source-link" href="/mice/m400">
-          Hunting M400
-        </Link>
+      {(LIBRARY_ENVELOPES as readonly string[]).includes(type) && (
+        <p className="mt-2">
+          <Link className="source-link" href="/locations/crystal-library#research-tasks">
+            Mice the research assignments ask for
+          </Link>
+        </p>
+      )}
+      {(type === 'library_m400_research_quest_item' || type === 'library_m400_assignment_convertible') && (
+        <p className="mt-2">
+          <Link className="source-link" href="/mice/m400#m400-locations">
+            Where an M400 assignment can send you
+          </Link>
+        </p>
       )}
     </div>
   );

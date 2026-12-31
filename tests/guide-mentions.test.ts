@@ -66,12 +66,12 @@ describe('parseGuideLinks', () => {
 describe('indexGuideMentions', () => {
   test('lists each guide once per page, with every section that mentions it', () => {
     const index = indexGuideMentions([
-      { slug: 'fort-rox', name: 'Fort Rox Guide', href: '/guides/fort-rox', body },
+      { slug: 'fort-rox', name: 'Fort Rox guide', href: '/guides/fort-rox', body },
       { slug: 'other', name: 'Other Guide', href: '/guides/other', body: '[Gouda](/items/gouda-cheese)' },
     ]);
     expect(index.get('items/gouda-cheese')).toEqual([
       {
-        guide: { slug: 'fort-rox', name: 'Fort Rox Guide', href: '/guides/fort-rox' },
+        guide: { slug: 'fort-rox', name: 'Fort Rox guide', href: '/guides/fort-rox' },
         sections: [
           { id: 'fort-rox-basics', title: 'Fort Rox basics' },
           { id: 'the-meadow-loop', title: 'The Meadow loop' },
@@ -98,7 +98,7 @@ describe('the on-site guides', () => {
 
   test('the trap progression guide mentions the RhinoBot under Physical', () => {
     expect(guideMentions('items', 'rhinobot-weapon')).toContainEqual({
-      guide: { slug: 'trap-progression', name: 'Trap & Base Progression Guide', href: '/guides/trap-progression' },
+      guide: { slug: 'trap-progression', name: 'Trap and base progression guide', href: '/guides/trap-progression' },
       sections: expect.arrayContaining([{ id: 'physical', title: 'Physical' }]),
     });
   });

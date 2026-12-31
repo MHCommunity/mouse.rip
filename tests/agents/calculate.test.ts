@@ -118,6 +118,16 @@ test('a trap lists the best places to earn wisdom', async () => {
   expect(rows.join(' ')).not.toContain('](/');
 });
 
+test('the wisdom ranking takes stages with only one mouse only with bosses=1', async () => {
+  const trap = 'wisdom=0&weapon=500_pound_spiked_crusher_weapon&base=wooden_base_with_target';
+  const rows = await calculate('rank-up-calculator', new URLSearchParams(trap));
+  expect(rows.join(' ')).not.toContain('Ice Fortress (Boss)');
+  const bosses = await calculate('rank-up-calculator', new URLSearchParams(trap + '&bosses=1'));
+  expect(bosses[1]).toStartWith('Ice Fortress (Boss)');
+  await expect(calculate('rank-up-calculator', new URLSearchParams(trap + '&bosses=0'))).rejects.toThrow(InvalidInput);
+  await expect(calculate('rank-up-calculator', new URLSearchParams('wisdom=0&bosses=1'))).rejects.toThrow(InvalidInput);
+});
+
 test('a whole map of 40 mice plans in one calculation', async () => {
   const mice = Array.from({ length: 40 }, (_, i) => ['white', 'grey', 'brown', 'acolyte', 'glazed'][i % 5]).join(',');
   expect((await calculate('map-planner', new URLSearchParams('mice=' + mice))).join(' ')).toContain('Glazy Mouse');

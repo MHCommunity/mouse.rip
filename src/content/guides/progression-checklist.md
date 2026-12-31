@@ -1,4 +1,4 @@
-For details on each step, see the [Baron to Viceroy Progression Guide](/guides/rank-progression).
+For details on each step, see the [Baron to Viceroy progression guide](/guides/rank-progression).
 
 ## Baron
 

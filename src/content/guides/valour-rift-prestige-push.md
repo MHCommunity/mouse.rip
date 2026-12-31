@@ -1,4 +1,4 @@
-Advanced [Valour Rift](/locations/valour-rift) strategy, first shared on the MouseHunt Discord. If you're new to the area, start with the [Valour Rift Guide](/guides/valour-rift) and [Valour Rift Upgrades, Simulators & FAQ](/guides/valour-rift-upgrades-and-simulators).
+Advanced [Valour Rift](/locations/valour-rift) strategy, first shared on the MouseHunt Discord. If you're new to the area, start with the [Valour Rift guide](/guides/valour-rift) and [Valour Rift upgrades, simulators, and FAQ](/guides/valour-rift-upgrades-and-simulators).
 
 ## Comparing climbing performance
 
