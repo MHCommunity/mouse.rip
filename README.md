@@ -36,13 +36,13 @@ Check lint, formatting, types, unit tests, and the catch rate package.
 
 Run `bun run format` to apply formatting and `bun run build` to generate production pages.
 
-For custom social cards on mouse, item, group, location, and tool pages, set `OG_CARD_SECRET` to the same long random string at build time and in the deployed Worker. If you deploy from your own machine, `.env.local` covers both. The `/og/card` route only draws cards for signed links. Without a secret, production pages use the site-wide card and `bun run dev` signs links with a development key.
+For custom social cards, set `OG_CARD_SECRET` to the same long random string for the build and the deployed Worker. For local deploys, `.env.local` covers both. The `/og/card` route accepts only signed links. Without a secret, production uses the site-wide card and `bun run dev` signs links with a development key.
 
 ## Shared catch rate package
 
-The site imports the [catch rate engine](src/lib/catch-rate/README.md) directly from source. MouseHunt Improved bundles the same engine from the `mousehunt-catch-rate` package. Both use their own game data.
+mouse.rip imports the [catch rate engine](src/lib/catch-rate/README.md) from source. MouseHunt Improved bundles `mousehunt-catch-rate`. Each supplies its own game data.
 
-Run `bun run pack:catch-rate` from the repo root with Node.js 22.12 or newer and npm installed. It compiles the engine, packs the JavaScript and declarations, then installs the archive offline in a temporary directory. It type-checks a consumer and runs it with Node and Bun. The verified archive lands in `build/catch-rate/`. This check also runs as part of `bun run check`.
+Run `bun run pack:catch-rate` from the repo root with Node.js 22.12 or newer and npm installed. It builds the package, installs it offline in a temporary directory, then type-checks and runs a sample consumer with Node and Bun. Find the verified archive in `build/catch-rate/`. This also runs during `bun run check`.
 
 For the first release, run `bun run check` on the release commit and review the archive contents. Sign in to npm with two-factor authentication and publish the verified archive using `npm publish ./build/catch-rate/mousehunt-catch-rate-<version>.tgz --access public`, substituting the package version. Configure [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) for `MHCommunity/mouse.rip` and `publish-catch-rate.yml` with permission to publish directly.
 
@@ -80,7 +80,7 @@ In Cloudflare Workers Logs, filter by `$workers.scriptVersion.id` and group by `
 
 ## Design
 
-With the development server running, open the [style guide](http://localhost:3000/style-guide) for the Wild Rose palette, type, and writing rules, or [try the component guide](http://localhost:3000/style-guide/components) for working examples and copyable imports. Both pages are public. We omit them from the sitemap, search, and navigation and ask search engines to skip them.
+The [style guide](http://localhost:3000/style-guide) covers the Wild Rose palette, type, and writing rules. The [component guide](http://localhost:3000/style-guide/components) has live examples and imports. Both are public, marked noindex, and omitted from the sitemap, search, and navigation.
 
 `src/components/ui` holds the five shadcn/ui components the pages use: button, input, native select, popover, and table. Add another only when a page needs it.
 
@@ -114,7 +114,7 @@ The weekly **Update Data** workflow tests the refreshed data, uploads missing ar
 
 ## Discussion and feedback
 
-To suggest a change, open an issue or a pull request. For questions or suggestions, you can also use the `#community-tools` channel on the [MouseHunt Community Discord](https://discord.gg/Z9sxnD5reB/) server.
+Open an issue or pull request, or ask in `#community-tools` on the [MouseHunt Community Discord](https://discord.gg/Z9sxnD5reB/).
 
 ## License
 

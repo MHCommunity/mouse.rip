@@ -10,7 +10,7 @@ Import the subpaths you need. There is no default entry point.
 
 ## One mouse
 
-You only need the trap's effectiveness, power, and luck, plus the mouse's power. Pass effectiveness as a multiplier (1 for 100%). The catch rate is a fraction from 0 to 1.
+Pass the trap’s effectiveness (1 for 100%), power, and luck, then the mouse’s power. The result is the chance of a catch given attraction, from 0 to 1.
 
 ```js
 import { catchRate, minluck } from 'mousehunt-catch-rate/engine';
