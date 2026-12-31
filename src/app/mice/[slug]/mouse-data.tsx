@@ -90,11 +90,13 @@ function AttractionTable({
   rows,
   showLocation,
   showCheese,
+  stageByCheese,
   catchRateLink,
 }: {
   rows: AttractionRow[];
   showLocation: boolean;
   showCheese: boolean;
+  stageByCheese: boolean;
   catchRateLink?: CatchRateLinkFor;
 }) {
   // Most mice are only attracted in one place, often only with a charm; columns
@@ -112,28 +114,28 @@ function AttractionTable({
         <TableHeader className="text-left text-xs text-muted-foreground">
           <tr>
             {showLocation && (
-              <th scope="col" className="px-3 py-2 font-medium sm:px-4">
+              <th scope="col" className="px-1.5 py-2 font-medium sm:px-4">
                 Location
               </th>
             )}
             {showCheese && (
-              <th scope="col" className="px-3 py-2 font-medium sm:px-4">
+              <th scope="col" className="px-1.5 py-2 font-medium sm:px-4">
                 Cheese
               </th>
             )}
             {showCharm && (
-              <th scope="col" className={clsx('px-3 py-2 font-medium sm:px-4', showCheese && 'hidden sm:table-cell')}>
+              <th scope="col" className={clsx('px-1.5 py-2 font-medium sm:px-4', showCheese && 'hidden sm:table-cell')}>
                 Charm
               </th>
             )}
-            <th scope="col" className="px-3 py-2 text-right font-medium sm:px-4">
+            <th scope="col" className="px-1.5 py-2 text-right font-medium sm:px-4">
               Share of attractions
             </th>
-            <th scope="col" className="hidden px-3 py-2 text-right font-medium sm:table-cell sm:px-4">
+            <th scope="col" className="hidden px-1.5 py-2 text-right font-medium sm:table-cell sm:px-4">
               Sample
             </th>
             {showLinks && (
-              <th scope="col" className="px-3 py-2 sm:px-4">
+              <th scope="col" className="px-1.5 py-2 sm:px-4">
                 <span className="sr-only">Catch rate</span>
               </th>
             )}
@@ -143,15 +145,15 @@ function AttractionTable({
           {rows.map((row, index) => (
             <tr key={`${row.location}-${row.stage}-${row.cheese}-${row.charm}-${index}`}>
               {showLocation && (
-                <td className="px-3 py-2 align-top sm:px-4">
+                <td className="min-w-18 px-1.5 py-2 align-top wrap-anywhere sm:px-4">
                   <LocationCell location={row.location} stage={row.stage} />
                   <StageNote row={row} />
                 </td>
               )}
               {showCheese && (
-                <td className="px-3 py-2 align-top sm:px-4">
+                <td className="min-w-18 px-1.5 py-2 align-top wrap-anywhere sm:px-4">
                   <CheeseCell cheese={row.cheese} />
-                  {!showLocation && row.stage && (
+                  {stageByCheese && row.stage && (
                     <>
                       <span className="text-zinc-600 dark:text-zinc-400"> ({row.stage})</span>
                       <StageNote row={row} />
@@ -166,18 +168,18 @@ function AttractionTable({
               {showCharm && (
                 <td
                   className={clsx(
-                    'px-3 py-2 align-top text-zinc-700 sm:px-4 dark:text-zinc-300',
+                    'px-1.5 py-2 align-top text-zinc-700 sm:px-4 dark:text-zinc-300',
                     showCheese && 'hidden sm:table-cell',
                   )}
                 >
                   {row.charm ?? <span className="text-zinc-500 dark:text-zinc-400">None</span>}
                 </td>
               )}
-              <td className="px-3 py-2 cell-figure sm:px-4">
+              <td className="px-1.5 py-2 cell-figure sm:px-4">
                 {formatAttractionRate(row.rate)}
                 {row.inferredFromCharm && <small className="block text-(--muted)">Inferred from charm hunts</small>}
                 {/* On phones the Sample column is hidden, so the sample rides under the rate. */}
-                <span className="cell-note whitespace-nowrap">
+                <span className="cell-note">
                   {row.total_hunts ? formatCount(row.total_hunts, 'attraction') : 'No count'}
                 </span>
               </td>
@@ -185,13 +187,13 @@ function AttractionTable({
                 {row.total_hunts ? formatNumber(row.total_hunts) : <span title="Hunt count unavailable">—</span>}
               </td>
               {showLinks && (
-                <td className="px-3 py-2 text-right align-top sm:px-4">
+                <td className="px-1.5 py-2 text-right align-top sm:px-4">
                   {links[index] && (
                     <Link
                       href={links[index].href}
                       title={links[index].label}
                       aria-label={`Catch rate in ${huntName(row)}`}
-                      className="text-sm source-link whitespace-nowrap"
+                      className="text-xs source-link min-[360px]:whitespace-nowrap sm:text-sm"
                     >
                       Catch rate
                     </Link>
@@ -368,9 +370,12 @@ export function MouseData({
   const locations = new Set(attractionRows.map((row) => row.location));
   const onlyLocation = locations.size === 1 ? attractionRows[0].location : null;
   const lootArea = onlyLocation && (lookup.location as Record<string, string>)[onlyLocation.toLowerCase()];
-  // A stage rides beside the cheese, so the cheese column only folds away without one.
+  const first = attractionRows[0];
+  const onlyStage = onlyLocation && first.stage && attractionRows.every((row) => row.stage === first.stage);
+  // At a single location, different stages still need a column beside the cheese.
+  const stageByCheese = Boolean(onlyLocation && !onlyStage && attractionRows.some((row) => row.stage));
   const cheeses = new Set(attractionRows.map((row) => row.cheese));
-  const onlyCheese = cheeses.size === 1 && attractionRows.every((row) => !row.stage) ? attractionRows[0].cheese : null;
+  const onlyCheese = cheeses.size === 1 && !stageByCheese ? first.cheese : null;
   // A mouse caught in one place drops everything there, so the column would repeat on every row.
   const dropLocations = new Set(drops.flatMap((row) => row.locations));
   const onlyDropLocation = dropLocations.size === 1 ? drops[0].locations[0] : null;
@@ -390,7 +395,7 @@ export function MouseData({
               {onlyLocation && (
                 <>
                   {' '}
-                  in <LocationCell location={onlyLocation} />
+                  in <LocationCell location={onlyLocation} stage={onlyStage ? first.stage : undefined} />
                 </>
               )}
               {onlyCheese && (
@@ -399,7 +404,7 @@ export function MouseData({
                   with <CheeseCell cheese={onlyCheese} />
                 </>
               )}
-              .
+              .{onlyStage && <StageNote row={first} />}
             </p>
           )}
 
@@ -417,6 +422,7 @@ export function MouseData({
                   rows={attractionRows}
                   showLocation={!onlyLocation}
                   showCheese={!onlyCheese}
+                  stageByCheese={stageByCheese}
                   catchRateLink={catchRateLink}
                 />
               </div>

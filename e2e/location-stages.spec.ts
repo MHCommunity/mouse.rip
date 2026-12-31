@@ -107,3 +107,19 @@ test('large text keeps travel requirements and mouse stats on screen', async ({ 
     expect(badge!.y).toBeGreaterThanOrEqual(name!.y + name!.height);
   }
 });
+
+test('a shared stage appears once and still travels with each bait', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 720 });
+  await page.goto('/mice/dawn-guardian');
+  const spots = page.locator('#attraction').locator('..');
+  await expect(spots.getByText(/Stay on Arcane for Dawn Dust/)).toHaveCount(1);
+  await expect(spots.locator('tbody')).not.toContainText('(Dawn)');
+  const link = spots.getByRole('link', { name: 'Catch rate in Fort Rox (Dawn) with Crescent Cheese' });
+  await expect(link).toHaveAttribute('href', /[?&]stage=Dawn/);
+  await expect(link).toHaveAttribute('href', /[?&]target=dawn_guardian/);
+
+  await page.goto('/mice/white');
+  const table = spots.getByRole('table');
+  await expect(table.getByRole('link', { name: 'Catch rate in Town of Gnawnia with Cheddar Cheese' })).toBeVisible();
+  expect(await table.evaluate((el) => el.scrollWidth <= el.parentElement!.clientWidth)).toBe(true);
+});
