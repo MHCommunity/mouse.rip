@@ -19,7 +19,11 @@ test('the mechanics Markdown matches the page', async ({ request }) => {
 });
 
 for (const [path, heading, text] of [
-  ['/guides/treasure-maps', 'Where scroll cases come from', 'Rare Map Dust turns a common map into a rare one.'],
+  [
+    '/guides/treasure-maps',
+    'Where scroll cases come from',
+    'Any hunter can apply Rare Map Dust from the Treasure Map popup.',
+  ],
   ['/guides/labyrinth-and-zokor', 'Zokor districts', 'Lair of the Minotaur'],
   ['/guides/kings-gauntlet', 'Traps for each tier', 'Physical minluck'],
   ['/guides/jungle-of-dread-peppers', 'Shadow setup', 'Where the seeds come from'],
