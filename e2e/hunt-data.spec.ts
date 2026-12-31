@@ -355,15 +355,14 @@ test('impossible loot records are retryable without losing the chosen item', asy
 });
 
 test('retrying the scavenger item list keeps the map and keyboard focus', async ({ page }) => {
-  await page.route(
-    'https://api.mouse.rip/mhct/ids/loot',
-    (route) => route.fulfill({ json: { error: 'Unavailable' } }),
-    { times: 1 },
-  );
+  await page.route('https://api.mouse.rip/mhct/ids/loot', (route) => route.fulfill({ json: { error: 'Unavailable' } }));
   await page.goto('/scavenger-map-planner');
   const box = page.getByLabel('Paste one item per line');
   await box.fill('1,200 × Scrap Metal');
-  await page.getByRole('button', { name: 'Try again' }).press('Enter');
+  const retry = page.getByRole('button', { name: 'Try again' });
+  await expect(retry).toBeVisible();
+  await stubMhct(page);
+  await retry.press('Enter');
   await expect(box).toBeFocused();
   await expect(box).toHaveValue('1,200 × Scrap Metal');
   await expect(page.getByRole('button', { name: 'Find hunting spots (1)' })).toBeEnabled();
@@ -387,4 +386,28 @@ test('loot yields keep the linked item and omit target times', async ({ page }) 
   await page.getByLabel('Power', { exact: true }).fill('0');
   await page.getByLabel('Luck', { exact: true }).fill('0');
   await expect(page.getByText(/No catches predicted/)).toBeVisible();
+});
+
+test('record lookups accept full mouse names and prioritize bait abbreviations before partial matches', async ({
+  page,
+}) => {
+  const items = [
+    ...Array.from({ length: 85 }, (_, i) => ({ mhct_id: 500 + i, name: 'Oasis Bead ' + i })),
+    { mhct_id: 114, name: 'SUPER|brie+', kind: 'item', type: 'super_brie_cheese' },
+  ];
+  const mice = [{ mhct_id: 165, name: 'Acolyte', kind: 'mouse', type: 'acolyte' }];
+  await stubMhct(page, {
+    ids: { loot: items, itemconvertibles: items, mousemaps: [...items, ...mice], mouse: mice },
+    records: () => [],
+  });
+  for (const route of ['loot-drops', 'convertibles-by-item', 'maps-by-clue', 'mouse-attraction']) {
+    await page.goto('/' + route);
+    const field = page.locator('main').getByRole('combobox').first();
+    const mouse = route === 'mouse-attraction';
+    await field.fill(mouse ? 'Acolyte Mouse' : 'SB+');
+    const first = page.getByRole('option').first();
+    await expect(first).toHaveText(mouse ? 'Acolyte' : 'SUPER|brie+');
+    await first.click();
+    await expect(page).toHaveURL(mouse ? /id=165/ : /id=114/);
+  }
 });

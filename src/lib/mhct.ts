@@ -1,3 +1,4 @@
+import { itemAbbreviations } from './item-abbreviations';
 import { margin, quantity, type Choice, type DataSet, type Drop, type Lookup } from './hunt-data';
 
 /**
@@ -66,6 +67,20 @@ export function toChoices(data: unknown): Choice[] {
       choice.kind = row.kind === 'mouse' ? 'mouse' : 'item';
     }
     byId.set(value, choice);
+  }
+  // MHCT omits the Mouse suffix. Accept the game's full name and the same item shorthand as the directory.
+  for (const choice of byId.values()) {
+    if (!choice.type) continue;
+    if (choice.kind === 'mouse') {
+      if (!/\bmouse$/i.test(choice.name)) (choice.aliases ??= []).push(choice.name + ' Mouse');
+    } else {
+      const { terms, listed } = itemAbbreviations(choice.type, choice.name);
+      if (listed) {
+        for (const term of terms) {
+          if (term !== 'charm' && !choice.aliases?.includes(term)) (choice.aliases ??= []).push(term);
+        }
+      }
+    }
   }
   return [...byId.values()];
 }

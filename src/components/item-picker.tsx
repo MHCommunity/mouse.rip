@@ -22,6 +22,27 @@ export interface PickerOption {
   hint?: React.ReactNode;
 }
 
+// Rank exact names and abbreviations before substring hits, before the list is capped.
+function matchingOptions(options: PickerOption[], needle: string) {
+  if (!needle) return options;
+  const names: PickerOption[] = [];
+  const aliases: PickerOption[] = [];
+  const partial: PickerOption[] = [];
+  for (const option of options) {
+    const name = compactSearchText(option.name);
+    const terms = (Array.isArray(option.aliases) ? option.aliases : [option.aliases ?? '']).map(compactSearchText);
+    if (name === needle) names.push(option);
+    else if (terms.includes(needle)) aliases.push(option);
+    else if (
+      name.includes(needle) ||
+      terms.some((term) => term.includes(needle)) ||
+      (option.group && compactSearchText(option.group).includes(needle))
+    )
+      partial.push(option);
+  }
+  return [...names, ...aliases.sort((a, b) => a.name.localeCompare(b.name)), ...partial];
+}
+
 /** A label mid-sentence: "Clear charm to drain the Absolute Acolyte" keeps the mouse's capitals. */
 const lowerFirst = (label: string) => label.charAt(0).toLowerCase() + label.slice(1);
 
@@ -93,15 +114,7 @@ export function ItemPicker({
   const selected = options.find((option) => option.value === value) ?? null;
 
   const { filtered, hidden, groups } = useMemo(() => {
-    const needle = compactSearchText(query);
-    const matches = needle
-      ? options.filter((option) => {
-          const aliases = Array.isArray(option.aliases) ? option.aliases : [option.aliases];
-          return [option.name, option.group, ...aliases].some(
-            (text) => text && compactSearchText(text).includes(needle),
-          );
-        })
-      : options;
+    const matches = matchingOptions(options, compactSearchText(query));
     const limit = options[0]?.group ? matches.length : LIST_LIMIT;
     const filtered = matches.slice(0, limit);
     // A plain loop: Safari before 17.4 has no Map.groupBy.
