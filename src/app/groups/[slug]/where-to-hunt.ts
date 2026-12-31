@@ -1,7 +1,7 @@
 import miceRegions from '@/data/generated/mice-regions.json';
 import { POWER_TYPES, bestPowerTypes, isWeakTo } from '@/lib/power-types';
 import { getLocations } from '@/lib/site-data';
-import { EVENT_AREAS } from '@/lib/event-locations';
+import { EVENT_AREAS, isOpenNow } from '@/lib/event-locations';
 import type { MiceRegion, Mouse } from '@/types';
 
 export interface GroupLocation {
@@ -17,8 +17,8 @@ const pages = getLocations().flatMap((region) => region.locations);
 const order = new Map(pages.map((location, index) => [location.name, index]));
 
 /**
- * Where a group's mice live, by the game's own list for each location (the one location pages count): most of the
- * group first, then in game order, then event areas. `unlisted` counts mice the game lists nowhere.
+ * Where a group's mice live, by the game's own list for each location (the one location pages count): open areas first,
+ * then most of the group, then game order. `unlisted` counts mice the game lists nowhere.
  */
 export function groupLocations(mice: Mouse[]): { locations: GroupLocation[]; unlisted: number } {
   const ids = new Set(mice.map((mouse) => mouse.id));
@@ -37,7 +37,7 @@ export function groupLocations(mice: Mouse[]): { locations: GroupLocation[]; unl
   }
   locations.sort(
     (a, b) =>
-      Number(!a.id) - Number(!b.id) ||
+      Number(isOpenNow(b.name)) - Number(isOpenNow(a.name)) ||
       b.mice - a.mice ||
       (order.get(a.name) ?? 0) - (order.get(b.name) ?? 0) ||
       a.name.localeCompare(b.name),

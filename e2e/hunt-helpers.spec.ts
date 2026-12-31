@@ -8,11 +8,11 @@ test('a location page says how to buy or make its cheese', async ({ page }) => {
   const section = page.getByRole('region', { name: 'How to get the cheese' });
   await expect(section.getByRole('heading', { name: 'Cheddar Cheese', exact: true })).toBeVisible();
   await expect(section).toContainText('Buy here');
-  await expect(section.getByRole('link', { name: 'Brie Potion' }).first()).toHaveAttribute(
+  await expect(section.getByRole('link', { name: 'Brie Potion' })).toHaveCount(0);
+  await expect(section.getByRole('link', { name: 'Cheddar Cheese', exact: true })).toHaveAttribute(
     'href',
-    /brie-cheese-potion/,
+    '/items/cheddar-cheese#obtain',
   );
-  await expect(section.getByRole('link', { name: 'Curds and Whey' }).first()).toBeVisible();
 });
 
 test('the rank-up calculator ranks places by wisdom for a trap', async ({ page }) => {

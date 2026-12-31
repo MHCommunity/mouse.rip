@@ -175,6 +175,7 @@ function AttractionTable({
               )}
               <td className="px-3 py-2 cell-figure sm:px-4">
                 {formatAttractionRate(row.rate)}
+                {row.inferredFromCharm && <small className="block text-(--muted)">Inferred from charm hunts</small>}
                 {/* On phones the Sample column is hidden, so the sample rides under the rate. */}
                 <span className="cell-note whitespace-nowrap">
                   {row.total_hunts ? formatCount(row.total_hunts, 'hunt') : 'No count'}

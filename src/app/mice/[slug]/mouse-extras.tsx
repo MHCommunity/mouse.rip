@@ -102,29 +102,34 @@ export function GuideMentions({ mentions }: { mentions: GuideMention[] }) {
   return (
     <section>
       <SectionHeading id="guides">Mentioned in guides</SectionHeading>
-      <ul className="mt-3 space-y-1 text-sm/6">
-        {mentions.map(({ guide, sections }) => (
-          <li key={guide.slug}>
-            <Link href={guide.href} className="source-link">
-              {guide.name}
-            </Link>
-            {sections.length > 0 && (
-              <span className="text-(--muted)">
-                {' ('}
-                {sections.map((section, index) => (
-                  <React.Fragment key={section.id}>
-                    {index > 0 && ', '}
-                    <a href={`${guide.href}#${section.id}`} className="link-quiet">
-                      {section.title}
-                    </a>
-                  </React.Fragment>
-                ))}
-                {')'}
-              </span>
-            )}
-          </li>
-        ))}
-      </ul>
+      <details open={mentions.length <= 3}>
+        <summary className="mt-2 cursor-pointer text-sm">
+          View {mentions.length} {mentions.length === 1 ? 'guide' : 'guides'}
+        </summary>
+        <ul className="mt-3 space-y-1 text-sm/6">
+          {mentions.map(({ guide, sections }) => (
+            <li key={guide.slug}>
+              <Link href={guide.href} className="source-link">
+                {guide.name}
+              </Link>
+              {sections.length > 0 && (
+                <span className="text-(--muted)">
+                  {' ('}
+                  {sections.slice(0, 3).map((section, index) => (
+                    <React.Fragment key={section.id}>
+                      {index > 0 && ', '}
+                      <a href={`${guide.href}#${section.id}`} className="link-quiet">
+                        {section.title}
+                      </a>
+                    </React.Fragment>
+                  ))}
+                  {')'}
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </details>
     </section>
   );
 }

@@ -40,6 +40,7 @@ test('a chest names the past map that awards it', async ({ page }) => {
 test('location pages show map groups and Library tasks', async ({ page }) => {
   await page.goto('/locations/fort-rox');
   await expect(page.getByRole('heading', { name: 'Map groups' })).toBeVisible();
+  await page.getByText('Show map categories and mice').click();
   await expect(page.getByRole('heading', { name: 'Twilight, Midnight, Pitch' })).toBeVisible();
 
   await page.goto('/locations/crystal-library');

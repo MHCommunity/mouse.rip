@@ -168,5 +168,8 @@ export function guideMentions(kind: MentionKind, slug: string): GuideMention[] {
       return body === undefined ? [] : [{ slug: guideSlug, name, href: url, body }];
     }),
   );
-  return mentions.get(`${kind}/${slug}`) ?? [];
+  // Generic currency and example map clues do not make a guide useful for this item or mouse.
+  if (kind === 'items' && slug === 'super-brie-cheese') return [];
+  const matches = mentions.get(kind + '/' + slug) ?? [];
+  return kind === 'mice' ? matches.filter(({ guide }) => guide.slug !== 'treasure-maps') : matches;
 }

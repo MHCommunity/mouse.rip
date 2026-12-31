@@ -165,7 +165,12 @@ export function LocationMice({
         />
 
         {stageGroups ? (
-          <StageGroups groups={stageGroups} />
+          <>
+            <p className="mb-3 text-sm text-(--muted)">
+              Each mouse appears once under its best recorded stage. It may also appear in other stages.
+            </p>
+            <StageGroups groups={stageGroups} />
+          </>
         ) : (
           <div className="mt-4 space-y-4">
             {groups.map((group) => (

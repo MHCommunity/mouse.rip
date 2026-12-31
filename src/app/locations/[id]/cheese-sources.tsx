@@ -28,17 +28,6 @@ function Parts({ parts }: { parts: Part[] }) {
   ));
 }
 
-/** "A", "A and B", or "A, B, and C". */
-function Joined({ parts }: { parts: React.ReactElement[] }) {
-  return parts.map((part, index) => (
-    <React.Fragment key={index}>
-      {index > 0 && (parts.length > 2 ? ', ' : ' ')}
-      {index > 0 && index === parts.length - 1 && 'and '}
-      {part}
-    </React.Fragment>
-  ));
-}
-
 function Way({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="grid gap-x-3 gap-y-0.5 sm:grid-cols-[4.5rem_1fr]">
@@ -49,12 +38,12 @@ function Way({ label, children }: { label: string; children: React.ReactNode }) 
 }
 
 function CheeseCard({ ways }: { ways: CheeseWays }) {
-  const { cheese, here, shops, otherShops, recipes, potions } = ways;
+  const { cheese, here, shops, recipes, potions } = ways;
   return (
     <li className="rounded-(--radius-panel) border border-(--line) bg-(--panel) p-4 text-sm/6">
       <h3 className="flex items-center gap-2 font-semibold">
         <GameImage src={itemImageUrl(cheese.type)} width={28} height={28} className="size-7 shrink-0 rounded" />
-        <Link href={itemPath(cheese.type)} className="row-link">
+        <Link href={itemPath(cheese.type) + '#obtain'} className="row-link">
           {cheese.name}
         </Link>
       </h3>
@@ -71,22 +60,13 @@ function CheeseCard({ ways }: { ways: CheeseWays }) {
         {!here && shops.length > 0 && (
           <Way label="Buy">
             {shops[0].price} at{' '}
-            <Joined
-              parts={[
-                ...shops.map((row) =>
-                  row.href ? (
-                    <a key={row.shop} className="source-link" href={row.href + '#shop-' + cheese.type}>
-                      {row.shop}
-                    </a>
-                  ) : (
-                    <React.Fragment key={row.shop}>{row.shop}</React.Fragment>
-                  ),
-                ),
-                ...(otherShops > 0
-                  ? [<React.Fragment key="more">{formatNumber(otherShops)} more shops</React.Fragment>]
-                  : []),
-              ]}
-            />
+            {shops[0].href ? (
+              <a className="source-link" href={shops[0].href + '#shop-' + cheese.type}>
+                {shops[0].shop}
+              </a>
+            ) : (
+              shops[0].shop
+            )}
             {shops[0].requirement}
           </Way>
         )}

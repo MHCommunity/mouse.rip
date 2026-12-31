@@ -76,7 +76,7 @@ export const MAX_WEAPONS = 12;
 const MAX_TEXT = 200_000;
 const LOCATIONS_SHOWN = 10;
 const SPOTS_SHOWN = 3;
-const MICE_SHOWN = 15;
+const MICE_SHOWN = 5;
 /** Location pages by the catch rate data's location names. */
 const PAGE_IDS = new Map(regions.flatMap((region) => region.locations.map((place) => [place.name, place.id])));
 const pageId = (name: string) => PAGE_IDS.get(LOCATION_ALIASES[name] ?? name);

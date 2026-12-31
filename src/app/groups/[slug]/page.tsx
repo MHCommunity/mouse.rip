@@ -74,6 +74,51 @@ export default async function GroupPage({ params }: { params: Promise<{ slug: st
   const minlucksFor = (power?: string) =>
     `/minlucks?${new URLSearchParams({ group: group.name, ...(power && { power }) }).toString()}`;
 
+  const locationList = (places: typeof locations) => (
+    <ul className="mt-2 flex flex-wrap gap-2">
+      {places.map((location) => {
+        const count = (
+          <span className="text-xs text-zinc-600 tabular-nums dark:text-zinc-400">
+            {formatCount(location.mice, 'mouse', 'mice')}
+          </span>
+        );
+        return (
+          <li key={location.name}>
+            {location.id ? (
+              <Link href={`/locations/${location.id}`} className="pill-link">
+                <GameImage
+                  src={locationImageUrl(location.id)}
+                  width={20}
+                  height={20}
+                  className="size-5 shrink-0 rounded-sm object-cover"
+                  fallback={<MapPinIcon className="size-5 shrink-0 text-(--muted)" aria-hidden="true" />}
+                />
+                {location.name}
+                {count}
+              </Link>
+            ) : location.eventArea ? (
+              <Link href={`/locations/${location.eventArea.id}`} className="pill-link">
+                <GameImage
+                  src={eventAreaImageUrl(location.eventArea.environmentId)}
+                  width={20}
+                  height={20}
+                  className="size-5 shrink-0 rounded-sm object-cover"
+                  fallback={<MapPinIcon className="size-5 shrink-0 text-(--muted)" aria-hidden="true" />}
+                />
+                {locationWithAvailability(location.name)}
+                {count}
+              </Link>
+            ) : (
+              <span className="pill text-zinc-700 dark:text-zinc-300">
+                {locationWithAvailability(location.name)}
+                {count}
+              </span>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
   return (
     <div>
       <CollectionJsonLd
@@ -116,49 +161,15 @@ export default async function GroupPage({ params }: { params: Promise<{ slug: st
             {locations.length > 0 && (
               <div>
                 <h3 className="text-sm font-semibold text-(--muted)">Locations</h3>
-                <ul className="mt-2 flex flex-wrap gap-2">
-                  {locations.map((location) => {
-                    const count = (
-                      <span className="text-xs text-zinc-600 tabular-nums dark:text-zinc-400">
-                        {formatCount(location.mice, 'mouse', 'mice')}
-                      </span>
-                    );
-                    return (
-                      <li key={location.name}>
-                        {location.id ? (
-                          <Link href={`/locations/${location.id}`} className="pill-link">
-                            <GameImage
-                              src={locationImageUrl(location.id)}
-                              width={20}
-                              height={20}
-                              className="size-5 shrink-0 rounded-sm object-cover"
-                              fallback={<MapPinIcon className="size-5 shrink-0 text-(--muted)" aria-hidden="true" />}
-                            />
-                            {location.name}
-                            {count}
-                          </Link>
-                        ) : location.eventArea ? (
-                          <Link href={`/locations/${location.eventArea.id}`} className="pill-link">
-                            <GameImage
-                              src={eventAreaImageUrl(location.eventArea.environmentId)}
-                              width={20}
-                              height={20}
-                              className="size-5 shrink-0 rounded-sm object-cover"
-                              fallback={<MapPinIcon className="size-5 shrink-0 text-(--muted)" aria-hidden="true" />}
-                            />
-                            {locationWithAvailability(location.name)}
-                            {count}
-                          </Link>
-                        ) : (
-                          <span className="pill text-zinc-700 dark:text-zinc-300">
-                            {locationWithAvailability(location.name)}
-                            {count}
-                          </span>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
+                {locationList(locations.slice(0, 6))}
+                {locations.length > 6 && (
+                  <details className="mt-3">
+                    <summary className="cursor-pointer text-sm font-medium">
+                      {locations.length - 6} more locations
+                    </summary>
+                    {locationList(locations.slice(6))}
+                  </details>
+                )}
                 {unlisted > 0 && (
                   <p className="mt-2 text-sm text-(--muted)">
                     {unlisted === 1
@@ -203,7 +214,7 @@ export default async function GroupPage({ params }: { params: Promise<{ slug: st
                 href={`/mice/rankings?${new URLSearchParams({ group: group.name }).toString()}`}
                 className="source-link"
               >
-                Rank them by points, gold, or wisdom
+                Mouse rankings
               </Link>
             </p>
           </div>

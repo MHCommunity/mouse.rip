@@ -735,31 +735,34 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
       {mentions.length > 0 && (
         <section className="mt-8">
           <SectionHeading id="guides">Mentioned in guides</SectionHeading>
-          <ul className="mt-3 space-y-1 text-sm/6">
-            {mentions.map(({ guide, sections }) => (
-              <li key={guide.slug}>
-                <Link href={guide.href} className="source-link">
-                  {guide.name}
-                </Link>
-                {sections.length > 0 && (
-                  <span className="text-(--muted)">
-                    {' ('}
-                    {sections.slice(0, GUIDE_SECTIONS).map((section, index) => (
-                      <React.Fragment key={section.id}>
-                        {index > 0 && ', '}
-                        <a href={`${guide.href}#${section.id}`} className="link-quiet">
-                          {section.title}
-                        </a>
-                      </React.Fragment>
-                    ))}
-                    {sections.length > GUIDE_SECTIONS &&
-                      `, and ${formatCount(sections.length - GUIDE_SECTIONS, 'more section')}`}
-                    {')'}
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
+          <details open={mentions.length <= 3}>
+            <summary className="mt-2 cursor-pointer text-sm">View {formatCount(mentions.length, 'guide')}</summary>
+            <ul className="mt-3 space-y-1 text-sm/6">
+              {mentions.map(({ guide, sections }) => (
+                <li key={guide.slug}>
+                  <Link href={guide.href} className="source-link">
+                    {guide.name}
+                  </Link>
+                  {sections.length > 0 && (
+                    <span className="text-(--muted)">
+                      {' ('}
+                      {sections.slice(0, GUIDE_SECTIONS).map((section, index) => (
+                        <React.Fragment key={section.id}>
+                          {index > 0 && ', '}
+                          <a href={`${guide.href}#${section.id}`} className="link-quiet">
+                            {section.title}
+                          </a>
+                        </React.Fragment>
+                      ))}
+                      {sections.length > GUIDE_SECTIONS &&
+                        `, and ${formatCount(sections.length - GUIDE_SECTIONS, 'more section')}`}
+                      {')'}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </details>
         </section>
       )}
 

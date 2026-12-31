@@ -10,19 +10,12 @@ import regions from '@/data/locations.json';
 type Sources = ReturnType<typeof getItemSources>;
 type Listing = Sources['shops'][number];
 
-/** Shops named for a cheese before the rest are counted as "more". */
-const SHOPS_SHOWN = 3;
-/** Recipes and potions shown per cheese; the item page has the rest. */
-const WAYS_SHOWN = 2;
-
 export interface CheeseWays {
   cheese: { type: string; name: string };
   /** The listing in this location's own shop. */
   here?: Listing;
   /** Other shops that sell it at the most common price, when this location's doesn't, nearby ones first. */
   shops: (Listing & { href?: string })[];
-  /** Shops at that price beyond the ones named. */
-  otherShops: number;
   recipes: Recipe[];
   potions: Sources['madeWithPotion'];
 }
@@ -70,10 +63,9 @@ export function cheeseWays(cheeses: (string | null)[], shopId: string): CheeseWa
       {
         cheese: { type, name: cheeseName },
         here,
-        shops: common.slice(0, SHOPS_SHOWN).map((row) => ({ ...row, href: shopLink(row.shop) })),
-        otherShops: Math.max(0, common.length - SHOPS_SHOWN),
-        recipes: sources.recipes.slice(0, WAYS_SHOWN),
-        potions: sources.madeWithPotion.slice(0, WAYS_SHOWN),
+        shops: common.slice(0, 1).map((row) => ({ ...row, href: shopLink(row.shop) })),
+        recipes: here || common.length ? [] : sources.recipes.slice(0, 1),
+        potions: here || common.length || sources.recipes.length ? [] : sources.madeWithPotion.slice(0, 1),
       },
     ];
   });

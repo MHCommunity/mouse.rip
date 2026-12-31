@@ -241,28 +241,31 @@ export function LocationMapGroups({ locationId }: { locationId: string }) {
   return (
     <section className="mt-10">
       <SectionHeading id="map-groups">Map groups</SectionHeading>
-      {maps.map(({ key, map, categories }) => (
-        <div key={key} className="mt-3">
-          <p className="text-sm text-(--muted)">
-            How map solvers sort the mice on the <MapLink name={map} />.
-          </p>
-          <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {categories.map((category, index) => (
-              <div key={category.name + index} className="rounded-xl border border-(--line) bg-(--panel) p-3">
-                <h3 className="text-sm font-semibold">{mapGroupLabel(category)}</h3>
-                <ul className="mt-2 space-y-1 text-sm">
-                  {category.mice.map((mouse) => (
-                    <li key={mouse.id}>
-                      <MouseLink id={mouse.id} />
-                      {mouse.note && <span className="text-(--muted)"> ({mouse.note})</span>}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+      <details>
+        <summary className="mt-3 cursor-pointer text-sm font-semibold">Show map categories and mice</summary>{' '}
+        {maps.map(({ key, map, categories }) => (
+          <div key={key} className="mt-3">
+            <p className="text-sm text-(--muted)">
+              How map solvers sort the mice on the <MapLink name={map} />.
+            </p>
+            <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {categories.map((category, index) => (
+                <div key={category.name + index} className="rounded-xl border border-(--line) bg-(--panel) p-3">
+                  <h3 className="text-sm font-semibold">{mapGroupLabel(category)}</h3>
+                  <ul className="mt-2 space-y-1 text-sm">
+                    {category.mice.map((mouse) => (
+                      <li key={mouse.id}>
+                        <MouseLink id={mouse.id} />
+                        {mouse.note && <span className="text-(--muted)"> ({mouse.note})</span>}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
-      ))}
+        ))}
+      </details>{' '}
     </section>
   );
 }

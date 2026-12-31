@@ -26,7 +26,7 @@ export function cheeseSourcesMarkdown(cheeses: (string | null)[], shopId: string
   if (!rows.length) return '';
   return join(
     '## How to get the cheese',
-    ...rows.map(({ cheese, here, shops, otherShops, recipes, potions }) => {
+    ...rows.map(({ cheese, here, shops, recipes, potions }) => {
       const ways = [
         here && 'Buy here: ' + here.price + here.requirement,
         !here &&
@@ -34,10 +34,7 @@ export function cheeseSourcesMarkdown(cheeses: (string | null)[], shopId: string
           'Buy: ' +
             shops[0].price +
             ' at ' +
-            new Intl.ListFormat('en').format([
-              ...shops.map((row) => link(row.shop, row.href && row.href + '#shop-' + cheese.type)),
-              ...(otherShops > 0 ? [formatNumber(otherShops) + ' more shops'] : []),
-            ]) +
+            link(shops[0].shop, shops[0].href && shops[0].href + '#shop-' + cheese.type) +
             shops[0].requirement,
         ...recipes.map(
           (recipe) =>

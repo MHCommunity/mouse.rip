@@ -145,17 +145,16 @@ test('a trap effects link opens on its location, and the list is in the page wit
   }
 });
 
-test('item and mouse descriptions come first in the page and its jump links', async ({ page }) => {
-  for (const [path, id] of [
-    ['/items/acolyte-relic-125000-bonus-loot', 'about-item'],
-    ['/mice/lovely-sports', 'lore'],
-  ]) {
-    await page.goto(path);
-    const firstLink = page.getByRole('navigation', { name: 'On this page' }).getByRole('link').first();
-    await expect(firstLink).toHaveText('Description');
-    await expect(firstLink).toHaveAttribute('href', '#' + id);
-    await expect(page.locator('main h2').first()).toHaveText('Description');
-  }
+test('item pages lead with the description and mouse pages lead with the hunt', async ({ page }) => {
+  await page.goto('/items/acolyte-relic-125000-bonus-loot');
+  const firstLink = page.getByRole('navigation', { name: 'On this page' }).getByRole('link').first();
+  await expect(firstLink).toHaveAttribute('href', '#about-item');
+  await expect(page.locator('main h2').first()).toHaveText('Description');
+  await page.goto('/mice/lovely-sports');
+  await expect(firstLink).toHaveAttribute('href', '#how-to-catch-heading');
+  await expect(page.locator('main h2').first()).toHaveText('How to catch it');
+  await page.locator('#lore summary').click();
+  await expect(page.locator('#lore p').first()).toBeVisible();
   const catchInfo = page.getByRole('region', { name: 'How to catch it' });
   await expect(catchInfo).toContainText('17.3% attraction');
   await expect(catchInfo).not.toContainText(/Attraction rate from|Data sources/);

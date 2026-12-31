@@ -51,7 +51,6 @@ import { bestAttractionRow, formatAttractionRate } from '@/lib/attraction';
 import { eggsByMouse } from '@/lib/spring-eggs';
 import { MouseData } from './mouse-data';
 import { MouseUpstreamFacts } from '@/components/upstream-facts';
-import { libraryTasksForMouse, mapGroupsForMouse, masteryForMouse } from '@/lib/upstream-data';
 import { GuideMentions, LocationGuides, MouseAdventures, RecipeUnlocks } from './mouse-extras';
 import { guideMentions } from '@/lib/guide-mentions';
 import { SectionHeading } from '@/components/section-heading';
@@ -276,7 +275,6 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
       </Profile>
       <SectionLinks
         sections={[
-          paragraphs.length > 0 && ['lore', 'Description'],
           Boolean(typeRows.length || whereCard) && ['how-to-catch-heading', 'How to catch it'],
           attraction.length !== 1 && ['attraction', 'Where to find it'],
           ['drops', 'What it drops'],
@@ -285,27 +283,10 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
             'maps',
             maps.every((row) => isRetiredMap(row.map)) ? 'Found on past maps' : 'Found on maps',
           ],
-          mapGroupsForMouse(mouse.id).length > 0 && ['map-groups', 'Map groups'],
-          (libraryTasksForMouse(mouse.id).length > 0 || masteryForMouse(mouse.id).length > 0) && [
-            'counts-toward',
-            'Counts toward',
-          ],
           unlocks.length > 0 && ['unlocks', 'Catching it unlocks'],
           mouseAdventures.length > 0 && ['adventure', mouseAdventures.length === 1 ? 'Adventure' : 'Adventures'],
-          mentions.length > 0 && ['guides', 'Mentioned in guides'],
         ]}
       />
-
-      {paragraphs.length > 0 && (
-        <section className="mt-10">
-          <SectionHeading id="lore">Description</SectionHeading>
-          <div className="mt-3 max-w-prose space-y-3 text-base/7 text-pretty text-zinc-700 dark:text-zinc-300">
-            {paragraphs.map((paragraph, index) => (
-              <p key={index}>{paragraph}</p>
-            ))}
-          </div>
-        </section>
-      )}
 
       {(typeRows.length > 0 || whereCard) && (
         <section aria-labelledby="how-to-catch-heading" className="mt-10">
@@ -344,6 +325,11 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
                         </Link>
                       )}
                     </div>
+                    {attraction.some((row) => row.inferredFromCharm && row.rate > bestSpot.rate) && (
+                      <p className="mt-2 text-sm text-(--muted)">
+                        This setup was measured directly. Higher rates marked as inferred come from hunts with a charm.
+                      </p>
+                    )}
                     {bestSpotGuides.length > 0 && (
                       <LocationGuides location={bestSpot.location} resources={bestSpotGuides} />
                     )}
@@ -397,6 +383,17 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
             )}
           </div>
         </section>
+      )}
+
+      {paragraphs.length > 0 && (
+        <details id="lore" className="mt-6">
+          <summary className="cursor-pointer font-semibold">Description</summary>
+          <div className="mt-3 max-w-prose space-y-3 text-base/7 text-pretty text-zinc-700 dark:text-zinc-300">
+            {paragraphs.map((paragraph, index) => (
+              <p key={index}>{paragraph}</p>
+            ))}
+          </div>
+        </details>
       )}
 
       <MouseData
