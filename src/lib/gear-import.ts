@@ -1,7 +1,7 @@
-import { ownedFromParams } from './catch-rate/best-setup-link';
-import type { OwnedItems } from './catch-rate/camp';
+import { ownedFromParams } from './hunt-setup/best-setup-link';
+import type { OwnedItems } from './hunt-setup/camp';
 import type { Catalog, Item } from './catch-rate/data';
-import { parseGearList } from './catch-rate/gear-list';
+import { parseGearList } from './hunt-setup/gear-list';
 
 /** A veteran's whole inventory export is a few hundred kilobytes. */
 export const MAX_GEAR_TEXT = 2_000_000;

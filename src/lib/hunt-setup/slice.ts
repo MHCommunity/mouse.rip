@@ -1,4 +1,4 @@
-import type { RawCatchRateData } from './data';
+import type { RawCatchRateData } from '../catch-rate/data';
 
 type ItemRow = RawCatchRateData['weapons'][number];
 

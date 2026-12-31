@@ -11,8 +11,8 @@ import {
 } from '@/lib/catch-rate/best-setup';
 import { buildCatalog, type RawCatchRateData } from '@/lib/catch-rate/data';
 import { estimate, type Setup } from '@/lib/catch-rate/engine';
-import { parseGearList } from '@/lib/catch-rate/gear-list';
-import { EMPTY_SETUP, pickerStage, resolveStage } from '@/lib/catch-rate/options';
+import { parseGearList } from '@/lib/hunt-setup/gear-list';
+import { EMPTY_SETUP, pickerStage, resolveStage } from '@/lib/hunt-setup/options';
 
 const catalog = buildCatalog(raw as unknown as RawCatchRateData);
 const everything = { weapons: [...catalog.weapons.keys()], bases: [...catalog.bases.keys()], charms: [] };

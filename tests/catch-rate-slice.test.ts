@@ -6,7 +6,7 @@ import { furomaRiftData } from '@/app/furoma-rift-calculator/data';
 import { moussuPicchuData } from '@/app/moussu-picchu-calculator/data';
 import raw from '@/data/generated/catch-rate.json';
 import { buildCatalog, type Population, type RawCatchRateData } from '@/lib/catch-rate/data';
-import { sliceCatchRateData } from '@/lib/catch-rate/slice';
+import { sliceCatchRateData } from '@/lib/hunt-setup/slice';
 
 const data = raw as unknown as RawCatchRateData;
 const full = buildCatalog(data);

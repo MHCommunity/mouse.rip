@@ -5,7 +5,7 @@ import itemDrops from '@/data/generated/item-drops.json';
 import setupLoot from '@/data/generated/setup-loot.json';
 import { buildCatalog, type RawCatchRateData } from '@/lib/catch-rate/data';
 import { estimate } from '@/lib/catch-rate/engine';
-import { EMPTY_SETUP, cheesesFor } from '@/lib/catch-rate/options';
+import { EMPTY_SETUP, cheesesFor } from '@/lib/hunt-setup/options';
 import {
   ATTUNED_INDUCTION_BASE,
   BATTERY,

@@ -17,7 +17,7 @@ import {
   itemNameFor,
 } from '@/lib/beanstalk-items';
 import { buildCatalog, type RawCatchRateData } from '@/lib/catch-rate/data';
-import { EMPTY_SETUP } from '@/lib/catch-rate/options';
+import { EMPTY_SETUP } from '@/lib/hunt-setup/options';
 import type { SetupLoot } from '@/types';
 import {
   FLOOR_RULES,

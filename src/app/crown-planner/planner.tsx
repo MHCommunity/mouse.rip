@@ -27,10 +27,10 @@ import { ItemPicker, type PickerOption } from '@/components/item-picker';
 import { Link } from '@/components/site-link';
 import { Textarea } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
-import { parseOwned } from '@/lib/catch-rate/best-setup-link';
+import { parseOwned } from '@/lib/hunt-setup/best-setup-link';
 import type { Catalog } from '@/lib/catch-rate/data';
-import { EMPTY_SETUP, setupToParams } from '@/lib/catch-rate/options';
-import { useSaved } from '@/lib/catch-rate/saved';
+import { EMPTY_SETUP, setupToParams } from '@/lib/hunt-setup/options';
+import { useSaved } from '@/lib/hunt-setup/saved';
 import { pickerStage } from '@/lib/catch-rate/stages';
 import {
   CROWNS,

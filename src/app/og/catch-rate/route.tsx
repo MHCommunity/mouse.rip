@@ -1,6 +1,6 @@
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { ImageResponse } from 'next/og';
-import type { EstimateCard } from '@/lib/catch-rate/share';
+import type { EstimateCard } from '@/lib/hunt-setup/share';
 import { itemImageUrl } from '@/lib/image-urls';
 import { verifyOgCard } from '@/lib/og-signature';
 import { STAR } from '../star';

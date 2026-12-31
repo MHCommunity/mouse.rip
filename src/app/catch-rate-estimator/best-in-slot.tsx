@@ -15,8 +15,8 @@ import {
 } from '@/lib/catch-rate/best-setup';
 import type { Catalog } from '@/lib/catch-rate/data';
 import type { Setup } from '@/lib/catch-rate/engine';
-import { setupToParams } from '@/lib/catch-rate/options';
-import { percent } from '@/lib/catch-rate/share';
+import { setupToParams } from '@/lib/hunt-setup/options';
+import { percent } from '@/lib/hunt-setup/share';
 import { formatCount } from '@/utils';
 
 const list = new Intl.ListFormat('en', { type: 'conjunction' });

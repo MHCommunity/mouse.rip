@@ -1,7 +1,7 @@
 import { attractionQuality, charmAffectsAttraction } from './attraction';
 import type { Catalog, Population } from './catch-rate/data';
 import { isOpenNow } from './event-locations';
-import { estimatorLinkFor } from './catch-rate/options';
+import { estimatorLinkFor } from './hunt-setup/options';
 
 /** Where a cheese or charm brings a mouse in, in the units the attraction tables use. */
 export interface AttractionSpot {

@@ -4,7 +4,7 @@ import { SectionHeading } from '@/components/section-heading';
 import { locationMapImageUrl } from '@/lib/image-urls';
 import type { Catalog } from '@/lib/catch-rate/data';
 import type { Setup } from '@/lib/catch-rate/engine';
-import { applyChanges } from '@/lib/catch-rate/options';
+import { applyChanges } from '@/lib/hunt-setup/options';
 import styles from './setup.module.css';
 
 const examples = [

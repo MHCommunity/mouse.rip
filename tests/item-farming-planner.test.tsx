@@ -7,7 +7,7 @@ import { describe, expect, test } from 'bun:test';
 import rawCatchRate from '@/data/generated/catch-rate.json';
 import { buildCatalog, type Catalog, type Population, type RawCatchRateData } from '@/lib/catch-rate/data';
 import { estimate, type Setup } from '@/lib/catch-rate/engine';
-import { EMPTY_SETUP } from '@/lib/catch-rate/options';
+import { EMPTY_SETUP } from '@/lib/hunt-setup/options';
 import {
   bestPerLocation,
   dropsPerCatch,

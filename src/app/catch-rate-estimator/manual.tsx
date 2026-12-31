@@ -3,7 +3,7 @@ import { formatNumber } from '@/utils';
 import { Input } from '@/components/ui/input';
 import { ItemPicker } from '@/components/item-picker';
 import { StatIcon } from '@/components/trap-stat';
-import { MANUAL_TYPES, STAT_LIMITS } from '@/lib/catch-rate/options';
+import { MANUAL_TYPES, STAT_LIMITS } from '@/lib/hunt-setup/options';
 import type { TrapTotals } from '@/lib/catch-rate/engine';
 import { WHOLE_NUMBERS_ONLY, wholeNumber } from '@/lib/whole-number';
 import { labelClasses, typeOption } from './fields';

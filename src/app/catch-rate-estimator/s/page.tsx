@@ -1,10 +1,10 @@
 import { buildCatalog, type Catalog } from '@/lib/catch-rate/data';
-import { sharedEstimate } from '@/lib/catch-rate/share';
+import { sharedEstimate } from '@/lib/hunt-setup/share';
 import { getCatchRateData, prepareGameData } from '@/lib/game-data';
 import { signOgCard } from '@/lib/og-signature';
 import { pageMetadata } from '@/seo';
 
-import { ESTIMATOR_SHARE_PATH } from '@/lib/catch-rate/options';
+import { ESTIMATOR_SHARE_PATH } from '@/lib/hunt-setup/options';
 
 import { EstimatorPage, defaults, tool } from '../estimator-page';
 

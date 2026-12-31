@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/input';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { ItemPicker } from '@/components/item-picker';
 import { itemImageUrl } from '@/lib/image-urls';
-import { hasTrap } from '@/lib/catch-rate/options';
+import { hasTrap } from '@/lib/hunt-setup/options';
 import { sameEntries } from '@/lib/saved-entries';
 import type { Setup } from '@/lib/catch-rate/engine';
 import { editSetup, readSetup, setupShortcut, useNotes, type SavedSetup } from '@/lib/field-notes';

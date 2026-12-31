@@ -17,9 +17,9 @@ import {
   settingsFromParams,
   settingsToParams,
   type Settings,
-} from '@/lib/catch-rate/best-setup-link';
+} from '@/lib/hunt-setup/best-setup-link';
 import { buildCatalog, type RawCatchRateData } from '@/lib/catch-rate/data';
-import { EMPTY_SETUP, applyChanges } from '@/lib/catch-rate/options';
+import { EMPTY_SETUP, applyChanges } from '@/lib/hunt-setup/options';
 import { percent } from '@/lib/catch-rate/percent';
 
 const catalog = buildCatalog(raw as unknown as RawCatchRateData);

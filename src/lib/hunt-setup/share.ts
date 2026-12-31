@@ -1,8 +1,8 @@
-import type { Catalog } from './data';
-import { estimate } from './engine';
+import type { Catalog } from '../catch-rate/data';
+import { estimate } from '../catch-rate/engine';
 import { STAT_LIMITS, applyChanges, cheeseType, hasTrap, resolveStage, setupFromParams } from './options';
 import { estimateParams, readPin, sameHunt } from './objective';
-import { percent } from './percent';
+import { percent } from '../catch-rate/percent';
 
 export { percent };
 

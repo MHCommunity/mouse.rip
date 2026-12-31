@@ -8,7 +8,7 @@
 
 import type { Catalog, Population } from './catch-rate/data';
 import { estimate, type Setup } from './catch-rate/engine';
-import { pickerStage, resolveStage, setupToParams } from './catch-rate/options';
+import { pickerStage, resolveStage, setupToParams } from './hunt-setup/options';
 import { MIN_SAMPLE, wellSampled } from './attraction';
 
 /** One mouse's drops of the item at one location. */

@@ -1,7 +1,7 @@
 import type { Catalog } from '@/lib/catch-rate/data';
 import { CopyLink } from './copy-link';
 import { TrapStats } from '@/components/trap-stat';
-import { estimateParams, catchesPer100 } from '@/lib/catch-rate/objective';
+import { estimateParams, catchesPer100 } from '@/lib/hunt-setup/objective';
 import { Link } from '@/components/site-link';
 import { useClientIndex } from '@/lib/use-client-index';
 import { loadGearCosts } from '@/lib/economy-client';
@@ -9,7 +9,7 @@ import { itemPath } from '@/lib/crafting';
 import type { Setup, Estimate } from '@/lib/catch-rate/engine';
 import { GameImage } from '@/components/game-image';
 import { itemImageUrl } from '@/lib/image-urls';
-import { percent } from '@/lib/catch-rate/share';
+import { percent } from '@/lib/hunt-setup/share';
 import styles from '@/components/field-guide/actions.module.css';
 
 const list = new Intl.ListFormat('en', { type: 'conjunction' });

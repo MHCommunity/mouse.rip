@@ -1,6 +1,6 @@
 import 'server-only';
 import { getCatchRateData } from '@/lib/game-data';
-import { pickerStage } from '@/lib/catch-rate/options';
+import { pickerStage } from '@/lib/hunt-setup/options';
 import { preferOpen } from '@/lib/event-locations';
 
 /** One estimator link per location, leaving out closed event areas when the cheese works anywhere else. Prefer an

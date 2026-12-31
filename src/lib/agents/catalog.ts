@@ -6,7 +6,7 @@ import { encounterRequirement } from '../encounter';
 import { attractionEvidence, bestAttractionRow, formatAttractionRate } from '../attraction';
 import { baitNotes } from '../bait-notes';
 import { buildCatalog, type Catalog } from '../catch-rate/data';
-import { bestSetupLinkFor, estimatorLinkFor } from '../catch-rate/options';
+import { bestSetupLinkFor, estimatorLinkFor } from '../hunt-setup/options';
 import { locationWithAvailability as area } from '../event-locations';
 import {
   estimatorParamFor,

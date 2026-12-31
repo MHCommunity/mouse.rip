@@ -1,7 +1,7 @@
 import { itemAbbreviations } from '../item-abbreviations';
 import { compactSearchText as key, plainName } from '../normalize-search-text';
 import type { OwnedItems } from './camp';
-import type { Catalog } from './data';
+import type { Catalog } from '../catch-rate/data';
 
 const kinds = ['weapons', 'bases', 'charms'] as const;
 type Hit = { kind: keyof OwnedItems; type: string };

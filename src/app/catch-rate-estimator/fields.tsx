@@ -29,7 +29,7 @@ import {
   pickerStage,
   specialCharmsFor,
   stagesFor,
-} from '@/lib/catch-rate/options';
+} from '@/lib/hunt-setup/options';
 import { GOLEM_GUARDIAN, ISLE_IDOL, PRESTIGE_BASES } from '@/lib/catch-rate/special';
 import { GameImage } from '@/components/game-image';
 import { StatIcon, type Stat } from '@/components/trap-stat';

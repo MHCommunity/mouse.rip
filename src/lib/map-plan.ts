@@ -12,7 +12,7 @@ import { EVENT_AREAS, LOCATION_ALIASES, eventAreaImageUrl, preferOpen } from '@/
 import type { Catalog } from '@/lib/catch-rate/data';
 import { attractionRate, estimate, type Estimate } from '@/lib/catch-rate/engine';
 import { percent } from '@/lib/catch-rate/percent';
-import { catchAdvice } from '@/lib/catch-rate/objective';
+import { catchAdvice } from '@/lib/hunt-setup/objective';
 import { setupAt, type HunterTrap } from '@/lib/hunter-trap';
 
 export { LOCATION_ALIASES, plainName };

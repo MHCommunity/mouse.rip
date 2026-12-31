@@ -40,7 +40,7 @@ For custom social cards, set `OG_CARD_SECRET` to the same long random string for
 
 ## Shared catch rate package
 
-mouse.rip imports the [catch rate engine](src/lib/catch-rate/README.md) from source. MouseHunt Improved bundles `mousehunt-catch-rate`. Each supplies its own game data.
+mouse.rip imports the [catch rate engine](src/lib/catch-rate/README.md) from source. MouseHunt Improved and the API use `mousehunt-catch-rate` from npm. Keep site code for saved setups, links, and calculator inputs in [src/lib/hunt-setup](src/lib/hunt-setup).
 
 Run `bun run pack:catch-rate` from the repo root with Node.js 22.12 or newer and npm installed. It builds the package, installs it offline in a temporary directory, then type-checks and runs a sample consumer with Node and Bun. Find the verified archive in `build/catch-rate/`. This also runs during `bun run check`.
 

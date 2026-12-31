@@ -1,7 +1,7 @@
 import { bestPowerTypes, powerTypeLabel } from '../power-types';
 import { blockedEncounter } from '../encounter';
-import type { Catalog } from './data';
-import type { Setup } from './engine';
+import type { Catalog } from '../catch-rate/data';
+import type { Setup } from '../catch-rate/engine';
 import { hasTrap, setupFromParams, setupToParams } from './options';
 
 /** Only these two traps are shared. Inventory, saved setup names and other URL parameters stay private. */

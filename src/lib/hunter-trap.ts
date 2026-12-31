@@ -5,7 +5,7 @@
  */
 
 import type { Setup } from '@/lib/catch-rate/engine';
-import { EMPTY_SETUP, setupFromParams, setupToParams } from '@/lib/catch-rate/options';
+import { EMPTY_SETUP, setupFromParams, setupToParams } from '@/lib/hunt-setup/options';
 
 /** Everything about a setup except where it hunts and the location's own state. */
 export type HunterTrap = Omit<Setup, 'location' | 'stage' | 'cheese' | 'empowered' | 'extras'>;

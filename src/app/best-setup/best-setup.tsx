@@ -1,17 +1,17 @@
 'use client';
 import { Input } from '@/components/ui/input';
 import { CampImport } from '@/components/field-guide/camp-import';
-import type { OwnedItems } from '@/lib/catch-rate/camp';
-export type { OwnedItems } from '@/lib/catch-rate/camp';
+import type { OwnedItems } from '@/lib/hunt-setup/camp';
+export type { OwnedItems } from '@/lib/hunt-setup/camp';
 import { SavedPicker } from '@/components/field-guide/saved-setups';
 
 import { AddGear } from './add-gear';
 import { itemAbbreviations } from '@/lib/item-abbreviations';
 import { normalizeSearchText } from '@/lib/normalize-search-text';
 import { TargetPicker } from '../catch-rate-estimator/target-picker';
-import { estimateParams, sameHunt, catchAdvice, missingTarget, catchesPer100 } from '@/lib/catch-rate/objective';
+import { estimateParams, sameHunt, catchAdvice, missingTarget, catchesPer100 } from '@/lib/hunt-setup/objective';
 import { encounterRequirement } from '@/lib/encounter';
-import { percent } from '@/lib/catch-rate/share';
+import { percent } from '@/lib/hunt-setup/share';
 import { Bonuses } from '../catch-rate-estimator/bonuses';
 import { TrapStats } from '@/components/trap-stat';
 import { Examples } from '../catch-rate-estimator/examples';
@@ -48,9 +48,9 @@ import {
   settingsFromParams,
   settingsToParams,
   type Settings,
-} from '@/lib/catch-rate/best-setup-link';
+} from '@/lib/hunt-setup/best-setup-link';
 import type { Catalog } from '@/lib/catch-rate/data';
-import { readSaved, useBrowserValue, useSaved, useSavedQuery, writeSaved } from '@/lib/catch-rate/saved';
+import { readSaved, useBrowserValue, useSaved, useSavedQuery, writeSaved } from '@/lib/hunt-setup/saved';
 import { findPopulation, setupForTarget, type Extras, type Setup } from '@/lib/catch-rate/engine';
 import {
   BONUS_LIMITS,
@@ -61,7 +61,7 @@ import {
   cheeseType,
   overlayOnSaved,
   setupFromParams,
-} from '@/lib/catch-rate/options';
+} from '@/lib/hunt-setup/options';
 import { itemImageUrl } from '@/lib/image-urls';
 import { formatCount, formatNumber } from '@/utils';
 

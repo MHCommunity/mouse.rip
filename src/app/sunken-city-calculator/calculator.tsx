@@ -36,7 +36,7 @@ import { checkboxClasses } from '@/components/ui/checkbox-classes';
 import styles from '@/components/field-guide/calculator.module.css';
 import { buildCatalog, type Catalog, type RawCatchRateData } from '@/lib/catch-rate/data';
 import { estimate, type Setup } from '@/lib/catch-rate/engine';
-import { EMPTY_SETUP, cheesesFor } from '@/lib/catch-rate/options';
+import { EMPTY_SETUP, cheesesFor } from '@/lib/hunt-setup/options';
 import { itemPath } from '@/lib/crafting';
 import { itemImageUrl } from '@/lib/image-urls';
 import { optionalNumber, restoreFields, sameEntries, savedEntries, type SavedEntries } from '@/lib/saved-entries';

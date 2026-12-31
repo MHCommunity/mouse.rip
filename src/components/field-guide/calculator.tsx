@@ -6,7 +6,7 @@ import { GameImage } from '@/components/game-image';
 import { locationMapImageUrl } from '@/lib/image-urls';
 import styles from './calculator.module.css';
 import { buttonVariants } from '@/components/ui/button-variants';
-import { BONUS_LIMITS, EXTRA_LIMITS } from '@/lib/catch-rate/limits';
+import { BONUS_LIMITS, EXTRA_LIMITS } from '@/lib/hunt-setup/limits';
 
 export const labelClasses = 'flex flex-col gap-1.5 text-sm font-medium text-zinc-950 dark:text-white';
 /** A note beside a label or under a field. */

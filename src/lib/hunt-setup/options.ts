@@ -7,14 +7,14 @@
  */
 
 import { compareCheeseNames } from '../cheese-order';
-import { baseForStage, pickerStage } from './stages';
-import { BONUSES } from './bonuses';
-import { EMPOWERABLE_CHEESES, GOLEM_GUARDIAN_TYPES, ISLE_IDOL_SKINS } from './special';
-import { POWER_TYPE_ORDER, type Catalog } from './data';
-import type { Extras, Setup, Trap, TrapTotals } from './engine';
+import { baseForStage, pickerStage } from '../catch-rate/stages';
+import { BONUSES } from '../catch-rate/bonuses';
+import { EMPOWERABLE_CHEESES, GOLEM_GUARDIAN_TYPES, ISLE_IDOL_SKINS } from '../catch-rate/special';
+import { POWER_TYPE_ORDER, type Catalog } from '../catch-rate/data';
+import type { Extras, Setup, Trap, TrapTotals } from '../catch-rate/engine';
 import { BONUS_LIMITS, EXTRA_LIMITS, STAT_LIMITS } from './limits';
 
-export { pickerStage, resolveStage } from './stages';
+export { pickerStage, resolveStage } from '../catch-rate/stages';
 export { BONUS_LIMITS, EXTRA_LIMITS, STAT_LIMITS };
 
 export const ESTIMATOR_STORAGE_KEY = 'mouse.rip:catch-rate-estimator';

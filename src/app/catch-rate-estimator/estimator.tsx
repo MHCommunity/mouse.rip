@@ -13,7 +13,7 @@ import {
   missingTarget,
   readPin,
   sameHunt,
-} from '@/lib/catch-rate/objective';
+} from '@/lib/hunt-setup/objective';
 import { rankUpRate } from '@/lib/rank-up';
 import { encounterRequirement } from '@/lib/encounter';
 import { BestInSlot } from './best-in-slot';
@@ -57,9 +57,9 @@ import {
   resolveStage,
   setupFromParams,
   setupToParams,
-} from '@/lib/catch-rate/options';
-import { useSaved, useSavedQuery } from '@/lib/catch-rate/saved';
-import { percent } from '@/lib/catch-rate/share';
+} from '@/lib/hunt-setup/options';
+import { useSaved, useSavedQuery } from '@/lib/hunt-setup/saved';
+import { percent } from '@/lib/hunt-setup/share';
 import { mouseImageUrl } from '@/lib/image-urls';
 import { WHOLE_NUMBERS_ONLY, useWholeNumbers } from '@/lib/whole-number';
 import { formatCount, formatNumber } from '@/utils';

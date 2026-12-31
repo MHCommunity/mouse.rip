@@ -36,7 +36,7 @@ import {
 import styles from '@/components/field-guide/calculator.module.css';
 import { buildCatalog, type Catalog, type RawCatchRateData } from '@/lib/catch-rate/data';
 import type { Setup } from '@/lib/catch-rate/engine';
-import { EMPTY_SETUP } from '@/lib/catch-rate/options';
+import { EMPTY_SETUP } from '@/lib/hunt-setup/options';
 import { itemPath } from '@/lib/crafting';
 import { itemImageUrl } from '@/lib/image-urls';
 import { optionalNumber, restoreFields, sameEntries, swapCleared, type SavedEntries } from '@/lib/saved-entries';

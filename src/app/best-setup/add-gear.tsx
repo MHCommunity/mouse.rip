@@ -5,7 +5,7 @@ import { GameImage } from '@/components/game-image';
 import { readSetup, useNotes } from '@/lib/field-notes';
 import { itemImageUrl } from '@/lib/image-urls';
 import type { Catalog } from '@/lib/catch-rate/data';
-import type { OwnedItems } from '@/lib/catch-rate/camp';
+import type { OwnedItems } from '@/lib/hunt-setup/camp';
 import type { Setup } from '@/lib/catch-rate/engine';
 import { MAX_GEAR_TEXT, readGearText, readInventory } from '@/lib/gear-import';
 import { InventoryFile } from '@/components/field-guide/inventory-file';

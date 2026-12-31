@@ -1,5 +1,5 @@
 import type { RawCatchRateData } from '@/lib/catch-rate/data';
-import { sliceCatchRateData } from '@/lib/catch-rate/slice';
+import { sliceCatchRateData } from '@/lib/hunt-setup/slice';
 
 export const LOCATION = 'desert_warpath';
 

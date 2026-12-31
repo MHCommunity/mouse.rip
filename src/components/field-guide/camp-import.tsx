@@ -2,8 +2,8 @@
 import { Textarea } from '@/components/ui/input';
 import { useState } from 'react';
 import { formatCount } from '@/utils';
-import { cheeseType } from '@/lib/catch-rate/options';
-import { parseCamp, type OwnedItems } from '@/lib/catch-rate/camp';
+import { cheeseType } from '@/lib/hunt-setup/options';
+import { parseCamp, type OwnedItems } from '@/lib/hunt-setup/camp';
 import type { Catalog } from '@/lib/catch-rate/data';
 import type { Setup } from '@/lib/catch-rate/engine';
 import styles from './actions.module.css';

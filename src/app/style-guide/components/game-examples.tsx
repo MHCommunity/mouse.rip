@@ -6,7 +6,7 @@ import { MouseRewards } from '@/components/field-guide/mouse-rewards';
 import { TrapStats } from '@/components/trap-stat';
 import { buildCatalog } from '@/lib/catch-rate/data';
 import { trapStats } from '@/lib/catch-rate/engine';
-import { EMPTY_SETUP } from '@/lib/catch-rate/options';
+import { EMPTY_SETUP } from '@/lib/hunt-setup/options';
 import { getCatchRateData, getMouseBySlug, getMouseRanks } from '@/lib/game-data';
 import { itemImageUrl } from '@/lib/image-urls';
 import styles from './game.module.css';

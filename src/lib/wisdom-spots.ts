@@ -6,7 +6,7 @@
 import { measuredFirst } from './attraction';
 import type { Catalog, Population } from '@/lib/catch-rate/data';
 import { attractionRate, mouseCatch, trapStats } from '@/lib/catch-rate/engine';
-import { stagesFor } from '@/lib/catch-rate/options';
+import { stagesFor } from '@/lib/hunt-setup/options';
 import { pickerStage, resolveStage } from '@/lib/catch-rate/stages';
 import { setupAt, type HunterTrap } from '@/lib/hunter-trap';
 

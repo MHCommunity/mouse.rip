@@ -1,4 +1,4 @@
-import type { Catalog } from './data';
+import type { Catalog } from '../catch-rate/data';
 import { applyChanges, cheeseType, EMPTY_SETUP, pickerStage } from './options';
 
 export interface OwnedItems {

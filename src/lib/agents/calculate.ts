@@ -8,9 +8,9 @@ import {
 } from '../game-data';
 import { minlucksByValue, powerTypeSetLabel } from '../power-types';
 import { buildCatalog, type Catalog } from '../catch-rate/data';
-import { EXTRA_LIMITS, ZERO_DEFAULTS, applyChanges, setupFromParams, setupToParams } from '../catch-rate/options';
-import { sharedEstimate, percent } from '../catch-rate/share';
-import { catchAdvice, catchesPer100, estimateParams, missingTarget, readPin, sameHunt } from '../catch-rate/objective';
+import { EXTRA_LIMITS, ZERO_DEFAULTS, applyChanges, setupFromParams, setupToParams } from '../hunt-setup/options';
+import { sharedEstimate, percent } from '../hunt-setup/share';
+import { catchAdvice, catchesPer100, estimateParams, missingTarget, readPin, sameHunt } from '../hunt-setup/objective';
 import { encounterRequirement } from '../encounter';
 import { findPopulation } from '../catch-rate/engine';
 import { bestSetups } from '../catch-rate/best-setup';

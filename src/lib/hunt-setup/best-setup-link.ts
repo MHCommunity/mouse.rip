@@ -5,10 +5,10 @@
  * writing it and reading it back gives the same thing.
  */
 
-import type { Goal } from './best-setup';
+import type { Goal } from '../catch-rate/best-setup';
 import type { OwnedItems } from './camp';
-import type { Catalog } from './data';
-import type { Setup } from './engine';
+import type { Catalog } from '../catch-rate/data';
+import type { Setup } from '../catch-rate/engine';
 import { setupFromParams } from './options';
 import { estimateParams, readPin, sameHunt } from './objective';
 

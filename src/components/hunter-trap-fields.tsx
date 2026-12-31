@@ -10,8 +10,8 @@ import { useItemOptions } from '@/app/catch-rate-estimator/fields';
 import { buildCatalog, type Catalog } from '@/lib/catch-rate/data';
 import { loadCatchRateData } from '@/lib/client-index';
 import { useClientIndex } from '@/lib/use-client-index';
-import { ESTIMATOR_STORAGE_KEY, hasTrap, setupFromParams } from '@/lib/catch-rate/options';
-import { useSaved } from '@/lib/catch-rate/saved';
+import { ESTIMATOR_STORAGE_KEY, hasTrap, setupFromParams } from '@/lib/hunt-setup/options';
+import { useSaved } from '@/lib/hunt-setup/saved';
 import { EMPTY_TRAP, setupAt, trapOf, type HunterTrap } from '@/lib/hunter-trap';
 
 const NOWHERE = { location: '', stage: '-', cheese: '' };

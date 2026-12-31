@@ -11,7 +11,7 @@ import { Link } from '@/components/site-link';
 import { SectionHeading } from '@/components/section-heading';
 import { GameImage } from '@/components/game-image';
 import { percent } from '@/lib/catch-rate/percent';
-import { setupToParams } from '@/lib/catch-rate/options';
+import { setupToParams } from '@/lib/hunt-setup/options';
 import { isCompleteTrap, setupAt, trapFromQuery, trapToQuery } from '@/lib/hunter-trap';
 import { itemImageUrl } from '@/lib/image-urls';
 import { huntsFor, openPlaces, wisdomSpots, type WisdomPlace, type WisdomSpot } from '@/lib/wisdom-spots';

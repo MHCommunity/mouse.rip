@@ -40,7 +40,7 @@ import {
 } from '@/lib/power-types';
 import { JsonLd } from '@/components/json-ld';
 import { buildCatalog, type Catalog } from '@/lib/catch-rate/data';
-import { bestSetupLinkFor, estimatorLinkFor } from '@/lib/catch-rate/options';
+import { bestSetupLinkFor, estimatorLinkFor } from '@/lib/hunt-setup/options';
 import { adventure } from '@/lib/adventures';
 import { adventureTypesFor, onSiteGuidesFor, powerRank, recipeUnlocksFor } from '@/lib/mouse-extras';
 import { isRetiredMap } from '@/lib/mouse-maps';

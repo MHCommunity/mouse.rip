@@ -9,7 +9,7 @@
 import { measuredFirst } from '@/lib/attraction';
 import type { Catalog } from '@/lib/catch-rate/data';
 import { estimate, type Setup } from '@/lib/catch-rate/engine';
-import { EMPTY_SETUP } from '@/lib/catch-rate/options';
+import { EMPTY_SETUP } from '@/lib/hunt-setup/options';
 import { pickerStage, resolveStage } from '@/lib/catch-rate/stages';
 import { mouseNameKey, plainName } from '@/lib/map-plan';
 

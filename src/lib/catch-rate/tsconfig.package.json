@@ -7,6 +7,7 @@
     "strict": true,
     "declaration": true,
     "noEmitOnError": true,
+    "rootDir": ".",
     "outDir": "dist"
   },
   "files": ["best-setup.ts", "bonuses.ts", "data.ts", "engine.ts", "special.ts", "stages.ts"]

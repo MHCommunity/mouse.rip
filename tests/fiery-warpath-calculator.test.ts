@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test';
 import raw from '@/data/generated/catch-rate.json';
 import { buildCatalog, type RawCatchRateData } from '@/lib/catch-rate/data';
 import { estimate } from '@/lib/catch-rate/engine';
-import { EMPTY_SETUP } from '@/lib/catch-rate/options';
+import { EMPTY_SETUP } from '@/lib/hunt-setup/options';
 import {
   CARAVAN_GUARD,
   COMMANDER,

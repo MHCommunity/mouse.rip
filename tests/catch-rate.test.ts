@@ -16,7 +16,7 @@ import {
   trapStats,
   type Setup,
 } from '@/lib/catch-rate/engine';
-import { percent, sharedEstimate } from '@/lib/catch-rate/share';
+import { percent, sharedEstimate } from '@/lib/hunt-setup/share';
 import miceJson from '@/data/generated/mice.json';
 import {
   EMPTY_SETUP,
@@ -31,7 +31,7 @@ import {
   setupFromParams,
   setupToParams,
   stagesFor,
-} from '@/lib/catch-rate/options';
+} from '@/lib/hunt-setup/options';
 
 const catalog = buildCatalog(raw as unknown as RawCatchRateData);
 
