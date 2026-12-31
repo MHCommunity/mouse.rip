@@ -19,7 +19,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import { PageIcon } from '@/components/page-header';
 import { pageIconFor, pageIcons } from '@/components/page-icons';
-import { fieldTools } from '@/components/field-guide/tools';
+import { searchToolPaths } from '@/components/field-guide/tools';
 import styles from './search-dialog.module.css';
 import { ColorScaleBadge } from '@/components/color-scale-badge';
 import { locationWithAvailability } from '@/lib/event-locations';
@@ -182,8 +182,8 @@ export function SearchDialog({
 
   const quickLinks = useMemo(() => {
     const pages = getStaticSearchRecords();
-    return fieldTools.flatMap((tool) => {
-      const record = pages.find((entry) => entry.href === tool.href);
+    return searchToolPaths.flatMap((href) => {
+      const record = pages.find((entry) => entry.href === href);
       return record ? [record] : [];
     });
   }, []);

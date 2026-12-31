@@ -33,11 +33,22 @@ export const toolArt = {
   titles: titleImageUrl('fabled'),
 };
 
-export const fieldTools = [
+const huntingTools = [
   { href: '/catch-rate-estimator', name: 'Catch rate estimator' },
   { href: '/best-setup', name: 'Best setup' },
   { href: '/minlucks', name: 'Minlucks' },
-  { href: '/map-planner', name: 'Map planner' },
-  { href: '/rank-up-calculator', name: 'Rank-up calculator' },
-  { href: '/loot-drops', name: 'Loot drops' },
 ] as const;
+const lootDrops = { href: '/loot-drops', name: 'Loot drops' } as const;
+
+export const fieldTools = [
+  ...huntingTools,
+  { href: '/trap-special-effects', name: 'Trap effects' },
+  lootDrops,
+] as const;
+
+export const searchToolPaths = [
+  ...huntingTools.map(({ href }) => href),
+  '/map-planner',
+  '/rank-up-calculator',
+  lootDrops.href,
+];

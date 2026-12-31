@@ -55,7 +55,7 @@ export default function Home() {
             {fieldTools.map(({ href, name }) => (
               <li key={href}>
                 <Link href={href}>
-                  <PageIcon {...pageIcons[href]} className={styles.toolIcon} />
+                  <PageIcon {...pageIcons[href]} className={styles.cardIcon} />
                   <strong>{name}</strong>
                 </Link>
               </li>
@@ -65,7 +65,7 @@ export default function Home() {
         <TimersStrip />
         <RelicTracker />
         <a href="https://guide.mouse.rip/" target="_blank" rel="noopener noreferrer" className={styles.beginner}>
-          <PageIcon {...pageIcons['/guides']} />
+          <PageIcon {...pageIcons['/guides']} className={styles.cardIcon} />
           <strong>New to MouseHunt?</strong> Essentials guide <ArrowUpRightIcon width={18} />
         </a>
       </div>

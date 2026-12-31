@@ -133,17 +133,23 @@ test('a hunter can see the last reported Relic Hunter location before opening th
   await expect(tracker).toHaveAttribute('href', '/relic-hunter');
 });
 
-test('opening search offers the same six shortcuts as the homepage', async ({ page }) => {
+test('the homepage links to Trap effects while search keeps Map planner and Rank-up calculator', async ({ page }) => {
   await page.goto('/');
   const home = page.locator('main');
   await expect(home.getByRole('link', { name: /Valour Rift floors|Essence calculator/i })).toHaveCount(0);
   const names = await home.getByRole('region', { name: 'Tools' }).locator('li strong').allTextContents();
-  expect(names).toContain('Rank-up calculator');
-  expect(names).toContain('Loot drops');
+  expect(names).toEqual(['Catch rate estimator', 'Best setup', 'Minlucks', 'Trap effects', 'Loot drops']);
+  await expect(home.getByRole('link', { name: 'Trap effects' })).toHaveAttribute('href', '/trap-special-effects');
   await page.getByRole('searchbox').click();
   const options = page.getByRole('option');
-  await expect(options).toHaveCount(6);
-  await expect(options).toHaveText(names);
+  await expect(options).toHaveText([
+    'Catch rate estimator',
+    'Best setup',
+    'Minlucks',
+    'Map planner',
+    'Rank-up calculator',
+    'Loot drops',
+  ]);
   const field = page.getByRole('dialog', { name: 'Search' }).getByRole('combobox');
   await expect(field).toBeFocused();
   await expect(field).toHaveAttribute('aria-expanded', 'true');
