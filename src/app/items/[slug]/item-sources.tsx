@@ -137,9 +137,7 @@ function shopGroups(rows: ShopRow[]) {
     const key = JSON.stringify([row.gold_cost, row.item_costs, row.requirements]);
     groups.set(key, [...(groups.get(key) ?? []), row]);
   }
-  return [...groups.values()]
-
-    .sort((a, b) => b.length - a.length || a[0].gold_cost - b[0].gold_cost);
+  return [...groups.values()].sort((a, b) => b.length - a.length || a[0].gold_cost - b[0].gold_cost);
 }
 
 function ShopName({ row }: { row: ShopRow }) {
@@ -204,27 +202,27 @@ export function Obtain({
                   <ShopName row={row} />
                 </React.Fragment>
               ))}
-              {shops.length > 3 && (
-                <details>
-                  <summary className="cursor-pointer font-semibold text-(--plum)">
-                    {formatNumber(shops.length - 1)} more shops
-                  </summary>
-                  <ul className="mt-1 space-y-1">
-                    {shops
-                      .slice(1)
-                      .sort((a, b) => a.shop.localeCompare(b.shop))
-                      .map((row) => (
-                        <li key={row.shop}>
-                          <ShopName row={row} />
-                        </li>
-                      ))}
-                  </ul>
-                </details>
-              )}
             </div>
             <span>
               <ShopPrice row={shops[0]} />
             </span>
+            {shops.length > 3 && (
+              <details className="sm:col-span-full">
+                <summary className="cursor-pointer font-semibold text-(--plum)">
+                  {formatNumber(shops.length - 1)} more shops
+                </summary>
+                <ul className="mt-1 grid gap-x-4 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
+                  {shops
+                    .slice(1)
+                    .sort((a, b) => a.shop.localeCompare(b.shop))
+                    .map((row) => (
+                      <li key={row.shop}>
+                        <ShopName row={row} />
+                      </li>
+                    ))}
+                </ul>
+              </details>
+            )}
           </>
         )}
       />

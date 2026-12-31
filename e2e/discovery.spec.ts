@@ -50,7 +50,10 @@ test('a shop price links to the exact listing, including on a phone', async ({ p
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto('/items/aqua-base');
   // Sixteen shops sell it for the same price, so they share one row.
-  await page.getByText('15 more shops', { exact: true }).click();
+  const more = page.getByText('15 more shops', { exact: true });
+  await more.click();
+  const price = page.getByText('115,000 gold', { exact: true });
+  await expect(price).toBeInViewport();
   await page.getByRole('link', { name: "King's Gauntlet", exact: true }).click();
   const row = page.locator('#shop-aqua_base');
   await expect(row).toBeInViewport();
