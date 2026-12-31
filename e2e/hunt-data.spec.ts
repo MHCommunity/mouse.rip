@@ -388,7 +388,10 @@ test('retrying the scavenger item list keeps the map and keyboard focus', async 
 
 test('loot yields keep the linked item and omit target times', async ({ page }) => {
   await stubMhct(page);
-  await page.goto('/loot-drops?item=scrap_metal_craft_item');
+  await page.goto('/items/scrap-metal-craft-item#tools');
+  const drops = page.getByRole('heading', { name: 'Hunting drops' }).locator('..');
+  await drops.getByRole('link', { name: 'Compare drops by location' }).click();
+  await expect(page).toHaveURL(/loot-drops\?item=scrap_metal_craft_item$/);
   await page.getByText('Compare drops per hunt with my trap').click();
   await page.getByText('Enter stats', { exact: true }).click();
   await page.getByRole('combobox', { name: 'Power type' }).fill('Phys');

@@ -86,6 +86,7 @@ export function ItemData({
   contents,
   packRewards,
   isConvertible = false,
+  dropTools,
   drops,
   foundIn,
   mapRelations,
@@ -107,6 +108,7 @@ export function ItemData({
   packRewards: (FoundInConvertible & { quantity?: number })[];
   /** A convertible with no contents on record still says so, rather than leaving out the section. */
   isConvertible?: boolean;
+  dropTools: React.ReactNode;
   drops: ItemDropper[];
   foundIn: FoundInConvertible[];
   mapRelations: MapRelation[];
@@ -255,9 +257,10 @@ export function ItemData({
           <Obtain sources={sources} unlocks={recipeUnlocks} />
           {drops.length > 0 && (
             <div className="mt-5">
-              <h3 className="text-sm font-semibold text-zinc-900 dark:text-white">
-                {area ? 'Recorded drops' : 'Hunting drops'}
-              </h3>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+                <h3 className="text-sm font-semibold">{area ? 'Recorded drops' : 'Hunting drops'}</h3>
+                {dropTools}
+              </div>
               <div className="mt-4">
                 <DropsTable rows={drops} />
               </div>

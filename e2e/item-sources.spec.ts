@@ -145,3 +145,11 @@ test('tradable potion bait gives hunters without a potion a route to price histo
   await page.goto('/items/gouda-cheese');
   await expect(page.getByText(/No potion\?/)).toHaveCount(0);
 });
+
+test('equipment offers a setup link that selects the item', async ({ page }) => {
+  await page.goto('/items/stone-base');
+  const gear = page.locator('main header');
+  await expect(gear.locator('a[href="/best-setup"]')).toHaveCount(0);
+  await gear.getByRole('link', { name: 'Try it in the catch rate estimator' }).click();
+  await expect(page.getByRole('combobox', { name: 'Base', exact: true })).toHaveValue('Stone Base');
+});

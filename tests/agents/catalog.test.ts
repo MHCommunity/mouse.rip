@@ -170,7 +170,8 @@ test('item and mouse documents carry the sections the newer HTML pages added', (
 
   const sentinel = body('/items/sentinel-weapon');
   expect(sentinel).toContain('[Physical](/reference/power-types/physical), 6,800 power');
-  expect(sentinel).toContain('[Compare setups](/best-setup)');
+  expect(sentinel).toContain('https://mouse.rip/catch-rate-estimator?weapon=sentinel_weapon');
+  expect(sentinel).not.toContain('[Compare setups](/best-setup)');
   expect(sentinel).toContain('[Physical trap progression](https://mouse.rip/guides/trap-progression#physical)');
   // A weapon the guide already names is listed under "Mentioned in guides" instead.
   const ancientBox = body('/items/ancient-box-trap-weapon');

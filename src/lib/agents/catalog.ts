@@ -485,7 +485,6 @@ function itemPage(item: GameItem): Page {
     item.classification === 'weapon' && !mentions.some(({ guide }) => guide.slug === 'trap-progression')
       ? progressionSection(stats?.power_type)
       : undefined;
-  const setupLinks = item.classification === 'weapon' || item.classification === 'base';
   const potion = (row: (typeof src.potionUses)[number]) =>
     partText([row.potion, row.input]) +
     (row.gold_cost > 0 ? ' + ' + formatNumber(row.gold_cost) + ' gold' : '') +
@@ -613,7 +612,6 @@ function itemPage(item: GameItem): Page {
       [
         estimatorParam &&
           link('Try it in the catch rate estimator', origin + '/catch-rate-estimator?' + estimatorParam + '=' + type),
-        setupLinks && link('Compare setups', '/best-setup'),
         progression &&
           stats?.power_type &&
           link(

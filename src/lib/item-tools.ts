@@ -71,6 +71,7 @@ export function itemTools(item: GameItem): ItemTool[] {
   const tools: ItemTool[] = [];
 
   for (const tool of AREA_TOOLS) if (tool.items(item.type)) tools.push({ name: tool.name, href: tool.href });
-  if (farmable(item)) tools.push({ name: 'Loot drops', href: '/loot-drops?item=' + encodeURIComponent(item.type) });
+  if (farmable(item))
+    tools.push({ name: 'Compare drops by location', href: '/loot-drops?item=' + encodeURIComponent(item.type) });
   return tools;
 }

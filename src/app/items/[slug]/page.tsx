@@ -419,7 +419,15 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
     item.classification === 'weapon' && !mentions.some(({ guide }) => guide.slug === 'trap-progression')
       ? progressionSection(stats?.power_type)
       : undefined;
-  const setupLinks = item.classification === 'weapon' || item.classification === 'base';
+  const toolLinks = tools.length > 0 && (
+    <div id="tools" className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+      {tools.map((tool) => (
+        <Link href={tool.href} key={tool.href} className="py-1 source-link">
+          {tool.name}
+        </Link>
+      ))}
+    </div>
+  );
 
   return (
     <div>
@@ -520,6 +528,7 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
                 )}
               </div>
             )}
+            {!drops.length && toolLinks}
             {skinFor && (
               <p className="mt-3 text-sm text-zinc-600 dark:text-zinc-400">
                 A skin for the{' '}
@@ -535,20 +544,15 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
           </>
         }
       >
-        {(stats || ranks || estimatorParam || setupLinks) && (
+        {(stats || ranks || estimatorParam || progression) && (
           <div>
             {stats && <ItemStats stats={stats} />}
             {ranks && <p className="mt-2 text-xs text-zinc-600 tabular-nums dark:text-zinc-400">{ranks}</p>}
-            {(estimatorParam || setupLinks) && (
+            {(estimatorParam || progression) && (
               <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
                 {estimatorParam && (
                   <Link href={`/catch-rate-estimator?${estimatorParam}=${item.type}`} className={ACCENT_LINK}>
                     Try it in the catch rate estimator
-                  </Link>
-                )}
-                {setupLinks && (
-                  <Link href="/best-setup" className={ACCENT_LINK}>
-                    Compare setups
                   </Link>
                 )}
                 {progression && stats?.power_type && (
@@ -576,7 +580,6 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
               openingEffects[item.type] && !contents.length ? 'What it does' : "What's inside",
             ],
           (canObtain || noSource) && ['obtain', 'How to get it'],
-          tools.length > 0 && ['tools', 'Tools'],
           Boolean(
             sources.trades.length ||
             sources.ingredientFor.length ||
@@ -656,6 +659,7 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
         packRewards={packRewards}
         contents={contents}
         isConvertible={isConvertible}
+        dropTools={toolLinks}
         drops={drops}
         foundIn={foundIn}
         itemType={item.type}
@@ -678,20 +682,6 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
               <span className="sr-only"> (opens in a new tab)</span>
             </a>
           </p>
-        </section>
-      )}
-      {tools.length > 0 && (
-        <section className="mt-8">
-          <SectionHeading id="tools">Tools</SectionHeading>
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {tools.map((tool) => (
-              <li key={tool.href}>
-                <Link href={tool.href} className="pill-link">
-                  {tool.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
         </section>
       )}
       {attracted.length > 0 && (
