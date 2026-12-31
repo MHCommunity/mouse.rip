@@ -68,7 +68,6 @@ function shop(environment: string) {
   ];
   return join(
     '## Shop',
-    'Stock and prices can change during events.',
     ...groups.filter(([, items]) => items.length).map(([name, items]) => '### ' + name + '\n\n' + list(items.map(row))),
   );
 }

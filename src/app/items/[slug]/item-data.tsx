@@ -210,8 +210,8 @@ export function ItemData({
                 </Link>
               ) : (
                 batch.method
-              )}{' '}
-              · <strong>{batch.price}</strong> at shop prices{batch.extra}.
+              )}
+              . <strong>{batch.price}</strong> at shop prices{batch.extra}.
             </p>
           ))}
 
@@ -282,7 +282,9 @@ export function ItemData({
               {foundIn.length > FOUND_IN_PREVIEW && (
                 <details className="group mt-2">
                   <summary className="inline-flex min-h-9 cursor-pointer items-center rounded-md px-1 text-sm font-medium text-pink-700 hover:text-pink-900 dark:text-pink-300 dark:hover:text-pink-200">
-                    <span className="group-open:hidden">Show all {formatNumber(foundIn.length)}</span>
+                    <span className="group-open:hidden">
+                      Show {formatNumber(foundIn.length - FOUND_IN_PREVIEW)} more
+                    </span>
                     <span className="hidden group-open:inline">Show fewer</span>
                   </summary>
                   <ul className="mt-2 flex flex-wrap gap-2">

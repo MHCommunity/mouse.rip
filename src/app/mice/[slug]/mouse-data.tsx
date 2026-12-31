@@ -290,12 +290,6 @@ function DropsTable({ rows, showLocation }: { rows: MouseDrop[]; showLocation: b
 // Bonus hunts do not share a denominator with ordinary attraction. The Shiny Seekers
 // below all had uncharmed sightings with Gilded Cheese in the 2026 MHCT archive.
 function SpecialHunt({ type, subgroup }: { type: string; subgroup?: string }) {
-  if (type === 'relic_hunter')
-    return (
-      <Link className="source-link" href="/relic-hunter">
-        Check the latest Relic Hunter sighting
-      </Link>
-    );
   if (type === 'm400')
     return (
       <>
@@ -314,7 +308,7 @@ function SpecialHunt({ type, subgroup }: { type: string; subgroup?: string }) {
         <Link className="source-link" href="/reference/spring-egg-hunt">
           Spring Egg Hunt
         </Link>
-        , you can encounter this mouse on a bonus hunt while hunting elsewhere.{' '}
+        , this mouse can visit on a bonus hunt at your current location.{' '}
         <a className="source-link" href="https://www.mousehuntgame.com/newspost.php?news_post_id=828">
           How bonus hunts work
         </a>
@@ -322,13 +316,9 @@ function SpecialHunt({ type, subgroup }: { type: string; subgroup?: string }) {
     );
   if (subgroup === 'Prize')
     return (
-      <>
-        During the{' '}
-        <a className="source-link" href="https://www.mousehuntgame.com/newspost.php?news_post_id=1037">
-          King’s Giveaway
-        </a>
-        , attracting a mouse at your usual spot can trigger a bonus hunt for a prize mouse.
-      </>
+      <a className="source-link" href="https://www.mousehuntgame.com/newspost.php?news_post_id=1037">
+        King’s Giveaway announcement
+      </a>
     );
   if (['romeno', 'romeo', 'juliyes'].includes(type))
     return (
@@ -410,9 +400,11 @@ export function MouseData({
 
           {attraction.length === 0 ? (
             <>
-              <p className="mt-2 text-sm text-(--muted)">
-                <SpecialHunt type={mouseType} subgroup={subgroup} />
-              </p>
+              {mouseType !== 'relic_hunter' && (
+                <p className="mt-2 text-sm text-(--muted)">
+                  <SpecialHunt type={mouseType} subgroup={subgroup} />
+                </p>
+              )}
               <MouseNote type={mouseType} />
             </>
           ) : (
@@ -460,21 +452,13 @@ export function MouseData({
                 </ul>
               </>
             ) : ['high_roller', 'snooty', 'treasurer'].includes(mouseType) ? (
-              <>
-                Catching this prize mouse earns you{' '}
-                <Link className="source-link" href="/items/prize-credit-stat-item">
-                  King’s Credits
-                </Link>
-                .
-              </>
+              <Link className="source-link" href="/items/prize-credit-stat-item">
+                King’s Credits
+              </Link>
             ) : mouseType === 'mobster' ? (
-              <>
-                Catching the Mobster earns you a{' '}
-                <Link className="source-link" href="/items/super-brie-cheese">
-                  SUPER|brie+
-                </Link>{' '}
-                prize.
-              </>
+              <Link className="source-link" href="/items/super-brie-cheese">
+                SUPER|brie+
+              </Link>
             ) : (
               <>
                 No loot recorded for this mouse.

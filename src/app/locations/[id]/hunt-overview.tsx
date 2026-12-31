@@ -95,7 +95,6 @@ export function LocationShop({ id }: { id: string }) {
   return (
     <section id="shop" className="mt-10 scroll-mt-4" aria-labelledby="shop-heading">
       <SectionHeading id="shop-heading">Shop</SectionHeading>
-      <p className="mt-1 text-sm text-(--muted)">Stock and prices can change during events.</p>
       {groups.map((group) => (
         <div key={group.name} className="mt-4">
           <h3 className="font-semibold">{group.name}</h3>

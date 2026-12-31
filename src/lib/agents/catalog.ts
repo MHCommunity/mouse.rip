@@ -153,13 +153,13 @@ function dropText(r: {
 
 /** What the mouse page says when there's no attraction sample (src/app/mice/[slug]/mouse-data.tsx). */
 function specialHunt(m: Mouse) {
-  if (m.type === 'relic_hunter') return '[Check the latest Relic Hunter sighting](/relic-hunter)';
+  if (m.type === 'relic_hunter') return '';
   if (m.type === 'm400')
     return 'Start the [M400 Hunting Research Assignment](/items/library-m400-assignment-convertible) at the Crystal Library. Collect nine pieces of intel, then travel to the location on your assignment and arm Fusion Fondue.';
   if (m.subgroup === 'Spring Egg Hunt')
-    return 'During the [Spring Egg Hunt](/reference/spring-egg-hunt), you can encounter this mouse on a bonus hunt while hunting elsewhere. [How bonus hunts work](https://www.mousehuntgame.com/newspost.php?news_post_id=828)';
+    return 'During the [Spring Egg Hunt](/reference/spring-egg-hunt), this mouse can visit on a bonus hunt at your current location. [How bonus hunts work](https://www.mousehuntgame.com/newspost.php?news_post_id=828)';
   if (m.subgroup === 'Prize')
-    return 'During the [King’s Giveaway](https://www.mousehuntgame.com/newspost.php?news_post_id=1037), attracting a mouse at your usual spot can trigger a bonus hunt for a prize mouse.';
+    return '[King’s Giveaway announcement](https://www.mousehuntgame.com/newspost.php?news_post_id=1037)';
   if (['romeno', 'romeo', 'juliyes'].includes(m.type))
     return 'Try Gilded Cheese in the Town of Gnawnia. [MHCT](https://mhct.win/) recorded sightings there in 2026 with no charm armed.';
   return 'No attraction sample for this mouse. [Check recent hunting records](/mouse-attraction)';
@@ -174,9 +174,8 @@ function noDrops(m: Mouse) {
         '[M400 Chrome MonstroBot Skin](/items/m400-upgraded-monstrobot-skin): 19 catches',
       ])
     );
-  if (['high_roller', 'snooty', 'treasurer'].includes(m.type))
-    return 'Catching this prize mouse earns you [King’s Credits](/items/prize-credit-stat-item).';
-  if (m.type === 'mobster') return 'Catching the Mobster earns you a [SUPER|brie+](/items/super-brie-cheese) prize.';
+  if (['high_roller', 'snooty', 'treasurer'].includes(m.type)) return '[King’s Credits](/items/prize-credit-stat-item)';
+  if (m.type === 'mobster') return '[SUPER|brie+](/items/super-brie-cheese)';
   return 'No loot recorded for this mouse.';
 }
 
@@ -510,7 +509,7 @@ function itemPage(item: GameItem): Page {
             link('Price history', 'https://markethunt.win/?item_id=' + id),
         ]
       : []),
-    ...batches.map((batch) => batch.method + ' · ' + batch.price + ' at shop prices' + batch.extra + '.'),
+    ...batches.map((batch) => batch.method + '. ' + batch.price + ' at shop prices' + batch.extra + '.'),
     ...src.shops.map((row) => area(row.shop) + ': ' + row.price + row.requirement),
     ...src.recipes.map((r) => {
       const unlock = recipeUnlock(r.type);
@@ -676,7 +675,7 @@ function itemPage(item: GameItem): Page {
                 '. [Look up other parts](/reference/hunters-hammer)',
             ]
           : []),
-        ...(src.discards ? ['The Hunter’s Hammer discards this item without giving you any parts.'] : []),
+        ...(src.discards ? ['The Hunter’s Hammer destroys this item and gives no parts.'] : []),
         ...unlocks.map(
           (r) =>
             'Unlocks a recipe: ' +

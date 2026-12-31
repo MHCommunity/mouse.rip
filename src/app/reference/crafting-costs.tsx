@@ -63,7 +63,7 @@ export function IngredientCosts({
       part.area && route?.kind === 'route' && route.route.kind === 'shop'
         ? `Or ${price} at ${route.route.shopName}`
         : part.area && buy
-          ? `Or ${buy} · ${price}`
+          ? `Or ${buy} (${price})`
           : undefined;
     return { part, missing, source, href, batch, extra, price: alternative ?? price };
   });
@@ -90,7 +90,7 @@ export function IngredientCosts({
                     'You have enough'
                   ) : (
                     <>
-                      {missing < part.quantity && `${formatNumber(missing)} more · `}
+                      {missing < part.quantity && `Need ${formatNumber(missing)} more. `}
                       {price}
                       {batch && batch.quantity > missing && ', makes ' + formatNumber(batch.quantity)}
                     </>

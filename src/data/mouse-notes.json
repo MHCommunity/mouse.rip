@@ -36,12 +36,12 @@
   },
   "high_roller": {
     "event": "prize",
-    "where": "Any location. After you catch or miss a regular mouse, you can get a bonus hunt for a prize mouse, which uses no cheese or charm. You need Recruit rank or higher. The High Roller is rarer than the Snooty Mouse and has no cooldown.",
+    "where": "At Recruit or higher, a catch or miss anywhere can trigger a bonus prize hunt. It uses no cheese or charm. The High Roller is rarer than the Snooty Mouse and has no cooldown.",
     "source": "https://mhwiki.hitgrab.com/wiki/index.php/Prize_Mice"
   },
   "leprechaun": {
     "event": "prize",
-    "where": "Any location. After you catch or miss a regular mouse, you can get a bonus hunt for a prize mouse, which uses no cheese or charm. You need Recruit rank or higher. The Leprechaun is the rarest prize mouse. After you catch one, you can’t meet another for 180 days. After anyone catches one, nobody can meet one for 1 to 3 minutes during the King’s Giveaway, or about 16 hours outside it.",
+    "where": "At Recruit or higher, a catch or miss anywhere can trigger a bonus prize hunt. It uses no cheese or charm. The Leprechaun is the rarest prize mouse. After you catch one, you can’t meet another for 180 days. After anyone catches one, nobody can meet one for 1 to 3 minutes during the King’s Giveaway, or about 16 hours outside it.",
     "source": "https://mhwiki.hitgrab.com/wiki/index.php/Prize_Mice"
   },
   "m400": {
@@ -50,7 +50,7 @@
   },
   "mobster": {
     "event": "prize",
-    "where": "Any location. After you catch or miss a regular mouse, you can get a bonus hunt for a prize mouse, which uses no cheese or charm. You need Recruit rank or higher. After you catch a Mobster, you can’t meet another for 120 days. After anyone catches one, nobody can meet one for 1 to 3 minutes during the King’s Giveaway, or about 1 hour and 8 minutes outside it.",
+    "where": "At Recruit or higher, a catch or miss anywhere can trigger a bonus prize hunt. It uses no cheese or charm. After you catch a Mobster, you can’t meet another for 120 days. After anyone catches one, nobody can meet one for 1 to 3 minutes during the King’s Giveaway, or about 1 hour and 8 minutes outside it.",
     "source": "https://mhwiki.hitgrab.com/wiki/index.php/Prize_Mice"
   },
   "onion_chopper": {
@@ -74,7 +74,7 @@
   },
   "snooty": {
     "event": "prize",
-    "where": "Any location. After you catch or miss a regular mouse, you can get a bonus hunt for a prize mouse, which uses no cheese or charm. You need Recruit rank or higher. The Snooty Mouse is the second most common prize mouse and has no cooldown.",
+    "where": "At Recruit or higher, a catch or miss anywhere can trigger a bonus prize hunt. It uses no cheese or charm. The Snooty Mouse is the second most common prize mouse and has no cooldown.",
     "source": "https://mhwiki.hitgrab.com/wiki/index.php/Prize_Mice"
   },
   "spring_mouse_1": {
@@ -104,7 +104,7 @@
   },
   "treasurer": {
     "event": "prize",
-    "where": "Any location. After you catch or miss a regular mouse, you can get a bonus hunt for a prize mouse, which uses no cheese or charm. You need Recruit rank or higher. The Treasurer is the most common prize mouse and has no cooldown.",
+    "where": "At Recruit or higher, a catch or miss anywhere can trigger a bonus prize hunt. It uses no cheese or charm. The Treasurer is the most common prize mouse and has no cooldown.",
     "source": "https://mhwiki.hitgrab.com/wiki/index.php/Prize_Mice"
   }
 }
