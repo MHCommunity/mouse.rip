@@ -4,6 +4,7 @@ test('a mouse page names its map group and what it counts toward', async ({ page
   await page.goto('/mice/sly-skulking-scrapper');
   const groups = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Map groups' }) });
   await expect(groups).toContainText('Dock (SPS/SRR) on the Cerulean Skyport Map');
+  await page.goto('/mice/acolyte');
   const counts = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Counts toward' }) });
   await expect(counts).toContainText('mastery on King’s Crowns');
 });
@@ -52,7 +53,7 @@ test('the power type page lists the mice for its mastery', async ({ page }) => {
   await page.goto('/reference/power-types/hydro');
   await expect(page.getByRole('heading', { name: 'King’s Crowns mastery' })).toBeVisible();
   await page.getByText(/Show the \d+ mice/).click();
-  await expect(page.getByRole('link', { name: 'Mermouse' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Mermouse', exact: true })).toBeVisible();
 });
 
 test('the map planner sorts a map’s mice into its groups', async ({ page }) => {

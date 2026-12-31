@@ -88,7 +88,9 @@ test('a mouse page links its tools, the recipes a catch unlocks, and its power',
     'href',
     /^\/best-setup\?location=catacombs&cheese=ancient_cheese&target=keepers_assistant/,
   );
-  await expect(page.getByRole('link', { name: /^Catch rate in Catacombs with Ancient Cheese/ })).toHaveCount(1);
+  await expect(
+    page.getByRole('link', { name: 'Catch rate in Catacombs with Ancient Cheese', exact: true }),
+  ).toHaveCount(1);
   await expect(page.getByRole('link', { name: /Ancient Cheese.*Recipe/ })).toHaveAttribute(
     'href',
     '/items/ancient-cheese',
