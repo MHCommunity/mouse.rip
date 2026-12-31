@@ -96,7 +96,7 @@ test('a shared map accepts mouse types, preserves corrections and restores the s
 test('the planner distinguishes closed event areas, small samples and missing setups', async ({ page }) => {
   // MHCT's catch-all "Event Area" is open while any event runs, so the closed area comes from the data.
   const closed = events.find((event) => event.status !== 'active')!.name;
-  await page.route('**/data/map-planner.json', (route) =>
+  await page.route('**/data/map-planner.json*', (route) =>
     route.fulfill({
       json: {
         locations: [closed],

@@ -71,11 +71,12 @@ function loader<T>(file: string, valid: (data: T) => boolean): () => Promise<T> 
 
 export const loadItemIndex = loader<IndexedItem[]>('game-items-search.json', Array.isArray);
 
-export const loadMouseIndex = loader<IndexedMouse[]>('mice-search.json', Array.isArray);
+// Bump only when older cached data would break a reader. Weekly refreshes keep the same URLs.
+export const loadMouseIndex = loader<IndexedMouse[]>('mice-search.json?v=2', Array.isArray);
 
 /** The map planner's attraction table; only the planner asks for it. */
 export const loadPlannerData = loader<PlannerData>(
-  'map-planner.json',
+  'map-planner.json?v=2',
   (data) =>
     Boolean(data?.mice) &&
     [data.locations, data.stages, data.cheeses, data.cheeseTypes, data.charms].every(Array.isArray),

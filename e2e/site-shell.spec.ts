@@ -30,7 +30,7 @@ test('the homepage puts hunting shortcuts before timers and links Improved in th
 });
 
 test('the header opens a random mouse from the search index', async ({ page }) => {
-  await page.route('**/data/mice-search.json', (route) => route.fulfill({ json: [{ type: 'abominable_snow' }] }));
+  await page.route('**/data/mice-search.json*', (route) => route.fulfill({ json: [{ type: 'abominable_snow' }] }));
   await page.goto('/');
   await page.getByRole('button', { name: 'Random mouse' }).click();
   await expect(page).toHaveURL(/\/mice\/abominable-snow$/);
