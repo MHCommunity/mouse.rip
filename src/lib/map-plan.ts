@@ -9,6 +9,9 @@
 import { plainName } from '@/lib/normalize-search-text';
 import { locationImageUrl } from '@/lib/image-urls';
 import { LOCATION_ALIASES, preferOpen } from '@/lib/event-locations';
+import type { Catalog } from '@/lib/catch-rate/data';
+import { mouseCatch, trapStats, type Trap } from '@/lib/catch-rate/engine';
+import { setupAt, type HunterTrap } from '@/lib/hunter-trap';
 
 export { LOCATION_ALIASES, plainName };
 
@@ -47,14 +50,27 @@ export interface Row {
   rate: number;
   /** Hunts the rate comes from; null when unknown. */
   hunts: number | null;
+  /** The hunter's catch rate for the mouse here, 0–1, when the plan has their trap and the data to work it out. */
+  catchRate?: number;
 }
 
 export interface SetupMouse {
   mouse: PlanMouse;
+  /** Attraction rate, percent. */
   rate: number;
   hunts: number | null;
   /** The only location this mouse can be planned at. */
   onlyHere: boolean;
+  /** As on Row. */
+  catchRate?: number;
+}
+
+/** The hunter's catch rate for a mouse at a row's setup, 0–1, or undefined when it can't be worked out. */
+export type CatchRateFor = (mouse: PlanMouse, row: Row) => number | undefined;
+
+/** Percent of hunts that catch the mouse: its attraction rate, times the catch rate when that's known. */
+export function catchesPerHunt(entry: { rate: number; catchRate?: number }): number {
+  return entry.rate * (entry.catchRate ?? 1);
 }
 
 export interface Setup {
@@ -65,10 +81,14 @@ export interface Setup {
   /** The charm these mice need here, or '' when they come without one. */
   charm: string;
   mice: SetupMouse[];
-  /** Sum of the listed mice's rates: the chance one hunt attracts any of them. */
+  /**
+   * Sum of the listed mice's rates: the chance one hunt attracts any of them, or with the hunter's catch rates the
+   * chance it catches one.
+   */
   raw: number;
   /** The same with each mouse capped, so one easy mouse doesn't carry a setup. */
   capped: number;
+  /** Expected hunts to attract each mouse once, or with catch rates to catch each once. Infinity if one can't be. */
   hunts: number;
   /** Other stages or cheeses at the same location that attract the same mice. */
   alternatives: Setup[];
@@ -83,6 +103,8 @@ export interface Plan {
   noData: PlanMouse[];
   /** Each planned mouse's usable setups, best first. */
   rowsByMouse: Map<number, Row[]>;
+  /** Whether rates, scores, and hunts count the hunter's catch rates. */
+  weighted: boolean;
 }
 
 export type SortKey = 'best' | 'mice' | 'hunts';
@@ -159,7 +181,11 @@ export function expectedHuntsToClear(rates: number[]): number {
   return (sum * h) / 3;
 }
 
-export function buildPlan(mice: PlanMouse[], data: PlannerData): Plan {
+/**
+ * Groups the map's mice by the setups that attract them. With `catchRateFor`, each mouse counts by the chance a hunt
+ * catches it rather than attracts it, so a setup's score and hunts reflect the hunter's trap.
+ */
+export function buildPlan(mice: PlanMouse[], data: PlannerData, catchRateFor?: CatchRateFor): Plan {
   const setups = new Map<string, Setup>();
   const guaranteed: Plan['guaranteed'] = [];
   const hard: Plan['hard'] = [];
@@ -192,7 +218,12 @@ export function buildPlan(mice: PlanMouse[], data: PlannerData): Plan {
     }
 
     const trusted = viable.filter((row) => !fewHunts(row.hunts));
-    const usable = (trusted.length > 0 ? trusted : viable).sort((a, b) => b.rate - a.rate);
+    const usable = (trusted.length > 0 ? trusted : viable)
+      .map((row) => {
+        const catchRate = catchRateFor?.(mouse, row);
+        return catchRate === undefined ? row : { ...row, catchRate };
+      })
+      .sort((a, b) => catchesPerHunt(b) - catchesPerHunt(a) || b.rate - a.rate);
     rowsByMouse.set(mouse.id, usable);
     locationCount.set(mouse.id, new Set(usable.map((row) => row.location)).size);
 
@@ -216,29 +247,73 @@ export function buildPlan(mice: PlanMouse[], data: PlannerData): Plan {
         };
         setups.set(key, setup);
       }
-      setup.mice.push({ mouse, rate: row.rate, hunts: row.hunts, onlyHere: false });
+      setup.mice.push({
+        mouse,
+        rate: row.rate,
+        hunts: row.hunts,
+        onlyHere: false,
+        ...(row.catchRate !== undefined && { catchRate: row.catchRate }),
+      });
     }
   }
 
   for (const setup of setups.values()) {
-    setup.mice.sort((a, b) => b.rate - a.rate);
+    setup.mice.sort((a, b) => catchesPerHunt(b) - catchesPerHunt(a) || b.rate - a.rate);
     for (const entry of setup.mice) {
       entry.onlyHere = locationCount.get(entry.mouse.id) === 1;
-      setup.raw += entry.rate;
-      setup.capped += Math.min(entry.rate, RATE_CAP);
+      const rate = catchesPerHunt(entry);
+      setup.raw += rate;
+      setup.capped += Math.min(rate, RATE_CAP);
     }
-    setup.hunts = expectedHuntsToClear(setup.mice.map((entry) => entry.rate / 100));
+    setup.hunts = expectedHuntsToClear(setup.mice.map((entry) => catchesPerHunt(entry) / 100));
   }
 
-  return { setups: [...setups.values()], guaranteed, hard, noData, rowsByMouse };
+  return { setups: [...setups.values()], guaranteed, hard, noData, rowsByMouse, weighted: Boolean(catchRateFor) };
+}
+
+/** The catch rate estimator's ids for the planner's location, cheese, and charm names. */
+export interface EstimatorIds {
+  locations: Record<string, string>;
+  cheeses: Record<string, string>;
+  charms: Record<string, string>;
+  /** "Location|Stage" for a stage the estimator splits by base: the stage it picks and the base to arm. */
+  stages: Record<string, { stage: string; base: string }>;
+}
+
+/**
+ * The hunter's catch rate at each planner row, with their trap and any charm the row needs. Undefined for a row
+ * whose location, cheese, or charm the catch rate data doesn't know.
+ */
+export function plannerCatchRates(catalog: Catalog, ids: EstimatorIds, trap: HunterTrap): CatchRateFor {
+  const traps = new Map<string, { setup: ReturnType<typeof setupAt>; stats: Trap } | null>();
+  return (mouse, row) => {
+    const key = [row.location, row.stage, row.cheese, row.charm].join('|');
+    let spot = traps.get(key);
+    if (spot === undefined) {
+      const location = ids.locations[row.location];
+      const cheese = ids.cheeses[row.cheese];
+      const charm = row.charm ? ids.charms[row.charm] : '';
+      const setup =
+        location && cheese && charm !== undefined
+          ? setupAt(trap, { location, stage: row.stage || '-', cheese, charm })
+          : undefined;
+      const stats = setup && trapStats(setup, catalog);
+      spot = setup && stats ? { setup, stats } : null;
+      traps.set(key, spot);
+    }
+    if (!spot || !catalog.mice.has(mouse.type)) return undefined;
+    return mouseCatch(spot.setup, catalog, spot.stats, mouse.type).catchRate;
+  };
 }
 
 /** Best first by the chosen sort, with same-location variants that attract the same mice folded into one. */
 export function rankSetups(setups: Setup[], sort: SortKey): Setup[] {
+  // Infinity - Infinity is NaN, which would leave the sort undefined.
+  const fewer = (a: number, b: number) => (a === b ? 0 : a < b ? -1 : 1);
   const comparators: Record<SortKey, (a: Setup, b: Setup) => number> = {
     best: (a, b) => b.capped - a.capped || b.mice.length - a.mice.length,
-    mice: (a, b) => b.mice.length - a.mice.length || a.hunts - b.hunts,
-    hunts: (a, b) => a.hunts - b.hunts || b.mice.length - a.mice.length,
+    mice: (a, b) => b.mice.length - a.mice.length || fewer(a.hunts, b.hunts),
+    hunts: (a, b) => fewer(a.hunts, b.hunts) || b.mice.length - a.mice.length,
   };
   const sorted = [...setups].sort(comparators[sort]);
 
@@ -306,6 +381,8 @@ export function indexMouseNames<T extends PlanMouse & { abbreviated_name?: strin
 export function parseMice<T extends PlanMouse & { abbreviated_name?: string }>(
   text: string,
   mice: T[] | ReadonlyMap<string, T>,
+  /** Keys (see mouseNameKey) of lines to skip without calling them unrecognized, such as mapHeadings(). */
+  skip?: ReadonlySet<string>,
 ): { matched: T[]; unmatched: string[] } {
   const byName = Array.isArray(mice) ? indexMouseNames(mice) : mice;
   const matched: T[] = [];
@@ -314,7 +391,10 @@ export function parseMice<T extends PlanMouse & { abbreviated_name?: string }>(
   for (const part of text.split(/[\r\n,;\t]+/)) {
     const cleaned = plainName(part);
     if (!cleaned) continue;
-    const mouse = byName.get(mouseNameKey(cleaned));
+    const key = mouseNameKey(cleaned);
+    const mouse = byName.get(key);
+    // A whole map copied from the game also has location headings and counts between the names.
+    if (!mouse && (skip?.has(key.replace(/\d+$/, '')) || !/[a-z]/.test(key))) continue;
     if (!mouse) {
       unmatched.push(cleaned);
       continue;
@@ -324,6 +404,22 @@ export function parseMice<T extends PlanMouse & { abbreviated_name?: string }>(
     matched.push(mouse);
   }
   return { matched, unmatched };
+}
+
+/**
+ * Lines a whole pasted map has besides its mice: the location names it groups them under, and the list's own
+ * headings. Pass to parseMice so these aren't reported as names it didn't recognize.
+ */
+export function mapHeadings(locations: string[]): Set<string> {
+  return new Set(
+    [
+      ...locations,
+      ...locations.map((name) => LOCATION_ALIASES[name] ?? name),
+      'Mice',
+      'Uncaught mice',
+      'Caught mice',
+    ].map(mouseNameKey),
+  );
 }
 
 /** Letters to add, drop or swap to turn one name into the other. Stops counting past `limit`. */
@@ -376,6 +472,7 @@ export function formatRate(rate: number): string {
 }
 
 export function formatHunts(hunts: number): string {
+  if (!Number.isFinite(hunts)) return 'not every mouse can be caught';
   if (hunts < 1.5) return '~1 hunt';
   if (hunts < 10) return `~${Math.round(hunts)} hunts`;
   return `~${(Math.round(hunts / 5) * 5).toLocaleString('en-US')} hunts`;

@@ -1,0 +1,113 @@
+import 'server-only';
+
+import type { Catalog } from '@/lib/catch-rate/data';
+import { cheeseWays } from '@/lib/cheese-sources';
+import { itemPath, type Part } from '@/lib/crafting';
+import type { HunterTrap } from '@/lib/hunter-trap';
+import { huntsFor, openPlaces, wisdomSpots, type WisdomPlace } from '@/lib/wisdom-spots';
+import { formatNumber } from '@/utils';
+import { join, link, list } from '@/lib/agents/markdown';
+
+const parts = (rows: Part[]) =>
+  rows
+    .map((part) =>
+      part.name === 'Gold'
+        ? formatNumber(part.quantity) + ' gold'
+        : formatNumber(part.quantity) + ' × ' + link(part.name, itemPath(part.type)),
+    )
+    .join(', ');
+
+/**
+ * The location page's "How to get the cheese" section as Markdown, for the location's .md document. Takes the
+ * cheese of each group in "found here", in order, and the location's shop id (its environment id).
+ */
+export function cheeseSourcesMarkdown(cheeses: (string | null)[], shopId: string): string {
+  const rows = cheeseWays(cheeses, shopId);
+  if (!rows.length) return '';
+  return join(
+    '## How to get the cheese',
+    ...rows.map(({ cheese, here, shops, otherShops, recipes, potions }) => {
+      const ways = [
+        here && 'Buy here: ' + here.price + here.requirement,
+        !here &&
+          shops.length > 0 &&
+          'Buy: ' +
+            shops[0].price +
+            ' at ' +
+            new Intl.ListFormat('en').format([
+              ...shops.map((row) => link(row.shop, row.href && row.href + '#shop-' + cheese.type)),
+              ...(otherShops > 0 ? [formatNumber(otherShops) + ' more shops'] : []),
+            ]) +
+            shops[0].requirement,
+        ...recipes.map(
+          (recipe) =>
+            'Craft ' +
+            link(recipe.name, '/reference/crafting?item=' + recipe.type) +
+            (recipe.quantity > 1 ? ' (makes ' + formatNumber(recipe.quantity) + ')' : '') +
+            ': ' +
+            parts(recipe.ingredients),
+        ),
+        ...potions.map(
+          (row) =>
+            'Potion: ' +
+            link(row.potion.name, itemPath(row.potion.type)) +
+            ' + ' +
+            parts([row.input]) +
+            (row.gold_cost > 0 ? ' + ' + formatNumber(row.gold_cost) + ' gold' : '') +
+            ' → ' +
+            formatNumber(row.output.quantity) +
+            ' × ' +
+            cheese.name +
+            (row.title ? ' (' + row.title.name + ' and up)' : ''),
+        ),
+      ].filter((way): way is string => Boolean(way));
+      return (
+        '### ' +
+        link(cheese.name, itemPath(cheese.type)) +
+        '\n\n' +
+        list(ways.length ? ways : [link('See where ' + cheese.name + ' comes from', itemPath(cheese.type))])
+      );
+    }),
+  );
+}
+
+/**
+ * The rank-up calculator's "Where to earn wisdom" as lines for its calculator output: the best places open at the
+ * title for the trap, with wisdom per hunt and the hunts to the target.
+ */
+export function wisdomSpotLines(
+  catalog: Catalog,
+  trap: HunterTrap,
+  places: WisdomPlace[],
+  {
+    titles,
+    title,
+    needed,
+    targetName,
+    limit = 5,
+  }: {
+    titles: string[];
+    title: string;
+    needed: number;
+    targetName?: string;
+    limit?: number;
+  },
+): string[] {
+  return wisdomSpots(catalog, trap, openPlaces(places, titles, title))
+    .slice(0, limit)
+    .map((spot) => {
+      const hunts = huntsFor(needed, spot.wisdom);
+      return (
+        link(spot.stage === '-' ? spot.place.name : spot.place.name + ' (' + spot.stage + ')', spot.place.href) +
+        ' with ' +
+        spot.cheeseName +
+        (spot.charmName ? ' and ' + spot.charmName : '') +
+        ': ' +
+        formatNumber(Math.round(spot.wisdom * 10) / 10) +
+        ' wisdom per hunt' +
+        (hunts !== undefined && needed > 0 && targetName
+          ? ', about ' + formatNumber(hunts) + ' hunts to ' + targetName
+          : '')
+      );
+    });
+}
