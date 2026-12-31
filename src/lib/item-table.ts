@@ -332,8 +332,8 @@ export interface BaitRow {
 export type BaitSortKey = 'name' | 'price' | 'recipe' | 'tradable' | 'locations';
 export const BAIT_SORT_KEYS: readonly BaitSortKey[] = ['name', 'price', 'recipe', 'tradable', 'locations'];
 
-export type BaitShow = 'all' | 'shop' | 'craft' | 'tradable';
-export const BAIT_SHOW: readonly BaitShow[] = ['all', 'shop', 'craft', 'tradable'];
+export const BAIT_SHOW = ['all', 'shop', 'craft', 'recipe', 'potion', 'tradable'] as const;
+export type BaitShow = (typeof BAIT_SHOW)[number];
 
 export interface BaitView {
   query: string;
@@ -343,12 +343,19 @@ export interface BaitView {
 
 export const DEFAULT_BAIT_SORT: Sort<BaitSortKey> = { key: 'name', dir: 'asc' };
 
+export function matchingLocations(row: BaitRow, query: string) {
+  const words = searchWords(query);
+  return words.length ? row.locations.filter(({ name }) => hasSearchWords(compactSearchText(name), words)) : [];
+}
+
 export function filterBait(rows: BaitRow[], query: string, show: BaitShow): BaitRow[] {
   return rows.filter(
     (row) =>
-      (!query.trim() || nameMatches(row, query)) &&
+      (!query.trim() || nameMatches(row, query) || matchingLocations(row, query).length > 0) &&
       (show === 'all' ||
         (show === 'shop' && row.shop !== null) ||
+        (show === 'recipe' && row.recipes.length > 0) ||
+        (show === 'potion' && row.potion) ||
         (show === 'craft' && (row.recipes.length > 0 || row.potion)) ||
         (show === 'tradable' && row.tradable)),
   );

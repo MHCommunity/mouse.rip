@@ -75,7 +75,26 @@ test('the bait table links recipes to the crafting planner and filters to tradab
   await hydrated(page);
   await page.getByRole('combobox', { name: 'Show' }).selectOption('tradable');
   await expect(page).toHaveURL(/show=tradable/);
-  for (const cell of await page.locator('main tbody tr td:nth-child(4)').allInnerTexts()) expect(cell).toBe('Yes');
+  for (const cell of await page.locator('main tbody tr td:last-child').allInnerTexts()) expect(cell).toBe('Yes');
+});
+
+test('searching bait by location reveals the matching hunt and keeps the rest expandable', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto('/items/type/bait');
+  await hydrated(page);
+  const search = page.getByRole('searchbox', { name: 'Search bait or location' });
+  await search.fill('Acolyte Realm');
+  await page.reload();
+  await expect(search).toHaveValue('Acolyte Realm');
+  const row = page.getByRole('row').filter({ hasText: 'Runic Cheese' });
+  const place = row.getByRole('link', { name: 'Acolyte Realm' });
+  await expect(place).toBeInViewport();
+  await expect(place).toHaveAttribute('href', /catch-rate-estimator[?]location=acolyte_realm&cheese=runic_cheese/);
+  await search.fill('Bazaar');
+  const gouda = page.getByRole('row').filter({ hasText: 'Gouda Cheese' });
+  await expect(gouda.getByRole('link', { name: 'Bazaar' })).toBeVisible();
+  await gouda.locator('summary').click();
+  await expect(gouda.getByRole('link', { name: 'Cape Clawed' })).toBeVisible();
 });
 
 test('the table scrolls inside itself at phone width', async ({ page }) => {

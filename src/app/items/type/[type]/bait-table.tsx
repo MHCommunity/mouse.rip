@@ -11,6 +11,7 @@ import {
   baitViewFromQuery,
   baitViewToQuery,
   filterBait,
+  matchingLocations,
   nextSort,
   sortBait,
   type BaitRow,
@@ -19,7 +20,7 @@ import {
   type BaitView,
 } from '@/lib/item-table';
 import { replaceQuery } from '@/lib/replace-query';
-import { formatNumber } from '@/utils';
+import { formatCount, formatNumber } from '@/utils';
 
 import { None, Price } from './cells';
 import { SortHeader } from './sort-header';
@@ -27,9 +28,6 @@ import { SortHeader } from './sort-header';
 const noSubscribe = () => () => {};
 const readSearch = () => window.location.search;
 const noSearch = () => '';
-
-/** Locations listed in a row before the rest wait behind "N more". */
-const LOCATIONS_SHOWN = 3;
 
 export function BaitTable({ rows }: { rows: BaitRow[] }) {
   // Prerendered with the plain table; a shared link's view applies once the page is running (see GearTable).
@@ -53,8 +51,8 @@ export function BaitTable({ rows }: { rows: BaitRow[] }) {
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_14rem] sm:items-end">
         <SearchField
           type="search"
-          aria-label="Search bait by name"
-          placeholder="Search bait by name"
+          aria-label="Search bait or location"
+          placeholder="Search bait or location"
           value={view.query}
           onChange={(event) => update({ query: event.target.value })}
         />
@@ -63,7 +61,9 @@ export function BaitTable({ rows }: { rows: BaitRow[] }) {
           <NativeSelect value={view.show} onChange={(event) => update({ show: event.target.value as BaitShow })}>
             <option value="all">All bait</option>
             <option value="shop">Sold in a shop</option>
-            <option value="craft">Crafted or made with a potion</option>
+            <option value="recipe">Crafted</option>
+            <option value="potion">Made with a potion</option>
+            {view.show === 'craft' && <option value="craft">Crafted or made with a potion</option>}
             <option value="tradable">Tradable</option>
           </NativeSelect>
         </label>
@@ -103,10 +103,10 @@ export function BaitTable({ rows }: { rows: BaitRow[] }) {
                   onSort={onSort}
                   className="left-0 z-10 bg-zinc-50 @min-[19rem]:sticky dark:bg-zinc-900"
                 />
+                <SortHeader column="locations" label="Used in" align="left" sort={view.sort} onSort={onSort} />
                 <SortHeader column="price" label="Shop price" sort={view.sort} onSort={onSort} />
                 <SortHeader column="recipe" label="Recipe" align="left" sort={view.sort} onSort={onSort} />
                 <SortHeader column="tradable" label="Tradable" align="left" sort={view.sort} onSort={onSort} />
-                <SortHeader column="locations" label="Used in" align="left" sort={view.sort} onSort={onSort} />
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
@@ -125,6 +125,9 @@ export function BaitTable({ rows }: { rows: BaitRow[] }) {
                       <span className="wrap-anywhere">{row.name}</span>
                     </Link>
                   </th>
+                  <td className="px-3 py-2 align-top">
+                    <Locations row={row} query={view.query} />
+                  </td>
                   <td className="min-w-32 px-3 py-2 text-right align-top tabular-nums">
                     <Price text={row.priceText} shop={row.shop} />
                   </td>
@@ -132,9 +135,6 @@ export function BaitTable({ rows }: { rows: BaitRow[] }) {
                     <Recipes row={row} />
                   </td>
                   <td className="px-3 py-2 align-top whitespace-nowrap">{row.tradable ? 'Yes' : 'No'}</td>
-                  <td className="px-3 py-2 align-top">
-                    <Locations row={row} />
-                  </td>
                 </tr>
               ))}
             </tbody>
@@ -173,7 +173,7 @@ function Recipes({ row }: { row: BaitRow }) {
   );
 }
 
-function Locations({ row }: { row: BaitRow }) {
+function Locations({ row, query }: { row: BaitRow; query: string }) {
   if (!row.locations.length) return <None label="No hunting records" />;
   const links = (list: BaitRow['locations']) =>
     list.map((location, index) => (
@@ -184,18 +184,20 @@ function Locations({ row }: { row: BaitRow }) {
         </Link>
       </React.Fragment>
     ));
-  const rest = row.locations.length - LOCATIONS_SHOWN;
+  if (row.locations.length === 1) return links(row.locations);
+  const matches = matchingLocations(row, query);
+  const rest = row.locations.filter((location) => !matches.includes(location));
   return (
-    <span className="block min-w-48">
-      {links(row.locations.slice(0, LOCATIONS_SHOWN))}
-      {rest > 0 && (
-        <details className="mt-1">
-          <summary className="cursor-pointer py-1 text-xs font-semibold text-(--plum)">
-            {formatNumber(rest)} more {rest === 1 ? 'location' : 'locations'}
+    <div className="max-w-96 min-w-32">
+      {links(matches)}
+      {rest.length > 0 && (
+        <details>
+          <summary className="cursor-pointer font-medium text-(--plum)">
+            {formatCount(rest.length, matches.length ? 'more location' : 'location')}
           </summary>
-          <span className="mt-1 block">{links(row.locations.slice(LOCATIONS_SHOWN))}</span>
+          <span className="mt-1 block">{links(rest)}</span>
         </details>
       )}
-    </span>
+    </div>
   );
 }

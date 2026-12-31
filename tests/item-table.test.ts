@@ -234,8 +234,12 @@ describe('bait', () => {
   const names = (list: BaitRow[]) => list.map((row) => row.name);
 
   test('filters by name and by how to get it', () => {
+    expect(names(filterBait(rows, 'realm acolyte', 'all'))).toEqual(['Runic Cheese']);
+    expect(names(filterBait(rows, 'realm', 'shop'))).toEqual([]);
     expect(names(filterBait(rows, 'gou', 'all'))).toEqual(['Gouda Cheese']);
     expect(names(filterBait(rows, '', 'shop'))).toEqual(['Cheddar Cheese', 'Gouda Cheese']);
+    expect(names(filterBait(rows, '', 'recipe'))).toEqual(['Runic Cheese']);
+    expect(names(filterBait(rows, '', 'potion'))).toEqual(['Glazy Cheese']);
     expect(names(filterBait(rows, '', 'craft'))).toEqual(['Glazy Cheese', 'Runic Cheese']);
     expect(names(filterBait(rows, '', 'tradable'))).toEqual(['Gouda Cheese']);
   });
