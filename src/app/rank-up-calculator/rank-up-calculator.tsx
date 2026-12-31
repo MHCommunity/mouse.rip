@@ -24,6 +24,8 @@ import { hintClasses, labelClasses } from '@/components/field-guide/calculator';
 import styles from '@/components/field-guide/calculator.module.css';
 import { ItemPicker } from '@/components/item-picker';
 import { mouseImageUrl } from '@/lib/image-urls';
+import type { WisdomPlace } from '@/lib/wisdom-spots';
+import { WisdomPlaces } from './wisdom-places';
 
 export type { RankTitle } from '@/lib/rank-up';
 
@@ -37,9 +39,11 @@ interface Entries {
   mouse: string;
   /** Wisdom a hunt earns on average, as the catch rate estimator shows it. */
   perhunt: string;
+  /** The hunter's trap, as the catch rate estimator's parameters, for ranking places by wisdom. */
+  trap: string;
 }
 
-const KEYS = ['title', 'target', 'progress', 'wisdom', 'mouse', 'perhunt'] as const;
+const KEYS = ['title', 'target', 'progress', 'wisdom', 'mouse', 'perhunt', 'trap'] as const;
 const STORAGE_KEY = 'mouse.rip:rank-up-calculator';
 
 function writeAddress(entries: Entries) {
@@ -85,7 +89,7 @@ function saveEntries(entries: Entries) {
 }
 
 /** A shared link's entries win; without one, pick up where this device left off. */
-export function RankUpCalculatorFromUrl({ titles }: { titles: RankTitle[] }) {
+export function RankUpCalculatorFromUrl({ titles, places }: { titles: RankTitle[]; places: WisdomPlace[] }) {
   const params = useSearchParams();
   // Read after hydration, so the first client render matches the server's.
   const stored = useSyncExternalStore<string | null>(noSubscribe, readStorage, () => null);
@@ -102,6 +106,7 @@ export function RankUpCalculatorFromUrl({ titles }: { titles: RankTitle[] }) {
     <RankUpCalculator
       key={ready ? 'ready' : 'server'}
       titles={titles}
+      places={places}
       initial={initial}
       restored={!linked && ready && Object.keys(initial).length > 0}
       syncUrl
@@ -111,11 +116,14 @@ export function RankUpCalculatorFromUrl({ titles }: { titles: RankTitle[] }) {
 
 export function RankUpCalculator({
   titles,
+  places,
   initial = {},
   restored = false,
   syncUrl,
 }: {
   titles: RankTitle[];
+  /** Locations to rank by wisdom per hunt. */
+  places: WisdomPlace[];
   initial?: Partial<Entries>;
   /** The entries came from the last visit, not from a link, so the address doesn't have them yet. */
   restored?: boolean;
@@ -129,6 +137,7 @@ export function RankUpCalculator({
     wisdom: '',
     mouse: '',
     perhunt: '',
+    trap: '',
     ...initial,
   }));
   const titleIndex = (id: string) => titles.findIndex((title) => title.id === id);
@@ -178,7 +187,15 @@ export function RankUpCalculator({
   }, [syncUrl, restored, entries]);
 
   const startOver = () => {
-    setEntries({ title: titles[0].id, target: titles[1]?.id ?? '', progress: '', wisdom: '', mouse: '', perhunt: '' });
+    setEntries({
+      title: titles[0].id,
+      target: titles[1]?.id ?? '',
+      progress: '',
+      wisdom: '',
+      mouse: '',
+      perhunt: '',
+      trap: '',
+    });
     try {
       window.localStorage.removeItem(STORAGE_KEY);
     } catch {
@@ -188,7 +205,7 @@ export function RankUpCalculator({
   };
   const started =
     entries.title !== titles[0].id ||
-    Boolean(entries.progress || entries.wisdom || entries.mouse || entries.perhunt) ||
+    Boolean(entries.progress || entries.wisdom || entries.mouse || entries.perhunt || entries.trap) ||
     targetIndex > 1;
 
   const change = (patch: Partial<Entries>) => {
@@ -471,6 +488,22 @@ export function RankUpCalculator({
             ))}
           </ol>
         </section>
+      )}
+
+      {!entryError && (
+        <WisdomPlaces
+          places={places}
+          titles={titles.map((title) => title.id)}
+          title={current.id}
+          needed={target ? needed : 0}
+          targetName={target?.name}
+          trap={entries.trap}
+          onTrap={(trap) => change({ trap })}
+          onUse={(perHunt) => {
+            change({ perhunt: String(perHunt) });
+            document.getElementById('results')?.scrollIntoView({ block: 'nearest' });
+          }}
+        />
       )}
     </div>
   );

@@ -6,6 +6,7 @@ import { PageHeader } from '@/components/page-header';
 import { PageLink } from '@/components/page-link';
 
 import { titleImageUrl } from '@/lib/image-urls';
+import { wisdomPlaces } from '@/lib/wisdom-places';
 import { getTitles } from '@/lib/site-data';
 import { WISDOM_BY_TITLE, WISDOM_ITEM_URL } from '@/lib/titles';
 import { ToolJsonLd } from '@/components/json-ld';
@@ -37,6 +38,7 @@ export default function RankUpCalculatorPage() {
       wisdom: WISDOM_BY_TITLE[title.id],
       image: titleImageUrl(title.id),
     }));
+  const places = wisdomPlaces();
 
   return (
     <>
@@ -55,8 +57,8 @@ export default function RankUpCalculatorPage() {
         {...pageIcons['/rank-up-calculator']}
       />
       {/* The calculator reads a shared link's entries with useSearchParams, which needs a Suspense boundary to prerender. */}
-      <Suspense fallback={<RankUpCalculator titles={titles} syncUrl={false} />}>
-        <RankUpCalculatorFromUrl titles={titles} />
+      <Suspense fallback={<RankUpCalculator titles={titles} places={places} syncUrl={false} />}>
+        <RankUpCalculatorFromUrl titles={titles} places={places} />
       </Suspense>
     </>
   );
