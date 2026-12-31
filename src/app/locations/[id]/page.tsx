@@ -35,6 +35,7 @@ import { HuntOverview, LocationShop, shopCount } from './hunt-overview';
 import { LocationArt, LocationMapArt } from './location-art';
 import { LocationMice, getLocationMiceByCheese } from './location-mice';
 import { LocationLoot } from './location-loot';
+import { CheeseSources } from './cheese-sources';
 import { LocationTimerPanel, TimersProvider } from '@/components/timers';
 import { TIMER_LOCATION_NAMES } from '@/lib/timer-locations';
 import { toolArt } from '@/components/field-guide/tools';
@@ -292,6 +293,7 @@ export default async function Location({ params }: { params: Promise<{ id: strin
           <LocationMice locationName={location.name} groups={cheeseGroups} total={miceTotal} />
         </div>
       )}
+      <CheeseSources cheeses={cheeseGroups.map((group) => group.cheese)} shopId={environmentKey} />
 
       {loot.length > 0 && (
         <div id="local-loot">
