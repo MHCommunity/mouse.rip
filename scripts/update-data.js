@@ -1056,15 +1056,10 @@ const updateRelationalData = async (items, mice) => {
   stage('map-ids', mapIds);
 };
 
-/** Below this, a setup can't help plan a map, so the planner never sees it. In hundredths of a percent. */
-const PLANNER_MIN_RATE = 100;
-
 /**
- * The attraction rows the map planner needs, small enough to send to the browser.
- *
- * One row per mouse and setup (location, stage, cheese), without a charm where MHCT
- * has that, since a charm is a choice the planner shouldn't make for you. Names are
- * stored once in lookup tables and rows point into them by index.
+ * Keep the best sampled plain and charm observations for each location, stage and cheese.
+ * The planner can then prefer a plain setup after checking the hunter's trap and sample sizes.
+ * Even a very low rate may be a mouse's only known spot.
  */
 export function buildMapPlanner(attraction, cheeseTypes = new Map()) {
   const tables = { locations: [], stages: [''], cheeses: [], charms: [''] };
@@ -1082,13 +1077,13 @@ export function buildMapPlanner(attraction, cheeseTypes = new Map()) {
 
   const mice = {};
   for (const [id, rows] of Object.entries(attraction)) {
-    const plain = rows.filter((row) => !row.charm);
     const bySetup = new Map();
-    for (const row of plain.length > 0 ? plain : rows) {
-      if (row.rate < PLANNER_MIN_RATE || !row.location || !row.cheese) continue;
-      const key = `${row.location}|${row.stage ?? ''}|${row.cheese}`;
+    for (const row of rows) {
+      if (!(row.rate > 0) || !row.location || !row.cheese) continue;
+      const key = `${row.location}|${row.stage ?? ''}|${row.cheese}|${Boolean(row.charm)}`;
       const current = bySetup.get(key);
-      if (!current || row.rate > current.rate) bySetup.set(key, row);
+      const samples = (row.total_hunts ?? 0) - (current?.total_hunts ?? 0);
+      if (!current || samples > 0 || (samples === 0 && row.rate > current.rate)) bySetup.set(key, row);
     }
     if (bySetup.size === 0) continue;
     mice[id] = [...bySetup.values()]

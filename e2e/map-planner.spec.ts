@@ -109,9 +109,11 @@ test('the planner distinguishes closed event areas, small samples and missing se
     }),
   );
   await page.goto('/map-planner?mice=glazed,Zombie');
-  const high = page.getByRole('region', { name: /Attracted on 99%/ });
-  await expect(high).toContainText('closed at last update');
-  await expect(high).toContainText('only 1 attraction');
+  await expect(page.getByRole('region', { name: /Attracted on 99%/ })).toHaveCount(0);
+  const limited = page.getByRole('region', { name: /Low attraction or limited data/ });
+  await expect(limited).toContainText('closed at last update');
+  await expect(limited).toContainText('only 1 attraction');
+  await expect(limited).not.toContainText('100%');
   await expect(page.getByText('No matching setup in the planner data')).toBeVisible();
 });
 

@@ -229,7 +229,7 @@ describe('buildMapPlanner', () => {
       ...extra,
     }) as AttractionRow;
 
-  test('keeps the best row per setup, without charms, and drops rates under 1%', () => {
+  test('keeps the largest sample per setup, a charm fallback and rare observations', () => {
     const planner = buildMapPlannerTyped({
       1: [
         row({ rate: 1000 }),
@@ -243,7 +243,13 @@ describe('buildMapPlanner', () => {
       ([location, stage, cheese, rate, hunts]) =>
         `${planner.locations[location]}|${planner.stages[stage]}|${planner.cheeses[cheese]}|${rate}|${hunts}`,
     );
-    expect(rows).toEqual(['Meadow||Cheddar|2000|50', 'Harbour|Pirates|Cheddar|1500|500']);
+    expect(rows).toEqual([
+      'Meadow||Cheddar|9000|500',
+      'Harbour|Pirates|Cheddar|1500|500',
+      'Meadow||Cheddar|1000|500',
+      'Meadow||Brie|99|500',
+    ]);
+    expect(planner.charms[planner.mice[1][0][5]!]).toBe('Lucky Charm');
   });
 
   test('a mouse that needs a charm everywhere keeps its charm rows', () => {
@@ -252,7 +258,7 @@ describe('buildMapPlanner', () => {
   });
 
   test('a mouse with nothing usable is left out', () => {
-    expect(buildMapPlannerTyped({ 3: [row({ rate: 50 })] }).mice).toEqual({});
+    expect(buildMapPlannerTyped({ 3: [row({ rate: 0 })] }).mice).toEqual({});
   });
 });
 

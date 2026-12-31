@@ -507,13 +507,14 @@ export function MapPlanner({
 
           {(plan.hard.length > 0 || plan.noData.length > 0) && (
             <section aria-labelledby="leftover-heading">
-              <SectionHeading id="leftover-heading">Low attraction or missing data</SectionHeading>
+              <SectionHeading id="leftover-heading">Low attraction or limited data</SectionHeading>
               <ul className={`mt-3 divide-y divide-zinc-100 dark:divide-zinc-800 ${HEADLINE_PANEL}`}>
                 {plan.hard.map((entry) => (
                   <li key={entry.mouse.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 text-sm">
                     <MouseName mouse={entry.mouse} />
                     <span className="text-zinc-600 dark:text-zinc-400">
-                      Attracted on {formatRate(entry.rate)} of hunts at <PlaceName row={entry} places={places} />
+                      {entry.rate >= GUARANTEED_RATE ? 'Recorded' : `Attracted on ${formatRate(entry.rate)} of hunts`}{' '}
+                      at <PlaceName row={entry} places={places} />
                     </span>
                     <ClueLink entry={entry} estimator={estimator} trapQuery={plan.weighted ? trapToQuery(trap) : ''} />
                   </li>
@@ -580,11 +581,14 @@ function PlaceName({ row, places }: { row: Row; places: Record<string, Place> })
       )}
       {row.stage && <> ({row.stage})</>} with {row.cheese}
       {row.charm && <> and {row.charm}</>}
-      {!row.hunts
-        ? ' (sample size unknown)'
-        : fewHunts(row.hunts) && <> (only {formatCount(row.hunts, 'attraction')})</>}
+      {sampleNote(row.hunts)}
     </>
   );
+}
+
+function sampleNote(hunts: number | null) {
+  if (!hunts) return ' (sample size unknown)';
+  return fewHunts(hunts) ? ` (only ${formatCount(hunts, 'attraction')})` : '';
 }
 
 function SetupCard({
@@ -667,7 +671,7 @@ function SetupCard({
                   and <span className="font-medium text-zinc-950 dark:text-white">{setup.charm}</span>
                 </>
               )}
-              {!setup.mice[0].hunts && <span className="text-(--muted)"> (sample size unknown)</span>}
+              <span className="text-(--muted)">{sampleNote(setup.mice[0].hunts)}</span>
               {alternatives.length > 0 && (
                 <span className="text-zinc-600 dark:text-zinc-400">
                   {' '}
@@ -761,7 +765,7 @@ function SetupCard({
                 ) : (
                   <ul className="mt-0.5 space-y-0.5 text-zinc-600 dark:text-zinc-400">
                     {others.map((row) => (
-                      <li key={`${row.location}|${row.stage}|${row.cheese}`}>
+                      <li key={`${row.location}|${row.stage}|${row.cheese}|${row.charm}`}>
                         <span className="tabular-nums">{formatRate(row.rate)}</span> at{' '}
                         <PlaceName row={row} places={places} />
                       </li>

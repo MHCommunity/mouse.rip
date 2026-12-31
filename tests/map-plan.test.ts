@@ -267,6 +267,36 @@ describe('buildPlan', () => {
     }
   });
 
+  test.each([1, 0, null])('an apparent certainty with %s observations stays out of rankings', (hunts) => {
+    const only = data({ 1: [[0, 0, 0, 10000, hunts]] });
+    const plan = buildPlan([mouse(1)], only);
+    expect(plan.guaranteed).toEqual([]);
+    expect(plan.setups).toEqual([]);
+    expect(plan.hard[0].hunts).toBe(hunts);
+    expect(buildPlan([mouse(1)], only, (_, row) => ({ ...row, catchRate: 1 })).setups).toEqual([]);
+  });
+
+  test('a measured charm can rescue a clue but does not replace reliable plain setups', () => {
+    const table = data({
+      1: [
+        [0, 0, 0, 10000, 1],
+        [0, 0, 0, 10000, 350, 1],
+      ],
+      2: [
+        [1, 0, 0, 2000, 500],
+        [1, 0, 0, 6000, 500, 1],
+      ],
+      3: [
+        [1, 0, 0, 10000, 1],
+        [0, 0, 0, 48, 500],
+      ],
+    });
+    const plan = buildPlan([mouse(1), mouse(2), mouse(3)], table);
+    expect(plan.guaranteed[0]).toMatchObject({ charm: 'Lucky Charm', hunts: 350 });
+    expect(plan.setups.map((s) => s.charm)).toEqual(['']);
+    expect(plan.hard[0]).toMatchObject({ rate: 0.48, hunts: 500 });
+  });
+
   test('a mouse attracted every hunt somewhere is guaranteed, not planned', () => {
     const plan = buildPlan([mouse(1)], data({ 1: [[0, 0, 0, 9950, 1000]] }));
     expect(plan.guaranteed.map((g) => g.mouse.id)).toEqual([1]);
@@ -373,6 +403,9 @@ describe('formatting', () => {
   test('rates', () => {
     expect(formatRate(12.345)).toBe('12.3%');
     expect(formatRate(5)).toBe('5.0%');
+    expect(formatRate(0.48)).toBe('0.48%');
+    expect(formatRate(0.007)).toBe('<0.01%');
+    expect(formatRate(99.99)).toBe('99.9%');
   });
 
   test('hunts round to fives past ten, never say zero, and say one hunt', () => {
@@ -394,7 +427,7 @@ describe('the real planner data', () => {
           bad.push(id);
         }
         if (charm !== undefined && !planner.charms[charm]) bad.push(id);
-        if (!(rate >= 100 && rate <= 10_000) || (hunts ?? 0) < 0) bad.push(id);
+        if (!(rate > 0 && rate <= 10_000) || (hunts ?? 0) < 0) bad.push(id);
       }
     }
     expect([...new Set(bad)]).toEqual([]);

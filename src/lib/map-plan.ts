@@ -11,6 +11,7 @@ import { locationImageUrl } from '@/lib/image-urls';
 import { EVENT_AREAS, LOCATION_ALIASES, eventAreaImageUrl, preferOpen } from '@/lib/event-locations';
 import type { Catalog } from '@/lib/catch-rate/data';
 import { attractionRate, estimate, type Estimate } from '@/lib/catch-rate/engine';
+import { percent } from '@/lib/catch-rate/percent';
 import { catchAdvice } from '@/lib/catch-rate/objective';
 import { setupAt, type HunterTrap } from '@/lib/hunter-trap';
 
@@ -84,7 +85,7 @@ export interface Setup {
   location: string;
   stage: string;
   cheese: string;
-  /** The charm these mice need here, or '' when they come without one. */
+  /** The charm used for this observation, or '' for a plain setup. */
   charm: string;
   mice: SetupMouse[];
   /**
@@ -104,7 +105,7 @@ export interface Plan {
   setups: Setup[];
   /** Mice that some setup attracts every hunt. */
   guaranteed: (Row & { mouse: PlanMouse })[];
-  /** Mice with no setup at or above RATE_FLOOR; best known setup attached. */
+  /** Rare or poorly supported observations that cannot be ranked reliably. */
   hard: (Row & { mouse: PlanMouse })[];
   blocked: { mouse: PlanMouse; advice: string }[];
   noData: PlanMouse[];
@@ -125,7 +126,7 @@ export const GUARANTEED_RATE = 99;
 /** MHCT setups with fewer hunts are only used when a mouse has nothing better sampled. */
 export const MIN_HUNTS = 250;
 /** A sample known to be small. An unknown sample size isn't one: those rates come from a source without counts. */
-export const fewHunts = (hunts: number | null) => hunts !== null && hunts < MIN_HUNTS;
+export const fewHunts = (hunts: number | null) => hunts !== null && hunts > 0 && hunts < MIN_HUNTS;
 
 /** Each location the planner can suggest, resolved to its page. Anything outside the regions list is an event area. */
 export function plannerPlaces(
@@ -222,27 +223,29 @@ export function buildPlan(mice: PlanMouse[], data: PlannerData, catchRateFor?: C
       else noData.push(mouse);
       continue;
     }
-    const viable = rated.filter((row) => row.rate >= RATE_FLOOR);
-    const pool = viable.length ? viable : rated;
-    const measured = pool.filter((row) => row.hunts && !fewHunts(row.hunts));
-    const usable = (measured.length ? measured : pool).sort(
+    // A single sighting should not beat a well sampled spot, even if that spot is rare.
+    const measured = rated.filter((row) => (row.hunts ?? 0) >= MIN_HUNTS);
+    const supported = measured.length ? measured : rated;
+    const viable = supported.filter((row) => row.rate >= RATE_FLOOR && (measured.length || row.rate < GUARANTEED_RATE));
+    const pool = viable.length ? viable : supported;
+    const plain = pool.filter((row) => !row.charm);
+    const usable = (plain.length ? plain : pool).sort(
       (a, b) => catchesPerHunt(b) - catchesPerHunt(a) || b.rate - a.rate || (b.hunts ?? 0) - (a.hunts ?? 0),
     );
     const best = usable[0];
-    if (!catchRateFor && best.rate >= GUARANTEED_RATE) {
-      guaranteed.push({ mouse, ...best });
-      continue;
-    }
     if (!viable.length) {
       hard.push({ mouse, ...best });
+      continue;
+    }
+    if (!catchRateFor && best.rate >= GUARANTEED_RATE) {
+      guaranteed.push({ mouse, ...best });
       continue;
     }
     rowsByMouse.set(mouse.id, usable);
     locationCount.set(mouse.id, new Set(usable.map((row) => row.location)).size);
 
     for (const row of usable) {
-      // A row only has a charm when the mouse never comes without one, so the charm is part of the setup: mice
-      // that need different charms can't be hunted together, and their rates don't add up to one "per hunt".
+      // Mice observed with different charms may belong to different populations.
       const key = `${row.location}|${row.stage}|${row.cheese}|${row.charm}`;
       let setup = setups.get(key);
       if (!setup) {
@@ -500,7 +503,7 @@ export function suggestMouse<T extends PlanMouse & { abbreviated_name?: string }
 }
 
 export function formatRate(rate: number): string {
-  return `${rate.toFixed(1)}%`;
+  return rate > 0 && rate < 0.01 ? '<0.01%' : percent(rate, rate < 1 ? 2 : 1);
 }
 
 export function formatHunts(hunts: number): string {

@@ -17,7 +17,7 @@ import { bestSetups } from '../catch-rate/best-setup';
 import { findMouseByName, rankUp } from '../rank-up';
 import { getTitles } from '../site-data';
 import { WISDOM_BY_TITLE } from '../titles';
-import { buildPlan, fewHunts, rankSetups } from '../map-plan';
+import { buildPlan, fewHunts, GUARANTEED_RATE, rankSetups } from '../map-plan';
 import { LAST_START, reorderFloors } from '@/app/valour-rift-floors/calc';
 import { craftEssences, ESSENCES } from '@/app/essence-calculator/calc';
 import { calculateStrategies } from '@/app/queso-pump-calculator/calc';
@@ -246,10 +246,15 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
       const mice = getAllMice().filter((m) => wanted.has(m.id));
       const plan = buildPlan(mice, getMapPlannerData());
       const ranked = rankSetups(plan.setups, 'best');
-      const recordedRate = ({ rate, hunts }: { rate: number; hunts: number | null }) =>
-        Number(rate.toFixed(3)) +
-        '% per hunt at zero attraction bonus' +
-        (!hunts ? ' (sample size unknown)' : fewHunts(hunts) ? ` (only ${hunts} recorded attractions)` : '');
+      const recordedRate = ({ rate, hunts }: { rate: number; hunts: number | null }) => {
+        const evidence = !hunts
+          ? 'sample size unknown'
+          : fewHunts(hunts)
+            ? `only ${hunts} recorded attraction${hunts === 1 ? '' : 's'}`
+            : '';
+        if (rate >= GUARANTEED_RATE && evidence) return evidence;
+        return Number(rate.toFixed(3)) + '% per hunt at zero attraction bonus' + (evidence ? ` (${evidence})` : '');
+      };
       // Reserve one place per clue before filling remaining slots with alternatives.
       const covered = new Set<number>();
       const selected = new Set<(typeof ranked)[number]>();
