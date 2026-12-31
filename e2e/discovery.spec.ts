@@ -309,7 +309,7 @@ test('userscripts keep working tag links and installation help beside the downlo
     'href',
     /^https:\/\/greasyfork\.org\/en\/scripts\/447193-/,
   );
-  await expect(main.getByRole('link', { name: 'MouseHunt Improved' })).toHaveAttribute('href', '/mousehunt-improved');
+  await expect(main).not.toContainText('includes this feature');
   await main.getByText('Userscript managers by browser').press('Enter');
   await expect(main.getByText(/Allow User Scripts/)).toBeVisible();
   await main.getByRole('link', { name: 'Stats', exact: true }).click();

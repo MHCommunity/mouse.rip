@@ -7,6 +7,7 @@ import { Link } from '@/components/site-link';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { pageIcons } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
+import { PageLink } from '@/components/page-link';
 
 import { getTitles } from '@/lib/site-data';
 import { ogCard, pageMetadata } from '@/seo';
@@ -71,24 +72,10 @@ export default function TitlesPage() {
       <PageHeader
         title="Titles and ranks"
         description={
-          <>
-            Catch mice to earn{' '}
-            <a
-              href={WISDOM_ITEM_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-medium text-pink-700 underline decoration-pink-300 underline-offset-2 transition-colors hover:text-pink-800 hover:decoration-pink-500 dark:text-pink-300 dark:decoration-pink-700 dark:hover:text-pink-200"
-            >
-              wisdom
-            </a>{' '}
-            to rank up.{' '}
-            <Link
-              href="/rank-up-calculator"
-              className="font-medium text-pink-700 underline decoration-pink-300 underline-offset-2 transition-colors hover:text-pink-800 hover:decoration-pink-500 dark:text-pink-300 dark:decoration-pink-700 dark:hover:text-pink-200"
-            >
-              Rank-up calculator
-            </Link>
-          </>
+          <span className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+            <PageLink href={WISDOM_ITEM_URL}>Wisdom</PageLink>
+            <PageLink href="/rank-up-calculator">Rank-up calculator</PageLink>
+          </span>
         }
         {...pageIcons['/titles']}
       />

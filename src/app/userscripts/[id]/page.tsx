@@ -64,12 +64,6 @@ export default async function UserscriptPage({ params }: { params: Promise<{ id:
         </div>
       )}
 
-      {item.mhImproved && (
-        <p className="mt-6 text-sm/6 text-zinc-600 dark:text-zinc-400">
-          <PageLink href="/mousehunt-improved">MouseHunt Improved</PageLink> includes this feature.
-        </p>
-      )}
-
       <div className="mt-6 space-y-3 text-sm/6 wrap-anywhere text-(--muted)">
         <a
           href={item.url}

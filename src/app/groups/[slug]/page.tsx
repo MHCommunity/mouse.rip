@@ -149,9 +149,10 @@ export default async function GroupPage({ params }: { params: Promise<{ slug: st
 
       <Heading>{group.name}</Heading>
       {group.description && (
-        <p className="mt-4 max-w-2xl text-base/7 text-pretty text-zinc-600 dark:text-zinc-300">
-          {cleanDescription(group.description)}
-        </p>
+        <details className="mt-4 max-w-prose">
+          <summary className="cursor-pointer py-1 text-sm font-semibold text-(--plum)">Group description</summary>
+          <p className="mt-2 text-base/7 text-(--muted)">{cleanDescription(group.description)}</p>
+        </details>
       )}
 
       {(locations.length > 0 || weaknesses.length > 0 || even > 0) && (

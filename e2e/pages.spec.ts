@@ -90,6 +90,18 @@ test('the Jungle of Dread guide keeps each icon beside its name on a phone', asy
   expect(split).toEqual([]);
 });
 
+test('group lore starts collapsed while hunting advice stays visible', async ({ page }) => {
+  await page.goto('/groups/common');
+  const toggle = page.getByText('Group description', { exact: true });
+  const lore = toggle.locator('..').locator('p');
+  await expect(page.getByRole('heading', { name: 'Where to hunt' })).toBeVisible();
+  await expect(lore).toBeHidden();
+  await toggle.press('Enter');
+  await expect(lore).toBeVisible();
+  await toggle.press('Space');
+  await expect(lore).toBeHidden();
+});
+
 test('the /cre short link goes to the catch rate estimator', async ({ page }) => {
   await page.goto('/cre');
   await expect(page).toHaveURL(/\/catch-rate-estimator$/);

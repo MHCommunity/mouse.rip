@@ -2,7 +2,6 @@ import { getResourcesByCategory } from '@/lib/site-data';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { pageIcons } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
-import { PageLink } from '@/components/page-link';
 import { ItemList } from '@/components/item-list';
 import { pageMetadata } from '@/seo';
 
@@ -21,15 +20,7 @@ export default function Userscripts() {
   return (
     <>
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Userscripts' }]} />
-      <PageHeader
-        title="MouseHunt userscripts"
-        description={
-          <>
-            <PageLink href="/mousehunt-improved">MouseHunt Improved</PageLink> covers most of these features.
-          </>
-        }
-        {...pageIcons['/userscripts']}
-      />
+      <PageHeader title="MouseHunt userscripts" {...pageIcons['/userscripts']} />
       <UserscriptTagBar scripts={items} />
       <ItemList items={items} showCategory={false} />
     </>

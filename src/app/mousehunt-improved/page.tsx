@@ -99,9 +99,7 @@ export default function MouseHuntImproved() {
       <div className={styles.page}>
         <section className={styles.hero}>
           <h1>MouseHunt Improved</h1>
-          <p className={styles.lede}>
-            A free browser extension for MouseHunt. Choose what to turn on in Settings → MH Improved.
-          </p>
+          <p className={styles.lede}>Choose what to turn on in Settings → MH Improved.</p>
           <div id="install-heading" className={styles.actions}>
             <InstallLinks install={install} />
           </div>
