@@ -38,6 +38,10 @@ test('read-only tools follow navigation and use public data', async ({ page }) =
   ).toBe(true);
   await page.locator('main a[href="/agents"]').first().click();
   await expect(page.getByRole('heading', { name: 'Data and agents', level: 1 })).toBeVisible();
+  const example = page.getByRole('link', { name: 'Acolyte Mouse (Markdown) (opens in a new tab)' });
+  await expect(example).toHaveAttribute('href', '/mice/acolyte.md');
+  await expect(example).toHaveAttribute('target', '_blank');
+  await expect(example).toHaveAttribute('rel', /noopener/);
   const read = async (name: string, input: Record<string, string> = {}) =>
     page.evaluate(({ name, input }) => window.registeredTools[name].execute(input), { name, input });
   expect(await read('get_page_markdown')).toContain('# Data and agents');
