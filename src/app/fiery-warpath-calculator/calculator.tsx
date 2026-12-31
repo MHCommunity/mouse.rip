@@ -476,7 +476,7 @@ function Calculator({
             })}
           />
           <div className="grid items-start gap-5 md:grid-cols-2">
-            <fieldset className={clsx(styles.panel, 'space-y-4')}>
+            <fieldset className={clsx(styles.panel, '@container space-y-4')}>
               <legend className={styles.legend}>Your traps</legend>
               {powerTypes.map((type) => (
                 <ItemPicker
@@ -496,7 +496,7 @@ function Calculator({
             </fieldset>
 
             <div className="space-y-5">
-              <fieldset className={clsx(styles.panel, 'space-y-4')}>
+              <fieldset className={clsx(styles.panel, '@container space-y-4')}>
                 <legend className={styles.legend}>Waves</legend>
                 <label className={labelClasses}>
                   Start at
@@ -508,7 +508,7 @@ function Calculator({
                     ))}
                   </NativeSelect>
                 </label>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid gap-3 @min-[16rem]:grid-cols-2">
                   {STAGES.map((stage, i) =>
                     i + 1 < entries.start ? null : (
                       <label key={stage} className={labelClasses}>
@@ -526,11 +526,11 @@ function Calculator({
                 </div>
               </fieldset>
 
-              <fieldset className={clsx(styles.panel, 'space-y-4')}>
+              <fieldset className={clsx(styles.panel, '@container space-y-4')}>
                 <legend className={start === 4 ? 'sr-only' : styles.legend}>Charms</legend>
                 {start < 4 && (
                   <>
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid gap-3 @min-[16rem]:grid-cols-2">
                       {GROUPS.filter((group) => GROUP_CHARMS[group]).map((group) => (
                         <label key={group} className={labelClasses}>
                           {GROUP_NAME[group]}

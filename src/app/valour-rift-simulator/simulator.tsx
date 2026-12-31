@@ -238,7 +238,7 @@ export function ValourRiftSimulator({ data }: { data: ValourRiftData }) {
         }
       >
         <form
-          className={clsx(styles.panel, 'space-y-6')}
+          className={clsx(styles.panel, 'space-y-6 wrap-anywhere [&_fieldset]:min-w-0')}
           aria-label="Valour Rift run simulator"
           onSubmit={(e) => e.preventDefault()}
         >
