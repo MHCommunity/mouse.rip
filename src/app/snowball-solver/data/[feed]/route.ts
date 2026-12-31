@@ -5,7 +5,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ fee
   const url = feedUrl((await params).feed);
   if (!url) return new Response(null, { status: 404 });
 
-  const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(60000) }).catch(() => null);
+  const response = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(60000) }).catch(() => null);
   if (!response?.ok || !response.headers.get('Content-Type')?.startsWith('application/json')) {
     return new Response(null, { status: 502 });
   }
