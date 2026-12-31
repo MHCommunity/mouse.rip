@@ -33,7 +33,7 @@ const LIST_LIMIT = 80;
  * so the two can sit side by side without one's touch area covering the other.
  */
 const iconButtonClasses =
-  'grid size-8 place-items-center rounded-(--radius-control) text-muted-foreground enabled:hover:bg-accent enabled:hover:text-accent-foreground disabled:opacity-60 pointer-coarse:size-11';
+  'grid size-[min(2rem,44px)] place-items-center rounded-(--radius-control) text-muted-foreground enabled:hover:bg-accent enabled:hover:text-accent-foreground disabled:opacity-60 pointer-coarse:size-[44px]';
 
 /**
  * The value of a row that only says something ("Loading…", "12 more"). Headless UI compares values by their
@@ -142,7 +142,7 @@ export function ItemPicker({
         immediate
       >
         <div
-          className="relative min-w-0"
+          className="@container relative min-w-0"
           onKeyDownCapture={(event) => {
             // The list opens when the field takes focus, with its first option ready to pick, and Tab picks it.
             // Someone tabbing past the field hasn't chosen anything, so Tab only moves on.
@@ -155,15 +155,17 @@ export function ItemPicker({
               src={selected.image}
               width={24}
               height={24}
-              className="pointer-events-none absolute top-1/2 left-2.5 size-6 -translate-y-1/2 rounded object-contain"
+              className="pointer-events-none absolute top-1/2 left-2.5 size-6 -translate-y-1/2 rounded object-contain @max-[11rem]:hidden"
             />
           )}
           <Headless.ComboboxInput
             className={cn(
               fieldClasses,
               'truncate',
-              clearable && selected ? 'pr-[4.25rem] pointer-coarse:pr-[5.75rem]' : 'pr-9 pointer-coarse:pr-12',
-              selected?.image ? 'pl-10' : 'pl-3',
+              clearable && selected
+                ? 'pr-[min(4.25rem,96px)] pointer-coarse:pr-[96px]'
+                : 'pr-[min(2.25rem,52px)] pointer-coarse:pr-[52px]',
+              selected?.image ? 'pl-10 @max-[11rem]:pl-2' : 'pl-3',
             )}
             title={selected?.name}
             displayValue={(option: PickerOption | null) => option?.name ?? ''}
@@ -219,7 +221,7 @@ export function ItemPicker({
           transition
           className={clsx(
             theme.picker,
-            'z-50 mt-1 max-h-80 w-(--input-width) min-w-64 overflow-y-auto p-1 transition duration-100 ease-out empty:invisible data-closed:opacity-0',
+            '@container z-50 mt-1 max-h-80 w-(--input-width) max-w-[calc(100vw-16px)] min-w-[min(16rem,calc(100vw-16px))] overflow-y-auto p-1 wrap-anywhere transition duration-100 ease-out empty:invisible data-closed:opacity-0',
           )}
         >
           {clearable && !query && (
@@ -244,21 +246,26 @@ export function ItemPicker({
               <Headless.ComboboxOption
                 key={option.value}
                 value={option}
-                className="group flex cursor-default items-center gap-2.5 rounded-(--radius-control) px-2.5 py-2 text-sm select-none"
+                className="group flex cursor-default items-center gap-2.5 rounded-(--radius-control) px-2.5 py-2 text-sm select-none @max-[15rem]:flex-wrap @max-[15rem]:gap-1"
               >
                 {option.image ? (
                   <GameImage
                     src={option.image}
                     width={24}
                     height={24}
-                    className="size-6 shrink-0 rounded object-contain"
+                    className="size-6 shrink-0 rounded object-contain @max-[15rem]:hidden"
                   />
                 ) : null}
                 <span className="min-w-0 flex-1 wrap-anywhere">{option.name}</span>
                 {option.hint && (
-                  <span className="shrink-0 text-xs text-zinc-600 dark:text-zinc-400">{option.hint}</span>
+                  <span className="shrink-0 text-xs text-zinc-600 @max-[15rem]:basis-full dark:text-zinc-400">
+                    {option.hint}
+                  </span>
                 )}
-                <CheckIcon className="invisible size-4 shrink-0 group-data-selected:visible" aria-hidden="true" />
+                <CheckIcon
+                  className="invisible size-4 shrink-0 group-data-selected:visible @max-[15rem]:hidden @max-[15rem]:group-data-selected:block"
+                  aria-hidden="true"
+                />
               </Headless.ComboboxOption>
             ));
             return group ? (
