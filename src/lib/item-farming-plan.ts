@@ -9,7 +9,7 @@
 import type { Catalog, Population } from './catch-rate/data';
 import { estimate, type Setup } from './catch-rate/engine';
 import { pickerStage, resolveStage, setupToParams } from './catch-rate/options';
-import { MIN_SAMPLE } from './attraction';
+import { MIN_SAMPLE, wellSampled } from './attraction';
 
 /** One mouse's drops of the item at one location. */
 export interface DropAt {
@@ -98,6 +98,7 @@ export interface Spot {
   /** Catches behind the drop rate of the mouse that brings in the most. */
   dropCatches: number;
   fewHunts: boolean;
+  source: Population['source'];
   fewCatches: boolean;
   closed: boolean;
   /** The mice that drop the item here, most drops first. */
@@ -112,7 +113,11 @@ export interface RankOptions {
 }
 
 /** The estimator's address for a spot, keeping the hunter's trap. */
-export function estimatorHref(trap: Setup, spot: Pick<Spot, 'location' | 'stage' | 'cheese' | 'charm'>): string {
+export function estimatorHref(
+  trap: Setup,
+  spot: Pick<Spot, 'location' | 'stage' | 'cheese' | 'charm'>,
+  target?: string,
+): string {
   const params = setupToParams({
     ...trap,
     location: spot.location,
@@ -120,6 +125,7 @@ export function estimatorHref(trap: Setup, spot: Pick<Spot, 'location' | 'stage'
     cheese: spot.cheese,
     charm: trap.manual ? '' : spot.charm || trap.charm,
   });
+  if (target) params.set('target', target);
   return '/catch-rate-estimator?' + params.toString();
 }
 
@@ -144,6 +150,7 @@ export function rankSpots(
   const closed = new Set(data.closed);
   const ownCharm = trap.manual ? '' : trap.charm;
   const spots: Spot[] = [];
+  let matched = false;
   for (const population of catalog.populations) {
     const byMouse = droppers.get(population.location);
     if (!byMouse || !population.mice.some((mouse) => byMouse.has(mouse.type))) continue;
@@ -164,23 +171,26 @@ export function rankSpots(
     const result = estimate(setup, catalog);
     // The hunter's own charm can have its own data here, which is ranked as its own spot.
     if (!result || result.population !== population) continue;
+    matched = true;
     const spot = spotFrom(catalog, population, result, byMouse);
     spot.charm = special ? population.charm : '';
     spot.charmName = special ? (catalog.charms.get(population.charm)?.name ?? population.charm) : '';
     spot.stage = stage;
     spot.closed = closed.has(population.location);
-    spot.href = estimatorHref(trap, spot);
+    spot.href = estimatorHref(trap, spot, spot.mice.length === 1 ? spot.mice[0].type : undefined);
     if (spot.perHunt > 0) spots.push(spot);
   }
   // An event area that's closed is a poor answer when somewhere open drops the item too.
   const open = spots.filter((spot) => !spot.closed);
   const shown = open.length ? open : spots;
-  return shown.sort(
+  shown.sort(
     (a, b) =>
-      Number(a.fewHunts || a.fewCatches) - Number(b.fewHunts || b.fewCatches) ||
+      Number(wellSampled(b.sample) && wellSampled(b.dropCatches)) -
+        Number(wellSampled(a.sample) && wellSampled(a.dropCatches)) ||
       b.perHunt - a.perHunt ||
       b.sample - a.sample,
   );
+  return { spots: shown, matched };
 }
 
 /** The first spot at each location in a ranked list, with how many others it stands for. */
@@ -234,8 +244,9 @@ function spotFrom(
     attraction,
     sample: population.sample,
     dropCatches,
-    fewHunts: population.sample < SMALL_SAMPLE,
-    fewCatches: dropCatches < SMALL_SAMPLE,
+    source: population.source,
+    fewHunts: population.sample > 0 && population.sample < SMALL_SAMPLE,
+    fewCatches: dropCatches > 0 && dropCatches < SMALL_SAMPLE,
     closed: false,
     mice,
     href: '',

@@ -51,13 +51,11 @@ function YieldResults({ slug, trap, catalog }: { slug: string; trap: typeof EMPT
     return response.json();
   }, [slug]);
   const { data, failed, retry } = useClientIndex(load);
-  const spots = useMemo(
+  const comparison = useMemo(
     () =>
       data && isCompleteTrap(trap)
-        ? bestPerLocation(
-            rankSpots(catalog, setupAt(trap, { location: '', stage: '-', cheese: '' }), data, { otherCharms: false }),
-          ).slice(0, 5)
-        : [],
+        ? rankSpots(catalog, setupAt(trap, { location: '', stage: '-', cheese: '' }), data, { otherCharms: false })
+        : undefined,
     [data, trap, catalog],
   );
   if (failed)
@@ -69,12 +67,21 @@ function YieldResults({ slug, trap, catalog }: { slug: string; trap: typeof EMPT
   if (data === false) return <p>No matching attraction samples for this item.</p>;
   if (!isCompleteTrap(trap)) return null;
   if (!data) return <p role="status">Loading drops…</p>;
-  if (!spots.length) return <p>No recorded drops match this trap and charm.</p>;
+  if (!comparison) return null;
+  const spots = bestPerLocation(comparison.spots).slice(0, 5);
+  if (!spots.length)
+    return (
+      <p role="status">
+        {comparison.matched
+          ? 'No catches predicted for the mice that drop this item. Try a different trap.'
+          : 'No recorded drops match this trap and charm.'}
+      </p>
+    );
   return (
     <>
       <p className="text-sm">
-        Long-run averages for {data.item.name} use all dates, even with a time filter. Rare bundles can take many hunts
-        to drop. Small samples come last.
+        Long-run averages for {data.item.name} use all-time drops regardless of the time filter. Rare bundles can take
+        many hunts. Small or unknown samples rank last.
       </p>
       <ol className="space-y-3">
         {spots.map(({ spot }) => (
@@ -87,16 +94,19 @@ function YieldResults({ slug, trap, catalog }: { slug: string; trap: typeof EMPT
             {spot.closed && ' (closed)'} <strong>{formatPerHunt(spot.perHunt)} per hunt</strong>
             <details className="mt-1 text-sm text-muted-foreground">
               <summary className="cursor-pointer">
-                {spot.sample ? formatCount(spot.sample, 'hunt') : 'Unknown sample'},{' '}
-                {formatCount(spot.mice.length, 'mouse', 'mice')}
+                {spot.source === 'mhct' ? 'MHCT' : 'MH-Tools'}{' '}
+                {spot.sample ? formatCount(spot.sample, 'attraction') : 'sample size unknown'}, {spot.mice[0].name}{' '}
+                {spot.dropCatches ? formatCount(spot.dropCatches, 'catch', 'catches') : 'catch count unknown'}
+                {spot.mice[0].pooled && ' across locations'}
                 {(spot.fewHunts || spot.fewCatches) && ', small sample'}
               </summary>
               <ul className="mt-1 space-y-1">
                 {spot.mice.map((mouse) => (
                   <li key={mouse.type}>
-                    {mouse.name}, {percent(mouse.attraction * 100, 2)} attraction × {percent(mouse.catchRate * 100, 2)}{' '}
-                    catch × {percent(mouse.chance * 100, 2)} drop chance × {formatPerHunt(mouse.quantity)} per drop (
-                    {formatCount(mouse.catches, 'catch', 'catches')}
+                    {mouse.name}, {percent(mouse.attraction * 100, 2)} visit per hunt ×{' '}
+                    {percent(mouse.catchRate * 100, 2)} catch per visit × {percent(mouse.chance * 100, 2)} drop chance ×{' '}
+                    {formatPerHunt(mouse.quantity)} per drop (
+                    {mouse.catches ? formatCount(mouse.catches, 'catch', 'catches') : 'catch count unknown'}
                     {mouse.pooled && ' across locations'})
                   </li>
                 ))}

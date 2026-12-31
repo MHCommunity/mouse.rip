@@ -383,5 +383,8 @@ test('loot yields keep the linked item and omit target times', async ({ page }) 
   await expect(page.locator('details a[href^="/catch-rate-estimator?"]').first()).toBeVisible();
   const evidence = page.locator('details details').filter({ hasText: 'drop chance' }).first();
   await evidence.locator('summary').click();
-  await expect(evidence.getByText(/attraction × .* catch × .* drop chance/).first()).toBeVisible();
+  await expect(evidence.getByText(/visit per hunt × .* catch per visit × .* drop chance/).first()).toBeVisible();
+  await page.getByLabel('Power', { exact: true }).fill('0');
+  await page.getByLabel('Luck', { exact: true }).fill('0');
+  await expect(page.getByText(/No catches predicted/)).toBeVisible();
 });

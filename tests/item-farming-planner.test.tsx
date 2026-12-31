@@ -14,10 +14,12 @@ import {
   estimatorHref,
   expectedDrops,
   formatPerHunt,
-  rankSpots,
+  rankSpots as compareSpots,
   type FarmDrop,
 } from '@/lib/item-farming-plan';
 import { farmDrops, farmableItems, farmingData } from '@/lib/item-farming';
+
+const rankSpots = (...args: Parameters<typeof compareSpots>) => compareSpots(...args).spots;
 
 const real = buildCatalog(rawCatchRate as unknown as RawCatchRateData);
 
@@ -170,6 +172,23 @@ describe('ranking spots', () => {
     expect(fewCatches[0]).toMatchObject({ fewCatches: true, dropCatches: 12 });
   });
 
+  test('uncounted observations are distinct from small samples and never displace a measured rate', () => {
+    const data = catalog([...meadow, population('meadow', '-', 'gouda_cheese', '-', 0, { white: 100 })]);
+    const spots = rankSpots(data, trap, { drops, closed: [] }, { otherCharms: true });
+    expect(spots[0].cheese).toBe('cheddar_cheese');
+    expect(spots[0].href).toContain('target=white');
+    expect(spots.at(-1)).toMatchObject({ sample: 0, fewHunts: false });
+    expect(spots.at(-1)!.perHunt).toBeGreaterThan(spots[0].perHunt);
+    expect(compareSpots(data, manual(0, 0, 'physical'), { drops, closed: [] }, { otherCharms: true })).toEqual({
+      matched: true,
+      spots: [],
+    });
+    expect(compareSpots(data, trap, { drops: [], closed: [] }, { otherCharms: true })).toEqual({
+      matched: false,
+      spots: [],
+    });
+  });
+
   test('a trap that catches nothing there lists nothing', () => {
     const data = catalog(meadow);
     // Parental power doesn't work on the Meadow's mice.
@@ -231,7 +250,7 @@ describe('the drop table from the game data', () => {
   test('ranks real spots with a real trap', () => {
     const spots = rankSpots(real, manual(20000, 40), relic, { otherCharms: true });
     expect(spots.length).toBeGreaterThan(5);
-    const trusted = spots.filter((spot) => !spot.fewHunts && !spot.fewCatches);
+    const trusted = spots.filter((spot) => spot.sample && spot.dropCatches && !spot.fewHunts && !spot.fewCatches);
     expect(trusted.map((spot) => spot.perHunt)).toEqual(trusted.map((spot) => spot.perHunt).toSorted((a, b) => b - a));
   });
 });
