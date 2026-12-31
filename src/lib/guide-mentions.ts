@@ -3,6 +3,7 @@ import { getOnSiteGuides } from './site-data';
 
 // Bundled as text rather than read from disk, so pages rendered on the Worker (which has no file system) get them
 // too. Bun reads `type`, Turbopack reads `turbopackModuleType`. A test checks every on-site guide is listed here.
+import cheeseCrafting from '@/content/guides/cheese-crafting.md' with { type: 'text', turbopackModuleType: 'text' };
 import bristleWoodsRift from '@/content/guides/bristle-woods-rift.md' with {
   type: 'text',
   turbopackModuleType: 'text',
@@ -24,6 +25,7 @@ import progressionChecklist from '@/content/guides/progression-checklist.md' wit
 };
 import rankProgression from '@/content/guides/rank-progression.md' with { type: 'text', turbopackModuleType: 'text' };
 import trapProgression from '@/content/guides/trap-progression.md' with { type: 'text', turbopackModuleType: 'text' };
+import treasureMaps from '@/content/guides/treasure-maps.md' with { type: 'text', turbopackModuleType: 'text' };
 import valourRiftPrestigePush from '@/content/guides/valour-rift-prestige-push.md' with {
   type: 'text',
   turbopackModuleType: 'text',
@@ -37,6 +39,7 @@ import valourRift from '@/content/guides/valour-rift.md' with { type: 'text', tu
 /** Each on-site guide's Markdown, by slug. */
 export const GUIDE_BODIES: Record<string, string> = {
   'bristle-woods-rift': bristleWoodsRift,
+  'cheese-crafting': cheeseCrafting,
   'fort-rox': fortRox,
   'jungle-of-dread-peppers': jungleOfDreadPeppers,
   'kings-gauntlet': kingsGauntlet,
@@ -45,6 +48,7 @@ export const GUIDE_BODIES: Record<string, string> = {
   'progression-checklist': progressionChecklist,
   'rank-progression': rankProgression,
   'trap-progression': trapProgression,
+  'treasure-maps': treasureMaps,
   'valour-rift-prestige-push': valourRiftPrestigePush,
   'valour-rift-upgrades-and-simulators': valourRiftUpgrades,
   'valour-rift': valourRift,
