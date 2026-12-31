@@ -11,7 +11,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { MinluckLegend } from '@/components/color-scale-badge';
 import { MouseFilterFields, type FilterGroup, type PlaceFilters } from '@/components/mouse-filter-fields';
 import { useResultFocus } from '@/lib/use-result-focus';
-import { useRememberedCount } from '@/lib/use-remembered-count';
+import { resultLimit, useRememberedCount } from '@/lib/use-remembered-count';
 import { useDebouncedValue } from '@/lib/use-debounced-value';
 import { formatNumber } from '@/utils';
 import { SearchField } from '@/components/field-guide/search-field';
@@ -78,12 +78,11 @@ export function MinLucks({
   const [place, setPlace] = useState<PlaceFilters>(initialPlace);
   const placeKey = [place.location, place.region, place.group, place.subgroup].join('|');
   // Kept across a visit to a mouse's page and Back, so the list is still long enough to return to the same row.
-  const [shown, setShown] = useRememberedCount(
+  const [limit, setLimit] = useRememberedCount(
     syncUrl ? `minlucks|${filter.trim().toLowerCase()}|${power ?? ''}|${placeKey}` : null,
     PAGE_SIZE,
     mice !== null,
   );
-  const { listRef, focusNext } = useResultFocus<HTMLUListElement>(shown);
   const inputRef = useRef<HTMLInputElement>(null);
 
   // The page opens at the top (skip link first, screen readers at the heading),
@@ -105,7 +104,7 @@ export function MinLucks({
   const [lastFilterKey, setLastFilterKey] = useState(filterKey);
   if (filterKey !== lastFilterKey) {
     setLastFilterKey(filterKey);
-    setShown(PAGE_SIZE);
+    setLimit(PAGE_SIZE);
   }
 
   // Keep the URL shareable without adding history entries per keystroke.
@@ -135,6 +134,9 @@ export function MinLucks({
     const sorted = miceForPower(matching, power);
     return power ? sorted : exactMouseFirst(sorted, debouncedFilter);
   }, [searchable, debouncedFilter, power, place, places]);
+  const shown = resultLimit(filteredMice.length, limit);
+  const next = resultLimit(filteredMice.length, shown + PAGE_SIZE);
+  const { listRef, focusNext } = useResultFocus<HTMLUListElement>(shown);
 
   return (
     <div>
@@ -222,11 +224,11 @@ export function MinLucks({
                   type="button"
                   onClick={() => {
                     focusNext();
-                    setShown(shown + PAGE_SIZE);
+                    setLimit(next);
                   }}
                   className="min-h-9 rounded-md bg-zinc-100 px-3 font-medium text-zinc-800 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
                 >
-                  Show {Math.min(PAGE_SIZE, filteredMice.length - shown)} more
+                  Show {next - shown} more
                 </button>
                 <span>
                   Showing {formatNumber(shown)} of {formatNumber(filteredMice.length)}

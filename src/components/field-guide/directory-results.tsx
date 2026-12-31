@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useRememberedCount } from '@/lib/use-remembered-count';
+import { resultLimit, useRememberedCount } from '@/lib/use-remembered-count';
 import { useResultFocus } from '@/lib/use-result-focus';
 import { formatNumber } from '@/utils';
 
@@ -16,8 +16,7 @@ export function useDirectoryResults<T extends HTMLElement>(scope: string | null,
     setCount(ROW_LIMIT);
   }
 
-  // A button takes up as much space as one last result.
-  const limit = total === count + 1 ? total : count;
+  const limit = resultLimit(total, count);
   const { listRef, focusNext } = useResultFocus<T>(limit);
   const showAll = total > limit && (
     <button
