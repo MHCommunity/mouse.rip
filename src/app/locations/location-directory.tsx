@@ -7,7 +7,8 @@ import { useSearchParams } from 'next/navigation';
 import { ItemPicker } from '@/components/item-picker';
 import { SearchField } from '@/components/field-guide/search-field';
 import { SectionHeading } from '@/components/section-heading';
-import { ToolCard } from '@/components/tool-card';
+import { LocationCard } from '@/components/location-card';
+import type { Rank } from '@/lib/location-access';
 import { Link } from '@/components/site-link';
 import { locationImageUrl } from '@/lib/image-urls';
 import { compactSearchText, hasSearchWords, searchWords } from '@/lib/normalize-search-text';
@@ -15,7 +16,7 @@ import { formatCount } from '@/utils';
 import styles from '@/components/field-guide/directory.module.css';
 
 /** `image` is for event areas, whose pictures are kept apart from the regular locations'. */
-type Area = { id: string; name: string; mice: string[]; drops: string[]; image?: string };
+type Area = { id: string; name: string; mice: string[]; drops: string[]; image?: string; rank?: Rank };
 /** `href` is for a group that isn't a region, such as the event areas. */
 type Region = { id: string; name: string; locations: Area[]; href?: string };
 
@@ -65,7 +66,7 @@ export function LocationDirectory({ regions, search }: { regions: Region[]; sear
       ...r,
       locations: r.locations.flatMap((area) => {
         const match = locationResult(area, r.name, words);
-        return match ? [{ id: area.id, name: area.name, image: area.image, ...match }] : [];
+        return match ? [{ ...area, ...match }] : [];
       }),
     }))
     .filter((r) => r.locations.length);
@@ -148,9 +149,10 @@ export function LocationDirectory({ regions, search }: { regions: Region[]; sear
           <ul className={styles.grid}>
             {r.locations.map((area) => (
               <li key={area.id}>
-                <ToolCard
+                <LocationCard
                   href={area.href}
-                  title={area.name}
+                  name={area.name}
+                  rank={area.rank}
                   image={area.image ?? locationImageUrl(area.id)}
                   description={area.description}
                 />

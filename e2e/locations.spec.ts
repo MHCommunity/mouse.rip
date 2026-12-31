@@ -8,6 +8,22 @@ const total = regions.reduce((sum, region) => sum + region.locations.length, 0);
 /** The directory lists the event areas after the regions. */
 const listed = total + eventAreas.length;
 
+test('location cards keep the required rank when filtering by mouse or drop', async ({ page }) => {
+  await page.goto('/locations');
+  await hydrated(page);
+  await expect(page.locator(`${cards} img[src^="/images/titles/"]`)).toHaveCount(listed);
+  const fort = page.locator(`${cards}[href^="/locations/fort-rox"]`);
+  const badge = fort.locator('img[title="Baron/Baroness or higher"]');
+  await expect(fort).toHaveAccessibleName('Fort Rox Baron/Baroness or higher');
+  await expect(badge).toHaveAttribute('src', '/images/titles/baron-baroness.png');
+  const search = page.getByRole('searchbox', { name: 'Find a location, mouse, or drop' });
+  for (const query of ['Nightmancer', 'Howlite']) {
+    await search.fill(query);
+    await expect(fort).toContainText(query);
+    await expect(badge).toBeVisible();
+  }
+});
+
 test('a location is found when its apostrophe or periods are left out', async ({ page }) => {
   await page.goto('/locations');
   await hydrated(page);

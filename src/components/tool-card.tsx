@@ -9,6 +9,7 @@ export function ToolCard({
   title,
   description,
   image,
+  imageLabel,
   icon,
   external,
   headingLevel = 3,
@@ -17,6 +18,8 @@ export function ToolCard({
   title: string;
   description?: string;
   image?: string;
+  /** Keep details from the artwork available when the card is too narrow to show it. */
+  imageLabel?: string;
   icon?: React.ReactNode;
   /** Where an off-site link goes. */
   external?: string;
@@ -34,6 +37,11 @@ export function ToolCard({
       <span className="min-w-0 flex-1">
         <Title className="group-hover:text-(--plum)">{title}</Title>
         {description && <span className="mt-1 block text-sm/5 text-pretty text-(--muted)">{description}</span>}
+        {imageLabel && (
+          <span className="sr-only text-sm/5 text-(--muted) @max-[14rem]:not-sr-only @max-[14rem]:mt-1 @max-[14rem]:block">
+            {imageLabel}
+          </span>
+        )}
         {external && (
           <span className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-(--muted)">
             {external}

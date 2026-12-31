@@ -5,6 +5,7 @@ import { Breadcrumbs } from '@/components/breadcrumbs';
 import { CollectionJsonLd } from '@/components/json-ld';
 import { getLocationLoot, getMiceForRegionName } from '@/lib/game-data';
 import { getLocations } from '@/lib/site-data';
+import { locationRank } from '@/lib/location-access';
 import { locationImageUrl } from '@/lib/image-urls';
 import { EVENT_AREAS, eventAreaImageUrl } from '@/lib/event-locations';
 import { eventAreaMice } from '@/lib/events';
@@ -28,6 +29,7 @@ export default function Locations() {
       locations: locations.map((area) => ({
         id: area.id,
         name: area.name,
+        rank: locationRank(area.id),
         mice: getMiceForRegionName(area.name).map((mouse) => mouse.name),
         drops: [...new Set(getLocationLoot(area.name).map((item) => item.name))],
       })),
@@ -40,6 +42,7 @@ export default function Locations() {
       locations: EVENT_AREAS.map((area) => ({
         id: area.id,
         name: area.name,
+        rank: { id: area.title, name: area.titleName },
         image: eventAreaImageUrl(area.environmentId),
         mice: eventAreaMice(area).groups.flatMap((group) => group.mice.map(({ mouse }) => mouse.name)),
         drops: [...new Set(getLocationLoot(area.name).map((item) => item.name))],

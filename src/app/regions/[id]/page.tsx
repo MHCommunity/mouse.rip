@@ -3,17 +3,16 @@ import React from 'react';
 
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { CollectionJsonLd } from '@/components/json-ld';
+import { LocationCard } from '@/components/location-card';
 import { MapPinIcon } from '@heroicons/react/20/solid';
 import { PageHeader } from '@/components/page-header';
-import { ToolCard } from '@/components/tool-card';
 import styles from '@/components/field-guide/directory.module.css';
 import { getLocation, getLocations } from '@/lib/site-data';
-import { getMiceForRegionName } from '@/lib/game-data';
 import { locationRank } from '@/lib/location-access';
 import { firstSentence } from '@/lib/location-details';
 import { locationImageUrl } from '@/lib/image-urls';
 import { pageMetadata, notFoundMetadata } from '@/seo';
-import { cleanDescription, formatCount } from '@/utils';
+import { cleanDescription } from '@/utils';
 
 export const dynamicParams = false;
 
@@ -43,19 +42,12 @@ export default async function RegionPage({ params }: { params: Promise<{ id: str
   const region = getRegion(id);
   if (!region) notFound();
 
-  const locations = region.locations.map((entry) => {
-    const location = getLocation(entry.id);
-    const description = location?.description ? firstSentence(cleanDescription(location.description)) : undefined;
-    const mice = getMiceForRegionName(entry.name);
-    return { id: entry.id, name: entry.name, description, mice: mice.length, rank: locationRank(entry.id)?.name };
-  });
-
   return (
     <>
       <CollectionJsonLd
         name={`${region.name} locations`}
         path={`/regions/${id}`}
-        entries={locations.map((location) => ({
+        entries={region.locations.map((location) => ({
           name: location.name,
           path: `/locations/${location.id}`,
           image: locationImageUrl(location.id),
@@ -68,23 +60,21 @@ export default async function RegionPage({ params }: { params: Promise<{ id: str
       <PageHeader title={region.name} icon={MapPinIcon} />
 
       <ul className={styles.grid}>
-        {locations.map((location) => (
-          <li key={location.id}>
-            <ToolCard
-              href={`/locations/${location.id}`}
-              title={location.name}
-              headingLevel={2}
-              image={locationImageUrl(location.id)}
-              description={[
-                location.rank && `${location.rank} rank`,
-                location.mice > 0 && formatCount(location.mice, 'mouse', 'mice'),
-                location.description,
-              ]
-                .filter(Boolean)
-                .join('. ')}
-            />
-          </li>
-        ))}
+        {region.locations.map(({ id, name }) => {
+          const location = getLocation(id);
+          return (
+            <li key={id}>
+              <LocationCard
+                href={`/locations/${id}`}
+                name={name}
+                headingLevel={2}
+                image={locationImageUrl(id)}
+                rank={locationRank(id)}
+                description={location?.description && firstSentence(cleanDescription(location.description))}
+              />
+            </li>
+          );
+        })}
       </ul>
     </>
   );
