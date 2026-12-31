@@ -1,0 +1,73 @@
+import { expect, test } from './fixtures';
+import { hydrated } from './hydrated';
+
+const rows = 'main tbody tr';
+const firstName = 'main tbody tr:first-child th';
+
+test('the weapons table sorts by any column and keeps the order in the URL', async ({ page }) => {
+  await page.goto('/items/type/weapon');
+  await expect(page.locator(rows)).not.toHaveCount(0);
+  await hydrated(page);
+  const power = page.getByRole('columnheader', { name: 'Power', exact: true });
+  await expect(power).toHaveAttribute('aria-sort', 'descending');
+
+  await page.getByRole('button', { name: 'Luck', exact: true }).click();
+  await expect(page).toHaveURL(/sort=luck/);
+  await expect(page.getByRole('columnheader', { name: 'Luck', exact: true })).toHaveAttribute(
+    'aria-sort',
+    'descending',
+  );
+  await page.getByRole('button', { name: 'Luck', exact: true }).press('Enter');
+  await expect(page).toHaveURL(/order=asc/);
+
+  await page.reload();
+  await hydrated(page);
+  await expect(page.getByRole('columnheader', { name: 'Luck', exact: true })).toHaveAttribute('aria-sort', 'ascending');
+});
+
+test('weapon filters narrow the table and come back from a shared link', async ({ page }) => {
+  await page.goto('/items/type/weapon');
+  await hydrated(page);
+  await page.getByRole('button', { name: 'Arcane' }).click();
+  await expect(page).toHaveURL(/powertype=arcane/);
+  await page.getByRole('textbox', { name: 'Power from' }).fill('5,000');
+  await expect(page).toHaveURL(/minpower=5000/);
+  await expect(page.getByRole('status')).toContainText(/of \d+ weapons/);
+  for (const cell of await page.locator('main tbody tr td:nth-child(2)').allInnerTexts()) expect(cell).toBe('Arcane');
+
+  await page.goto('/items/type/weapon?powertype=zzz&minpower=999999999');
+  await hydrated(page);
+  await expect(page.getByText('No weapons match these filters.')).toBeVisible();
+  await page.getByRole('button', { name: 'Clear the filters' }).click();
+  await expect(page.locator(rows)).not.toHaveCount(0);
+});
+
+test('charms have no power type or rank columns', async ({ page }) => {
+  await page.goto('/items/type/trinket');
+  await expect(page.getByRole('columnheader', { name: 'Name' })).toBeVisible();
+  await expect(page.getByRole('columnheader', { name: 'Power type' })).toHaveCount(0);
+  await expect(page.getByRole('combobox', { name: 'Usable at rank' })).toHaveCount(0);
+});
+
+test('the bait table links recipes to the crafting planner and filters to tradable bait', async ({ page }) => {
+  await page.goto('/items/type/bait');
+  await expect(page.locator(firstName)).toContainText('Cheddar Cheese');
+  await expect(page.locator('main tbody a[href^="/reference/crafting?item="]').first()).toBeVisible();
+  await hydrated(page);
+  await page.getByRole('combobox', { name: 'Show' }).selectOption('tradable');
+  await expect(page).toHaveURL(/show=tradable/);
+  for (const cell of await page.locator('main tbody tr td:nth-child(4)').allInnerTexts()) expect(cell).toBe('Yes');
+});
+
+test('the table scrolls inside itself at phone width', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/items/type/weapon');
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(360);
+});
+
+test('other item types still list their items', async ({ page }) => {
+  await page.goto('/items/type/potion');
+  await expect(page.locator('main table')).toHaveCount(0);
+  await expect(page.locator('main li a[href^="/items/"]')).not.toHaveCount(0);
+});
