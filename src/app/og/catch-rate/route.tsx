@@ -63,11 +63,12 @@ export async function GET(request: Request) {
           <div style={{ fontSize: card.location.length > 20 ? 42 : 54, fontWeight: 700, lineHeight: 1.08 }}>
             {card.location}
           </div>
+          {card.target && <div style={{ fontSize: 30, marginTop: 6 }}>{card.target} per hunt</div>}
           {card.stage && <div style={{ color: '#685958', fontSize: 32, marginTop: 6 }}>{card.stage}</div>}
           <div
             style={{
               color: '#773865',
-              fontSize: 168,
+              fontSize: card.target ? 125 : 168,
               letterSpacing: '-7px',
               fontWeight: 700,
               lineHeight: 1,

@@ -5,6 +5,16 @@ import { Input } from '@/components/ui/input';
 import { StartOver } from '@/components/field-guide/start-over';
 import { ChoiceGroup } from '@/components/field-guide/choice-group';
 import { StatIcon, TrapStats } from '@/components/trap-stat';
+import { TargetPicker } from './target-picker';
+import {
+  catchAdvice,
+  catchesPer100,
+  estimateParams,
+  missingTarget,
+  readPin,
+  sameHunt,
+} from '@/lib/catch-rate/objective';
+import { encounterRequirement } from '@/lib/encounter';
 import { BestInSlot } from './best-in-slot';
 import { Bonuses } from './bonuses';
 import { ManualTrap } from './manual';
@@ -26,6 +36,7 @@ import { Link } from '@/components/site-link';
 import type { Catalog } from '@/lib/catch-rate/data';
 import {
   estimate,
+  findPopulation,
   trapStats,
   setupForTarget,
   matchShownTotals,
@@ -74,9 +85,9 @@ function signed(value: number): string {
 
 /** A shared link wins; without one, pick up the setup this device used last. */
 export function CatchRateEstimatorFromUrl() {
-  const params = useSearchParams();
+  const search = useSearchParams();
   const stored = useSaved(ESTIMATOR_STORAGE_KEY);
-  const link = new URLSearchParams(params.toString());
+  const link = new URLSearchParams(search.toString());
   const linked = ['location', 'weapon', 'base', 'charm', 'type'].some((param) => link.has(param));
   // A link with no trap in it (a location page's "Catch rates here") keeps the hunter's own trap, and one with no
   // place in it (an item page's "Try it") keeps their own place. Either waits for the saved setup like a visit
@@ -87,38 +98,58 @@ export function CatchRateEstimatorFromUrl() {
       (!link.has('weapon') && !link.has('base') && !link.has('type')) ||
       !link.has('location'));
   const ready = (linked && !keepsSaved) || stored !== null;
-  const initial = !ready
-    ? EMPTY_SETUP
-    : linked
-      ? setupFromParams(keepsSaved ? overlayOnSaved(stored ?? '', link) : link)
-      : stored
-        ? setupFromParams(new URLSearchParams(stored))
-        : EMPTY_SETUP;
-  const target = keepsSaved && !link.has('charm') ? link.get('target') : null;
+  const params = !ready
+    ? new URLSearchParams()
+    : !linked
+      ? new URLSearchParams(stored ?? '')
+      : keepsSaved
+        ? overlayOnSaved(stored ?? '', link)
+        : link;
+  const initial = setupFromParams(params);
+  const target = params.get('target');
   // The estimator takes its setup once, so it mounts again when the saved one arrives.
   // Until the saved setup is read, don't save or touch the URL, or the empty first render would overwrite both.
-  return <CatchRateEstimator key={ready ? 'ready' : 'server'} initial={initial} target={target} syncUrl={ready} />;
+  return (
+    <CatchRateEstimator
+      key={ready ? 'ready' : 'server'}
+      initial={initial}
+      target={target}
+      pin={readPin(params)}
+      inheritedCharm={keepsSaved && link.has('target') && !link.has('charm')}
+      syncUrl={ready}
+    />
+  );
 }
 
 export function CatchRateEstimator({
   initial = EMPTY_SETUP,
   target = null,
+  inheritedCharm = false,
+  pin,
   syncUrl,
 }: {
   initial?: Setup;
   target?: string | null;
+  inheritedCharm?: boolean;
+  pin?: Setup;
   syncUrl: boolean;
 }) {
   const { data: catalog, failed, retry } = useCatchRateCatalog();
-  const [entry, setEntry] = useState({ setup: initial, target });
+  const [entry, setEntry] = useState({ setup: initial, target, inheritedCharm });
+  const [reference, setReference] = useState(pin);
 
-  // The mouse only guides the opening hunt. Once the hunter edits it, their choice wins.
+  // Only a charm inherited from local storage may be dropped. An explicit choice wins.
   const { setup } = entry;
   let complete = catalog && setup.location ? applyChanges(catalog, setup, {}) : setup;
-  if (catalog && entry.target && complete.charm) {
+  if (catalog && entry.inheritedCharm && entry.target && complete.charm) {
     complete = setupForTarget(complete, catalog, entry.target) ?? complete;
   }
-  useSavedQuery(ESTIMATOR_STORAGE_KEY, setupToParams(complete).toString(), syncUrl && !!catalog);
+  const activePin = reference && sameHunt(reference, complete) ? reference : undefined;
+  useSavedQuery(
+    ESTIMATOR_STORAGE_KEY,
+    estimateParams(complete, entry.target, activePin).toString(),
+    syncUrl && !!catalog,
+  );
 
   if (!catalog) return <CatalogStatus failed={failed} retry={retry} />;
   const omitted = setup.charm && !complete.charm && catalog.charms.get(setup.charm)?.name;
@@ -130,7 +161,14 @@ export function CatchRateEstimator({
       notice={
         omitted && mouse ? `Left out ${omitted} because ${mouse} doesn’t appear in the hunt data with it.` : undefined
       }
-      onChange={(next) => setEntry({ setup: next, target: null })}
+      target={entry.target ?? ''}
+      onTarget={(target) => setEntry({ setup: complete, target, inheritedCharm: false })}
+      reference={activePin}
+      onPin={setReference}
+      onChange={(next, goal = entry.target) => {
+        if (reference && !sameHunt(next, reference)) setReference(undefined);
+        setEntry({ setup: next, target: next.location ? goal : null, inheritedCharm: false });
+      }}
     />
   );
 }
@@ -139,12 +177,20 @@ function EstimatorForm({
   catalog,
   setup,
   notice,
+  target,
+  onTarget,
+  reference,
+  onPin,
   onChange: commit,
 }: {
   catalog: Catalog;
   setup: Setup;
   notice?: string;
-  onChange: (setup: Setup) => void;
+  target: string;
+  onTarget: (value: string) => void;
+  reference?: Setup;
+  onPin: (setup?: Setup) => void;
+  onChange: (setup: Setup, goal?: string) => void;
 }) {
   const options = useItemOptions(catalog, setup);
 
@@ -184,12 +230,21 @@ function EstimatorForm({
   const resolved = { ...setup, stage: resolveStage(catalog, setup.location, setup.stage, setup.base) };
   const result = estimate(resolved, catalog);
   // The server titles a shared link by its catch rate. Keep the tab in step as the setup changes.
+  const population = result?.population ?? findPopulation(resolved, catalog);
+  const selected = result?.mice.find((row) => row.type === target);
+  const targetName = catalog.mice.get(target)?.name;
   const rate = result ? percent(result.overall.catchRate * 100) : '';
   const place = catalog.locationName.get(setup.location);
+  const title = target
+    ? selected
+      ? `${percent(selected.catches, 2)} chance per hunt for ${selected.name}`
+      : targetName
+    : rate && place
+      ? `${rate} catch rate in ${place}`
+      : undefined;
   useEffect(() => {
-    document.title =
-      (rate && place ? `${rate} catch rate in ${place}` : 'MouseHunt catch rate estimator (CRE)') + ' | mouse.rip';
-  }, [rate, place]);
+    document.title = (title || 'MouseHunt catch rate estimator (CRE)') + ' | mouse.rip';
+  }, [title]);
   const powerType = result?.trap.powerType ?? catalog.weapons.get(setup.weapon)?.powerType;
   const empty = setupToParams(setup).size === 0;
   const gear = useRef<Setup>(EMPTY_SETUP);
@@ -229,7 +284,13 @@ function EstimatorForm({
     totals.current = undefined;
     onChange(next);
   };
-  const compare = '/best-setup?' + setupToParams({ ...setup, manual: undefined, weapon: '', base: '' });
+  const compare =
+    '/best-setup?' +
+    estimateParams(
+      { ...setup, manual: undefined, weapon: '', base: '' },
+      target,
+      reference ?? (result ? setup : undefined),
+    );
 
   return (
     <div className={styles.layout}>
@@ -257,6 +318,14 @@ function EstimatorForm({
         {/* Saving sits with loading, above the form, whether or not there are results yet. */}
         <SetupLibrary setup={setup} location={place ?? ''} onPick={loadSetup} />
         <WhereFields catalog={catalog} setup={setup} onChange={onChange} />
+        {(target || population) && (
+          <TargetPicker catalog={catalog} value={target} onChange={onTarget} population={population} />
+        )}
+        {target && population && !population.mice.some((row) => row.type === target) && (
+          <p role="status" className="text-sm">
+            {missingTarget(catalog, target)}
+          </p>
+        )}
 
         <fieldset className={clsx(cardClasses, 'space-y-4')}>
           <legend className="sr-only">Your trap</legend>
@@ -275,7 +344,8 @@ function EstimatorForm({
             <>
               {setup.location && setup.cheese && (
                 <BestInSlot
-                  key={[setup.location, setup.stage, setup.cheese].join('|')}
+                  key={[setup.location, setup.stage, setup.cheese, target].join('|')}
+                  target={target}
                   catalog={catalog}
                   setup={setup}
                   onChange={choose}
@@ -314,9 +384,26 @@ function EstimatorForm({
             <BonusCard catalog={catalog} setup={setup} onChange={onChange} />
           </>
         )}
-        <StartOver value={setup} empty={empty} onClear={() => loadSetup(EMPTY_SETUP)} onRestore={loadSetup} />
+        <StartOver
+          value={{ setup, target, reference }}
+          empty={empty}
+          onClear={() => loadSetup(EMPTY_SETUP)}
+          onRestore={(saved) => {
+            commit(saved.setup, saved.target);
+            onPin(saved.reference);
+          }}
+        />
         {setup.location && hasTrap(setup) && (
-          <JumpToResults target="results" label={result && percent(result.overall.catchRate * 100) + ' catch rate'} />
+          <JumpToResults
+            target="results"
+            label={
+              target
+                ? selected
+                  ? percent(selected.catches, 2) + ' per hunt'
+                  : 'Target unavailable'
+                : result && rate + ' catch rate'
+            }
+          />
         )}
       </form>
 
@@ -331,11 +418,15 @@ function EstimatorForm({
         </h2>
         <EditSetup catalog={catalog} setup={setup} />
         <Announce>
-          {result
-            ? `Catch rate ${percent(result.overall.catchRate * 100)} overall, across ${formatCount(result.mice.length, 'mouse', 'mice')}.`
-            : setup.location && hasTrap(setup)
-              ? 'No attraction data for this setup.'
-              : ''}
+          {target && result
+            ? selected
+              ? `${selected.name}, ${catchesPer100(selected.catches)} catches per 100 hunts, ${percent(selected.attraction, 2)} attraction, ${percent(selected.catchRate * 100)} catch chance if attracted.`
+              : missingTarget(catalog, target)
+            : result
+              ? `Catch rate ${percent(result.overall.catchRate * 100)} overall, across ${formatCount(result.mice.length, 'mouse', 'mice')}.`
+              : setup.location && hasTrap(setup)
+                ? 'No attraction data for this setup.'
+                : ''}
         </Announce>
         {empty ? (
           <Examples catalog={catalog} setup={setup} rank={false} onChange={onChange} />
@@ -345,6 +436,9 @@ function EstimatorForm({
             catalog={catalog}
             onChange={loadSetup}
             compare={compare}
+            target={target}
+            reference={reference}
+            onPin={onPin}
             setup={setup}
             result={result}
             cheese={catalog.cheeseName.get(cheeseType(setup)) ?? 'This cheese'}
@@ -473,6 +567,9 @@ function Results({
   catalog,
   onChange,
   compare,
+  target,
+  reference,
+  onPin,
   setup,
   result,
   cheese,
@@ -480,6 +577,9 @@ function Results({
 }: {
   setup: Setup;
   compare: string;
+  target: string;
+  reference?: Setup;
+  onPin: (setup?: Setup) => void;
   catalog: Catalog;
   onChange: (setup: Setup) => void;
   result: ReturnType<typeof estimate>;
@@ -487,7 +587,8 @@ function Results({
   /** Charms that have their own attraction data for this location and cheese. */
   charmsWithData: string[];
 }) {
-  const [reference, setReference] = useState<Setup>();
+  const selected = result?.mice.find((row) => row.type === target);
+  const requirement = target && encounterRequirement(target);
   const original =
     reference &&
     estimate(
@@ -563,6 +664,20 @@ function Results({
           return order === 'minluck' ? b.minluck - a.minluck : a.minluck - b.minluck;
         });
 
+  const comparison = (
+    <Compare
+      catalog={catalog}
+      pinned={pinned}
+      target={target}
+      onPin={(value) => {
+        onPin(value);
+        if (!value && order === 'change') setOrder('');
+      }}
+      setup={setup}
+      result={result}
+      onChange={onChange}
+    />
+  );
   function heading(label: React.ReactNode, first: string, reverse: string, className?: string) {
     const active = order === first || order === reverse;
     const ascending = first === 'name' ? order === first : order === reverse;
@@ -581,15 +696,44 @@ function Results({
   }
   return (
     <div className="space-y-4">
+      {target && (
+        <div className={styles.summary}>
+          {selected ? (
+            <>
+              <h3 className="font-semibold">{selected.name}</h3>
+              <Metrics
+                items={[
+                  ['Catches per 100 hunts', catchesPer100(selected.catches)],
+                  ['Attraction per hunt', percent(selected.attraction, 2)],
+                  ['Catch if attracted', percent(selected.catchRate * 100)],
+                ]}
+              />
+              {selected.catchRate === 0 ? (
+                <p className="text-sm">{catchAdvice(catalog, target, setup, result.trap.powerType)}</p>
+              ) : (
+                requirement && <p className="text-sm">{requirement}</p>
+              )}
+            </>
+          ) : (
+            <p>{missingTarget(catalog, target)}</p>
+          )}
+        </div>
+      )}
       <div className={styles.summary}>
         <Metrics
           items={[
-            ['Catch rate', percent(overall.catchRate * 100)],
-            ['Attraction rate', percent(overall.attraction)],
+            [target ? 'Overall catch rate' : 'Catch rate', percent(overall.catchRate * 100)],
+            [target ? 'Any attraction' : 'Attraction rate', percent(overall.attraction)],
           ]}
         />
         <TrapStats trap={result.trap} />
       </div>
+      {target && (
+        <Link className={styles.compare} href={compare}>
+          Rank setups for this mouse in Best setup
+        </Link>
+      )}
+      {(target || pinned) && comparison}
       <div className={styles.resultHeader}>
         <SectionHeading>Catch rates by mouse</SectionHeading>
         <div className="w-52">
@@ -678,21 +822,13 @@ function Results({
           </tbody>
         </table>
       </div>
-      <Compare
-        catalog={catalog}
-        pinned={pinned}
-        onPin={(value) => {
-          setReference(value);
-          if (!value && order === 'change') setOrder('');
-        }}
-        setup={setup}
-        result={result}
-        onChange={onChange}
-      />
+      {!target && !pinned && comparison}
       <div className="flex flex-wrap justify-between gap-x-5 gap-y-2">
-        <Link className={styles.compare} href={compare}>
-          Rank setups for this location in Best setup
-        </Link>
+        {!target && (
+          <Link className={styles.compare} href={compare}>
+            Rank setups for this location in Best setup
+          </Link>
+        )}
         {wisdomPerHunt > 0 && (
           <Link className={styles.compare} href={`/rank-up-calculator?perhunt=${wisdomPerHunt}`}>
             Hunts to your next title with this setup

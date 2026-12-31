@@ -6,7 +6,7 @@ const STINGER =
 const expectStinger = async (page: import('@playwright/test').Page) => {
   await expect(page.getByRole('combobox', { name: 'Weapon' })).toHaveValue('S.T.I.N.G.E.R. Trap');
   await expect(page.getByRole('combobox', { name: 'Base' })).toHaveValue('Rainbow Diamond Refractor Base');
-  await expect(page.getByRole('term').filter({ hasText: /^Catch rate$/ })).toBeVisible();
+  await expect(page.getByRole('term').filter({ hasText: /^(Overall catch rate|Catch rate)$/ })).toBeVisible();
 };
 
 test('the rates and trap stats lead into the sortable mouse list', async ({ page }) => {
@@ -602,7 +602,8 @@ test('a mouse link drops only a saved charm that prevents the mouse appearing', 
   await page.getByRole('link', { name: 'Your catch rate there' }).click();
   await expect(page.locator('#results table')).toContainText('Black Widow Mouse');
   await expectStinger(page);
-  await expect(page).not.toHaveURL(/charm=|target=/);
+  await expect(page).not.toHaveURL(/charm=/);
+  await expect(page).toHaveURL(/target=black_widow/);
   await expect(page.getByRole('checkbox', { name: 'Golden Shield' })).not.toBeChecked();
   const charm = page.getByRole('combobox', { name: 'Charm', exact: true });
   const notice = page.getByText(/Left out Realm Ripper Charm because Black Widow Mouse/);
@@ -611,6 +612,7 @@ test('a mouse link drops only a saved charm that prevents the mouse appearing', 
   await page.getByRole('option', { name: /Realm Ripper Charm/ }).click();
   await expect(page).toHaveURL(/charm=chamber_cleaver_trinket/);
   await expect(notice).toHaveCount(0);
+  await expect(page.locator('#results')).toContainText('Black Widow Mouse isn’t in this hunt’s sample');
 });
 
 test('a shield change alone can be cleared and restored', async ({ page }) => {
@@ -637,7 +639,8 @@ test('an Iceberg mouse links to its sample base while keeping the saved weapon',
   await expect(page.getByRole('combobox', { name: 'Base', exact: true })).toHaveValue('Magnet Base');
   await expect(page.getByRole('checkbox', { name: 'Golden Shield' })).not.toBeChecked();
   await expect(page).toHaveURL(/stage=Treacherous\+Tunnels&cheese=super_brie_cheese/);
-  await expect(page).not.toHaveURL(/keep=|target=/);
+  await expect(page).not.toHaveURL(/keep=/);
+  await expect(page).toHaveURL(/target=chipper/);
   await page.reload();
   await expect(results).toContainText('Chipper Mouse');
 });

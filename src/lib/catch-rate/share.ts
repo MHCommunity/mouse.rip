@@ -1,14 +1,7 @@
 import type { Catalog } from './data';
 import { estimate } from './engine';
-import {
-  STAT_LIMITS,
-  applyChanges,
-  cheeseType,
-  hasTrap,
-  resolveStage,
-  setupFromParams,
-  setupToParams,
-} from './options';
+import { STAT_LIMITS, applyChanges, cheeseType, hasTrap, resolveStage, setupFromParams } from './options';
+import { estimateParams, readPin, sameHunt } from './objective';
 import { percent } from './percent';
 
 export { percent };
@@ -34,13 +27,26 @@ export function sharedEstimate(catalog: Catalog, params: URLSearchParams) {
     catalog.charms.get(setup.charm),
     { type: cheese, name: catalog.cheeseName.get(cheese) },
   ].flatMap((item) => (item?.name ? [{ name: item.name, type: item.type }] : []));
+  const target = params.get('target');
+  const mouse = result.mice.find((row) => row.type === target);
+  const pin = readPin(params);
   const card = {
     location,
     stage: setup.stage === '-' ? '' : setup.stage,
-    rate: percent(overall.catchRate * 100),
+    rate: mouse ? percent(mouse.catches, 2) : percent(overall.catchRate * 100),
+    ...(mouse && { target: mouse.name }),
     items,
   };
-  return { card, overall, query: setupToParams(setup).toString() };
+  return {
+    card,
+    mouse,
+    overall,
+    query: estimateParams(
+      setup,
+      target && catalog.mice.has(target) ? target : null,
+      pin && sameHunt(pin, setup) ? pin : undefined,
+    ).toString(),
+  };
 }
 
 export type EstimateCard = NonNullable<ReturnType<typeof sharedEstimate>>['card'];
