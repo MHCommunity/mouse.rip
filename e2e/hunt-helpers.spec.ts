@@ -30,6 +30,19 @@ test('the rank-up calculator ranks places by wisdom for a trap', async ({ page }
   await expect(page).toHaveURL(/perhunt=/);
 });
 
+test('the rank-up calculator leaves out boss stages unless asked', async ({ page }) => {
+  const starter = 'trap=' + encodeURIComponent('weapon=500_pound_spiked_crusher_weapon&base=wooden_base_with_target');
+  await page.goto('/rank-up-calculator?title=recruit&target=apprentice&' + starter);
+  await hydrated(page);
+  const places = page.getByRole('region', { name: 'Where to earn wisdom' });
+  const firstRow = places.getByRole('table').getByRole('row').nth(1);
+  await expect(firstRow).toBeVisible();
+  await expect(firstRow).not.toContainText('Ice Fortress (Boss)');
+  await places.getByRole('checkbox', { name: 'Include stages with only one mouse, such as bosses' }).check();
+  await expect(firstRow).toContainText('Ice Fortress (Boss)');
+  await expect(page).toHaveURL(/bosses=1/);
+});
+
 test('the rank-up calculator only loads catch rate data once a trap is wanted', async ({ page }) => {
   const requests: string[] = [];
   page.on('request', (request) => requests.push(request.url()));

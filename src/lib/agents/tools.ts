@@ -26,7 +26,7 @@ export const calculators = new Map<string, [string, string]>([
     'rank-up-calculator',
     [
       'wisdom=4500&perhunt=25',
-      'Enter your exact wisdom. Add your average wisdom per hunt (perhunt) to estimate hunts. Set target to choose a higher title by ID. Add a trap as the catch rate estimator takes it (weapon, base, and an optional charm, or type, power, and luck) to list the best places to earn wisdom with it.',
+      'Enter your exact wisdom. Add your average wisdom per hunt (perhunt) to estimate hunts. Set target to choose a higher title by ID. Add a trap as the catch rate estimator takes it (weapon, base, and an optional charm, or type, power, and luck) to list the best places to earn wisdom with it. Stages with only one mouse, such as bosses, are left out unless you add bosses=1.',
     ],
   ],
   [

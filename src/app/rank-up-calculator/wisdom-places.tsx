@@ -5,6 +5,7 @@ import clsx from 'clsx';
 
 import { HEADLINE_PANEL } from '@/components/panel';
 import { HunterTrapFields, useLazyCatalog } from '@/components/hunter-trap-fields';
+import { Toggle } from '@/app/catch-rate-estimator/fields';
 import { LoadFailed } from '@/components/load-failed';
 import { Link } from '@/components/site-link';
 import { SectionHeading } from '@/components/section-heading';
@@ -37,6 +38,8 @@ export function WisdomPlaces({
   targetName,
   trap: trapQuery,
   onTrap,
+  bosses,
+  onBosses,
   onUse,
 }: {
   places: WisdomPlace[];
@@ -50,6 +53,9 @@ export function WisdomPlaces({
   /** The trap as the catch rate estimator's parameters. */
   trap: string;
   onTrap: (query: string) => void;
+  /** Rank stages with only one mouse, such as bosses, too. */
+  bosses: boolean;
+  onBosses: (bosses: boolean) => void;
   /** Use one place's wisdom per hunt in the calculator above. */
   onUse: (perHunt: number) => void;
 }) {
@@ -62,8 +68,8 @@ export function WisdomPlaces({
 
   const open = useMemo(() => openPlaces(places, titles, title), [places, titles, title]);
   const spots = useMemo(
-    () => (catalog && complete ? wisdomSpots(catalog, trap, open) : []),
-    [catalog, complete, trap, open],
+    () => (catalog && complete ? wisdomSpots(catalog, trap, open, { bosses }) : []),
+    [catalog, complete, trap, open, bosses],
   );
   const shown = showAll ? spots : spots.slice(0, SHOWN);
 
@@ -82,7 +88,12 @@ export function WisdomPlaces({
         >
           <h3 className={styles.subheading}>Your trap</h3>
           {catalog ? (
-            <HunterTrapFields catalog={catalog} trap={trap} onChange={(next) => onTrap(trapToQuery(next))} />
+            <>
+              <HunterTrapFields catalog={catalog} trap={trap} onChange={(next) => onTrap(trapToQuery(next))} />
+              <Toggle checked={bosses} onChange={onBosses}>
+                Include stages with only one mouse, such as bosses
+              </Toggle>
+            </>
           ) : failed ? (
             <LoadFailed className="text-sm text-destructive" retry={retry}>
               The catch rate data didn't load.
@@ -141,7 +152,9 @@ export function WisdomPlaces({
               )}
               <p className="mt-3 text-xs text-zinc-600 dark:text-zinc-400">
                 Each location shows its best stage and cheese for your trap. Rates come from MHCT and MH-Tools records,
-                and hunts with fewer than 250 records are left out. Bonuses that add wisdom are not counted.
+                and hunts with fewer than 250 records are left out.{' '}
+                {!bosses && 'So are stages with only one mouse, such as bosses, which take progress to reach. '}
+                Bonuses that add wisdom are not counted.
               </p>
             </>
           )}
