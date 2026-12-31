@@ -1,18 +1,21 @@
 import { expect, picked, test } from './fixtures';
 
-test('the Guides filters lead to Mouse rankings from Game reference', async ({ page }) => {
+test('the Guides filters fit on a phone and lead to Mouse rankings from Reference', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
   await page.goto('/guides');
   const filters = page.getByRole('group', { name: 'Filter guides' });
-  const hunters = page.getByRole('region', { name: 'Guides from hunters' });
-  const rankings = page.getByRole('region', { name: 'Game reference' }).getByRole('link', { name: /Mouse rankings/ });
+  const hunters = page.getByRole('region', { name: 'Player guides' });
+  const rankings = page.getByRole('region', { name: 'Reference' }).getByRole('link', { name: /Mouse rankings/ });
+  const tops = await filters.getByRole('button').evaluateAll((buttons) => buttons.map((b) => b.offsetTop));
+  expect(new Set(tops).size).toBe(1);
   await expect(hunters).toBeVisible();
   await expect(rankings).toHaveAttribute('href', '/mice/rankings');
-  await filters.getByRole('button', { name: 'Game reference' }).click();
+  await filters.getByRole('button', { name: 'Reference' }).click();
   await expect(hunters).toBeHidden();
   await expect(rankings).toBeVisible();
-  await filters.getByRole('button', { name: 'Guides from hunters' }).click();
+  await filters.getByRole('button', { name: 'Player guides' }).click();
   await expect(rankings).toBeHidden();
-  await filters.getByRole('button', { name: 'All guides' }).click();
+  await filters.getByRole('button', { name: 'All' }).click();
   await expect(hunters).toBeVisible();
   await expect(rankings).toBeVisible();
 });
@@ -24,6 +27,7 @@ test('find a hunting area by mouse or drop and go straight to its records', asyn
   await page.getByRole('option', { name: 'Varmint Valley', exact: true }).click();
   await picked(page);
   await search.fill('Nightmancer');
+  await expect(page.getByRole('status').filter({ hasText: 'location' })).toHaveText('1 location');
   const area = page.getByRole('link', { name: /Fort Rox/ });
   await expect(area).toHaveAttribute('href', '/locations/fort-rox#local-mice');
   await search.fill('Howlite');

@@ -104,13 +104,12 @@ export function LocationDirectory({ regions, search }: { regions: Region[]; sear
           />
         </div>
       </div>
-      {/* The header already counts every location, so this only speaks up once a filter is on. */}
       <div className={filtering ? styles.summary + ' border-b border-(--line) pb-3' : undefined}>
         <p role="status">
           {!filtering
             ? ''
             : count
-              ? formatCount(count, 'location') + ' in ' + formatCount(groups.length, 'region')
+              ? formatCount(count, 'location')
               : found.length
                 ? 'No locations in this region match' + (text.trim() ? ` "${text.trim()}".` : '.')
                 : 'No locations match' + (text.trim() ? ` "${text.trim()}".` : '.')}
