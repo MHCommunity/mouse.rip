@@ -96,7 +96,7 @@ Leaping Lavish moves 5 steps a hunt, so a room takes 4 hunts instead of 20. It m
 
 ## A route through the Beanstalk
 
-This follows the Viceroy section of the [Rank Progression Guide](/guides/rank-progression).
+This follows the Viceroy section of the [Baron to Viceroy progression guide](/guides/rank-progression).
 
 1. *(Optional)* Join Bountiful Beanstalk maps, and collect or buy Beanster Cheese. Collect beans in Ultimate zones once you have the Golden Quill and Charming PrinceBot. Extreme zones are fine for your first few runs.
 2. Catch Vinneus at least once for your first Fabled Fertilizer.
@@ -126,4 +126,4 @@ The [Bountiful Beanstalk Scroll Case](/items/bountiful-beanstalk-scroll-case-con
 
 ---
 
-*Built from the Viceroy section of the [Rank Progression Guide](/guides/rank-progression) and MHWiki's [Bountiful Beanstalk](https://mhwiki.hitgrab.com/wiki/index.php/Bountiful_Beanstalk) page. Shop prices are from the game's shop data, and drop rates are from [MHCT](https://www.mhct.win/).*
+*Built from the Viceroy section of the [Baron to Viceroy progression guide](/guides/rank-progression) and MHWiki's [Bountiful Beanstalk](https://mhwiki.hitgrab.com/wiki/index.php/Bountiful_Beanstalk) page. Shop prices are from the game's shop data, and drop rates are from [MHCT](https://www.mhct.win/).*

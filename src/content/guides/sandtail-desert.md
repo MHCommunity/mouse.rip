@@ -8,7 +8,7 @@
 
 ## Getting in
 
-The six areas of the Living Garden complex all need the Baron or Baroness title and the [Living Garden Key](/items/desert-oasis-map-piece). The Muridae Market Cartographer sells it for 180,000 gold once you've rebuilt the Cartographer there. The [Baron to Viceroy Progression Guide](/guides/rank-progression) rebuilds the General Store, the Charm Shoppe, and then the Cartographer, or buys Artisan Charms with King's Credits to rebuild the Cartographer right away.
+The six areas of the Living Garden complex all need the Baron or Baroness title and the [Living Garden Key](/items/desert-oasis-map-piece). The Muridae Market Cartographer sells it for 180,000 gold once you've rebuilt the Cartographer there. The [Baron to Viceroy progression guide](/guides/rank-progression) rebuilds the General Store, the Charm Shoppe, and then the Cartographer, or buys Artisan Charms with King's Credits to rebuild the Cartographer right away.
 
 Only three of the six areas are open at a time:
 
@@ -189,4 +189,4 @@ Each costs an Icuri Essence, which takes 6,561 Aleth Essence to craft from scrat
 
 ---
 
-*Mechanics from MHWiki's [Living Garden](https://mhwiki.hitgrab.com/wiki/index.php/Living_Garden), [Twisted Garden](https://mhwiki.hitgrab.com/wiki/index.php/Twisted_Garden), [Lost City](https://mhwiki.hitgrab.com/wiki/index.php/Lost_City), [Cursed City](https://mhwiki.hitgrab.com/wiki/index.php/Cursed_City), [Sand Dunes](https://mhwiki.hitgrab.com/wiki/index.php/Sand_Dunes), [Sand Crypts](https://mhwiki.hitgrab.com/wiki/index.php/Sand_Crypts), and [Adventure Book](https://mhwiki.hitgrab.com/wiki/index.php/Adventure_Book) pages. Shop prices, recipes, trap stats, and minlucks are from the game data on this site, and drop sources from MHCT. Strategy follows the [Baron to Viceroy Progression Guide](/guides/rank-progression).*
+*Mechanics from MHWiki's [Living Garden](https://mhwiki.hitgrab.com/wiki/index.php/Living_Garden), [Twisted Garden](https://mhwiki.hitgrab.com/wiki/index.php/Twisted_Garden), [Lost City](https://mhwiki.hitgrab.com/wiki/index.php/Lost_City), [Cursed City](https://mhwiki.hitgrab.com/wiki/index.php/Cursed_City), [Sand Dunes](https://mhwiki.hitgrab.com/wiki/index.php/Sand_Dunes), [Sand Crypts](https://mhwiki.hitgrab.com/wiki/index.php/Sand_Crypts), and [Adventure Book](https://mhwiki.hitgrab.com/wiki/index.php/Adventure_Book) pages. Shop prices, recipes, trap stats, and minlucks are from the game data on this site, and drop sources from MHCT. Strategy follows the [Baron to Viceroy progression guide](/guides/rank-progression).*

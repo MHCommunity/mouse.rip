@@ -1,6 +1,6 @@
 If you skipped anything before Baron, catch up first with the [MouseHunt Essentials Guide](https://guide.mouse.rip/). You can ask questions on [Discord](https://discord.gg/mousehunt).
 
-This goes alongside the [Trap & Base Progression Guide](/guides/trap-progression) (your Limited Edition traps may let you skip a few steps) and the printable [Baron to Viceroy Progression Checklist](/guides/progression-checklist).
+This goes alongside the [Trap and base progression guide](/guides/trap-progression) (your Limited Edition traps may let you skip a few steps) and the printable [Baron to Viceroy progression checklist](/guides/progression-checklist).
 
 ## Baron
 
@@ -38,7 +38,7 @@ Before you reach Duke, buy the Overgrown Ember Stone Base, Blazing Ember Spear T
 - *(Optional)* Visit [Whisker Woods Rift](/locations/whisker-woods-rift) and buy the **[Fracture Base](/items/fracture-base)**. If you plan to buy the [Clockwork Base](/items/clockwork-base) in Bristle Woods Rift later, also buy the [Fissure Base](/items/fissure-base) here, because the Clockwork Base requires it. The Fissure Base costs 3,465,000 gold and 4 Widow's Web, and you need the Fracture Base and a [Rift Base](/items/rift-base) to buy it. Use at least [Brie String Cheese](/items/brie-string-cheese) in all [Rift areas](/guides/rift-progression).
 - Travel to **[Burroughs Rift](/locations/burroughs-rift)** and get the **[Null Gauntlet](/items/null-gauntlet-stat-item)**.
 - Finish the [Fungal Cavern](/locations/fungal-cavern) adventure to unlock the [Labyrinth Key](/items/labyrinth-map-piece), the map piece for the [Labyrinth](/locations/labyrinth).
-- Enter the **Labyrinth**, do a Treasury run with 49 or fewer clues (do *not* reach 50), and buy the **[Labyrinth Base](/items/labyrinth-base)** (the [Compass Magnet Base](/items/compass-magnet-base) is *not* a substitute). You need [Glowing Gruyere Cheese](/items/glowing-gruyere-cheese) for almost every Labyrinth and Zokor hunt, and you can spend King's Credits on Shuffler's Cubes when needed. Check the [Labyrinth & Zokor guide](/guides/labyrinth-and-zokor) for the details.
+- Enter the **Labyrinth**, do a Treasury run with 49 or fewer clues (do *not* reach 50), and buy the **[Labyrinth Base](/items/labyrinth-base)** (the [Compass Magnet Base](/items/compass-magnet-base) is *not* a substitute). You need [Glowing Gruyere Cheese](/items/glowing-gruyere-cheese) for almost every Labyrinth and Zokor hunt, and you can spend King's Credits on Shuffler's Cubes when needed. Check the [Labyrinth and Zokor guide](/guides/labyrinth-and-zokor) for the details.
 - Finish 3 Labyrinth/Zokor runs (one Scholar, one Fealty, and one Tech at 80+ clues) to build the **[Endless Labyrinth Trap](/items/endless-labyrinth-weapon)**.
 - *(Optional)* Do one more Tech run to upgrade Endless Labyrinth Trap into the **[Infinite Labyrinth Trap](/items/infinite-labyrinth-weapon)**.
 - Do one Scholar run to build the **[Event Horizon Trap](/items/event-horizon-weapon)**.
@@ -68,8 +68,8 @@ Before you reach Archduke, buy the Chrome Storm Wrought Ballista Trap, Riftstalk
 ## Archduke
 
 - Finish collecting the parts for the [Timesplit Dissonance Trap](/items/temporal-dissonance-weapon) if you still need it.
-- Finish the **[Valour Rift](/locations/valour-rift)** adventure and keep climbing until you have at least a **TE10 [Prestige Base](/items/valour-rift-prestige-base)** and the **[Chrome Celestial Dissonance Trap](/items/chrome-celestial-dissonance-weapon)** (see the [Valour Rift Guide](/guides/valour-rift)).
-- Buy the remaining Best in Slot (BiS) traps in this order (see the [Trap & Base Progression Guide](/guides/trap-progression)):
+- Finish the **[Valour Rift](/locations/valour-rift)** adventure and keep climbing until you have at least a **TE10 [Prestige Base](/items/valour-rift-prestige-base)** and the **[Chrome Celestial Dissonance Trap](/items/chrome-celestial-dissonance-weapon)** (see the [Valour Rift guide](/guides/valour-rift)).
+- Buy the remaining Best in Slot (BiS) traps in this order (see the [Trap and base progression guide](/guides/trap-progression)):
   - [Ember Prison Core Trap](/items/ember-prison-core-weapon) (Queso Canyon, costs very little)
   - [Chrome School of Sharks](/items/chrome-school-of-sharks-weapon) ([Sunken City](/locations/sunken-city))
   - A Physical trap: [Smoldering Stone Sentinel](/items/geyser-physical-weapon) ([Queso Geyser](/locations/queso-geyser)) or [Chrome MonstroBot](/items/chrome-monstrobot-weapon) ([Fiery Warpath](/locations/fiery-warpath))
@@ -95,7 +95,7 @@ Before you reach Archduke, buy the Chrome Storm Wrought Ballista Trap, Riftstalk
   - Use your seals on pirate maps while you collect materials for the rest of the [Floating Islands](/locations/floating-islands) traps.
   - Oculus 9: roll for 2 Keys + 1 Pirate, or [Cloud Curd](/items/cloud-curd-crafting-item) on both low- and high-altitude islands (you can also keep using 2 Pirates on low-altitude islands).
 - Sky Palace: unlock the boosters as soon as you can. Sky Palace runs don't interfere with low- or high-altitude islands. At Oculus 1–8, roll strictly for 4 Loot Caches (4K). At Oculus 9, roll for 4 Seals, 3 Keys + 1 Seal, or 4 Pirates when you need Sky Palace Maps; otherwise keep rolling for 4K.
-- Return to Folklore Forest with the Chrome Thought Obliterator Trap, buy all the area upgrades (except Farm 4 and 7), then buy [Charming PrinceBot](/items/charming-princebot-weapon) and the [Dark Magic Mirrors Trap](/items/dark-magic-mirror-weapon). Finish buying the rest of the Floating Islands traps (see the [Trap & Base Progression Guide](/guides/trap-progression) for the order).
+- Return to Folklore Forest with the Chrome Thought Obliterator Trap, buy all the area upgrades (except Farm 4 and 7), then buy [Charming PrinceBot](/items/charming-princebot-weapon) and the [Dark Magic Mirrors Trap](/items/dark-magic-mirror-weapon). Finish buying the rest of the Floating Islands traps (see the [Trap and base progression guide](/guides/trap-progression) for the order).
   - Foreword Farm (with the [Slumbering Boulder Trap](/items/floating-tactical-upgraded-weapon)): alternate Magical Parable Papyrus (coins) and Magical Twisted Parable Papyrus (Papyrus). All 3 plots need the same plant to attract Locust or Midge; otherwise plant Magical Mulch.
 
 ### Bountiful Beanstalk (Viceroy)
@@ -107,4 +107,4 @@ Before you reach Archduke, buy the Chrome Storm Wrought Ballista Trap, Riftstalk
 - Medium Vine → Ballroom Floor: collect Royal Beanster and Golden Harps in Extreme or Ultimate rooms (return to Short Vines if you run out of Lavish). Use Ruby Remover on Medium Vines if you have more Ruby Beans than you need, and craft Leaping Lavish with Harps to speed up runs. Once you have around 30k Harps and 4k Ruby Beans, use Harps to trigger the giant in the first room for faster Fabled Fertilizer. Keep alternating Medium and Short Vines until you have enough Fabled Fertilizer for a Tall Vine *plus* 12 left over to restart at Medium. The [Bountiful Beanstalk calculator](/bountiful-beanstalk-calculator) counts the trips to a Tall Vine.
 - Tall Vine: buy one [Giant's Golden Key](/items/giant-golden-key-stat-item) and one [Golden Goose Feather](/items/golden-goose-feather-stat-item) per Tall Vine. Leap until you reach an Ultimate Egg room, turn on Condensed Creativity, and arm your strongest setup (skipping Ultimate Charms and Embers). Buy the **[Legendary KingBot](/items/legendary-kingbot-weapon)** as soon as you can, restart the cycle at Medium Vine, and buy the [Infinite Dark Magic Mirrors Trap](/items/infinite-dark-magic-mirror-weapon) when you're ready.
 
-After Bountiful Beanstalk, continue to School of Sorcery, Draconic Depths, and the later [Folklore Forest areas](/guides/folklore-forest). The [Trap & Base Progression Guide](/guides/trap-progression) lists their traps.
+After Bountiful Beanstalk, continue to School of Sorcery, Draconic Depths, and the later [Folklore Forest areas](/guides/folklore-forest). The [Trap and base progression guide](/guides/trap-progression) lists their traps.

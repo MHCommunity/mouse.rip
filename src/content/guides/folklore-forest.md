@@ -88,7 +88,7 @@ Each upgrade costs gold and Crop Coins, and the later ones also need Gnawbel Pri
 | Enriched Soil | +100 Parable Papyrus from Papyrus plants | 10,000,000 gold, 1,500 Crop Coin, 500 Gnawbel Prizes |
 | Titanium Pruning Shears | Doubles the Parable Papyrus harvest | 10,000,000 gold, 3,000 Crop Coin, 2,500 Gnawbel Prizes |
 
-Upgrades apply to crops already in the harvest bin. The [Baron to Viceroy Progression Guide](/guides/rank-progression) skips Hyper Pollinator and Titanium Pruning Shears.
+Upgrades apply to crops already in the harvest bin. The [Baron to Viceroy progression guide](/guides/rank-progression) skips Hyper Pollinator and Titanium Pruning Shears.
 
 ## Prologue Pond
 
@@ -249,7 +249,7 @@ All three areas sell:
 | [Charming PrinceBot](/items/charming-princebot-weapon) | Physical | 16,500 | 36 | 26,000,000 gold, 2,500 Gnawbel Prizes |
 | [Dark Magic Mirrors Trap](/items/dark-magic-mirror-weapon) | Shadow | 8,000 | 35 | 59,000,000 gold, 2,500 Gnawbel Prizes |
 
-Charming PrinceBot is the trap for Bountiful Beanstalk, and Dark Magic Mirrors leads to the [Infinite Dark Magic Mirrors Trap](/items/infinite-dark-magic-mirror-weapon) at Viceroy. The [Baron to Viceroy Progression Guide](/guides/rank-progression) buys both after the Chrome Thought Obliterator and all the upgrades except Farm 4 and 7.
+Charming PrinceBot is the trap for Bountiful Beanstalk, and Dark Magic Mirrors leads to the [Infinite Dark Magic Mirrors Trap](/items/infinite-dark-magic-mirror-weapon) at Viceroy. The [Baron to Viceroy progression guide](/guides/rank-progression) buys both after the Chrome Thought Obliterator and all the upgrades except Farm 4 and 7.
 
 ## Finishing Outwrite the Mythweaver
 
@@ -295,7 +295,7 @@ Apprentice Ambert costs 3 Apprentice Alchemic Amber and 6,000 gold for 2 (or 3 w
 | [Shadow Master Sorcerer](/mice/shadow-sorcerer) | Shadow | 142 |
 | [Mythical Master Sorcerer](/mice/mythical-master-sorcerer) | Arcane or Shadow | 183 |
 
-Sorcerer's Sapphire buys the Sorcerer's Sapphire Refractor Base (21,000,000 gold and 9,000 Sapphire, after the [Royal Ruby Refractor Base](/items/royal-ruby-refractor-base)) and the map piece to Draconic Depths. For traps, the [Chrome Circlet of Pursuing Trap](/items/chrome-floating-arcane-upgraded-weapon) and [Infinite Dark Magic Mirrors Trap](/items/infinite-dark-magic-mirror-weapon) are the strongest Arcane and Shadow traps. The [Trap & Base Progression Guide](/guides/trap-progression) notes you *can* clear the school with the Event Horizon Trap, a Signature Series Denture Base, and high-luck charms, though it takes more effort.
+Sorcerer's Sapphire buys the Sorcerer's Sapphire Refractor Base (21,000,000 gold and 9,000 Sapphire, after the [Royal Ruby Refractor Base](/items/royal-ruby-refractor-base)) and the map piece to Draconic Depths. For traps, the [Chrome Circlet of Pursuing Trap](/items/chrome-floating-arcane-upgraded-weapon) and [Infinite Dark Magic Mirrors Trap](/items/infinite-dark-magic-mirror-weapon) are the strongest Arcane and Shadow traps. The [Trap and base progression guide](/guides/trap-progression) notes you *can* clear the school with the Event Horizon Trap, a Signature Series Denture Base, and high-luck charms, though it takes more effort.
 
 ### Draconic Depths
 
@@ -344,7 +344,7 @@ Hunt the Shore with standard cheese for Metaphor Morsels, then build a barrel wi
 
 In the rapids, the current pushes you back and your cheese moves you forward: standard cheese 2 m per hunt, SUPER|brie+ 4, Metaphor Manchego 10, Allegory Anari 22, and Symbolic Sirene 50. Each zone along the river drops a different material, in a fixed order, and Jet Boost spends Poetic Planks to move you 20 m (3 planks for the first boost, then more for each one after it on the same ride). The waterfall itself, from 990 m to 999 m, has a current of 49 m per hunt and only Symbolic Sirene moves you through it. Past it is the Hidden Grotto, where you stay for the rest of the barrel's hunts.
 
-Only Hydro works here. The regular mice need 84 to 138 luck. [Nyagarha the Falls Guardian](/mice/falls-guardian) waits in the waterfall (263 luck) and drops [Pearls of Wisdom](/items/pearl-of-wisdom-stat-item), and the [Ancient Wisdom Keeper](/mice/grotto-elder) lives in the Grotto (160 luck). Pearls buy the [Bionic Sea Turtle Trap](/items/bionic-sea-turtle-weapon) (24,000,000 gold and 800 Pearls) and then the [Massive Mecha Snapping Turtle Trap](/items/mecha-snapping-turtle-weapon) (40,000,000 gold and 2,000 Pearls). The [Trap & Base Progression Guide](/guides/trap-progression) notes that Queso Fount with auras, a strong base, and good charms can clear the Falls.
+Only Hydro works here. The regular mice need 84 to 138 luck. [Nyagarha the Falls Guardian](/mice/falls-guardian) waits in the waterfall (263 luck) and drops [Pearls of Wisdom](/items/pearl-of-wisdom-stat-item), and the [Ancient Wisdom Keeper](/mice/grotto-elder) lives in the Grotto (160 luck). Pearls buy the [Bionic Sea Turtle Trap](/items/bionic-sea-turtle-weapon) (24,000,000 gold and 800 Pearls) and then the [Massive Mecha Snapping Turtle Trap](/items/mecha-snapping-turtle-weapon) (40,000,000 gold and 2,000 Pearls). The [Trap and base progression guide](/guides/trap-progression) notes that Queso Fount with auras, a strong base, and good charms can clear the Falls.
 
 ### Conclusion Cliffs
 
@@ -375,4 +375,4 @@ The Rainbow Diamond Refractor Base also gives the Rainbow Quill's chance effects
 
 ---
 
-*Mechanics and costs from MHWiki's [Foreword Farm](https://mhwiki.hitgrab.com/wiki/index.php/Foreword_Farm), [Prologue Pond](https://mhwiki.hitgrab.com/wiki/index.php/Prologue_Pond), [Table of Contents](https://mhwiki.hitgrab.com/wiki/index.php/Table_of_Contents), [School of Sorcery](https://mhwiki.hitgrab.com/wiki/index.php/School_of_Sorcery), [Draconic Depths](https://mhwiki.hitgrab.com/wiki/index.php/Draconic_Depths), [Afterword Acres](https://mhwiki.hitgrab.com/wiki/index.php/Afterword_Acres), [Epilogue Falls](https://mhwiki.hitgrab.com/wiki/index.php/Epilogue_Falls), [Conclusion Cliffs](https://mhwiki.hitgrab.com/wiki/index.php/Conclusion_Cliffs), and [Adventure Book](https://mhwiki.hitgrab.com/wiki/index.php/Adventure_Book) pages. Shop prices, trap stats, and minlucks are from the game data on this site, and attraction from MHCT. Strategy follows the [Baron to Viceroy Progression Guide](/guides/rank-progression).*
+*Mechanics and costs from MHWiki's [Foreword Farm](https://mhwiki.hitgrab.com/wiki/index.php/Foreword_Farm), [Prologue Pond](https://mhwiki.hitgrab.com/wiki/index.php/Prologue_Pond), [Table of Contents](https://mhwiki.hitgrab.com/wiki/index.php/Table_of_Contents), [School of Sorcery](https://mhwiki.hitgrab.com/wiki/index.php/School_of_Sorcery), [Draconic Depths](https://mhwiki.hitgrab.com/wiki/index.php/Draconic_Depths), [Afterword Acres](https://mhwiki.hitgrab.com/wiki/index.php/Afterword_Acres), [Epilogue Falls](https://mhwiki.hitgrab.com/wiki/index.php/Epilogue_Falls), [Conclusion Cliffs](https://mhwiki.hitgrab.com/wiki/index.php/Conclusion_Cliffs), and [Adventure Book](https://mhwiki.hitgrab.com/wiki/index.php/Adventure_Book) pages. Shop prices, trap stats, and minlucks are from the game data on this site, and attraction from MHCT. Strategy follows the [Baron to Viceroy progression guide](/guides/rank-progression).*

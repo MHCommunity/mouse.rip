@@ -80,7 +80,7 @@ Two bases and two charms add Enerchi:
 - The Enerchi Induction Base adds 2 Enerchi to every catch that drops some, and the Attuned Enerchi Induction Base adds 3.
 - The [Enerchi Charm](/items/rift-furoma-energy-trinket) makes every catch drop Enerchi and adds 2, and the [Super Enerchi Charm](/items/rift-super-furoma-energy-trinket) adds 5. You can craft 2 Enerchi Charms from 2 [Calcified Rift Mist](/items/calcified-rift-mist-crafting-item), 40 [Charmbits](/items/charmbit-crafting-item), 3 Battery Fragments, and 2 [Simple Orbs](/items/simple-orb-crafting-item) once you've caught the Shinobi three times.
 
-The [Baron to Viceroy Progression Guide](/guides/rank-progression) suggests saving Enerchi Charms from Duke on for this.
+The [Baron to Viceroy progression guide](/guides/rank-progression) suggests saving Enerchi Charms from Duke on for this.
 
 ## The Grand Pagoda
 
@@ -134,7 +134,7 @@ Change any level in the calculator to see what it does to the hunts, Enerchi, an
 
 Every mouse here takes Rift power only. The battery adds most of your power and luck, so the trap matters less than in the other Rifts. Wear as much of the Rift set as you can: two Rift pieces (trap, base, or charm) give +20% power and three give +5 luck, doubled once you own the [Riftstalker Codex](/items/rift-luck-codex-stat-item) from [Bristle Woods Rift](/guides/bristle-woods-rift).
 
-Traps, in the order the [Trap & Base Progression Guide](/guides/trap-progression) lists them:
+Traps, in the order the [Trap and base progression guide](/guides/trap-progression) lists them:
 
 | Trap | Power | Luck | Where |
 | --- | --- | --- | --- |
@@ -157,7 +157,7 @@ The limited-edition [Furoma Base](/items/furoma-base) has a chance to add an ext
 
 ## Order of play
 
-This follows the Grand Duke section of the [Baron to Viceroy Progression Guide](/guides/rank-progression):
+This follows the Grand Duke section of the [Baron to Viceroy progression guide](/guides/rank-progression):
 
 1. Collect Enerchi in the Training Grounds, charge the Droid, and catch Students for tokens and fragments. The adventure asks you to repair batteries 2, 3, and 4.
 2. Catch the three Masters on Master Fusion Cheese for their Heirlooms, buy the Enerchi Induction Base, and craft Rift Rumble Cheese for the Grand Master of the Dojo. That finishes the adventure.
@@ -173,4 +173,4 @@ The Furoma Rift shop sells the [Furoma Rift Scroll Case](/items/furoma-rift-scro
 
 ---
 
-*Mechanics from MHWiki's [Furoma Rift](https://mhwiki.hitgrab.com/wiki/index.php/Furoma_Rift) page and the game's item descriptions. The battery table matches Toast's "Furoma Rift Battery Calculator" and Ulver's "F-Rift Cycle Calculator", which the [Furoma Rift calculator](/furoma-rift-calculator) is built from. Minlucks, attraction rates, and loot come from the same game and MHCT data as the site's mouse and location pages. Strategy follows the [Baron to Viceroy Progression Guide](/guides/rank-progression).*
+*Mechanics from MHWiki's [Furoma Rift](https://mhwiki.hitgrab.com/wiki/index.php/Furoma_Rift) page and the game's item descriptions. The battery table matches Toast's "Furoma Rift Battery Calculator" and Ulver's "F-Rift Cycle Calculator", which the [Furoma Rift calculator](/furoma-rift-calculator) is built from. Minlucks, attraction rates, and loot come from the same game and MHCT data as the site's mouse and location pages. Strategy follows the [Baron to Viceroy progression guide](/guides/rank-progression).*

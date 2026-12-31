@@ -1,4 +1,4 @@
-A progression guide for [Valour Rift](/locations/valour-rift) outside of events. For the full rank-by-rank path, see the [Baron to Viceroy Progression Guide](/guides/rank-progression). For the Rift areas before this one, see the [Rift Progression Guide](/guides/rift-progression).
+A progression guide for [Valour Rift](/locations/valour-rift) outside of events. For the full rank-by-rank path, see the [Baron to Viceroy progression guide](/guides/rank-progression). For the Rift areas before this one, see the [Rift progression guide](/guides/rift-progression).
 
 ## What is Valour Rift?
 
@@ -22,10 +22,10 @@ The Valour Rift Cheese Shoppe sells [Gauntlet String Cheese](/items/gauntlet-str
 ## Before your first UU run
 
 - Finish the main progression guide up to (but not including) Archduke, or at least all the Rift sections in it.
-- Buy the [Attuned Enerchi Induction Base](/items/furoma-rift-energy-upgraded-base) and [Timesplit Dissonance Trap](/items/temporal-dissonance-weapon) (or [Adorned Empyrean Refractor Base](/items/empyrean-jewel-base) / [Clockwork Base](/items/clockwork-base) if you already have them; see the [Trap & Base Progression Guide](/guides/trap-progression)).
+- Buy the [Attuned Enerchi Induction Base](/items/furoma-rift-energy-upgraded-base) and [Timesplit Dissonance Trap](/items/temporal-dissonance-weapon) (or [Adorned Empyrean Refractor Base](/items/empyrean-jewel-base) / [Clockwork Base](/items/clockwork-base) if you already have them; see the [Trap and base progression guide](/guides/trap-progression)).
 - If you own the [Elixir Exchanger Base](/items/elixir-exchanger-base), use it *outside* the tower until you have 360 sigils (3/3/2).
 - Otherwise, do normal (non-UU) runs until you reach 6/4/4.
-- Follow the upgrade order in the [Valour Rift Upgrades, Simulators & FAQ](/guides/valour-rift-upgrades-and-simulators#valour-rift-upgrade-order) guide (the exact floors may differ, but the order stays the same).
+- Follow the upgrade order in the [Valour Rift upgrades, simulators, and FAQ](/guides/valour-rift-upgrades-and-simulators#valour-rift-upgrade-order) guide (the exact floors may differ, but the order stays the same).
 
 For **every UU run**, you'll need 75 Fragments and four augmentations turned on: Ultimate Umbra, Sigil Hunter, Secret Research, and Super Siphon. Skip Elixir Rain on UU runs, and turn on String Stepping (SSte) from UU2 onward. **Only use [Gauntlet String Cheese](/items/gauntlet-string-cheese) during UU runs.**
 
@@ -141,4 +141,4 @@ On Eclipse floors, the Shade of the Eclipse has a Rift minluck of 1,337 and The 
 
 ## Simulators and advanced strategy
 
-The [Valour Rift simulator](/valour-rift-simulator) estimates how far a run will go from your upgrades, augmentations, power, and luck, and can continue a run in progress. Re and Aaron's Google Sheets simulators do the same; see [Valour Rift Upgrades, Simulators & FAQ](/guides/valour-rift-upgrades-and-simulators) for how to use them. To track your climb, decide when to retreat, or collect [Ultimate Charms](/items/ultimate-trinket), see [Valour Rift Advanced Strategy & Prestige Push](/guides/valour-rift-prestige-push).
+The [Valour Rift simulator](/valour-rift-simulator) estimates how far a run will go from your upgrades, augmentations, power, and luck, and can continue a run in progress. Re and Aaron's Google Sheets simulators do the same; see [Valour Rift upgrades, simulators, and FAQ](/guides/valour-rift-upgrades-and-simulators) for how to use them. To track your climb, decide when to retreat, or collect [Ultimate Charms](/items/ultimate-trinket), see [Valour Rift advanced strategy and prestige push](/guides/valour-rift-prestige-push).

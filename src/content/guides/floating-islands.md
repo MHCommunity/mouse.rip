@@ -6,7 +6,7 @@
 4. Fly to the High Altitude islands and catch all eight Paragons. Their loot finishes the Explore the Floating Islands adventure.
 5. Spend [Sky Glass](/items/floating-islands-cloud-gem-stat-item) and [Sky Ore](/items/floating-islands-sky-ore-stat-item) on Oculus upgrades, which put better tiles on the Sky Map.
 6. Buy the High Altitude Flight License and Rocket Boosters, collect 50 [Storm Cells](/items/airship-rocket-fuel-stat-item), and take a vault in the Empyrean Sky Palace to catch the [Empyrean Empress](/mice/empyrean-treasure-guardian).
-7. Buy the Floating Islands traps in the order the [Trap & Base Progression Guide](/guides/trap-progression) gives.
+7. Buy the Floating Islands traps in the order the [Trap and base progression guide](/guides/trap-progression) gives.
 
 The [Floating Islands calculator](/floating-islands-calculator) estimates how many hunts an island takes to reach the Warden or Paragon, what you collect depending on when you retreat, and how many Sky Map rerolls a board goal takes at each Oculus level.
 
@@ -116,7 +116,7 @@ High altitude islands can still have empty tiles at Oculus 6 and below.
 
 ## Which islands to pick
 
-From the Archduke section of the [Baron to Viceroy Progression Guide](/guides/rank-progression):
+From the Archduke section of the [Baron to Viceroy progression guide](/guides/rank-progression):
 
 - On low altitude islands, look for a Shrine on the first or second tile and no more than one empty tile. Otherwise, reroll the map.
 - On high altitude islands at Oculus 1 to 3, choose any three resource tiles that aren't Cloud Curd. At Oculus 4 to 7, aim for a Loot Cache and two of the same resource, or three of the same resource.
@@ -148,7 +148,7 @@ The rank guide's minimum before you come here, one trap per power type:
 - Draconic: [Chrome Storm Wrought Ballista Trap](/items/chrome-storm-wrought-ballista-weapon)
 - Law: [Ember Prison Core Trap](/items/ember-prison-core-weapon)
 
-Its recommended set swaps in the [Chrome Sphynx Wrath](/items/chrome-sphynx-weapon), [Chrome School of Sharks Trap](/items/chrome-school-of-sharks-weapon), [Infinite Labyrinth Trap](/items/infinite-labyrinth-weapon), and [Dragon Slayer Cannon](/items/geyser-draconic-weapon). The [Trap & Base Progression Guide](/guides/trap-progression) notes that the Chrome Dragon Slayer Cannon is very strong here, and that the Ember Prison Core Trap is one of the cheapest strong traps to bring.
+Its recommended set swaps in the [Chrome Sphynx Wrath](/items/chrome-sphynx-weapon), [Chrome School of Sharks Trap](/items/chrome-school-of-sharks-weapon), [Infinite Labyrinth Trap](/items/infinite-labyrinth-weapon), and [Dragon Slayer Cannon](/items/geyser-draconic-weapon). The [Trap and base progression guide](/guides/trap-progression) notes that the Chrome Dragon Slayer Cannon is very strong here, and that the Ember Prison Core Trap is one of the cheapest strong traps to bring.
 
 Save a setup for each island in the Trap Library on the HUD. It arms that setup automatically when you land on an island of that type.
 
@@ -169,7 +169,7 @@ Every Floating Islands trap costs gold and the four Paragon parts: [Sky Sprocket
 | [Sleeping Stone Trap](/items/floating-tactical-weapon) | Tactical | 7,475 | 32 | 22,250,000 gold, 6 of each part |
 | [Slumbering Boulder Trap](/items/floating-tactical-upgraded-weapon) | Tactical | 12,825 | 40 | The Sleeping Stone Trap, 45,250,000 gold, 6 of each part, 115 Adorned Empyrean Jewels |
 
-Each upgraded trap has a Chrome version, built from its parts and an upgrade kit: the [Chrome Thought Obliterator Trap](/items/chrome-floating-forgotten-upgraded-weapon) (16,025 power, 21 luck), [Chrome Circlet of Pursuing Trap](/items/chrome-floating-arcane-upgraded-weapon) (12,000 power, 40 luck), and [Chrome Slumbering Boulder Trap](/items/chrome-floating-tactical-upgraded-weapon) (15,000 power, 42 luck). The Trap & Base Progression Guide lists all three as the best traps of their power types.
+Each upgraded trap has a Chrome version, built from its parts and an upgrade kit: the [Chrome Thought Obliterator Trap](/items/chrome-floating-forgotten-upgraded-weapon) (16,025 power, 21 luck), [Chrome Circlet of Pursuing Trap](/items/chrome-floating-arcane-upgraded-weapon) (12,000 power, 40 luck), and [Chrome Slumbering Boulder Trap](/items/chrome-floating-tactical-upgraded-weapon) (15,000 power, 42 luck). The Trap and base progression guide lists all three as the best traps of their power types.
 
 The shop sells Adorned Empyrean Jewels for 2,500 Sky Ore, 2,500 Sky Glass, and 2 of each Paragon part, once you've finished the adventure, and the Empress drops them too. The [Adorned Empyrean Refractor Base](/items/empyrean-jewel-base) (1,500 power, 20% power bonus, 20 luck) costs 27,000,000 gold, 200 Sky Ore, 200 Sky Glass, and 1 Adorned Empyrean Jewel.
 
@@ -177,7 +177,7 @@ The shop sells Adorned Empyrean Jewels for 2,500 Sky Ore, 2,500 Sky Glass, and 2
 
 The Paragon parts come from the Paragons and the Empress. On a high altitude island, the Paragon Shrine on the board decides which part its Paragon drops, so pick boards with the Shrine for the part you're shortest on. The traps take equal numbers of all four.
 
-The rank guide buys the Thought Manipulator, Thought Obliterator, and Chrome Thought Obliterator first, then the rest in the Trap & Base Progression Guide's order. That guide says to have the Thought Obliterator or its Chrome version before you go to [Table of Contents](/locations/table-of-contents), where the mice are hard to catch.
+The rank guide buys the Thought Manipulator, Thought Obliterator, and Chrome Thought Obliterator first, then the rest in the Trap and base progression guide's order. That guide says to have the Thought Obliterator or its Chrome version before you go to [Table of Contents](/locations/table-of-contents), where the mice are hard to catch.
 
 ### Effects here
 
@@ -197,4 +197,4 @@ The Floating Islands Cartographer also sells the [Legendary Looking Glass](/item
 
 ---
 
-*Mechanics from MHWiki's [Floating Islands](https://mhwiki.hitgrab.com/wiki/index.php/Floating_Islands) page, its Adventure Book entries, and the game's item descriptions. Minlucks, attraction rates, and loot come from the same game and MHCT data as the site's mouse and location pages. Strategy follows the [Baron to Viceroy Progression Guide](/guides/rank-progression) and the [Trap & Base Progression Guide](/guides/trap-progression). The calculator is ported from 50's "Floating Islands Sim".*
+*Mechanics from MHWiki's [Floating Islands](https://mhwiki.hitgrab.com/wiki/index.php/Floating_Islands) page, its Adventure Book entries, and the game's item descriptions. Minlucks, attraction rates, and loot come from the same game and MHCT data as the site's mouse and location pages. Strategy follows the [Baron to Viceroy progression guide](/guides/rank-progression) and the [Trap and base progression guide](/guides/trap-progression). The calculator is ported from 50's "Floating Islands Sim".*

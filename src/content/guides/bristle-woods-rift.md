@@ -11,7 +11,7 @@
 
 Bristle Woods Rift needs the Grand Duke or Grand Duchess title and the [Rift Detector](/items/rift-detector-map-piece), which the [Living Garden](/locations/living-garden) Cartographer sells for 120,000 gold and 5 [Dol Essence](/items/essence-d-crafting-item). You arrive at the Entrance, where a single portal leads to the Gearworks. From there you travel through portals from chamber to chamber until you reach the Acolyte Chamber, and catching the Absolute Acolyte sends you back to the Entrance to start again.
 
-For the Rift areas before this one, see the [Rift Progression Guide](/guides/rift-progression).
+For the Rift areas before this one, see the [Rift progression guide](/guides/rift-progression).
 
 ## Traps and setup
 

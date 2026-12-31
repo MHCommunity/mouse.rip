@@ -4,25 +4,25 @@ import { expect, test } from './fixtures';
 const GUIDES = [
   {
     path: '/guides/folklore-forest',
-    title: 'Folklore Forest Guide',
+    title: 'Folklore Forest guide',
     section: 'Table of Contents mice',
     location: '/locations/table-of-contents',
   },
   {
     path: '/guides/rift-progression',
-    title: 'Rift Progression Guide',
+    title: 'Rift progression guide',
     section: 'The Rift set bonus',
     location: '/locations/burroughs-rift',
   },
   {
     path: '/guides/seasonal-garden-and-zugzwangs-tower',
-    title: "Seasonal Garden and Zugzwang's Tower Guide",
+    title: "Seasonal Garden and Zugzwang's Tower guide",
     section: 'Kings, Checkmate, and the double run',
     location: '/locations/zugzwangs-tower',
   },
   {
     path: '/guides/sandtail-desert',
-    title: 'Living Garden, Lost City, and Sand Dunes Guide',
+    title: 'Living Garden, Lost City, and Sand Dunes guide',
     section: 'The cheese chain',
     location: '/locations/sand-dunes',
   },

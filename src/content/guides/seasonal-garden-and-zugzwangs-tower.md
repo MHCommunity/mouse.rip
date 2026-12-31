@@ -115,7 +115,7 @@ The Zugzwang traps are sold in all three areas:
 | [Blackstone Pass Trap](/items/blackstone-pass-weapon) | 3,000 | 12 | 650,000 gold, a Mystic Crystal, and 4 Coal |
 | [Obvious Ambush Trap](/items/obvious-ambush-weapon) | 3,000 | 12 | 650,000 gold and a Droid Jetpack |
 
-The Magic Feather also comes from the Dragon's Chest. The [Trap & Base Progression Guide](/guides/trap-progression#tactical) takes the Zugzwang traps as the higher catch rate path to Tactical: Zugzwang's Last Move at Grandmaster, then Zugzwang's First Move at Lord, which can give you a 3 to 4% better catch rate than the Venus traps. The [Mutated Venus Mouse Trap](/items/mutated-venus-mouse-trap-weapon) has better stats than Zugzwang's Last Move, but you need the Last Move to build the First Move.
+The Magic Feather also comes from the Dragon's Chest. The [Trap and base progression guide](/guides/trap-progression#tactical) takes the Zugzwang traps as the higher catch rate path to Tactical: Zugzwang's Last Move at Grandmaster, then Zugzwang's First Move at Lord, which can give you a 3 to 4% better catch rate than the Venus traps. The [Mutated Venus Mouse Trap](/items/mutated-venus-mouse-trap-weapon) has better stats than Zugzwang's Last Move, but you need the Last Move to build the First Move.
 
 The special traps:
 
@@ -185,4 +185,4 @@ Zurreal drops the Reaper's Perch Blueprints, which build the [Reaper's Perch](/i
 
 ---
 
-*Mechanics from MHWiki's [Seasonal Garden](https://mhwiki.hitgrab.com/wiki/index.php/Seasonal_Garden), [Zugzwang's Tower](https://mhwiki.hitgrab.com/wiki/index.php/Zugzwang%27s_Tower), [Crystal Library](https://mhwiki.hitgrab.com/wiki/index.php/Crystal_Library), [Map Piece](https://mhwiki.hitgrab.com/wiki/index.php/Map_Piece), and [Adventure Book](https://mhwiki.hitgrab.com/wiki/index.php/Adventure_Book) pages. Shop prices, recipes, trap stats, research assignments, and minlucks are from the game data on this site. Trap order follows the [Trap & Base Progression Guide](/guides/trap-progression).*
+*Mechanics from MHWiki's [Seasonal Garden](https://mhwiki.hitgrab.com/wiki/index.php/Seasonal_Garden), [Zugzwang's Tower](https://mhwiki.hitgrab.com/wiki/index.php/Zugzwang%27s_Tower), [Crystal Library](https://mhwiki.hitgrab.com/wiki/index.php/Crystal_Library), [Map Piece](https://mhwiki.hitgrab.com/wiki/index.php/Map_Piece), and [Adventure Book](https://mhwiki.hitgrab.com/wiki/index.php/Adventure_Book) pages. Shop prices, recipes, trap stats, research assignments, and minlucks are from the game data on this site. Trap order follows the [Trap and base progression guide](/guides/trap-progression).*
