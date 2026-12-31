@@ -14,8 +14,10 @@ import { compactSearchText, hasSearchWords, searchWords } from '@/lib/normalize-
 import { formatCount } from '@/utils';
 import styles from '@/components/field-guide/directory.module.css';
 
-type Area = { id: string; name: string; mice: string[]; drops: string[] };
-type Region = { id: string; name: string; locations: Area[] };
+/** `image` is for event areas, whose pictures are kept apart from the regular locations'. */
+type Area = { id: string; name: string; mice: string[]; drops: string[]; image?: string };
+/** `href` is for a group that isn't a region, such as the event areas. */
+type Region = { id: string; name: string; locations: Area[]; href?: string };
 
 /** The region a link asks for, or all regions when the link names one that isn't here. */
 export function knownRegion(regions: { id: string }[], id: string | null): string {
@@ -92,7 +94,7 @@ export function LocationDirectory({
       ...r,
       locations: r.locations.flatMap((area) => {
         const match = locationResult(area, r.name, words);
-        return match ? [{ id: area.id, name: area.name, ...match }] : [];
+        return match ? [{ id: area.id, name: area.name, image: area.image, ...match }] : [];
       }),
     }))
     .filter((r) => r.locations.length);
@@ -127,7 +129,7 @@ export function LocationDirectory({
             options={regions.map(({ id, name, locations }) => ({
               value: id,
               name,
-              image: locations.length ? locationImageUrl(locations[0].id) : undefined,
+              image: locations.length ? (locations[0].image ?? locationImageUrl(locations[0].id)) : undefined,
             }))}
           />
         </div>
@@ -145,7 +147,6 @@ export function LocationDirectory({
         </p>
         {filtering && !count && !found.length && text.trim() && (
           <p className="text-sm text-(--muted)">
-            Event areas aren’t listed here.{' '}
             <Link className="underline underline-offset-2" href={'/mice?q=' + encodeURIComponent(text.trim())}>
               Search mice for “{text.trim()}”
             </Link>
@@ -171,7 +172,7 @@ export function LocationDirectory({
       {groups.map((r) => (
         <section key={r.id} aria-labelledby={'region-' + r.id}>
           <SectionHeading id={'region-' + r.id}>
-            <Link className="hover:underline" href={`/regions/${r.id}`}>
+            <Link className="hover:underline" href={r.href ?? `/regions/${r.id}`}>
               {r.name}
             </Link>
           </SectionHeading>
@@ -181,7 +182,7 @@ export function LocationDirectory({
                 <ToolCard
                   href={area.href}
                   title={area.name}
-                  image={locationImageUrl(area.id)}
+                  image={area.image ?? locationImageUrl(area.id)}
                   description={area.description}
                 />
               </li>

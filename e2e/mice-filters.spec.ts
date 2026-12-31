@@ -7,7 +7,7 @@ test('the mice browser filters by location and sorts by power, and keeps both in
   await page.getByRole('combobox', { name: 'Location', exact: true }).fill('cinnamon');
   await page.getByRole('option', { name: 'Cinnamon Hill' }).click();
   await picked(page);
-  await expect(page).toHaveURL(/location=winter-hunt-grove/);
+  await expect(page).toHaveURL(/location=cinnamon-hill/);
   await expect(page.locator('main a[href="/mice/glazed"]')).toBeVisible();
 
   await page.getByLabel('Sort by').selectOption('power');

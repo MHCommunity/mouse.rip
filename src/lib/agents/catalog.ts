@@ -101,6 +101,7 @@ import { mechanicsMarkdown } from '../mechanics-markdown';
 import { itemTypeTableMarkdown } from '../item-table-markdown';
 import { highestPowerMarkdown, mouseFilterLinksMarkdown } from '../mice-filters-markdown';
 import { eventPages } from '../events-markdown';
+import { itemTools } from '../item-tools';
 
 export { list };
 
@@ -185,7 +186,10 @@ function groupWhereToHunt(group: Parameters<typeof getMiceForGroup>[0]) {
         list(
           locations.map(
             (l) =>
-              link(l.id ? l.name : area(l.name), l.id && '/locations/' + l.id) +
+              link(
+                l.id ? l.name : area(l.name),
+                l.id ? '/locations/' + l.id : l.eventArea && '/locations/' + l.eventArea.id,
+              ) +
               ': ' +
               formatCount(l.mice, 'mouse', 'mice'),
           ),
@@ -684,6 +688,10 @@ function itemPage(item: GameItem): Page {
           ),
         ]),
       section('Historical records and notes', notes),
+      section(
+        'Tools',
+        itemTools(item).map((tool) => link(tool.name, origin + tool.href)),
+      ),
       section(
         'Where to use it',
         environments.map((env) => link(env.name, env.id && '/locations/' + env.id)),

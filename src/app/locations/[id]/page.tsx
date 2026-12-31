@@ -36,6 +36,7 @@ import { LocationArt, LocationMapArt } from './location-art';
 import { LocationMice, getLocationMiceByCheese } from './location-mice';
 import { LocationLoot } from './location-loot';
 import { CheeseSources } from './cheese-sources';
+import { cheeseWays } from '@/lib/cheese-sources';
 import { LocationTimerPanel, TimersProvider } from '@/components/timers';
 import { TIMER_LOCATION_NAMES } from '@/lib/timer-locations';
 import { toolArt } from '@/components/field-guide/tools';
@@ -280,6 +281,10 @@ export default async function Location({ params }: { params: Promise<{ id: strin
         sections={[
           Boolean(catchRateLocation) && ['plan-heading', 'Plan your hunt'],
           miceTotal > 0 && ['local-mice', formatCount(miceTotal, 'mouse', 'mice')],
+          cheeseWays(
+            cheeseGroups.map((group) => group.cheese),
+            environmentKey,
+          ).length > 0 && ['cheese-sources', 'Cheese'],
           loot.length > 0 && ['local-loot', formatCount(loot.length, 'drop')],
           location.id === 'crystal-library' && ['research', 'Research assignments'],
           localAdventures.length > 0 && ['adventures', 'Adventures'],
@@ -326,7 +331,12 @@ export default async function Location({ params }: { params: Promise<{ id: strin
 
       {miceTotal > 0 && location.name && (
         <div id="local-mice">
-          <LocationMice locationName={location.name} groups={cheeseGroups} total={miceTotal} />
+          <LocationMice
+            locationName={location.name}
+            locationId={resolvedParams.id}
+            groups={cheeseGroups}
+            total={miceTotal}
+          />
         </div>
       )}
       <CheeseSources cheeses={cheeseGroups.map((group) => group.cheese)} shopId={environmentKey} />

@@ -1,12 +1,15 @@
 import miceRegions from '@/data/generated/mice-regions.json';
 import { POWER_TYPES, bestPowerTypes, isWeakTo } from '@/lib/power-types';
 import { getLocations } from '@/lib/site-data';
+import { EVENT_AREAS } from '@/lib/event-locations';
 import type { MiceRegion, Mouse } from '@/types';
 
 export interface GroupLocation {
   name: string;
-  /** The location page, when it has one. Event areas don't. */
+  /** The location page, for a location in the regions list. */
   id?: string;
+  /** An event area's page, which isn't in the regions list. */
+  eventArea?: { id: string; environmentId: string };
   mice: number;
 }
 
@@ -28,6 +31,7 @@ export function groupLocations(mice: Mouse[]): { locations: GroupLocation[]; unl
     locations.push({
       name: region.name,
       id: pages.find((location) => location.name === region.name)?.id,
+      eventArea: EVENT_AREAS.find((area) => area.miceRegion === region.name),
       mice: here.length,
     });
   }

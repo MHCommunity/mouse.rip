@@ -14,7 +14,8 @@ import { Link } from '@/components/site-link';
 import { getAllMiceGroups, getMiceForGroup, getMiceGroupBySlug, mouseSlug } from '@/lib/game-data';
 import { ogCard, pageMetadata, notFoundMetadata } from '@/seo';
 import { cleanDescription, formatCount, truncateAtWord } from '@/utils';
-import { locationWithAvailability } from '@/lib/event-locations';
+import { locationWithAvailability, eventAreaImageUrl } from '@/lib/event-locations';
+import { eventPath, eventsForMouse, type GameEvent } from '@/lib/event-records';
 import { locationImageUrl, mouseGroupImageUrl, mouseImageUrl } from '@/lib/image-urls';
 import { POWER_TYPE_CHIP, powerTypeLabel } from '@/lib/power-types';
 import { SectionHeading } from '@/components/section-heading';
@@ -53,12 +54,18 @@ export default async function GroupPage({ params }: { params: Promise<{ slug: st
 
   const mice = getMiceForGroup(group);
   // Groups like the Gauntlet or the seasons split into subgroups; show each under its own heading, in game order.
-  const sections: { name: string; mice: typeof mice }[] = [];
+  const sections: { name: string; mice: typeof mice; event?: GameEvent }[] = [];
   for (const mouse of mice) {
     const name = mouse.subgroup || group.name;
     const section = sections.find((entry) => entry.name === name);
     if (section) section.mice.push(mouse);
-    else sections.push({ name, mice: [mouse] });
+    // The Event Mice subgroups each have an event page.
+    else
+      sections.push({
+        name,
+        mice: [mouse],
+        event: eventsForMouse(mouse)[0],
+      });
   }
   const { locations, unlisted } = groupLocations(mice);
   const weaknesses = groupWeaknesses(mice);
@@ -130,6 +137,18 @@ export default async function GroupPage({ params }: { params: Promise<{ slug: st
                             {location.name}
                             {count}
                           </Link>
+                        ) : location.eventArea ? (
+                          <Link href={`/locations/${location.eventArea.id}`} className="pill-link">
+                            <GameImage
+                              src={eventAreaImageUrl(location.eventArea.environmentId)}
+                              width={20}
+                              height={20}
+                              className="size-5 shrink-0 rounded-sm object-cover"
+                              fallback={<MapPinIcon className="size-5 shrink-0 text-(--muted)" aria-hidden="true" />}
+                            />
+                            {locationWithAvailability(location.name)}
+                            {count}
+                          </Link>
                         ) : (
                           <span className="pill text-zinc-700 dark:text-zinc-300">
                             {locationWithAvailability(location.name)}
@@ -198,7 +217,14 @@ export default async function GroupPage({ params }: { params: Promise<{ slug: st
         sections.map((section) => (
           <section key={section.name} className="mt-6">
             <h3 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
-              {section.name} <span className="font-normal text-zinc-500 dark:text-zinc-400">{section.mice.length}</span>
+              {section.event ? (
+                <Link href={eventPath(section.event)} className="source-link">
+                  {section.name}
+                </Link>
+              ) : (
+                section.name
+              )}{' '}
+              <span className="font-normal text-zinc-500 dark:text-zinc-400">{section.mice.length}</span>
             </h3>
             <div className="mt-3">
               <MouseGrid mice={section.mice} showSubgroup={false} />

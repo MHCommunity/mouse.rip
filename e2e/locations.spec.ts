@@ -1,9 +1,11 @@
 import regions from '../src/data/locations.json';
+import eventAreas from '../src/data/generated/environments-events.json';
 import { expect, test } from './fixtures';
 import { hydrated } from './hydrated';
 
 const cards = 'main a.tool-card';
-const total = regions.reduce((sum, region) => sum + region.locations.length, 0);
+// Every region's locations, then the event areas.
+const total = regions.reduce((sum, region) => sum + region.locations.length, 0) + eventAreas.length;
 
 test('a location is found when its apostrophe or periods are left out', async ({ page }) => {
   await page.goto('/locations');

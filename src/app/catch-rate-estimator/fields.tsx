@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import events from '@/data/generated/environments-events.json';
 import regions from '@/data/locations.json';
-import { LOCATION_ALIASES } from '@/lib/event-locations';
+import { LOCATION_ALIASES, eventAreaPath } from '@/lib/event-locations';
 import { Link } from '@/components/site-link';
 import { PowerTypeName } from '@/components/power-type';
 import clsx from 'clsx';
@@ -153,6 +153,7 @@ export function WhereFields({
   const selected = catalog.locationName.get(setup.location);
   const parent = selected && LOCATION_ALIASES[selected];
   const event = events.find((area) => area.id === setup.location);
+  const eventPage = event && eventAreaPath(event.name);
   const locations = useMemo(
     () =>
       catalog.locations
@@ -205,7 +206,18 @@ export function WhereFields({
           .
         </p>
       )}
-      {event && <p className={hintClasses}>{event.name} is an event location. Records include past events.</p>}
+      {event && (
+        <p className={hintClasses}>
+          {eventPage ? (
+            <Link className="source-link" href={eventPage}>
+              {event.name}
+            </Link>
+          ) : (
+            event.name
+          )}{' '}
+          is an event location. Records include past events.
+        </p>
+      )}
 
       {stages.length > 1 && (
         <ItemPicker
