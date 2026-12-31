@@ -119,7 +119,7 @@ export default function EventsPage() {
       )}
 
       <p className="mt-10 text-sm text-(--muted)">
-        Dates are from the{' '}
+        Dates from the{' '}
         <a
           href="https://mhwiki.hitgrab.com/wiki/index.php/Events"
           target="_blank"
@@ -129,7 +129,7 @@ export default function EventsPage() {
           MHWiki Events list
           <span className="sr-only"> (opens in a new tab)</span>
         </a>
-        . Whether an event area is open comes from the game data, which updates weekly.
+        . Area status updates weekly from game data.
       </p>
     </>
   );

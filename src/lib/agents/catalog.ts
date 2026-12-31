@@ -156,9 +156,9 @@ function specialHunt(m: Mouse) {
   if (m.type === 'm400')
     return 'Start the [M400 Hunting Research Assignment](/items/library-m400-assignment-convertible) at the Crystal Library. Collect nine pieces of intel, then travel to the location on your assignment and arm Fusion Fondue.';
   if (m.subgroup === 'Spring Egg Hunt')
-    return 'During the [Spring Egg Hunt](/reference/spring-egg-hunt), this mouse can appear on a bonus hunt while you hunt elsewhere in the Kingdom. [How bonus hunts work](https://www.mousehuntgame.com/newspost.php?news_post_id=828)';
+    return 'During the [Spring Egg Hunt](/reference/spring-egg-hunt), you can encounter this mouse on a bonus hunt while hunting elsewhere. [How bonus hunts work](https://www.mousehuntgame.com/newspost.php?news_post_id=828)';
   if (m.subgroup === 'Prize')
-    return 'During the [King’s Giveaway](https://www.mousehuntgame.com/newspost.php?news_post_id=1037), attracting a mouse can trigger a bonus hunt for a prize mouse. You can keep hunting in your usual location.';
+    return 'During the [King’s Giveaway](https://www.mousehuntgame.com/newspost.php?news_post_id=1037), attracting a mouse at your usual spot can trigger a bonus hunt for a prize mouse.';
   if (['romeno', 'romeo', 'juliyes'].includes(m.type))
     return 'Try Gilded Cheese in the Town of Gnawnia. [MHCT](https://mhct.win/) recorded sightings there in 2026 with no charm armed.';
   return 'No attraction sample for this mouse. [Check recent hunting records](/mouse-attraction)';
@@ -216,7 +216,7 @@ function groupWhereToHunt(group: Parameters<typeof getMiceForGroup>[0]) {
               link(powerTypeLabel(type), minlucks(type)) + ': ' + formatCount(count, 'mouse', 'mice'),
           ),
         ),
-        even > 0 && 'Every power type works the same on ' + formatCount(even, 'mouse', 'mice') + '.',
+        even > 0 && 'All power types tie for ' + formatCount(even, 'mouse', 'mice') + '.',
       ),
     link('Minlucks for these mice', minlucks()) +
       ', ' +
@@ -596,11 +596,11 @@ function itemPage(item: GameItem): Page {
       [
         estimatorParam &&
           link('Try it in the catch rate estimator', origin + '/catch-rate-estimator?' + estimatorParam + '=' + type),
-        setupLinks && link('Compare setups in Best setup', '/best-setup'),
+        setupLinks && link('Compare setups', '/best-setup'),
         progression &&
           stats?.power_type &&
           link(
-            powerTypeLabel(stats.power_type) + ' traps in the trap progression guide',
+            powerTypeLabel(stats.power_type) + ' trap progression',
             origin + '/guides/trap-progression#' + progression,
           ),
       ]
@@ -610,7 +610,7 @@ function itemPage(item: GameItem): Page {
         !hunts.length &&
         (baitNotes[type]
           ? baitNotes[type] + (type === 'fusion_fondue_cheese' ? ' [How to find M400](/mice/m400)' : '')
-          : 'The catch rate estimator has no hunting records for it.'),
+          : 'No hunts recorded in the catch rate estimator.'),
       title && formatNumber(title.wisdom) + ' wisdom required.',
       quest &&
         [
@@ -905,7 +905,7 @@ export function catalogPages(): Page[] {
     ),
   );
   const reference: Record<string, string> = {
-    'power-types': join('[See how power affects a catch](/reference/mechanics)', powerIndex()),
+    'power-types': join('[How power affects a catch](/reference/mechanics)', powerIndex()),
     'trap-progression': join(
       'Weapons and bases by the rank that unlocks them, lowest power first. [Compare setups](/best-setup). See also the [trap and base progression guide](/guides/trap-progression), [Weapons](/items/type/weapon), and [Bases](/items/type/base).',
       trapTables(),
@@ -913,9 +913,9 @@ export function catalogPages(): Page[] {
     mechanics: mechanicsMarkdown(),
     crafting: join(
       list(recipes.map((r) => r.quantity + ' × ' + itemLink(r.result) + ' requires ' + partText(r.ingredients))),
-      'Looking for parts? [Check what the Hunter’s Hammer gives you](/reference/hunters-hammer).',
+      '[Find parts with the Hunter’s Hammer](/reference/hunters-hammer)',
     ),
-    'hunters-hammer': join(hunterHammer(), '[Check what you can craft with the parts](/reference/crafting)'),
+    'hunters-hammer': join(hunterHammer(), '[Craft with these parts](/reference/crafting)'),
     currencies: currencies(),
     glossary: list(
       glossaryEntries().map(

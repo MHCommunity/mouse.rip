@@ -312,7 +312,7 @@ function SpecialHunt({ type, subgroup }: { type: string; subgroup?: string }) {
         <Link className="source-link" href="/reference/spring-egg-hunt">
           Spring Egg Hunt
         </Link>
-        , this mouse can appear on a bonus hunt while you hunt elsewhere in the Kingdom.{' '}
+        , you can encounter this mouse on a bonus hunt while hunting elsewhere.{' '}
         <a className="source-link" href="https://www.mousehuntgame.com/newspost.php?news_post_id=828">
           How bonus hunts work
         </a>
@@ -325,7 +325,7 @@ function SpecialHunt({ type, subgroup }: { type: string; subgroup?: string }) {
         <a className="source-link" href="https://www.mousehuntgame.com/newspost.php?news_post_id=1037">
           King’s Giveaway
         </a>
-        , attracting a mouse can trigger a bonus hunt for a prize mouse. You can keep hunting in your usual location.
+        , attracting a mouse at your usual spot can trigger a bonus hunt for a prize mouse.
       </>
     );
   if (['romeno', 'romeo', 'juliyes'].includes(type))

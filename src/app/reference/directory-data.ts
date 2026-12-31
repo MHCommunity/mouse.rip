@@ -92,29 +92,25 @@ export function currencyEntries(): Entry[] {
 const LOCATION_NOTES: Record<string, { detail: string; aliases?: string[] }> = {
   'Bristle Woods Rift': { detail: 'The rift with the Acolyte Chamber.' },
   'Floating Islands': { detail: 'The region with island tiles, wardens, and paragons.' },
-  'Furoma Rift': { detail: 'The rift where batteries power your trap.' },
-  'Moussu Picchu': { detail: 'The mountain where hunters build up wind and rain.' },
+  'Furoma Rift': { detail: 'Batteries power your trap here.' },
+  'Moussu Picchu': { detail: 'Build up wind and rain here.' },
   'Valour Rift': { detail: 'The rift with the Tower of Valour.', aliases: ['VRift'] },
 };
 
 export function glossaryEntries() {
   const terms = [
-    [
-      'AR',
-      'Attraction rate',
-      'How often a hunt attracts a mouse. In a mouse list it means how often that particular mouse visits.',
-    ],
+    ['AR', 'Attraction rate', 'How often a mouse visits per hunt. In a list, each rate applies to one mouse.'],
     ['CR', 'Catch rate', 'The share of encounters that end in a catch.'],
-    ['CRE', 'Catch rate estimator', 'Estimates catches for your chosen location, cheese, and gear.'],
+    ['CRE', 'Catch rate estimator', 'Uses your location, cheese, and gear.'],
     ['FTA', 'Failure to attract', 'A hunt where no mouse visits your trap.'],
     ['FTC', 'Failure to catch', 'A mouse visits your trap and escapes.'],
     ['Minluck', 'Minimum luck', 'The least luck that guarantees a catch when a mouse visits under standard rules.'],
     ['LGS', 'Lucky Golden Shield', 'Adds 7 luck to your setup.'],
     ['MHCT', 'MouseHunt Community Tools', 'Hunt records contributed by players.'],
     ['MHI', 'MouseHunt Improved', 'A browser extension for MouseHunt.'],
-    ['LE', 'Limited edition', 'Equipment or items released for a limited time.'],
+    ['LE', 'Limited edition', 'Items available for a limited time.'],
     ['SB+', 'SUPER|brie+', 'A cheese hunters also use in trades.'],
-    ['GWH', 'Great Winter Hunt', 'A seasonal winter event.'],
+    ['GWH', 'Great Winter Hunt', 'Send Snow Golems to collect loot.'],
   ];
   const entries: (Entry & { text: string })[] = terms.map(([name, text, detail]) => ({
     name,

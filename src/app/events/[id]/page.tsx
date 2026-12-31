@@ -168,7 +168,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
                   href={`/locations/${area.id}`}
                   title={area.name}
                   image={eventAreaImageUrl(area.environmentId)}
-                  description={`${area.titleName} rank. ${area.open ? 'Open now.' : 'Closed at the last game data update.'}`}
+                  description={`${area.titleName} rank. ${area.open ? 'Open now.' : 'Closed at the last update.'}`}
                 />
               </li>
             ))}
@@ -354,9 +354,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
                 </li>
               ))}
             </ul>
-            <p className="mt-2 text-sm text-(--muted)">
-              From MHCT’s map records. A mouse counts when MHCT has seen it on the map.
-            </p>
+            <p className="mt-2 text-sm text-(--muted)">Counts include only mice MHCT has recorded on each map.</p>
           </details>{' '}
         </section>
       )}

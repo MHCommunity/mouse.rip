@@ -94,8 +94,8 @@ export function LiveStageNote({ stages }: { stages: string[] }) {
   if (!live || !stages.some((stage) => stage !== live)) return null;
   return (
     <p className="mt-2 text-sm text-zinc-700 dark:text-zinc-300">
-      <span className="font-medium text-zinc-900 dark:text-white">{live}</span> is running now. Grayed-out mice show
-      attraction rates for a different stage.
+      <span className="font-medium text-zinc-900 dark:text-white">{live}</span> is running now. Gray portraits mark
+      rates from other stages.
     </p>
   );
 }

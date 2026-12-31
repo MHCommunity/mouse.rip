@@ -61,7 +61,7 @@ function OtherSpots({ mouse, spots, showCheese }: { mouse: string; spots: Attrac
         {spots.length > shown.length && (
           <li>
             <Link href={`/mice/${mouseSlug(mouse)}#attraction`} className="text-xs link-dotted">
-              See the rest on the mouse page
+              More hunting spots
             </Link>
           </li>
         )}
@@ -164,7 +164,7 @@ export function AttractedMice({
       </div>
       {total > mice.length && (
         <p className="mt-2 px-1 text-sm text-zinc-600 dark:text-zinc-400">
-          Showing the top {formatNumber(mice.length)} of {formatNumber(total)} mice.
+          Top {formatNumber(mice.length)} of {formatNumber(total)} mice
         </p>
       )}
     </section>

@@ -39,12 +39,7 @@ export default function MiceIndexPage() {
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Mice' }]} />
       <PageHeader
         title="Mice"
-        description={
-          <>
-            Compare every mouse by points, gold, wisdom, and power in{' '}
-            <PageLink href="/mice/rankings">Mouse rankings</PageLink>.
-          </>
-        }
+        description={<PageLink href="/mice/rankings">Mouse rankings</PageLink>}
         {...pageIcons['/mice']}
       />
 

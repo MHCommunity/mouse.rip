@@ -72,14 +72,13 @@ export default function TitlesPage() {
             >
               wisdom
             </a>{' '}
-            and rank up. The{' '}
+            to rank up.{' '}
             <Link
               href="/rank-up-calculator"
               className="font-medium text-pink-700 underline decoration-pink-300 underline-offset-2 transition-colors hover:text-pink-800 hover:decoration-pink-500 dark:text-pink-300 dark:decoration-pink-700 dark:hover:text-pink-200"
             >
-              rank-up calculator
-            </Link>{' '}
-            shows how much more you need.
+              Rank-up calculator
+            </Link>
           </>
         }
         {...pageIcons['/titles']}

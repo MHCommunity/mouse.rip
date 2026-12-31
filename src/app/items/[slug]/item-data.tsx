@@ -140,7 +140,7 @@ export function ItemData({
               {listing?.note && <p className="mt-3 max-w-prose text-sm/6">{listing.note}</p>}
               {listing?.months && (
                 <p className="mt-2 text-sm/6">
-                  You also get the Lucky Golden Shield for {formatCount(listing.months, 'month')}.
+                  Includes the Lucky Golden Shield for {formatCount(listing.months, 'month')}.
                 </p>
               )}
               <p className="mt-2 text-sm text-(--muted)">

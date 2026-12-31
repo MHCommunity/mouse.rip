@@ -1,6 +1,5 @@
 import { Link } from '@/components/site-link';
 import { getAllMice, mouseSlug } from '@/lib/game-data';
-import { powerTypeLabel } from '@/lib/power-types';
 import { powerTypeMastery } from '@/lib/upstream-data';
 import { formatCount } from '@/utils';
 
@@ -14,9 +13,6 @@ export function MasteryMice({ type }: { type: string }) {
   return (
     <section id="mastery">
       <h2>King’s Crowns mastery</h2>
-      <p className="my-3">
-        {formatCount(mice.length, 'mouse', 'mice')} count toward {powerTypeLabel(type)} mastery on King’s Crowns.
-      </p>
       <details>
         <summary className="cursor-pointer source-link">Show the {formatCount(mice.length, 'mouse', 'mice')}</summary>
         <ul className="mt-3 flex flex-wrap gap-2">

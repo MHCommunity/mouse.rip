@@ -160,7 +160,6 @@ export default async function GroupPage({ params }: { params: Promise<{ slug: st
           <div className="mt-3 space-y-5 rounded-2xl border border-(--line) bg-(--panel) p-4 sm:px-5">
             {locations.length > 0 && (
               <div>
-                <h3 className="text-sm font-semibold text-(--muted)">Locations</h3>
                 {locationList(locations.slice(0, 6))}
                 {locations.length > 6 && (
                   <details className="mt-3">
@@ -201,7 +200,7 @@ export default async function GroupPage({ params }: { params: Promise<{ slug: st
                 )}
                 {even > 0 && (
                   <p className="mt-2 text-sm text-(--muted)">
-                    Every power type works the same on {formatCount(even, 'mouse', 'mice')}.
+                    All power types tie for {formatCount(even, 'mouse', 'mice')}.
                   </p>
                 )}
               </div>

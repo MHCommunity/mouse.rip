@@ -328,9 +328,11 @@ export function ItemsBrowser({
                         {formatNumber(counts[key] ?? 0)}
                       </span>
                     </span>
-                    <span className="mt-1 line-clamp-2 block text-sm text-pretty text-zinc-500 dark:text-zinc-400">
-                      {CLASSIFICATION_DESCRIPTIONS[key]}
-                    </span>
+                    {['crafting_item', 'convertible', 'collectible', 'stat', 'map_piece'].includes(key) && (
+                      <span className="mt-1 line-clamp-2 block text-sm text-pretty text-zinc-500 dark:text-zinc-400">
+                        {CLASSIFICATION_DESCRIPTIONS[key]}
+                      </span>
+                    )}
                   </span>
                 </span>
               </Link>

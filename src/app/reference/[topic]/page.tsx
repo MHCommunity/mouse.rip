@@ -42,12 +42,10 @@ export default async function Reference({ params }: Props) {
         title={page.name}
         description={
           page.slug === 'power-types' ? (
-            <>
-              {page.description} <PageLink href="/reference/mechanics">See how power affects a catch</PageLink>
-            </>
-          ) : (
-            page.description
-          )
+            <PageLink href="/reference/mechanics">How power affects a catch</PageLink>
+          ) : page.slug === 'hunters-hammer' ? (
+            'Smashing consumes the original item.'
+          ) : undefined
         }
         {...(isTool ? pageIcons['/tools'] : pageIcons['/guides'])}
       />
@@ -63,7 +61,7 @@ export default async function Reference({ params }: Props) {
         )}
         {page.slug === 'crafting' && (
           <p>
-            Looking for parts? <Link href="/reference/hunters-hammer">Check what the Hunter’s Hammer gives you</Link>.
+            <Link href="/reference/hunters-hammer">Find parts with the Hunter’s Hammer</Link>
           </p>
         )}
         {page.slug === 'hunters-hammer' && <Hammer />}

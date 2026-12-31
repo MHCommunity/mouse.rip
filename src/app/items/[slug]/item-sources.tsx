@@ -262,7 +262,7 @@ export function Obtain({
             )}
           />
           <p className="mt-2 text-sm text-(--muted)">
-            These paid offers include past and seasonal listings. Check the in-game store for availability.
+            Paid offers include past and seasonal listings. Check availability in-game.
           </p>
         </>
       )}
@@ -292,9 +292,7 @@ export function ItemUses({
   return (
     <section>
       <SectionHeading id="uses">Uses</SectionHeading>
-      {sources.discards && (
-        <p className="mt-3 text-sm">The Hunter’s Hammer discards this item without giving you any parts.</p>
-      )}
+      {sources.discards && <p className="mt-3 text-sm">The Hunter’s Hammer destroys this item and gives no parts.</p>}
       {sources.parts.length > 0 && (
         <div className="mt-4 rounded-(--radius-panel) border border-(--line) bg-(--panel) p-4 text-sm/6">
           <h3 className="font-semibold">Hunter’s Hammer</h3>

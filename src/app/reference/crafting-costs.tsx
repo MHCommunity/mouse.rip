@@ -84,8 +84,8 @@ export function IngredientCosts({ parts, choices }: { parts: Part[]; choices: Re
                     : missing
                       ? `${formatNumber(missing)} more, no gold price`
                       : 'You have enough'}
-                  {batch && batch.quantity > missing && ' · makes ' + formatNumber(batch.quantity)}
-                  {extra.length > 0 && ' · also needs ' + extra.join(', ')}
+                  {batch && batch.quantity > missing && ', makes ' + formatNumber(batch.quantity)}
+                  {extra.length > 0 && ', plus ' + extra.join(', ')}
                 </small>
               )}
             </div>

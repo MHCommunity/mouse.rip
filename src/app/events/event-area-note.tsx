@@ -15,7 +15,7 @@ export function EventAreaNote({ area }: { area: EventArea }) {
       <span className="mr-1 text-sm text-(--muted)">
         {event ? (
           <>
-            Event area, part of {articleFor(event)}
+            Part of {articleFor(event)}
             <Link href={eventPath(event)} className="source-link">
               {event.name}
             </Link>
@@ -23,7 +23,7 @@ export function EventAreaNote({ area }: { area: EventArea }) {
         ) : (
           'Event area'
         )}
-        . {area.open ? 'Open now.' : 'Closed at the last game data update.'}
+        . {area.open ? 'Open now.' : 'Closed at the last update.'}
       </span>
       {others.map((other) => (
         <Link key={other.id} href={`/locations/${other.id}`} className="pill-link">

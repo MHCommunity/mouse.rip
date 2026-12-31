@@ -114,7 +114,7 @@ function eventAreaNote(area: EventArea) {
   return join(
     (event ? 'Event area, part of ' + articleFor(event) + link(event.name, eventPath(event)) : 'Event area') +
       '. ' +
-      (area.open ? 'Open now.' : 'Closed at the last game data update.'),
+      (area.open ? 'Open now.' : 'Closed at the last update.'),
     others.length > 0 &&
       'Other areas: ' + others.map((other) => link(other.name, '/locations/' + other.id)).join(', ') + '.',
   );

@@ -296,8 +296,7 @@ export function MiceBrowser({
           <>
             {activePower && (
               <p className="mt-6 text-sm text-zinc-600 dark:text-zinc-400">
-                This filter skips mice like Glazy Mouse and Brown Mouse because every power type is equally effective
-                against them.
+                Hides mice like Glazy Mouse where all power types tie.
               </p>
             )}
             <ul ref={listRef} className={activePower ? 'mt-4 flex flex-wrap gap-2' : 'mt-8 flex flex-wrap gap-2'}>

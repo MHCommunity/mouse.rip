@@ -327,7 +327,7 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
                     </div>
                     {attraction.some((row) => row.inferredFromCharm && row.rate > bestSpot.rate) && (
                       <p className="mt-2 text-sm text-(--muted)">
-                        This setup was measured directly. Higher rates marked as inferred come from hunts with a charm.
+                        This rate was measured directly. Higher rates marked “inferred” come from charm hunts.
                       </p>
                     )}
                     {bestSpotGuides.length > 0 && (

@@ -161,8 +161,8 @@ export function ConvertibleContents({ itemId, rows }: { itemId: number; rows: Co
           {own != null &&
             (ownIsCurrent ? (
               <>
-                . This item currently sells for <span className="tabular-nums">{formatGold(own.price)} gold</span> on
-                the Marketplace
+                . It currently sells for <span className="tabular-nums">{formatGold(own.price)} gold</span> on the
+                Marketplace
               </>
             ) : (
               <>
@@ -173,8 +173,7 @@ export function ConvertibleContents({ itemId, rows }: { itemId: number; rows: Co
             ))}
           .{' '}
           <span className="text-zinc-500 dark:text-zinc-400">
-            Covers {pricedCount} of {valued.length} {valued.length === 1 ? 'reward' : 'rewards'}, at the latest price
-            Markethunt has for each.
+            Latest Markethunt prices for {pricedCount} of {valued.length} {valued.length === 1 ? 'reward' : 'rewards'}.
           </span>
         </p>
       )}

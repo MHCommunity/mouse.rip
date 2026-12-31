@@ -81,7 +81,7 @@ export function eventMarkdown(event: GameEvent): string {
           ': ' +
           area.titleName +
           ' rank, ' +
-          (area.open ? 'open now' : 'closed at the last game data update'),
+          (area.open ? 'open now' : 'closed at the last update'),
       ),
     ),
     section(

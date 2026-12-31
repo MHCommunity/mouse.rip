@@ -167,7 +167,7 @@ export function LocationMice({
         {stageGroups ? (
           <>
             <p className="mb-3 text-sm text-(--muted)">
-              Each mouse appears once under its best recorded stage. It may also appear in other stages.
+              Each mouse appears once, with its best recorded stage when known. It may visit other stages.
             </p>
             <StageGroups groups={stageGroups} />
           </>

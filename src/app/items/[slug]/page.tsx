@@ -478,8 +478,8 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
                   </>
                 ) : (
                   <>
-                    {!canObtain && !item.is_tradable && 'No verified source for this cheese. '}The catch rate estimator
-                    has no hunting records for it.
+                    {!canObtain && !item.is_tradable && 'No verified source for this cheese. '}No hunts recorded in the
+                    catch rate estimator.
                   </>
                 )}
               </p>
@@ -538,12 +538,12 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
                 )}
                 {setupLinks && (
                   <Link href="/best-setup" className={ACCENT_LINK}>
-                    Compare setups in Best setup
+                    Compare setups
                   </Link>
                 )}
                 {progression && stats?.power_type && (
                   <Link href={`/guides/trap-progression#${progression}`} className={ACCENT_LINK}>
-                    {powerTypeLabel(stats.power_type)} traps in the trap progression guide
+                    {powerTypeLabel(stats.power_type)} trap progression
                   </Link>
                 )}
               </p>

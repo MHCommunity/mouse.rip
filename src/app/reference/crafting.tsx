@@ -53,7 +53,7 @@ function Ingredients({ tree, choose, depth = 0 }: { tree: Branch[]; choose: Choo
               <small>
                 {batches
                   ? `${formatCount(batches, 'batch', 'batches')}, ${formatNumber(batches * recipe.quantity)} made`
-                  : 'Use the extra from an earlier batch.'}
+                  : 'Use leftovers from an earlier batch.'}
               </small>
             )}
           </div>
@@ -281,9 +281,7 @@ export function Crafting({
                 {result.tree.some((branch) => branch.choices.length > 0) && (
                   <div>
                     <h3>Crafting tree</h3>
-                    <p className="text-sm text-(--muted)">
-                      Already have an ingredient? Choose “Use as is” to skip crafting it.
-                    </p>
+                    <p className="text-sm text-(--muted)">“Use as is” skips crafting that ingredient.</p>
                     <Ingredients tree={result.tree} choose={choose} />
                   </div>
                 )}

@@ -45,7 +45,7 @@ export function Hammer() {
     <>
       <Directory entries={entries} label="items or parts" by="categories" inlineLinks />
       <p>
-        <Link href="/reference/crafting">Check what you can craft with the parts</Link>
+        <Link href="/reference/crafting">Craft with these parts</Link>
       </p>
     </>
   );
@@ -148,9 +148,7 @@ export function PowerDetails({ type }: { type: PowerType }) {
     <>
       <section>
         <h2>Where to hunt</h2>
-        <p className="my-3">
-          Locations with the most mice that share this top power type. A tie counts for each matching type.
-        </p>
+        <p className="my-3">Ranked by the number of mice weakest to this type, including ties.</p>
         <div className={styles.grid}>
           {places.slice(0, 6).map((place) => (
             <Link href={place.href!} className={styles.tile} key={place.id}>
@@ -190,9 +188,7 @@ export function Currencies() {
       entries={entries.slice(0, PAGE_SIZE).map((entry) => ({
         ...entry,
         links: undefined,
-        linksAt: entry.href
-          ? { href: entry.href + '#uses', name: `See the trades on the ${entry.name} page` }
-          : undefined,
+        linksAt: entry.href ? { href: entry.href + '#uses', name: `Trades for ${entry.name}` } : undefined,
       }))}
       rest={{ file: 'reference-currencies.json', total: entries.length }}
     />

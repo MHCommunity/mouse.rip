@@ -306,7 +306,7 @@ export default async function Location({ params }: { params: Promise<{ id: strin
               <ToolCard
                 href={`/catch-rate-estimator?location=${catchRateLocation}`}
                 title="Catch rates here"
-                description={`Check your trap’s catch rate for each mouse in ${name}.`}
+                description="Check your trap against each mouse."
                 image={toolArt['catch-rates']}
               />
             </li>
@@ -314,7 +314,7 @@ export default async function Location({ params }: { params: Promise<{ id: strin
               <ToolCard
                 href={`/best-setup?location=${catchRateLocation}`}
                 title="Best setup here"
-                description={`Compare weapons and bases by expected catches in ${name}.`}
+                description="Compare weapons and bases by expected catches."
                 image={toolArt['best-setup']}
               />
             </li>

@@ -47,8 +47,7 @@ export function HuntOverview({ mice }: { mice: Mouse[] }) {
         ))}
       </div>
       <p className="mt-1.5 text-xs text-(--muted)">
-        Each mouse counts toward all its best power types unless every type is equally effective. Bait and stage affect
-        which mice you attract.
+        Ties count for each top type unless all types tie. Bait and stage affect attraction.
       </p>
     </section>
   );
