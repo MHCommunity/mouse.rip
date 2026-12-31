@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://mouse.rip'),
   title: {
     template: '%s | mouse.rip',
-    default: 'MouseHunt Resources & Tools | mouse.rip',
+    default: 'MouseHunt guides, tools, and resources | mouse.rip',
   },
   description: SITE_DESCRIPTION,
   applicationName: 'mouse.rip',
@@ -53,7 +53,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     siteName: 'mouse.rip',
-    title: 'MouseHunt Resources & Tools | mouse.rip',
+    title: 'MouseHunt guides, tools, and resources | mouse.rip',
     description: SITE_DESCRIPTION,
     url: 'https://mouse.rip',
     locale: 'en_US',
@@ -61,7 +61,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'MouseHunt Resources & Tools | mouse.rip',
+    title: 'MouseHunt guides, tools, and resources | mouse.rip',
     description: SITE_DESCRIPTION,
     images: ['/og'],
   },
