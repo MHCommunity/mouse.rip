@@ -23,6 +23,8 @@ export interface Candidates {
   bases: string[];
   /** Charms to try on the strongest pairs; empty to keep the setup's own charm. */
   charms: string[];
+  /** Break displayed ties in favor of gear the hunter already owns. */
+  preferred?: { weapons: ReadonlySet<string>; bases: ReadonlySet<string> };
 }
 
 export interface RankedSetup {
@@ -43,7 +45,7 @@ export interface RankedSetup {
   /** The catch rate against the mouse it does worst against, 0–1: how much the setup has to spare. */
   weakest: number;
   /** For a target mouse: its catches per 100 hunts and catch rate. */
-  target?: { catches: number; catchRate: number };
+  target?: { attraction: number; catches: number; catchRate: number };
 }
 
 // Keep about the same work as the original 50-pair search over the full charm catalogue.
@@ -127,7 +129,8 @@ function evaluate(setup: Setup, catalog: Catalog, population: Population, goal: 
     points += perHunt * (stats?.points ?? 0);
     gold += perHunt * (stats?.gold ?? 0);
     if (attraction > 0) weakest = Math.min(weakest, catchRate);
-    if (goal.kind === 'mouse' && mouse.type === goal.mouse) target = { catches: attraction * catchRate, catchRate };
+    if (goal.kind === 'mouse' && mouse.type === goal.mouse)
+      target = { attraction, catches: attraction * catchRate, catchRate };
   }
   return {
     weapon: setup.weapon,
@@ -144,12 +147,17 @@ function evaluate(setup: Setup, catalog: Catalog, population: Population, goal: 
   };
 }
 
-function byGoal(setup: Setup, goal: Goal) {
+function byGoal(setup: Setup, goal: Goal, preferred?: Candidates['preferred']) {
+  const owned = (row: RankedSetup) =>
+    preferred ? Number(preferred.weapons.has(row.weapon)) + Number(preferred.bases.has(row.base)) : 0;
   const tenths = (value: number) => Math.round(value * 10);
   return (a: RankedSetup, b: RankedSetup) =>
     shownScore(b, goal) - shownScore(a, goal) ||
+    // A tiny positive score can display as zero. A genuinely impossible setup must never win that tie.
+    Number(score(b, goal) > 0) - Number(score(a, goal) > 0) ||
     // Level on what's shown. The hunter's own charm (or none) comes before one the search added,
     Number(a.charm !== setup.charm) - Number(b.charm !== setup.charm) ||
+    owned(b) - owned(a) ||
     // then, aiming for one mouse, whichever catches more of everything else,
     (goal.kind === 'mouse' ? tenths(b.catches) - tenths(a.catches) : 0) ||
     // then the one with more to spare: its hardest mouse, its luck, its power.
@@ -231,7 +239,7 @@ function* searchSetups(
     return { stage, population: populations.get(key) };
   };
 
-  const rank = byGoal(setup, goal);
+  const rank = byGoal(setup, goal, candidates.preferred);
   const results = new Map<string, RankedSetup>();
   const winners = new Map<string, RankedSetup>();
   const record = (result: RankedSetup) => {
@@ -277,7 +285,8 @@ function* searchSetups(
           record(result);
           continue;
         }
-        if (shownScore(result, goal) <= shownScore(pair, goal)) continue;
+        if (score(result, goal) <= 0 || (score(pair, goal) > 0 && shownScore(result, goal) <= shownScore(pair, goal)))
+          continue;
         if (!best || rank(result, best) < 0) best = result;
       }
       if (best) record(best);
@@ -285,8 +294,11 @@ function* searchSetups(
     }
   }
 
-  if (limit === 'perType') return [...winners.values()].filter((result) => score(result, goal) > 0).sort(rank);
-  return [...results.values()].sort(rank).slice(0, limit);
+  // Keep zeroes as trial pairs until after the charm search. A charm can make a mouse catchable.
+  const ranked = [...(limit === 'perType' ? winners : results).values()]
+    .filter((result) => score(result, goal) > 0)
+    .sort(rank);
+  return limit === 'perType' ? ranked : ranked.slice(0, limit);
 }
 
 /** One winner per effective power type, including types outside the first page of results. */
