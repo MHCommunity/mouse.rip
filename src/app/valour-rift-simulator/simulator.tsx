@@ -16,6 +16,7 @@ import {
   thClasses,
 } from '@/components/field-guide/calculator';
 import styles from '@/components/field-guide/calculator.module.css';
+import { useRevealFields } from '@/components/field-guide/use-reveal-fields';
 import { StartOver } from '@/components/field-guide/start-over';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
@@ -177,6 +178,12 @@ export function ValourRiftSimulator({ data }: { data: ValourRiftData }) {
     <K extends keyof Entries>(key: K) =>
     (value: Entries[K]) =>
       setEntries((current) => ({ ...current, [key]: value }));
+  const eclipseRef = useRevealFields(Boolean(entries.eclipsePower || entries.eclipseLuck));
+  const runRef = useRevealFields(
+    Boolean(
+      entries.step || entries.hunts || entries.retreat || entries.speedUps || entries.syncUps || entries.noSiphon,
+    ),
+  );
   const { options, problems } = runFrom(entries);
   const boosts = useMemo(
     () => ({ sigilHunter: entries.sigilHunter, secretResearch: entries.secretResearch }),
@@ -338,7 +345,7 @@ export function ValourRiftSimulator({ data }: { data: ValourRiftData }) {
             <p className="text-sm text-(--muted)">
               Use the Rift power and luck the game shows in the tower. Only Rift traps catch Valour Rift mice.
             </p>
-            <details open={entries.eclipsePower !== '' || entries.eclipseLuck !== '' || undefined}>
+            <details ref={eclipseRef}>
               <summary className="cursor-pointer font-semibold text-(--plum)">Different setup for the Eclipse</summary>
               <div className="mt-3 grid gap-4 sm:grid-cols-2">
                 <WholeField
@@ -357,8 +364,10 @@ export function ValourRiftSimulator({ data }: { data: ValourRiftData }) {
             </details>
           </fieldset>
 
-          <fieldset className="space-y-3">
-            <legend className={styles.legend}>Run in progress</legend>
+          <details ref={runRef} className="space-y-3">
+            <summary className="cursor-pointer font-semibold text-(--plum)">
+              Run in progress, upgrades and retreat
+            </summary>
             <div className="grid gap-4 sm:grid-cols-3">
               <WholeField
                 label="Steps"
@@ -421,12 +430,12 @@ export function ValourRiftSimulator({ data }: { data: ValourRiftData }) {
               </label>
             </div>
             <Check checked={entries.noSiphon} onChange={set('noSiphon')}>
-              Count only the hunts left (no Siphon hunts from Eclipses)
+              Exclude Siphon hunts from Eclipses
             </Check>
             <p className="text-sm text-(--muted)">
-              Leave steps and hunts blank for a new run. List an Eclipse once per upgrade, up to twice.
+              For a new run, leave Steps and Hunts left blank. List each Eclipse once per upgrade, up to twice.
             </p>
-          </fieldset>
+          </details>
 
           <StartOver
             value={entries}

@@ -25,11 +25,20 @@ test('a run in progress starts from its floor and a retreat floor ends it', asyn
   await hydrated(page);
   await page.getByLabel('Power', { exact: true }).fill('20000');
   await page.getByLabel('Luck', { exact: true }).fill('60');
-  await page.getByRole('textbox', { name: /^Steps/ }).fill('351');
+  const steps = page.getByRole('textbox', { name: /^Steps/ });
+  await expect(steps).toBeHidden();
+  await page.getByText('Run in progress, upgrades and retreat').click();
+  await steps.fill('351');
   await expect(page.getByText('Floor 16', { exact: true })).toBeVisible();
   await page.getByLabel('Retreat at floor').fill('17');
   await expect(page.locator('#results')).toContainText('starting on floor 16');
   await expect(page.locator('#results dd').first()).toHaveText(/^1[67](\.\d)?$/);
+  await page.reload();
+  await expect(steps).toBeVisible();
+  await expect(steps).toHaveValue('351');
+  await page.getByLabel('Retreat at floor').clear();
+  await steps.clear();
+  await expect(steps).toBeFocused();
 });
 
 test('the floors tool lists the next floors’ mice and switches to Ultimate Umbra', async ({ page }) => {
