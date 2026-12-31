@@ -28,10 +28,12 @@ export function WideTable({ className, children }: { className?: string; childre
  * loses its tab stop as soon as it fits. Guide tables take their name from the nearest heading.
  */
 export function ScrollRegion({
+  id,
   label,
   className,
   children,
 }: {
+  id?: string;
   label?: string;
   className?: string;
   children: ReactNode;
@@ -53,6 +55,7 @@ export function ScrollRegion({
   return (
     <div
       ref={frame}
+      id={id}
       data-wide-table={label ? undefined : ''}
       role={name ? 'region' : undefined}
       aria-label={name}

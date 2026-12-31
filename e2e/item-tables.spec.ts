@@ -73,6 +73,19 @@ test('the table scrolls inside itself at phone width', async ({ page }) => {
   await expect(page.locator('main tbody tr:first-child td').first()).toBeInViewport({ ratio: 1 });
 });
 
+test('an expanded gear table still scrolls with the keyboard on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/items/type/weapon');
+  await hydrated(page);
+  await page.getByRole('button', { name: /Show all .* rows/ }).click();
+  await expect(page.getByRole('button', { name: 'Show fewer rows' })).toBeVisible();
+  const frame = page.getByRole('region', { name: 'Weapons and their stats' });
+  await expect(frame).toHaveAttribute('tabindex', '0');
+  await frame.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(() => frame.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+});
+
 test('other item types still list their items', async ({ page }) => {
   await page.goto('/items/type/potion');
   await expect(page.locator('main table')).toHaveCount(0);
