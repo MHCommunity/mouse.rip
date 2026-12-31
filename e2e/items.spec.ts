@@ -237,3 +237,41 @@ test('reading a price on a narrow screen leaves the chart under the pointer', as
   await expect(page.getByText(/^\d+ traded$/)).toBeVisible();
   expect(await chart.boundingBox()).toEqual(before);
 });
+
+test('price and volume repaint in place with the theme and keep the selected range', async ({ page }) => {
+  const data = marketHistory(114);
+  data.market_data.unshift(marketHistory(114, 180).market_data.at(-1)!);
+  let requests = 0;
+  await page.route(/^https:\/\/api\.markethunt\.win\/items\/\d+$/, (route) => {
+    requests++;
+    return route.fulfill({ json: data });
+  });
+  await page.goto('/items/super-brie-cheese');
+  const ranges = page.getByRole('group', { name: 'Chart range' });
+  const year = ranges.getByRole('button', { name: '1y' });
+  await year.click();
+  const chart = page.getByRole('img', { name: /Price history/ });
+  await expect(chart).toBeVisible();
+  const theme = page.getByRole('group', { name: 'Theme', exact: true }).first();
+  await theme.getByRole('button', { name: 'Light', exact: true }).click();
+  const bars = () =>
+    chart.evaluate((canvas: HTMLCanvasElement) => {
+      const y = Math.floor(canvas.height * 0.9);
+      const pixels = canvas.getContext('2d')!.getImageData(0, y, canvas.width, 1).data;
+      for (let i = 0; i < pixels.length; i += 4) {
+        if (pixels[i + 3] === 255) return pixels[i];
+      }
+      return -1;
+    });
+  await expect.poll(bars).toBeGreaterThan(150);
+  await theme.getByRole('button', { name: 'Dark', exact: true }).click();
+  await expect
+    .poll(async () => {
+      const channel = await bars();
+      return channel >= 0 && channel < 150;
+    })
+    .toBe(true);
+  await expect(year).toHaveAttribute('aria-pressed', 'true');
+  await expect(chart).toHaveCount(1);
+  expect(requests).toBe(1);
+});
