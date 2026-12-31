@@ -14,7 +14,6 @@ import { ExternalRefs } from '@/components/external-refs';
 import { Heading } from '@/components/heading';
 import { ItemList } from '@/components/item-list';
 import { Link } from '@/components/site-link';
-import { MapPinIcon } from '@heroicons/react/20/solid';
 
 import { getLocation, getLocations, getTrapEffects } from '@/lib/site-data';
 import { localResourcesFor } from '@/lib/location-details';
@@ -30,7 +29,6 @@ import {
   mouseImageUrl,
 } from '@/lib/image-urls';
 import { SectionHeading } from '@/components/section-heading';
-import { ClampedText } from '@/components/clamped-text';
 import { GameImage } from '@/components/game-image';
 
 import { HuntOverview, LocationShop, shopCount } from './hunt-overview';
@@ -41,8 +39,6 @@ import { CheeseSources } from './cheese-sources';
 import { cheeseWays } from '@/lib/cheese-sources';
 import { LocationTimerPanel, TimersProvider } from '@/components/timers';
 import { TIMER_LOCATION_NAMES } from '@/lib/timer-locations';
-import { toolArt } from '@/components/field-guide/tools';
-import { ToolCard } from '@/components/tool-card';
 import { TrapEffectName } from '@/components/trap-effect-name';
 import { GettingHere } from './getting-here';
 import { GuideMentions } from '@/app/mice/[slug]/mouse-extras';
@@ -214,7 +210,9 @@ export default async function Location({ params }: { params: Promise<{ id: strin
                 { name: areaEvent.name, href: eventPath(areaEvent) },
               ]
             : [{ name: 'Locations', href: '/locations' }]),
-          ...(regionEntry && region !== name ? [{ name: regionEntry.name, href: `/regions/${regionEntry.id}` }] : []),
+          ...(regionEntry && (region !== name || regionEntry.locations.length > 1)
+            ? [{ name: regionEntry.name, href: `/regions/${regionEntry.id}` }]
+            : []),
           { name },
         ]}
       />
@@ -243,35 +241,12 @@ export default async function Location({ params }: { params: Promise<{ id: strin
           )
         )}
         {description && (
-          <ClampedText className={mapImage ? 'max-w-prose' : 'mt-4 max-w-prose'}>{description}</ClampedText>
+          <details className={mapImage ? 'max-w-prose' : 'mt-4 max-w-prose'}>
+            <summary className="cursor-pointer py-1 text-sm font-semibold text-(--plum)">Location description</summary>
+            <p className="mt-2 text-base/7 text-(--muted)">{description}</p>
+          </details>
         )}
       </header>
-
-      {/* The rest of the region, a click away: what the old sidebar's region list was for. */}
-      {regionEntry && regionEntry.locations.length > 1 && (
-        <nav aria-label={`Other locations in ${regionEntry.name}`} className="mt-5 flex flex-wrap items-center gap-2">
-          <span className="mr-1 text-sm text-(--muted)">
-            Also in{' '}
-            <Link href={`/regions/${regionEntry.id}`} className="source-link">
-              {regionEntry.name}
-            </Link>
-          </span>
-          {regionEntry.locations
-            .filter((other) => other.id !== resolvedParams.id)
-            .map((other) => (
-              <Link key={other.id} href={`/locations/${other.id}`} className="pill-link">
-                <GameImage
-                  src={locationImageUrl(other.id)}
-                  width={20}
-                  height={20}
-                  className="size-5 shrink-0 rounded-sm object-cover"
-                  fallback={<MapPinIcon className="size-5 shrink-0 text-(--muted)" aria-hidden="true" />}
-                />
-                {other.name}
-              </Link>
-            ))}
-        </nav>
-      )}
 
       {eventArea && <EventAreaNote area={eventArea} />}
 
@@ -279,9 +254,23 @@ export default async function Location({ params }: { params: Promise<{ id: strin
 
       <GettingHere rank={rank} items={travel} />
       <HuntOverview mice={cheeseGroups.flatMap((group) => group.mice.map((row) => row.mouse))} />
+      {catchRateLocation && (
+        <nav id="plan-heading" aria-label="Plan your hunt" className="mt-4 flex flex-wrap gap-2 text-sm">
+          <Link className="pill-link" href={`/catch-rate-estimator?location=${catchRateLocation}`}>
+            Catch rates here
+          </Link>
+          <Link className="pill-link" href={`/best-setup?location=${catchRateLocation}`}>
+            Best setup here
+          </Link>
+          {localTool && (
+            <Link className="pill-link" href={localTool.url}>
+              {localTool.name}
+            </Link>
+          )}
+        </nav>
+      )}
       <SectionLinks
         sections={[
-          Boolean(catchRateLocation) && ['plan-heading', 'Plan your hunt'],
           miceTotal > 0 && ['local-mice', formatCount(miceTotal, 'mouse', 'mice')],
           cheeseWays(
             cheeseGroups.map((group) => group.cheese),
@@ -291,47 +280,13 @@ export default async function Location({ params }: { params: Promise<{ id: strin
           loot.length > 0 && ['local-loot', formatCount(loot.length, 'drop')],
           location.id === 'crystal-library' && ['research', 'Research assignments'],
           localAdventures.length > 0 && ['adventures', 'Adventures'],
-          localResources.length > 0 && ['local-guides', 'Local guides and tools'],
+          localResources.length > 0 && ['local-guides', 'Guides and tools'],
           shopCount(environmentKey) > 0 && ['shop', 'Shop'],
           locationItems.length > 0 && ['local-items', 'Items'],
           trapEffects.length > 0 && ['local-effects', 'Trap effects'],
           mentions.length > 0 && ['guides', 'Mentioned in guides'],
         ]}
       />
-      {catchRateLocation && (
-        <section className="mt-10" aria-labelledby="plan-heading">
-          <SectionHeading id="plan-heading">Plan your hunt</SectionHeading>
-          <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <li>
-              <ToolCard
-                href={`/catch-rate-estimator?location=${catchRateLocation}`}
-                title="Catch rates here"
-                description="Check your trap against each mouse."
-                image={toolArt['catch-rates']}
-              />
-            </li>
-            <li>
-              <ToolCard
-                href={`/best-setup?location=${catchRateLocation}`}
-                title="Best setup here"
-                description="Compare weapons and bases by expected catches."
-                image={toolArt['best-setup']}
-              />
-            </li>
-            {localTool && (
-              <li>
-                <ToolCard
-                  href={localTool.url}
-                  title={localTool.name}
-                  description={localTool.description}
-                  image={toolArt[localTool.url.slice(1) as keyof typeof toolArt]}
-                />
-              </li>
-            )}
-          </ul>
-        </section>
-      )}
-
       {miceTotal > 0 && location.name && (
         <div id="local-mice">
           <LocationMice

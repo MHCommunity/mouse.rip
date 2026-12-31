@@ -145,7 +145,6 @@ function locationPage(region: Region | undefined, id: string, name: string, area
   }))
     .filter((row) => row.count)
     .sort((a, b) => b.count - a.count);
-  const others = region?.locations.filter((other) => other.id !== id) ?? [];
   // A guide already under "Local guides and tools" isn't listed again, as on the HTML page.
   const mentions = guideMentions('locations', id).filter(
     ({ guide }) => !localResources.some((resource) => resource.url === guide.href),
@@ -154,16 +153,9 @@ function locationPage(region: Region | undefined, id: string, name: string, area
     path: '/locations/' + id,
     title: name,
     body: join(
-      region && region.name !== name && link(region.name, '/regions/' + region.id),
+      region && (region.name !== name || region.locations.length > 1) && link(region.name, '/regions/' + region.id),
       cleanDescription(location?.description ?? ''),
       area && eventAreaNote(area),
-      region &&
-        others.length &&
-        'Also in ' +
-          link(region.name, '/regions/' + region.id) +
-          ': ' +
-          others.map((other) => link(other.name, '/locations/' + other.id)).join(', ') +
-          '.',
       (rank || travel.length > 0) &&
         section('Getting here', [
           ...(rank ? ['Rank: ' + link(rank.name + ' or higher', origin + rankHref(rank.id))] : []),

@@ -45,6 +45,16 @@ test('a link to a region the site does not have shows every region', async ({ pa
 
 test('a location page says which rank and travel item it needs', async ({ page }) => {
   await page.goto('/locations/fort-rox');
+  const plan = page.getByRole('navigation', { name: 'Plan your hunt' });
+  await expect(plan.getByRole('link', { name: 'Fort Rox calculator' })).toHaveAttribute('href', '/fort-rox-calculator');
+  await expect(plan.getByRole('link', { name: 'Catch rates here' })).toHaveAttribute(
+    'href',
+    /catch-rate-estimator[?]location=.+/,
+  );
+  await expect(page.getByRole('navigation', { name: 'Breadcrumb' }).getByText('Varmint Valley')).toHaveAttribute(
+    'href',
+    '/regions/varmint-valley',
+  );
   const panel = page.getByRole('region', { name: 'Getting here' });
   await expect(panel.getByRole('link', { name: 'Baron/Baroness or higher' })).toHaveAttribute(
     'href',
