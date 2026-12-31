@@ -313,10 +313,9 @@ export interface ConvertibleRow {
   slug?: string;
 }
 
-/** A mouse that drops a given item, with its locations pooled. */
-export interface ItemDropper {
-  mouse_name: string;
-  mouse_slug: string;
+export interface DropSample {
+  /** The rate can pool several locations even when only one is open. */
+  pooled?: boolean;
   /** Every location it's been seen dropping the item, most catches first. */
   locations: string[];
   catches: number;
@@ -328,21 +327,18 @@ export interface ItemDropper {
   max: number;
 }
 
+/** A mouse that drops a given item, with its locations pooled. */
+export interface ItemDropper extends DropSample {
+  mouse_name: string;
+  mouse_slug: string;
+}
+
 /** An item a given mouse drops, with its locations pooled. */
-export interface MouseDrop {
+export interface MouseDrop extends DropSample {
   id: number;
   name: string;
   /** The item's page, or null when the site doesn't list the item. */
   slug: string | null;
-  /** Every location it's been seen dropping the item, most catches first. */
-  locations: string[];
-  catches: number;
-  /** Percent of catches that dropped at least one, across its locations. */
-  drop_likelihood: number;
-  /** Average quantity a catch, across its locations. */
-  drops_per_catch: number;
-  min: number;
-  max: number;
 }
 
 /** An item that drops at a location, with the mouse most likely to drop it there. */

@@ -1,4 +1,4 @@
-import type { GameItem, Mouse } from '@/types';
+import type { DropSample, GameItem, Mouse } from '@/types';
 import { cleanDescription, formatCount, formatNumber, parseItemSet } from '@/utils';
 import { wikiUrl } from '@/components/external-refs';
 import { adventure, adventures, titleAchievement } from '../adventures';
@@ -130,19 +130,13 @@ function eggText(egg: EggRecord) {
 }
 
 /** "12.3% of 1,234 catches, 1.5 per catch, quantity 1–3, in Meadow": one mouse or item drop row. */
-function dropText(r: {
-  drop_likelihood: number;
-  catches: number;
-  drops_per_catch: number;
-  min: number;
-  max: number;
-  locations: string[];
-}) {
+function dropText(r: DropSample) {
   const quantity = formatQuantity(r.min, r.max);
   return (
     r.drop_likelihood +
     '% of ' +
     formatCount(r.catches, 'catch', 'catches') +
+    (r.pooled ? ' across locations' : '') +
     ', ' +
     r.drops_per_catch +
     ' per catch' +

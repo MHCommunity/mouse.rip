@@ -63,6 +63,18 @@ describe('mouse pages', () => {
 });
 
 describe('item pages', () => {
+  test('a combined drop rate never reads as a rate for the first location', () => {
+    const brie = getAllGameItems().find((item) => item.type === 'brie_cheese')!;
+    const combined = getItemDrops(brie.id).find((row) => row.mouse_slug === 'burglar')!;
+    expect(combined.pooled).toBe(true);
+    const context = { contents: [], drops: [{ ...combined, locations: ['Meadow'] }] };
+    const data = itemJsonLd(brie, context, 'brie-cheese');
+    expect(data.description).toContain('across locations');
+    expect(data.additionalProperty).toContainEqual(
+      expect.objectContaining({ name: 'Best drop rate', value: expect.stringContaining('across locations') }),
+    );
+  });
+
   test('identically named items have distinct search results', () => {
     const titles = new Set<string>();
     const descriptions = new Set<string>();

@@ -32,12 +32,6 @@ function pageTitle(name: string, detail: string, short?: string) {
   return name;
 }
 
-/** "a" or "an" for a number as it's read aloud: an 8%, an 11.3%, an 18%, a 1.8%. */
-function article(number: string): string {
-  const whole = number.replace(/[^\d.]/g, '').split('.')[0];
-  return whole.startsWith('8') || whole === '11' || whole === '18' ? 'an' : 'a';
-}
-
 function trim(text: string): string {
   if (text.length <= MAX_DESCRIPTION) return text;
   const cut = text.slice(0, MAX_DESCRIPTION);
@@ -197,7 +191,7 @@ export function itemSeo(item: GameItem, { contents, drops }: { contents: Convert
     return {
       title: pageTitle(name, 'drop rates and locations', 'drop rates'),
       description: sentences(
-        `${name} drops from ${bestDrop.mouse_name} in ${bestDrop.locations[0]}, at ${article(String(bestDrop.drop_likelihood))} ${bestDrop.drop_likelihood}% drop rate.`,
+        `${name} drops on ${bestDrop.drop_likelihood}% of recorded ${bestDrop.mouse_name} catches ${bestDrop.pooled ? 'across locations' : 'in ' + bestDrop.locations[0]}.`,
         drops.length > 1 ? `Dropped by ${formatNumber(drops.length)} mice.` : null,
       ),
     };
@@ -281,7 +275,10 @@ export function itemJsonLd(
     item.is_tradable ? property('Tradable', 'Yes') : null,
     context.contents.length > 0 ? property('Possible rewards', context.contents.length) : null,
     bestDrop
-      ? property('Best drop rate', `${bestDrop.drop_likelihood}% (${bestDrop.mouse_name}, ${bestDrop.locations[0]})`)
+      ? property(
+          'Best drop rate',
+          `${bestDrop.drop_likelihood}% (${bestDrop.mouse_name}, ${bestDrop.pooled ? 'across locations' : bestDrop.locations[0]})`,
+        )
       : null,
   ].filter(Boolean);
 

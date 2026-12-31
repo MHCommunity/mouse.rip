@@ -133,3 +133,18 @@ test('phone filters stay compact until opened and show an active sort on reload'
   await expect(search).toBeFocused();
   await expect(page).toHaveURL(/\/mice$/);
 });
+
+test('drop tables share one catch count only for matching samples and keep quantities on phones', async ({ page }) => {
+  const drops = page.locator('section:has(> #drops)');
+  await page.goto('/mice/acolyte');
+  await expect(drops).toContainText(/\d+ catches in Acolyte Realm/);
+  await expect(drops.getByRole('columnheader', { name: 'Sample' })).toHaveCount(0);
+  await expect(drops.locator('tbody')).not.toContainText('catches');
+
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/mice/white');
+  await expect(drops.locator('caption')).toContainText('across locations');
+  const flour = drops.getByRole('row').filter({ hasText: 'Packet of Flour' });
+  await expect(flour.getByText('Qty 2–5')).toBeVisible();
+  await expect(flour.locator('.cell-note').filter({ hasText: /catches/ })).toBeVisible();
+});

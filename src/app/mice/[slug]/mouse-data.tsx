@@ -10,7 +10,14 @@ import React from 'react';
 
 import { Link } from '@/components/site-link';
 
-import { CheeseCell, DropFigureHeadings, DropFigures, DropLocations, LocationCell } from '@/components/mhct-cells';
+import {
+  CheeseCell,
+  DropCaption,
+  DropFigureHeadings,
+  DropFigures,
+  DropLocations,
+  LocationCell,
+} from '@/components/mhct-cells';
 import type { AttractionRow, MouseDrop, MouseMapRow } from '@/types';
 import { formatCount, formatNumber } from '@/utils';
 import { SectionHeading } from '@/components/section-heading';
@@ -239,46 +246,60 @@ function MapChips({ rows }: { rows: MouseMapRow[] }) {
   );
 }
 
-function DropsTable({ rows, showLocation }: { rows: MouseDrop[]; showLocation: boolean }) {
+function DropsTable({ rows }: { rows: MouseDrop[] }) {
+  const first = rows[0];
+  const location = first.locations[0];
+  const onePlace = rows.every((row) => !row.pooled && row.locations.length === 1 && row.locations[0] === location);
+  const sharedSample = onePlace && rows.every((row) => row.catches === first.catches);
+
   return (
-    <ScrollTable
-      label="What it drops"
-      rows={rows.length}
-      className="bg-white shadow-xs ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800"
-    >
-      <Table>
-        <TableHeader className="text-left text-xs text-muted-foreground">
-          <tr>
-            <th scope="col" className="px-3 py-2 font-medium sm:px-4">
-              Item
-            </th>
-            {showLocation && (
+    <>
+      {onePlace && (
+        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+          {sharedSample ? formatCount(first.catches, 'catch', 'catches') + ' in ' : 'In '}
+          <LocationCell location={location} />.
+        </p>
+      )}
+      <ScrollTable
+        label="What it drops"
+        rows={rows.length}
+        className="mt-4 bg-white shadow-xs ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800"
+      >
+        <Table>
+          <DropCaption rows={rows} />
+          <TableHeader className="text-left text-xs text-muted-foreground">
+            <tr>
               <th scope="col" className="px-3 py-2 font-medium sm:px-4">
-                Location
+                Item
               </th>
-            )}
-            <DropFigureHeadings />
-          </tr>
-        </TableHeader>
-        <TableBody className="divide-y divide-border">
-          {rows.map((row) => (
-            <tr key={row.id}>
-              <td className="px-3 py-2 align-top sm:px-4">
-                {row.slug ? (
-                  <Link href={`/items/${row.slug}`} className="row-link">
-                    {row.name}
-                  </Link>
-                ) : (
-                  <span className="text-zinc-900 dark:text-white">{row.name}</span>
-                )}
-              </td>
-              {showLocation && <DropLocations locations={row.locations} />}
-              <DropFigures row={row} />
+              {!onePlace && (
+                <th scope="col" className="px-3 py-2 font-medium sm:px-4">
+                  Location
+                </th>
+              )}
+              <DropFigureHeadings showSample={!sharedSample} />
             </tr>
-          ))}
-        </TableBody>
-      </Table>
-    </ScrollTable>
+          </TableHeader>
+          <TableBody className="divide-y divide-border">
+            {rows.map((row) => (
+              <tr key={row.id}>
+                <td className="px-3 py-2 align-top sm:px-4">
+                  {row.slug ? (
+                    <Link href={`/items/${row.slug}`} className="row-link">
+                      {row.name}
+                    </Link>
+                  ) : (
+                    <span className="text-zinc-900 dark:text-white">{row.name}</span>
+                  )}
+                </td>
+                {!onePlace && <DropLocations locations={row.locations} />}
+                <DropFigures row={row} showSample={!sharedSample} />
+              </tr>
+            ))}
+          </TableBody>
+        </Table>
+      </ScrollTable>
+    </>
   );
 }
 
@@ -366,9 +387,6 @@ export function MouseData({
   const stageByCheese = Boolean(onlyLocation && !onlyStage && attractionRows.some((row) => row.stage));
   const cheeses = new Set(attractionRows.map((row) => row.cheese));
   const onlyCheese = cheeses.size === 1 && !stageByCheese ? first.cheese : null;
-  // A mouse caught in one place drops everything there, so the column would repeat on every row.
-  const dropLocations = new Set(drops.flatMap((row) => row.locations));
-  const onlyDropLocation = dropLocations.size === 1 ? drops[0].locations[0] : null;
   const mapRows = maps.slice(0, MAPS_LIMIT);
   // A mouse that's on no current map still lists the retired ones it was on.
   const pastMapsOnly = maps.every((row) => isRetiredMap(row.map));
@@ -477,14 +495,7 @@ export function MouseData({
       ) : (
         <section>
           <SectionHeading id="drops">What it drops</SectionHeading>
-          {onlyDropLocation && (
-            <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-              In <LocationCell location={onlyDropLocation} />.
-            </p>
-          )}
-          <div className="mt-4">
-            <DropsTable rows={drops} showLocation={!onlyDropLocation} />
-          </div>
+          <DropsTable rows={drops} />
         </section>
       )}
 

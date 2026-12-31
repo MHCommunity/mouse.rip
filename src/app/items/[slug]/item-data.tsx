@@ -7,7 +7,7 @@ import { Link } from '@/components/site-link';
 import { areaSources, packListings, openingEffects } from '@/lib/item-records';
 import { researchEnvelopes } from '@/lib/research-assignments';
 import { AssignmentOptions, ResearchSource } from '@/components/research-assignments';
-import { DropFigureHeadings, DropFigures, DropLocations } from '@/components/mhct-cells';
+import { DropCaption, DropFigureHeadings, DropFigures, DropLocations } from '@/components/mhct-cells';
 import type { ConvertibleRow, FoundInConvertible, ItemDropper, MapRelation } from '@/types';
 import { formatCount, formatNumber } from '@/utils';
 import { itemImageUrl } from '@/lib/image-urls';
@@ -36,6 +36,7 @@ function DropsTable({ rows }: { rows: ItemDropper[] }) {
       className="bg-white shadow-xs ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800"
     >
       <table className="w-full text-sm">
+        <DropCaption rows={rows} />
         <thead className="bg-zinc-50 text-left text-xs text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400">
           <tr>
             <th scope="col" className="px-3 py-2 font-medium sm:px-4">

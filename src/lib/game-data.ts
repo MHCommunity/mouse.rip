@@ -246,11 +246,14 @@ export function getConvertibleContents(itemId: number): ConvertibleRow[] {
 
 const getDrops = lazy(() => readJson<Record<string, ItemDropper[]>>('item-drops.json'));
 
-/** The mice that drop a given item (from MHCT), one row each, best first. */
+function withOpenLocations<T extends { locations: string[] }>(row: T) {
+  return { ...row, pooled: row.locations.length > 1, locations: preferOpen(row.locations, (name) => name) };
+}
+
 /** The mice that drop an item, leaving out closed event areas when it drops anywhere else. */
 export function getItemDrops(itemId: number): ItemDropper[] {
   const rows = preferOpen(getDrops()[String(itemId)] ?? [], (row) => row.locations);
-  return rows.map((row) => ({ ...row, locations: preferOpen(row.locations, (name) => name) }));
+  return rows.map(withOpenLocations);
 }
 
 const getSetupLootFile = lazy(() =>
@@ -303,13 +306,9 @@ export function getMouseMaps(mouseId: number): MouseMapRow[] {
 
 const getMouseDropRows = lazy(() => readJson<Record<string, MouseDrop[]>>('mouse-drops.json'));
 
-/** What a mouse drops (from MHCT), one row per item, most likely first. */
 /** What a mouse drops, each with its open locations when it has any. */
 export function getMouseDrops(mouseId: number): MouseDrop[] {
-  return (getMouseDropRows()[String(mouseId)] ?? []).map((row) => ({
-    ...row,
-    locations: preferOpen(row.locations, (name) => name),
-  }));
+  return (getMouseDropRows()[String(mouseId)] ?? []).map(withOpenLocations);
 }
 
 export const getMapPlannerData = lazy(() => readJson<PlannerData>('map-planner.json'));

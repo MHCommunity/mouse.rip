@@ -12,7 +12,7 @@ import {
 } from './game-data';
 import { isOpenNow } from './event-locations';
 import type { DropAt, FarmDrop, FarmingData, FarmingItem } from './item-farming-plan';
-import type { GameItem, LocationLootRow } from '@/types';
+import type { DropSample, GameItem, LocationLootRow } from '@/types';
 
 /** Work something out the first time it's asked for, then reuse it. */
 function lazy<T>(load: () => T): () => T {
@@ -82,10 +82,7 @@ function dropAt(
  * a mouse's locations, except where the location's loot table has that mouse's own rate there.
  */
 export function farmDrops(itemId: number): FarmDrop[] {
-  const rows = new Map<
-    string,
-    { name: string; locations: string[]; drop_likelihood: number; drops_per_catch: number; catches: number }
-  >();
+  const rows = new Map<string, DropSample & { name: string }>();
   for (const row of getItemDrops(itemId))
     rows.set(row.mouse_slug.replaceAll('-', '_'), { ...row, name: row.mouse_name });
   for (const { mouse, name, row } of droppersFromMice().get(itemId) ?? []) {
@@ -102,7 +99,7 @@ export function farmDrops(itemId: number): FarmDrop[] {
       const location = ids.get(name);
       if (!location || !keys.has(location + '|' + mouse)) continue;
       const local = own.get(itemId + '|' + location + '|' + mouse);
-      at.push(local ? dropAt(location, local, false) : dropAt(location, row, row.locations.length > 1));
+      at.push(local ? dropAt(location, local, false) : dropAt(location, row, Boolean(row.pooled)));
     }
     if (at.length) drops.push({ mouse, name: row.name, at });
   }
