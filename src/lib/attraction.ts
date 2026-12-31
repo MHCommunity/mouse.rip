@@ -33,6 +33,8 @@ export function formatAttractionRate(rate: number): string {
 
 /** Charms that change which mice a trap attracts. Power, luck, loot and event charms don't. */
 const ATTRACTION_CHARMS = new Set([
+  'Antiskele Charm',
+  'Artisan Charm',
   'Black Powder Charm',
   'Cherry Charm',
   'Door Guard Charm',
@@ -47,12 +49,15 @@ const ATTRACTION_CHARMS = new Set([
   'Mining Charm',
   "Prospector's Charm",
   'Realm Ripper Charm',
+  'Rift Antiskele Charm',
   'Roof Rack Charm',
+  'Rotten Charm',
   'Scholar Charm',
   'Shattering Charm',
   "Sheriff's Badge Charm",
   'Softserve Charm',
   'Stagnant Charm',
+  'Super Rotten Charm',
   'Super Warpath Archer Charm',
   'Super Warpath Cavalry Charm',
   "Super Warpath Commander's Charm",
