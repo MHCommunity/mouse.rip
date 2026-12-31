@@ -30,14 +30,17 @@ for (const [path, title, section] of [
 test('an unknown page is a 404 with a way back', async ({ page, consoleErrors }) => {
   const response = await page.goto('/mice/not-a-real-mouse');
   expect(response?.status()).toBe(404);
-  await expect(page.getByRole('link', { name: /home/i }).first()).toBeVisible();
+  const main = page.getByRole('main');
+  await expect(main.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/');
+  await main.getByRole('searchbox').fill('glazy');
+  await expect(page.getByRole('dialog').getByRole('option').first()).toContainText('Glazy Mouse');
   // The browser logs the 404 response itself.
   consoleErrors.splice(0);
 });
 
 test('a mouse address typed from its name offers the mouse', async ({ page, consoleErrors }) => {
   await page.goto('/mice/glazy');
-  const suggestions = page.getByRole('region', { name: 'Were you looking for one of these?' });
+  const suggestions = page.getByRole('region', { name: 'Possible matches' });
   const mouse = suggestions.getByRole('link', { name: /Glazy Mouse/ });
   await expect(mouse).toHaveAttribute('href', '/mice/glazed');
   await expect(mouse.locator('img')).toHaveCSS('border-radius', '0px');
@@ -48,7 +51,7 @@ test('a missing page still suggests a mouse if the item index fails', async ({ p
   await page.route('**/data/game-items-search.json', (route) => route.fulfill({ json: { error: 'Unavailable' } }));
   const response = await page.goto('/glazy.html');
   expect(response?.status()).toBe(404);
-  const suggestions = page.getByRole('region', { name: 'Were you looking for one of these?' });
+  const suggestions = page.getByRole('region', { name: 'Possible matches' });
   await expect(suggestions.getByRole('link').first()).toHaveAttribute('href', '/mice/glazed');
   expect(consoleErrors.splice(0)).toEqual([expect.stringContaining('404')]);
 });
@@ -56,7 +59,7 @@ test('a missing page still suggests a mouse if the item index fails', async ({ p
 test('a missing item address preserves a plus sign in the item name', async ({ page, consoleErrors }) => {
   const response = await page.goto('/items/dlu%2B-gift-box.html');
   expect(response?.status()).toBe(404);
-  const suggestions = page.getByRole('region', { name: 'Were you looking for one of these?' });
+  const suggestions = page.getByRole('region', { name: 'Possible matches' });
   await expect(suggestions.getByRole('link').first()).toHaveAttribute('href', '/items/dlu-plus-box-convertible');
   expect(consoleErrors.splice(0)).toEqual([expect.stringContaining('404')]);
 });

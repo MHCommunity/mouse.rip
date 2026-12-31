@@ -18,7 +18,7 @@ export default function PageError({ error }: { error: unknown }) {
 
   return (
     <div className="max-w-2xl">
-      <Heading>Something went wrong on this page</Heading>
+      <Heading>mouse.rip couldn’t load this page</Heading>
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <button type="button" className={buttonVariants()} onClick={() => window.location.reload()}>
           Reload the page

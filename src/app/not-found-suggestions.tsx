@@ -50,7 +50,7 @@ export function NotFoundSuggestions() {
   return (
     <section aria-labelledby="suggestions-heading" className="mt-8">
       <h2 id="suggestions-heading" className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-        Were you looking for one of these?
+        Possible matches
       </h2>
       <ul className="mt-3 grid gap-3 sm:grid-cols-2">
         {suggestions.map((record) => (
