@@ -1132,7 +1132,7 @@ function PlanSection({ result }: { result: Plan }) {
           {result.nights.length > 0 && (
             <p className={clsx('mt-3', mutedClasses)}>
               Full repairs cost 1 <PageLink href={itemPath('meteorite_piece_craft_item')}>Meteorite Piece</PageLink> per
-              point of wall health. Each night ends at Dawn or when the wall falls.
+              point of wall health.
             </p>
           )}
         </>

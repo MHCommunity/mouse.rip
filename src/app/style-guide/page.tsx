@@ -16,7 +16,7 @@ import { Palette } from './palette';
 
 export const metadata = unindexedPageMetadata({
   title: 'Style guide',
-  description: 'The colours, type, spacing, and writing rules mouse.rip uses, with examples of each.',
+  description: 'The colors, type, spacing, and writing rules mouse.rip uses, with examples of each.',
   path: '/style-guide',
 });
 
@@ -70,15 +70,15 @@ export default function StyleGuide() {
             <div className={styles.rule}>
               <Image src="/images/logo.png" width={62} height={62} alt="Faceted gold star" />
               <p>
-                <strong>Keep mouse.rip lowercase.</strong> Use weight 900 and place the gold star on the left. Leave at
-                least half a star of space around the pair. The star can stand alone in a browser tab.
+                Keep mouse.rip lowercase. Use weight 900 and place the gold star on the left. Leave at least half a star
+                of space around the pair. The star can stand alone in a browser tab.
               </p>
             </div>
             <div className={styles.rule}>
               <GameImage src={mouseImageUrl('bark', 'square')} width={70} height={70} alt="Bark Mouse" />
               <p>
-                <strong>Use the game’s own mice.</strong> Pick a square portrait for a list and the full illustration
-                for a profile. Keep the whole mouse in view. Never generate or redraw a mouse to fill a gap.
+                Use the game’s own mice. Pick a square portrait for a list and the full illustration for a profile. Keep
+                the whole mouse in view. Never generate or redraw a mouse to fill a gap.
               </p>
             </div>
             <div className={styles.rule}>
@@ -218,7 +218,7 @@ export default function StyleGuide() {
                 <h3>Choice group and odds</h3>
                 <p>
                   Keep all the options visible when there are only a few. Change the Living Garden stage and the number
-                  of hunts stays put.
+                  of hunts stays the same.
                 </p>
                 <p>
                   Show the percentage beside each bar. Keep the measured sample separate from the number of hunts the
@@ -263,8 +263,8 @@ export default function StyleGuide() {
             <h2>Writing &amp; data</h2>
             <p>
               Write like a hunter answering a friend. Keep the game’s spelling, including SUPER|brie+. Skip
-              introductions, status dots, and little labels above headings. In a list of three or more, put a comma
-              before “and” or “or”.
+              introductions, status dots, and little labels above headings. Separate facts on one line with a comma or
+              parentheses instead of a middle dot. In a list of three or more, put a comma before “and” or “or”.
             </p>
             <dl className={styles.copy}>
               <div>

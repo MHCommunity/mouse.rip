@@ -952,10 +952,7 @@ function Results({
             : byRate
               ? 'Ranked by catch rate, the share of the mice you attract that you catch.'
               : 'Ranked by catches per hunt, including attraction.'}
-        {tied > 1 &&
-          (tied === results.length
-            ? ' All listed setups tie, so use any of them.'
-            : ` The top ${formatNumber(tied)} tie, so use any of them.`)}
+        {tied > 1 && (tied === results.length ? ' All listed setups tie.' : ` The top ${formatNumber(tied)} tie.`)}
       </p>
       <ol className="space-y-2">
         {results.slice(0, shown).map((result, index) => {
@@ -1065,7 +1062,7 @@ function CharmComparison({
   );
   const unit =
     goal.kind === 'gold' || goal.kind === 'points'
-      ? goal.kind + ' per hunt'
+      ? (goal.kind === 'gold' ? 'Gold' : 'Points') + ' per hunt'
       : goal.kind === 'mouse'
         ? 'Target catches per hunt'
         : goal.kind === 'catchRate'

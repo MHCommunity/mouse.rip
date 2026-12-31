@@ -608,7 +608,7 @@ function Headline({ result, target }: { result: Plan; target: number }) {
             <strong className={strongClasses}>
               {ELEMENT_NAME[stall.element]} stops rising at {stall.level}
             </strong>
-            . This setup can’t raise {stall.element} to 100% at this rate.
+            .
           </p>
         ))}
         <p className="mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400">
@@ -858,7 +858,7 @@ function PhaseTable({ phases, condenser }: { phases: Phases; condenser: boolean 
             <PageLink href={mousePath(group.boss)}>{group.bossName}</PageLink>
           </React.Fragment>
         ))}
-        . If you attract nothing, you lose 3%. The other element drops 3% on a catch, 2% on a miss and 3% on an empty
+        . If you attract nothing, you lose 3%. The other element drops 3% on a catch, 2% on a miss, and 3% on an empty
         hunt. A lit Fire Bowl stops Dragonvine hunts from losing intensity.
       </p>
       <TableRegion label="Catch rate by phase" className="mt-4">

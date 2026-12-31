@@ -37,7 +37,7 @@ export const fieldTools = [
   },
   { href: '/best-setup', name: 'Best setup', detail: 'Compare your traps' },
   { href: '/minlucks', name: 'Minlucks', detail: 'Luck needed per mouse' },
-  { href: '/map-planner', name: 'Map planner', detail: 'Group clues by location' },
+  { href: '/map-planner', name: 'Map planner', detail: 'Where to hunt the mice on a map' },
   {
     href: '/rank-up-calculator',
     name: 'Rank-up calculator',

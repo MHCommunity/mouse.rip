@@ -10,7 +10,7 @@ import { ogCard, pageMetadata } from '@/seo';
 import { LocationDirectory, LocationDirectoryFromUrl } from './location-directory';
 
 const description =
-  'Find MouseHunt locations by region, mouse, or loot. Check which cheese to use, compare minlucks, and plan a hunt.';
+  'Find MouseHunt locations by region, mouse, or loot. Check which cheese to use and compare minlucks.';
 export const metadata = pageMetadata({
   title: 'MouseHunt Locations by Region',
   path: '/locations',

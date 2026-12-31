@@ -10,7 +10,7 @@ Import the subpaths you need. There is no default entry point.
 
 ## One mouse
 
-You only need the trap's effectiveness, power and luck, plus the mouse's power. Pass effectiveness as a multiplier (1 for 100%). The catch rate is a fraction from 0 to 1.
+You only need the trap's effectiveness, power, and luck, plus the mouse's power. Pass effectiveness as a multiplier (1 for 100%). The catch rate is a fraction from 0 to 1.
 
 ```js
 import { catchRate, minluck } from 'mousehunt-catch-rate/engine';
@@ -23,7 +23,7 @@ console.log(minluck(1, 1900)); // 31
 
 ## Compare two traps in the Meadow
 
-For a location estimate, supply the mice, attraction rates and equipment stats. The package makes no network requests. Download the [mouse.rip catalog](https://mouse.rip/data/catch-rate.json) once and reuse it across calculations.
+For a location estimate, supply the mice, attraction rates, and equipment stats. The package makes no network requests. Download the [mouse.rip catalog](https://mouse.rip/data/catch-rate.json) once and reuse it across calculations.
 
 ```sh
 curl -fsS https://mouse.rip/data/catch-rate.json -o catch-rate.json
@@ -64,23 +64,23 @@ const ranked = bestSetups(setup, catalog, gear, { kind: 'catches' });
 console.table(ranked.map(({ weapon, catches, catchRate }) => ({ weapon, catches, catchRate })));
 ```
 
-A trap can catch a larger share of the mice it attracts and still bring in fewer mice per hunt. Rank by `catches` for expected catches per 100 hunts, or by `catchRate` for the fraction of attracted mice caught. Other goals are `points`, `gold` and `{ kind: 'mouse', mouse: 'white' }`.
+A trap can catch a larger share of the mice it attracts and still bring in fewer mice per hunt. Rank by `catches` for expected catches per 100 hunts, or by `catchRate` for the fraction of attracted mice caught. Other goals are `points`, `gold`, and `{ kind: 'mouse', mouse: 'white' }`.
 
-Use the catalog's type IDs for equipment, cheese and mice. An empty `charms` list keeps the current charm. For large searches the engine tries additional charms on the strongest weapon and base pairs. Without matching equipment or population data, `estimate` returns `undefined` and `bestSetups` can return an empty list.
+Use the catalog's type IDs for equipment, cheese, and mice. An empty `charms` list keeps the current charm. For large searches the engine tries additional charms on the strongest weapon and base pairs. Without matching equipment or population data, `estimate` returns `undefined` and `bestSetups` can return an empty list.
 
 ## Modules
 
-| Import path                       | Contents                                                    |
-| --------------------------------- | ----------------------------------------------------------- |
-| `mousehunt-catch-rate/engine`     | Catch formula, trap stats, estimates and the `Setup` type   |
-| `mousehunt-catch-rate/data`       | `buildCatalog`, `RawCatchRateData` and `Catalog`            |
-| `mousehunt-catch-rate/best-setup` | Setup rankings, charm comparisons, scoring and tie handling |
-| `mousehunt-catch-rate/bonuses`    | Aura and codex bonuses                                      |
-| `mousehunt-catch-rate/special`    | Equipment sets, cheese attraction and special cases         |
-| `mousehunt-catch-rate/stages`     | Iceberg stage selection for different bases                 |
+| Import path                       | Contents                                                     |
+| --------------------------------- | ------------------------------------------------------------ |
+| `mousehunt-catch-rate/engine`     | Catch formula, trap stats, estimates, and the `Setup` type   |
+| `mousehunt-catch-rate/data`       | `buildCatalog`, `RawCatchRateData`, and `Catalog`            |
+| `mousehunt-catch-rate/best-setup` | Setup rankings, charm comparisons, scoring, and tie handling |
+| `mousehunt-catch-rate/bonuses`    | Aura and codex bonuses                                       |
+| `mousehunt-catch-rate/special`    | Equipment sets, cheese attraction, and special cases         |
+| `mousehunt-catch-rate/stages`     | Iceberg stage selection for different bases                  |
 
 ## Credits
 
-The calculations build on the community's catch formula by mmalks, tsitu's MH-Tools and MouseHunt Improved. The catalog uses attraction data from MHCT and MH-Tools. Estimates depend on the supplied data and bonuses.
+The calculations build on the community's catch formula by mmalks, tsitu's MH-Tools, and MouseHunt Improved. The catalog uses attraction data from MHCT and MH-Tools. Estimates depend on the supplied data and bonuses.
 
 [MIT license](LICENSE.md)
