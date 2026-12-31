@@ -9,7 +9,8 @@ import type { Goal } from './best-setup';
 import type { OwnedItems } from './camp';
 import type { Catalog } from './data';
 import type { Setup } from './engine';
-import { setupFromParams, setupToParams } from './options';
+import { setupFromParams } from './options';
+import { estimateParams, readPin, sameHunt } from './objective';
 
 /** The three lists a hunter owns, with the link parameter that carries each (own_weapons=a,b&own_bases=…). */
 export const OWNED_KINDS = [
@@ -101,6 +102,7 @@ export interface Settings {
   goal: Goal;
   tryCharms: boolean;
   bis?: boolean;
+  pin?: Setup;
 }
 
 /** Every goal but "catches" (the default, left out of a link) and one mouse (which a link names with target=). */
@@ -118,17 +120,20 @@ export function goalFromParams(params: URLSearchParams): Goal {
 }
 
 export function settingsFromParams(params: URLSearchParams): Settings {
+  const setup = { ...setupFromParams(params), manual: undefined };
+  const pin = readPin(params);
   return {
-    setup: { ...setupFromParams(params), manual: undefined },
+    setup,
+    ...(pin && sameHunt(pin, setup) && { pin }),
     goal: goalFromParams(params),
     bis: params.get('bis') === '1',
     tryCharms: params.get('try_charms') === '1',
   };
 }
 
-export function settingsToParams({ setup, goal, tryCharms, bis }: Settings): URLSearchParams {
+export function settingsToParams({ setup, goal, tryCharms, bis, pin }: Settings): URLSearchParams {
   // The weapon and base are what Best Setup finds, so they don't go in its link.
-  const params = setupToParams({ ...setup, weapon: '', base: '' });
+  const params = estimateParams({ ...setup, weapon: '', base: '' }, null, pin);
   if (goal.kind === 'mouse') params.set('target', goal.mouse);
   else if (goal.kind !== 'catches') params.set('aim', goal.kind);
   if (bis) params.set('bis', '1');

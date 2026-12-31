@@ -8,6 +8,9 @@ import { SavedPicker } from '@/components/field-guide/saved-setups';
 import { AddGear } from './add-gear';
 import { itemAbbreviations } from '@/lib/item-abbreviations';
 import { normalizeSearchText } from '@/lib/normalize-search-text';
+import { TargetPicker } from '../catch-rate-estimator/target-picker';
+import { estimateParams, sameHunt, catchAdvice, missingTarget, catchesPer100 } from '@/lib/catch-rate/objective';
+import { encounterRequirement } from '@/lib/encounter';
 import { percent } from '@/lib/catch-rate/share';
 import { Bonuses } from '../catch-rate-estimator/bonuses';
 import { TrapStats } from '@/components/trap-stat';
@@ -58,9 +61,8 @@ import {
   cheeseType,
   overlayOnSaved,
   setupFromParams,
-  setupToParams,
 } from '@/lib/catch-rate/options';
-import { itemImageUrl, mouseImageUrl } from '@/lib/image-urls';
+import { itemImageUrl } from '@/lib/image-urls';
 import { formatCount, formatNumber } from '@/utils';
 
 import {
@@ -107,14 +109,16 @@ export function BestSetupFromUrl() {
   const storedSetup = useSaved(SETUP_KEY);
   const storedOwned = useSaved(OWNED_KEY);
   const link = new URLSearchParams(params.toString());
-  const linked = link.has('location');
+  const linked = link.has('location') || link.has('aim') || link.has('target');
   const ready = storedSetup !== null && storedOwned !== null;
   // A link that names only the place (a location page's "Best setup here") keeps the hunter's charm, shield and
   // bonuses; the tool's own links always carry a cheese. A link from elsewhere on the site that does name a
   // cheese, such as a mouse page's, asks for the same with keep=1.
   const keepsSettings = linked && ready && (!link.has('cheese') || link.get('keep') === '1');
+  const merged = keepsSettings ? overlayOnSaved(storedSetup, link) : link;
+  if (link.has('aim') && !link.has('target')) merged.delete('target');
   const initial = linked
-    ? settingsFromParams(keepsSettings ? overlayOnSaved(storedSetup, link) : link)
+    ? settingsFromParams(merged)
     : ready && storedSetup
       ? settingsFromParams(new URLSearchParams(storedSetup))
       : undefined;
@@ -128,6 +132,7 @@ export function BestSetupFromUrl() {
     <BestSetup
       key={ready ? 'ready' : 'server'}
       initial={initial}
+      inheritedCharm={keepsSettings && link.has('target') && !link.has('charm')}
       linkedItems={linkedItems}
       saved={saved}
       syncUrl={ready}
@@ -144,11 +149,13 @@ interface Undo {
 
 export function BestSetup({
   initial,
+  inheritedCharm,
   linkedItems,
   saved,
   syncUrl,
 }: {
   initial?: Settings;
+  inheritedCharm?: boolean;
   linkedItems?: OwnedItems | null;
   saved?: ReturnType<typeof parseOwned>;
   syncUrl: boolean;
@@ -156,7 +163,7 @@ export function BestSetup({
   const { data: catalog, failed, retry } = useCatchRateCatalog();
   // Keep the original link across address cleanup and retries. Don't replace saved items until
   // the catalog confirms the link has at least one usable weapon and base.
-  const [opening] = useState({ initial, linkedItems, saved });
+  const [opening] = useState({ initial, inheritedCharm, linkedItems, saved });
   useEffect(() => {
     if (!syncUrl) return;
     const url = new URL(window.location.href);
@@ -179,7 +186,13 @@ export function BestSetup({
           Couldn’t match a weapon and base from this link. Your item list hasn’t changed.
         </p>
       )}
-      <LoadedSetup catalog={catalog} initial={opening.initial} linked={usable} saved={opening.saved} />
+      <LoadedSetup
+        catalog={catalog}
+        initial={opening.initial}
+        inheritedCharm={opening.inheritedCharm}
+        linked={usable}
+        saved={opening.saved}
+      />
     </>
   );
 }
@@ -187,17 +200,24 @@ export function BestSetup({
 function LoadedSetup({
   catalog,
   initial,
+  inheritedCharm,
   linked,
   saved,
 }: {
   catalog: Catalog;
   initial?: Settings;
+  inheritedCharm?: boolean;
   linked?: OwnedItems | null;
   saved?: ReturnType<typeof parseOwned>;
 }) {
-  const [settings, setSettings] = useState<Settings>(
-    initial ?? { setup: { ...EMPTY_SETUP }, goal: { kind: 'catches' }, tryCharms: false },
-  );
+  const [settings, setSettings] = useState<Settings>(() => {
+    if (!initial) return { setup: { ...EMPTY_SETUP }, goal: { kind: 'catches' }, tryCharms: false };
+    if (inheritedCharm && initial.goal.kind === 'mouse') {
+      const setup = applyChanges(catalog, initial.setup, {});
+      return { ...initial, setup: setupForTarget(setup, catalog, initial.goal.mouse) ?? setup };
+    }
+    return initial;
+  });
   // The hunter's ticked items, and whether the search is down to them. The two are kept apart so that looking at
   // every item and coming back doesn't cost them the list.
   const [items, setItems] = useState<OwnedItems>(linked ?? saved?.items ?? NO_ITEMS);
@@ -217,14 +237,8 @@ function LoadedSetup({
   // settings change and not on every render (each address update re-renders this).
   const complete = useMemo(() => {
     if (!settings.setup.location) return settings;
-    let setup = applyChanges(catalog, settings.setup, {});
-    let goal = settings.goal;
-    if (goal.kind === 'mouse') {
-      const match = setupForTarget(setup, catalog, goal.mouse);
-      if (match) setup = match;
-      else goal = { kind: 'catches' };
-    }
-    return { ...settings, setup, goal };
+    const setup = applyChanges(catalog, settings.setup, {});
+    return { ...settings, setup };
   }, [catalog, settings]);
 
   useSavedQuery(SETUP_KEY, settingsToParams(complete).toString());
@@ -301,23 +315,24 @@ function BestSetupForm({
     const location = catalog.locationName.get(saved.location);
     if (location && hasTrap(saved)) return { setup: saved, location };
   }, [catalog, lastEstimate]);
-  const setSetup = (next: Setup) => {
-    const population = findPopulation(next, catalog);
-    // A target mouse that isn't attracted here any more falls back to most catches.
-    const losesTarget = goal.kind === 'mouse' && !population?.mice.some((mouse) => mouse.type === goal.mouse);
-    onChange({ ...settings, setup: next, goal: losesTarget ? { kind: 'catches' } : goal });
-  };
+  const setSetup = (next: Setup) =>
+    onChange({
+      ...settings,
+      setup: next,
+      pin: settings.pin && sameHunt(next, settings.pin) ? settings.pin : undefined,
+    });
   const setExtra = <K extends keyof Extras>(key: K, value: Extras[K]) =>
     setSetup({ ...setup, extras: { ...setup.extras, [key]: value } });
 
   const inventory = useMemo(() => {
     const known = (list: string[], map: Map<string, unknown>) => [...new Set(list)].filter((type) => map.has(type));
     return {
+      preferred: { weapons: new Set(items.weapons), bases: new Set(items.bases) },
       weapons: owned ? known(owned.weapons, catalog.weapons) : [...catalog.weapons.keys()],
       bases: owned ? known(owned.bases, catalog.bases) : [...catalog.bases.keys()],
       charms: owned ? known(owned.charms, catalog.charms) : [...catalog.charms.keys()],
     };
-  }, [catalog, owned]);
+  }, [catalog, owned, items]);
   const candidates = useMemo(() => (tryCharms ? inventory : { ...inventory, charms: [] }), [tryCharms, inventory]);
   const pairs = inventory.weapons.length * inventory.bases.length;
   const trials = charmTrialCount(inventory);
@@ -347,9 +362,20 @@ function BestSetupForm({
     return () => controller.abort();
   }, [wanted, catalog, searchable]);
   const searching = searchable && found?.wanted !== wanted;
-  // Until the new search is in, the last one's results stay up, dimmed.
-  const searched = searchable && found ? found.wanted : wanted;
-  const results = searchable && found ? found.results : [];
+  const results = searchable && found?.wanted === wanted ? found.results : [];
+  const target = goal.kind === 'mouse' ? goal.mouse : '';
+  const name = catalog.mice.get(target)?.name ?? 'the target';
+  const problem = !population
+    ? 'No attraction data for this cheese here'
+    : !pairs
+      ? 'No weapons or bases to try'
+      : target && !population.mice.some((row) => row.type === target)
+        ? missingTarget(catalog, target)
+        : target
+          ? `No tested setup can catch ${name}. ${catchAdvice(catalog, target, setup)}`
+          : goal.kind === 'gold' || goal.kind === 'points'
+            ? `No tested setup earns ${goal.kind} here.`
+            : 'No tested setup can catch these mice. Try a different weapon or charm.';
 
   return (
     <div className={styles.layout}>
@@ -432,7 +458,7 @@ function BestSetupForm({
                 role="radio"
                 aria-checked={goal.kind === kind}
                 tabIndex={goal.kind === kind ? 0 : -1}
-                disabled={kind === 'mouse' && !population}
+                disabled={kind === 'mouse' && !population && goal.kind !== 'mouse'}
                 onClick={() =>
                   onChange({
                     ...settings,
@@ -455,20 +481,19 @@ function BestSetupForm({
               </button>
             ))}
           </div>
-          {goal.kind === 'mouse' && population && (
-            <ItemPicker
+          {goal.kind === 'mouse' && (
+            <TargetPicker
               label="Mouse"
-              required
+              catalog={catalog}
               value={goal.mouse}
-              onChange={(mouse) => onChange({ ...settings, goal: { kind: 'mouse', mouse } })}
-              options={population.mice
-                .map(({ type }) => ({
-                  value: type,
-                  name: catalog.mice.get(type)?.name ?? type,
-                  image: mouseImageUrl(type),
-                }))
-                .sort((a, b) => a.name.localeCompare(b.name))}
+              population={population}
+              onChange={(mouse) =>
+                onChange({ ...settings, goal: mouse ? { kind: 'mouse', mouse } : { kind: 'catches' } })
+              }
             />
+          )}
+          {goal.kind === 'gold' && (
+            <p className={hintClasses}>Gold from catches before bait and charm costs. Excludes loot.</p>
           )}
           <Toggle checked={bis} onChange={(next) => onChange({ ...settings, bis: next })}>
             Show only the best setup for each power type
@@ -574,26 +599,35 @@ function BestSetupForm({
       >
         <EditSetup catalog={catalog} setup={setup} />
         <Announce>
-          {results.length > 0
-            ? `Best setup: ${catalog.weapons.get(results[0].weapon)?.name ?? 'a weapon'} with ${
-                catalog.bases.get(results[0].base)?.name ?? 'a base'
-              }${results[0].charm ? ` and ${catalog.charms.get(results[0].charm)?.name ?? 'a charm'}` : ''}. ${formatNumber(results.length)} setups ranked.`
-            : population && !searching
-              ? bis
-                ? 'No matching setup.'
-                : 'No weapons or bases to try.'
-              : ''}
+          {searching || !setup.location
+            ? ''
+            : results[0]
+              ? `${tiedForBest(results, goal) > 1 ? 'Tied for best' : 'Best setup'}${target ? ' for ' + name : ''}: ${catalog.weapons.get(results[0].weapon)?.name} with ${catalog.bases.get(results[0].base)?.name}${results[0].charm ? ' and ' + catalog.charms.get(results[0].charm)?.name : ''}. ${pillLabel(results[0], goal)}. ${formatNumber(results.length)} setups ranked.`
+              : problem.endsWith('.')
+                ? problem
+                : problem + '.'}
         </Announce>
         {!setup.location ? (
           <Examples catalog={catalog} setup={setup} rank onChange={setSetup} />
-        ) : searching && results.length === 0 ? (
+        ) : searching ? (
           <p className="text-sm text-(--muted)">Ranking setups…</p>
         ) : (
           <Results
             catalog={catalog}
-            setup={searched.setup}
-            goal={searched.goal}
-            bis={searched.bis}
+            setup={setup}
+            goal={goal}
+            bis={bis}
+            pin={settings.pin}
+            problem={problem}
+            emptyGear={!pairs}
+            onIncludeAll={
+              mineOnly
+                ? () => {
+                    onMineOnly(false);
+                    document.getElementById('results')?.focus();
+                  }
+                : undefined
+            }
             results={results}
             charms={inventory.charms}
             hasPopulation={Boolean(population)}
@@ -871,7 +905,8 @@ function pillLabel(result: RankedSetup, goal: Goal) {
   if (goal.kind === 'points' || goal.kind === 'gold')
     return `${formatNumber(shownScore(result, goal))} ${goal.kind} per hunt`;
   if (goal.kind === 'catchRate') return `${percent(shownScore(result, goal))} catch rate`;
-  return `${percent(shownScore(result, goal), goal.kind === 'mouse' ? 2 : 1)} catches per hunt`;
+  if (goal.kind === 'mouse') return `${percent(result.target!.catches, 2)} per hunt`;
+  return `${percent(shownScore(result, goal))} catches per hunt`;
 }
 
 function resultRate(result: RankedSetup, goal: Goal) {
@@ -886,6 +921,10 @@ function Results({
   results,
   charms,
   hasPopulation,
+  problem,
+  emptyGear,
+  onIncludeAll,
+  pin,
   cheese,
   charmsWithData,
   onCharm,
@@ -898,6 +937,10 @@ function Results({
   bis: boolean;
   charms: string[];
   hasPopulation: boolean;
+  problem: string;
+  emptyGear: boolean;
+  onIncludeAll?: () => void;
+  pin?: Setup;
   cheese: string;
   /** Charms that have their own attraction data for this location and cheese. */
   charmsWithData: string[];
@@ -917,12 +960,13 @@ function Results({
   if (results.length === 0) {
     return (
       <div className="rounded-2xl border border-dashed border-zinc-300 p-8 text-center dark:border-zinc-700">
-        <p className="text-base font-medium text-zinc-900 dark:text-white">
-          {bis ? 'No matching setup' : 'No weapons or bases to try'}
-        </p>
-        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-          {bis ? 'Try a different charm or goal.' : 'Add a weapon and a base under Your items.'}
-        </p>
+        <p className="text-base font-medium text-zinc-900 dark:text-white">{problem}</p>
+        {emptyGear && <p className="mt-1 text-sm text-(--muted)">Add a weapon and a base under Your items.</p>}
+        {onIncludeAll && (
+          <button type="button" className={styles.compare} onClick={onIncludeAll}>
+            Include unowned equipment
+          </button>
+        )}
       </div>
     );
   }
@@ -951,11 +995,16 @@ function Results({
             : byRate
               ? 'Ranked by catch rate, the share of the mice you attract that you catch.'
               : 'Ranked by catches per hunt, including attraction.'}
+        {goal.kind === 'mouse' && encounterRequirement(goal.mouse) && ' ' + encounterRequirement(goal.mouse)}
         {tied > 1 && (tied === results.length ? ' All listed setups tie.' : ` The top ${formatNumber(tied)} tie.`)}
       </p>
       <ol className="space-y-2">
         {results.slice(0, shown).map((result, index) => {
-          const link = setupToParams({ ...setup, weapon: result.weapon, base: result.base, charm: result.charm });
+          const link = estimateParams(
+            { ...setup, weapon: result.weapon, base: result.base, charm: result.charm },
+            goal.kind === 'mouse' ? goal.mouse : null,
+            pin,
+          );
           const key = `${result.weapon}|${result.base}|${result.charm}`;
           // The number the list is ranked and its ties are counted on, so rows that tie read the same.
           const amount = earnings
@@ -984,14 +1033,24 @@ function Results({
               </div>
               <div className={styles.points}>
                 <p>
-                  <strong>{earnings ? formatNumber(Number(amount)) : amount}</strong>
-                  {earnings ? heading : byRate ? 'catch rate' : 'catches per hunt'}
-                  <span className="block">
-                    {byRate ? `${percent(shownScore(result, CATCHES))} catches per hunt` : `${rate} catch rate`}
-                  </span>
+                  {result.target ? (
+                    <>
+                      <strong>{catchesPer100(result.target.catches)}</strong> per 100 hunts
+                      <span className="block">{percent(result.target.attraction, 2)} attraction per hunt</span>
+                      <span className="block">{rate} catch if attracted</span>
+                    </>
+                  ) : (
+                    <>
+                      <strong>{earnings ? formatNumber(Number(amount)) : amount}</strong>
+                      {earnings ? heading : byRate ? 'catch rate' : 'catches per hunt'}
+                      <span className="block">
+                        {byRate ? `${percent(shownScore(result, CATCHES))} catches per hunt` : `${rate} catch rate`}
+                      </span>
+                    </>
+                  )}
                 </p>
                 <Link href={`/catch-rate-estimator?${link.toString()}`} className={styles.compare}>
-                  See each mouse
+                  {pin && goal.kind === 'mouse' ? 'Compare setups' : 'See each mouse'}
                 </Link>
                 {(charms.length > 0 || result.charm) && (
                   <button

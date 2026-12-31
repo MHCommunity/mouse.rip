@@ -360,8 +360,11 @@ test('"Your items" counts only the items the game data has', async ({ page }) =>
 
 test('the saved search and address match the resolved stage, cheese and target', async ({ page }) => {
   await page.goto('/best-setup?location=fort_rox&stage=missing&cheese=missing&target=missing#results');
-  await expect(page.getByRole('radio', { name: /Most catches/ })).toBeChecked();
-  await expect(page).not.toHaveURL(/missing|target=/);
+  await expect(page.getByRole('radio', { name: 'One mouse' })).toBeChecked();
+  await expect(page.locator('#results')).toContainText('This mouse isn’t in the game data');
+  await expect(page).not.toHaveURL(/(stage|cheese)=missing/);
+  await page.getByRole('radio', { name: /Most catches/ }).click();
+  await expect(page).not.toHaveURL(/target=/);
   const address = new URL(page.url());
   expect(address.hash).toBe('#results');
   expect(address.searchParams.get('cheese')).toBeTruthy();

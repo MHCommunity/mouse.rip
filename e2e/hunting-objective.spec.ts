@@ -1,0 +1,65 @@
+import { expect, test } from './fixtures';
+
+const acolyte = 'location=acolyte_realm&cheese=runic_cheese&target=acolyte';
+const deathbot = 'weapon=mouse_deathbot_weapon&base=stone_base';
+
+test('a named hunt survives gear changes, ranking, comparison and a shared link', async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/mice/acolyte');
+  await page.getByRole('link', { name: 'Your catch rate there' }).click();
+  await page.getByRole('button', { name: 'Use the best weapon and base' }).click();
+  const results = page.locator('#results');
+  await expect(results.getByRole('heading', { name: 'Acolyte Mouse' })).toBeVisible();
+  await expect(results.locator('dd')).toHaveText(['8.30', '8.30%', '100%', '98.3%', '100%']);
+  await expect(page.getByRole('link', { name: /See results .*8.30% per hunt/ })).toBeVisible();
+  await page.getByRole('checkbox', { name: 'Golden Shield' }).uncheck();
+  await expect(page).toHaveURL(/target=acolyte/);
+  await page.getByRole('link', { name: /Rank setups/ }).click();
+  await expect(page.getByRole('radio', { name: 'One mouse' })).toBeChecked();
+  await expect(results.locator('ol > li').first()).toContainText('8.30');
+  await page.getByRole('link', { name: 'Compare setups' }).first().click();
+  await expect(page.getByRole('combobox', { name: 'Target mouse' })).toHaveValue('Acolyte Mouse');
+  await page.getByRole('combobox', { name: 'Weapon', exact: true }).fill('Mouse DeathBot');
+  await page.getByRole('option', { name: /^Mouse DeathBot/ }).click();
+  await expect(results).toContainText('-8.30 vs. pinned');
+  await expect(results).toContainText('Try a Forgotten weapon');
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.getByRole('button', { name: 'Share both setups' }).click();
+  await expect(page.getByText('Link copied')).toBeVisible();
+  const shared = await page.evaluate(() => navigator.clipboard.readText());
+  expect(shared).toContain('target=acolyte');
+  expect(shared).toContain('pin=');
+  expect(shared).not.toContain('own_');
+  await page.goto(
+    '/catch-rate-estimator?location=meadow&cheese=cheddar_cheese&type=physical&power=5000&luck=20&target=white',
+  );
+  await expect(page.getByRole('combobox', { name: 'Target mouse' })).toHaveValue('White Mouse');
+  await page.goto(shared);
+  await expect(results).toContainText('-8.30 vs. pinned');
+  await expect(page.getByRole('checkbox', { name: 'Golden Shield' })).not.toBeChecked();
+  await page.getByRole('button', { name: 'Restore pinned setup' }).click();
+  await expect(results.locator('dd').first()).toHaveText('8.30');
+});
+
+test('zeroes never win, including in the power type view', async ({ page }) => {
+  await page.goto('/best-setup?' + acolyte + '&weapons=mouse_deathbot_weapon&bases=stone_base');
+  const results = page.locator('#results');
+  await expect(results).toContainText('No tested setup can catch Acolyte Mouse. Try a Forgotten weapon.');
+  await expect(results.locator('ol')).toHaveCount(0);
+  await page.getByLabel(/Show only the best setup/).check();
+  await expect(results.getByRole('button', { name: 'Include unowned equipment' })).toBeVisible();
+  await results.getByRole('button', { name: 'Include unowned equipment' }).click();
+  await expect(results.locator('ol > li').first()).toContainText('8.30');
+  await expect(results).toContainText('100% catch if attracted');
+});
+
+test('incompatible hunts keep the target until explicitly cleared', async ({ page }) => {
+  await page.goto('/catch-rate-estimator?' + acolyte + '&' + deathbot);
+  await page.getByRole('combobox', { name: 'Location', exact: true }).fill('Meadow');
+  await page.getByRole('option', { name: 'Meadow', exact: true }).click();
+  await expect(page.locator('#results')).toContainText('Acolyte Mouse isn’t in this hunt’s sample');
+  await expect(page).toHaveURL(/target=acolyte/);
+  await page.getByRole('combobox', { name: 'Target mouse' }).click();
+  await page.getByRole('option', { name: 'All mice' }).click();
+  await expect(page).not.toHaveURL(/target=/);
+});
