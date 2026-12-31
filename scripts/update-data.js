@@ -3,6 +3,7 @@ import path from 'node:path';
 
 import chestAliases from '../src/data/chest-aliases.json' with { type: 'json' };
 import { buildCatchRateData } from './catch-rate-data.js';
+import { extraDataFiles } from './update-extra-data.js';
 import { preferOpen } from '../src/lib/event-locations.ts';
 import { minluck } from '../src/lib/catch-rate/engine.ts';
 import { TRAP_ART_RULE } from '../src/lib/trap-art.ts';
@@ -388,6 +389,8 @@ const updateDataFiles = async () => {
   }
 
   await updateRelationalData(gameItems, mice);
+  // Map groups, Library assignments, M400 locations, and power type mastery, by mouse id.
+  for (const [file, data] of Object.entries(await extraDataFiles(mice, fetchJson))) stage(file, data);
   flushPendingFiles();
 };
 
