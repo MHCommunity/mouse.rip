@@ -4,13 +4,9 @@
 [![Build Status](https://github.com/MHCommunity/mouse.rip/actions/workflows/lint.yml/badge.svg)](https://github.com/MHCommunity/mouse.rip/actions/workflows/lint.yml)
 [![Discord](https://img.shields.io/badge/mousehunt-discord-blue)](https://discord.gg/mousehunt)
 
-## About
-
-Hunters use [mouse.rip](https://mouse.rip) to look up mice and items, compare traps, and plan hunts.
+Look up mice and items, compare traps, and plan hunts on [mouse.rip](https://mouse.rip).
 
 ## Getting started
-
-Clone the project and open its directory.
 
 ```bash
   git clone https://github.com/MHCommunity/mouse.rip.git mouse-rip
@@ -20,7 +16,7 @@ Clone the project and open its directory.
   cd mouse-rip
 ```
 
-Use [Bun](https://bun.sh/) to install dependencies and start the development server.
+Start the development server with [Bun](https://bun.sh/).
 
 ```bash
   bun install
@@ -30,15 +26,15 @@ Use [Bun](https://bun.sh/) to install dependencies and start the development ser
   bun run dev
 ```
 
-The site runs at `http://localhost:3000` and reloads when you make changes.
+Open `http://localhost:3000`.
 
-Run the linters, formatting checks, TypeScript checks, unit tests, and catch rate package checks.
+Check lint, formatting, types, unit tests, and the catch rate package.
 
 ```bash
   bun run check
 ```
 
-Use `bun run format` to apply formatting and `bun run build` to verify production page generation.
+Run `bun run format` to apply formatting and `bun run build` to generate production pages.
 
 For custom social cards on mouse, item, group, location, and tool pages, set `OG_CARD_SECRET` to the same long random string at build time and in the deployed Worker. If you deploy from your own machine, `.env.local` covers both. The `/og/card` route only draws cards for signed links. Without a secret, production pages use the site-wide card and `bun run dev` signs links with a development key.
 
