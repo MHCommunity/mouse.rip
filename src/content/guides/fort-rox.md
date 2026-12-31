@@ -3,7 +3,7 @@
 1. Buy the Fort Rox Battle Summons in Claw Shot City and travel to Fort Rox.
 2. Hunt the day with a Law trap until you have 50 Meteorite Pieces, and build the wall.
 3. Defend with Crescent Cheese. Use Shadow for Twilight and Midnight, then Arcane from Pitch on. On a budget, [ACRONYM](/items/acronym-weapon) works all night.
-4. Come back early, buy the Basic Ballista, and keep buying upgrades, the Ballista and Cannon before the wall.
+4. Retreat early for the Basic Ballista. Upgrade the Ballista and Cannon before the wall.
 5. Once you can survive to Dawn, collect Dawn Dust and spend it on what you need: Queso Canyon access, the Droid Archmagus and Interdimensional Crossbow, or a portal to the Heart of the Meteor.
 6. Catch the Heart of the Meteor for the Meteoric Core Fragments and build the Meteor Prison Core Trap.
 
@@ -53,11 +53,11 @@ You can only buy upgrades during the day, but you can open the upgrade panel any
 - The Moat takes 1, 2, or 3 points off every hit your wall takes.
 - The wall sets how much damage you can take before the night ends.
 
-The Basic Ballista costs a single Howlite, and without it the weremice are twice as strong, so buy it the first time you come back from a night. Upgrade the Ballista and Cannon before the wall. Catching more mice saves wall health and earns you Howlite and Bloodstone for the other upgrades. The [Fort Rox calculator](/fort-rox-calculator) starts from Ballista, Moat, Ballista, Cannon, Cannon, then the wall, and you can reorder the list to see how many nights each plan takes.
+Buy the Basic Ballista after your first night for 1 Howlite and 30,000 gold. Upgrade the Ballista and Cannon before the wall. More catches protect the wall and earn Howlite and Bloodstone. The [Fort Rox calculator](/fort-rox-calculator) starts from Ballista, Moat, Ballista, Cannon, Cannon, then the wall, and you can reorder the list to see how many nights each plan takes.
 
 ### The Mage Tower
 
-The Mage Tower, the fort's fifth building, has four enchantments. Click **Activate** on the HUD to turn it on. It uses 1 Tower Mana per hunt and applies all the enchantments you've bought.
+Click **Activate** on the HUD to run all your enchantments for 1 Tower Mana per hunt.
 
 | Enchantment | Cost | While the tower is active |
 | --- | --- | --- |
@@ -68,7 +68,7 @@ The Mage Tower, the fort's fifth building, has four enchantments. Click **Activa
 
 Healing and Sunsphere do nothing during the day.
 
-Mana is scarce unless you buy it, so turn the tower on when it's worth the mana: when the wall needs healing, or in the phases where you want double Howlite (Twilight) or Bloodstone (First Light). You can get more mana from the Mining Materials Manager on SUPER|brie+, the [Night Shift Materials Manager Mouse](/mice/good-supply-night) and [Arcane Summoner Mouse](/mice/arcane-summoner) at night, Fort Rox treasure chests, the Marketplace (Tower Mana is tradable), or the Fort Rox shop at 1 Howlite and 2 Bloodstone each.
+Save mana for wall repairs, double Howlite at Twilight, or double Bloodstone at First Light. Get more from the Mining Materials Manager on SUPER|brie+, the [Night Shift Materials Manager Mouse](/mice/good-supply-night) and [Arcane Summoner Mouse](/mice/arcane-summoner) at night, Fort Rox treasure chests, the Marketplace, or the Fort Rox shop at 1 Howlite and 2 Bloodstone each.
 
 ## The night
 
@@ -94,7 +94,7 @@ What hurts your wall:
 
 The Nightmancer doesn't hit the wall hard, but missing it adds 3 hunts to the night, and that can return you to an earlier phase. Check your trap when it happens: going from Pitch back to Midnight means you want Shadow again. It's around from Twilight through Utter Darkness, and the level 3 Ballista always catches it.
 
-Pitch is the one phase where the better trap isn't obvious. With a Shadow trap you risk missing the Nightfire (10 damage); with Arcane you risk missing the Nightmancer (3 more hunts). Silvermane switched to Arcane as soon as Pitch started, and that's still the usual choice, but your calculator results may favor Shadow if it costs less wall health per hunt of progress.
+At Pitch, Shadow risks a missed Nightfire (10 damage) and Arcane risks a missed Nightmancer (3 extra hunts). Silvermane switched to Arcane at Pitch. Try Shadow if the calculator shows less wall damage per hunt of progress.
 
 Early on, retreat with your Howlite before the wall gets low. You'll spend fewer Meteorite Pieces on repairs and get the Basic Ballista or Small Moat sooner.
 

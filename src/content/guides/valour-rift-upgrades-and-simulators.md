@@ -7,7 +7,7 @@ Speed 7 → Prestige Base [1] → Speed 8 → Speed 9 + Siphon 5 (see "Speed 9 o
 1. If you're doing 4 Ultimate Umbra (UU) runs, wait to buy Prestige Base until after Speed 8.
 2. During an event boost, recalculate how many Total Eclipses (TEs) you need for your run, though the upgrade order stays mostly the same.
 3. It can be worth rushing a UU run during Lunar New Year since tripled cores save many hunts. If you're short on secrets for an upgrade, but buying Celestial Dissonance Trap (or its Chrome upgrade) gives you an extra TE, buy the trap.
-4. For some upgrades, you won't have enough cores until after your final TE of the run. In that case, collect the secrets for that upgrade after the run finishes, using your new mid-run bonuses.
+4. If your final TE gives you the last cores for an upgrade, gather the secrets afterward with your new bonuses.
 
 ## Simulators
 
@@ -39,7 +39,7 @@ If you’ve already made the purchase, resume from camp instead. For example, wi
 **When should I use Super Siphon (SSi)?**
 
 - SSi takes you to higher floors and Eclipses, which means more Fragments.
-- It collects few secrets by itself. Efficiency looks roughly like: SSi+SR (Siphon 5) ~ SR only > SSi+SR (Siphon 4) > SSi.
+- For secrets, SR alone earns about as much as SSi+SR at Siphon 5. SSi+SR at Siphon 4 earns less, and SSi alone earns the least.
 - SSi+SR uses many sigils, so you'll need SH-only runs afterward to collect sigils again.
 - At Speed 6 / Sync 4–5 / Siphon 4, you may need an SSi run just to reach F25 and unlock UU (unless you upgrade Sync to 6).
 - Save it for UU runs or for when you're short on Fragments. At Siphon 5, SSi+SR collects secrets well again.

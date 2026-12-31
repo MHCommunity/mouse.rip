@@ -43,31 +43,28 @@ Two bases from past [Relic Hunter](/mice/relic-hunter) seasons also help if you 
 ## Labyrinth tools
 
 - [Compass Magnet](/items/labyrinth-scramble-clues-stat-item): removes 3 clues of *every* type you currently have, including Dead End Clues (clues won't drop below 0). For example, if you have 5 Fealty, 3 Tech, and 1 Dead End Clue, one Compass Magnet drops you to 2 Fealty, 0 Tech, and 0 Dead End Clues.
-- [Shuffler's Cube](/items/labyrinth-scramble-doors-stat-item): rolls 3 new hallways at an intersection. You can't shuffle at the start of a run: the opening three are always 1 Fealty, 1 Tech, and 1 Scholar.
+- [Shuffler's Cube](/items/labyrinth-scramble-doors-stat-item): rolls 3 new hallways at an intersection. You can't shuffle the opening three hallways.
 - [Lantern Oil](/items/labyrinth-lantern-fuel): makes mice drop an extra clue. It's used up on misses and fails to attract too, and it shuts off automatically when a hallway ends (just like [Wild Tonic](/items/wild-tonic-stat-item) and Queso Eruptions).
 
 ## What to bring into Labykor
 
-- [Scarlet Ember Root Trap](/items/queso-canyon-forgotten-weapon) and [Overgrown Ember Stone Base](/items/queso-canyon-base).
+- After [Fort Rox](/locations/fort-rox), buy the [Scarlet Ember Root Trap](/items/queso-canyon-forgotten-weapon) and [Overgrown Ember Stone Base](/items/queso-canyon-base) in Queso Canyon. The base has the most luck of any non-Limited Edition base at Count.
 - In [Fungal Cavern](/locations/fungal-cavern), skip the [Crystal Crucible Trap](/items/gemstone-weapon). Collecting its materials takes a long time, and managing your clues and hallways in Labykor matters much more than a small trap upgrade.
-- Following the usual Duke route, travel to the Queso Region after [Fort Rox](/locations/fort-rox) and buy the Overgrown Ember Stone Base (the best non-Limited Edition base for luck at Count) and the Scarlet Ember Root Trap.
 
 ## How the 100-clue maze works
 
-- There are 5 districts in total, with 3 main ones: Fealty, Tech, and Scholar.
-- Farming and Treasury hallways come in 2 tiers (Plain, Superior), while Fealty, Tech, and Scholar come in 3 (Plain, Superior, Epic).
 - A Short hallway is 10 hunts, Medium is 15, and Long is 25.
-- You'll only see Plain hallways until you reach 15 clues for a district, which unlocks Superior hallways for that district.
-- Once you reach 60 clues for a district, Epic hallways join the pool too.
+- Farming, Treasury, Fealty, Tech, and Scholar each have Plain hallways. Collect 15 clues in a district to unlock its Superior hallways.
+- Fealty, Tech, and Scholar also have Epic hallways, which unlock at 60 clues in that district.
 - You can go over 100 total clues while you're still inside a hallway. As soon as you *exit* a hallway with 100 or more clues, the run ends and the [Zokor](/locations/zokor) doors open.
 
 ### Starting out
 
-Every time you start fresh at the [Labyrinth](/locations/labyrinth) Entrance, you get three hallways: Short Plain Fealty, Short Plain Scholar, and Short Plain Tech. Your first goal is 25 of each district material and 599,000 gold for the [Labyrinth Base](/items/labyrinth-base). The Treasury room in [Zokor](/locations/zokor) drops all three materials at once (2 to 5 of each per catch), which is an easier start than dealing with Dead End Clues in your early runs.
+The [Labyrinth](/locations/labyrinth) always opens with Short Plain hallways for Fealty, Scholar, and Tech. Your first goal is 25 of each district material and 599,000 gold for the [Labyrinth Base](/items/labyrinth-base). The Treasury room in [Zokor](/locations/zokor) drops all three materials at once (2 to 5 of each per catch), which is an easier start than dealing with Dead End Clues in your early runs.
 
 ### Your first run (and maybe second)
 
-Start with a Treasury run. The Treasure Room door needs between 15 and 49 Treasury clues, and Treasury hallways only appear once you have 15 clues in total. Keep your Treasury clues at **49 or fewer**: once you reach 50, the door leads to the Treasure Vault instead, where [Molten Midas](/mice/molten-midas) enters the pool. He has a very high minluck and doesn't drop district loot.
+After 15 total clues, look for Treasury hallways. Finish with **15–49 Treasury clues** for the Treasure Room. At 50, the door leads to the Treasure Vault, where [Molten Midas](/mice/molten-midas) enters the pool. He has a very high minluck and doesn't drop district loot.
 
 ### Later runs
 
@@ -77,7 +74,7 @@ Once you have the [Labyrinth Base](/items/labyrinth-base), aim for the [Endless 
 2. Keep taking hallways of that same district until you reach 15 district clues (hold off on [Lantern Oil](/items/labyrinth-lantern-fuel) unless you have plenty to spare).
 3. After 15 clues, look for Superior hallways. If none of your district's hallways show up, use a [Shuffler's Cube](/items/labyrinth-scramble-doors-stat-item) (bought with King's Credits or materials), or just take the shortest available hallway.
 4. Keep picking that same district until you reach 80 clues, turning Lantern Oil on in Superior or Epic hallways if you can afford it.
-5. Make sure you don't exit the [Labyrinth](/locations/labyrinth) with fewer than 80 district clues. Once you leave a hallway at 100+ total clues, you'll head into [Zokor](/locations/zokor).
+5. Reach 80 district clues before you leave the [Labyrinth](/locations/labyrinth) for [Zokor](/locations/zokor) at 100+ total clues.
 6. When you know you're in your final hallway, change from the Laby Base to the base with your highest catch rate to collect the last few clues.
 
 > Once you've finished all 3 districts, you can buy the Endless Labyrinth Trap, and buy the Moussu Picchu Climbing Route from the cartographer for 50,000 gold. Only hunt the Minotaur for the adventure. It's much easier once you have a stronger Forgotten trap than the [Scarlet Ember Root Trap](/items/queso-canyon-forgotten-weapon).

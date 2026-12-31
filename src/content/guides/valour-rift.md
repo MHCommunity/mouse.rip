@@ -12,20 +12,22 @@ In [Valour Rift](/locations/valour-rift), UU1 and UU2 refer to your first and se
 
 Outside the tower, hunt with [Marble String Cheese](/items/marble-string-cheese) (300 gold), [Swiss String Cheese](/items/swiss-string-cheese) (800 gold), [Brie String Cheese](/items/brie-string-cheese) (1,600 gold), or [Magical String Cheese](/items/magical-string-cheese) (crafted from 1 [Aleth Essence](/items/essence-a-crafting-item), 1 [Magic Essence](/items/magic-essence-craft-item), and 1 [Rift Curd](/items/rift-cheese-curd-crafting-item)). Two mice live there, and both drop [Gauntlet Elixir](/items/gauntlet-elixir-stat-item) on every catch:
 
-| Mouse | Gauntlet Elixir per catch | Rift minluck | Attraction with Brie String Cheese | Attraction with Magical String Cheese |
+| Mouse | Gauntlet Elixir per catch | Rift minluck | Share of attractions with Brie String Cheese | Share of attractions with Magical String Cheese |
 | --- | --- | --- | --- | --- |
 | [Elixir Maker Mouse](/mice/rift-gaunt-elixir-two) | 3–7 (4.4 on average) | 51 | 62.4% | 68.8% |
 | [Timid Explorer Mouse](/mice/rift-gaunt-elixir-one) | 1–3 (1.2 on average) | 41 | 37.6% | 31.2% |
 
-The Valour Rift Cheese Shoppe sells [Gauntlet String Cheese](/items/gauntlet-string-cheese) for 1,600 gold and 1 Gauntlet Elixir, and the [2-Pack of Gauntlet String Cheese](/items/2-pack-gauntlet-string-cheese-convertible) for 1,600 gold, 1 Gauntlet Elixir, and 1 Magic Essence. The [King's Arms](/locations/kings-arms) also trades 2 [King's Credits](/items/prize-credit-stat-item) for a Gauntlet Elixir once you have the [King's Gauntlet Floorplan](/items/gauntlet-map-piece). Inside the tower, the [Terrified Adventurer Mouse](/mice/rift-gaunt-rare), who doubles your progress, is only attracted to Gauntlet String Cheese, and the Elixir Rain augmentation gives every mouse a 50% chance to drop Gauntlet Elixir.
+The Valour Rift Cheese Shoppe sells [Gauntlet String Cheese](/items/gauntlet-string-cheese) for 1,600 gold and 1 Gauntlet Elixir. Add 1 Magic Essence for the [2-Pack of Gauntlet String Cheese](/items/2-pack-gauntlet-string-cheese-convertible). The [King's Arms](/locations/kings-arms) also trades 2 [King's Credits](/items/prize-credit-stat-item) for a Gauntlet Elixir once you have the [King's Gauntlet Floorplan](/items/gauntlet-map-piece).
+
+Only Gauntlet String Cheese attracts the [Terrified Adventurer Mouse](/mice/rift-gaunt-rare), who doubles your progress. With Elixir Rain, each catch in the tower has a 50% chance to drop Gauntlet Elixir.
 
 ## Before your first UU run
 
-- Finish the main progression guide up to (but not including) Archduke, or at least all the Rift sections in it.
+- Finish at least the Rift sections of the rank guide through Grand Duke.
 - Buy the [Attuned Enerchi Induction Base](/items/furoma-rift-energy-upgraded-base) and [Timesplit Dissonance Trap](/items/temporal-dissonance-weapon) (or [Adorned Empyrean Refractor Base](/items/empyrean-jewel-base) / [Clockwork Base](/items/clockwork-base) if you already have them; see the [Trap and base progression guide](/guides/trap-progression)).
 - If you own the [Elixir Exchanger Base](/items/elixir-exchanger-base), use it *outside* the tower until you have 360 sigils (3/3/2).
 - Otherwise, do normal (non-UU) runs until you reach 6/4/4.
-- Follow the upgrade order in the [Valour Rift upgrades, simulators, and FAQ](/guides/valour-rift-upgrades-and-simulators#valour-rift-upgrade-order) guide (the exact floors may differ, but the order stays the same).
+- Follow the [Valour Rift upgrade order](/guides/valour-rift-upgrades-and-simulators#valour-rift-upgrade-order) even if you reach different floors.
 
 For **every UU run**, you'll need 75 Fragments and four augmentations turned on: Ultimate Umbra, Sigil Hunter, Secret Research, and Super Siphon. Skip Elixir Rain on UU runs, and turn on String Stepping (SSte) from UU2 onward. **Only use [Gauntlet String Cheese](/items/gauntlet-string-cheese) during UU runs.**
 
@@ -92,7 +94,7 @@ Augmentations are paid for on every run, before you enter the tower. Each one un
 
 ## Floors and steps
 
-The tower repeats eight floor types in order: Puppetry, Thievery, Melee, Bard, Magic, Noble, Dusty, and Eclipse. Each lap is seven normal floors and one Eclipse floor. Normal floors are 20 steps long on the first lap and 10 steps longer on every lap after. An Eclipse floor is a single step, and a catch never carries you past it: you move on only by catching the [Shade of the Eclipse](/mice/rift-gaunt-eclipse), or [The Total Eclipse](/mice/rift-gaunt-final-eclipse) with Ultimate Umbra. The step count is the one on your HUD.
+Each lap takes you through Puppetry, Thievery, Melee, Bard, Magic, Noble, Dusty, and Eclipse. Normal floors are 20 steps long on the first lap and 10 steps longer on every lap after. You always stop at the single step on the Eclipse floor. To advance, catch the [Shade of the Eclipse](/mice/rift-gaunt-eclipse), or [The Total Eclipse](/mice/rift-gaunt-final-eclipse) with Ultimate Umbra. The step count is the one on your HUD.
 
 | Lap | Floors | Steps per floor | Eclipse floor | Eclipse step | Fragments or Cores |
 | --- | --- | --- | --- | --- | --- |

@@ -2,13 +2,13 @@ Advanced [Valour Rift](/locations/valour-rift) strategy, first shared on the Mou
 
 ## Comparing climbing performance
 
-To find the odds of reaching `<this floor or step>` in `<this many hunts>` or fewer, use [Re's sim (modified)](https://docs.google.com/spreadsheets/d/13Xim9pWDPAYbq7vZjfchGV_wCF44_pUuivRN1sTonOA/edit#gid=354376783) or the [Valour Rift simulator](/valour-rift-simulator). In the mouse.rip simulator, open **Run in progress, upgrades and retreat**, enter the hunts in "Hunts left", tick **Exclude Siphon hunts from Eclipses**, and read the **At least** column.
+To find the odds of reaching `<this floor or step>` in `<this many hunts>` or fewer, use [Re's sim (modified)](https://docs.google.com/spreadsheets/d/13Xim9pWDPAYbq7vZjfchGV_wCF44_pUuivRN1sTonOA/edit#gid=354376783) or the [Valour Rift simulator](/valour-rift-simulator). Read the **At least** column for your target.
 
 ### Checking a run in progress
 
 - At a Total Eclipse (TE), on the Sim sheet, set Step = 0, Sync = `<hunts you've done>`, and Siphon = 0 (for example, if you reached TE2 in 20 hunts, enter `0 / 20 / 0`), then look at the **At least** column for that TE.
-- At the start of any floor: do the same, and check the **At least** column for that specific floor. The [Valour Rift floors](/valour-rift-floors) tool shows where your next Eclipse floor is.
-- In the [Valour Rift simulator](/valour-rift-simulator), leave Steps blank, enter the hunts you've done in "Hunts left", and tick **Exclude Siphon hunts from Eclipses**.
+- For a floor checkpoint, use the same settings and read that floor’s **At least** column. The [Valour Rift floors](/valour-rift-floors) tool shows where your next Eclipse floor is.
+- In the [Valour Rift simulator](/valour-rift-simulator), open **Run in progress, upgrades and retreat**. To compare your pace from the start, leave **Steps** blank, put the number of hunts already taken in **Hunts left**, and tick **Exclude Siphon hunts from Eclipses**.
 
 ![Climbing performance chart](/images/guides/vrft-climbing-performance.png)
 
@@ -25,11 +25,9 @@ Choose a checkpoint and a hunt limit for reaching it.
 
 You can always arm your best setup, turn Champion's Fire (CF) on, and hunt for 10 days in a row. Some hunters prefer to retreat and restart until the first floors go well (while Terrified Adventurer attraction is still 18.3%) instead of relying on the ~8% attraction rate on the final laps.
 
-You can retreat and restart with Ultimate Charms or with your best non-Ultimate Charm setup.
-
 ![Valour Rift retreating tables](/images/guides/vrft-retreating.png)
 
-> Retreating costs about 1.5 times the charms and Fragments of one [Ultimate Charm](/items/ultimate-trinket) climb, and can still fail. Check that you can afford the hunts and resources before you start.
+> Retreating costs about 1.5 times the charms and Fragments of one [Ultimate Charm](/items/ultimate-trinket) climb, and can still fail.
 
 1. Pick a goal, and check how many charms, CF, Fragments, and Secrets it'll use.
 2. Collect Fragments and Secrets.

@@ -1,6 +1,6 @@
 Before Baron, start with [MouseHunt Essentials](https://guide.mouse.rip/). For help, ask on [Discord](https://discord.gg/mousehunt).
 
-[Printable checklist](/guides/progression-checklist) · [Trap and base upgrades](/guides/trap-progression)
+[Printable checklist](/guides/progression-checklist) and [Trap and base upgrades](/guides/trap-progression)
 
 ## Baron
 
@@ -35,10 +35,10 @@ Before Duke, buy the [Fungal Cavern Map Piece](/items/fungal-cavern-map-piece). 
 
 ## Duke
 
-- *(Optional)* Visit [Whisker Woods Rift](/locations/whisker-woods-rift) and buy the **[Fracture Base](/items/fracture-base)**. If you plan to buy the [Clockwork Base](/items/clockwork-base) in Bristle Woods Rift later, also buy the [Fissure Base](/items/fissure-base) here, because the Clockwork Base requires it. The Fissure Base costs 3,465,000 gold and 4 Widow's Web, and you need the Fracture Base and a [Rift Base](/items/rift-base) to buy it. Use at least [Brie String Cheese](/items/brie-string-cheese) in all [Rift areas](/guides/rift-progression).
+- *(Optional)* Visit [Whisker Woods Rift](/locations/whisker-woods-rift) and buy the **[Fracture Base](/items/fracture-base)**. The [Clockwork Base](/items/clockwork-base) in Bristle Woods Rift requires the [Fissure Base](/items/fissure-base) from here. To buy the Fissure Base, you need 3,465,000 gold, 4 Widow's Web, the Fracture Base, and a [Rift Base](/items/rift-base). Use at least [Brie String Cheese](/items/brie-string-cheese) in all [Rift areas](/guides/rift-progression).
 - Travel to **[Burroughs Rift](/locations/burroughs-rift)** and get the **[Null Gauntlet](/items/null-gauntlet-stat-item)**.
 - Finish the [Fungal Cavern](/locations/fungal-cavern) adventure to unlock the [Labyrinth Key](/items/labyrinth-map-piece), the map piece for the [Labyrinth](/locations/labyrinth).
-- Enter the **Labyrinth**, do a Treasury run with 49 or fewer clues (do *not* reach 50), and buy the **[Labyrinth Base](/items/labyrinth-base)** (the [Compass Magnet Base](/items/compass-magnet-base) is *not* a substitute). You need [Glowing Gruyere Cheese](/items/glowing-gruyere-cheese) for almost every Labyrinth and Zokor hunt, and you can spend King's Credits on Shuffler's Cubes when needed. Check the [Labyrinth and Zokor guide](/guides/labyrinth-and-zokor) for the details.
+- Finish a **Labyrinth** run with 15–49 Treasury clues and buy the **[Labyrinth Base](/items/labyrinth-base)** (the [Compass Magnet Base](/items/compass-magnet-base) is *not* a substitute). You need [Glowing Gruyere Cheese](/items/glowing-gruyere-cheese) for almost every Labyrinth and Zokor hunt, and you can spend King's Credits on Shuffler's Cubes when needed. Check the [Labyrinth and Zokor guide](/guides/labyrinth-and-zokor) for the details.
 - Finish 3 Labyrinth/Zokor runs (one Scholar, one Fealty, and one Tech at 80+ clues) to build the **[Endless Labyrinth Trap](/items/endless-labyrinth-weapon)**.
 - *(Optional)* Do one more Tech run to upgrade Endless Labyrinth Trap into the **[Infinite Labyrinth Trap](/items/infinite-labyrinth-weapon)**.
 - Do one Scholar run to build the **[Event Horizon Trap](/items/event-horizon-weapon)**.
@@ -61,7 +61,12 @@ Before Grand Duke, buy the [Moussu Picchu Climbing Route](/items/moussu-picchu-m
 - Visit **[Bristle Woods Rift](/locations/bristle-woods-rift)** and buy the **[Riftstalker Codex](/items/rift-luck-codex-stat-item)**.
 - Travel to **[Furoma Rift](/guides/furoma-rift)**, repair Battery 4, and get the **[Attuned Enerchi Induction Base](/items/furoma-rift-energy-upgraded-base)**. Repair Batteries 7 and 8 and buy [MYNORCA](/items/rift-mynorca-weapon) (unless you already have Multi-Crystal Laser).
 
-In whatever order you prefer: collect 36,400,000 gold, 50 Clockwork Cogs, and 10 Timesplit Runes in Bristle Woods Rift for the **[Timesplit Dissonance Trap](/items/temporal-dissonance-weapon)** (the shop sells runes for 50 cogs each); buy the **[Living Base](/items/living-base)** in [Gnawnia Rift](/locations/gnawnia-rift); finish the [Twisted Carmine](/mice/twisted-carmine) adventure with the Living Base; collect or buy Gauntlet potions to finish the [King's Gauntlet](/locations/kings-gauntlet) adventure; and finish repairing the remaining batteries until you reach Archduke.
+While working toward Archduke, you can do these in any order.
+
+- Collect 36,400,000 gold, 50 Clockwork Cogs, and 10 Timesplit Runes in Bristle Woods Rift for the **[Timesplit Dissonance Trap](/items/temporal-dissonance-weapon)**. The shop sells runes for 50 cogs each.
+- Buy the **[Living Base](/items/living-base)** in [Gnawnia Rift](/locations/gnawnia-rift) and use it to finish the [Twisted Carmine](/mice/twisted-carmine) adventure.
+- Collect or buy Gauntlet potions to finish the [King's Gauntlet](/locations/kings-gauntlet) adventure.
+- Repair the remaining batteries until you reach Archduke.
 
 Save [Champion's Fire](/items/rift-gauntlet-fuel-stat-item), [Gauntlet String Cheese](/items/gauntlet-string-cheese), Cyclone Stones, and [Bottled Wind](/items/bottled-wind-stat-item) for Archduke.
 
