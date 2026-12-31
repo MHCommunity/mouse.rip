@@ -1,4 +1,4 @@
-import { HEADLINE_PANEL } from '@/components/panel';
+import { GuideContents } from './guide-contents';
 import { notFound } from 'next/navigation';
 
 import { Breadcrumbs } from '@/components/breadcrumbs';
@@ -92,11 +92,8 @@ export default async function Guide({ params }: { params: Promise<{ slug: string
       <PageHeader title={guide.name} icon={AcademicCapIcon} />
 
       {sections.length > 0 && (
-        <nav aria-labelledby="contents-heading" className={`mb-8 p-4 ${HEADLINE_PANEL}`}>
-          <h2 id="contents-heading" className="text-sm font-semibold text-zinc-900 dark:text-white">
-            Contents
-          </h2>
-          <ol className="mt-2 space-y-1 gap-x-6 text-sm sm:columns-2">
+        <GuideContents>
+          <ol className="space-y-2 gap-x-6 px-4 pb-4 text-sm sm:columns-2 sm:space-y-1">
             {sections.map((section) => (
               <li key={section.id} className="break-inside-avoid">
                 <a
@@ -108,7 +105,7 @@ export default async function Guide({ params }: { params: Promise<{ slug: string
               </li>
             ))}
           </ol>
-        </nav>
+        </GuideContents>
       )}
 
       <article>

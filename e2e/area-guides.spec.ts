@@ -21,3 +21,16 @@ for (const [path, title, section, tool] of [
     await expect(article.locator(`a[href="${tool}"]`).first()).toBeVisible();
   });
 }
+
+test('phone guides start with the advice and keep keyboard access to section links', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/guides/fort-rox');
+  const contents = page.getByRole('navigation', { name: 'Contents' });
+  const cheese = contents.locator('a[href="#cheese"]');
+  await expect(cheese).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'The short version' })).toBeInViewport();
+  await contents.locator('summary').press('Enter');
+  await expect(cheese).toBeVisible();
+  await cheese.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Cheese', exact: true })).toBeInViewport();
+});
