@@ -42,6 +42,8 @@ For custom social cards, set `OG_CARD_SECRET` to the same long random string for
 
 mouse.rip imports the [catch rate engine](src/lib/catch-rate/README.md) from source. MouseHunt Improved and the API use `mousehunt-catch-rate` from npm. Keep site code for saved setups, links, and calculator inputs in [src/lib/hunt-setup](src/lib/hunt-setup).
 
+The API builds the [catch rate catalog](https://api.mouse.rip/catch-rate-data). The weekly update checks its format and table sizes before saving it as `src/data/generated/catch-rate.json`. Deploy a new format to the API before running the site updater against it.
+
 Run `bun run pack:catch-rate` from the repo root with Node.js 22.12 or newer and npm installed. It builds the package, installs it offline in a temporary directory, then type-checks and runs a sample consumer with Node and Bun. Find the verified archive in `build/catch-rate/`. This also runs during `bun run check`.
 
 For the first release, run `bun run check` on the release commit and review the archive contents. Sign in to npm with two-factor authentication and publish the verified archive using `npm publish ./build/catch-rate/mousehunt-catch-rate-<version>.tgz --access public`, substituting the package version. Configure [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) for `MHCommunity/mouse.rip` and `publish-catch-rate.yml` with permission to publish directly.

@@ -53,6 +53,7 @@ function expectedSlice(
   const charms = firstUse(rows.map((row) => row[3]));
   const mice = firstUse(rows.flatMap((row) => row.slice(6).filter((_, i) => i % 2 === 0)));
   return {
+    formatVersion: source.formatVersion,
     locations: source.locations.filter((entry) => entry.id === location),
     stages: stages.map((i) => source.stages[i]),
     cheeses: cheeses.map((i) => source.cheeses[i]),

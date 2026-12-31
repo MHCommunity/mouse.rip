@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import chestAliases from '../src/data/chest-aliases.json' with { type: 'json' };
-import { buildCatchRateData } from './catch-rate-data.js';
+import { CATALOG_FORMAT_VERSION, POWER_TYPE_ORDER } from '../src/lib/catch-rate/data.ts';
 import { extraDataFiles } from './update-extra-data.js';
 import { attractionRows, bestAttractionRow } from '../src/lib/attraction.ts';
 import { minluck } from '../src/lib/catch-rate/engine.ts';
@@ -168,6 +168,53 @@ const requireRecord = (value, label) => {
   }
   return value;
 };
+
+export function requireCatchRateData(data, previous) {
+  requireRecord(data, 'catch-rate-data');
+  if (data.formatVersion !== CATALOG_FORMAT_VERSION) {
+    throw new Error(`Unsupported catch rate catalog format: ${data.formatVersion}`);
+  }
+  const lookups = ['locations', 'stages', 'cheeses', 'populationCharms'];
+  const widths = { mice: 6 + POWER_TYPE_ORDER.length, weapons: 8, bases: 8, charms: 8 };
+  for (const key of [...lookups, 'populations', ...Object.keys(widths)]) {
+    const rows = requireArray(data[key], `catch-rate-data.${key}`);
+    validateMinimumCoverage(`catch-rate.${key}`, rows.length, previous[key]?.length ?? 0);
+  }
+  const groups = requireRecord(data.groups, 'catch-rate-data.groups');
+  validateMinimumCoverage('catch-rate.groups', Object.keys(groups).length, Object.keys(previous.groups ?? {}).length);
+
+  // A single missing mouse can pass the size check and leave many populations pointing past the table.
+  for (const [key, width] of Object.entries(widths)) {
+    const strings = key === 'mice' ? 2 : 3;
+    const invalid = data[key].findIndex(
+      (row) =>
+        !Array.isArray(row) ||
+        row.length !== width ||
+        row.some((value, i) => (i < strings ? typeof value !== 'string' : !Number.isFinite(value))),
+    );
+    if (invalid !== -1) throw new Error(`Invalid catch-rate-data.${key}[${invalid}]`);
+  }
+  for (const [index, row] of data.populations.entries()) {
+    const label = `catch-rate-data.populations[${index}]`;
+    if (
+      !Array.isArray(row) ||
+      row.length < 8 ||
+      row.length % 2 ||
+      row.some((n) => !Number.isSafeInteger(n) || n < 0) ||
+      row[4] > 1
+    ) {
+      throw new Error(`Invalid ${label}`);
+    }
+    for (const [column, key] of lookups.entries()) {
+      if (data[key][row[column]] == null) throw new Error(`${label} references missing ${key}[${row[column]}]`);
+    }
+    for (let i = 6; i < row.length; i += 2) {
+      if (row[i] >= data.mice.length || row[i + 1] > 10_000)
+        throw new Error(`Invalid mouse or rate in ${label} at column ${i}`);
+    }
+  }
+  return data;
+}
 
 // The page maps every effect's items, so a record missing a field would break the build, not just one row.
 export const requireTrapEffects = (locations, label) => {
@@ -1013,8 +1060,7 @@ const updateRelationalData = async (items, mice) => {
 
   // The catch rate estimator and Best Setup: every population, with mouse and item stats to work catch rates out.
   console.log('Updating catch-rate...');
-  const creGroups = requireRecord(await fetchJson('cre-mice-groups'), 'cre-mice-groups');
-  stage('catch-rate', buildCatchRateData({ attraction: populations, mice, items, groups: creGroups }));
+  stage('catch-rate', requireCatchRateData(await fetchJson('catch-rate-data'), readGenerated('catch-rate', {})));
 
   // Fold each mouse's best place to hunt into the client search index, so search
   // can answer "where do I catch it" without shipping the full attraction table.

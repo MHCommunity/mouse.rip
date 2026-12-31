@@ -8,7 +8,7 @@
  * instead of every page inlining its own copy into the HTML it ships.
  */
 
-import type { RawCatchRateData } from '@/lib/catch-rate/data';
+import { supportsCatalogFormat, type RawCatchRateData } from '@/lib/catch-rate/data';
 import type { PlannerData } from '@/lib/map-plan';
 import type { SlimMouse } from '@/types';
 
@@ -87,6 +87,7 @@ export const loadCatchRateData = loader<RawCatchRateData>(
   'catch-rate.json',
   (data) =>
     Boolean(data?.groups) &&
+    supportsCatalogFormat(data.formatVersion) &&
     [
       data.locations,
       data.stages,

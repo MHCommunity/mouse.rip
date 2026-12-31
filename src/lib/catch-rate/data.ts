@@ -1,6 +1,5 @@
-/**
- * The catch rate data as scripts/catch-rate-data.js writes it, and the lookups the engine works from.
- */
+/** The compact table layout served by api.mouse.rip/catch-rate-data. */
+export const CATALOG_FORMAT_VERSION = 1;
 
 export const POWER_TYPE_ORDER = [
   'arcane',
@@ -20,6 +19,8 @@ export type PowerType = (typeof POWER_TYPE_ORDER)[number] | 'parental';
 type ItemRow = [string, string, string, number, number, number, number, number];
 
 export interface RawCatchRateData {
+  /** Catalogs cached before versioning use the same layout as version 1. */
+  formatVersion?: number;
   locations: { id: string; name: string }[];
   stages: string[];
   cheeses: { type: string; name: string }[];
@@ -97,7 +98,14 @@ const toItem = ([type, name, powerType, power, bonus, attraction, luck, freshnes
   freshness,
 });
 
+export function supportsCatalogFormat(version = 1): boolean {
+  return version === CATALOG_FORMAT_VERSION;
+}
+
 export function buildCatalog(raw: RawCatchRateData): Catalog {
+  if (!supportsCatalogFormat(raw.formatVersion)) {
+    throw new Error(`Unsupported catch rate catalog format: ${raw.formatVersion}`);
+  }
   const mice = new Map<string, Mouse>();
   for (const [type, name, power, ...effs] of raw.mice) {
     const effectiveness: Mouse['effectiveness'] = {};

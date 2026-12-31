@@ -75,6 +75,21 @@ for (const [path, label, query, index, href] of [
   });
 }
 
+test('an unknown catalog format can be retried without losing the linked setup', async ({ page }) => {
+  await page.route(
+    '**/data/catch-rate.json*',
+    async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({ json: { ...(await response.json()), formatVersion: 2 } });
+    },
+    { times: 1 },
+  );
+  await page.goto('/catch-rate-estimator?location=fort_rox&stage=Midnight&cheese=crescent_cheese');
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByRole('combobox', { name: 'Location' })).toHaveValue('Fort Rox');
+  await expect(page).toHaveURL(/stage=Midnight/);
+});
+
 for (const path of ['/best-setup', '/catch-rate-estimator']) {
   test(path + ' restores the linked setup after a catalog failure', async ({ page }) => {
     const retry = await interrupt(page, 'catch-rate');

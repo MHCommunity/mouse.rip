@@ -35,6 +35,15 @@ import {
 
 const catalog = buildCatalog(raw as unknown as RawCatchRateData);
 
+test('the engine reads cached unversioned catalogs and rejects unknown layouts before decoding rows', () => {
+  const { formatVersion, ...legacy } = raw as unknown as RawCatchRateData;
+  expect(formatVersion).toBe(1);
+  expect(buildCatalog(legacy).populations).toEqual(catalog.populations);
+  expect(() => buildCatalog({ ...legacy, formatVersion: 2, populations: [[]] })).toThrow(
+    'Unsupported catch rate catalog format',
+  );
+});
+
 /** A plain setup to change one thing at a time. */
 const setup = (changes: Partial<Setup> = {}): Setup => ({
   location: 'meadow',

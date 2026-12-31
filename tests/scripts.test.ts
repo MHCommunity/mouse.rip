@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
+import catalog from '@/data/generated/catch-rate.json';
 import attractionJson from '@/data/generated/mice-attraction.json';
 import trapArt from '@/data/generated/item-trap-art.json';
 import { getAllGameItems, getMouseAttraction } from '@/lib/game-data';
@@ -20,6 +21,7 @@ import {
   fetchPerEntity,
   isLocationLoot,
   requireArray,
+  requireCatchRateData,
   requireRecipeIngredients,
   requireTrapEffects,
   selectPreferredItemsByName,
@@ -53,6 +55,37 @@ test('the offline generator covers every item icon the site requests', () => {
 });
 
 describe('update-data guards', () => {
+  test('only a complete API catalog in the current format can replace the snapshot', () => {
+    expect(requireCatchRateData(catalog, {})).toBe(catalog);
+    for (const formatVersion of [undefined, 2]) {
+      expect(() => requireCatchRateData({ ...catalog, formatVersion }, catalog)).toThrow(
+        'Unsupported catch rate catalog format',
+      );
+    }
+    expect(() => requireCatchRateData({ ...catalog, groups: null }, catalog)).toThrow('groups');
+    expect(() => requireCatchRateData({ ...catalog, populations: catalog.populations.slice(0, 10) }, catalog)).toThrow(
+      'refusing to replace',
+    );
+  });
+
+  test('a catalog with broken population references or incomplete rows cannot replace the snapshot', () => {
+    const row = catalog.populations[0];
+    for (const invalid of [
+      row.with(0, catalog.locations.length),
+      row.with(1, catalog.stages.length),
+      row.with(2, catalog.cheeses.length),
+      row.with(3, catalog.populationCharms.length),
+      row.with(6, catalog.mice.length),
+      row.with(7, 10_001),
+      row.slice(0, -1),
+    ]) {
+      const populations = catalog.populations.with(0, invalid);
+      expect(() => requireCatchRateData({ ...catalog, populations }, catalog)).toThrow('populations[0]');
+    }
+    const weapons = catalog.weapons.with(0, catalog.weapons[0].slice(0, -1));
+    expect(() => requireCatchRateData({ ...catalog, weapons }, catalog)).toThrow('weapons[0]');
+  });
+
   test('recipes can have unknown formulas but must include the ingredient data', () => {
     const known = { type: 'bait', ingredients: [{ type: 'salt', quantity: 1 }], ingredient_source: 'game' };
     const unknown = { type: 'trap', ingredients: null, ingredient_source: null };

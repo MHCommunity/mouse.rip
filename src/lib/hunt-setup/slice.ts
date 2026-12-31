@@ -58,6 +58,7 @@ export function sliceCatchRateData(raw: RawCatchRateData, options: SliceOptions)
 
   const at = (map: Map<number, number>, old: number) => map.get(old) ?? 0;
   return {
+    formatVersion: raw.formatVersion,
     locations: location < 0 ? [] : [raw.locations[location]],
     stages: stages.rows,
     cheeses: cheeses.rows,
