@@ -32,6 +32,26 @@ test('search copes with typos and everyday words', async ({ page }) => {
   }
 });
 
+test('search knows location abbreviations and answers a question with the tool for it', async ({ page }) => {
+  await page.goto('/');
+  await hydrated(page);
+  await page.keyboard.press('ControlOrMeta+k');
+  const box = page.getByRole('dialog', { name: 'Search' }).getByRole('combobox');
+  await expect(box).toBeFocused();
+  for (const [query, first] of [
+    ['GES', 'Gnawnian Express Station'],
+    ['sg', 'Seasonal Garden'],
+    ['cheese for zokor', 'Zokor'],
+  ]) {
+    await box.fill(query);
+    await expect(page.getByRole('option').first()).toContainText(first);
+  }
+  await box.fill('best trap for sunken city');
+  await expect(page.getByRole('option').first()).toContainText('Sunken City');
+  await page.getByRole('option', { name: /Best setup at Sunken City/ }).click();
+  await expect(page).toHaveURL(/\/best-setup\?(.*&)?location=sunken_city/);
+});
+
 test('searching from the phone header closes the open navigation menu', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/about');

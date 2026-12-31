@@ -1,6 +1,8 @@
 import { beforeAll, describe, expect, mock, test } from 'bun:test';
 
+import catchRate from '@/data/generated/catch-rate.json';
 import itemsSearch from '@/data/generated/game-items-search.json';
+import locationAbbreviations from '@/data/location-abbreviations.json';
 import miceSearch from '@/data/generated/mice-search.json';
 import * as clientIndex from '@/lib/client-index';
 import {
@@ -315,5 +317,109 @@ describe('home page examples', () => {
     ['minluck', 'Minlucks'],
   ])('%p comes up as %p first', (query, expected) => {
     expect(titles(query, 1)).toEqual([expected]);
+  });
+});
+
+describe('location abbreviations', () => {
+  test('every abbreviated name is a location or region', () => {
+    const names = new Set(records.filter((record) => record.kind === 'location').map((record) => record.title));
+    expect(Object.keys(locationAbbreviations).filter((name) => !names.has(name))).toEqual([]);
+  });
+
+  test.each([
+    ['GES', 'Gnawnian Express Station'],
+    ['FW', 'Fiery Warpath'],
+    ['SG', 'Seasonal Garden'],
+    ['ZT', "Zugzwang's Tower"],
+    ['WWR', 'Whisker Woods Rift'],
+    ['BWR', 'Bristle Woods Rift'],
+    ['bwrift', 'Bristle Woods Rift'],
+    ['LG', 'Living Garden'],
+    ['TG', 'Living Garden'],
+    ['LC', 'Lost City'],
+    ['SD', 'Sand Dunes'],
+    ['KG', "King's Gauntlet"],
+    ['BC', "Balack's Cove"],
+    ['FI', 'Floating Islands'],
+    ['DD', 'Draconic Depths'],
+    ['ToC', 'Table of Contents'],
+    ['VR', 'Valour Rift'],
+    ['MP', 'Moussu Picchu'],
+    ['frox', 'Fort Rox'],
+  ])('%p finds %p first', (query, expected) => {
+    expect(titles(query, 1)).toEqual([expected]);
+  });
+
+  test.each([
+    ['FR', ['Furoma Rift', 'Fort Rox']],
+    ['SC', ['Sunken City', 'Sand Dunes']],
+  ])('%p stands for more than one, and finds them all first', (query, expected) => {
+    expect(titles(query, expected.length)).toEqual(expected);
+  });
+
+  test('an abbreviation also finds the guides and tools for the location', () => {
+    expect(titles('bwr', 6)).toEqual(
+      expect.arrayContaining(['Bristle Woods Rift', 'Bristle Woods Rift Guide', 'Bristle Woods Rift sand calculator']),
+    );
+  });
+
+  test('the abbreviation shows beside the name, unless it only shortens it', () => {
+    const byTitle = (title: string) => records.find((record) => record.kind === 'location' && record.title === title);
+    expect(byTitle('Seasonal Garden')?.badge).toBe('SG');
+    expect(byTitle('Moussu Picchu')?.badge).toBe('MP');
+    expect(byTitle('Labyrinth')?.badge).toBeUndefined();
+  });
+
+  test('a name typed without its spaces finds the names it starts', () => {
+    expect(titles('bristlewoods', 2)).toEqual(['Bristle Woods', 'Bristle Woods Rift']);
+  });
+
+  test('every location key is one the estimator and Best setup know', () => {
+    const known = new Set(catchRate.locations.map((location) => location.id));
+    const keys = records.flatMap((record) => (record.environment ? [record.environment] : []));
+    expect(keys.length).toBeGreaterThan(60);
+    expect(keys.filter((key) => !known.has(key))).toEqual([]);
+  });
+});
+
+describe('questions', () => {
+  test('a question that finds nothing as asked finds what it asks about, then the tool for it', () => {
+    const [first, second] = searchRecords(records, 'best trap for sunken city');
+    expect(first?.title).toBe('Sunken City');
+    expect(second?.title).toBe('Best setup at Sunken City');
+    expect(second?.href).toBe('/best-setup?location=sunken_city');
+    expect(titles('bwr best setup', 2)).toEqual(['Bristle Woods Rift', 'Best setup at Bristle Woods Rift']);
+  });
+
+  test('maps and clues for a mouse offer Maps by clue', () => {
+    expect(titles('map clues glazy', 2)).toEqual(['Glazy Mouse', 'Maps by clue']);
+  });
+
+  test.each([
+    ['cheese for zokor', 'Zokor'],
+    ['best cheese for seasonal garden', 'Seasonal Garden'],
+    ['best trap for glazy', 'Glazy Mouse'],
+  ])('%p finds %p first, with no Best setup link', (query, expected) => {
+    const found = searchRecords(records, query);
+    expect(found[0]?.title).toBe(expected);
+    expect(found.some((record) => record.href.startsWith('/best-setup?'))).toBe(false);
+  });
+
+  test('a short list keeps the thing asked about', () => {
+    expect(titles('best trap for sunken city', 1)).toEqual(['Sunken City']);
+    expect(searchRecords(records, 'best trap for sunken city', 1)).toHaveLength(1);
+  });
+
+  test.each([
+    ['best setup', 'Best setup'],
+    ['best trap', 'Best setup'],
+    ['cheese', 'Cheese'],
+    ['map clues', 'Map clues'],
+  ])('words that are a name as typed still find it: %p', (query, expected) => {
+    expect(titles(query, 1)).toEqual([expected]);
+  });
+
+  test('a question with a word nothing has still finds nothing', () => {
+    expect(searchRecords(records, 'zzzzqqq for the best trap')).toEqual([]);
   });
 });

@@ -1,9 +1,10 @@
 import { references, powerPages } from './reference';
 import { huntToolList } from './hunt-tools';
-import { normalizeSearchText } from './normalize-search-text';
+import { compactSearchText, normalizeSearchText } from './normalize-search-text';
 import { getResources, getLocations, getTitles, getEnvironments } from '@/lib/site-data';
 import { itemDisplayName, classificationName } from '@/lib/item-classifications';
 import miceGroups from '@/data/generated/mice-groups.json';
+import locationAbbreviations from '@/data/location-abbreviations.json';
 import { itemAbbreviations } from '@/lib/item-abbreviations';
 import { loadItemIndex, loadMouseIndex, type IndexedItem, type IndexedMouse } from '@/lib/client-index';
 import { bestPowerTypes, minlucksByValue, powerTypeSetLabel } from '@/lib/power-types';
@@ -61,6 +62,8 @@ export interface SearchRecord {
   href: string;
   external?: boolean;
   image?: string;
+  /** A location's game key, which Best setup and the catch rate estimator take as `location`. */
+  environment?: string;
   /** Haystack used for matching; normalized together with the query. */
   keywords: string;
   /** A lean set where the record is made, for a whole class of records. WEIGHTS adds to it for single ones. */
@@ -110,7 +113,7 @@ const PAGE_RECORDS: SearchRecord[] = [
   [
     '/minlucks',
     'Minlucks',
-    'Minimum luck to guarantee a catch if the mouse takes the bait',
+    'Minimum luck to guarantee a catch once a mouse is attracted',
     'minluck minlucks luck catch rate power type mouse',
   ],
   [
@@ -213,6 +216,29 @@ const PAGE_RECORDS: SearchRecord[] = [
   keywords: `${title} ${subtitle} ${keywords}`.toLowerCase(),
 }));
 
+/** What hunters call locations and regions for short, by name, each written as they write it ("BWR", "MoPi"). */
+const LOCATION_ABBREVIATIONS: Record<string, string[]> = locationAbbreviations;
+
+/**
+ * Each abbreviation and the names it stands for, as searched. A name it's the first abbreviation of comes before one
+ * it's a second name for: "SC" is Sunken City before it's the Sand Crypts at Sand Dunes. Matched like any other
+ * shorthand, so "bwr" finds the Bristle Woods Rift guide and calculator too, and the location first.
+ */
+const LOCATION_SHORTHAND = new Map<string, string[]>();
+for (const { name, abbreviation } of Object.entries(LOCATION_ABBREVIATIONS)
+  .flatMap(([name, abbreviations]) => abbreviations.map((abbreviation, position) => ({ name, abbreviation, position })))
+  .sort((a, b) => a.position - b.position)) {
+  const key = abbreviation.toLowerCase();
+  LOCATION_SHORTHAND.set(key, [...(LOCATION_SHORTHAND.get(key) ?? []), normalizeSearchText(name)]);
+}
+
+/** A location's abbreviation beside its name, unless it only shortens the name ("Lab"). */
+function locationBadge(name: string): string | undefined {
+  const [abbreviation] = Object.hasOwn(LOCATION_ABBREVIATIONS, name) ? LOCATION_ABBREVIATIONS[name] : [];
+  if (!abbreviation || compactSearchText(name).includes(abbreviation.toLowerCase())) return undefined;
+  return abbreviation;
+}
+
 function mouseAnswer(mouse: IndexedMouse): MouseAnswer {
   const minlucks = minlucksByValue(mouse.minlucks).map(({ value, types }) => ({
     value,
@@ -287,6 +313,7 @@ export function getStaticSearchRecords(): SearchRecord[] {
       kind: 'location',
       title: region.name,
       subtitle: `Region with ${region.locations.length} locations`,
+      badge: locationBadge(region.name),
       href: `/regions/${region.id}`,
       keywords: `${region.name} region ${region.locations.map((location) => location.name).join(' ')}`.toLowerCase(),
     });
@@ -302,8 +329,10 @@ export function getStaticSearchRecords(): SearchRecord[] {
         kind: 'location',
         title: location.name,
         subtitle: region.name,
+        badge: locationBadge(location.name),
         href: `/locations/${location.id}`,
         image: locationImageUrl(location.id),
+        environment: env?.id,
         keywords: `${location.name} ${region.name} ${env?.description ?? ''} location area region`.toLowerCase(),
         // Their pages show the stage that's on now and what's coming up.
         weighting: TIMER_LOCATION_NAMES.includes(location.name)
@@ -546,15 +575,9 @@ const SYNONYMS: Record<string, string[]> = {
   calculator: ['estimator', 'simulator'],
   map: ['treasure map', 'mapping', 'scroll case'],
   luck: ['minluck'],
-  // Community shorthand.
+  // Community shorthand. Locations' are in src/data/location-abbreviations.json.
   sb: ['super brie'],
-  vr: ['valour rift'],
-  fi: ['floating islands'],
-  lab: ['labyrinth'],
   gwh: ['great winter hunt'],
-  bwr: ['bristle woods rift'],
-  frox: ['fort rox'],
-  zt: ['zugzwang'],
   // The Trap effects page lists weapon, base and charm special effects.
   tse: ['trap special effects', 'special effects'],
   rh: ['relic hunter'],
@@ -563,15 +586,11 @@ const SYNONYMS: Record<string, string[]> = {
   ml: ['minluck', 'minlucks'],
   cre: ['catch rate estimator'],
   lny: ['lunar new year'],
-  bb: ['bountiful beanstalk'],
   price: ['markethunt', 'marketplace'],
   prices: ['markethunt', 'marketplace'],
   // The trap's name is the acronym spelled out.
   acronym: ['arcane capturing rod of never yielding mystery'],
   superbrie: ['super brie'],
-  sos: ['school of sorcery'],
-  mp: ['moussu picchu'],
-  mopi: ['moussu picchu'],
   mhct: ['mousehunt community tools'],
 };
 
@@ -597,7 +616,10 @@ function kindsFor(word: string): SearchKind[] | undefined {
 }
 
 function synonymsFor(word: string): string[] {
-  return Object.hasOwn(SYNONYMS, word) ? SYNONYMS[word] : [];
+  return [
+    ...(Object.hasOwn(SYNONYMS, word) ? SYNONYMS[word] : []),
+    ...(LOCATION_SHORTHAND.has(word) ? LOCATION_SHORTHAND.get(word)! : []),
+  ];
 }
 
 // "i'm" normalises to "i m".
@@ -734,12 +756,101 @@ const KIND_PRIOR: Partial<Record<SearchKind, number>> = {
 /** Enough to lift a location over a mouse whose name starts the same way ("floating", "toxic"), and no more. */
 const LOCATION_NAME_BONUS = 15;
 
+/** Short enough to be the start of many names, so a name typed without its spaces has to be longer to count. */
+const COMPACT_PREFIX_LENGTH = 6;
+
 /**
  * Every content word must match (literally, through a synonym, or within a typo
  * or two); words like "guide" or "mouse" steer towards that kind instead of
  * having to appear. Results come back best first.
+ *
+ * A question that finds nothing as asked ("best trap for sunken city") is searched again without the words that
+ * only make it a question.
  */
 export function searchRecords(records: SearchRecord[], query: string, limit = 40): SearchRecord[] {
+  const found = rankRecords(records, query, limit);
+  return found.length > 0 ? found : withoutFillerWords(records, query, limit);
+}
+
+/**
+ * Words a question is made of rather than the thing it asks about: "cheese for zokor" asks about Zokor, and "map
+ * clues glazy" about Glazy Mouse. Dropped only when the whole question finds nothing, so "best setup" and "cheese"
+ * still find their pages.
+ */
+const FILLER_WORDS = new Set([
+  ...STOPWORDS,
+  'at',
+  'with',
+  'can',
+  'do',
+  'does',
+  'should',
+  'which',
+  'best',
+  'top',
+  'good',
+  'setup',
+  'setups',
+  'trap',
+  'traps',
+  'weapon',
+  'weapons',
+  'cheese',
+  'cheeses',
+  'bait',
+  'catch',
+  'catching',
+  'find',
+  'get',
+  'hunt',
+  'hunting',
+  'use',
+  'map',
+  'maps',
+  'clue',
+  'clues',
+]);
+
+/** Asking for a trap at a location also offers Best setup there. "Best" alone counts, but not "best cheese". */
+const SETUP_WORDS = new Set(['setup', 'setups', 'trap', 'traps', 'weapon', 'weapons']);
+const CHEESE_WORDS = new Set(['cheese', 'cheeses', 'bait']);
+/** Asking about a mouse or item on maps also offers Maps by clue. */
+const MAP_WORDS = new Set(['map', 'maps', 'clue', 'clues']);
+
+function withoutFillerWords(records: SearchRecord[], query: string, limit: number): SearchRecord[] {
+  const words = normalizeSearchText(query).split(' ').filter(Boolean);
+  const kept = words.filter((word) => !FILLER_WORDS.has(word));
+  if (kept.length === 0 || kept.length === words.length) return [];
+  const found = rankRecords(records, kept.join(' '), limit);
+  const [first] = found;
+  const tool = first && toolFor(records, first, words);
+  if (!tool) return found;
+  // The thing asked about first, then the tool for the question.
+  return [first, tool, ...found.slice(1).filter((record) => record.href !== tool.href)].slice(0, limit);
+}
+
+function toolFor(records: SearchRecord[], found: SearchRecord, words: string[]): SearchRecord | undefined {
+  const asksForSetup =
+    words.some((word) => SETUP_WORDS.has(word)) ||
+    (words.includes('best') && !words.some((word) => CHEESE_WORDS.has(word)));
+  if (found.kind === 'location' && found.environment && asksForSetup) {
+    return {
+      id: `best-setup-${found.id}`,
+      group: 'Pages',
+      kind: 'page',
+      title: `Best setup at ${found.title}`,
+      subtitle: `Compare weapons and bases by expected catches in ${found.title}.`,
+      href: `/best-setup?location=${found.environment}`,
+      keywords: '',
+    };
+  }
+  if ((found.kind === 'mouse' || found.kind === 'item') && words.some((word) => MAP_WORDS.has(word))) {
+    return records.find((record) => record.href === '/maps-by-clue');
+  }
+  return undefined;
+}
+
+function rankRecords(records: SearchRecord[], query: string, limit: number): SearchRecord[] {
   let q = normalizeSearchText(query);
   if (!q) return [];
   for (const [pattern, replacement] of PHRASES) q = q.replace(pattern, replacement);
@@ -803,15 +914,20 @@ export function searchRecords(records: SearchRecord[], query: string, limit = 40
     const { title, compactTitle } = normalized;
     const exactName = compactTitle === compactQuery;
     const shortMouseName = record.kind === 'mouse' && compactTitle === mouseName;
-    if (!matchesAll && !exactName && !shortMouseName) continue;
+    // "bristlewoods" is the start of Bristle Woods Rift as well as the whole of Bristle Woods.
+    const compactPrefix =
+      words.length === 1 && compactQuery.length >= COMPACT_PREFIX_LENGTH && compactTitle.startsWith(compactQuery);
+    if (!matchesAll && !exactName && !shortMouseName && !compactPrefix) continue;
 
     // The whole query beats the query without its kind words: "rank up" is the Rank-up calculator before
     // it's anything starting with "up".
-    // Shorthand that spells out a name exactly ("cre", "rh") is as good as typing the name.
-    const shorthandForTitle = required.some((token) => token.alternatives.includes(title));
-    if (exactName || shorthandForTitle) score += 1000;
+    // Shorthand that spells out a name exactly ("cre", "rh") is as good as typing the name. Shorthand for more than
+    // one name ("fr") puts them in the order it lists them.
+    const shorthandFor = required.map((token) => token.alternatives.indexOf(title)).find((index) => index >= 0);
+    if (exactName) score += 1000;
+    else if (shorthandFor !== undefined) score += 1000 - shorthandFor;
     else if (title === nameQuery) score += 950;
-    else if (shortMouseName || title.startsWith(q) || title.startsWith(nameQuery)) {
+    else if (shortMouseName || title.startsWith(q) || title.startsWith(nameQuery) || compactPrefix) {
       score += shortMouseName || title.startsWith(q) ? 600 : 550;
       if (record.kind === 'location') score += LOCATION_NAME_BONUS;
       // Break a tie with a longer stem ("Lycan" before "Lycanoid") without overtaking locations.
