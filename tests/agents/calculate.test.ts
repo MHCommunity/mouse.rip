@@ -29,6 +29,15 @@ const expected: Record<string, string[]> = {
   'bristle-woods-sand-calculator': ['53.75 expected hunts'],
   'fort-rox-calculator': ['Howlite Wall', '24 Howlite', '5 Bloodstone', '105,000 gold'],
   'floating-islands-calculator': ['Hunts to treasure: 43', 'Sky Glass: 87.60', "Corsair's Curd: 0.00"],
+  'valour-rift-simulator': ['over 2,000 runs', 'Cores of the Eclipse', 'Ends past Eclipse'],
+  'fiery-warpath-calculator': ['hunts to clear wave 1', 'pieces of cheese'],
+  'sunken-city-calculator': ['metres deep', '190 hunts before the oxygen runs out'],
+  'bountiful-beanstalk-calculator': ['hunts a run', 'Golden Goose Eggs net a run'],
+  'item-farming-planner': ['20 × [Ancient Relic]', 'a hunt', 'Open this plan'],
+  'cheese-cost-calculator': [
+    'gold for 10 Runic Cheese at shop prices',
+    '[Gouda Cheese](https://mouse.rip/items/gouda-cheese)',
+  ],
 };
 for (const [tool, [query]] of calculators) {
   test('published example for ' + tool, async () => {
@@ -61,6 +70,21 @@ test('reject impossible or unbounded setups', async () => {
     ['valour-rift-floors', 'floor=1e20'],
     ['fort-rox-calculator', 'order=wall,wall,wall,wall'],
     ['catch-rate-estimator', 'location=meadow&cheese=invalid&type=physical&luck=10&power=1000'],
+    ['rank-up-calculator', 'wisdom=4500&weapon=no_such_weapon&base=wooden_base'],
+    ['rank-up-calculator', 'wisdom=4500&weapon=tacky_glue_trap_weapon'],
+    ['valour-rift-simulator', 'speed=11&sync=7&siphon=5&ultimate=all'],
+    ['valour-rift-simulator', 'speed=10&sync=7&siphon=5&ultimate=none'],
+    ['fiery-warpath-calculator', 'wave=4&catch=80'],
+    ['sunken-city-calculator', 'canisters=5&catch=80'],
+    ['sunken-city-calculator', 'canisters=200&catch=80&charm=power_trinket'],
+    [
+      'bountiful-beanstalk-calculator',
+      'area=attic&room=egg&quality=ultimate&cheese=royal_beanster_cheese&catch=45&boss=30&cc=1&feather=quill',
+    ],
+    ['cheese-cost-calculator', 'cheese=no_such_cheese&quantity=10&title=baron_baroness'],
+    ['item-farming-planner', 'item=no-such-item&quantity=20&type=arcane&power=20000&luck=40'],
+    ['item-farming-planner', 'item=ancient-relic-collectible&quantity=20&weapon=no_such_weapon&base=wooden_base'],
+    ['cheese-cost-calculator', 'cheese=runic_cheese&quantity=1.5&title=baron_baroness'],
   ]) {
     await expect(calculate(tool, new URLSearchParams(q))).rejects.toThrow(InvalidInput);
   }
@@ -81,6 +105,23 @@ test('a fractional wisdom average rounds the number of hunts up', async () => {
   const result = await calculate('rank-up-calculator', new URLSearchParams('wisdom=4500&perhunt=25.5'));
   const needed = Number(result[0].match(/([\d,]+) wisdom remaining/)![1].replaceAll(',', ''));
   expect(result[1]).toBe(formatCount(Math.ceil(needed / 25.5), 'hunt'));
+});
+
+test('a trap lists the best places to earn wisdom', async () => {
+  const rows = await calculate(
+    'rank-up-calculator',
+    new URLSearchParams('wisdom=4500&weapon=tacky_glue_trap_weapon&base=wooden_base'),
+  );
+  expect(rows[0]).toBe('Recruit → Apprentice: 500 wisdom remaining');
+  expect(rows.slice(1).length).toBeGreaterThan(0);
+  for (const row of rows.slice(1)) expect(row).toMatch(/wisdom per hunt/);
+  expect(rows.join(' ')).not.toContain('](/');
+});
+
+test('a whole map of 40 mice plans in one calculation', async () => {
+  const mice = Array.from({ length: 40 }, (_, i) => ['white', 'grey', 'brown', 'acolyte', 'glazed'][i % 5]).join(',');
+  expect((await calculate('map-planner', new URLSearchParams('mice=' + mice))).join(' ')).toContain('Glazy Mouse');
+  await expect(calculate('map-planner', new URLSearchParams('mice=' + mice + ',white'))).rejects.toThrow(InvalidInput);
 });
 
 test('ranked alternatives never crowd out a clue and unavailable areas are flagged', async () => {

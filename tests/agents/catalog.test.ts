@@ -77,7 +77,7 @@ test('documents carry the sections their HTML pages show', () => {
 
   const mechanics = body('/reference/mechanics');
   expect(mechanics).toContain('Catch rate = (E × P + 2 × ⌊min(E, 1.4) × L⌋²) ÷ (E × P + M)');
-  for (const heading of ['## Cheese and attraction', '### Freshness', '## Power and luck', '### Minluck'])
+  for (const heading of ['## What happens on a hunt?', '## Cheese and attraction', '## Freshness', '## Minluck'])
     expect(mechanics).toContain(heading);
 
   const titles = body('/titles');

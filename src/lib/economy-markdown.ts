@@ -59,6 +59,48 @@ export function profitPerHuntMarkdown(): string {
   );
 }
 
+/** The cheese, pieces, and cheapest costs a calculator address asks for, or undefined when it names no known cheese. */
+function costsFor(params: URLSearchParams, data: EconomyData) {
+  const type = params.get('cheese') ?? '';
+  const item = data.items[type];
+  const raw = params.get('quantity') ?? '1';
+  const quantity = /^\d+$/.test(raw) ? Number(raw) : NaN;
+  if (!item || !Number.isSafeInteger(quantity) || quantity < 1 || quantity > 1_000_000) return undefined;
+  const title = params.get('title') ?? undefined;
+  if (title !== undefined && !data.titles.some((entry) => entry.id === title)) return undefined;
+  const free = new Set((params.get('free') ?? '').split(',').filter((entry) => data.items[entry]));
+  const costs = cheapestCosts(data, { title, free });
+  const tree = costTree(type, quantity, costs);
+  return { type, item, quantity, costs, tree, totals: costTotals(tree) };
+}
+
+const amount = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 2 });
+
+/**
+ * One cheese worked out from a calculator address, as the lines of a `.well-known/calculate` answer: the total, what
+ * to buy, and the parts with no gold price. Undefined when the address names no cheese the data knows.
+ */
+export function cheeseCostLines(params: URLSearchParams, data: EconomyData = getBaitEconomy()): string[] | undefined {
+  const found = costsFor(params, data);
+  if (!found) return undefined;
+  const { type, item, quantity, costs, tree, totals } = found;
+  const name = (entry: string) => link(data.items[entry]?.name ?? entry, itemPath(entry));
+  return [
+    `${formatGold(tree.gold)} gold for ${amount(quantity)} ${item.name} at shop prices. Cheapest way: ${how(costs.get(type)!, data)}`,
+    ...totals.bought.map(
+      (entry) =>
+        `Buy ${amount(entry.quantity)} ${name(entry.type)}: ${formatGold(entry.gold)} gold (${entry.source === 'market' ? 'Marketplace' : 'shop'})`,
+    ),
+    ...(totals.shopGold > 0
+      ? [`${formatGold(totals.shopGold)} gold more for shop items that also take other items`]
+      : []),
+    ...(totals.potionGold > 0 ? [`${formatGold(totals.potionGold)} gold more to use potions`] : []),
+    ...totals.farmed.map(
+      (entry) => `${amount(entry.quantity)} ${name(entry.type)}: no gold price (from hunting, chests, or events)`,
+    ),
+  ];
+}
+
 /**
  * One cheese worked out from a calculator address (?cheese=runic_cheese&quantity=10&title=…&free=…), at shop prices,
  * for the calculator's Markdown answer. Undefined when the address names no cheese the data knows.
@@ -67,17 +109,10 @@ export function cheeseCostCalculation(
   params: URLSearchParams,
   data: EconomyData = getBaitEconomy(),
 ): string | undefined {
-  const type = params.get('cheese') ?? '';
-  const item = data.items[type];
-  const quantity = Number(params.get('quantity') ?? '1');
-  if (!item || !Number.isSafeInteger(quantity) || quantity < 1 || quantity > 1_000_000) return undefined;
-  const title = params.get('title') ?? undefined;
-  const free = new Set((params.get('free') ?? '').split(',').filter((entry) => data.items[entry]));
-  const costs = cheapestCosts(data, { title, free });
-  const tree = costTree(type, quantity, costs);
-  const totals = costTotals(tree);
+  const found = costsFor(params, data);
+  if (!found) return undefined;
+  const { type, item, quantity, costs, tree, totals } = found;
   const name = (entry: string) => link(data.items[entry]?.name ?? entry, itemPath(entry));
-  const amount = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 2 });
   return join(
     `${formatGold(tree.gold)} gold for ${amount(quantity)} ${item.name} at shop prices. Cheapest way: ${how(costs.get(type)!, data)}.`,
     totals.bought.length > 0 &&

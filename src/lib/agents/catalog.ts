@@ -92,12 +92,15 @@ import {
   currencies,
   groupMice,
   hunterHammer,
-  mechanics,
   powerIndex,
   powerPage,
   springEggHunt,
   trapTables,
 } from './reference-docs';
+import { mechanicsMarkdown } from '../mechanics-markdown';
+import { itemTypeTableMarkdown } from '../item-table-markdown';
+import { highestPowerMarkdown, mouseFilterLinksMarkdown } from '../mice-filters-markdown';
+import { eventPages } from '../events-markdown';
 
 export { list };
 
@@ -736,14 +739,17 @@ export function catalogPages(): Page[] {
   add(
     '/mice',
     'Mice by group',
-    list(
-      groups.map(
-        (g) =>
-          link(g.name, '/groups/' + g.id) +
-          ': ' +
-          formatCount(g.mouse_ids.length, 'mouse', 'mice') +
-          (g.description_short ? '. ' + cleanDescription(g.description_short) : ''),
+    join(
+      list(
+        groups.map(
+          (g) =>
+            link(g.name, '/groups/' + g.id) +
+            ': ' +
+            formatCount(g.mouse_ids.length, 'mouse', 'mice') +
+            (g.description_short ? '. ' + cleanDescription(g.description_short) : ''),
+        ),
       ),
+      mouseFilterLinksMarkdown('/mice'),
     ),
   );
   add(
@@ -759,6 +765,7 @@ export function catalogPages(): Page[] {
             .map((m) => mouseLink(m) + ': ' + formatNumber(m[key])),
         ),
       )
+      .concat(highestPowerMarkdown())
       .join('\n\n'),
   );
   const types = orderClassifications(getAllGameItems().map((i) => i.classification || 'other'));
@@ -767,9 +774,11 @@ export function catalogPages(): Page[] {
     add(
       '/items/type/' + type,
       classificationLabel(type),
-      list(items.filter((i) => i.classification === type).map(itemLink)) || 'No detailed records in this category.',
+      itemTypeTableMarkdown(type) ??
+        (list(items.filter((i) => i.classification === type).map(itemLink)) || 'No detailed records in this category.'),
     );
   pages.push(...locationPages());
+  pages.push(...eventPages());
   const scripts = getResourcesByCategory('userscript');
   const scriptLink = (s: (typeof scripts)[number]) => link(s.name, '/userscripts/' + s.id);
   for (const s of scripts)
@@ -863,7 +872,7 @@ export function catalogPages(): Page[] {
       'Weapons and bases by the rank that unlocks them, lowest power first. [Compare setups](/best-setup). See also the [trap and base progression guide](/guides/trap-progression), [Weapons](/items/type/weapon), and [Bases](/items/type/base).',
       trapTables(),
     ),
-    mechanics,
+    mechanics: mechanicsMarkdown(),
     crafting: join(
       list(recipes.map((r) => r.quantity + ' × ' + itemLink(r.result) + ' requires ' + partText(r.ingredients))),
       'Looking for parts? [Check what the Hunter’s Hammer gives you](/reference/hunters-hammer).',

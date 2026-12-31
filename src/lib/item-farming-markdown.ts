@@ -87,6 +87,38 @@ function otherWays(slug: string, others: OtherSources) {
 }
 
 /**
+ * The best places to farm an item, one line each, for the `.well-known/calculate` answer. Undefined when the query
+ * names no farmable item or no complete trap.
+ */
+export function itemFarmingLines(query: URLSearchParams, limit = 10): string[] | undefined {
+  const state = plannerFromParams(query);
+  const data = state.item ? farmingData(state.item) : undefined;
+  if (!data || !hasTrap(state.trap)) return undefined;
+  catalog ??= buildCatalog(getCatchRateData());
+  const spots = rankSpots(catalog, state.trap, data, { quantity: state.quantity, otherCharms: state.otherCharms });
+  const places = bestPerLocation(spots);
+  if (!places.length) return ['No hunting spot with attraction data drops ' + data.item.name + ' with this trap.'];
+  return [
+    formatNumber(state.quantity) + ' × ' + link(data.item.name, '/items/' + data.item.slug) + ', best place first:',
+    ...places
+      .slice(0, limit)
+      .map(
+        ({ spot }) =>
+          link(where(spot), spot.href) +
+          ': ' +
+          formatPerHunt(spot.perHunt) +
+          ' a hunt, ' +
+          hunts(spot.hunts) +
+          ' hunts, ' +
+          hunts(spot.cheesePieces) +
+          ' cheese, from ' +
+          from(spot),
+      ),
+    link('Open this plan', PATH + '?' + plannerToParams(state)),
+  ];
+}
+
+/**
  * The planner as Markdown. With no query it describes the tool. With an item and a trap (gear or totals, in the
  * catch rate estimator's parameters) it lists the best places to farm the item, as the page does.
  */

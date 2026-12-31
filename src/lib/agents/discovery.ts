@@ -82,7 +82,18 @@ export function guides(): Page[] {
   );
 }
 
-const sections = ['guides', 'mice', 'items', 'locations', 'regions', 'groups', 'tools', 'reference', 'userscripts'];
+const sections = [
+  'guides',
+  'mice',
+  'items',
+  'locations',
+  'regions',
+  'groups',
+  'events',
+  'tools',
+  'reference',
+  'userscripts',
+];
 export function indexes(files: Map<string, string>, pages: Page[]) {
   const link = (p: Page) => '- [' + p.title + '](' + origin + markdownPath(p.path) + ')';
   const list = (rows: Page[]) => rows.map(link).join('\n');
