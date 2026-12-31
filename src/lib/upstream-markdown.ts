@@ -65,7 +65,6 @@ export function mouseNoteMarkdown(type: string): string {
   return note ? `${note.where} Source: ${link('MHWiki', note.source)}.` : '';
 }
 
-/** Map groups, past maps, M400 locations, and what a mouse's catches count toward. */
 export function mouseUpstreamMarkdown(mouse: { id: number; type: string }, maps: MouseMapRow[]): string {
   const groups = mapGroupsForMouse(mouse.id);
   const past = maps

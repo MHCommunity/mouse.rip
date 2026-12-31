@@ -167,7 +167,7 @@ export function eventsForMouse(mouse: { type: string; subgroup_id?: string }): G
 /** The events an item belongs to, by its tags, or by an event area it's for. */
 export function eventsForItem(item: { tags?: string[]; environment?: string[]; classification?: string }): GameEvent[] {
   const tags = item.tags ?? [];
-  // Map pieces name every area they open, event areas among them, and belong to none.
+  // An area unlocked by a map piece doesn't make the piece an event item.
   const environments = item.classification === 'map_piece' ? [] : (item.environment ?? []);
   return EVENTS.filter(
     (event) =>

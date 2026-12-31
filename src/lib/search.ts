@@ -1009,7 +1009,7 @@ function rankRecords(records: SearchRecord[], query: string, limit: number): Sea
   );
   const wantedKinds = new Set(nameWords.length > 0 ? kindWords.flatMap((word) => kindsFor(word) ?? []) : []);
   const nameQuery = nameWords.length > 0 ? nameWords.join(' ') : q;
-  // Remove hints like "minluck" but keep words that belong to the name ("The Menace Mouse").
+  // “The” is part of “The Menace Mouse”, even though it’s usually a stop word.
   const mouseName =
     (wantedKinds.has('mouse') ? words.filter((word) => !kindsFor(word)).join('') : compactQuery) + 'mouse';
 

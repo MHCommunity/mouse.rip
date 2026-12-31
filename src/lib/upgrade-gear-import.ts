@@ -165,7 +165,7 @@ export interface GearImport {
 
 const KINDS = ['weapons', 'bases', 'charms'] as const;
 
-/** Add a complete list to the hunter's, keeping what's there, and say which items the game data doesn't have. */
+/** An import keeps existing gear and reports items missing from the catalog. */
 function mergeComplete(
   complete: OwnedItems,
   catalog: Catalog,

@@ -397,7 +397,6 @@ const updateDataFiles = async () => {
   }
 
   await updateRelationalData(gameItems, mice);
-  // Map groups, Library assignments, M400 locations, and power type mastery, by mouse id.
   for (const [file, data] of Object.entries(await extraDataFiles(mice, fetchJson))) stage(file, data);
   flushPendingFiles();
 };
