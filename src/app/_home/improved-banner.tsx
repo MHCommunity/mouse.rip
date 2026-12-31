@@ -35,7 +35,7 @@ export function ImprovedBanner() {
         <GameImage src="/images/field-guide/mousehunt-improved.png" width={36} height={36} />
         <span>
           <strong>Get MouseHunt Improved</strong>
-          <span className="sr-only">:</span> See catch rates and minlucks at Camp
+          <span className="sr-only">:</span> Personalize your game
         </span>
         <ArrowRightIcon width={16} />
       </Link>
