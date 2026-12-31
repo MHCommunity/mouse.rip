@@ -128,7 +128,8 @@ for (const kind of ['weapon', 'base', 'trinket', 'bait']) {
     await button.focus();
     await button.press('Enter');
     await expect(button).toBeFocused();
-    await expect(button).toBeInViewport({ ratio: 1 });
+    // The browser rounds the scroll offset to a CSS pixel.
+    await expect(button).toBeInViewport({ ratio: 0.99 });
     const frame = page.locator('main table').locator('..');
     await frame.evaluate((el) => {
       el.scrollLeft = el.scrollWidth;
