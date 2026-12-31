@@ -6,7 +6,8 @@ test('the Guides filters fit on a phone and lead to Mouse rankings from Referenc
   const filters = page.getByRole('group', { name: 'Filter guides' });
   const hunters = page.getByRole('region', { name: 'Player guides' });
   const rankings = page.getByRole('region', { name: 'Reference' }).getByRole('link', { name: /Mouse rankings/ });
-  const tops = await filters.getByRole('button').evaluateAll((buttons) => buttons.map((b) => b.offsetTop));
+  await page.evaluate(() => document.fonts.ready);
+  const tops = await filters.getByRole('button').evaluateAll((els) => els.map((b) => b.getBoundingClientRect().top));
   expect(new Set(tops).size).toBe(1);
   await expect(hunters).toBeVisible();
   await expect(rankings).toHaveAttribute('href', '/mice/rankings');
