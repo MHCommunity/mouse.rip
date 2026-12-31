@@ -6,7 +6,15 @@ import { GameImage } from '@/components/game-image';
 import { Link } from '@/components/site-link';
 import { Input } from '@/components/ui/input';
 import { itemPath, type Part } from '@/lib/crafting';
-import { cheapestCosts, inSuperBrie, routeLabel, type Cost, type EconomyData } from '@/lib/economy-cheese-cost';
+import {
+  cheapestCosts,
+  costTree,
+  costTotals,
+  inSuperBrie,
+  routeLabel,
+  type Cost,
+  type EconomyData,
+} from '@/lib/economy-cheese-cost';
 import { loadEconomyData } from '@/lib/economy-client';
 import { loadMarketSnapshot } from '@/lib/economy-market';
 import { itemImageUrl } from '@/lib/image-urls';
@@ -38,16 +46,24 @@ export function IngredientCosts({ parts }: { parts: Part[] }) {
     const missing = Math.max(0, part.quantity - (Number.isFinite(owned) ? owned : 0));
     const cost = costs?.get(part.type);
     const priced = cost && cost.source.kind !== 'farmed' && cost.source.kind !== 'free';
-    return { part, missing, cost, gold: priced ? missing * cost.gold : undefined };
+    const batch = priced && costs && missing ? costTree(part.type, missing, costs) : undefined;
+    const extra = batch
+      ? costTotals(batch).farmed.map(
+          (entry) => formatNumber(entry.quantity) + ' ' + (economy?.items[entry.type]?.name ?? entry.type),
+        )
+      : [];
+    return { part, missing, cost, batch, extra, gold: batch?.gold };
   });
   const total = lines.reduce((sum, line) => sum + (line.gold ?? 0), 0);
-  const unpriced = lines.filter((line) => line.missing > 0 && line.gold === undefined).length;
+  const unpriced = lines.filter(
+    (line) => line.missing > 0 && (line.gold === undefined || line.extra.length > 0),
+  ).length;
   const sb = economy ? inSuperBrie(total, economy, prices) : undefined;
 
   return (
     <>
       <ul className={styles.materials}>
-        {lines.map(({ part, missing, cost, gold }) => (
+        {lines.map(({ part, missing, cost, batch, extra, gold }) => (
           <li key={part.type}>
             <GameImage src={itemImageUrl(part.type)} width={34} height={34} />
             <div className="min-w-0">
@@ -64,6 +80,8 @@ export function IngredientCosts({ parts }: { parts: Part[] }) {
                     : missing
                       ? `${formatNumber(missing)} more, no gold price`
                       : 'You have enough'}
+                  {batch && batch.quantity > missing && ' · makes ' + formatNumber(batch.quantity)}
+                  {extra.length > 0 && ' · also needs ' + extra.join(', ')}
                 </small>
               )}
             </div>
@@ -94,14 +112,14 @@ export function IngredientCosts({ parts }: { parts: Part[] }) {
       {costs && (
         <p role="status">
           <b>{formatGold(total)} gold</b>
-          {sb !== undefined && <> ({formatSb(sb)} SUPER|brie+)</>} for what’s missing, buying or crafting each the
-          cheapest way
+          {sb !== undefined && <> ({formatSb(sb)} SUPER|brie+)</>} for what’s missing, using whole batches at the
+          selected unit rates
           {market?.date ? ' at Markethunt prices' : ' at shop prices'}.
           {unpriced > 0 && (
             <>
               {' '}
-              {unpriced === 1 ? 'One ingredient has' : `${formatNumber(unpriced)} ingredients have`} no gold price and{' '}
-              {unpriced === 1 ? 'isn’t' : 'aren’t'} counted.
+              {unpriced === 1 ? 'One ingredient has' : `${formatNumber(unpriced)} ingredients have`} unpriced
+              requirements excluded from this total.
             </>
           )}
         </p>

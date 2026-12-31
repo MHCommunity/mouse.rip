@@ -382,16 +382,6 @@
     ]
   },
   {
-    "id": "cheese-cost-calculator",
-    "name": "Cheese cost calculator",
-    "description": "See what a piece of cheese costs in gold and SUPER|brie+, through every shop, recipe, and potion.",
-    "url": "/cheese-cost-calculator",
-    "category": "tool",
-    "tags": [
-      "calculator"
-    ]
-  },
-  {
     "id": "crown-planner",
     "name": "Crown planner",
     "description": "Find the mice closest to a crown and where to hunt them.",
@@ -697,18 +687,6 @@
     "category": "guide",
     "tags": [
       "maps",
-      "reference"
-    ]
-  },
-  {
-    "id": "cheese-crafting-guide",
-    "name": "Cheese crafting guide",
-    "description": "Where to hunt with each cheese, where to buy it, how to craft it, and which potions make it.",
-    "url": "/guides/cheese-crafting",
-    "published": "2026-12-30",
-    "updated": "2026-12-30",
-    "category": "guide",
-    "tags": [
       "reference"
     ]
   },

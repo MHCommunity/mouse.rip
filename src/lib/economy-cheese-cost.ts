@@ -345,9 +345,11 @@ export function costTree(
   const node: CostNode = { type, quantity, gold: cost.gold * quantity, source: cost.source, children: [] };
   if (cost.source.kind !== 'route' || parents.has(type)) return node;
   const { route } = cost.source;
-  const uses = quantity / route.yield;
+  const uses = Math.ceil(quantity / route.yield);
+  node.quantity = uses * route.yield;
   const path = new Set([...parents, type]);
   node.children = route.parts.map((part) => costTree(part.type, part.quantity * uses, costs, path));
+  node.gold = uses * route.gold + node.children.reduce((sum, child) => sum + child.gold, 0);
   return node;
 }
 

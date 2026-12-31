@@ -636,6 +636,7 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
         </section>
       )}
       <ItemData
+        bait={item.classification === 'bait'}
         itemId={item.id}
         obtainHint={obtainHint}
         past={past}

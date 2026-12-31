@@ -1,6 +1,5 @@
 import 'server-only';
 
-import { getBaitEconomy } from './economy-data';
 import { getCatchRateData, getItemDrops } from './game-data';
 import type { GameItem } from '@/types';
 
@@ -65,15 +64,13 @@ function farmable(item: GameItem) {
 }
 
 /**
- * The site's calculators and planners for an item: what a cheese costs to make, where to farm an item that drops from
+ * The site's calculators and planners for an item: where to farm an item that drops from
  * mice, and the area calculator that counts it.
  */
 export function itemTools(item: GameItem): ItemTool[] {
   const tools: ItemTool[] = [];
 
   for (const tool of AREA_TOOLS) if (tool.items(item.type)) tools.push({ name: tool.name, href: tool.href });
-  if (item.classification === 'bait' && getBaitEconomy().routes[item.type]?.length)
-    tools.push({ name: 'Cheese cost calculator', href: '/cheese-cost-calculator?cheese=' + item.type });
   if (farmable(item)) tools.push({ name: 'Loot drops', href: '/loot-drops?item=' + encodeURIComponent(item.type) });
   return tools;
 }

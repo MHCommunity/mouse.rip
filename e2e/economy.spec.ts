@@ -17,26 +17,12 @@ async function prices(page: Page) {
   );
 }
 
-test('the cheese cost calculator prices a shop cheese and keeps its address', async ({ page }) => {
-  await prices(page);
-  await page.goto('/cheese-cost-calculator?cheese=gouda_cheese&quantity=10', { waitUntil: 'networkidle' });
-  const results = page.locator('#results');
-  await expect(results.getByRole('heading', { level: 2 })).toHaveText('10 Gouda Cheese');
-  await expect(results.locator('dl dd')).toHaveText(['6,000', '0.40', '600']);
-  await expect(results).toContainText('Buy in');
-  await page.getByLabel('Pieces').fill('3');
-  await expect(results.locator('dl dd').first()).toHaveText('1,800');
-  await expect(page).toHaveURL(/cheese=gouda_cheese&quantity=3/);
-});
-
-test('an ingredient the hunter has can be counted as free', async ({ page }) => {
-  await prices(page);
-  await page.goto('/cheese-cost-calculator?cheese=ancient_cheese', { waitUntil: 'networkidle' });
-  const results = page.locator('#results');
-  await expect(results.getByRole('heading', { name: 'No gold price' })).toBeVisible();
-  await results.getByRole('button', { name: 'Count Ancient Potion as free' }).first().click();
-  await expect(page).toHaveURL(/free=ancient_cheese_potion/);
-  await expect(page.getByText('Counted as free', { exact: true }).first()).toBeVisible();
+test('bait pages distinguish a whole brew from its unit cost', async ({ page }) => {
+  await page.goto('/items/ancient-cheese');
+  const batch = page.locator('#obtain + p');
+  await expect(batch).toContainText('3,500 gold for 8');
+  await expect(batch).toContainText('1 Ancient Potion');
+  await expect(batch).toContainText('438 gold per piece');
 });
 
 test('the crafting planner prices what is missing', async ({ page }) => {
@@ -46,7 +32,7 @@ test('the crafting planner prices what is missing', async ({ page }) => {
   // Six Ionized Salt at 450 each from a shop, cheaper than the Marketplace's 500. Runes and Stale Cheese have no
   // gold price.
   await expect(status).toContainText('2,700 gold');
-  await expect(status).toContainText('2 ingredients have no gold price');
+  await expect(status).toContainText('2 ingredients have unpriced requirements');
   await page.getByLabel('Ionized Salt you have').fill('6');
   await expect(status).toContainText('0 gold');
 });

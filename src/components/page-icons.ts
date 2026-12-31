@@ -52,7 +52,6 @@ export const pageIcons = {
   '/spreadsheets': { icon: TableCellsIcon },
   '/catch-rate-estimator': { icon: ScaleIcon },
   '/best-setup': { icon: TrophyIcon },
-  '/cheese-cost-calculator': { icon: ScaleIcon },
   '/crown-planner': { icon: TrophyIcon },
   '/minlucks': luckIcon,
   '/map-planner': { icon: MapIcon },

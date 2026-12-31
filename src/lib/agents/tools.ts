@@ -93,11 +93,4 @@ export const calculators = new Map<string, [string, string]>([
       'Enter a wave (1–3) and a catch rate (1–100) for the mouse you target. Assumes every hunt attracts a mouse, spread evenly over the wave’s groups.',
     ],
   ],
-  [
-    'cheese-cost-calculator',
-    [
-      'cheese=runic_cheese&quantity=10&title=baron_baroness',
-      'Give a cheese’s item type, the pieces wanted, and optionally your title ID and the item types you already have (free, comma-separated). Totals use shop prices; the calculator page adds Markethunt prices.',
-    ],
-  ],
 ]);

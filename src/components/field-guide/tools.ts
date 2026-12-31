@@ -5,7 +5,6 @@ export const guideBook = '/images/field-guide/tome-of-wisdom-convertible.png';
 export const toolArt = {
   'catch-rates': '/images/field-guide/wooden-base-with-target.png',
   'best-setup': '/images/field-guide/clockwork-base.png',
-  'cheese-cost-calculator': itemImageUrl('ancient_cheese', 'large'),
   'crown-planner': mouseImageUrl('crown_collector_mouse'),
   minlucks: '/images/stats/luck.png',
   'mouse-attraction': itemImageUrl('gouda-cheese', 'large'),

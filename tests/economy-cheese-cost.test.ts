@@ -16,7 +16,6 @@ import {
   routeLabel,
 } from '@/lib/economy-cheese-cost';
 import { readMarketSnapshot } from '@/lib/economy-market';
-import { readCostQuery, writeCostQuery } from '@/app/cheese-cost-calculator/query';
 
 const titles = [
   { id: 'novice', name: 'Novice', order: 1 },
@@ -281,20 +280,5 @@ describe('Markethunt prices', () => {
   test('an answer with no prices is an error, so it is tried again', () => {
     expect(() => readMarketSnapshot([], now)).toThrow();
     expect(() => readMarketSnapshot({}, now)).toThrow();
-  });
-});
-
-describe('the calculator address', () => {
-  test('reads known names only and writes defaults out', () => {
-    const query = readCostQuery(
-      new URLSearchParams('cheese=fancy_cheese&quantity=12&title=hero&free=brie_potion,nope,brie_potion'),
-      data,
-    );
-    expect(query).toEqual({ cheese: 'fancy_cheese', quantity: '12', title: 'hero', free: ['brie_potion'] });
-    expect(writeCostQuery(query).toString()).toBe('cheese=fancy_cheese&quantity=12&title=hero&free=brie_potion');
-    expect(readCostQuery(new URLSearchParams('cheese=nope&quantity=abc&title=emperor'), data)).toMatchObject({
-      quantity: '1',
-      title: '',
-    });
   });
 });

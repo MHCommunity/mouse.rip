@@ -11,7 +11,6 @@ import bristleWoodsRift from '@/content/guides/bristle-woods-rift.md' with {
   type: 'text',
   turbopackModuleType: 'text',
 };
-import cheeseCrafting from '@/content/guides/cheese-crafting.md' with { type: 'text', turbopackModuleType: 'text' };
 import floatingIslands from '@/content/guides/floating-islands.md' with { type: 'text', turbopackModuleType: 'text' };
 import folkloreForest from '@/content/guides/folklore-forest.md' with { type: 'text', turbopackModuleType: 'text' };
 import fortRox from '@/content/guides/fort-rox.md' with { type: 'text', turbopackModuleType: 'text' };
@@ -55,7 +54,6 @@ import valourRiftUpgrades from '@/content/guides/valour-rift-upgrades-and-simula
 export const GUIDE_BODIES: Record<string, string> = {
   'bountiful-beanstalk': bountifulBeanstalk,
   'bristle-woods-rift': bristleWoodsRift,
-  'cheese-crafting': cheeseCrafting,
   'floating-islands': floatingIslands,
   'folklore-forest': folkloreForest,
   'fort-rox': fortRox,

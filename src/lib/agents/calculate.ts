@@ -24,7 +24,6 @@ import { drainHunts } from '@/app/bristle-woods-sand-calculator/calc';
 import { MIN_LEVEL, resolveUpgrades, PARTS, type Part } from '@/app/fort-rox-calculator/calc';
 import { DROPS, simulate, TILES, type Tile } from '@/app/floating-islands-calculator/calc';
 import { GOLEM_GUARDIAN_TYPES, ISLE_IDOL_SKINS } from '../catch-rate/special';
-import { cheeseCostLines } from '../economy-markdown';
 import { isCompleteTrap, trapFromQuery } from '../hunter-trap';
 import { wisdomSpotLines } from '../hunt-helpers-markdown';
 import { wisdomPlaces } from '../wisdom-places';
@@ -374,12 +373,6 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
           (sim.milestones.treasure == null ? 'not reached' : formatNumber(sim.milestones.treasure)),
         ...DROPS.map(({ key, name }) => name + ': ' + sim.noRetreat.total[key].toFixed(2)),
       ];
-    }
-    case 'cheese-cost-calculator': {
-      if (q.has('free')) check(values('free', 50));
-      const lines = cheeseCostLines(q);
-      check(lines);
-      return linkedInFull(lines);
     }
     case 'fiery-warpath-calculator': {
       const wave = n('wave', 1, 3) as WaveNumber;

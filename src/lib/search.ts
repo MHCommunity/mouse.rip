@@ -172,12 +172,6 @@ const PAGE_RECORDS: SearchRecord[] = [
     'best setup trap weapon base charm optimal which trap most gold points profit',
   ],
   [
-    '/cheese-cost-calculator',
-    'Cheese cost calculator',
-    'What a piece of cheese costs in gold and SUPER|brie+',
-    'cheese cost calculator price gold sb super brie potion recipe craft runic ancient rumble checkmate fusion fondue how much does cheese cost',
-  ],
-  [
     '/crown-planner',
     'Crown planner',
     'Mice closest to a King’s Crown and where to hunt them',
@@ -367,8 +361,6 @@ const GUIDE_KEYWORDS: Record<string, string> = {
   'bountiful-beanstalk-guide': 'bb beanstalk castle in the clouds giant beanster magic bean tall vine kingbot',
   'treasure-maps-guide':
     'treasure map maps scroll case map dust rare map dust dusting leech snipe relic hunter map chest slayer map chrome map rainbow map',
-  'cheese-crafting-guide':
-    'cheese recipe craft cheese potion cheese potion how to make cheese rumble checkmate runic ancient gnarled havarti fusion fondue beanster',
 };
 
 /** Extra words for pages whose records are built from other lists. */

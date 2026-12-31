@@ -14,7 +14,6 @@ const aliases: Record<string, string[]> = {
   'fort-rox-calculator': ['frox'],
   'fiery-warpath-calculator': ['fw', 'warpath'],
   'valour-rift-simulator': ['vr sim', 'vrift sim'],
-  'cheese-cost-calculator': ['cheese cost'],
   'golem-planner': ['gwh', 'golem', 'golems', 'snow golem'],
 };
 const groups = [
@@ -23,7 +22,6 @@ const groups = [
     ids: [
       'catch-rates',
       'best-setup',
-      'cheese-cost-calculator',
       'mouse-attraction',
       'minlucks',
       'crown-planner',

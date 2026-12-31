@@ -8,7 +8,6 @@ import { huntToolList } from './hunt-tools';
 export const TOOL_PATHS = [
   '/catch-rate-estimator',
   '/best-setup',
-  '/cheese-cost-calculator',
   '/crown-planner',
   '/trap-special-effects',
   '/reference/trap-progression',
