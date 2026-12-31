@@ -15,6 +15,7 @@ import { CLASSIFICATION_ORDER, classificationName } from '@/lib/item-classificat
 import { pageMetadata } from '@/seo';
 import { formatNumber } from '@/utils';
 
+import { EventStrip } from './_home/event-strip';
 import { ImprovedBanner } from './_home/improved-banner';
 import { TimersStrip, RelicTracker } from './_home/timers';
 import styles from './_home/home.module.css';
@@ -104,6 +105,7 @@ export default function Home() {
       </section>
       <ImprovedBanner />
       <div className={styles.wrap}>
+        <EventStrip />
         <TimersStrip />
         <div className={styles.columns}>
           <section aria-labelledby="tools-heading">

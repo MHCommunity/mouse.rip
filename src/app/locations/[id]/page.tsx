@@ -43,19 +43,45 @@ import { TrapEffectName } from '@/components/trap-effect-name';
 import { GettingHere } from './getting-here';
 import { GuideMentions } from '@/app/mice/[slug]/mouse-extras';
 import { guideMentions } from '@/lib/guide-mentions';
+import { EVENT_AREAS, eventAreaImageUrl, getEventArea } from '@/lib/event-locations';
+import { eventForArea, eventPath } from '@/lib/event-records';
+import { eventAreaMice } from '@/lib/events';
+import { EventAreaNote } from '@/app/events/event-area-note';
+import type { Environment } from '@/types';
 
 export const dynamicParams = false;
 
+/**
+ * A location in the regions list, or an event area (which isn't in that list), as the template reads it. An event
+ * area's mice come from the game's list under its own name, which differs for Ronza's.
+ */
+function loadLocation(id: string) {
+  const area = getEventArea(id);
+  if (!area) {
+    const location = getLocation(id);
+    return location && { location, area, miceByCheese: getLocationMiceByCheese };
+  }
+  const location: Environment = {
+    id: area.id,
+    environmentId: area.environmentId,
+    name: area.name,
+    description: area.description,
+    title: area.title,
+  };
+  return { location, area, miceByCheese: () => eventAreaMice(area) };
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = await params;
-  const location = getLocation(resolvedParams.id);
+  const loaded = loadLocation(resolvedParams.id);
 
-  if (!location) {
+  if (!loaded) {
     return notFoundMetadata();
   }
 
+  const { location, area, miceByCheese } = loaded;
   const name = location.name ?? 'Location';
-  const mice = getLocationMiceByCheese(name).total;
+  const mice = miceByCheese(name).total;
   const drops = getLocationLoot(name).length;
   const description = mice
     ? [
@@ -67,7 +93,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     : `Find hunting tools and guides for ${name} in MouseHunt.`;
   return pageMetadata({
     title: mice ? `${name}: Mice, Cheese & Minlucks` : `${name}: MouseHunt Location`,
-    description,
+    description: area ? `${name} is an event area. ${description}` : description,
     path: `/locations/${resolvedParams.id}`,
     image: location.name
       ? ogCard({
@@ -75,7 +101,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
           // The header art is the biggest picture the game has of a location; its square one is 54px.
           ...(location.headerImage
             ? { banner: locationHeaderImageUrl(location.environmentId ?? location.id) }
-            : { image: locationImageUrl(location.id) }),
+            : { image: area ? eventAreaImageUrl(area.environmentId) : locationImageUrl(location.id) }),
           accent: 'emerald',
         })
       : undefined,
@@ -98,7 +124,7 @@ export function generateStaticParams() {
     });
   });
 
-  return paths.flat();
+  return [...paths.flat(), ...EVENT_AREAS.map((area) => ({ id: area.id }))];
 }
 
 const linkClass =
@@ -116,13 +142,16 @@ function WithTimers({ enabled, children }: { enabled: boolean; children: React.R
 
 export default async function Location({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = await params;
-  const location = getLocation(resolvedParams.id);
+  const loaded = loadLocation(resolvedParams.id);
 
-  if (!location) {
+  if (!loaded) {
     notFound();
   }
 
+  const { location, area: eventArea, miceByCheese } = loaded;
   const name = location.name ?? 'Location';
+  const icon = eventArea ? eventAreaImageUrl(eventArea.environmentId) : locationImageUrl(location.id);
+  const areaEvent = eventArea && eventForArea(eventArea.environmentId);
   const regionEntry = regionFor(resolvedParams.id);
   const region = regionEntry?.name;
   const description = location.description ? cleanDescription(location.description) : undefined;
@@ -130,7 +159,7 @@ export default async function Location({ params }: { params: Promise<{ id: strin
   const rotating = Boolean(location.name && TIMER_LOCATION_NAMES.includes(location.name));
 
   const { groups: cheeseGroups, total: miceTotal } = location.name
-    ? getLocationMiceByCheese(location.name)
+    ? miceByCheese(location.name)
     : { groups: [], total: 0 };
   const trapEffects = location.name
     ? (getTrapEffects().find((entry) => entry.location === location.name)?.effects ?? [])
@@ -149,7 +178,7 @@ export default async function Location({ params }: { params: Promise<{ id: strin
   const { localTool, localResources: writtenHere } = localResourcesFor(resolvedParams.id, Boolean(catchRateLocation));
   const guideSection = essentialsGuideResource(resolvedParams.id);
   const localResources = guideSection ? [guideSection, ...writtenHere] : writtenHere;
-  const rank = locationRank(resolvedParams.id);
+  const rank = eventArea ? { id: eventArea.title, name: eventArea.titleName } : locationRank(resolvedParams.id);
   const travel = travelItems(environmentKey, getAllGameItems());
   const loot = location.name ? getLocationLoot(location.name) : [];
   // A guide already under "Local guides and tools" isn't listed again.
@@ -163,7 +192,7 @@ export default async function Location({ params }: { params: Promise<{ id: strin
         name={`${name} mice`}
         description={description}
         path={`/locations/${resolvedParams.id}`}
-        image={locationImageUrl(location.id)}
+        image={icon}
         entries={cheeseGroups.flatMap((group) =>
           group.mice.map(({ mouse, slug }) => ({
             name: mouse.name,
@@ -175,7 +204,12 @@ export default async function Location({ params }: { params: Promise<{ id: strin
       <Breadcrumbs
         items={[
           { name: 'Home', href: '/' },
-          { name: 'Locations', href: '/locations' },
+          ...(areaEvent
+            ? [
+                { name: 'Events', href: '/events' },
+                { name: areaEvent.name, href: eventPath(areaEvent) },
+              ]
+            : [{ name: 'Locations', href: '/locations' }]),
           ...(regionEntry && region !== name ? [{ name: regionEntry.name, href: `/regions/${regionEntry.id}` }] : []),
           { name },
         ]}
@@ -184,7 +218,7 @@ export default async function Location({ params }: { params: Promise<{ id: strin
       <header className={mapImage ? 'grid items-center gap-5 lg:grid-cols-2 lg:gap-10' : ''}>
         <div className="flex min-w-0 items-center gap-3 sm:gap-4">
           <GameImage
-            src={locationImageUrl(location.id)}
+            src={icon}
             alt=""
             width={54}
             height={54}
@@ -234,6 +268,8 @@ export default async function Location({ params }: { params: Promise<{ id: strin
             ))}
         </nav>
       )}
+
+      {eventArea && <EventAreaNote area={eventArea} />}
 
       {rotating && location.name && <LocationTimerPanel locationName={location.name} />}
 

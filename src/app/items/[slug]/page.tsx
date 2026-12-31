@@ -11,6 +11,7 @@ import { Breadcrumbs } from '@/components/breadcrumbs';
 import { ExternalRefs, wikiUrl } from '@/components/external-refs';
 import { Profile } from '@/components/field-guide/profile';
 import { Link } from '@/components/site-link';
+import { PartOfEvent } from '@/app/events/part-of-event';
 
 import {
   estimatorParamFor,
@@ -435,6 +436,7 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
                 </span>
               ))}
             </div>
+            <PartOfEvent item={item} />
             {entry && (
               <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
                 <Link className="source-link" href={'/titles#' + entry.rank.id}>

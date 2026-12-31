@@ -1065,3 +1065,57 @@
     transform: none;
   }
 }
+
+/* The events on now, above the timers. */
+.event {
+  margin-top: 2rem;
+}
+.event + .timers {
+  margin-top: 1.6rem;
+}
+.events {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1rem clamp(0.85rem, 1.6vw, 1.5rem);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--lift);
+}
+.events > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.75rem;
+}
+.eventName {
+  display: grid;
+  min-width: 11rem;
+}
+.eventName strong {
+  font-size: var(--size-body);
+  line-height: 1.25;
+  font-weight: var(--weight-heading);
+  letter-spacing: -0.02em;
+}
+.eventName span {
+  font-size: var(--size-note);
+  color: var(--muted);
+}
+.eventAreas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.4rem;
+}
+.eventAreas a {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+.eventAreas img {
+  flex: none;
+  border-radius: var(--radius-control);
+  box-shadow: 0 0 0 1px var(--brass);
+}
