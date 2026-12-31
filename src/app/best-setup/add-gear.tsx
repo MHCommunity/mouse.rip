@@ -70,7 +70,7 @@ export function AddGear({
           </p>
         ) : (
           <>
-            <p>Paste a list, a Best Setup link or an inventory export.</p>
+            <p>Paste a gear list, a Best setup link, or an inventory export.</p>
             <Textarea
               aria-label="Gear list"
               rows={3}

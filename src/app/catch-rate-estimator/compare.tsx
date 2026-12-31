@@ -51,8 +51,8 @@ function Gear({
           <span>{percent((row ?? result.overall).catchRate * 100)} catch if attracted</span>
           {row && row.minluck !== undefined && (
             <span>
-              Minluck {row.minluck} ·{' '}
-              {result.trap.luck >= row.minluck ? 'met' : `${row.minluck - result.trap.luck} short`}
+              Minluck {row.minluck} (
+              {result.trap.luck >= row.minluck ? 'met' : `${row.minluck - result.trap.luck} short`})
             </span>
           )}
         </>
@@ -86,7 +86,7 @@ function UpgradeCosts({ catalog, setup, previous }: { catalog: Catalog; setup: S
     const old = smash && (catalog.weapons.get(smash.gear) ?? catalog.bases.get(smash.gear));
     return (
       <p key={key}>
-        <b>{item.name}</b> · {cost.detail}.
+        <b className="block">{item.name}</b> {cost.detail}.
         {consumed && <strong> This uses up the pinned {consumed === previous.weapon ? 'weapon' : 'base'}.</strong>}
         {old && smash && (
           <strong>
@@ -136,7 +136,7 @@ export function Compare({
       {pinned && !samePin && (
         <div className={styles.box}>
           <div className="flex flex-wrap items-baseline justify-between gap-1">
-            <b>{target ? catalog.mice.get(target)?.name : 'All mice'} · catches per 100 hunts</b>
+            <b>{target ? catalog.mice.get(target)?.name : 'All mice'} (catches per 100 hunts)</b>
             {delta !== undefined && (
               <span className={styles.change} data-loss={delta < 0} data-flat={delta === 0}>
                 {delta > 0 ? '+' : ''}

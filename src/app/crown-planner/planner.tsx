@@ -322,8 +322,8 @@ export function Planner({
                   onChange={(event) => change({ catches: event.target.value })}
                 />
                 <span className={hintClasses}>
-                  Paste MouseHunt Improved’s King’s Crowns export, tsitu’s Crown Solver list, or one mouse a line with
-                  its catches.
+                  Paste a King’s Crowns export from MouseHunt Improved, tsitu’s Crown Solver list, or one mouse and
+                  count per line.
                 </span>
               </label>
               <div className={styles.actions}>
@@ -486,9 +486,7 @@ function WeaponList({
         disabled={full}
         onChange={(weapon) => weapon && onChange([...weapons, weapon])}
       />
-      <p className={hintClasses}>
-        Add one weapon per power type. Each spot uses your best weapon for the mice you need.
-      </p>
+      <p className={hintClasses}>The best weapon at each spot can change when you switch the sort order.</p>
       {weapons.length > 0 && (
         <ul className="space-y-1">
           {weapons.map((weapon) => {
@@ -604,7 +602,7 @@ function WhereToHunt({
         </Toggle>
       </div>
       <p className={clsx(hintClasses, 'mt-2')}>
-        Catches per 100 hunts for mice below your target crown. Samples of at least 100 attractions rank first.
+        Only mice below your target crown count. Samples of at least 100 attractions rank first.
       </p>
       <TableRegion label="Where to hunt" className="mt-4">
         <table className="min-w-full divide-y divide-zinc-200 dark:divide-zinc-800">
