@@ -8,10 +8,11 @@ import { Breadcrumbs } from '@/components/breadcrumbs';
 import { pageIcons } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
 
-import { getLocations, getTitles } from '@/lib/site-data';
+import { getTitles } from '@/lib/site-data';
 import { ogCard, pageMetadata } from '@/seo';
 import { titleImageUrl } from '@/lib/image-urls';
 import { WISDOM_BY_TITLE, WISDOM_ITEM_URL } from '@/lib/titles';
+import { LOCATION_COUNT, rankUnlocks, type RankLocation } from '@/lib/location-access';
 
 export const metadata = pageMetadata({
   title: 'MouseHunt Titles & Ranks',
@@ -20,100 +21,33 @@ export const metadata = pageMetadata({
   image: ogCard({ title: 'Titles and ranks', icon: 'trophy', accent: 'amber' }),
 });
 
-/** Every location on the site, so the counts below follow the data when a location is added. */
-const LOCATION_COUNT = getLocations().reduce((sum, region) => sum + region.locations.length, 0);
+const linkClass =
+  'underline decoration-zinc-300 underline-offset-2 hover:text-zinc-900 dark:decoration-zinc-600 dark:hover:text-zinc-200';
 
-/** "12 of 70 locations", or "All 70 locations" with no number. */
-const locations = (open?: number) =>
-  open === undefined ? `All ${LOCATION_COUNT} locations` : `${open} of ${LOCATION_COUNT} locations`;
+const listFormat = new Intl.ListFormat('en', { type: 'conjunction' });
 
-// What each title unlocks, keyed by title id.
-const PERKS_BY_TITLE: Record<string, string[]> = {
-  novice: [locations(1), 'Your starting title', 'Hunt in the Meadow'],
-  recruit: [locations(2), 'Hunt in the Town of Gnawnia'],
-  apprentice: [locations(5), "Hunt at the Windmill, the King's Arms, and the Tournament Hall"],
-  initiate: [locations(6), 'Hunt at the Harbour', 'Combine 2 items while crafting'],
-  journeyman: [
-    locations(8),
-    'Hunt in the Mountain and the Calm Clearing',
-    'Combine 3 items while crafting',
-    'Use Charms by visiting the Charm Shoppe in the Mountain',
-  ],
-  master: [
-    locations(12),
-    'Hunt in the Laboratory, Town of Digby, Mousoleum, and the Great Gnarled Tree',
-    'Combine 4 items while crafting',
-  ],
-  grandmaster: [
-    locations(18),
-    'Hunt in the Bazaar, Training Grounds, Dojo, Meditation Room, Pinnacle Chamber, and the Lagoon',
-    'Combine 5 items while crafting',
-  ],
-  legendary: [
-    locations(26),
-    'Hunt in the Catacombs, Forbidden Grove, Acolyte Realm, S.S. Huntington IV, Cape Clawed, Elub Shore, Nerg Plains, and the Derr Dunes',
-    'Open Scavenger Hunt Scrolls',
-    'Combine 6 items while crafting',
-  ],
-  hero: [
-    locations(29),
-    "Hunt in the Jungle of Dread, the King's Gauntlet, and the Toxic Spill",
-    'Hunt in the Toxic Spill at its Hero level',
-    'Combine 7 items while crafting',
-  ],
-  knight: [
-    locations(31),
-    "Hunt in Dracano and Balack's Cove",
-    'Hunt in the Toxic Spill at its Knight level',
-    'Combine 8 items while crafting',
-  ],
-  lord_lady: [
-    locations(38),
-    "Hunt in the Seasonal Garden, Zugzwang's Tower, Crystal Library, Slushy Shoreline, the Iceberg, Claw Shot City, and Gnawnian Express Station",
-    'Hunt in the Toxic Spill at its Lord/Lady level',
-    'Combine 9 items while crafting',
-  ],
-  baron_baroness: [
-    locations(44),
-    'Hunt at Fort Rox, Fiery Warpath, Muridae Market, Living Garden, Lost City, and Sand Dunes',
-    'Hunt in the Toxic Spill at its Baron/Baroness level',
-    'Combine 10 items while crafting',
-    'Charge your Tower Amplifier to 160% when hunting in the Seasonal Garden',
-  ],
-  count_countess: [
-    locations(50),
-    'Hunt at the Gnawnian Rift, Queso River, Prickly Plains, Cantera Quarry, Queso Geyser, and the Sunken City',
-    'Hunt in the Toxic Spill at its Count/Countess level',
-    'Combine 11 items while crafting',
-    'Charge your Tower Amplifier to 175% when hunting in the Seasonal Garden',
-  ],
-  duke_dutchess: [
-    locations(55),
-    'Hunt at the Burroughs Rift, Whisker Woods Rift, Fungal Cavern, Labyrinth, and Zokor',
-    'Hunt in the Toxic Spill at its Duke/Duchess level',
-    'Combine 12 items while crafting',
-  ],
-  grand_duke: [
-    locations(58),
-    'Hunt at the Furoma Rift, Bristle Woods Rift, and Moussu Picchu',
-    'Hunt in the Toxic Spill at its Grand Duke/Grand Duchess level',
-  ],
-  archduke_archduchess: [
-    locations(64),
-    'Hunt at the Valour Rift, Floating Islands, Cerulean Skyport, Foreword Farm, Prologue Pond, and Table of Contents',
-    'Hunt in the Toxic Spill at its Archduke/Archduchess level',
-  ],
-  viceroy: [
-    locations(),
-    'Hunt at the Bountiful Beanstalk, School of Sorcery, Draconic Depths, Afterword Acres, Epilogue Falls, and Conclusion Cliffs',
-  ],
-  elder: [locations(), 'Combine 13 items while crafting'],
-  sage: [locations(), 'Combine 14 items while crafting'],
-  fabled: [locations(), 'Combine 15 items while crafting'],
-};
+/** "the Windmill, the King's Arms, and the Tournament Hall", each name a link to its location page. */
+function LocationList({ locations }: { locations: RankLocation[] }) {
+  let index = 0;
+  return listFormat.formatToParts(locations.map((location) => location.name)).map((part, i) => {
+    if (part.type === 'literal') return <React.Fragment key={i}>{part.value}</React.Fragment>;
+    const location = locations[index++];
+    // The game's article, such as "the" in "the Meadow", stays outside the link.
+    const lead = location.article.endsWith(location.name) ? location.article.slice(0, -location.name.length) : '';
+    return (
+      <React.Fragment key={i}>
+        {lead}
+        <Link href={`/locations/${location.id}`} className={linkClass}>
+          {location.name}
+        </Link>
+      </React.Fragment>
+    );
+  });
+}
 
 export default function TitlesPage() {
   const titles = getTitles();
+  const unlocks = new Map(rankUnlocks().map((entry) => [entry.rank.id, entry]));
   const adventureRanks = new Set(
     adventures(getAllGameItems())
       .filter((entry) => !entry.archived)
@@ -154,7 +88,7 @@ export default function TitlesPage() {
       <ol className="space-y-4">
         {titles.map((title) => {
           const wisdom = WISDOM_BY_TITLE[title.id];
-          const perks = PERKS_BY_TITLE[title.id] ?? [];
+          const unlock = unlocks.get(title.id);
 
           return (
             <li key={title.id} id={title.id} className={`p-5 ${HEADLINE_PANEL}`}>
@@ -185,9 +119,19 @@ export default function TitlesPage() {
                   </Link>
                 </div>
               )}
-              {perks.length > 0 && (
+              {unlock && (
                 <ul className="mt-4 list-disc space-y-2 pl-4 text-sm text-zinc-600 dark:text-zinc-300">
-                  {perks.map((perk) => (
+                  <li>
+                    {unlock.open === LOCATION_COUNT
+                      ? `All ${LOCATION_COUNT} locations`
+                      : `${unlock.open} of ${LOCATION_COUNT} locations`}
+                  </li>
+                  {unlock.locations.length > 0 && (
+                    <li>
+                      Hunt in <LocationList locations={unlock.locations} />
+                    </li>
+                  )}
+                  {unlock.perks.map((perk) => (
                     <li key={perk}>{perk}</li>
                   ))}
                 </ul>
