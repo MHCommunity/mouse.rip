@@ -76,6 +76,14 @@ export function Footer() {
               </li>
               <li>
                 <Link
+                  href="/mousehunt-improved"
+                  className="inline-block py-0.5 text-zinc-600 transition hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
+                >
+                  MouseHunt Improved
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/about"
                   className="inline-block py-0.5 text-zinc-600 transition hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
                 >

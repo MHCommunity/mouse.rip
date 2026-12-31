@@ -48,8 +48,8 @@ export const fieldTools = [
     detail: 'Wisdom to your next title',
   },
   {
-    href: '/trap-special-effects',
-    name: 'Trap effects',
-    detail: 'Find location bonuses',
+    href: '/loot-drops',
+    name: 'Loot drops',
+    detail: 'Compare drop rates by location',
   },
 ] as const;

@@ -1,39 +1,19 @@
 import { readFile } from 'node:fs/promises';
-import { CLASSIFICATION_ORDER } from '../src/lib/item-classifications';
-import type { GameItem } from '../src/types';
 import { expect, test } from './fixtures';
 import { hydrated } from './hydrated';
 
-test('dismissing the MouseHunt Improved banner keeps it hidden on later visits', async ({ page }) => {
+test('the homepage puts hunting shortcuts before timers and links Improved in the footer', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  const link = page.getByRole('link', { name: /Get MouseHunt Improved/ });
-  const dismiss = page.getByRole('button', { name: 'Dismiss MouseHunt Improved banner' });
-  await expect(link).toHaveAttribute('href', '/mousehunt-improved');
-  await dismiss.press('Enter');
-  await expect(link).toBeHidden();
-  await expect(page).toHaveURL('/');
-  await page.reload();
-  await expect(link).toBeHidden();
-  await expect(dismiss).toBeHidden();
-});
-
-test('the homepage links to the five newest inventory items in descending game ID order', async ({ page }) => {
-  const catalog: GameItem[] = JSON.parse(await readFile('src/data/generated/game-items.json', 'utf8'));
-  const newest = catalog
-    .filter((item) => CLASSIFICATION_ORDER.includes(item.classification) && (!item.status || item.status === 'active'))
-    .sort((a, b) => b.id - a.id)
-    .slice(0, 5);
-  await page.goto('/');
-  const section = page.getByRole('region', { name: 'New items' });
-  await expect(section.getByRole('link', { name: 'All items' })).toHaveAttribute('href', '/items');
-  const links = section.getByRole('listitem').getByRole('link');
-  await expect(links).toHaveCount(5);
-  for (const [index, item] of newest.entries()) {
-    await expect(links.nth(index)).toContainText(item.name);
-    await expect(links.nth(index)).toHaveAttribute('href', `/items/${item.type.replaceAll('_', '-')}`);
-  }
-  await links.first().click();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText(newest[0].name);
+  const home = page.getByRole('main');
+  await expect(home.getByRole('heading', { level: 2 })).toHaveText(['Tools', 'Location timers']);
+  const tools = home.getByRole('region', { name: 'Tools' });
+  await expect(tools.getByRole('link', { name: 'Loot drops' })).toBeInViewport();
+  await expect(home.locator('a[href^="/events"], a[href="/mousehunt-improved"]')).toHaveCount(0);
+  await expect(page.getByRole('contentinfo').getByRole('link', { name: 'MouseHunt Improved' })).toHaveAttribute(
+    'href',
+    '/mousehunt-improved',
+  );
 });
 
 test('the header opens a random mouse from the search index', async ({ page }) => {
@@ -146,7 +126,7 @@ test('opening search offers the same six shortcuts as the homepage', async ({ pa
   await expect(home.getByRole('link', { name: /Valour Rift floors|Essence calculator/i })).toHaveCount(0);
   const names = await home.getByRole('region', { name: 'Tools' }).locator('li strong').allTextContents();
   expect(names).toContain('Rank-up calculator');
-  expect(names).toContain('Trap effects');
+  expect(names).toContain('Loot drops');
   await page.getByRole('searchbox').click();
   const options = page.getByRole('option');
   await expect(options).toHaveCount(6);
@@ -156,7 +136,7 @@ test('opening search offers the same six shortcuts as the homepage', async ({ pa
   await expect(field).toHaveAttribute('aria-expanded', 'true');
   await page.keyboard.press('End');
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/\/trap-special-effects$/);
+  await expect(page).toHaveURL(/\/loot-drops$/);
 });
 
 test('the tools directory shows game artwork, and search uses the same icon as the calculator', async ({ page }) => {
@@ -369,16 +349,6 @@ test('a header link followed with Enter keeps keyboard focus', async ({ page }) 
   await expect(items).toBeFocused();
 });
 
-test('a dismissed MouseHunt Improved banner is hidden before the page scripts run', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('mouse.rip:improved-banner-dismissed', 'true'));
-  // Without its scripts the page stays as the server sent it, which is what the first paint shows.
-  await page.route('**/_next/static/**/*.js', (route) => route.fulfill({ contentType: 'text/javascript', body: '' }));
-  await page.goto('/');
-  await expect(page.locator('html')).toHaveAttribute('data-improved-banner', 'dismissed');
-  await expect(page.getByRole('link', { name: /Get MouseHunt Improved/ })).toBeHidden();
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-});
-
 test('the browser toolbar color follows the theme chosen in the footer', async ({ page }) => {
   // The first theme-color tag that applies is the one a browser uses.
   const toolbar = () =>
@@ -398,14 +368,4 @@ test('the browser toolbar color follows the theme chosen in the footer', async (
   await hydrated(page, '[aria-label="Theme"] button');
   await theme.getByRole('button', { name: 'System' }).click();
   expect(await toolbar()).toBe('#fff9f6');
-});
-
-test('a plan query on the home page has no effect on the banner or its dismissal', async ({ page }) => {
-  await page.goto('/?plan=true#main-content');
-  await hydrated(page, 'main button');
-  const dismiss = page.getByRole('button', { name: 'Dismiss MouseHunt Improved banner' });
-  await expect(dismiss).toBeVisible();
-  await dismiss.click();
-  await expect(dismiss).toBeHidden();
-  await expect(page).toHaveURL(/\?plan=true#main-content$/);
 });

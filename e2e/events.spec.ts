@@ -1,4 +1,4 @@
-import { EVENTS, currentYear, isEventRunning } from '../src/lib/event-records';
+import { EVENTS } from '../src/lib/event-records';
 import { expect, test } from './fixtures';
 
 const slug = (id: string) => id.replaceAll('_', '-');
@@ -55,23 +55,6 @@ test('event mice and items say which event they belong to', async ({ page }) => 
   );
   await page.goto('/items/brie-cheese');
   await expect(page.getByText(/^Part of /)).toHaveCount(0);
-});
-
-test('the home page shows a running event with its areas', async ({ page }) => {
-  await page.goto('/');
-  const strip = page.getByRole('region', { name: 'Current events' });
-  const active = EVENTS.filter((event) => currentYear(event) || isEventRunning(event));
-  if (!active.length) return expect(strip).toHaveCount(0);
-  await expect(strip.getByRole('link', { name: 'All events' })).toHaveAttribute('href', '/events');
-  const links = strip.locator('a[href^="/events/"]');
-  await expect(links).toHaveCount(active.length);
-  for (const event of active) {
-    await expect(strip.locator(`a[href="/events/${slug(event.id)}"]`)).toContainText(event.name);
-    if (event.areas.length)
-      await expect(strip.getByRole('list', { name: event.name + ' areas' }).getByRole('link')).toHaveCount(
-        event.areas.length,
-      );
-  }
 });
 
 test('an event page lists its limited edition items by year, and the items link back', async ({ page }) => {

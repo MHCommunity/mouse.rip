@@ -74,8 +74,7 @@
 .place,
 .timing,
 .tracker,
-.beginner,
-.directory a {
+.beginner {
   display: flex;
   align-items: center;
 }
@@ -353,53 +352,8 @@
 .examples button:hover {
   text-decoration-thickness: 2px;
 }
-.improved {
-  display: flex;
-  align-items: center;
-  background: var(--blush);
-  border-bottom: 1px solid var(--line);
-  color: var(--plum);
-  transition: background-color var(--speed);
-}
-/* Dismissed on an earlier visit: theme-script.tsx marks <html> before the first paint, so the banner never shows. */
-:global(:root[data-improved-banner='dismissed']) .improved {
-  display: none;
-}
-.improved a {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.4rem 0.75rem 0.4rem 4rem;
-  font-size: 0.92rem;
-  outline-offset: -3px;
-}
-.improved button {
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  margin-right: 0.5rem;
-  border-radius: var(--radius-control);
-  outline-offset: -3px;
-}
-.improved img {
-  transform: rotate(-20deg);
-  margin-right: 0.25rem;
-}
-.improved strong {
-  color: var(--ink);
-  font-size: var(--size-body);
-  margin-right: 0.4rem;
-}
-.improved:has(> a:is(:hover, :focus-visible)),
-.improved button:is(:hover, :focus-visible) {
-  background: color-mix(in srgb, var(--blush), var(--plum) 8%);
-}
-.improved a:is(:hover, :focus-visible) strong {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.shortcuts {
+  margin-top: 1.75rem;
 }
 .timers {
   margin-block: 2rem 2.3rem;
@@ -444,8 +398,7 @@
 }
 .rotations,
 .tools a,
-.beginner,
-.directory {
+.beginner {
   border: 1px solid var(--line);
   background: var(--panel);
   border-radius: var(--radius-panel);
@@ -579,14 +532,9 @@
 .next {
   margin-top: 0.15rem;
 }
-.columns {
-  display: grid;
-  grid-template-columns: minmax(0, 1.75fr) minmax(22rem, 1fr);
-  gap: clamp(2rem, 3.6vw, 4rem);
-}
 .tools {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 1rem;
 }
 .tools a {
@@ -599,11 +547,6 @@
 }
 .toolIcon {
   margin-bottom: 0.7rem;
-}
-.directory p {
-  color: var(--muted);
-  font-size: var(--size-note);
-  margin-top: 0.25rem;
 }
 .tools a:hover,
 .beginner:hover {
@@ -644,7 +587,7 @@
 }
 .beginner {
   padding: 0.75rem 1.5rem;
-  margin: 2.5rem 0;
+  margin: 1.5rem 0;
   background: var(--wash);
 }
 .beginner strong {
@@ -652,40 +595,6 @@
   font-weight: var(--weight-heading);
   margin-left: 0.6rem;
 }
-.directory {
-  margin-top: 1rem;
-  overflow: clip;
-}
-.directory a {
-  padding: 0.65rem 1rem;
-  gap: 0.75rem;
-  font-weight: 600;
-  outline-offset: -3px;
-}
-.directory a:is(:hover, :focus-visible) {
-  background-color: var(--wash);
-}
-.directory li + li {
-  border-top: 1px solid var(--line);
-}
-.itemIcon {
-  flex: none;
-  width: 3.25rem;
-  height: 3.25rem;
-  object-fit: contain;
-}
-.directory a > div {
-  flex: 1;
-  line-height: 1.25;
-  overflow-wrap: anywhere;
-}
-.directory svg {
-  flex: none;
-}
-.directory p {
-  font-weight: 400;
-}
-
 .hero .map {
   opacity: var(--hero-map-opacity, 1);
 }
@@ -726,9 +635,6 @@
   }
   .rotations li {
     padding: 0 1rem;
-  }
-  .columns {
-    gap: 1.8rem;
   }
   .tools {
     gap: 0.7rem;
@@ -772,11 +678,8 @@
     margin-top: 1rem;
     padding: 0.75rem;
   }
-  .columns {
-    grid-template-columns: minmax(0, 1fr) 21rem;
-  }
   .tools {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .tools a {
     padding-block: 0.7rem;
@@ -802,27 +705,6 @@
   }
 }
 @container home (max-width: 52rem) {
-  .improved a {
-    font-size: var(--size-note);
-    line-height: 1.35;
-    padding: 0.65rem 0 0.65rem 4.5vw;
-    text-wrap: pretty;
-  }
-  .improved strong {
-    display: block;
-  }
-  .improved img {
-    flex: none;
-  }
-  .improved a > svg {
-    display: none;
-  }
-  .columns {
-    grid-template-columns: 1fr;
-  }
-  .tools {
-    grid-template-columns: repeat(3, 1fr);
-  }
   .intro {
     width: 52%;
   }
@@ -837,9 +719,6 @@
   }
   .tracker {
     margin-top: 1rem;
-  }
-  .beginner {
-    margin-block: 2rem;
   }
 }
 @container mast (max-width: 42rem) {
@@ -865,7 +744,7 @@
 }
 @container home (max-width: 42rem) {
   .hero {
-    /* A strip of the map, so search and the timers under it start higher on a phone. */
+    /* A strip of the map, so search and the tools under it start higher on a phone. */
     --map-height: min(26vw, 7rem);
   }
   .hero .map {
@@ -923,20 +802,10 @@
     font-size: 0.78rem;
   }
   .tools {
-    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
   }
-  /* A row a tool, picture on the left, so two columns of them stay short. */
   .tools a {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    column-gap: 0.65rem;
-    text-align: left;
-    padding: 0.6rem 0.65rem;
-  }
-  .tools .toolIcon {
-    align-self: center;
-    margin: 0;
+    padding-inline: 0.25rem;
   }
   .tools strong {
     font-size: 0.9rem;
@@ -993,10 +862,6 @@
   }
 }
 @container home (width < 25rem) {
-  .tools a {
-    column-gap: 0.45rem;
-    padding-inline: 0.5rem;
-  }
   .place > img {
     display: none;
   }
@@ -1011,17 +876,19 @@
   }
 }
 
-@container home (width < 20rem) {
-  .rotations,
+@container home (width < 22rem) {
   .tools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container home (width < 20rem) {
+  .rotations {
     grid-template-columns: 1fr;
   }
   .rotations li + li {
     border-top: 1px dashed var(--line);
   }
-  .improved img,
   .tracker > span,
-  .directory svg,
   .beginner > span,
   .beginner > svg {
     display: none;
@@ -1030,13 +897,10 @@
   .beginner strong {
     display: block;
   }
-  .directory a {
-    padding-inline: 0.5rem;
-    gap: 0.5rem;
-  }
-  .itemIcon {
-    width: 2rem;
-    height: 2rem;
+}
+@container home (width < 15rem) {
+  .tools {
+    grid-template-columns: 1fr;
   }
 }
 .header .lookup {
@@ -1125,58 +989,4 @@
   .header .dice:active {
     transform: none;
   }
-}
-
-/* The events on now, above the timers. */
-.event {
-  margin-top: 2rem;
-}
-.event + .timers {
-  margin-top: 1.6rem;
-}
-.events {
-  display: grid;
-  gap: 0.9rem;
-  padding: 1rem clamp(0.85rem, 1.6vw, 1.5rem);
-  border: 1px solid var(--line);
-  background: var(--panel);
-  border-radius: var(--radius-panel);
-  box-shadow: var(--lift);
-}
-.events > li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.6rem 1.75rem;
-}
-.eventName {
-  display: grid;
-  min-width: min(100%, 11rem);
-}
-.eventName strong {
-  font-size: var(--size-body);
-  line-height: 1.25;
-  font-weight: var(--weight-heading);
-  letter-spacing: -0.02em;
-}
-.eventName span {
-  font-size: var(--size-note);
-  color: var(--muted);
-}
-.eventAreas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.4rem;
-}
-.eventAreas a {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  font-size: 0.92rem;
-  font-weight: 600;
-}
-.eventAreas img {
-  flex: none;
-  border-radius: var(--radius-control);
-  box-shadow: 0 0 0 1px var(--brass);
 }
