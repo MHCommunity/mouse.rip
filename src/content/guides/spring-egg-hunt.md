@@ -1,4 +1,4 @@
-The Spring Egg Hunt runs for four weeks every spring, around Easter. There's no event area: mice all over the Kingdom drop eggs, and chocolate-loving event mice show up as bonus hunts wherever you are. They drop Chocolatonium, which you spend in Lady Laura's Chocolate Shop. This guide describes the Spring Egg Hunt 2026, which ran from 24 March to 21 April 2026. For the event's dates at a glance, see the [Spring Egg Hunt event page](/events/spring_egg_hunt).
+The Spring Egg Hunt runs for four weeks every spring, around Easter. There's no event area: mice all over the Kingdom drop eggs, and chocolate-loving event mice show up as bonus hunts wherever you are. They drop Chocolatonium, which you spend in Lady Laura's Chocolate Shop. This guide describes the Spring Egg Hunt 2026, which ran from 24 March to 21 April 2026. For the event's dates at a glance, see the [Spring Egg Hunt event page](/events/spring-egg-hunt).
 
 ## The short version
 

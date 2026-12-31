@@ -1,4 +1,3 @@
-import { CalendarDaysIcon } from '@heroicons/react/20/solid';
 import { notFound } from 'next/navigation';
 import React from 'react';
 
@@ -10,6 +9,7 @@ import { GameImage } from '@/components/game-image';
 import { CollectionJsonLd } from '@/components/json-ld';
 import { MouseGrid } from '@/components/mouse-grid';
 import { PageHeader } from '@/components/page-header';
+import { pageIcons } from '@/components/page-icons';
 import { SectionHeading } from '@/components/section-heading';
 import { Link } from '@/components/site-link';
 import { ToolCard } from '@/components/tool-card';
@@ -105,7 +105,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
           image: mouseImageUrl(mouse.type),
         }))}
       />
-      <PageHeader title={event.name} icon={CalendarDaysIcon} description={event.description} />
+      <PageHeader title={event.name} {...pageIcons['/events']} description={event.description} />
 
       <p className="text-sm font-medium">
         <span className={running ? 'text-emerald-700 dark:text-emerald-300' : 'text-(--muted)'}>

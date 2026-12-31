@@ -8,6 +8,8 @@ import { itemPageIndexable } from '@/lib/item-index';
 import { TOOL_PATHS } from '@/lib/tool-paths';
 import { itemImageUrl, locationImageUrl, mouseGroupImageUrl, mouseImageUrl } from '@/lib/image-urls';
 import { userscriptTagPages } from '@/lib/userscript-tags';
+import { EVENTS, eventPath } from '@/lib/event-records';
+import { EVENT_AREAS, eventAreaImageUrl } from '@/lib/event-locations';
 
 const BASE_URL = 'https://mouse.rip';
 
@@ -29,6 +31,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/mice/rankings',
     '/items',
     '/locations',
+    '/events',
     '/about',
     '/agents',
     ...TOOL_PATHS,
@@ -56,6 +59,20 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.6,
     })),
   );
+
+  const eventRoutes = EVENTS.map((event) => ({
+    url: `${BASE_URL}${eventPath(event)}`,
+    changeFrequency: 'weekly' as const,
+    priority: 0.6,
+  }));
+
+  // Event areas use the location template but aren't in the regions list.
+  const eventAreaRoutes = EVENT_AREAS.map((area) => ({
+    url: `${BASE_URL}/locations/${area.id}`,
+    images: [absolute(eventAreaImageUrl(area.environmentId))],
+    changeFrequency: 'monthly' as const,
+    priority: 0.5,
+  }));
 
   const regionRoutes = getLocations().map((region) => ({
     url: `${BASE_URL}/regions/${region.id}`,
@@ -112,6 +129,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...staticRoutes,
     ...guideRoutes,
     ...locationRoutes,
+    ...eventRoutes,
+    ...eventAreaRoutes,
     ...regionRoutes,
     ...userscriptRoutes,
     ...userscriptTagRoutes,

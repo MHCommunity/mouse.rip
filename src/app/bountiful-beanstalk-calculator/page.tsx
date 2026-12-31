@@ -1,5 +1,4 @@
 import React from 'react';
-import { CloudIcon } from '@heroicons/react/20/solid';
 
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { PageHeader } from '@/components/page-header';
@@ -11,6 +10,7 @@ import type { SetupLoot } from '@/types';
 
 import { BountifulBeanstalkCalculator } from './calculator';
 import { beanstalkData, beanstalkLoot, beanstalkRecipes, eggPrices } from './data';
+import { pageIcons } from '@/components/page-icons';
 
 export default function BountifulBeanstalkCalculatorPage() {
   // Read at build time; only the Beanstalk's populations, the Physical weapons, and the castle's loot reach the browser.
@@ -26,8 +26,7 @@ export default function BountifulBeanstalkCalculatorPage() {
           { name: 'Bountiful Beanstalk calculator' },
         ]}
       />
-      {/* Integration: swap for pageIcons['/bountiful-beanstalk-calculator'] once it's registered. */}
-      <PageHeader icon={CloudIcon} title="Bountiful Beanstalk calculator" />
+      <PageHeader {...pageIcons['/bountiful-beanstalk-calculator']} title="Bountiful Beanstalk calculator" />
       <BountifulBeanstalkCalculator
         data={data}
         loot={{ extras, mystery }}

@@ -1,5 +1,4 @@
 import React, { Suspense } from 'react';
-import { ShoppingCartIcon } from '@heroicons/react/20/solid';
 
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { PageHeader } from '@/components/page-header';
@@ -7,6 +6,7 @@ import { PageLink } from '@/components/page-link';
 import { getUpgradeCatalog } from '@/lib/upgrade-catalog-data';
 
 import { UpgradePlanner, UpgradePlannerFromUrl } from './planner';
+import { pageIcons } from '@/components/page-icons';
 
 export default function UpgradePlannerPage() {
   // Read at build time: the shops, recipes, and ranks the planner needs reach the browser, and catch rates load there.
@@ -17,7 +17,7 @@ export default function UpgradePlannerPage() {
         items={[{ name: 'Home', href: '/' }, { name: 'Tools', href: '/tools' }, { name: 'Upgrade planner' }]}
       />
       <PageHeader
-        icon={ShoppingCartIcon}
+        {...pageIcons['/upgrade-planner']}
         title="Upgrade planner"
         description="Enter your rank, your gold, and the gear you own to see the next weapon and base worth buying."
       />

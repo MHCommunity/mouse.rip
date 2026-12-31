@@ -12,6 +12,13 @@ const aliases: Record<string, string[]> = {
   'floating-islands-calculator': ['fi'],
   'furoma-rift-calculator': ['frift'],
   'fort-rox-calculator': ['frox'],
+  'fiery-warpath-calculator': ['fw', 'warpath'],
+  'sunken-city-calculator': ['sc'],
+  'bountiful-beanstalk-calculator': ['bb', 'beanstalk'],
+  'valour-rift-simulator': ['vr sim', 'vrift sim'],
+  'cheese-cost-calculator': ['cheese cost'],
+  'profit-per-hunt': ['gph', 'sb per hunt'],
+  'golem-planner': ['gwh', 'golem', 'golems', 'snow golem'],
 };
 const groups = [
   {
@@ -19,6 +26,9 @@ const groups = [
     ids: [
       'catch-rates',
       'best-setup',
+      'upgrade-planner',
+      'cheese-cost-calculator',
+      'profit-per-hunt',
       'mouse-attraction',
       'minlucks',
       'rank-up-calculator',
@@ -29,12 +39,20 @@ const groups = [
   { name: 'Maps', ids: ['map-planner', 'scavenger-map-planner', 'map-clues', 'maps-by-clue'] },
   {
     name: 'Loot',
-    ids: ['loot-drops', 'convertible-contents', 'convertibles-by-item', 'crafting', 'currencies'],
+    ids: [
+      'loot-drops',
+      'item-farming-planner',
+      'convertible-contents',
+      'convertibles-by-item',
+      'crafting',
+      'currencies',
+    ],
   },
   {
     name: 'Trackers',
-    ids: ['relic-hunter', 'location-timers', 'titles'],
+    ids: ['relic-hunter', 'location-timers', 'titles', 'crown-planner'],
   },
+  { name: 'Events', ids: ['golem-planner'] },
 ];
 
 export function getToolDirectory() {

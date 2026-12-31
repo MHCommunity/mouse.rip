@@ -216,7 +216,21 @@
   },
   {
     "id": "valour-rift-simulator",
-    "name": "Valour Rift Simulator",
+    "name": "Valour Rift simulator",
+    "description": "Simulate a Valour Rift run: the floor you reach, your chance at each Eclipse, and the Cores or Fragments you take home.",
+    "url": "/valour-rift-simulator",
+    "category": "tool",
+    "tags": [
+      "location",
+      "calculator"
+    ],
+    "locations": [
+      "valour-rift"
+    ]
+  },
+  {
+    "id": "valour-rift-simulator-sheet",
+    "name": "Valour Rift Simulator spreadsheet",
     "description": "See how far a Valour Rift run is likely to get with your setup.",
     "url": "https://docs.google.com/spreadsheets/d/1xJcJo7byeqbIiKzm2VRmdbVZbhee5vk2vsza860-JwQ/edit",
     "source": "Google Sheets",
@@ -332,6 +346,48 @@
     ]
   },
   {
+    "id": "fiery-warpath-calculator",
+    "name": "Fiery Warpath calculator",
+    "description": "Estimate hunts and cheese for each wave and the Warmonger, with Warpath charms and streaks.",
+    "url": "/fiery-warpath-calculator",
+    "category": "tool",
+    "tags": [
+      "location",
+      "calculator"
+    ],
+    "locations": [
+      "fiery-warpath"
+    ]
+  },
+  {
+    "id": "sunken-city-calculator",
+    "name": "Sunken City calculator",
+    "description": "Estimate dive depth, hunts, and treasure from your Oxygen Canisters and charms.",
+    "url": "/sunken-city-calculator",
+    "category": "tool",
+    "tags": [
+      "location",
+      "calculator"
+    ],
+    "locations": [
+      "sunken-city"
+    ]
+  },
+  {
+    "id": "bountiful-beanstalk-calculator",
+    "name": "Bountiful Beanstalk calculator",
+    "description": "Count the hunts, beans, harps, Golden Goose Eggs, and Fabled Fertilizer a Beanstalk zone or castle run brings in, and the trips to a Tall Vine.",
+    "url": "/bountiful-beanstalk-calculator",
+    "category": "tool",
+    "tags": [
+      "location",
+      "calculator"
+    ],
+    "locations": [
+      "bountiful-beanstalk"
+    ]
+  },
+  {
     "id": "catch-rates",
     "name": "Catch rate estimator",
     "description": "Check catch rates and minlucks for your trap.",
@@ -354,6 +410,48 @@
     ]
   },
   {
+    "id": "upgrade-planner",
+    "name": "Upgrade planner",
+    "description": "Find the next weapon and base to buy for your rank and gold, with what each costs, where to buy it, and how much it raises your catch rate.",
+    "url": "/upgrade-planner",
+    "category": "tool",
+    "tags": [
+      "calculator",
+      "equipment",
+      "progression"
+    ]
+  },
+  {
+    "id": "cheese-cost-calculator",
+    "name": "Cheese cost calculator",
+    "description": "See what a piece of cheese costs in gold and SUPER|brie+, through every shop, recipe, and potion.",
+    "url": "/cheese-cost-calculator",
+    "category": "tool",
+    "tags": [
+      "calculator"
+    ]
+  },
+  {
+    "id": "profit-per-hunt",
+    "name": "Profit per hunt",
+    "description": "Rank locations, stages, and cheeses by gold per hunt for your trap, with loot at Markethunt prices.",
+    "url": "/profit-per-hunt",
+    "category": "tool",
+    "tags": [
+      "calculator"
+    ]
+  },
+  {
+    "id": "crown-planner",
+    "name": "Crown planner",
+    "description": "Find the mice closest to a crown and where to hunt them.",
+    "url": "/crown-planner",
+    "category": "tool",
+    "tags": [
+      "calculator"
+    ]
+  },
+  {
     "id": "location-timers",
     "name": "Location timers",
     "description": "Check the next tide, season, stage change, and daily reset.",
@@ -369,6 +467,17 @@
     "tags": [
       "maps",
       "calculator"
+    ]
+  },
+  {
+    "id": "item-farming-planner",
+    "name": "Item farming planner",
+    "description": "Find where to farm an item with your trap, and the hunts and cheese it takes.",
+    "url": "/item-farming-planner",
+    "category": "tool",
+    "tags": [
+      "calculator",
+      "mhct"
     ]
   },
   {
@@ -413,6 +522,23 @@
     ]
   },
   {
+    "id": "golem-planner",
+    "name": "Golem planner",
+    "description": "See what a Snow Golem brings back from each location at each level, the parts and Reinforced Ice Shards it costs, and how many golems a Great Winter Hunt reward takes.",
+    "url": "/golem-planner",
+    "category": "tool",
+    "tags": [
+      "event",
+      "calculator"
+    ],
+    "locations": [
+      "cinnamon-hill",
+      "golem-workshop",
+      "ice-fortress",
+      "winter-sky-raid"
+    ]
+  },
+  {
     "id": "trap-progression-guide",
     "name": "Trap & Base Progression Guide",
     "description": "Recommended trap and base upgrade paths for every power type, from Novice to Viceroy.",
@@ -422,7 +548,7 @@
       "Cat"
     ],
     "published": "2026-07-07",
-    "updated": "2026-10-01",
+    "updated": "2026-12-30",
     "category": "guide",
     "tags": [
       "progression",
@@ -472,7 +598,7 @@
       "Aard"
     ],
     "published": "2026-07-07",
-    "updated": "2026-11-26",
+    "updated": "2026-12-30",
     "category": "guide",
     "tags": [
       "location",
@@ -493,7 +619,7 @@
       "Zafiast"
     ],
     "published": "2026-07-07",
-    "updated": "2026-07-07",
+    "updated": "2026-12-30",
     "category": "guide",
     "locations": [
       "valour-rift"
@@ -506,7 +632,7 @@
     "url": "/guides/valour-rift-upgrades-and-simulators",
     "sourceUrl": "https://pastebin.com/3E59L69r",
     "published": "2026-07-07",
-    "updated": "2026-11-26",
+    "updated": "2026-12-30",
     "category": "guide",
     "locations": [
       "valour-rift"
@@ -521,7 +647,7 @@
       "Dajka"
     ],
     "published": "2026-07-07",
-    "updated": "2026-11-26",
+    "updated": "2026-12-30",
     "category": "guide",
     "tags": [
       "location",
@@ -537,7 +663,7 @@
     "description": "Compare rewards, potion drops, cheese conversions, and estimated catches across all eight tiers.",
     "url": "/guides/kings-gauntlet",
     "published": "2026-07-07",
-    "updated": "2026-11-26",
+    "updated": "2026-12-30",
     "category": "guide",
     "tags": [
       "location",
@@ -553,7 +679,7 @@
     "description": "Which pepper seeds to plant for each Havarti cheese, the mouse it attracts, and its minluck.",
     "url": "/guides/jungle-of-dread-peppers",
     "published": "2026-07-07",
-    "updated": "2026-11-26",
+    "updated": "2026-12-30",
     "category": "guide",
     "tags": [
       "location",
@@ -592,7 +718,7 @@
       "Silvermane"
     ],
     "published": "2026-11-28",
-    "updated": "2026-11-28",
+    "updated": "2026-12-30",
     "category": "guide",
     "tags": [
       "location",
@@ -620,6 +746,320 @@
     ],
     "locations": [
       "moussu-picchu"
+    ]
+  },
+  {
+    "id": "treasure-maps-guide",
+    "name": "Treasure Maps Guide",
+    "description": "How treasure maps work, where scroll cases and Rare Map Dust come from, what the chests hold, and how to plan a map.",
+    "url": "/guides/treasure-maps",
+    "published": "2026-12-30",
+    "updated": "2026-12-30",
+    "category": "guide",
+    "tags": [
+      "maps",
+      "reference"
+    ]
+  },
+  {
+    "id": "cheese-crafting-guide",
+    "name": "Cheese Crafting Guide",
+    "description": "Where to hunt with each cheese, where to buy it, how to craft it, and which potions make it.",
+    "url": "/guides/cheese-crafting",
+    "published": "2026-12-30",
+    "updated": "2026-12-30",
+    "category": "guide",
+    "tags": [
+      "reference"
+    ]
+  },
+  {
+    "id": "rift-progression-guide",
+    "name": "Rift Progression Guide",
+    "description": "Work through the six Rift areas in order, with what each boss drops, the Rift set bonus, and which Rift traps and bases to buy.",
+    "url": "/guides/rift-progression",
+    "published": "2026-12-30",
+    "updated": "2026-12-30",
+    "category": "guide",
+    "tags": [
+      "location",
+      "progression"
+    ],
+    "locations": [
+      "gnawnia-rift",
+      "burroughs-rift",
+      "whisker-woods-rift",
+      "furoma-rift",
+      "bristle-woods-rift",
+      "valour-rift"
+    ]
+  },
+  {
+    "id": "floating-islands-guide",
+    "name": "Floating Islands Guide",
+    "description": "Flying islands, catching the Wardens and Paragons, upgrading the Oculus, the Sky Palace and Empyrean Empress, and the Floating Islands traps.",
+    "url": "/guides/floating-islands",
+    "published": "2026-12-30",
+    "updated": "2026-12-30",
+    "category": "guide",
+    "tags": [
+      "location",
+      "reference"
+    ],
+    "locations": [
+      "floating-islands"
+    ]
+  },
+  {
+    "id": "queso-canyon-guide",
+    "name": "Queso Canyon Guide",
+    "description": "Pumping Bland Queso, crafting hotter queso, collecting Nachore, catching Inferna, and building corks for Queso Geyser eruptions and Kalor'ignis.",
+    "url": "/guides/queso-canyon",
+    "published": "2026-12-30",
+    "updated": "2026-12-30",
+    "category": "guide",
+    "tags": [
+      "location",
+      "reference"
+    ],
+    "locations": [
+      "queso-river",
+      "prickly-plains",
+      "cantera-quarry",
+      "queso-geyser"
+    ]
+  },
+  {
+    "id": "furoma-rift-guide",
+    "name": "Furoma Rift Guide",
+    "description": "Collecting Enerchi, charging the Combat Droid, repairing batteries, crafting the Pagoda cheeses, and buying the Enerchi Induction Bases and MYNORCA.",
+    "url": "/guides/furoma-rift",
+    "published": "2026-12-30",
+    "updated": "2026-12-30",
+    "category": "guide",
+    "tags": [
+      "location",
+      "reference"
+    ],
+    "locations": [
+      "furoma-rift"
+    ]
+  },
+  {
+    "id": "sunken-city-guide",
+    "name": "Sunken City Guide",
+    "description": "Collecting oxygen, diving through the zones, crafting Fishy Fromage, catching Tritus, and buying the School of Sharks traps.",
+    "url": "/guides/sunken-city",
+    "published": "2026-12-30",
+    "updated": "2026-12-30",
+    "category": "guide",
+    "tags": [
+      "location",
+      "reference"
+    ],
+    "locations": [
+      "sunken-city"
+    ]
+  },
+  {
+    "id": "folklore-forest-guide",
+    "name": "Folklore Forest Guide",
+    "description": "Run the Farm, Pond, and Table of Contents loop, buy the upgrades in order, catch the Mythweaver, and find your way through the Viceroy areas.",
+    "url": "/guides/folklore-forest",
+    "published": "2026-12-30",
+    "updated": "2026-12-30",
+    "category": "guide",
+    "tags": [
+      "location",
+      "reference"
+    ],
+    "locations": [
+      "foreword-farm",
+      "prologue-pond",
+      "table-of-contents",
+      "school-of-sorcery",
+      "draconic-depths",
+      "afterword-acres",
+      "epilogue-falls",
+      "conclusion-cliffs"
+    ]
+  },
+  {
+    "id": "bountiful-beanstalk-guide",
+    "name": "Bountiful Beanstalk Guide",
+    "description": "Climbing the Beanstalk for Magic Beans, the Castle in the Clouds floors and their giants, noise and the loot multiplier, Beanster cheese, and the route to a Tall Vine and the Legendary KingBot.",
+    "url": "/guides/bountiful-beanstalk",
+    "sourceUrl": "https://mhwiki.hitgrab.com/wiki/index.php/Bountiful_Beanstalk",
+    "published": "2026-12-30",
+    "updated": "2026-12-30",
+    "category": "guide",
+    "tags": [
+      "location",
+      "reference"
+    ],
+    "locations": [
+      "bountiful-beanstalk"
+    ]
+  },
+  {
+    "id": "seasonal-garden-and-zugzwangs-tower-guide",
+    "name": "Seasonal Garden and Zugzwang's Tower Guide",
+    "description": "Collect the Key Shards, charge the amplifier, catch both Kings in the tower, and finish the Crystal Library research for Zurreal.",
+    "url": "/guides/seasonal-garden-and-zugzwangs-tower",
+    "published": "2026-12-30",
+    "updated": "2026-12-30",
+    "category": "guide",
+    "tags": [
+      "location",
+      "reference"
+    ],
+    "locations": [
+      "seasonal-garden",
+      "zugzwangs-tower",
+      "crystal-library"
+    ]
+  },
+  {
+    "id": "sandtail-desert-guide",
+    "name": "Living Garden, Lost City, and Sand Dunes Guide",
+    "description": "Follow the Camembert chain through the normal and Twisted areas, craft essence for the Rift Detector, and catch Twisted Carmine.",
+    "url": "/guides/sandtail-desert",
+    "published": "2026-12-30",
+    "updated": "2026-12-30",
+    "category": "guide",
+    "tags": [
+      "location",
+      "reference"
+    ],
+    "locations": [
+      "living-garden",
+      "lost-city",
+      "sand-dunes"
+    ]
+  },
+  {
+    "id": "great-winter-hunt-guide",
+    "name": "Great Winter Hunt Guide",
+    "description": "The four Great Winter Hunt 2026 areas, which cheese to use, golem building and levels, the Frost King and Captain Crook, the reward track, and the Limited Edition traps.",
+    "url": "/guides/great-winter-hunt",
+    "sourceUrl": "https://mhwiki.hitgrab.com/wiki/index.php/Great_Winter_Hunt_2026",
+    "published": "2026-12-30",
+    "updated": "2026-12-30",
+    "category": "guide",
+    "tags": [
+      "event",
+      "location",
+      "reference"
+    ],
+    "locations": [
+      "cinnamon-hill",
+      "golem-workshop",
+      "ice-fortress",
+      "winter-sky-raid"
+    ]
+  },
+  {
+    "id": "halloween-guide",
+    "name": "Halloween Guide",
+    "description": "Brew your way up to Scream Cheese and Baba Gaga in the Gloomy Greenwood, and spend Evil Extract on potions.",
+    "url": "/guides/halloween",
+    "published": "2026-12-30",
+    "updated": "2026-12-30",
+    "category": "guide",
+    "tags": [
+      "event",
+      "reference"
+    ],
+    "locations": [
+      "gloomy-greenwood"
+    ]
+  },
+  {
+    "id": "birthday-guide",
+    "name": "MouseHunt Birthday Guide",
+    "description": "Upgrade the SUPER|brie+ Factory's four rooms, pump cheese into crates, and spend SUPER|token+ and Golden Punch Tickets.",
+    "url": "/guides/birthday",
+    "published": "2026-12-30",
+    "updated": "2026-12-30",
+    "category": "guide",
+    "tags": [
+      "event",
+      "reference"
+    ],
+    "locations": [
+      "super-brie-factory"
+    ]
+  },
+  {
+    "id": "lunar-new-year-guide",
+    "name": "Lunar New Year Guide",
+    "description": "Hunt the stockpiles for candles, raise the lantern for luck and extra loot, and claim the reward track.",
+    "url": "/guides/lunar-new-year",
+    "published": "2026-12-30",
+    "updated": "2026-12-30",
+    "category": "guide",
+    "tags": [
+      "event",
+      "reference"
+    ]
+  },
+  {
+    "id": "spring-egg-hunt-guide",
+    "name": "Spring Egg Hunt Guide",
+    "description": "Collect eggs and Chocolatonium, unlock the Chocolate Shop's five shelves, and spend it all before it decays.",
+    "url": "/guides/spring-egg-hunt",
+    "published": "2026-12-30",
+    "updated": "2026-12-30",
+    "category": "guide",
+    "tags": [
+      "event",
+      "reference"
+    ]
+  },
+  {
+    "id": "kings-giveaway-guide",
+    "name": "King's Giveaway Guide",
+    "description": "Catch Prize Mice for King's Prize Keys, open Mystery Prize Packs, and choose a King's Vault reward.",
+    "url": "/guides/kings-giveaway",
+    "published": "2026-12-30",
+    "updated": "2026-12-30",
+    "category": "guide",
+    "tags": [
+      "event",
+      "reference"
+    ]
+  },
+  {
+    "id": "valentines-guide",
+    "name": "Valentine's Mice Guide",
+    "description": "Where the eight retired Valentine's Day mice live now, the cheese each one needs, and what they drop.",
+    "url": "/guides/valentines",
+    "published": "2026-12-30",
+    "updated": "2026-12-30",
+    "category": "guide",
+    "tags": [
+      "event",
+      "reference"
+    ],
+    "locations": [
+      "town-of-gnawnia",
+      "bazaar",
+      "training-grounds",
+      "tournament-hall",
+      "claw-shot-city"
+    ]
+  },
+  {
+    "id": "treasure-map-mega-party-guide",
+    "name": "Treasure Map Mega Party Guide",
+    "description": "The November week when treasure maps hold twice as many hunters, and how to use it.",
+    "url": "/guides/treasure-map-mega-party",
+    "published": "2026-12-30",
+    "updated": "2026-12-30",
+    "category": "guide",
+    "tags": [
+      "event",
+      "maps"
     ]
   },
   {
@@ -673,18 +1113,6 @@
     "url": "https://www.reddit.com/r/mousehunt/wiki/guide",
     "source": "Reddit",
     "category": "guide",
-    "dateAdded": "2026-11-28T00:00:00.000Z"
-  },
-  {
-    "id": "mapping-superguide",
-    "name": "Superguide to Maps and Map Terms",
-    "description": "Treasure map terms and how hunters trade map spots.",
-    "url": "https://www.reddit.com/r/mousehunt/comments/5fcmpt/superguide_to_maps_and_map_terms/",
-    "source": "Reddit",
-    "category": "guide",
-    "tags": [
-      "maps"
-    ],
     "dateAdded": "2026-11-28T00:00:00.000Z"
   },
   {

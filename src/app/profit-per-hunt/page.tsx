@@ -1,4 +1,3 @@
-import { BanknotesIcon } from '@heroicons/react/20/solid';
 import React, { Suspense } from 'react';
 
 import { Breadcrumbs } from '@/components/breadcrumbs';
@@ -8,6 +7,7 @@ import { PageLink } from '@/components/page-link';
 
 import { tool } from './metadata';
 import { ProfitPerHunt, ProfitPerHuntFromUrl } from './ranker';
+import { pageIcons } from '@/components/page-icons';
 
 export { metadata } from './metadata';
 
@@ -19,7 +19,7 @@ export default function ProfitPerHuntPage() {
         items={[{ name: 'Home', href: '/' }, { name: 'Tools', href: '/tools' }, { name: 'Profit per hunt' }]}
       />
       <PageHeader
-        icon={BanknotesIcon}
+        {...pageIcons['/profit-per-hunt']}
         title="Profit per hunt"
         description="Mouse gold and loot at Markethunt prices, minus the cheese you use, for every place with attraction data."
       />

@@ -21,6 +21,8 @@ import locationMapPositions from '@/data/location-map-positions.json';
 import { getAllMice, getGameItemBySlug, getMiceGroupBySlug, getMouseBySlug } from '@/lib/game-data';
 import { itemImageUrl, locationMapImageUrl, titleImageUrl } from '@/lib/image-urls';
 import { getStaticSearchRecords } from '@/lib/search';
+import { getEventBySlug } from '@/lib/event-records';
+import { getEventArea } from '@/lib/event-locations';
 import {
   getGuide,
   getLocation,
@@ -78,7 +80,9 @@ function resolves(href: string): boolean {
     case 'items':
       return slug === 'type' ? classifications.has(extra) : Boolean(getGameItemBySlug(slug));
     case 'locations':
-      return Boolean(getLocation(slug));
+      return Boolean(getLocation(slug) ?? getEventArea(slug));
+    case 'events':
+      return Boolean(getEventBySlug(slug));
     case 'regions':
       return regions.has(slug);
     case 'groups':
