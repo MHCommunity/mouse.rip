@@ -63,3 +63,30 @@ test('incompatible hunts keep the target until explicitly cleared', async ({ pag
   await page.getByRole('option', { name: 'All mice' }).click();
   await expect(page).not.toHaveURL(/target=/);
 });
+
+test('a comparison shows direct costs and warns before destroying pinned equipment', async ({ page }) => {
+  const hunt = 'location=meadow&cheese=cheddar_cheese';
+  const compare = (weapon: string, old: string) =>
+    '/catch-rate-estimator?' +
+    hunt +
+    '&weapon=' +
+    weapon +
+    '&base=stone_base&pin=' +
+    encodeURIComponent(hunt + '&weapon=' + old + '&base=clockwork_base');
+  await page.goto(compare('partybot_weapon', 'mouse_deathbot_weapon'));
+  const results = page.locator('#results');
+  await expect(results).toContainText('Craft with 1 × DeathBot Parts, 1 × Party Hat');
+  await expect(results).toContainText('Smashing Mouse DeathBot for DeathBot Parts destroys the pinned item.');
+  await expect(results).toContainText('Meadow — 4,250 gold');
+  await page.goto(compare('mutated_venus_mouse_trap_weapon', 'venus_mouse_trap_weapon'));
+  await expect(results).toContainText('This uses up the pinned weapon.');
+});
+
+test('a gold task overrides a saved mouse goal and keeps the cost boundary visible', async ({ page }) => {
+  await page.goto('/best-setup?' + acolyte);
+  await expect(page.getByRole('radio', { name: 'One mouse' })).toBeChecked();
+  await page.goto('/best-setup?aim=gold');
+  await expect(page.getByRole('radio', { name: 'Most gold' })).toBeChecked();
+  await expect(page.getByText(/Gold from catches before/)).toBeVisible();
+  await expect(page).not.toHaveURL(/target=acolyte/);
+});

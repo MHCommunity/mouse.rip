@@ -27,3 +27,9 @@ export const loadEconomyData = loader<EconomyData>(
   'costs.json',
   (data) => Boolean(data?.items && data.routes) && Array.isArray(data.titles),
 );
+
+export type GearCosts = Record<
+  string,
+  { detail: string; consumed?: string[]; smash?: { gear: string; part: string }[] }
+>;
+export const loadGearCosts = loader<GearCosts>('gear.json', (data) => Boolean(data && typeof data === 'object'));

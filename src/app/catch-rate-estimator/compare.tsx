@@ -3,6 +3,8 @@ import { CopyLink } from './copy-link';
 import { TrapStats } from '@/components/trap-stat';
 import { estimateParams, catchesPer100 } from '@/lib/catch-rate/objective';
 import { Link } from '@/components/site-link';
+import { useClientIndex } from '@/lib/use-client-index';
+import { loadGearCosts } from '@/lib/economy-client';
 import { itemPath } from '@/lib/crafting';
 import type { Setup, Estimate } from '@/lib/catch-rate/engine';
 import { GameImage } from '@/components/game-image';
@@ -71,6 +73,32 @@ function Gear({
   );
 }
 
+function UpgradeCosts({ catalog, setup, previous }: { catalog: Catalog; setup: Setup; previous: Setup }) {
+  const changed = (['weapon', 'base'] as const).filter((key) => setup[key] && setup[key] !== previous[key]);
+  const { data } = useClientIndex(loadGearCosts, changed.length > 0);
+  if (!data) return null;
+  return changed.map((key) => {
+    const item = (key === 'weapon' ? catalog.weapons : catalog.bases).get(setup[key]);
+    const cost = data[setup[key]];
+    if (!item || !cost) return null;
+    const consumed = cost.consumed?.find((type) => type === previous.weapon || type === previous.base);
+    const smash = cost.smash?.find((row) => row.gear === previous.weapon || row.gear === previous.base);
+    const old = smash && (catalog.weapons.get(smash.gear) ?? catalog.bases.get(smash.gear));
+    return (
+      <p key={key}>
+        <b>{item.name}</b> · {cost.detail}.
+        {consumed && <strong> This uses up the pinned {consumed === previous.weapon ? 'weapon' : 'base'}.</strong>}
+        {old && smash && (
+          <strong>
+            {' '}
+            Smashing {old.name} for {smash.part} destroys the pinned item.
+          </strong>
+        )}
+      </p>
+    );
+  });
+}
+
 export function Compare({
   catalog,
   setup,
@@ -120,6 +148,7 @@ export function Compare({
             <Gear target={target} catalog={catalog} label="Pinned" {...pinned} />
             <Gear target={target} catalog={catalog} label="Current" setup={setup} result={result} />
           </div>
+          <UpgradeCosts catalog={catalog} setup={setup} previous={pinned.setup} />
           {missing && missing.length > 0 && (
             <p>The pinned sample also includes {list.format(missing.map((m) => m.name))}.</p>
           )}

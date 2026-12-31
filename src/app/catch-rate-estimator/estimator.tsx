@@ -165,7 +165,7 @@ export function CatchRateEstimator({
       onTarget={(target) => setEntry({ setup: complete, target, inheritedCharm: false })}
       reference={activePin}
       onPin={setReference}
-      onChange={(next, goal = entry.target) => {
+      onChange={(next, goal = entry.target ?? '') => {
         if (reference && !sameHunt(next, reference)) setReference(undefined);
         setEntry({ setup: next, target: next.location ? goal : null, inheritedCharm: false });
       }}
