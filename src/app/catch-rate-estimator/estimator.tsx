@@ -14,6 +14,7 @@ import {
   readPin,
   sameHunt,
 } from '@/lib/catch-rate/objective';
+import { rankUpRate } from '@/lib/rank-up';
 import { encounterRequirement } from '@/lib/encounter';
 import { BestInSlot } from './best-in-slot';
 import { Bonuses } from './bonuses';
@@ -646,8 +647,7 @@ function Results({
   }
 
   const { overall } = result;
-  // Rounding to a whole wisdom here can shift the rank-up estimate by hundreds of hunts.
-  const wisdomPerHunt = Number(result.perHunt.wisdom.toFixed(6));
+  const wisdomPerHunt = rankUpRate(result.perHunt.wisdom);
   const mice =
     !order || order === 'attraction'
       ? result.mice

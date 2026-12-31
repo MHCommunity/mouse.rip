@@ -364,7 +364,7 @@ export function RankUpCalculator({
                       : ''
                   }${showHunts ? ` About ${formatCount(hunts, 'hunt')}.` : ''}`}
         </Announce>
-        <section aria-label="Result" id="results" className={styles.panel}>
+        <section aria-label="Result" id="results" tabIndex={-1} className={`@container wrap-anywhere ${styles.panel}`}>
           {entryError ? (
             <p>{entryError}</p>
           ) : !target ? (
@@ -377,10 +377,10 @@ export function RankUpCalculator({
           ) : (
             <>
               <div className="flex items-center gap-3">
-                <GameImage src={target.image} width={54} height={54} className="shrink-0" />
+                <GameImage src={target.image} width={54} height={54} className="shrink-0 @max-[16rem]:hidden" />
                 <div>
                   <h2 className={styles.subheading}>Wisdom needed for {target.name}</h2>
-                  <p className="mt-1 text-3xl font-semibold tracking-tight text-(--plum) tabular-nums">
+                  <p className="mt-1 text-3xl font-semibold tracking-tight text-(--plum) tabular-nums @max-[16rem]:text-xl @max-[11rem]:text-base">
                     {formatNumber(needed)}
                   </p>
                 </div>
@@ -480,10 +480,13 @@ export function RankUpCalculator({
           <h2 id="rank-steps-heading" className="text-base/7 font-semibold text-zinc-900 dark:text-white">
             Titles on the way
           </h2>
-          <ol className={`mt-3 divide-y divide-zinc-100 dark:divide-zinc-800 ${HEADLINE_PANEL}`}>
+          <ol className={`@container mt-3 divide-y divide-zinc-100 dark:divide-zinc-800 ${HEADLINE_PANEL}`}>
             {steps.map((title) => (
-              <li key={title.id} className="flex items-center gap-3 px-4 py-2.5">
-                <GameImage src={title.image} width={28} height={28} className="size-7 shrink-0" />
+              <li
+                key={title.id}
+                className="flex items-center gap-3 px-4 py-2.5 wrap-anywhere @max-[23rem]:flex-col @max-[23rem]:items-start @max-[23rem]:gap-1 @max-[23rem]:px-2"
+              >
+                <GameImage src={title.image} width={28} height={28} className="size-7 shrink-0 @max-[23rem]:hidden" />
                 <span className="flex-1 text-sm font-medium text-zinc-900 dark:text-zinc-100">{title.name}</span>
                 <span className="text-right text-sm text-zinc-600 tabular-nums dark:text-zinc-400">
                   {formatNumber(Math.ceil(title.wisdom - wisdom))} more
@@ -507,7 +510,9 @@ export function RankUpCalculator({
           onBosses={(bosses) => change({ bosses: bosses ? '1' : '' })}
           onUse={(perHunt) => {
             change({ perhunt: String(perHunt) });
-            document.getElementById('results')?.scrollIntoView({ block: 'nearest' });
+            const result = document.getElementById('results');
+            result?.focus({ preventScroll: true });
+            result?.scrollIntoView({ block: 'end' });
           }}
         />
       )}

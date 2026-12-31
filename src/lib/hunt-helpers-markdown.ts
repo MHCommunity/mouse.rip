@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { rankUpRate, wisdomRateLabel } from './rank-up';
 import { attractionEvidence } from './attraction';
 import type { Catalog } from '@/lib/catch-rate/data';
 import { cheeseWays } from '@/lib/cheese-sources';
@@ -97,14 +98,15 @@ export function wisdomSpotLines(
   return wisdomSpots(catalog, trap, openPlaces(places, titles, title), { bosses })
     .slice(0, limit)
     .map((spot) => {
-      const hunts = huntsFor(needed, spot.wisdom);
+      const rate = rankUpRate(spot.wisdom);
+      const hunts = huntsFor(needed, rate);
       return (
         link(spot.stage === '-' ? spot.place.name : spot.place.name + ' (' + spot.stage + ')', spot.place.href) +
         ' with ' +
         spot.cheeseName +
         (spot.charmName ? ' and ' + spot.charmName : '') +
         ': ' +
-        formatNumber(Math.round(spot.wisdom * 10) / 10) +
+        wisdomRateLabel(rate) +
         ' wisdom per hunt' +
         (hunts !== undefined && needed > 0 && targetName
           ? ', about ' + formatCount(hunts, 'hunt') + ' to ' + targetName
