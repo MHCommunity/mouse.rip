@@ -2,6 +2,7 @@
 
 import React, { useId, useMemo, useState, useSyncExternalStore } from 'react';
 
+import { useNarrowScreen } from '@/lib/use-narrow-screen';
 import { PowerFilter } from '@/components/field-guide/power-filter';
 import { SearchField } from '@/components/field-guide/search-field';
 import { PowerTypeName } from '@/components/power-type';
@@ -107,11 +108,56 @@ export function GearTable({ kind, rows, titles }: { kind: GearKind; rows: GearRo
     setEdited(merged);
     replaceQuery(gearViewToQuery(viewFrom(merged), kind, window.location.search));
   };
-  const onSort = (key: GearSortKey) => update({ sort: nextSort(draft.sort, key) });
+  const narrow = useNarrowScreen();
+  const table = React.useRef<HTMLTableElement>(null);
+  const onSort = (key: GearSortKey) => {
+    update({ sort: nextSort(draft.sort, key) });
+    if (narrow && table.current?.parentElement) table.current.parentElement.scrollLeft = 0;
+  };
 
   const [one, many] = NOUNS[kind];
   const weapons = kind === 'weapon';
   const ranked = kind !== 'trinket';
+  const columns: {
+    key: Exclude<GearSortKey, 'name'>;
+    label: string;
+    left?: boolean;
+    className?: string;
+    cell: (row: GearRow) => React.ReactNode;
+  }[] = [
+    {
+      key: 'powerType',
+      label: 'Power type',
+      left: true,
+      cell: (row) => (row.powerType ? <PowerTypeName type={row.powerType} /> : <None />),
+    },
+    { key: 'power', label: 'Power', cell: (row) => (row.power ? formatNumber(row.power) : <None />) },
+    { key: 'bonus', label: 'Power bonus', cell: (row) => (row.bonus ? row.bonus + '%' : <None />) },
+    { key: 'luck', label: 'Luck', cell: (row) => (row.luck ? formatNumber(row.luck) : <None />) },
+    { key: 'attraction', label: 'Attraction bonus', cell: (row) => (row.attraction ? row.attraction + '%' : <None />) },
+    { key: 'freshness', label: 'Cheese effect', left: true, cell: (row) => <CheeseEffect freshness={row.freshness} /> },
+    {
+      key: 'rank',
+      label: 'Rank',
+      left: true,
+      cell: (row) => (row.rank ? (rankName.get(row.rank) ?? <None />) : <None />),
+    },
+    {
+      key: 'source',
+      label: 'Where to get it',
+      left: true,
+      className: 'px-3 py-2',
+      cell: (row) => <Sources row={row} />,
+    },
+    {
+      key: 'price',
+      label: 'Shop price',
+      className: 'min-w-36 px-3 py-2 text-right tabular-nums',
+      cell: (row) => <Price text={row.priceText} shop={row.shop} />,
+    },
+  ];
+  const visibleColumns = columns.filter(({ key }) => (weapons || key !== 'powerType') && (ranked || key !== 'rank'));
+  if (narrow) visibleColumns.sort((a, b) => Number(b.key === view.sort.key) - Number(a.key === view.sort.key));
   const filtered = isFiltered(view.filters);
   const invalid = (text: string) => text.trim() !== '' && parseCount(text) === null;
 
@@ -207,7 +253,7 @@ export function GearTable({ kind, rows, titles }: { kind: GearKind; rows: GearRo
           rows={shown.length}
           className="bg-white shadow-xs ring-1 ring-zinc-200 scroll-shadows dark:bg-zinc-900 dark:ring-zinc-800"
         >
-          <table className="w-full text-sm" aria-describedby={`${id}-count`}>
+          <table ref={table} className="w-full text-sm" aria-describedby={`${id}-count`}>
             <thead className="border-b border-zinc-200 bg-zinc-50 text-xs text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
               <tr>
                 <SortHeader
@@ -218,53 +264,40 @@ export function GearTable({ kind, rows, titles }: { kind: GearKind; rows: GearRo
                   onSort={onSort}
                   className="sticky left-0 z-10 bg-zinc-50 dark:bg-zinc-900"
                 />
-                {weapons && (
-                  <SortHeader column="powerType" label="Power type" align="left" sort={view.sort} onSort={onSort} />
-                )}
-                <SortHeader column="power" label="Power" sort={view.sort} onSort={onSort} />
-                <SortHeader column="bonus" label="Power bonus" sort={view.sort} onSort={onSort} />
-                <SortHeader column="luck" label="Luck" sort={view.sort} onSort={onSort} />
-                <SortHeader column="attraction" label="Attraction bonus" sort={view.sort} onSort={onSort} />
-                <SortHeader column="freshness" label="Cheese effect" align="left" sort={view.sort} onSort={onSort} />
-                {ranked && <SortHeader column="rank" label="Rank" align="left" sort={view.sort} onSort={onSort} />}
-                <SortHeader column="source" label="Where to get it" align="left" sort={view.sort} onSort={onSort} />
-                <SortHeader column="price" label="Shop price" sort={view.sort} onSort={onSort} />
+                {visibleColumns.map((column) => (
+                  <SortHeader
+                    key={column.key}
+                    column={column.key}
+                    label={column.label}
+                    align={column.left ? 'left' : 'right'}
+                    sort={view.sort}
+                    onSort={onSort}
+                  />
+                ))}
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
               {shown.map((row) => (
                 <tr key={row.slug}>
                   <th scope="row" className="sticky left-0 bg-white px-3 py-2 text-left font-medium dark:bg-zinc-900">
-                    <Link href={`/items/${row.slug}`} className="flex min-w-36 items-center gap-2 row-link">
+                    <Link
+                      href={`/items/${row.slug}`}
+                      className="flex w-32 items-center gap-2 row-link sm:w-auto sm:min-w-36"
+                    >
                       {/* A plain image: a component in every row is a lot for the browser to start up. */}
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={itemImageUrl(row.slug)} alt="" loading="lazy" className="size-6 shrink-0 rounded" />
                       <span>{row.name}</span>
                     </Link>
                   </th>
-                  {weapons && (
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      {row.powerType ? <PowerTypeName type={row.powerType} /> : <None />}
+                  {visibleColumns.map((column) => (
+                    <td
+                      key={column.key}
+                      className={column.className ?? (column.left ? 'px-3 py-2 whitespace-nowrap' : cellClasses)}
+                    >
+                      {column.cell(row)}
                     </td>
-                  )}
-                  <td className={cellClasses}>{row.power ? formatNumber(row.power) : <None />}</td>
-                  <td className={cellClasses}>{row.bonus ? `${row.bonus}%` : <None />}</td>
-                  <td className={cellClasses}>{row.luck ? formatNumber(row.luck) : <None />}</td>
-                  <td className={cellClasses}>{row.attraction ? `${row.attraction}%` : <None />}</td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <CheeseEffect freshness={row.freshness} />
-                  </td>
-                  {ranked && (
-                    <td className="px-3 py-2 whitespace-nowrap">
-                      {row.rank ? (rankName.get(row.rank) ?? <None />) : <None />}
-                    </td>
-                  )}
-                  <td className="px-3 py-2">
-                    <Sources row={row} />
-                  </td>
-                  <td className="min-w-40 px-3 py-2 text-right tabular-nums">
-                    <Price text={row.priceText} shop={row.shop} />
-                  </td>
+                  ))}
                 </tr>
               ))}
             </tbody>

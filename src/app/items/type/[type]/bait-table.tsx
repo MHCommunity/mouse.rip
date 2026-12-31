@@ -116,13 +116,16 @@ export function BaitTable({ rows }: { rows: BaitRow[] }) {
                     scope="row"
                     className="sticky left-0 bg-white px-3 py-2 text-left align-top font-medium dark:bg-zinc-900"
                   >
-                    <Link href={`/items/${row.slug}`} className="flex min-w-36 items-center gap-2 row-link">
+                    <Link
+                      href={`/items/${row.slug}`}
+                      className="flex w-32 items-center gap-2 row-link sm:w-auto sm:min-w-36"
+                    >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={itemImageUrl(row.slug)} alt="" loading="lazy" className="size-6 shrink-0 rounded" />
                       <span>{row.name}</span>
                     </Link>
                   </th>
-                  <td className="min-w-40 px-3 py-2 text-right align-top tabular-nums">
+                  <td className="min-w-32 px-3 py-2 text-right align-top tabular-nums">
                     <Price text={row.priceText} shop={row.shop} />
                   </td>
                   <td className="px-3 py-2 align-top">
@@ -157,16 +160,15 @@ function Recipes({ row }: { row: BaitRow }) {
       <None />
     );
   return (
-    <span className="block min-w-40">
-      {row.recipes.map((recipe, index) => (
-        <React.Fragment key={recipe.type}>
-          {index > 0 && ', '}
-          <Link className="source-link" href={`/reference/crafting?item=${recipe.type}`}>
-            {recipe.name}
-          </Link>
-        </React.Fragment>
-      ))}
-      {row.potion && <span className="cell-sub">Also made with a potion</span>}
+    <span className="block min-w-28">
+      <Link className="source-link" href={'/reference/crafting?item=' + row.recipes[0].type}>
+        Craft
+      </Link>
+      {(row.recipes.length > 1 || row.potion) && (
+        <Link className="cell-sub" href={'/items/' + row.slug + '#obtain'}>
+          All sources
+        </Link>
+      )}
     </span>
   );
 }

@@ -115,3 +115,15 @@ test('a mouse page links its tools, the recipes a catch unlocks, and its power',
     '/locations/catacombs',
   );
 });
+
+test('phone filters stay compact until opened and show an active sort on reload', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/mice');
+  await page.getByRole('button', { name: 'Location, group, event and sort' }).click();
+  const sort = page.getByRole('combobox', { name: 'Sort by' });
+  await sort.selectOption('power');
+  await expect(page).toHaveURL(/sort=power/);
+  await page.reload();
+  await expect(sort).toHaveValue('power');
+});

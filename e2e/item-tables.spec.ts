@@ -64,6 +64,13 @@ test('the table scrolls inside itself at phone width', async ({ page }) => {
   await page.goto('/items/type/weapon');
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(360);
+  await hydrated(page);
+  const second = page.locator('main thead th:nth-child(2)');
+  await expect(second).toHaveText('Power');
+  await page.getByRole('button', { name: 'Luck', exact: true }).click();
+  await expect(second).toHaveText('Luck');
+  await expect(second).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('main tbody tr:first-child td').first()).toBeInViewport({ ratio: 1 });
 });
 
 test('other item types still list their items', async ({ page }) => {
