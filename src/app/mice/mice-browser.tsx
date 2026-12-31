@@ -234,7 +234,7 @@ export function MiceBrowser({
             aria-expanded={showFilters}
             onClick={() => setExpanded(!showFilters)}
           >
-            {showFilters ? 'Hide filters' : 'Location, group, event and sort'}
+            {showFilters ? 'Hide filters' : 'Filters and sort'}
           </button>
         )}
         {showFilters && (
@@ -283,14 +283,7 @@ export function MiceBrowser({
             No matches
             {query.trim() && <> for "{query.trim()}"</>}
             {activePower && <> among mice weak to {powerTypeLabel(activePower)}</>}
-            {hasPlaceOrGroupFilter(place) && <> with these filters</>}.{' '}
-            <button
-              type="button"
-              className="font-medium text-pink-700 underline underline-offset-2 hover:text-pink-900 dark:text-pink-300 dark:hover:text-pink-200"
-              onClick={clearFilters}
-            >
-              Clear filters
-            </button>
+            {hasPlaceOrGroupFilter(place) && <> with these filters</>}.
           </p>
         ) : (
           <>

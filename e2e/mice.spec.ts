@@ -120,10 +120,16 @@ test('phone filters stay compact until opened and show an active sort on reload'
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/mice');
-  await page.getByRole('button', { name: 'Location, group, event and sort' }).click();
+  await page.getByRole('button', { name: 'Filters and sort' }).click();
   const sort = page.getByRole('combobox', { name: 'Sort by' });
   await sort.selectOption('power');
   await expect(page).toHaveURL(/sort=power/);
   await page.reload();
   await expect(sort).toHaveValue('power');
+  const search = page.getByLabel('Search mice by name');
+  await search.fill('zzz-no-such-mouse');
+  await expect(page.getByText(/No matches for/)).toBeVisible();
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await expect(search).toBeFocused();
+  await expect(page).toHaveURL(/\/mice$/);
 });
