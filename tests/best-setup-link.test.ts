@@ -210,3 +210,20 @@ describe("the Markdown answer's address, opened as the page", () => {
     );
   });
 });
+
+test('targeted machine answers reject impossible winners and carry through a working trap', async () => {
+  const hunt =
+    'location=acolyte_realm&cheese=runic_cheese&target=acolyte&bases=stone_base&weapons=mouse_deathbot_weapon';
+  const none = await calculate('best-setup', new URLSearchParams(hunt));
+  expect(none).toEqual(['No tested setup can catch Acolyte Mouse. Try a Forgotten weapon.']);
+  const [answer] = await calculate(
+    'best-setup',
+    new URLSearchParams(hunt + ',chrome_floating_forgotten_upgraded_weapon'),
+  );
+  expect(answer).toContain('Acolyte Mouse');
+  expect(answer).toContain('target=acolyte');
+  const params = new URL(answer.match(/\((https:.*)\)$/)![1]).searchParams;
+  const details = await calculate('catch-rate-estimator', params);
+  expect(details[1]).toBe(answer.split(' with [')[0]);
+  expect(details[1]).toContain('8.30% attraction per hunt');
+});

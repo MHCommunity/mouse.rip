@@ -10,6 +10,9 @@ import { minlucksByValue, powerTypeSetLabel } from '../power-types';
 import { buildCatalog, type Catalog } from '../catch-rate/data';
 import { EXTRA_LIMITS, ZERO_DEFAULTS, applyChanges, setupFromParams, setupToParams } from '../catch-rate/options';
 import { sharedEstimate, percent } from '../catch-rate/share';
+import { catchAdvice, catchesPer100, estimateParams, missingTarget, readPin, sameHunt } from '../catch-rate/objective';
+import { encounterRequirement } from '../encounter';
+import { findPopulation } from '../catch-rate/engine';
 import { bestSetups } from '../catch-rate/best-setup';
 import { findMouseByName, rankUp } from '../rank-up';
 import { getTitles } from '../site-data';
@@ -37,10 +40,21 @@ import { origin } from './http';
 import { calculators } from './tools';
 
 let catalog: Catalog | undefined;
+function objectiveRates({
+  attraction,
+  catchRate,
+  catches,
+}: {
+  attraction: number;
+  catchRate: number;
+  catches: number;
+}) {
+  return `${catchesPer100(catches)} catches per 100 hunts, ${percent(attraction, 2)} attraction per hunt, ${percent(catchRate * 100)} catch if attracted`;
+}
 function huntRates({ attraction, catches, catchRate }: { attraction: number; catches: number; catchRate: number }) {
   return [
     percent(catchRate * 100) + ' estimated catch rate per encounter',
-    percent(attraction) + ' attraction',
+    percent(attraction) + ' attraction per hunt',
     catches.toFixed(1) + ' catches per 100 hunts',
   ].join(', ');
 }
@@ -112,6 +126,8 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
     }
     if (q.has('golem_type')) check(Object.hasOwn(GOLEM_GUARDIAN_TYPES, q.get('golem_type')!));
     if (q.has('isle_idol')) check(Object.hasOwn(ISLE_IDOL_SKINS, q.get('isle_idol')!));
+    inputs.add('target');
+    if (tool === 'catch-rate-estimator') inputs.add('pin');
     inputs.add('stage');
     inputs.add('gs');
     check(!q.has('gs') || ['0', '1'].includes(q.get('gs')!));
@@ -130,6 +146,10 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
       await prepareGameData(['catch-rate.json']);
       catalog ??= buildCatalog(getCatchRateData());
       const data = catalog;
+      const target = q.get('target');
+      if (target !== null) check(data.mice.has(target));
+      const name = target && data.mice.get(target)?.name;
+      const requirement = target && encounterRequirement(target);
       const raw = setupFromParams(q);
       const setup = applyChanges(data, raw, {});
       check(
@@ -148,10 +168,21 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
         }
         const estimate = sharedEstimate(data, q);
         check(estimate);
-        const { card, query } = estimate;
+        const { card, query, mouse } = estimate;
+        const pin = readPin(q);
+        if (q.has('pin')) check(pin && sameHunt(setup, pin));
+        const pinned = pin && sharedEstimate(data, estimateParams(pin, target));
+        if (pin) check(pinned);
+        const before = target ? pinned?.mouse : pinned?.overall;
+        const after = target ? mouse : estimate.overall;
         return [
           [card.location, card.stage, ...card.items.map((i) => i.name)].filter(Boolean).join(', '),
-          huntRates(estimate.overall),
+          ...(target ? [mouse ? name + ' — ' + objectiveRates(mouse) : missingTarget(data, target)] : []),
+          ...(target && mouse?.catchRate === 0 ? [catchAdvice(data, target, setup)] : requirement ? [requirement] : []),
+          ...(before && after
+            ? ['Change from pinned setup: ' + (after.catches - before.catches).toFixed(2) + ' catches per 100 hunts.']
+            : []),
+          (target ? 'Overall: ' : '') + huntRates(estimate.overall),
           '[Open this setup](' + origin + '/catch-rate-estimator/s?' + query + ')',
         ];
       }
@@ -164,21 +195,35 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
           weapons.every((w) => data.weapons.has(w)) &&
           bases.every((b) => data.bases.has(b)),
       );
-      const results = bestSetups(setup, data, { weapons, bases, charms: [] }, { kind: 'catchRate' }, 10);
-      check(results.length);
-      return results.map(
-        (r) =>
-          huntRates(r) +
-          ' with [' +
-          data.weapons.get(r.weapon)?.name +
-          ' + ' +
-          data.bases.get(r.base)?.name +
-          '](' +
-          origin +
-          '/catch-rate-estimator/s?' +
-          setupToParams({ ...setup, weapon: r.weapon, base: r.base }) +
-          ')',
+      const results = bestSetups(
+        setup,
+        data,
+        { weapons, bases, charms: [] },
+        target ? { kind: 'mouse', mouse: target } : { kind: 'catchRate' },
+        10,
       );
+      if (!results.length) {
+        const population = findPopulation(setup, data);
+        if (!population) return ['No attraction data for this setup.'];
+        if (!target) return ['No tested setup can catch these mice. Try a different weapon or charm.'];
+        if (!population.mice.some((row) => row.type === target)) return [missingTarget(data, target)];
+        return [`No tested setup can catch ${name}. ${catchAdvice(data, target, setup)}`];
+      }
+      return results
+        .map(
+          (r) =>
+            (r.target ? name + ' — ' + objectiveRates(r.target) : huntRates(r)) +
+            ' with [' +
+            data.weapons.get(r.weapon)?.name +
+            ' + ' +
+            data.bases.get(r.base)?.name +
+            '](' +
+            origin +
+            '/catch-rate-estimator/s?' +
+            estimateParams({ ...setup, weapon: r.weapon, base: r.base }, target) +
+            ')',
+        )
+        .concat(requirement ? [requirement] : []);
     }
     case 'minlucks': {
       await prepareGameData(['mice.json']);
@@ -187,6 +232,7 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
       const rows = minlucksByValue(m.minlucks);
       return [
         m.name,
+        ...(encounterRequirement(m.type) ? [encounterRequirement(m.type)!] : []),
         ...(rows.length
           ? rows.map((r) => powerTypeSetLabel(r.types) + ': ' + formatNumber(r.value) + ' luck')
           : ['No recorded thresholds.']),
