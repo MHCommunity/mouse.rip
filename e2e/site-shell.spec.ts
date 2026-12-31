@@ -2,6 +2,19 @@ import { readFile } from 'node:fs/promises';
 import { expect, test } from './fixtures';
 import { hydrated } from './hydrated';
 
+test('the homepage heading fits on one line on desktop and wraps on phones', async ({ page }) => {
+  await page.goto('/');
+  const heading = page.getByRole('heading', { level: 1 });
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [1360, 1024, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    const lines = await heading.evaluate((element) =>
+      Math.round(element.getBoundingClientRect().height / parseFloat(getComputedStyle(element).lineHeight)),
+    );
+    expect(lines).toBe(width === 390 ? 2 : 1);
+  }
+});
+
 test('the homepage puts hunting shortcuts before timers and links Improved in the footer', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');

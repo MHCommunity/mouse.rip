@@ -298,10 +298,10 @@
   height: 100%;
   object-fit: cover;
   object-position: center 49%;
-  mask-image: linear-gradient(to right, transparent, black 43%);
+  mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / 18%) 20%, black 49%);
 }
 .hero .wrap {
-  min-height: clamp(18rem, 22.5vw, 23.5rem);
+  min-height: clamp(16rem, 20vw, 21rem);
   display: flex;
   align-items: center;
   padding-block: 2rem 2.25rem;
@@ -310,9 +310,15 @@
   width: min(48%, 36rem);
 }
 .hero h1 {
-  font-size: clamp(2rem, 3.55vw, 3.375rem);
-  /* Long enough to take two lines beside the map; balanced so neither line is one word. */
+  font-size: clamp(2rem, 3.85vw, 3.55rem);
   text-wrap: balance;
+}
+@container home (width > 52rem) {
+  /* Let the heading reach into the map's fade without widening the search field. */
+  .hero h1 {
+    width: max-content;
+    max-width: 59vw;
+  }
 }
 .intro .search {
   margin-top: 1.65rem;
@@ -671,7 +677,6 @@
 }
 @container home (max-width: 67rem) {
   .hero .wrap {
-    min-height: 17rem;
     padding-block: 1.75rem 2rem;
   }
   .intro .search {
@@ -705,6 +710,9 @@
   }
 }
 @container home (max-width: 52rem) {
+  .hero .wrap {
+    min-height: 17rem;
+  }
   .intro {
     width: 52%;
   }
