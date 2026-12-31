@@ -29,7 +29,7 @@ test('the Beanstalk plans a zone with standard cheese', async ({ page }) => {
   await page.getByRole('button', { name: 'Try an example' }).click();
   await page.getByLabel('Area').selectOption('beanstalk');
   await expect(page.getByLabel('Room type')).toHaveCount(0);
-  await expect(page.getByLabel('Cheese')).toHaveValue('gouda_cheese');
+  await expect(page.getByRole('combobox', { name: /^Cheese/ })).toHaveValue('gouda_cheese');
   await page.getByLabel('Collect').selectOption('fabled_fertilizer_stat_item');
   await page.getByLabel('How many', { exact: true }).fill('100');
   await expect(page.locator('#results')).toContainText(/100 Fabled Fertilizer takes about 100 zones/);

@@ -11,7 +11,7 @@ test('a batch of golems shows its haul, the parts it is short, and the golems a 
   await destination.fill('Meadow');
   await page.getByRole('option', { name: 'Meadow', exact: true }).click();
   await picked(page);
-  await page.getByLabel('Golem level').fill('6');
+  await page.getByLabel('Golem level', { exact: true }).fill('6');
   await page.getByLabel('Heads').fill('2');
   await page.getByLabel('Torsos').fill('3');
   await page.getByLabel('Limbs').fill('9');

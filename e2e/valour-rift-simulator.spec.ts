@@ -4,14 +4,14 @@ test('an Ultimate Charm push needs no power or luck and reports the chance of ea
   await page.goto('/valour-rift-simulator', { waitUntil: 'networkidle' });
   const results = page.locator('#results');
   await expect(results).toContainText('Enter your trap’s power and luck.');
-  await page.getByLabel('Speed', { exact: true }).selectOption('10');
-  await page.getByLabel('Sync', { exact: true }).selectOption('7');
-  await page.getByLabel('Siphon', { exact: true }).selectOption('5');
+  await page.getByRole('combobox', { name: /^Speed/ }).selectOption('10');
+  await page.getByRole('combobox', { name: /^Sync/ }).selectOption('7');
+  await page.getByRole('combobox', { name: /^Siphon/ }).selectOption('5');
   await page.getByLabel(/Ultimate Umbra/).check();
   await page.getByLabel(/Super Siphon/).check();
   await page.getByLabel(/String Stepping/).check();
-  await page.getByLabel('Champion’s Fire', { exact: true }).selectOption('all');
-  await page.getByLabel('Ultimate Charm', { exact: true }).selectOption('all');
+  await page.getByRole('combobox', { name: /^Champion’s Fire/ }).selectOption('all');
+  await page.getByRole('combobox', { name: /^Ultimate Charm/ }).selectOption('all');
   await expect(results).toContainText('Most runs end past Eclipse 17');
   const table = page.getByRole('region', { name: 'Chance by Eclipse' });
   await expect(table.getByRole('row', { name: /Eclipse 17/ })).toBeVisible();
@@ -22,7 +22,7 @@ test('a run in progress starts from its floor and a retreat floor ends it', asyn
   await page.goto('/valour-rift-simulator', { waitUntil: 'networkidle' });
   await page.getByLabel('Power', { exact: true }).fill('20000');
   await page.getByLabel('Luck', { exact: true }).fill('60');
-  await page.getByLabel('Steps', { exact: true }).fill('351');
+  await page.getByRole('textbox', { name: /^Steps/ }).fill('351');
   await expect(page.getByText('Floor 16', { exact: true })).toBeVisible();
   await page.getByLabel('Retreat at floor').fill('17');
   await expect(page.locator('#results')).toContainText('starting on floor 16');

@@ -4,8 +4,9 @@ import { expect, test } from './fixtures';
 import { hydrated } from './hydrated';
 
 const cards = 'main a.tool-card';
-// Every region's locations, then the event areas.
-const total = regions.reduce((sum, region) => sum + region.locations.length, 0) + eventAreas.length;
+const total = regions.reduce((sum, region) => sum + region.locations.length, 0);
+/** The directory lists the event areas after the regions. */
+const listed = total + eventAreas.length;
 
 test('a location is found when its apostrophe or periods are left out', async ({ page }) => {
   await page.goto('/locations');
@@ -30,7 +31,7 @@ test('a location is found when its apostrophe or periods are left out', async ({
 test('a link to a region the site does not have shows every region', async ({ page }) => {
   await page.goto('/locations?region=bogus');
   await hydrated(page);
-  await expect(page.locator(cards)).toHaveCount(total);
+  await expect(page.locator(cards)).toHaveCount(listed);
   await expect(page.getByText(/No locations/)).toHaveCount(0);
   // The address drops the region it couldn't use.
   await expect(page).toHaveURL(/\/locations$/);

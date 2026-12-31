@@ -20,7 +20,7 @@ test('the Fiery Warpath calculator plans every wave and follows the starting wav
   await expect(results).toContainText('From Wave 1 to the Warmonger');
   const waves = page.getByRole('region', { name: 'Waves', exact: true });
   await expect(waves.locator('tbody tr')).toHaveCount(5);
-  await expect(page.getByRole('region', { name: 'Charms used' })).toContainText('Super Warpath Warrior Charm');
+  await expect(page.getByRole('region', { name: 'Charms used' }).first()).toContainText('Super Warpath Warrior Charm');
 
   await page.getByRole('combobox', { name: 'Start at' }).selectOption('3');
   await expect(waves.locator('tbody tr')).toHaveCount(3);
@@ -37,7 +37,7 @@ test('the Sunken City calculator estimates a dive and its treasure', async ({ pa
   await pick(page, 'Hydro weapon', 'Oasis Water Node');
   await pick(page, 'Base', 'Clockwork');
   await expect(results.locator('dd')).toHaveCount(2);
-  await expect(page.getByRole('region', { name: 'Treasure for one dive' })).toContainText('Sand Dollar');
+  await expect(page.getByRole('region', { name: 'Treasure for one dive' }).first()).toContainText('Sand Dollar');
   await expect(page.getByRole('region', { name: 'Zones', exact: true }).locator('tbody tr')).toHaveCount(22);
 
   const canisters = page.getByLabel('Oxygen Canisters', { exact: true });
