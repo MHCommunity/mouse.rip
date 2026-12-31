@@ -178,7 +178,7 @@ function groupWhereToHunt(group: Parameters<typeof getMiceForGroup>[0]) {
   const even = evenlyHitMice(mice);
   if (!locations.length && !weaknesses.length && !even) return '';
   const minlucks = (power?: string) =>
-    origin + '/minlucks?' + new URLSearchParams({ q: group.name, ...(power && { power }) }).toString();
+    origin + '/minlucks?' + new URLSearchParams({ group: group.name, ...(power && { power }) }).toString();
   return join(
     '## Where to hunt',
     locations.length > 0 &&

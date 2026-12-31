@@ -72,7 +72,7 @@ export default async function GroupPage({ params }: { params: Promise<{ slug: st
   const even = evenlyHitMice(mice);
   // The minlucks list finds a group's mice by its name, and Mouse rankings filters to it by name.
   const minlucksFor = (power?: string) =>
-    `/minlucks?${new URLSearchParams({ q: group.name, ...(power && { power }) }).toString()}`;
+    `/minlucks?${new URLSearchParams({ group: group.name, ...(power && { power }) }).toString()}`;
 
   return (
     <div>
