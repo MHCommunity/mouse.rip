@@ -32,10 +32,10 @@ test('a named setup survives a visit to a regional planner and opens from search
   // Fort Rox takes no Rift traps, so the Riftstalker Codex isn't offered.
   await expect(page.getByRole('checkbox', { name: 'Riftstalker Codex' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Select all codexes and pages' }).click();
-  await expect(page.getByRole('checkbox', { name: 'Lucky Codex' })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: '2027 Lucky Codex' })).toBeChecked();
   await page.reload({ waitUntil: 'networkidle' });
   await page.getByText(/More auras and codexes/).click();
-  await expect(page.getByRole('checkbox', { name: 'Lucky Codex' })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: '2027 Lucky Codex' })).toBeChecked();
   await page.keyboard.press('ControlOrMeta+k');
   await page
     .getByRole('dialog')

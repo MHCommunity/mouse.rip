@@ -219,13 +219,13 @@ test('reuses an estimate, with optional gear and editable auras and codexes', as
   await expect(shield).toHaveAccessibleName('Lucky Golden Shield (LGS)');
   await expect(shield).not.toBeChecked();
   await shield.check();
-  await page.getByRole('checkbox', { name: 'Lucky Codex' }).check();
+  await page.getByRole('checkbox', { name: '2027 Lucky Codex' }).check();
   await page.getByText(/Paste a gear list/).click();
   await page.getByLabel('Include gear from the estimator').check();
   await page.getByRole('button', { name: 'Add to my items' }).click();
   await expect(page.locator('#results ol > li')).toHaveCount(1);
   const link = page.getByRole('link', { name: 'See each mouse' });
-  await expect(link).toHaveAttribute('href', /bonuses=chrome%2Clucky/);
+  await expect(link).toHaveAttribute('href', /bonuses=chrome%2Clucky-2027/);
   await expect(link).not.toHaveAttribute('href', /gs=0/);
 });
 

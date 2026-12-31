@@ -40,7 +40,8 @@ export const CODEXES: Bonus[] = [
       },
     ];
   }),
-  { id: 'lucky', name: 'Lucky Codex', icon: '2026_lucky_codex_stat_item', luck: 1 },
+  { id: 'lucky', name: '2026 Lucky Codex', icon: '2026_lucky_codex_stat_item', luck: 1 },
+  { id: 'lucky-2027', name: '2027 Lucky Codex', icon: '2027_lucky_codex_stat_item', luck: 1 },
   { id: 'valour', name: 'Codex of Valour', icon: 'codex_of_valour_stat_item', type: 'rift', power: 5 },
   { id: 'nobility', name: 'Noble Page', icon: 'codex_of_valor_nobility_page_stat_item', type: 'arcane', power: 5 },
   { id: 'eclipse', name: 'Eclipse Page', icon: 'codex_of_valor_eclipse_page_stat_item', type: 'forgotten', power: 5 },
