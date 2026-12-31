@@ -39,30 +39,6 @@ test('an ingredient the hunter has can be counted as free', async ({ page }) => 
   await expect(page.getByText('Counted as free', { exact: true }).first()).toBeVisible();
 });
 
-test('profit per hunt ranks spots for entered stats and filters by region', async ({ page }) => {
-  await prices(page);
-  await page.goto('/profit-per-hunt?type=arcane&power=20000&luck=50', { waitUntil: 'networkidle' });
-  const rows = page.locator('#results tbody tr');
-  await expect(rows.first()).toBeVisible();
-  await expect(rows.first().getByRole('link', { name: /Catch rates/ })).toHaveAttribute(
-    'href',
-    /\/catch-rate-estimator\?location=.+type=arcane&power=20000&luck=50/,
-  );
-  await page.getByLabel('Region').selectOption('Gnawnia');
-  await expect(page).toHaveURL(/region=Gnawnia/);
-  await expect(rows.first().getByRole('link').first()).toHaveText(
-    /^(Meadow|Town of Gnawnia|Windmill|Harbour|Mountain)$/,
-  );
-  await expect(rows.getByRole('link', { name: 'Fort Rox' })).toHaveCount(0);
-});
-
-test('a location’s loot shows its value a hunt once prices load', async ({ page }) => {
-  await prices(page);
-  await page.goto('/locations/fort-rox', { waitUntil: 'networkidle' });
-  await expect(page.getByRole('columnheader', { name: 'Gold a hunt' })).toBeVisible();
-  await expect(page.getByText(/gold.* of loot a hunt with/)).toBeVisible();
-});
-
 test('the crafting planner prices what is missing', async ({ page }) => {
   await prices(page);
   await page.goto('/reference/crafting?item=runic_cheese_1_piece&quantity=2', { waitUntil: 'networkidle' });

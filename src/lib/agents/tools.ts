@@ -94,20 +94,6 @@ export const calculators = new Map<string, [string, string]>([
     ],
   ],
   [
-    'sunken-city-calculator',
-    [
-      'canisters=200&catch=85&charm=water_jet_trinket',
-      'Enter Oxygen Canisters (10 or more), a catch rate (1–100), and an optional charm type (a Water Jet, anchor, or Oxygen Burst charm). Assumes every hunt attracts a mouse and no canisters are found.',
-    ],
-  ],
-  [
-    'bountiful-beanstalk-calculator',
-    [
-      'area=great_hall&room=egg&quality=ultimate&cheese=royal_beanster_cheese&catch=45&boss=30&cc=1&feather=quill',
-      'Choose area (beanstalk, dungeon, ballroom, great_hall), room (magic, lapis, ruby, harp, egg, mystery), quality (standard, super, extreme, ultimate), and cheese type. Enter catch, the share of hunts that catch a mouse, and boss, the catch rate on the giant or Vinneus, as percentages. cc=1 lights Condensed Creativity; feather is none, feather, or quill. Every room counts as the same type and quality, and the giant wakes when the meter fills.',
-    ],
-  ],
-  [
     'item-farming-planner',
     [
       'item=ancient-relic-collectible&quantity=20&type=arcane&power=20000&luck=40',

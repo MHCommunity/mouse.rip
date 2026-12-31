@@ -219,8 +219,7 @@ export default function MouseHuntImproved() {
               <summary>Can I use its exports on mouse.rip?</summary>
               <p className={styles.answer}>
                 Yes. Paste its King’s Crowns export into the <Link href="/crown-planner">crown planner</Link>.{' '}
-                <Link href="/best-setup">Best setup</Link> and the <Link href="/upgrade-planner">upgrade planner</Link>{' '}
-                read its Inventory export.
+                <Link href="/best-setup">Best setup</Link> reads its Inventory export.
               </p>
             </details>
             <details>

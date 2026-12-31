@@ -4,7 +4,6 @@
  */
 
 import type { EconomyData } from './economy-cheese-cost';
-import type { ProfitLootFile } from './economy-profit';
 
 function loader<T>(file: string, valid: (data: T) => boolean): () => Promise<T> {
   let promise: Promise<T> | null = null;
@@ -28,5 +27,3 @@ export const loadEconomyData = loader<EconomyData>(
   'costs.json',
   (data) => Boolean(data?.items && data.routes) && Array.isArray(data.titles),
 );
-
-export const loadProfitLoot = loader<ProfitLootFile>('loot.json', (data) => Boolean(data?.loot && data.items));

@@ -394,11 +394,6 @@ export function RankUpCalculator({
               <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
                 You have {formatNumber(Math.floor(wisdom))} of {formatNumber(target.wisdom)} wisdom.
               </p>
-              <p className="mt-2 text-sm">
-                <Link className="source-link" href={`/upgrade-planner?rank=${current.id}`}>
-                  See what your rank can buy
-                </Link>
-              </p>
 
               <div className="mt-5 border-t border-zinc-200 pt-5 dark:border-zinc-800">
                 <div className="max-w-sm">

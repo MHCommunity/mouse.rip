@@ -6,7 +6,6 @@
 4. Save 100 Fabled Fertilizer for a Tall Vine to the Great Hall Floor, where the mice drop [Golden Goose Eggs](/items/golden-goose-egg-stat-item) and the [Mythical Giant King](/mice/mythical-giant-king) waits at the end.
 5. Spend the eggs on [Golden Geese](/items/golden-goose-stat-item) for the [Legendary KingBot](/items/legendary-kingbot-weapon) and the [Infinite Dark Magic Mirrors Trap](/items/infinite-dark-magic-mirror-weapon).
 
-The [Bountiful Beanstalk calculator](/bountiful-beanstalk-calculator) works out the hunts, loot, and cheese for a zone or a castle run with your trap.
 
 ## Getting in
 
@@ -104,7 +103,6 @@ Leaping Lavish moves 5 steps a hunt, so a room takes 4 hunts instead of 20. It m
 6. Tall Vine: bring a Giant's Golden Key and a Golden Goose Feather. Leap until you reach an Ultimate egg room, then light Condensed Creativity and arm your strongest setup. Leave out Ultimate Charms and Embers.
 7. Buy the Legendary KingBot as soon as you can, start again at Medium Vines, and buy the Infinite Dark Magic Mirrors Trap when you're ready.
 
-To compare routes to a Tall Vine with your own trap, set the [calculator](/bountiful-beanstalk-calculator) to the Dungeon or Ballroom and read the Tall Vine table.
 
 ## What the eggs buy
 

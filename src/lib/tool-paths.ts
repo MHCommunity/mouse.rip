@@ -8,9 +8,7 @@ import { huntToolList } from './hunt-tools';
 export const TOOL_PATHS = [
   '/catch-rate-estimator',
   '/best-setup',
-  '/upgrade-planner',
   '/cheese-cost-calculator',
-  '/profit-per-hunt',
   '/crown-planner',
   '/trap-special-effects',
   '/reference/trap-progression',
@@ -34,6 +32,4 @@ export const TOOL_PATHS = [
   '/fort-rox-calculator',
   '/furoma-rift-calculator',
   '/fiery-warpath-calculator',
-  '/sunken-city-calculator',
-  '/bountiful-beanstalk-calculator',
 ];

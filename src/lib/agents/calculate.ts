@@ -24,7 +24,6 @@ import { drainHunts } from '@/app/bristle-woods-sand-calculator/calc';
 import { MIN_LEVEL, resolveUpgrades, PARTS, type Part } from '@/app/fort-rox-calculator/calc';
 import { DROPS, simulate, TILES, type Tile } from '@/app/floating-islands-calculator/calc';
 import { GOLEM_GUARDIAN_TYPES, ISLE_IDOL_SKINS } from '../catch-rate/special';
-import { bountifulBeanstalkCalculate } from '../beanstalk-markdown';
 import { cheeseCostLines } from '../economy-markdown';
 import { itemFarmingLines } from '../item-farming-markdown';
 import { isCompleteTrap, trapFromQuery } from '../hunter-trap';
@@ -34,7 +33,6 @@ import { valourRiftData } from '../valour-rift-mice';
 import { simulate as simulateValourRift, type FireMode, type UltimateMode } from '@/app/valour-rift-simulator/calc';
 import { EMPTY as VALOUR_RIFT_ENTRIES, FIRE_MODES, ULTIMATE_MODES, runFrom } from '@/app/valour-rift-simulator/entries';
 import { WAVES, flatOdds, runWave, type WaveNumber } from '@/app/fiery-warpath-calculator/calc';
-import { ANCHORS, OXYGEN_BURST, WATER_JETS, flatDive } from '@/app/sunken-city-calculator/calc';
 import { locationWithAvailability } from '../event-locations';
 import { formatCount, formatNumber } from '@/utils';
 import { origin } from './http';
@@ -69,7 +67,6 @@ const RANK_UP_TRAP = ['weapon', 'base', 'charm', 'type', 'power', 'luck'] as con
 const VALOUR_RIFT_OPTIONS = ['power', 'luck', 'step', 'hunts', 'retreat'] as const;
 
 /** Charms the Sunken City calculator knows how far a hunt moves with. */
-const SUNKEN_CITY_CHARMS = new Set([...WATER_JETS, ...ANCHORS, OXYGEN_BURST]);
 
 /** The most mice a map planner calculation takes. */
 const MAP_MICE = 40;
@@ -96,7 +93,6 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
   const inputs = new Set(new URLSearchParams(spec[0]).keys());
   if (tool === 'rank-up-calculator') for (const key of ['target', 'bosses', ...RANK_UP_TRAP]) inputs.add(key);
   if (tool === 'valour-rift-simulator') for (const key of VALOUR_RIFT_OPTIONS) inputs.add(key);
-  if (tool === 'sunken-city-calculator') inputs.add('charm');
   if (tool === 'item-farming-planner') for (const key of ['weapon', 'base', 'charm', 'charms']) inputs.add(key);
   if (tool === 'catch-rate-estimator' || tool === 'best-setup') {
     // The UI parser normalizes old bookmarks and clamps out-of-range bonuses.
@@ -381,13 +377,6 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
         ...DROPS.map(({ key, name }) => name + ': ' + sim.noRetreat.total[key].toFixed(2)),
       ];
     }
-    case 'bountiful-beanstalk-calculator':
-      try {
-        return bountifulBeanstalkCalculate(q);
-      } catch {
-        // It explains a bad value in plain words; the answer here is the calculator's contract.
-        throw new InvalidInput();
-      }
     case 'item-farming-planner': {
       await prepareGameData([
         'game-items.json',
@@ -431,16 +420,6 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
         formatCount(Math.round(result.hunts), 'hunt') + ' to clear wave ' + wave,
         formatNumber(Math.round(result.cheese)) + ' pieces of cheese',
         formatNumber(Math.round(result.streakRetreats)) + ' mice removed by streak retreats',
-      ];
-    }
-    case 'sunken-city-calculator': {
-      const canisters = n('canisters', 10, 1e6);
-      const charm = q.get('charm') ?? '';
-      check(!q.has('charm') || SUNKEN_CITY_CHARMS.has(charm));
-      const dive = flatDive(canisters, n('catch', 1, 100) / 100, charm);
-      return [
-        formatNumber(Math.round(dive.depth)) + ' metres deep',
-        formatCount(dive.hunts, 'hunt') + ' before the oxygen runs out',
       ];
     }
     case 'valour-rift-simulator': {

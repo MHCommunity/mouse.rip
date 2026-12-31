@@ -7,7 +7,6 @@
 5. Dive past 10,000 meters and catch the [Tritus Mouse](/mice/tritus) to finish the adventure.
 6. Spend Sand Dollars and dive materials on the [Rune Shark Trap](/items/rune-shark-weapon), then the [School of Sharks Trap](/items/upgraded-rune-shark-weapon).
 
-The [Sunken City calculator](/sunken-city-calculator) plans a dive from your oxygen and charms.
 
 ## Getting in
 

@@ -31,7 +31,6 @@ export default function CheeseCostCalculatorPage() {
         <CheeseCostFromUrl data={data} />
       </Suspense>
       <footer className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-(--muted)">
-        <PageLink href="/profit-per-hunt">Profit per hunt</PageLink>
         <PageLink href="/reference/crafting">Crafting planner</PageLink>
         <PageLink href="https://markethunt.win">Markethunt</PageLink>
       </footer>

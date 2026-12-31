@@ -5,9 +5,7 @@ export const guideBook = '/images/field-guide/tome-of-wisdom-convertible.png';
 export const toolArt = {
   'catch-rates': '/images/field-guide/wooden-base-with-target.png',
   'best-setup': '/images/field-guide/clockwork-base.png',
-  'upgrade-planner': itemImageUrl('ice_maiden_weapon', 'large'),
   'cheese-cost-calculator': itemImageUrl('ancient_cheese', 'large'),
-  'profit-per-hunt': itemImageUrl('gold_stat_item', 'large'),
   'crown-planner': mouseImageUrl('crown_collector_mouse'),
   minlucks: '/images/stats/luck.png',
   'mouse-attraction': itemImageUrl('gouda-cheese', 'large'),
@@ -34,8 +32,6 @@ export const toolArt = {
   'fort-rox-calculator': itemImageUrl('howlite_stat_item', 'large'),
   'furoma-rift-calculator': itemImageUrl('rift_battery_piece_crafting_item', 'large'),
   'fiery-warpath-calculator': itemImageUrl('super_flame_march_warrior_trinket', 'large'),
-  'sunken-city-calculator': itemImageUrl('oxygen_stat_item', 'large'),
-  'bountiful-beanstalk-calculator': itemImageUrl('golden_goose_egg_stat_item', 'large'),
   titles: titleImageUrl('fabled'),
 };
 

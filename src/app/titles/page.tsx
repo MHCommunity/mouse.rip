@@ -118,9 +118,6 @@ export default function TitlesPage() {
                     {title.name} adventures
                   </Link>
                 )}
-                <Link className="source-link" href={'/upgrade-planner?rank=' + title.id}>
-                  What you can buy at this rank
-                </Link>
               </div>
               {unlock && (
                 <ul className="mt-4 list-disc space-y-2 pl-4 text-sm text-zinc-600 dark:text-zinc-300">

@@ -13,11 +13,8 @@ const aliases: Record<string, string[]> = {
   'furoma-rift-calculator': ['frift'],
   'fort-rox-calculator': ['frox'],
   'fiery-warpath-calculator': ['fw', 'warpath'],
-  'sunken-city-calculator': ['sc'],
-  'bountiful-beanstalk-calculator': ['bb', 'beanstalk'],
   'valour-rift-simulator': ['vr sim', 'vrift sim'],
   'cheese-cost-calculator': ['cheese cost'],
-  'profit-per-hunt': ['gph', 'sb per hunt'],
   'golem-planner': ['gwh', 'golem', 'golems', 'snow golem'],
 };
 const groups = [
@@ -26,11 +23,10 @@ const groups = [
     ids: [
       'catch-rates',
       'best-setup',
-      'upgrade-planner',
       'cheese-cost-calculator',
-      'profit-per-hunt',
       'mouse-attraction',
       'minlucks',
+      'crown-planner',
       'rank-up-calculator',
       'trap-special-effects',
       'trap-progression',
@@ -50,7 +46,7 @@ const groups = [
   },
   {
     name: 'Trackers',
-    ids: ['relic-hunter', 'location-timers', 'titles', 'crown-planner'],
+    ids: ['relic-hunter', 'location-timers', 'titles'],
   },
   { name: 'Events', ids: ['golem-planner'] },
 ];

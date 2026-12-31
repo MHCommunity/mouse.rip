@@ -7,28 +7,22 @@ import { calculators } from './tools';
 import { origin } from './http';
 import { list } from './markdown';
 import type { Page } from './documents';
-import { bountifulBeanstalkMarkdown } from '../beanstalk-markdown';
 import { crownPlannerMarkdown } from '../crown-planner-markdown';
-import { cheeseCostMarkdown, profitPerHuntMarkdown } from '../economy-markdown';
+import { cheeseCostMarkdown } from '../economy-markdown';
 import { golemPlannerMarkdown } from '../golem-planner-markdown';
 import { itemFarmingPlannerMarkdown } from '../item-farming-markdown';
 import { mouseFilterLinksMarkdown } from '../mice-filters-markdown';
-import { upgradePlannerMarkdown } from '../upgrade-markdown';
 import { valourRiftFloorsMarkdown, valourRiftSimulatorMarkdown } from '../valour-rift-markdown';
-import { fieryWarpathMarkdown, sunkenCityMarkdown } from '../warpath-sunken-markdown';
+import { fieryWarpathMarkdown } from '../warpath-sunken-markdown';
 
 /** Tools whose Markdown is written by the feature itself. */
 const TOOL_MARKDOWN: Record<string, () => string> = {
-  'bountiful-beanstalk-calculator': bountifulBeanstalkMarkdown,
   'cheese-cost-calculator': () => cheeseCostMarkdown(),
   'crown-planner': crownPlannerMarkdown,
   'fiery-warpath-calculator': fieryWarpathMarkdown,
   'golem-planner': golemPlannerMarkdown,
   'item-farming-planner': () => itemFarmingPlannerMarkdown(),
   minlucks: () => mouseFilterLinksMarkdown('/minlucks'),
-  'profit-per-hunt': profitPerHuntMarkdown,
-  'sunken-city-calculator': sunkenCityMarkdown,
-  'upgrade-planner': () => upgradePlannerMarkdown(),
   'valour-rift-floors': valourRiftFloorsMarkdown,
   'valour-rift-simulator': () => valourRiftSimulatorMarkdown(),
 };

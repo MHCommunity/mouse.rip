@@ -43,11 +43,7 @@ import {
 import { beanstalkData, beanstalkLoot, beanstalkRecipes, eggPrices } from '@/app/bountiful-beanstalk-calculator/data';
 import { areaOdds } from '@/app/bountiful-beanstalk-calculator/odds';
 import { EMPTY_SAVED, parseEntries } from '@/app/bountiful-beanstalk-calculator/calculator';
-import {
-  BEANSTALK_CALCULATE_SPEC,
-  bountifulBeanstalkCalculate,
-  bountifulBeanstalkMarkdown,
-} from '@/lib/beanstalk-markdown';
+import { bountifulBeanstalkCalculate, bountifulBeanstalkMarkdown } from '@/lib/beanstalk-markdown';
 
 const NO_EXTRAS: Extras = { mice: {}, boss: {} };
 const plain = (changes: Partial<Settings> = {}): Settings => ({
@@ -404,7 +400,11 @@ describe('Markdown and calculate', () => {
   });
 
   test('the calculate example answers with hunts and net loot', () => {
-    const lines = bountifulBeanstalkCalculate(new URLSearchParams(BEANSTALK_CALCULATE_SPEC[0]));
+    const lines = bountifulBeanstalkCalculate(
+      new URLSearchParams(
+        'area=great_hall&room=egg&quality=ultimate&cheese=royal_beanster_cheese&catch=45&boss=30&cc=1&feather=quill',
+      ),
+    );
     expect(lines[0]).toMatch(/^\d+ hunts a run$/);
     expect(lines).toContain('1 room before the giant wakes');
     expect(lines.some((line) => line.endsWith('Golden Goose Eggs net a run'))).toBe(true);

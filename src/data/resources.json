@@ -360,34 +360,6 @@
     ]
   },
   {
-    "id": "sunken-city-calculator",
-    "name": "Sunken City calculator",
-    "description": "Estimate dive depth, hunts, and treasure from your Oxygen Canisters and charms.",
-    "url": "/sunken-city-calculator",
-    "category": "tool",
-    "tags": [
-      "location",
-      "calculator"
-    ],
-    "locations": [
-      "sunken-city"
-    ]
-  },
-  {
-    "id": "bountiful-beanstalk-calculator",
-    "name": "Bountiful Beanstalk calculator",
-    "description": "Count the hunts, beans, harps, Golden Goose Eggs, and Fabled Fertilizer a Beanstalk zone or castle run brings in, and the trips to a Tall Vine.",
-    "url": "/bountiful-beanstalk-calculator",
-    "category": "tool",
-    "tags": [
-      "location",
-      "calculator"
-    ],
-    "locations": [
-      "bountiful-beanstalk"
-    ]
-  },
-  {
     "id": "catch-rates",
     "name": "Catch rate estimator",
     "description": "Check catch rates and minlucks for your trap.",
@@ -410,32 +382,10 @@
     ]
   },
   {
-    "id": "upgrade-planner",
-    "name": "Upgrade planner",
-    "description": "Find the next weapon and base to buy for your rank and gold, with what each costs, where to buy it, and how much it raises your catch rate.",
-    "url": "/upgrade-planner",
-    "category": "tool",
-    "tags": [
-      "calculator",
-      "equipment",
-      "progression"
-    ]
-  },
-  {
     "id": "cheese-cost-calculator",
     "name": "Cheese cost calculator",
     "description": "See what a piece of cheese costs in gold and SUPER|brie+, through every shop, recipe, and potion.",
     "url": "/cheese-cost-calculator",
-    "category": "tool",
-    "tags": [
-      "calculator"
-    ]
-  },
-  {
-    "id": "profit-per-hunt",
-    "name": "Profit per hunt",
-    "description": "Rank locations, stages, and cheeses by gold per hunt for your trap, with loot at Markethunt prices.",
-    "url": "/profit-per-hunt",
     "category": "tool",
     "tags": [
       "calculator"

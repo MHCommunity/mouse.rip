@@ -36,8 +36,6 @@ export default function BestSetupPage() {
         <BestSetupFromUrl />
       </Suspense>
       <footer className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-(--muted)">
-        <PageLink href="/upgrade-planner">Upgrade planner</PageLink>
-        <PageLink href="/crown-planner">Crown planner</PageLink>
         <span>
           Based on <PageLink href="https://tsitu.github.io/MH-Tools/setup.html">tsitu’s Best Setup</PageLink>. Rates use
           the same calculations as the <PageLink href="/catch-rate-estimator">catch rate estimator</PageLink>.

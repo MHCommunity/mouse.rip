@@ -3,7 +3,6 @@
 
 import lootFile from '@/data/generated/beanstalk-loot.json';
 import shops from '@/data/generated/shops.json';
-import { calculators } from '@/lib/agents/tools';
 import {
   AREAS,
   AREA_NAME,
@@ -111,9 +110,6 @@ export function bountifulBeanstalkMarkdown(): string {
     prices.map((line) => `- ${line}`).join('\n'),
   ].join('\n\n');
 }
-
-/** The `.well-known/calculate` example query and its instructions, kept with the other calculators'. */
-export const BEANSTALK_CALCULATE_SPEC = calculators.get('bountiful-beanstalk-calculator')!;
 
 /** Lines answering a calculate query, or an error message when a value is out of range. */
 export function bountifulBeanstalkCalculate(params: URLSearchParams): string[] {

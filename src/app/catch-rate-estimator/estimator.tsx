@@ -701,9 +701,6 @@ function Results({
             Hunts to your next title with this setup
           </Link>
         )}
-        <Link className={styles.compare} href={`/profit-per-hunt?${trapParams}`}>
-          Gold per hunt everywhere with this trap
-        </Link>
         <Link className={styles.compare} href={`/item-farming-planner?${trapParams}`}>
           Where to farm an item with this trap
         </Link>

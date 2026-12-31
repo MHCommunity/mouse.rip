@@ -31,8 +31,6 @@ const expected: Record<string, string[]> = {
   'floating-islands-calculator': ['Hunts to treasure: 43', 'Sky Glass: 87.60', "Corsair's Curd: 0.00"],
   'valour-rift-simulator': ['over 2,000 runs', 'Cores of the Eclipse', 'Ends past Eclipse'],
   'fiery-warpath-calculator': ['hunts to clear wave 1', 'pieces of cheese'],
-  'sunken-city-calculator': ['metres deep', '190 hunts before the oxygen runs out'],
-  'bountiful-beanstalk-calculator': ['hunts a run', 'Golden Goose Eggs net a run'],
   'item-farming-planner': ['20 × [Ancient Relic]', 'a hunt', 'Open this plan'],
   'cheese-cost-calculator': [
     'gold for 10 Runic Cheese at shop prices',
@@ -118,12 +116,13 @@ test('a trap lists the best places to earn wisdom', async () => {
   expect(rows.join(' ')).not.toContain('](/');
 });
 
-test('the wisdom ranking takes stages with only one mouse only with bosses=1', async () => {
+test('including bosses never bypasses a Novice’s rank restriction', async () => {
   const trap = 'wisdom=0&weapon=500_pound_spiked_crusher_weapon&base=wooden_base_with_target';
   const rows = await calculate('rank-up-calculator', new URLSearchParams(trap));
   expect(rows.join(' ')).not.toContain('Ice Fortress (Boss)');
   const bosses = await calculate('rank-up-calculator', new URLSearchParams(trap + '&bosses=1'));
-  expect(bosses[1]).toStartWith('Ice Fortress (Boss)');
+  expect(bosses.join(' ')).not.toContain('Ice Fortress');
+  expect(bosses[1]).toContain('Meadow');
   await expect(calculate('rank-up-calculator', new URLSearchParams(trap + '&bosses=0'))).rejects.toThrow(InvalidInput);
   await expect(calculate('rank-up-calculator', new URLSearchParams('wisdom=0&bosses=1'))).rejects.toThrow(InvalidInput);
 });

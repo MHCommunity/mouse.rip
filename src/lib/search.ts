@@ -172,22 +172,10 @@ const PAGE_RECORDS: SearchRecord[] = [
     'best setup trap weapon base charm optimal which trap most gold points profit',
   ],
   [
-    '/upgrade-planner',
-    'Upgrade planner',
-    'The next weapon and base to buy for your rank and gold',
-    'upgrade planner what should i buy what to buy next next trap next weapon next base trap upgrade gear upgrade shop buy trap',
-  ],
-  [
     '/cheese-cost-calculator',
     'Cheese cost calculator',
     'What a piece of cheese costs in gold and SUPER|brie+',
     'cheese cost calculator price gold sb super brie potion recipe craft runic ancient rumble checkmate fusion fondue how much does cheese cost',
-  ],
-  [
-    '/profit-per-hunt',
-    'Profit per hunt',
-    'Where your trap earns the most gold',
-    'profit per hunt gold per hunt sb per hunt farm gold money loot value markethunt where to farm sb best place for gold',
   ],
   [
     '/crown-planner',
@@ -255,18 +243,6 @@ const PAGE_RECORDS: SearchRecord[] = [
     'Fiery Warpath calculator',
     'Wave, streak, and Warpath charm planning',
     'fiery warpath fw calculator wave streak warmonger theurgy warden warpath charm super warpath commander gargantua caravan guard crimson commander marching flame warpath victory',
-  ],
-  [
-    '/sunken-city-calculator',
-    'Sunken City calculator',
-    'Dive depth, oxygen, and treasure planning',
-    'sunken city sc calculator dive depth oxygen canister water jet smart water jet anchor ultimate anchor oxygen burst golden anchor treasure sand dollar barnacle mouse scale coral zone',
-  ],
-  [
-    '/bountiful-beanstalk-calculator',
-    'Bountiful Beanstalk calculator',
-    'Beans, harps, eggs, and Fabled Fertilizer per castle run',
-    'bountiful beanstalk bb calculator castle clouds giant noise beanster royal lavish leaping golden goose egg harp fabled fertilizer tall vine',
   ],
   [
     '/golem-planner',

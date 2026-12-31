@@ -4,7 +4,7 @@ If you're a returning player, your old Limited Edition traps might still beat so
 
 The tables list gear in upgrade order and show the rank you need for each piece. **BiS** means Best in Slot, the strongest trap for that power type.
 
-Compare these with your own gear in the [upgrade planner](/upgrade-planner).
+Compare these with your own gear in the [Best setup](/best-setup).
 
 **Traps:** [Physical](#physical), [Tactical](#tactical), [Shadow](#shadow), [Hydro](#hydro), [Arcane](#arcane), [Forgotten](#forgotten), [Draconic](#draconic), [Rift](#rift), [Law](#law)
 

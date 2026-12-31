@@ -49,17 +49,6 @@ export function cheeseCostMarkdown(data: EconomyData = getBaitEconomy()): string
     'Marketplace prices come from [Markethunt](https://markethunt.win).',
   );
 }
-
-/** Profit per hunt works out everything from the hunter's trap and live prices, so its document explains the method. */
-export function profitPerHuntMarkdown(): string {
-  return join(
-    'Rank MouseHunt locations, stages, and cheeses by gold per hunt for a trap. Each spot adds the gold from the mice caught (attraction rate times catch rate, from the [catch rate estimator](/catch-rate-estimator)) and the Markethunt value of the loot they drop, then takes off the cheese a hunt uses: one piece for each mouse attracted, caught or not. Cheese costs come from the [cheese cost calculator](/cheese-cost-calculator).',
-    'Loot is each mouse’s average drops per catch from [MHCT](https://mhct.win/), counting only items in the location’s own loot table, so event and site-wide drops are left out. Loot that can’t be traded counts as nothing. Charms used up, stale cheese, and location bonuses aren’t counted. By default the list leaves out stages with only one mouse (such as bosses), event areas that are closed, and MHCT samples under 100 hunts.',
-    '[Open Profit per hunt](/profit-per-hunt). Its address takes the trap the way the catch rate estimator does: `weapon`, `base`, and `charm`, or `type`, `power`, `luck`, and `attraction` for the totals shown in camp. It also takes `title`, `region` (a region name), `where` (a location id), `charms=1`, `closed=1`, `bosses=1`, and `min` (0, 100, 1000, or 10000 hunts).',
-  );
-}
-
-/** The cheese, pieces, and cheapest costs a calculator address asks for, or undefined when it names no known cheese. */
 function costsFor(params: URLSearchParams, data: EconomyData) {
   const type = params.get('cheese') ?? '';
   const item = data.items[type];

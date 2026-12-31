@@ -1,15 +1,7 @@
 import 'server-only';
 
-import {
-  BEANSTER,
-  BEANSTALK_LOOT_ITEMS,
-  LAVISH_BEANSTER,
-  LEAPING_LAVISH_BEANSTER,
-  ROYAL_BEANSTER,
-} from './beanstalk-items';
 import { getBaitEconomy } from './economy-data';
 import { getCatchRateData, getItemDrops, itemSlug } from './game-data';
-import { getUpgradeCatalog } from './upgrade-catalog-data';
 import type { GameItem } from '@/types';
 
 /** A calculator or planner that works with an item, as its item page links it. */
@@ -25,30 +17,6 @@ const AREA_TOOLS: { name: string; href: string; items: (type: string) => boolean
     href: '/fiery-warpath-calculator',
     items: (type) =>
       /^(super_)?flame_march_[a-z]+_trinket$/.test(type) || ['gargantua_trinket', 'monger_trinket'].includes(type),
-  },
-  {
-    name: 'Sunken City calculator',
-    href: '/sunken-city-calculator',
-    items: (type) =>
-      [
-        'water_jet_trinket',
-        'smart_water_jet_trinket',
-        'anchor_trinket',
-        'golden_anchor_trinket',
-        'spiked_anchor_trinket',
-        'ultimate_anchoring_trinket',
-        'oxygen_burst_trinket',
-        'oxygen_stat_item',
-        'depth_charge_base',
-      ].includes(type),
-  },
-  {
-    name: 'Bountiful Beanstalk calculator',
-    href: '/bountiful-beanstalk-calculator',
-    items: (type) =>
-      (
-        [...BEANSTALK_LOOT_ITEMS, BEANSTER, LAVISH_BEANSTER, LEAPING_LAVISH_BEANSTER, ROYAL_BEANSTER] as string[]
-      ).includes(type) && type !== 'ancient_relic_collectible',
   },
   {
     name: 'Valour Rift simulator',
@@ -72,7 +40,6 @@ const AREA_TOOLS: { name: string; href: string; items: (type: string) => boolean
   },
 ];
 
-let upgradeTypes: Set<string> | undefined;
 let attracted: { locations: Map<string, string>; mice: Set<string> } | undefined;
 
 /**
@@ -99,7 +66,7 @@ function farmable(item: GameItem) {
 
 /**
  * The site's calculators and planners for an item: what a cheese costs to make, where to farm an item that drops from
- * mice, the upgrade planner for a weapon or base in the trap progression guide, and the area calculator that counts it.
+ * mice, and the area calculator that counts it.
  */
 export function itemTools(item: GameItem): ItemTool[] {
   const tools: ItemTool[] = [];
@@ -108,9 +75,5 @@ export function itemTools(item: GameItem): ItemTool[] {
   if (item.classification === 'bait' && getBaitEconomy().routes[item.type]?.length)
     tools.push({ name: 'Cheese cost calculator', href: '/cheese-cost-calculator?cheese=' + item.type });
   if (farmable(item)) tools.push({ name: 'Item farming planner', href: '/item-farming-planner?item=' + slug });
-  if (item.classification === 'weapon' || item.classification === 'base') {
-    upgradeTypes ??= new Set(getUpgradeCatalog().options.map((option) => option.type));
-    if (upgradeTypes.has(item.type)) tools.push({ name: 'Upgrade planner', href: '/upgrade-planner' });
-  }
   return tools;
 }

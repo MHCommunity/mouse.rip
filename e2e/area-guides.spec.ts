@@ -4,9 +4,9 @@ for (const [path, title, section, tool] of [
   ['/guides/floating-islands', 'Floating Islands', 'The Sky Palace', '/floating-islands-calculator'],
   ['/guides/queso-canyon', 'Queso Canyon', 'Queso Geyser', '/queso-pump-calculator'],
   ['/guides/furoma-rift', 'Furoma Rift', 'The Grand Pagoda', '/furoma-rift-calculator'],
-  ['/guides/sunken-city', 'Sunken City', 'Oxygen and Fishy Fromage', '/sunken-city-calculator'],
+  ['/guides/sunken-city', 'Sunken City', 'Oxygen and Fishy Fromage', '/locations/sunken-city'],
 ]) {
-  test(`${path} renders its contents, mouse tables, and calculator link`, async ({ page }) => {
+  test(`${path} renders its contents, mouse tables, and related link`, async ({ page }) => {
     const response = await page.goto(path);
     expect(response?.status()).toBe(200);
     await expect(page.getByRole('heading', { level: 1 })).toContainText(title);
