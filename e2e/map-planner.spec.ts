@@ -1,3 +1,4 @@
+import events from '../src/data/generated/environments-events.json';
 import { expect, test } from './fixtures';
 
 const MAP = ['- Glazy', '2. Abominable Snow Mouse', 'Zombie', 'Burglar', 'Bionic', 'Granite', 'Diamond', 'Not a mouse'];
@@ -83,10 +84,12 @@ test('a shared map accepts mouse types, preserves corrections and restores the s
 });
 
 test('the planner distinguishes closed event areas, small samples and missing setups', async ({ page }) => {
+  // MHCT's catch-all "Event Area" is open while any event runs, so the closed area comes from the data.
+  const closed = events.find((event) => event.status !== 'active')!.name;
   await page.route('**/data/map-planner.json', (route) =>
     route.fulfill({
       json: {
-        locations: ['Event Area'],
+        locations: [closed],
         stages: [''],
         cheeses: ['Cheddar Cheese'],
         charms: [''],

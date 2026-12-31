@@ -10,7 +10,7 @@ import { JsonLd } from '@/components/json-ld';
 import { Link } from '@/components/site-link';
 
 import { compareCheeseNames } from '@/lib/cheese-order';
-import { getAllGameItems, itemSlug } from '@/lib/game-data';
+import { getAllGameItems, getItemDrops, itemSlug, prepareGameData } from '@/lib/game-data';
 import {
   CLASSIFICATION_DESCRIPTIONS,
   classificationLabel,
@@ -54,6 +54,14 @@ export async function generateMetadata({ params }: { params: Promise<{ type: str
 
   const label = classificationLabel(type);
   const blurb = CLASSIFICATION_DESCRIPTIONS[type];
+  // Name only what the item pages of this type have: collectibles have no stats, and skins seldom drop.
+  await prepareGameData(['item-drops.json']);
+  const offers = [
+    items.some((item) => item.has_stats && typeof item.has_stats === 'object') && 'stats',
+    items.some((item) => getItemDrops(item.id).length > 0) && 'drop rates',
+    'where to get each one',
+  ].filter((part): part is string => Boolean(part));
+  const offer = new Intl.ListFormat('en').format(offers);
 
   return pageMetadata({
     title: `All MouseHunt ${label}`,
@@ -66,7 +74,7 @@ export async function generateMetadata({ params }: { params: Promise<{ type: str
               items.length === 1
                 ? `${itemDisplayName(items[0])} is the only ${classificationName(type).toLowerCase()} in MouseHunt.`
                 : `All ${formatNumber(items.length)} ${label.toLowerCase()} in MouseHunt.`
-            }${blurb ? ` ${blurb}` : ''} Stats, drop rates, and where to get each one.`,
+            }${blurb ? ` ${blurb}` : ''} ${offer.charAt(0).toUpperCase() + offer.slice(1)}.`,
     path: `/items/type/${type}`,
     image: ogCard({
       title: label,

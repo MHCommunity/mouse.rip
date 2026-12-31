@@ -21,6 +21,12 @@ function display(value: Cell, percent: boolean) {
   const amount = value > 0 && value < 0.01 ? small.format(value) : formatter.format(value);
   return percent ? amount + '%' : amount;
 }
+/** "1 hunt", "1,204 hunts": a count with its noun, or the cell as it is when the count is missing. */
+function count(value: Cell, singular: string, plural?: string) {
+  return typeof value === 'number'
+    ? formatCount(value, singular, plural)
+    : display(value, false) + ' ' + (plural ?? singular + 's');
+}
 
 // Attraction and loot lookups share the same leading columns and confidence interval.
 function RateList({ title, rows, loot }: { title: string; rows: Cell[][]; loot: boolean }) {
@@ -45,9 +51,9 @@ function RateList({ title, rows, loot }: { title: string; rows: Cell[][]; loot: 
             <div>
               <span className="font-medium">{cheese}</span>
               <p className="text-(--muted)">
-                {loot && <>{display(catches, false)} catches in </>}
-                {display(hunts, false)} hunts
-                {small && <> · small sample</>}
+                {loot && <>{count(catches, 'catch', 'catches')} in </>}
+                {count(hunts, 'hunt')}
+                {small && <>, small sample</>}
               </p>
             </div>
             <div className="flex items-center justify-between gap-2 sm:block sm:min-w-36 sm:text-right">
@@ -60,8 +66,8 @@ function RateList({ title, rows, loot }: { title: string; rows: Cell[][]; loot: 
             </div>
             {loot && (
               <p className="text-xs text-(--muted) sm:col-span-3 sm:pl-14">
-                {display(quantity, false)} per drop · {display(perHunt, false)} per hunt · {display(perCatch, false)}{' '}
-                per catch
+                {display(quantity, false)} per drop, {display(perHunt, false)} per hunt, {display(perCatch, false)} per
+                catch
               </p>
             )}
           </li>

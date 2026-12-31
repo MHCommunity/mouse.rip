@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import sitemap from '@/app/sitemap';
+import regions from '@/data/locations.json';
 import { redirects } from '@/lib/redirects';
 import { getStaticSearchRecords } from '@/lib/search';
 
@@ -60,6 +61,20 @@ describe('redirects', () => {
     expect(
       internal.filter(({ href }) => sources.has(pathOf(href)) || redirectsAway(pathOf(href))).map(({ href }) => href),
     ).toEqual([]);
+  });
+
+  test('a location id with an underscore also answers with a hyphen', () => {
+    const ids = regions.flatMap((region) => region.locations.map((location) => location.id));
+    const underscored = ids.filter((id) => id.includes('_'));
+    expect(underscored).toContain('cerulean_skyport');
+    for (const id of underscored) {
+      const redirect = redirects.find(({ source }) => source === '/locations/' + id.replaceAll('_', '-'));
+      expect(redirect).toMatchObject({ destination: '/locations/' + id, permanent: true });
+    }
+  });
+
+  test('/reference leads to the list of reference topics', () => {
+    expect(redirects.find(({ source }) => source === '/reference')?.destination).toBe('/guides#reference-heading');
   });
 
   test('the check catches a chain, a missing page, and a page that redirects', () => {

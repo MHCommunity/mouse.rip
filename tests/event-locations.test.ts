@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import events from '@/data/generated/environments-events.json';
-import { isEventLocation, isOpenNow, preferOpen } from '@/lib/event-locations';
+import { isEventLocation, isOpenNow, isOpenWith, preferOpen } from '@/lib/event-locations';
 import { getItemSources } from '@/lib/item-sources';
 import { cheeseHunts } from '@/lib/cheese-hunts';
 import { getAllMice, getMouseAttraction } from '@/lib/game-data';
@@ -20,13 +20,24 @@ test('event areas are the ones without a location page', () => {
 test('an event area is open only while its event runs', () => {
   for (const name of closed) expect(isOpenNow(name)).toBe(false);
   for (const name of running) expect(isOpenNow(name)).toBe(true);
-  expect(isOpenNow('Event Area')).toBe(false);
+  expect(isOpenNow('Event Area')).toBe(running.length > 0);
   expect(isOpenNow('Meadow')).toBe(true);
 });
 
+test("MHCT's catch-all Event Area is open while any event area is", () => {
+  expect(isOpenWith('Event Area', new Set())).toBe(false);
+  expect(isOpenWith('Event Area', new Set(['Ice Fortress']))).toBe(true);
+  expect(isOpenWith('Event Area', new Set(['Gloomy Greenwood']))).toBe(true);
+  // A named event area still needs its own event.
+  expect(isOpenWith('Gloomy Greenwood', new Set(['Ice Fortress']))).toBe(false);
+  expect(isOpenWith('Meadow', new Set())).toBe(true);
+});
+
 test('closed event rows go only when somewhere else is open', () => {
-  expect(preferOpen(['Meadow', 'Event Area'], (name) => name)).toEqual(['Meadow']);
-  expect(preferOpen(['Event Area'], (name) => name)).toEqual(['Event Area']);
+  if (closed.length) {
+    expect(preferOpen(['Meadow', closed[0]], (name) => name)).toEqual(['Meadow']);
+    expect(preferOpen([closed[0]], (name) => name)).toEqual([closed[0]]);
+  }
   for (const name of running) expect(preferOpen(['Meadow', name], (row) => row)).toEqual(['Meadow', name]);
 });
 

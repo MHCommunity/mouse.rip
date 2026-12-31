@@ -52,7 +52,34 @@ const linkClasses = 'font-medium text-pink-700 hover:text-pink-900 dark:text-pin
 
 const loadMap = () => Promise.all([loadMouseIndex(), loadPlannerData()]);
 
-export function MapPlannerFromUrl({ places }: { places: Record<string, Place> }) {
+/** The catch rate estimator's ids for the planner's location, cheese, and charm names. */
+export interface EstimatorIds {
+  locations: Record<string, string>;
+  cheeses: Record<string, string>;
+  charms: Record<string, string>;
+  /** "Location|Stage" for a stage the estimator splits by base: the stage it picks and the base to arm. */
+  stages: Record<string, { stage: string; base: string }>;
+}
+
+/** A catch rate estimator link with this setup's location, stage, cheese, and charm, or none if it can't pick them. */
+export function estimatorHref(ids: EstimatorIds, setup: Pick<Setup, 'location' | 'stage' | 'cheese' | 'charm'>) {
+  const location = ids.locations[setup.location];
+  const cheese = ids.cheeses[setup.cheese];
+  const charm = setup.charm ? ids.charms[setup.charm] : '';
+  if (!location || !cheese || charm === undefined) return undefined;
+  const params = new URLSearchParams({ location });
+  const split = setup.stage ? ids.stages[setup.location + '|' + setup.stage] : undefined;
+  if (setup.stage) params.set('stage', split?.stage ?? setup.stage);
+  params.set('cheese', cheese);
+  if (charm) params.set('charm', charm);
+  if (split) {
+    params.set('base', split.base);
+    params.set('keep', '1');
+  }
+  return '/catch-rate-estimator?' + params;
+}
+
+export function MapPlannerFromUrl({ places, estimator }: { places: Record<string, Place>; estimator: EstimatorIds }) {
   const searchParams = useSearchParams();
   const sort = searchParams.get('sort');
   const initialMice = (searchParams.get('mice') ?? '')
@@ -68,6 +95,7 @@ export function MapPlannerFromUrl({ places }: { places: Record<string, Place> })
   return (
     <MapPlanner
       places={places}
+      estimator={estimator}
       initialMice={initialMice}
       initialOther={initialOther}
       initialSort={sort === 'mice' || sort === 'hunts' ? sort : 'best'}
@@ -78,12 +106,14 @@ export function MapPlannerFromUrl({ places }: { places: Record<string, Place> })
 
 export function MapPlanner({
   places,
+  estimator,
   initialMice = [],
   initialSort = 'best',
   initialOther = [],
   syncUrl,
 }: {
   places: Record<string, Place>;
+  estimator: EstimatorIds;
   /** Mice from a shared ?mice= link. */
   initialMice?: string[];
   initialSort?: SortKey;
@@ -339,7 +369,13 @@ export function MapPlanner({
 
             <ol ref={listRef} className="mt-4 space-y-3">
               {visible.map((setup) => (
-                <SetupCard key={setup.key} setup={setup} places={places} rowsByMouse={plan.rowsByMouse} />
+                <SetupCard
+                  key={setup.key}
+                  setup={setup}
+                  places={places}
+                  estimator={estimator}
+                  rowsByMouse={plan.rowsByMouse}
+                />
               ))}
             </ol>
 
@@ -422,13 +458,16 @@ function PlaceName({ row, places }: { row: Row; places: Record<string, Place> })
 function SetupCard({
   setup,
   places,
+  estimator,
   rowsByMouse,
 }: {
   setup: Setup;
   places: Record<string, Place>;
+  estimator: EstimatorIds;
   rowsByMouse: Map<number, Row[]>;
 }) {
   const place = places[setup.location];
+  const catchRates = estimatorHref(estimator, setup);
   // Name the stage and the charm only when they differ from this setup's.
   const alternatives = setup.alternatives.map((alt) => {
     const bait = alt.charm && alt.charm !== setup.charm ? `${alt.cheese} and ${alt.charm}` : alt.cheese;
@@ -484,6 +523,13 @@ function SetupCard({
               </span>
             )}
           </p>
+          {catchRates && (
+            <p className="mt-1 text-sm">
+              <Link className="source-link" href={catchRates}>
+                Check your catch rates here
+              </Link>
+            </p>
+          )}
         </div>
       </div>
 

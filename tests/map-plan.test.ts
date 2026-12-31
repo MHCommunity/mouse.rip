@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
+import events from '@/data/generated/environments-events.json';
 import plannerJson from '@/data/generated/map-planner.json';
 import miceSearch from '@/data/generated/mice-search.json';
 import {
@@ -29,9 +30,12 @@ const allMice = miceSearch as (PlanMouse & { abbreviated_name?: string })[];
 const places = plannerPlaces(planner.locations, getLocations());
 
 /** A small planner table: rows are [location, stage, cheese, rate in hundredths, hunts, charm?]. */
+// An event area that isn't open in the current data. MHCT's catch-all "Event Area" is open while any event runs.
+const CLOSED_EVENT = events.find((event) => event.status !== 'active')!.name;
+
 function data(mice: PlannerData['mice']): PlannerData {
   return {
-    locations: ['Meadow', 'Town of Gnawnia', 'Event Area'],
+    locations: ['Meadow', 'Town of Gnawnia', CLOSED_EVENT],
     stages: ['', 'Night'],
     cheeses: ['Cheddar', 'Brie', 'Gouda'],
     charms: ['', 'Lucky Charm'],
@@ -271,7 +275,7 @@ describe('buildPlan', () => {
     expect(buildPlan([mouse(1)], both).setups.map((s) => s.location)).toEqual(['Meadow']);
 
     const eventOnly = data({ 1: [[2, 0, 0, 5000, 1000]] });
-    expect(buildPlan([mouse(1)], eventOnly).setups.map((s) => s.location)).toEqual(['Event Area']);
+    expect(buildPlan([mouse(1)], eventOnly).setups.map((s) => s.location)).toEqual([CLOSED_EVENT]);
   });
 
   test(`setups from fewer than ${MIN_HUNTS} hunts are used only when nothing better sampled exists`, () => {

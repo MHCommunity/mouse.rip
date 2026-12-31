@@ -6,11 +6,14 @@ import { PageHeader } from '@/components/page-header';
 import { PageLink } from '@/components/page-link';
 
 import planner from '@/data/generated/map-planner.json';
+import { buildCatalog } from '@/lib/catch-rate/data';
+import { baseForStage, pickerStage } from '@/lib/catch-rate/stages';
+import { getCatchRateData } from '@/lib/game-data';
 import { plannerPlaces } from '@/lib/map-plan';
 import { getLocations } from '@/lib/site-data';
 import { ToolJsonLd } from '@/components/json-ld';
 import { ogCard, pageMetadata } from '@/seo';
-import { MapPlanner, MapPlannerFromUrl } from './map-planner';
+import { MapPlanner, MapPlannerFromUrl, type EstimatorIds } from './map-planner';
 
 const tool = {
   title: 'MouseHunt Treasure Map Planner',
@@ -24,8 +27,34 @@ export const metadata = pageMetadata({
   image: ogCard({ title: 'Map planner', icon: 'map', accent: 'sky' }),
 });
 
+/**
+ * The catch rate estimator's ids for the names in the planner's data, so each setup can link to the estimator with
+ * its location, stage, cheese, and charm picked. Only the names the planner uses, to keep the page small.
+ */
+function estimatorIds(): EstimatorIds {
+  const catalog = buildCatalog(getCatchRateData());
+  const known = (names: string[], ids: Map<string, string>) =>
+    Object.fromEntries(names.flatMap((name) => (ids.has(name) ? [[name, ids.get(name)!]] : [])));
+  const locations = known(planner.locations, new Map(catalog.locations.map(({ id, name }) => [name, id])));
+  const stages: EstimatorIds['stages'] = {};
+  // An Iceberg sample such as "Bombing Run (Magnet)" is the picker's stage with one base armed.
+  for (const stage of planner.stages.filter((stage) => stage && pickerStage(stage) !== stage)) {
+    for (const [name, id] of Object.entries(locations)) {
+      const base = baseForStage(catalog, id, stage);
+      if (base) stages[name + '|' + stage] = { stage: pickerStage(stage), base };
+    }
+  }
+  return {
+    locations,
+    stages,
+    cheeses: known(planner.cheeses, new Map([...catalog.cheeseName].map(([type, name]) => [name, type]))),
+    charms: known(planner.charms, new Map([...catalog.charms.values()].map(({ type, name }) => [name, type]))),
+  };
+}
+
 export default function MapPlannerPage() {
   const places = plannerPlaces(planner.locations, getLocations());
+  const estimator = estimatorIds();
 
   return (
     <div>
@@ -42,8 +71,8 @@ export default function MapPlannerPage() {
         {...pageIcons['/map-planner']}
       />
       {/* The planner reads ?mice= with useSearchParams, which needs a Suspense boundary to prerender. */}
-      <Suspense fallback={<MapPlanner places={places} syncUrl={false} />}>
-        <MapPlannerFromUrl places={places} />
+      <Suspense fallback={<MapPlanner places={places} estimator={estimator} syncUrl={false} />}>
+        <MapPlannerFromUrl places={places} estimator={estimator} />
       </Suspense>
     </div>
   );

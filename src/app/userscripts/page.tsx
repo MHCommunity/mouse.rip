@@ -26,7 +26,7 @@ export default async function Userscripts() {
         description={
           <>
             You can install these scripts individually or get most of their features in the{' '}
-            <PageLink href="/extensions">MouseHunt Improved</PageLink> browser extension.
+            <PageLink href="/mousehunt-improved">MouseHunt Improved</PageLink> browser extension.
           </>
         }
         {...pageIcons['/userscripts']}
