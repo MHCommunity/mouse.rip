@@ -98,10 +98,7 @@ test('narrow screens show rates alongside the location without horizontal scroll
   const entries = page.getByRole('list', { name: 'Drops by location' });
   await expect(entries).toContainText('Catacombs');
   await expect(entries).toContainText('50%');
-  // Results open ranked by drop chance, highest first.
-  await expect(page.getByRole('combobox', { name: 'Sort by', exact: true })).toHaveValue('3');
-  await page.getByRole('button', { name: 'Descending ↓' }).click();
-  await expect(page.getByRole('button', { name: 'Ascending ↑' })).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Sort by', exact: true })).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Tools' }).click();
   await expect(page).toHaveURL(/\/tools$/);
@@ -160,6 +157,16 @@ test('loot opens ranked by drop chance, with small samples after the rest', asyn
   await expect(rows.nth(2)).toContainText('Meadow');
   await expect(rows.nth(2)).toContainText('small sample');
   await expect(rows.nth(0)).toContainText('1 per drop, 0.2 per hunt');
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = '200%';
+  });
+  const sort = page.getByRole('combobox', { name: 'Sort by', exact: true });
+  await expect(sort).toHaveValue('3');
+  expect(await sort.evaluate((el) => el.clientWidth)).toBeGreaterThan(260);
+  await page.getByRole('button', { name: 'Descending ↓' }).click();
+  await expect(page.getByRole('button', { name: 'Ascending ↑' })).toBeVisible();
+  await expect(rows.first()).toContainText('Catacombs');
 });
 
 test('the chosen mouse links to its own page, though MHCT leaves off “Mouse”', async ({ page }) => {
@@ -457,4 +464,22 @@ test('loot and scavenger rank a drop by the catches behind it, not attempts', as
   await expect(page.getByText('Gouda', { exact: true })).toBeVisible();
   await page.getByText('Other cheeses (1)').click();
   await expect(page.getByText(/10 catches in 200 hunts, small sample/)).toBeVisible();
+});
+
+test('an unavailable period list offers one recovery without silently changing the requested period', async ({
+  page,
+}) => {
+  await page.route('https://api.mouse.rip/mhct/filters', (route) => route.fulfill({ json: { error: 'Unavailable' } }));
+  await page.goto('/loot-drops?id=246&time=3_days');
+  await expect(page.locator('main').getByRole('alert')).toContainText('Couldn’t load time periods.');
+  await expect(page.getByRole('combobox', { name: 'Time period' })).toHaveCount(0);
+  await expect(page.getByText('Catacombs', { exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Search all time' }).press('Enter');
+  await expect(page.getByRole('button', { name: 'Show options for item' })).toBeFocused();
+  await expect(page.locator('main').getByRole('alert')).toContainText('Only all-time results are available.');
+  await expect(page.getByText('Catacombs', { exact: true })).toBeVisible();
+  await stubMhct(page);
+  await page.getByRole('button', { name: 'Try again' }).press('Enter');
+  await expect(page.getByRole('combobox', { name: 'Time period' })).toHaveValue('All time');
+  await expect(page.getByRole('combobox', { name: 'Item', exact: true })).toHaveValue('Scrap Metal');
 });

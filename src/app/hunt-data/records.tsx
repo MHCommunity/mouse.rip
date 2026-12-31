@@ -206,7 +206,7 @@ function LookupForm({ kind, timed = false }: { kind: Lookup; timed?: boolean }) 
   const showAllTime =
     timed && time !== 'all_time'
       ? () => {
-          focusPicker(1);
+          focusPicker(periodChoices.failed ? 0 : 1);
           update('time', '');
         }
       : undefined;
@@ -228,7 +228,7 @@ function LookupForm({ kind, timed = false }: { kind: Lookup; timed?: boolean }) 
           clearable
           clearLabel="Clear selection"
         />
-        {timed && (
+        {timed && !periodChoices.failed && (
           <ItemPicker
             label="Time period"
             options={periods ?? ALL_TIME}
@@ -250,15 +250,28 @@ function LookupForm({ kind, timed = false }: { kind: Lookup; timed?: boolean }) 
           Couldn’t load records from MHCT.
         </LoadFailed>
       )}
-      {periodChoices.failed && (
-        <LoadFailed
-          retry={() => {
-            focusPicker(1);
-            periodChoices.retry();
-          }}
-        >
-          Couldn’t load time periods. Only all-time results are available.
-        </LoadFailed>
+      {(periodChoices.failed || validTime === false) && (
+        <div>
+          {periodChoices.failed ? (
+            <LoadFailed
+              retry={() => {
+                focusPicker();
+                periodChoices.retry();
+              }}
+            >
+              {time !== 'all_time' ? 'Couldn’t load time periods.' : 'Only all-time results are available.'}
+            </LoadFailed>
+          ) : (
+            <p role="alert" className="text-sm text-destructive">
+              Choose an available time period to see records.
+            </p>
+          )}
+          {time !== 'all_time' && (
+            <button type="button" className={action + ' min-h-10'} onClick={showAllTime}>
+              Search all time
+            </button>
+          )}
+        </div>
       )}
       {page && (
         <p className="text-sm">
@@ -294,16 +307,6 @@ function LookupForm({ kind, timed = false }: { kind: Lookup; timed?: boolean }) 
         <p role="alert" className="text-sm text-destructive">
           MHCT has no match for this link. Choose another {lookups[kind].toLowerCase()}.
         </p>
-      )}
-      {validTime === false && (
-        <div>
-          <p role="alert" className="text-sm text-destructive">
-            Choose an available time period to see records.
-          </p>
-          <button type="button" className={action + ' min-h-10'} onClick={showAllTime}>
-            Search all time
-          </button>
-        </div>
       )}
       {valid &&
         validTime &&

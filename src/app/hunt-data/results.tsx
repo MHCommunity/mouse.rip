@@ -164,11 +164,15 @@ export function Results({
                 />
               </label>
             )}
-            {stacked && (
-              <div className={(rates ? '' : 'lg:hidden ') + 'flex min-w-0 flex-1 items-end gap-3'}>
-                <label className="min-w-0 grow text-sm font-medium">
+            {stacked && rows.length > 1 && (
+              <div className={(rates ? '' : 'lg:hidden ') + 'flex min-w-0 flex-wrap items-end gap-2'}>
+                <label className="min-w-0 grow basis-44 text-sm font-medium">
                   Sort by
-                  <NativeSelect value={sort.column} onChange={(e) => orderBy(Number(e.target.value))}>
+                  <NativeSelect
+                    className="px-[10px] pr-[40px]"
+                    value={sort.column}
+                    onChange={(e) => orderBy(Number(e.target.value))}
+                  >
                     <option value="-1">Original order</option>
                     {columns.map((label, i) => (
                       <option value={i} key={label}>
@@ -236,6 +240,12 @@ export function Results({
                   <thead className="bg-(--wash)">
                     <tr>
                       {columns.map((label, i) => {
+                        if (rows.length === 1)
+                          return (
+                            <th key={label} scope="col" className="px-3 py-3 font-semibold whitespace-nowrap">
+                              {label}
+                            </th>
+                          );
                         const active = sort.column === i;
                         return (
                           <th
