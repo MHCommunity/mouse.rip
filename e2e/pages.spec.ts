@@ -65,7 +65,8 @@ test('the Jungle of Dread guide keeps each icon beside its name on a phone', asy
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto('/guides/jungle-of-dread-peppers');
   await page.evaluate(() => document.fonts.ready);
-  const links = page.locator('article tbody td a');
+  // The seed table, which has an icon beside every name. The guide's later tables are plain links.
+  const links = page.locator('article table').filter({ hasText: 'Target mouse' }).locator('tbody td a');
   await expect(links).toHaveCount(18);
   const split = await links.evaluateAll((links) =>
     links

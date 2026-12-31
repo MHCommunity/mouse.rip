@@ -41,6 +41,8 @@ Mice in the area drop both potions, and the shop sells them for sprockets. The s
 
 | Item | Cost | What it does |
 | --- | --- | --- |
+| [Ancient String Cheese Potion](/items/ancient-string-cheese-potion) | 1,000 gold, 30 Tiny Sprockets | Makes Ancient String Cheese |
+| [Runic String Cheese Potion](/items/runic-string-cheese-potion) | 1,200 gold, 60 Tiny Sprockets | Makes Runic String Cheese |
 | [Quantum Quartz](/items/rift-quantum-quartz-stat-item) | 800 gold, 10 Tiny Sprockets | Extra Rift loot from catches while it's active |
 | [Portal Scrambler](/items/rift-scramble-portals-stat-item) | 10,000 gold, 100 Tiny Sprockets | Replaces the current portals with a new set |
 | [Portal Rekindling Key](/items/rift-portal-warmer-stat-item) | 50,000 gold, 100 Tiny Sprockets | Thaws frozen portals |
@@ -48,6 +50,17 @@ Mice in the area drop both potions, and the shop sells them for sprockets. The s
 | [Timesplit Rune](/items/temporal-rune-stat-item) | 50,000 gold, 50 Clockwork Cogs | Trap, base, and Timesplit Charm |
 
 Timesplit Runes are also tradable on the Marketplace and come in the Acolyte's boxes (see below).
+
+The prices on the potion rows are what the shop charges for a potion. Using one costs the gold in the list above as well, so a shop-bought Ancient String Cheese Potion used on Brie String Cheese costs 2,000 gold and 30 Tiny Sprockets in all.
+
+### The way into Valour Rift
+
+The shop also sells the way into [Valour Rift](/locations/valour-rift), which needs the Archduke or Archduchess title:
+
+1. Buy the [Rift Chronometer](/items/rift-chronometer-stat-item) for 200,000 gold, a [Raw Rift Crystal](/items/raw-rift-crystal-stat-item), a [Battery Fragment](/items/rift-battery-piece-crafting-item), and 100 Tiny Sprockets. You need the Null Gauntlet to buy it.
+2. With the Chronometer, buy the [Valour Rift Map Piece](/items/rift-valour-map-piece) for 2,000 [Rift Distortion](/items/rift-temporal-distortion-stat-item).
+
+The [Valour Rift guide](/guides/valour-rift) picks up from there.
 
 ## How the chambers work
 

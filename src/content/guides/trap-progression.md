@@ -6,7 +6,7 @@ The tables list gear in upgrade order and show the rank you need for each piece.
 
 **Traps:** [Physical](#physical), [Tactical](#tactical), [Shadow](#shadow), [Hydro](#hydro), [Arcane](#arcane), [Forgotten](#forgotten), [Draconic](#draconic), [Rift](#rift), [Law](#law)
 
-**Bases:** [Standard](#standard-bases), [Skyport chrome](#skyport-chrome-bases), [Special](#special-bases)
+**Bases:** [Standard](#standard-bases), [Rift](#rift-bases), [Skyport chrome](#skyport-chrome-bases), [Special](#special-bases)
 
 ## Traps
 
@@ -209,9 +209,20 @@ Ember Prison Core Trap is one of the cheapest strong traps you can bring into [F
 
 You can get the Fan Base for free by liking the MouseHunt Facebook page or claiming it on the MouseHunt website.
 
-The Labyrinth Base is strictly for the [Labyrinth](/locations/labyrinth). You can buy it after your first run by doing a 0–49 Treasury run (see the [Labyrinth & Zokor guide](/guides/labyrinth-and-zokor)), or skip it altogether if you're boosting your catch rate with auras and strong charms.
+The Labyrinth Base is strictly for the [Labyrinth](/locations/labyrinth). You can buy it after your first run by doing a Treasury run with 15–49 Treasury clues (see the [Labyrinth & Zokor guide](/guides/labyrinth-and-zokor)), or skip it altogether if you're boosting your catch rate with auras and strong charms.
 
 The Prestige Base route isn't as popular as it used to be now that the Refractor base line is stronger.
+
+### Rift bases
+
+| Unlock | Base | Power | Power bonus | Luck | Cost |
+| --- | --- | ---: | ---: | ---: | --- |
+| Baron | [Rift Base](/items/rift-base) | 250 | 12% | 11 | 7,500,000 gold, a [Rift Crystal](/items/rift-crystal-crafting-item), [Rift Mist](/items/rift-mist-crafting-item), and [Rift Stars](/items/rift-stars-crafting-item), at the [Living Garden](/locations/living-garden), [Lost City](/locations/lost-city), or [Sand Dunes](/locations/sand-dunes) |
+| Duke | [Fracture Base](/items/fracture-base) | 200 | 10% | 10 | 3,465,000 gold and 1 [Widow's Web](/items/widows-web-crafting-item) at the [Whisker Woods Rift](/locations/whisker-woods-rift) |
+| Duke | [Fissure Base](/items/fissure-base) | 450 | 15% | 12 | 3,465,000 gold and 4 Widow's Web at the Whisker Woods Rift. You need the Fracture Base and the Rift Base. |
+| Grand Duke | [Clockwork Base](/items/clockwork-base) | 800 | 20% | 13 | 8,400,000 gold, 25 [Clockwork Cogs](/items/rift-clockwork-cog-stat-item), and a [Timesplit Rune](/items/temporal-rune-stat-item) at the [Bristle Woods Rift](/locations/bristle-woods-rift). You need the Fissure Base. |
+
+All four are Rift equipment, so with a Rift weapon they add the Rift set bonus: 20% power bonus for two pieces, and 5 luck more with a Rift charm too ([Hunting mechanics](/reference/mechanics) shows how it adds up). Don't skip the Fissure Base: the Bristle Woods Rift shop won't sell you the Clockwork Base, the base the [Bristle Woods Rift guide](/guides/bristle-woods-rift) recommends, until you own one.
 
 ### Skyport chrome bases
 
