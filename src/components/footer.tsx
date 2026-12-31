@@ -1,3 +1,4 @@
+import { SourceLink } from '@/components/source-link';
 import { ThemeSwitch } from '@/components/theme-switch';
 import React from 'react';
 
@@ -87,35 +88,9 @@ export function Footer() {
       </div>
 
       <div className="mt-8 border-t border-zinc-100 py-6 text-xs text-zinc-600 dark:border-zinc-800/60 dark:text-zinc-400">
-        Game data from{' '}
-        <a
-          href="https://mhct.win"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="underline decoration-zinc-400 underline-offset-2 hover:text-zinc-900 hover:decoration-zinc-600 dark:decoration-zinc-500 dark:hover:text-white dark:hover:decoration-zinc-300"
-        >
-          MHCT
-        </a>{' '}
-        and{' '}
-        <a
-          href="https://tsitu.github.io/MH-Tools/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="underline decoration-zinc-400 underline-offset-2 hover:text-zinc-900 hover:decoration-zinc-600 dark:decoration-zinc-500 dark:hover:text-white dark:hover:decoration-zinc-300"
-        >
-          MH-Tools
-        </a>
-        . Prices from{' '}
-        <a
-          href="https://markethunt.win"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="underline decoration-zinc-400 underline-offset-2 hover:text-zinc-900 hover:decoration-zinc-600 dark:decoration-zinc-500 dark:hover:text-white dark:hover:decoration-zinc-300"
-        >
-          Markethunt
-        </a>
-        . Game data updated <time dateTime={snapshot.date}>{dataDate}</time>. MouseHunt and its artwork belong to
-        HitGrab Inc.
+        Hunt data from <SourceLink source="mhct" /> and <SourceLink source="mh-tools-site" />. Prices from{' '}
+        <SourceLink source="markethunt" />. Catalog updated <time dateTime={snapshot.date}>{dataDate}</time>. MouseHunt
+        and its artwork belong to HitGrab Inc.
       </div>
     </footer>
   );

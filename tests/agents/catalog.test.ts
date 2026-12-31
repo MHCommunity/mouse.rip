@@ -17,6 +17,9 @@ test('catalog coverage matches public routes and preserves rate units', () => {
       (p) => /^\/(mice|items|locations|regions|groups|userscripts|reference)(\/|$)/.test(p) && !paths.has(p),
     ),
   ).toEqual([]);
+  const about = pages.find((p) => p.path === '/about')!.body;
+  expect(about).toContain('Clearing site data removes them.');
+  expect(about).toContain('Calculator links can include your setup and inputs.');
   const glossary = pages.find((p) => p.path === '/reference/glossary')!.body;
   for (const term of ['FTA: Failure to attract', 'FTC: Failure to catch', 'Minluck: Minimum luck'])
     expect(glossary).toContain(term);

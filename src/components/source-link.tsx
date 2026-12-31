@@ -2,6 +2,8 @@ import React from 'react';
 
 const sources = {
   mhct: { name: 'MHCT', href: 'https://mhct.win' },
+  markethunt: { name: 'Markethunt', href: 'https://markethunt.win' },
+  'mh-tools-site': { name: 'MH-Tools', href: 'https://tsitu.github.io/MH-Tools/' },
   'mh-tools': { name: 'MH-Tools', href: 'https://github.com/tsitu/MH-Tools' },
 };
 

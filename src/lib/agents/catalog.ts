@@ -56,7 +56,7 @@ import {
 } from '../power-types';
 import { references as referencePages, powerPages } from '../reference';
 import { assignmentNotes, researchEnvelopes, researchQuests } from '../research-assignments';
-import { getResourcesByCategory, getTitles } from '../site-data';
+import { browserStorageNote, getResourcesByCategory, getTitles } from '../site-data';
 import { eggsByMouse, springEggs, type EggRecord } from '../spring-eggs';
 import { titleName } from '../title-details';
 import { LOCATION_COUNT, rankUnlocks } from '../location-access';
@@ -912,8 +912,12 @@ export function catalogPages(): Page[] {
   add(
     '/about',
     'About mouse.rip',
-    'Community-built MouseHunt guides, tools, and hunt records. [Source and feedback](https://github.com/MHCommunity/mouse.rip). ' +
+    join(
+      'MouseHunt players maintain mouse.rip and its [hunting tools](/tools). [Source and feedback](https://github.com/MHCommunity/mouse.rip).',
       sample,
+      '## What your browser saves',
+      browserStorageNote,
+    ),
   );
   add(
     '/mousehunt-improved',

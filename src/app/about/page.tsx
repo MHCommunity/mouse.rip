@@ -3,6 +3,7 @@ import { Breadcrumbs } from '@/components/breadcrumbs';
 import { pageIcons } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
 import { PageLink } from '@/components/page-link';
+import { browserStorageNote } from '@/lib/site-data';
 import { pageMetadata } from '@/seo';
 
 import React from 'react';
@@ -21,18 +22,14 @@ export default async function About() {
       <PageHeader title="About mouse.rip" {...pageIcons['/about']} />
 
       <p className="mt-3 text-base/7 text-zinc-700 dark:text-zinc-300">
-        MouseHunt players maintain this site. Our <PageLink href="/tools">tools</PageLink> use hunt records from MHCT
-        and MH-Tools, and Marketplace prices from Markethunt. See <PageLink href="/agents">Data and agents</PageLink>{' '}
-        for the API and Markdown pages.
+        MouseHunt players maintain mouse.rip and its <PageLink href="/tools">hunting tools</PageLink>. See{' '}
+        <PageLink href="/agents">Data and agents</PageLink> for the API and Markdown pages.
       </p>
 
       <Subheading className="mt-10" id="privacy">
         What your browser saves
       </Subheading>
-      <p className="mt-3 text-base/7 text-zinc-700 dark:text-zinc-300">
-        Your browser saves recent pages, trap setups, imported gear, and preferences on this device. Clearing site data
-        removes them. Calculator links can include your setup and inputs.
-      </p>
+      <p className="mt-3 text-base/7 text-zinc-700 dark:text-zinc-300">{browserStorageNote}</p>
 
       <Subheading className="mt-10">Get involved</Subheading>
 

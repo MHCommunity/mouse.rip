@@ -10,6 +10,9 @@ import userscripts from '@/data/userscripts.json';
 
 import { Environment, LocationRegion, Resource, RelicHunterHints, Title, TrapEffectLocation } from '@/types';
 
+export const browserStorageNote =
+  'Your browser saves recent pages, trap setups, imported gear, and preferences on this device. Clearing site data removes them. Calculator links can include your setup and inputs.';
+
 const huntResources: Resource[] = huntToolList.map(({ slug, title, description, alias }) => ({
   id: slug,
   name: title,
