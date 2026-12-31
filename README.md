@@ -92,7 +92,7 @@ With the development server running, open the [style guide](http://localhost:300
 
 The site's data comes from the [`src/data`](https://github.com/MHCommunity/mouse.rip/tree/main/src/data) directory.
 
-Run `bun run update:data` to refresh the generated game data. The updater validates the responses before replacing the existing snapshots. The generated pages include item contents, drop rates, mouse attraction rates, and map data. The browser fetches live Marketplace prices.
+Run `bun run update:data` to refresh the generated game data. The updater validates the responses before replacing the existing snapshots, then `update:derived` refreshes the Sunken City and Bountiful Beanstalk loot and rewrites the cheese crafting guide from the new data. The generated pages include item contents, drop rates, mouse attraction rates, and map data. The browser fetches live Marketplace prices.
 
 ### Catalog coverage
 
