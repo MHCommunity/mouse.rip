@@ -127,7 +127,9 @@ test('Bland Queso leads with pumping and keeps destructive recovery secondary', 
   await expect(section.getByRole('link').first()).toHaveAttribute('href', '/locations/queso-river');
   await expect(section).toContainText('Each catch pumps Bland Queso');
   await expect(section).toContainText('Queso Dowsing Rod');
-  await expect(section).toContainText("Smashing consumes the Flamin' Queso");
+  const hammer = section.getByRole('heading', { name: 'Hunter’s Hammer' }).locator('..');
+  await expect(hammer.getByText('Smashing consumes the original item.')).toBeVisible();
+  await expect(hammer.getByRole('link', { name: "Flamin' Queso" })).toBeVisible();
   await section.getByRole('link', { name: 'Queso pump calculator' }).click();
   await expect(page).toHaveURL(/queso-pump-calculator/);
 });
@@ -152,4 +154,16 @@ test('equipment offers a setup link that selects the item', async ({ page }) => 
   await expect(gear.locator('a[href="/best-setup"]')).toHaveCount(0);
   await gear.getByRole('link', { name: 'Try it in the catch rate estimator' }).click();
   await expect(page.getByRole('combobox', { name: 'Base', exact: true })).toHaveValue('Stone Base');
+});
+
+test('shared recipe and brew requirements appear once and different ranks stay beside their rows', async ({ page }) => {
+  await page.goto('/items/ancient-cheese');
+  const recipes = page.getByRole('heading', { name: 'Crafting recipes' }).locator('..');
+  await expect(recipes.getByRole('link', { name: "Keeper's Assistant Mouse" })).toHaveCount(1);
+  const conversions = page.getByRole('heading', { name: 'Potion conversions' }).first().locator('..');
+  await expect(conversions.getByText('Hero and up').first()).toBeVisible();
+  await page.goto('/items/brie-cheese');
+  await conversions.locator('summary').click();
+  await expect(conversions.getByText('Novice and up')).toHaveCount(1);
+  await expect(conversions.getByRole('listitem')).toHaveCount(6);
 });

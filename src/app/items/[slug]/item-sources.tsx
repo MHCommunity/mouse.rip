@@ -48,7 +48,17 @@ function RecipeLink({ recipe }: { recipe: Pick<Recipe, 'type' | 'name'> }) {
   );
 }
 
-function SourceList<T>({ title, rows, render }: { title: string; rows: T[]; render: (row: T) => React.ReactNode }) {
+function SourceList<T>({
+  title,
+  hint,
+  rows,
+  render,
+}: {
+  title: string;
+  hint?: React.ReactNode;
+  rows: T[];
+  render: (row: T) => React.ReactNode;
+}) {
   if (!rows.length) return null;
   const list = (entries: T[]) => (
     <ul className="divide-y divide-(--line)">
@@ -62,6 +72,7 @@ function SourceList<T>({ title, rows, render }: { title: string; rows: T[]; rend
   return (
     <div className="mt-4 rounded-(--radius-panel) border border-(--line) bg-(--panel) px-4 pt-3 text-sm/6">
       <h3 className="font-semibold">{title}</h3>
+      {hint && <p className="text-(--muted)">{hint}</p>}
       {list(rows.slice(0, 3))}
       {rows.length > 3 && (
         <details className="border-t border-(--line)">
@@ -76,14 +87,17 @@ function SourceList<T>({ title, rows, render }: { title: string; rows: T[]; rend
 }
 
 function PotionRows({ rows, type }: { rows: Sources['potionUses']; type?: string }) {
+  const rank = (row: Sources['potionUses'][number]) => (row.title?.name ?? row.title_required) + ' and up';
+  const sharedRank = rows.length > 1 && rows.every((row) => row.title_required === rows[0].title_required);
   return (
     <SourceList
       title="Potion conversions"
+      hint={sharedRank && rank(rows[0])}
       rows={rows}
       render={(row) => (
         <>
-          <span className="text-(--muted)">{row.title?.name ?? row.title_required} and up</span>
-          <span>
+          {!sharedRank && <span className="text-(--muted)">{rank(row)}</span>}
+          <span className={sharedRank ? 'sm:col-span-full' : undefined}>
             {row.potion.type !== type && (
               <>
                 <Link className="source-link" href={itemPath(row.potion.type)}>
@@ -171,6 +185,11 @@ export function Obtain({
   /** Each recipe's unlock sentence, by recipe type, for the recipes that have one. */
   unlocks: Record<string, UnlockPart[]>;
 }) {
+  const first = sources.recipes[0];
+  const sharedUnlock =
+    sources.recipes.length > 1 &&
+    unlocks[first.type] &&
+    sources.recipes.every((recipe) => JSON.stringify(unlocks[recipe.type]) === JSON.stringify(unlocks[first.type]));
   return (
     <>
       <SourceList
@@ -211,6 +230,7 @@ export function Obtain({
       />
       <SourceList
         title="Crafting recipes"
+        hint={sharedUnlock && <UnlockSentence parts={unlocks[first.type]} />}
         rows={sources.recipes}
         render={(recipe) => (
           <>
@@ -219,7 +239,7 @@ export function Obtain({
             </span>
             <span>
               <Parts parts={recipe.ingredients} />
-              {unlocks[recipe.type] && (
+              {!sharedUnlock && unlocks[recipe.type] && (
                 <span className="block text-(--muted)">
                   <UnlockSentence parts={unlocks[recipe.type]} />
                 </span>
@@ -342,6 +362,7 @@ export function Salvage({ sources, itemName }: { sources: Sources; itemName: str
   return (
     <SourceList
       title="Hunter’s Hammer"
+      hint="Smashing consumes the original item."
       rows={sources.smashedFrom}
       render={(item) => (
         <>
@@ -352,7 +373,7 @@ export function Salvage({ sources, itemName }: { sources: Sources; itemName: str
             </Link>
           </span>
           <span>
-            You get {formatNumber(item.quantity)} × {itemName}. Smashing consumes the {item.name}.
+            {formatNumber(item.quantity)} × {itemName}
           </span>
         </>
       )}
