@@ -45,6 +45,8 @@ import { HuntHistory } from './hunt-history';
 import { archiveSightings, pastSources } from '@/lib/past-sources';
 import { springEggs, type EggRecord } from '@/lib/spring-eggs';
 import { historicalSources, openingEffects, pastMapSource } from '@/lib/item-records';
+import { ChestPastMaps } from '@/components/upstream-facts';
+import { pastMapsForChest } from '@/lib/upstream-data';
 import { getItemSources } from '@/lib/item-sources';
 import { itemEnvironments, rankNote, relatedItems, relatedTitle, skinTarget } from '@/lib/item-relations';
 import { ItemData } from './item-data';
@@ -361,8 +363,15 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
     sources.smashedFrom.length,
   );
   // Bait without a source already says so beside its picture; adventure, title and egg items explain themselves.
+  const pastMaps = pastMapsForChest(item.type);
   const noSource =
-    !canObtain && !mapRelations.length && !entry && !achievement && !egg && item.classification !== 'bait';
+    !canObtain &&
+    !mapRelations.length &&
+    !pastMaps.length &&
+    !entry &&
+    !achievement &&
+    !egg &&
+    item.classification !== 'bait';
   const related = relatedItems(item);
   const skinFor = skinTarget(item);
   const skins = (stats?.has_skins && stats.skins ? stats.skins : [])
@@ -563,6 +572,7 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
             unlocks.length,
           ) && ['uses', 'Uses'],
           mapRelations.length > 0 && ['item-maps', opensMap ? 'Maps it opens' : 'Which map awards it'],
+          pastMaps.length > 0 && ['past-maps', 'Maps that award it'],
           attracted.length > 0 && ['attracted', 'Mice it attracts'],
           pastHunts && ['past-hunts', 'Past hunts'],
           item.is_tradable && ['marketplace', 'Marketplace price'],
@@ -640,6 +650,7 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
         mapRelations={mapRelations}
         itemSlugs={slugsForRelations(mapRelations)}
       />
+      <ChestPastMaps type={item.type} />
       {noSource && (
         <section className="mt-8">
           <SectionHeading id="obtain">How to get it</SectionHeading>

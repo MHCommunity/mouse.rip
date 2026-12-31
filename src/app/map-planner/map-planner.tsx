@@ -49,6 +49,8 @@ import {
   type SortKey,
 } from '@/lib/map-plan';
 import { formatCount, formatNumber } from '@/utils';
+import type { PlannerMapGroups } from '@/lib/upstream-map-match';
+import { PlanMapGroups } from './map-groups';
 
 const INITIAL_SETUPS = 20;
 const OTHER_SETUPS_PER_MOUSE = 3;
@@ -78,7 +80,15 @@ export function estimatorHref(ids: EstimatorIds, setup: Pick<Setup, 'location' |
   return '/catch-rate-estimator?' + params;
 }
 
-export function MapPlannerFromUrl({ places, estimator }: { places: Record<string, Place>; estimator: EstimatorIds }) {
+export function MapPlannerFromUrl({
+  places,
+  estimator,
+  mapGroups,
+}: {
+  places: Record<string, Place>;
+  estimator: EstimatorIds;
+  mapGroups?: PlannerMapGroups;
+}) {
   const searchParams = useSearchParams();
   const sort = searchParams.get('sort');
   const initialMice = (searchParams.get('mice') ?? '')
@@ -95,6 +105,7 @@ export function MapPlannerFromUrl({ places, estimator }: { places: Record<string
     <MapPlanner
       places={places}
       estimator={estimator}
+      mapGroups={mapGroups}
       initialMice={initialMice}
       initialOther={initialOther}
       initialSort={sort === 'mice' || sort === 'hunts' ? sort : 'best'}
@@ -107,6 +118,7 @@ export function MapPlannerFromUrl({ places, estimator }: { places: Record<string
 export function MapPlanner({
   places,
   estimator,
+  mapGroups = [],
   initialMice = [],
   initialSort = 'best',
   initialOther = [],
@@ -115,6 +127,8 @@ export function MapPlanner({
 }: {
   places: Record<string, Place>;
   estimator: EstimatorIds;
+  /** Treasure map groups, to sort the plan's mice the way map solvers do. */
+  mapGroups?: PlannerMapGroups;
   /** Mice from a shared ?mice= link. */
   initialMice?: string[];
   initialSort?: SortKey;
@@ -463,6 +477,8 @@ export function MapPlanner({
               </button>
             )}
           </section>
+
+          <PlanMapGroups mice={matched} groups={mapGroups} />
 
           {(plan.hard.length > 0 || plan.noData.length > 0) && (
             <section aria-labelledby="leftover-heading">

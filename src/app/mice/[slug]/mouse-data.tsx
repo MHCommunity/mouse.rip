@@ -21,6 +21,7 @@ import { huntTools } from '@/lib/hunt-tools';
 import { isRetiredMap } from '@/lib/mouse-maps';
 import { mapName } from '@/lib/map-names';
 import { stageNote } from '@/lib/location-stages';
+import { MouseNote } from '@/components/upstream-facts';
 
 export { mapName };
 
@@ -402,9 +403,12 @@ export function MouseData({
           )}
 
           {attraction.length === 0 ? (
-            <p className="mt-2 text-sm text-(--muted)">
-              <SpecialHunt type={mouseType} subgroup={subgroup} />
-            </p>
+            <>
+              <p className="mt-2 text-sm text-(--muted)">
+                <SpecialHunt type={mouseType} subgroup={subgroup} />
+              </p>
+              <MouseNote type={mouseType} />
+            </>
           ) : (
             <>
               <div className="mt-4">
