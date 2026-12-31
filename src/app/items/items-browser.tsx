@@ -2,7 +2,7 @@
 
 import { replaceQuery } from '@/lib/replace-query';
 
-import { HEADLINE_PANEL } from '@/components/panel';
+import { ChevronRightIcon } from '@heroicons/react/20/solid';
 import { buttonVariants } from '@/components/ui/button';
 import { LoadFailed } from '@/components/load-failed';
 import { useClientIndex } from '@/lib/use-client-index';
@@ -17,7 +17,6 @@ import { ItemFilters } from '@/components/field-guide/item-filters';
 import { SearchField } from '@/components/field-guide/search-field';
 import { loadItemIndex, type IndexedItem } from '@/lib/client-index';
 import {
-  CLASSIFICATION_DESCRIPTIONS,
   OTHER_SUBGROUP,
   SUBGROUPS,
   classificationLabel,
@@ -235,27 +234,53 @@ export function ItemsBrowser({
     return out;
   }, [grouped, limit]);
 
-  // Types with a description get a card; the rest are rare enough for a line of links.
-  const mainTypes = classificationOrder.filter((key) => CLASSIFICATION_DESCRIPTIONS[key]);
-  const otherTypes = classificationOrder.filter((key) => !CLASSIFICATION_DESCRIPTIONS[key]);
+  const itemCount = Object.values(counts).reduce((a, b) => a + b, 0);
+  const featured = ['weapon', 'base', 'bait', 'trinket'];
+  const mainTypes = classificationOrder.filter((key) => TYPE_ART[key] && !featured.includes(key));
+  const otherTypes = classificationOrder.filter((key) => !TYPE_ART[key]);
+
+  const typeLink = (key: string, tile: boolean) => (
+    <Link
+      key={key}
+      href={`/items/type/${key}`}
+      className={
+        tile
+          ? 'flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-xl border border-(--line) bg-(--panel) px-2 py-3 text-center font-semibold text-(--heading) shadow-(--lift) hover:border-(--plum) hover:bg-(--blush) hover:text-(--plum) sm:flex-col sm:p-5'
+          : 'flex items-center gap-3 border-b border-(--line) py-3 font-medium wrap-anywhere text-(--heading) hover:text-(--plum)'
+      }
+    >
+      <GameImage
+        src={itemImageUrl(TYPE_ART[key])}
+        className={tile ? 'size-10 object-contain sm:mb-2 sm:size-16' : 'size-9 object-contain'}
+      />
+      <span className={tile ? 'text-sm wrap-anywhere sm:text-base' : 'contents'}>
+        {classificationLabel(key)}
+        <span className={`text-xs font-normal text-(--muted) tabular-nums ${tile ? 'block' : 'ml-auto'}`}>
+          {formatNumber(counts[key])}
+        </span>
+      </span>
+      {!tile && <ChevronRightIcon className="size-4 text-(--muted)" aria-hidden="true" />}
+    </Link>
+  );
 
   return (
     <div>
-      <SearchField
-        ref={searchRef}
-        type="text"
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-        placeholder="Search items by name"
-        aria-label="Search items by name"
-      >
-        {/* Always there, so a screen reader hears the count change as the filters do. */}
-        <span role="status" className="shrink-0 text-xs text-zinc-600 tabular-nums dark:text-zinc-400">
-          {filtering && items && formatCount(total, 'item')}
-        </span>
-      </SearchField>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <SearchField
+          className="grow basis-64"
+          ref={searchRef}
+          type="text"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Search items by name"
+          aria-label="Search items by name"
+        >
+          {/* Always there, so a screen reader hears the count change as the filters do. */}
+          <span role="status" className="shrink-0 text-xs text-zinc-600 tabular-nums dark:text-zinc-400">
+            {filtering ? items && formatCount(total, 'item') : formatCount(itemCount, 'item')}
+          </span>
+        </SearchField>
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
         <label className="flex min-h-9 shrink-0 cursor-pointer items-center gap-2 py-1 text-sm text-zinc-600 dark:text-zinc-300">
           <input
             type="checkbox"
@@ -265,21 +290,21 @@ export function ItemsBrowser({
           />
           Tradable only
         </label>
-        {filtering && (
-          <button
-            type="button"
-            onClick={() => {
-              chooseType(null);
-              setQuery('');
-              setTradableOnly(false);
-              setTag(null);
-            }}
-            className="min-h-9 px-1 text-sm font-medium text-(--plum) underline underline-offset-2"
-          >
-            Clear filters
-          </button>
-        )}
       </div>
+      {filtering && (
+        <button
+          type="button"
+          onClick={() => {
+            chooseType(null);
+            setQuery('');
+            setTradableOnly(false);
+            setTag(null);
+          }}
+          className="min-h-9 px-1 text-sm font-medium text-(--plum) underline underline-offset-2"
+        >
+          Clear filters
+        </button>
+      )}
       {filtering && items && (
         <div className="mt-4 empty:hidden">
           <ItemFilters
@@ -309,41 +334,10 @@ export function ItemsBrowser({
       )}
 
       {!filtering ? (
-        <div className="mt-8">
-          <SectionHeading>Browse by type</SectionHeading>
-          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {mainTypes.map((key) => (
-              <Link
-                key={key}
-                href={`/items/type/${key}`}
-                className={`group flex flex-col p-4 text-left transition hover:-translate-y-0.5 hover:shadow-md hover:ring-pink-300 motion-reduce:transform-none dark:hover:ring-pink-800 ${HEADLINE_PANEL}`}
-              >
-                <span className="flex items-start gap-3">
-                  {TYPE_ART[key] && (
-                    <GameImage
-                      src={itemImageUrl(TYPE_ART[key])}
-                      className="size-11 shrink-0 rounded-xl bg-zinc-50 object-contain p-1 ring-1 ring-zinc-100 dark:bg-zinc-800 dark:ring-zinc-700"
-                    />
-                  )}
-                  <span className="min-w-0 flex-1">
-                    <span className="flex w-full items-baseline justify-between gap-2">
-                      <span className="font-semibold tracking-tight text-zinc-900 transition-colors group-hover:text-pink-700 dark:text-white dark:group-hover:text-pink-300">
-                        {classificationName(key)}
-                      </span>
-                      <span className="shrink-0 text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
-                        {formatNumber(counts[key] ?? 0)}
-                      </span>
-                    </span>
-                    {['crafting_item', 'convertible', 'collectible', 'stat', 'map_piece'].includes(key) && (
-                      <span className="mt-1 line-clamp-2 block text-sm text-pretty text-zinc-500 dark:text-zinc-400">
-                        {CLASSIFICATION_DESCRIPTIONS[key]}
-                      </span>
-                    )}
-                  </span>
-                </span>
-              </Link>
-            ))}
-          </div>
+        <div className="mt-6">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{featured.map((key) => typeLink(key, true))}</div>
+          <SectionHeading className="mt-7">Browse by type</SectionHeading>
+          <div className="mt-2 grid gap-x-8 sm:grid-cols-2">{mainTypes.map((key) => typeLink(key, false))}</div>
           {otherTypes.length > 0 && (
             <div className="mt-6">
               <h3 className="text-sm font-semibold text-zinc-900 dark:text-white">Other types</h3>
@@ -354,7 +348,7 @@ export function ItemsBrowser({
                       href={`/items/type/${key}`}
                       className="text-zinc-700 hover:text-pink-700 hover:underline dark:text-zinc-300 dark:hover:text-pink-300"
                     >
-                      {classificationName(key)}
+                      {classificationLabel(key)}
                     </Link>
                     <span className="ml-1.5 text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
                       {formatNumber(counts[key] ?? 0)}

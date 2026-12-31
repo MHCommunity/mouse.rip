@@ -129,7 +129,7 @@ test('the items and mice pages arrive with their content, not waiting on JavaScr
   await stubOutsideServices(page);
   await page.goto('/items');
   await expect(page.getByRole('heading', { name: 'Browse by type' })).toBeVisible();
-  const weapons = page.getByRole('link', { name: /^Weapon / });
+  const weapons = page.getByRole('link', { name: /^Weapons / });
   await expect(weapons).toBeVisible();
   await expect(weapons).toHaveAttribute('href', '/items/type/weapon');
   await page.goto('/mice');

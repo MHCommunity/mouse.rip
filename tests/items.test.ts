@@ -23,6 +23,8 @@ describe('names', () => {
     ['stat', 'Special', 'Special Items'],
     ['crafting_item', 'Crafting Item', 'Crafting Items'],
     ['weapon', 'Weapon', 'Weapons'],
+    ['bait', 'Bait', 'Bait'],
+    ['bonus_loot', 'Bonus Loot', 'Bonus Loot'],
     ['map_piece', 'Map Piece', 'Map Pieces'],
   ])('%p is %p, plural %p', (key, name, label) => {
     expect(classificationName(key)).toBe(name);

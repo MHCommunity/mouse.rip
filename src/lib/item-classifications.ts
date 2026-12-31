@@ -109,7 +109,7 @@ export function classificationName(key: string): string {
 }
 
 /** Plurals that adding an "s" gets wrong. */
-const CLASSIFICATION_LABELS: Record<string, string> = { stat: 'Special Items' };
+const CLASSIFICATION_LABELS: Record<string, string> = { stat: 'Special Items', bait: 'Bait', bonus_loot: 'Bonus Loot' };
 
 /** Plural display name for a classification, e.g. `crafting_item` → "Crafting Items". */
 export function classificationLabel(key: string): string {
