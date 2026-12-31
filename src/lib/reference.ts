@@ -20,7 +20,7 @@ export const references = [
   {
     slug: 'mechanics',
     name: 'Hunting mechanics',
-    description: 'See how power, luck, attraction, and freshness affect a hunt.',
+    description: 'See how trap power, luck, attraction, and freshness add up, and how they decide a catch.',
     image: toolArt.minlucks,
   },
   {
