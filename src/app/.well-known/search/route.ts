@@ -43,9 +43,10 @@ export async function GET(request: Request) {
             r.title +
             '](' +
             (r.markdown ?? r.url) +
-            ') · ' +
+            ') (' +
             r.kind +
-            (r.description ? ' — ' + r.description : ''),
+            ')' +
+            (r.description ? ': ' + r.description : ''),
         )
         .join('\n') || 'No matching pages.') +
       '\n',

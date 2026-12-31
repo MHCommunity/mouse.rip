@@ -7,6 +7,7 @@ import { setupFromParams } from '@/lib/catch-rate/options';
 import { percent } from '@/lib/catch-rate/share';
 import { getCatchRateData } from '@/lib/game-data';
 import { calculators } from '@/lib/agents/tools';
+import { formatCount } from '@/utils';
 const expected: Record<string, string[]> = {
   'catch-rate-estimator': ['Meadow', 'Cheddar Cheese', 'Open this setup'],
   'best-setup': [
@@ -14,20 +15,20 @@ const expected: Record<string, string[]> = {
     'Mouse Hot Tub + Rift Base',
     'catches per 100 hunts',
   ],
-  minlucks: ['Forgotten · 68 luck'],
+  minlucks: ['Forgotten: 68 luck'],
   'map-planner': ['Acolyte Mouse', 'Glazy Mouse'],
   'rank-up-calculator': ['500 wisdom remaining', '20 hunts'],
-  'valour-rift-floors': ['Next Eclipse at floor 24', '17 · Puppetry'],
-  'essence-calculator': ['13 Essence Prisms required', 'Dol · 1'],
-  'queso-pump-calculator': ['Medium Queso · 338 hunts · 1723 Bland Queso'],
+  'valour-rift-floors': ['Next Eclipse at floor 24', 'Floor 17: Puppetry'],
+  'essence-calculator': ['13 Essence Prisms required', 'Dol: 1'],
+  'queso-pump-calculator': ['Medium Queso: 338 hunts, 1,723 Bland Queso'],
   'moussu-picchu-calculator': [
     '60 Arcanevines and 60 Shadowvines without Magic Essence',
     '36 Arcanevines and 36 Shadowvines with Magic Essence',
   ],
   'furoma-rift-calculator': ['770 Enerchi from empty', '90 fragments'],
   'bristle-woods-sand-calculator': ['53.75 expected hunts'],
-  'fort-rox-calculator': ['Howlite Wall', '24 Howlite', '5 Bloodstone', '105000 gold'],
-  'floating-islands-calculator': ['Hunts to treasure · 43', 'Sky Glass · 87.60', "Corsair's Curd · 0.00"],
+  'fort-rox-calculator': ['Howlite Wall', '24 Howlite', '5 Bloodstone', '105,000 gold'],
+  'floating-islands-calculator': ['Hunts to treasure: 43', 'Sky Glass: 87.60', "Corsair's Curd: 0.00"],
 };
 for (const [tool, [query]] of calculators) {
   test('published example for ' + tool, async () => {
@@ -65,10 +66,21 @@ test('reject impossible or unbounded setups', async () => {
   }
 });
 
+test('large results use thousands separators and singular counts', async () => {
+  const fortRox = (
+    await calculate('fort-rox-calculator', new URLSearchParams(calculators.get('fort-rox-calculator')![0]))
+  ).join(' ');
+  expect(fortRox).not.toMatch(/\d{4,} gold/);
+  const one = await calculate('rank-up-calculator', new URLSearchParams('wisdom=1999&perhunt=10'));
+  expect(one).toEqual(['Novice → Recruit: 1 wisdom remaining', '1 hunt']);
+  const big = await calculate('rank-up-calculator', new URLSearchParams('wisdom=0&target=fabled'));
+  expect(big[0]).toBe('Novice → Fabled: 3,897,476,106 wisdom remaining');
+});
+
 test('a fractional wisdom average rounds the number of hunts up', async () => {
   const result = await calculate('rank-up-calculator', new URLSearchParams('wisdom=4500&perhunt=25.5'));
-  const needed = Number(result[0].match(/(\d+) wisdom remaining/)![1]);
-  expect(result[1]).toBe(Math.ceil(needed / 25.5) + ' hunts');
+  const needed = Number(result[0].match(/([\d,]+) wisdom remaining/)![1].replaceAll(',', ''));
+  expect(result[1]).toBe(formatCount(Math.ceil(needed / 25.5), 'hunt'));
 });
 
 test('ranked alternatives never crowd out a clue and unavailable areas are flagged', async () => {

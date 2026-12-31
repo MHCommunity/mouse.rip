@@ -42,7 +42,7 @@ test('read-only tools follow navigation and use public data', async ({ page }) =
     page.evaluate(({ name, input }) => window.registeredTools[name].execute(input), { name, input });
   expect(await read('get_page_markdown')).toContain('# Data and agents');
   expect(await read('search_site', { query: 'sb' })).toContain('super-brie-cheese.md');
-  expect(await read('get_mouse', { mouse: 'acolyte' })).toContain('Suggested hunt');
+  expect(await read('get_mouse', { mouse: 'acolyte' })).toContain('Best place to find it');
   expect(await read('get_item', { item: 'magic_essence_craft_item' })).toContain('# Magic Essence');
   await page.route('https://api.mouse.rip/items/211/sources', (route) =>
     route.fulfill({ json: { id: 211 }, headers: { 'Access-Control-Allow-Origin': '*' } }),

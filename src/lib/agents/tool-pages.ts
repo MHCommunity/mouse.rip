@@ -5,7 +5,8 @@ import { getEnvironments, getRelicHunterHints, getTrapEffects } from '../site-da
 import { cleanDescription } from '@/utils';
 import { calculators } from './tools';
 import { origin } from './http';
-import { list } from './catalog';
+import { list } from './markdown';
+import { FLOOR_ORDER } from '@/app/valour-rift-floors/calc';
 import type { Page } from './documents';
 
 function lookupDetails(slug: string, kind?: string) {
@@ -29,18 +30,26 @@ function lookupDetails(slug: string, kind?: string) {
   }
   if (slug === 'trap-special-effects')
     return getTrapEffects()
+      .filter(({ effects }) => effects.length > 0)
       .map(
         ({ location, effects }) =>
-          '## ' + location + '\n\n' + list(effects.map(({ name, effect }) => name + ' — ' + cleanDescription(effect))),
+          '## ' + location + '\n\n' + list(effects.map(({ name, effect }) => name + ': ' + cleanDescription(effect))),
       )
       .join('\n\n');
+  if (slug === 'valour-rift-floors')
+    return (
+      '## Floor cycle\n\nThe tower repeats these eight floor types in order. Every eighth floor is an Eclipse.\n\n' +
+      list(
+        FLOOR_ORDER.map((floor) => floor.name + ': floors ' + floor.floors.join(', ') + ', and every 8 floors after'),
+      )
+    );
   if (slug === 'relic-hunter') {
     const names = new Map(getEnvironments().map((e) => [e.id, e.name]));
     return (
       '[Check the last sighting](https://api.mouse.rip/relic-hunter) and its last_seen timestamp. These hints identify possible locations.\n\n' +
       list(
         Object.entries(getRelicHunterHints()).map(
-          ([id, hints]) => (names.get(id) ?? id.replaceAll('_', ' ')) + ' — ' + hints.join(' '),
+          ([id, hints]) => (names.get(id) ?? id.replaceAll('_', ' ')) + ': ' + hints.join(' '),
         ),
       )
     );
@@ -54,7 +63,7 @@ export function toolPages(): Page[] {
   for (const path of TOOL_PATHS) {
     const record = records.find((r) => r.href === path);
     if (!record) throw new Error('Missing tool description ' + path);
-    links.push('[' + record.title + '](' + path + ') — ' + record.subtitle);
+    links.push('[' + record.title + '](' + path + '): ' + record.subtitle);
     if (path.startsWith('/reference/') || path === '/titles') continue;
     const slug = path.slice(1);
     const spec = calculators.get(slug);
@@ -76,10 +85,10 @@ export function toolPages(): Page[] {
     path: '/agents',
     title: 'Data and agents',
     body:
-      'Use [site search](/.well-known/search?q=valour+rift) or [the index](/llms.txt) to find public pages. Append .md, send Accept: text/markdown, or use ?format=markdown. [Agent instructions](/.well-known/agent-skills/mousehunt/SKILL.md) explain how to use the [game API](https://api.mouse.rip/docs). For [remote MCP](https://api.mouse.rip/docs/mcp), connect to https://api.mouse.rip/mcp over Streamable HTTP.\n\n## Calculations\n\n' +
+      'Use [site search](/.well-known/search?q=valour+rift) or [the index](/llms.txt) to find public pages. Append .md, send Accept: text/markdown, or use ?format=markdown. [Agent instructions](/.well-known/agent-skills/mousehunt/SKILL.md) explain how to use the [game API](https://api.mouse.rip/docs). For [remote MCP](https://api.mouse.rip/docs/mcp), connect to https://api.mouse.rip/mcp over Streamable HTTP. No sign-in is required. In Claude Code, run `claude mcp add --transport http mousehunt https://api.mouse.rip/mcp`. The server answers where to hunt a mouse, how to get an item, and what it sells for. It also ranks the gear a hunter owns for a location or mouse, works out catch rates from a weapon, base, and charm, runs the mouse.rip calculators, and searches the guides.\n\n## Calculations\n\n' +
       list(
         [...calculators].map(
-          ([key, [query, help]]) => '[' + (pageTitle('/' + key) ?? key) + '](/' + key + '.md?' + query + ') — ' + help,
+          ([key, [query, help]]) => '[' + (pageTitle('/' + key) ?? key) + '](/' + key + '.md?' + query + '): ' + help,
         ),
       ),
   });

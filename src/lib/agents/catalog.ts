@@ -1,54 +1,258 @@
 import type { GameItem, Mouse } from '@/types';
-import { cleanDescription } from '@/utils';
-import { adventure, titleAchievement } from '../adventures';
+import { cleanDescription, formatCount, formatNumber, parseItemSet } from '@/utils';
+import { wikiUrl } from '@/components/external-refs';
+import { adventure, adventures, titleAchievement } from '../adventures';
 import { bestAttractionRow, formatAttractionRate } from '../attraction';
+import { baitNotes } from '../bait-notes';
+import { buildCatalog, type Catalog } from '../catch-rate/data';
+import { bestSetupLinkFor, estimatorLinkFor } from '../catch-rate/options';
 import { locationWithAvailability as area } from '../event-locations';
 import {
+  estimatorParamFor,
   getAllGameItems,
   getAllMice,
   getAllMiceGroups,
+  getCatchRateData,
   getConvertiblesContaining,
+  getGameItemBySlug,
   getItemDrops,
-  getLocationLoot,
   getMiceForGroup,
-  getMiceForRegionName,
+  getMiceGroupBySlug,
   getMouseAttraction,
   getMouseDrops,
   getMouseMaps,
+  getMouseRanks,
+  groupSlugForName,
   itemSlug,
   mouseSlug,
 } from '../game-data';
-import { classificationLabel, itemDisplayName, orderClassifications } from '../item-classifications';
+import {
+  classificationLabel,
+  classificationName,
+  itemDisplayName,
+  orderClassifications,
+} from '../item-classifications';
 import { itemDetails } from '../item-details';
 import { formatChance, formatQuantity } from '../reward-values';
 import { origin } from './http';
 import { itemPageIndexable } from '../item-index';
 import { historicalSources, pastMapSource } from '../item-records';
-import { getItemSources, listings, partText, recipes } from '../item-sources';
+import { itemEnvironments, rankNote, relatedItems, relatedTitle, skinTarget } from '../item-relations';
+import { getItemSources, partText, recipes } from '../item-sources';
+import { mapName } from '../map-names';
+import { adventureTypesFor, onSiteGuidesFor, powerRank, recipeUnlocksFor } from '../mouse-extras';
+import { isRetiredMap } from '../mouse-maps';
 import { archiveSightings, pastSources } from '../past-sources';
-import { effectivePowerRows, powerTypeSetLabel } from '../power-types';
-import { references, powerPages } from '../reference';
+import {
+  bestPowerTypes,
+  descriptionToParagraphs,
+  effectivePowerRows,
+  POWER_TYPES,
+  powerTypeLabel,
+  powerTypeSetLabel,
+} from '../power-types';
+import { references as referencePages, powerPages } from '../reference';
 import { assignmentNotes, researchEnvelopes, researchQuests } from '../research-assignments';
-import { getLocation, getLocations, getResourcesByCategory, getTitles } from '../site-data';
-import { springEggs } from '../spring-eggs';
+import { getResourcesByCategory, getTitles } from '../site-data';
+import { eggsByMouse, springEggs, type EggRecord } from '../spring-eggs';
+import { titleName } from '../title-details';
+import { LOCATION_COUNT, rankUnlocks } from '../location-access';
 import { userscriptTagName, userscriptTagPages } from '../userscript-tags';
-import { WISDOM_BY_TITLE } from '../titles';
-import { glossaryEntries, currencyEntries } from '@/app/reference/directory-data';
+import { WISDOM_BY_TITLE, WISDOM_ITEM_URL } from '../titles';
+import { glossaryEntries } from '@/app/reference/directory-data';
+import { gearEffects } from '../gear-effects';
+import { GUIDE_BODIES, guideMentions, guideSectionIds } from '../guide-mentions';
+import {
+  miceAttractedByCharm,
+  miceAttractedByCheese,
+  spotEstimatorLink,
+  type AttractionSpot,
+} from '../item-attraction';
+import { recipeUnlock, recipesUnlockedBy } from '../recipe-unlocks';
+import { evenlyHitMice, groupLocations, groupWeaknesses } from '@/app/groups/[slug]/where-to-hunt';
 import snapshot from '@/data/generated/snapshot.json';
 import type { Page } from './documents';
+import { locationPages } from './location-docs';
+import {
+  api,
+  guideMentionsSection,
+  itemLink,
+  join,
+  link,
+  list,
+  listFormat,
+  mouseLink,
+  references,
+  sample,
+  section,
+  table,
+  unlockText,
+} from './markdown';
+import {
+  currencies,
+  groupMice,
+  hunterHammer,
+  mechanics,
+  powerIndex,
+  powerPage,
+  springEggHunt,
+  trapTables,
+} from './reference-docs';
 
-export const list = (rows: string[]) => rows.map((row) => '- ' + row).join('\n');
-const section = (title: string, rows: string[]) => (rows.length ? '## ' + title + '\n\n' + list(rows) : '');
-const join = (...parts: (string | undefined | false)[]) => parts.filter(Boolean).join('\n\n');
-const link = (title: string, path?: string) => (path ? '[' + title + '](' + path + ')' : title);
-const mouseLink = (mouse: Mouse) => link(mouse.name, '/mice/' + mouseSlug(mouse.type));
-const itemLink = (item: { name: string; type: string }) => link(itemDisplayName(item), '/items/' + itemSlug(item.type));
-const api = 'https://api.mouse.rip';
-const sample =
-  'Some game data comes from [MH-Tools](https://tsitu.github.io/MH-Tools/). [MHCT](https://mhct.win/) samples reflect recorded hunts. Event access can change. Treat missing records as unknown.';
+export { list };
+
+function eggText(egg: EggRecord) {
+  const found =
+    egg.year && egg.areas.length
+      ? (egg.mouse
+          ? 'Hunters found this egg while catching the ' + egg.mouse.name + ' in '
+          : 'Hunters found this egg in ') +
+        listFormat.format(egg.areas) +
+        ' during the ' +
+        egg.year +
+        ' event.'
+      : egg.mouse && 'Catch ' + egg.mouse.name + '.';
+  return [egg.instruction, found].filter(Boolean).join(' ');
+}
+
+/** "12.3% of 1,234 catches, 1.5 per catch, quantity 1–3, in Meadow": one mouse or item drop row. */
+function dropText(r: {
+  drop_likelihood: number;
+  catches: number;
+  drops_per_catch: number;
+  min: number;
+  max: number;
+  locations: string[];
+}) {
+  const quantity = formatQuantity(r.min, r.max);
+  return (
+    r.drop_likelihood +
+    '% of ' +
+    formatCount(r.catches, 'catch', 'catches') +
+    ', ' +
+    r.drops_per_catch +
+    ' per catch' +
+    (quantity ? ', quantity ' + quantity : '') +
+    (r.locations.length ? ', in ' + r.locations.map(area).join(', ') : '')
+  );
+}
+
+/** What the mouse page says when there's no attraction sample (src/app/mice/[slug]/mouse-data.tsx). */
+function specialHunt(m: Mouse) {
+  if (m.type === 'relic_hunter') return '[Check the latest Relic Hunter sighting](/relic-hunter)';
+  if (m.type === 'm400')
+    return 'Start the [M400 Hunting Research Assignment](/items/library-m400-assignment-convertible) at the Crystal Library. Collect nine pieces of intel, then travel to the location on your assignment and arm Fusion Fondue.';
+  if (m.subgroup === 'Spring Egg Hunt')
+    return 'During the [Spring Egg Hunt](/reference/spring-egg-hunt), this mouse can appear on a bonus hunt while you hunt elsewhere in the Kingdom. [How bonus hunts work](https://www.mousehuntgame.com/newspost.php?news_post_id=828)';
+  if (m.subgroup === 'Prize')
+    return 'During the [King’s Giveaway](https://www.mousehuntgame.com/newspost.php?news_post_id=1037), attracting a mouse can trigger a bonus hunt for a prize mouse. You can keep hunting in your usual location.';
+  if (['romeno', 'romeo', 'juliyes'].includes(m.type))
+    return 'Try Gilded Cheese in the Town of Gnawnia. [MHCT](https://mhct.win/) recorded sightings there in 2026 with no charm armed.';
+  return 'No attraction sample for this mouse. [Check recent hunting records](/mouse-attraction)';
+}
+
+function noDrops(m: Mouse) {
+  if (m.type === 'm400')
+    return (
+      'Hunters reported 368 M400 catches to [MHCT](https://mhct.win/) from January 1 to December 15, 2026.\n\n' +
+      list([
+        '[M400 Sandstorm MonstroBot Skin](/items/m400-monstrobot-skin): 72 catches',
+        '[M400 Chrome MonstroBot Skin](/items/m400-upgraded-monstrobot-skin): 19 catches',
+      ])
+    );
+  if (['high_roller', 'snooty', 'treasurer'].includes(m.type))
+    return 'Catching this prize mouse earns you [King’s Credits](/items/prize-credit-stat-item).';
+  if (m.type === 'mobster') return 'Catching the Mobster earns you a [SUPER|brie+](/items/super-brie-cheese) prize.';
+  return 'No loot recorded for this mouse.';
+}
+
+/** The group page's Where to hunt panel: locations by how many of the group live there, and power types. */
+function groupWhereToHunt(group: Parameters<typeof getMiceForGroup>[0]) {
+  const mice = getMiceForGroup(group);
+  const { locations, unlisted } = groupLocations(mice);
+  const weaknesses = groupWeaknesses(mice);
+  const even = evenlyHitMice(mice);
+  if (!locations.length && !weaknesses.length && !even) return '';
+  const minlucks = (power?: string) =>
+    origin + '/minlucks?' + new URLSearchParams({ q: group.name, ...(power && { power }) }).toString();
+  return join(
+    '## Where to hunt',
+    locations.length > 0 &&
+      '### Locations\n\n' +
+        list(
+          locations.map(
+            (l) =>
+              link(l.id ? l.name : area(l.name), l.id && '/locations/' + l.id) +
+              ': ' +
+              formatCount(l.mice, 'mouse', 'mice'),
+          ),
+        ),
+    unlisted > 0 &&
+      locations.length > 0 &&
+      (unlisted === 1 ? '1 other mouse isn’t' : formatCount(unlisted, 'other mouse', 'other mice') + ' aren’t') +
+        ' listed at any location.',
+    (weaknesses.length > 0 || even > 0) &&
+      join(
+        '### Weak to',
+        list(
+          weaknesses.map(
+            ({ type, mice: count }) =>
+              link(powerTypeLabel(type), minlucks(type)) + ': ' + formatCount(count, 'mouse', 'mice'),
+          ),
+        ),
+        even > 0 && 'Every power type works the same on ' + formatCount(even, 'mouse', 'mice') + '.',
+      ),
+    link('Minlucks for these mice', minlucks()) +
+      ', ' +
+      link(
+        'rank them by points, gold, or wisdom',
+        origin + '/mice/rankings?' + new URLSearchParams({ group: group.name }).toString(),
+      ),
+  );
+}
+
+let rateCatalog: Catalog | undefined;
+/** Sections named beside a guide that mentions an item, as on the item page; the guide link covers the rest. */
+const GUIDE_SECTIONS = 3;
+/**
+ * Rows in "Mice it attracts", as in src/app/items/[slug]/attracted-mice.tsx. That file loads next/link, which this
+ * build can't, so a test keeps the two equal.
+ */
+export const ATTRACTED_LIMIT = 30;
 function mousePage(m: Mouse): Page {
   const rows = getMouseAttraction(m.id);
   const best = bestAttractionRow(rows);
+  const groupSlug = groupSlugForName(m.group);
+  const group = groupSlug ? getMiceGroupBySlug(groupSlug) : undefined;
+  const ranks = getMouseRanks(m.id);
+  const drops = getMouseDrops(m.id);
+  const maps = getMouseMaps(m.id);
+  const egg = eggsByMouse.get(m.type);
+  const weak = bestPowerTypes(m.effectivenesses as Record<string, number | undefined>);
+  const groupMice = group ? getMiceForGroup(group).filter((other) => other.id !== m.id) : [];
+  const subgroupMice = m.subgroup ? groupMice.filter((other) => other.subgroup === m.subgroup) : [];
+  const related = (subgroupMice.length >= 4 ? subgroupMice : groupMice).slice(0, 8);
+  rateCatalog ??= buildCatalog(getCatchRateData());
+  const catalog = rateCatalog;
+  const estimator = best && estimatorLinkFor(catalog, m.type, best);
+  const bestSetup = best && bestSetupLinkFor(catalog, m.type, best);
+  const power = powerRank(catalog.mice.values(), m.type);
+  const mentions = guideMentions('mice', mouseSlug(m.type));
+  // A guide that links to this mouse is listed under "Mentioned in guides", with its sections, instead.
+  const bestSpotGuides = (best ? onSiteGuidesFor(best.location).resources : []).filter(
+    (resource) => !mentions.some(({ guide }) => guide.href === resource.url),
+  );
+  const guideKinds = new Set(bestSpotGuides.map((resource) => resource.category === 'guide'));
+  const unlocks = recipeUnlocksFor(m.type);
+  const mouseAdventures = adventureTypesFor(m.type)
+    .map((type) => getGameItemBySlug(itemSlug(type)))
+    .map((item) => item && adventure(item))
+    .filter((entry) => entry !== undefined);
+  const stat = (key: 'gold' | 'points' | 'wisdom') =>
+    formatNumber(m[key]) +
+    ' ' +
+    key +
+    (ranks ? ' (#' + formatNumber(ranks[key]) + ' of ' + formatNumber(ranks.total) + ')' : '');
   const setup = (row: typeof best) =>
     row &&
     [
@@ -57,58 +261,172 @@ function mousePage(m: Mouse): Page {
       row.cheese,
       row.charm,
       formatAttractionRate(row.rate) + ' attraction',
-      row.total_hunts != null ? row.total_hunts + ' hunts' : 'sample size unknown',
+      row.total_hunts != null ? formatCount(row.total_hunts, 'hunt') : 'sample size unknown',
       row.inferredFromCharm ? 'inferred from charm hunts' : '',
     ]
       .filter(Boolean)
-      .join(' · ');
+      .join(', ');
+  const paragraphs = descriptionToParagraphs(m.description);
   return {
     path: '/mice/' + mouseSlug(m.type),
     title: m.name,
     meta: { game_id: m.id, game_type: m.type, api: api + '/mice/' + m.id },
     body: join(
-      [m.group, m.subgroup, m.gold + ' gold', m.points + ' points', m.wisdom + ' wisdom'].filter(Boolean).join(' · '),
-      best && 'Suggested hunt — ' + setup(best),
+      link(m.group, groupSlug && '/groups/' + groupSlug) +
+        (m.subgroup ? ' (' + m.subgroup + ')' : '') +
+        '. ' +
+        [
+          stat('points'),
+          stat('gold'),
+          stat('wisdom'),
+          power &&
+            formatNumber(power.power) +
+              ' power (#' +
+              formatNumber(power.rank) +
+              ' of ' +
+              formatNumber(power.total) +
+              ')',
+        ]
+          .filter(Boolean)
+          .join(', ') +
+        '.',
+      weak.length > 3
+        ? (weak.length === POWER_TYPES.length ? 'All power types' : weak.length + ' power types') +
+            ' are equally effective.'
+        : weak.length > 0 && 'Weak to ' + listFormat.format(weak.map(powerTypeLabel)) + '.',
+      paragraphs.length > 0 && '## Description\n\n' + paragraphs.join('\n\n'),
+      join(
+        '## How to catch it',
+        best
+          ? 'Best place to find it: ' +
+              setup(best) +
+              (estimator ? '. ' + link(estimator.label, origin + estimator.href) : '') +
+              (bestSetup ? '. ' + link('Best setup for this mouse', origin + bestSetup) : '')
+          : m.type === 'relic_hunter' &&
+              'She moves to a new location every day. [See where she is today](/relic-hunter).',
+        list(
+          effectivePowerRows(m.effectivenesses, m.minlucks).map(
+            (r) =>
+              powerTypeSetLabel(r.types) +
+              ': ' +
+              r.effectiveness +
+              '% effectiveness, ' +
+              (r.minluck ? formatNumber(r.minluck) + ' minluck' : 'minluck unknown'),
+          ),
+        ),
+        'Minimum luck guarantees a catch once attracted. [Estimate a setup](/catch-rate-estimator).',
+        best &&
+          bestSpotGuides.length > 0 &&
+          (guideKinds.size > 1 ? 'Guides and tools' : guideKinds.has(true) ? 'Guides' : 'Tools') +
+            ' for ' +
+            best.location +
+            ': ' +
+            bestSpotGuides.map((resource) => link(resource.name, resource.url)).join(', ') +
+            '.',
+      ),
+      rows.length !== 1 &&
+        (rows.length
+          ? section(
+              'Where to find it',
+              rows.map((r) => {
+                const rate = estimatorLinkFor(catalog, m.type, r);
+                return setup(r)! + (rate ? ', ' + link('catch rate', origin + rate.href) : '');
+              }),
+            )
+          : '## Where to find it\n\n' + specialHunt(m)),
+      '## What it drops\n\n' +
+        (drops.length
+          ? list(drops.map((r) => link(r.name, r.slug ? '/items/' + r.slug : undefined) + ': ' + dropText(r)))
+          : noDrops(m)),
+      egg &&
+        '## Spring Egg Hunt\n\n' +
+          itemLink({ name: egg.name ?? egg.type, type: egg.type }) +
+          (egg.year ? ', recorded in ' + egg.year : ''),
+      maps.length > 0 &&
+        join(
+          section(
+            maps.every((r) => isRetiredMap(r.map)) ? 'Found on past maps' : 'Found on maps',
+            maps.map(
+              (r) => mapName(r.map) + ': ' + formatNumber(r.seen_maps) + ' of ' + formatCount(r.total_maps, 'map'),
+            ),
+          ),
+          best && link('Plan a map with this mouse', origin + '/map-planner?mice=' + m.type),
+        ),
       section(
-        'Power types and minimum luck',
-        effectivePowerRows(m.effectivenesses, m.minlucks).map(
-          (r) =>
-            powerTypeSetLabel(r.types) +
-            ' · ' +
-            r.effectiveness +
-            '% effectiveness · ' +
-            (r.minluck ? r.minluck + ' luck' : 'threshold unknown'),
+        'Catching it unlocks',
+        unlocks.map(
+          ({ result, recipes, detail }) =>
+            itemLink(result) +
+            (recipes.length === 1 && recipes[0] === result.name
+              ? ''
+              : ' (recipe: ' + listFormat.format(recipes) + ')') +
+            (detail ? ': ' + detail : ''),
         ),
       ),
-      'Minimum luck guarantees a catch once attracted. [Estimate a setup](/catch-rate-estimator).',
-      section(
-        'Where to hunt',
-        rows.map((r) => setup(r)!),
-      ),
-      section(
-        'Loot per catch',
-        getMouseDrops(m.id).map(
-          (r) =>
-            link(r.name, r.slug ? '/items/' + r.slug : undefined) +
-            ' · ' +
-            r.drop_likelihood +
-            '% of ' +
-            r.catches +
-            ' catches · ' +
-            r.drops_per_catch +
-            ' per catch · ' +
-            r.locations.map(area).join(', '),
+      mouseAdventures.length > 0 &&
+        join(
+          '## ' + (mouseAdventures.length === 1 ? 'Adventure' : 'Adventures'),
+          ...mouseAdventures.map(
+            ({ item, rank, places, archived, year }) =>
+              'Part of the adventure ' +
+              itemLink(item) +
+              ' (' +
+              (archived ? (year ? 'past adventure, ' + year : 'past adventure') : rank.name + ' and up') +
+              '). Locations: ' +
+              listFormat.format(places.map((place) => link(place.name, place.slug && '/locations/' + place.slug))) +
+              '.',
+          ),
         ),
-      ),
-      section(
-        'Map sightings',
-        getMouseMaps(m.id).map((r) => r.map + ' · ' + r.seen_maps + ' of ' + r.total_maps + ' maps'),
-      ),
-      cleanDescription(m.description),
+      guideMentionsSection(mentions),
+      related.length > 0 &&
+        join(
+          section('More from ' + m.group, related.map(mouseLink)),
+          group &&
+            groupMice.length > related.length &&
+            link('See all ' + group.mouse_ids.length + ' ' + m.group, '/groups/' + group.id),
+        ),
+      references([
+        ['In MouseHunt', 'https://www.mousehuntgame.com/adversaries.php?mouse=' + encodeURIComponent(m.type)],
+        ['MHWiki', wikiUrl(m.name)],
+        ['MHCT', api + '/mhct-redirect/' + m.id],
+      ]),
       sample,
     ),
   };
 }
+/** The trap progression guide's section for a power type, when it has one, as the item page links it. */
+let progressionSections: Set<string> | undefined;
+function progressionSection(powerType: string | undefined) {
+  if (!powerType) return undefined;
+  progressionSections ??= guideSectionIds(GUIDE_BODIES['trap-progression'] ?? '');
+  return progressionSections.has(powerType) ? powerType : undefined;
+}
+
+/** One row of the item page's "Mice it attracts" table: the mouse at its best spot. */
+function attractedRow(mouse: { type: string; name: string }, spot: AttractionSpot, charm: boolean, href?: string) {
+  const without =
+    spot.withoutCharm === undefined
+      ? undefined
+      : spot.withoutCharm
+        ? formatAttractionRate(spot.withoutCharm)
+        : 'not seen';
+  return (
+    mouseLink(mouse) +
+    ': ' +
+    [
+      area(spot.locationName),
+      spot.stage,
+      charm ? 'with ' + spot.cheeseName : spot.charmName && 'with ' + spot.charmName,
+      formatAttractionRate(spot.rate) + ' attraction',
+      charm && without && 'without the charm: ' + without,
+      spot.sample ? formatCount(spot.sample, 'hunt') : 'sample size unknown',
+      href && link('check your catch rate', origin + href),
+    ]
+      .filter(Boolean)
+      .join(', ')
+  );
+}
+
 function itemPage(item: GameItem): Page {
   const { type, id, has_stats: s } = item;
   const src = getItemSources(type);
@@ -119,87 +437,209 @@ function itemPage(item: GameItem): Page {
   const quest = adventure(item);
   const title = titleAchievement(item);
   const research = researchQuests.get(type) ?? researchEnvelopes.get(type);
+  const stats = s && typeof s === 'object' ? s : null;
+  const ranks = stats ? rankNote(item, stats) : null;
+  const estimatorParam = ['weapon', 'base', 'trinket'].includes(item.classification)
+    ? estimatorParamFor(type)
+    : undefined;
+  const skinFor = skinTarget(item);
+  const skins = (stats?.has_skins && stats.skins ? stats.skins : [])
+    .map((skin) => getGameItemBySlug(itemSlug(skin)))
+    .filter((skin): skin is GameItem => Boolean(skin));
+  const related = relatedItems(item);
+  const environments = quest ? [] : itemEnvironments(item);
+  const isCharm = item.classification === 'trinket';
+  if (item.classification === 'bait' || isCharm) rateCatalog ??= buildCatalog(getCatchRateData());
+  const catalog = item.classification === 'bait' || isCharm ? rateCatalog : undefined;
+  const attracted = !catalog
+    ? []
+    : isCharm
+      ? miceAttractedByCharm(catalog, type)
+      : miceAttractedByCheese(catalog, type);
+  const effects = ['weapon', 'base', 'trinket'].includes(item.classification) ? gearEffects(type) : [];
+  // A recipe for this item already shows its unlock under "How to obtain".
+  const unlocks = recipesUnlockedBy(type).filter((recipe) => !src.recipes.some((r) => r.type === recipe.type));
+  const mentions = guideMentions('items', itemSlug(type));
+  // The trap progression guide is organised by power type. A weapon it names is already under "Mentioned in guides".
+  const progression =
+    item.classification === 'weapon' && !mentions.some(({ guide }) => guide.slug === 'trap-progression')
+      ? progressionSection(stats?.power_type)
+      : undefined;
+  const setupLinks = item.classification === 'weapon' || item.classification === 'base';
   const potion = (row: (typeof src.potionUses)[number]) =>
     partText([row.potion, row.input]) +
-    (row.gold_cost > 0 ? ' + ' + row.gold_cost + ' gold' : '') +
+    (row.gold_cost > 0 ? ' + ' + formatNumber(row.gold_cost) + ' gold' : '') +
     ' → ' +
     partText([row.output]) +
     ' (' +
-    (row.title?.name ?? row.title_required) +
+    (row.title?.name ?? titleName(row.title_required)) +
     ' and up)';
+  const obtain = [
+    ...src.shops.map((row) => area(row.shop) + ': ' + row.price + row.requirement),
+    ...src.store.map((row) => 'Paid store listing: ' + row.name + ' × ' + row.quantity),
+    ...src.recipes.map((r) => {
+      const unlock = recipeUnlock(r.type);
+      return 'Craft ' + r.quantity + ' with ' + partText(r.ingredients) + (unlock ? '. ' + unlockText(unlock) : '');
+    }),
+    ...src.madeWithPotion.map(potion),
+    ...src.smashedFrom.map(
+      (r) =>
+        'Hunter’s Hammer: smash ' +
+        itemLink(r) +
+        '. You get ' +
+        formatNumber(r.quantity) +
+        ' × ' +
+        item.name +
+        '. Smashing consumes the ' +
+        r.name +
+        '.',
+    ),
+    ...getItemDrops(id).map((r) => link(r.mouse_name, '/mice/' + r.mouse_slug) + ': ' + dropText(r)),
+    ...getConvertiblesContaining(id).map(
+      (r) => 'Possible reward from ' + link(r.name, r.slug ? '/items/' + r.slug : undefined),
+    ),
+  ];
+  const notes = [
+    historicalSources[type],
+    pastMapSource(item),
+    past && link(past.hint, past.source),
+    old &&
+      old.name +
+        ': ' +
+        formatCount(old.catches, 'recorded catch', 'recorded catches') +
+        ' with this item in ' +
+        old.year,
+  ].filter((s): s is string => !!s);
+  // The item page says so when nothing explains where an item comes from.
+  const noSource =
+    !obtain.length &&
+    !notes.length &&
+    !item.obtain_hint &&
+    !research &&
+    !mapRelations.length &&
+    !quest &&
+    !title &&
+    !egg &&
+    item.classification !== 'bait';
+  const flags = [
+    item.is_tradable && 'tradable',
+    item.is_givable && 'givable',
+    item.is_quantity_limited &&
+      (item.quantity_limit === 1
+        ? 'one per hunter'
+        : item.quantity_limit
+          ? 'limited to ' + formatNumber(item.quantity_limit)
+          : 'limited quantity'),
+  ].filter(Boolean);
+  const { description: ownDescription, set: itemSet } = parseItemSet(item.description ?? '');
   const records = api + '/items/' + id;
   return {
     path: '/items/' + itemSlug(type),
     title: itemDisplayName(item),
     meta: { game_id: id, game_type: type, classification: item.classification, api: records, status: item.status },
     body: join(
-      cleanDescription(item.description ?? ''),
+      link(classificationName(item.classification), '/items/type/' + item.classification) +
+        (flags.length ? ': ' + flags.join(', ') : '') +
+        '.',
+      cleanDescription(ownDescription),
       item.is_limited_edition && 'Limited edition.',
-      s &&
+      skinFor && 'A skin for the ' + itemLink(skinFor) + '.',
+      stats &&
         [
-          s.power_type,
-          s.has_power && s.power + ' power',
-          s.has_power_bonus && s.power_bonus_formatted + ' power bonus',
-          s.has_luck && s.luck + ' luck',
-          s.has_attraction_bonus && s.attraction_bonus_formatted + ' attraction',
-          s.has_cheese_effect && 'Cheese effect — ' + s.cheese_effect,
-          s.min_title && 'Requires ' + s.min_title,
-          s.has_min_points && s.min_points + ' points required',
+          stats.power_type &&
+            link(
+              powerTypeLabel(stats.power_type),
+              (POWER_TYPES as readonly string[]).includes(stats.power_type)
+                ? '/reference/power-types/' + stats.power_type
+                : undefined,
+            ),
+          stats.has_power && (stats.power_formatted ?? formatNumber(stats.power ?? 0)) + ' power',
+          stats.has_power_bonus && stats.power_bonus_formatted + ' power bonus',
+          stats.has_luck && (stats.luck_formatted ?? formatNumber(stats.luck ?? 0)) + ' luck',
+          stats.has_attraction_bonus && stats.attraction_bonus_formatted + ' attraction',
+          stats.has_cheese_effect && 'Cheese effect: ' + stats.cheese_effect,
+          stats.min_title && 'requires ' + titleName(stats.min_title) + ' rank',
+          stats.has_min_points && formatNumber(stats.min_points ?? 0) + ' points required',
         ]
           .filter(Boolean)
-          .join(' · '),
-      title && title.wisdom + ' wisdom required.',
+          .join(', '),
+      ranks && ranks + '.',
+      [
+        estimatorParam &&
+          link('Try it in the catch rate estimator', origin + '/catch-rate-estimator?' + estimatorParam + '=' + type),
+        setupLinks && link('Compare setups in Best setup', '/best-setup'),
+        progression &&
+          stats?.power_type &&
+          link(
+            powerTypeLabel(stats.power_type) + ' traps in the trap progression guide',
+            origin + '/guides/trap-progression#' + progression,
+          ),
+      ]
+        .filter(Boolean)
+        .join(', '),
+      item.classification === 'bait' &&
+        !hunts.length &&
+        (baitNotes[type]
+          ? baitNotes[type] + (type === 'fusion_fondue_cheese' ? ' [How to find M400](/mice/m400)' : '')
+          : 'The catch rate estimator has no hunting records for it.'),
+      title && formatNumber(title.wisdom) + ' wisdom required.',
       quest &&
         [
-          quest.archived ? 'Archived adventure' : 'Adventure',
-          quest.rank.name,
-          ...quest.places.map((p) => p.name),
-          ...quest.mice.map((m) => m.name),
-        ].join(' · '),
+          (quest.archived ? 'Archived adventure' : 'Adventure') + ' (' + quest.rank.name + ' rank)',
+          'Hunting locations: ' + listFormat.format(quest.places.map((p) => p.name)),
+          quest.mice.length && 'Mice to catch: ' + listFormat.format(quest.mice.map((m) => m.name)),
+        ]
+          .filter(Boolean)
+          .join('. ') + '.',
       research &&
-        [research.name, ...research.assignments.map(itemLink), assignmentNotes[type]].filter(Boolean).join(' · '),
-      egg && ['Spring Egg Hunt', egg.year, egg.instruction, egg.mouse?.name, ...egg.areas].filter(Boolean).join(' · '),
+        [research.name + ': ' + research.assignments.map(itemLink).join(', ') + '.', assignmentNotes[type]]
+          .filter(Boolean)
+          .join(' '),
+      egg && 'Spring Egg Hunt: ' + eggText(egg),
       cleanDescription(item.obtain_hint ?? ''),
-      section('How to obtain', [
-        ...src.shops.map((row) => area(row.shop) + ' · ' + row.price + row.requirement),
-        ...src.store.map((row) => 'Paid store listing · ' + row.name + ' × ' + row.quantity),
-        ...src.recipes.map((r) => 'Craft ' + r.quantity + ' with ' + partText(r.ingredients)),
-        ...src.madeWithPotion.map(potion),
-        ...src.smashedFrom.map((r) => 'Smash ' + itemLink(r) + ' for ' + r.quantity),
-        ...getItemDrops(id).map(
-          (r) =>
-            link(r.mouse_name, '/mice/' + r.mouse_slug) +
-            ' · ' +
-            r.drop_likelihood +
-            '% of ' +
-            r.catches +
-            ' catches · ' +
-            r.drops_per_catch +
-            ' per catch · ' +
-            r.locations.map(area).join(', '),
+      itemSet &&
+        join(
+          '## ' + itemSet.name,
+          itemSet.required && 'Pieces: ' + itemSet.required + '.',
+          list(
+            itemSet.bonuses.map(({ pieces, effects }) => 'With ' + pieces + ' pieces: ' + listFormat.format(effects)),
+          ),
         ),
-        ...getConvertiblesContaining(id).map(
-          (r) => 'Possible reward from ' + link(r.name, r.slug ? '/items/' + r.slug : undefined),
-        ),
-      ]),
+      section('How to obtain', obtain),
+      noSource && '## How to obtain\n\nNo source recorded. ' + link('Check MHWiki', wikiUrl(item.name)),
       section('Uses', [
         ...src.ingredientFor.map(
           (r) => 'Craft ' + r.quantity + ' × ' + itemLink(r.result) + ' with ' + partText(r.ingredients),
         ),
-        ...src.trades.map((r) => 'Trade for ' + itemLink(r) + ' at ' + area(r.shop) + ' · ' + r.price + r.requirement),
+        ...src.trades.map((r) => 'Trade for ' + itemLink(r) + ' at ' + area(r.shop) + ': ' + r.price + r.requirement),
         ...src.potionUses.map(potion),
-        ...(src.parts.length ? ['Smash for ' + partText(src.parts)] : []),
-        ...mapRelations.map((r) => [r.map.name, itemLink(r.scrollCase), ...r.chests.map(itemLink)].join(' · ')),
+        ...(src.parts.length
+          ? [
+              'Hunter’s Hammer: smashing this item consumes it. You get ' +
+                partText(src.parts) +
+                '. [Look up other parts](/reference/hunters-hammer)',
+            ]
+          : []),
+        ...(src.discards ? ['The Hunter’s Hammer discards this item without giving you any parts.'] : []),
+        ...unlocks.map(
+          (r) =>
+            'Unlocks a recipe: ' +
+            link(r.name, origin + '/reference/crafting?item=' + r.type) +
+            '. ' +
+            unlockText(r.unlock),
+        ),
+        ...mapRelations.map((r) => r.map.name + ': ' + [itemLink(r.scrollCase), ...r.chests.map(itemLink)].join(', ')),
       ]),
       effect,
       section(
         'Recorded contents',
-        contents.map((r) =>
-          [
-            link(r.name, r.slug ? '/items/' + r.slug : undefined),
-            formatQuantity(r.min, r.max) || 'quantity unknown',
-            formatChance(r.chance) || 'chance unknown',
-          ].join(' · '),
+        contents.map(
+          (r) =>
+            link(r.name, r.slug ? '/items/' + r.slug : undefined) +
+            ': ' +
+            (formatQuantity(r.min, r.max) || 'quantity unknown') +
+            ', ' +
+            (formatChance(r.chance) || 'chance unknown'),
         ),
       ),
       section(
@@ -208,6 +648,18 @@ function itemPage(item: GameItem): Page {
           (r) => link(r.name, r.slug ? '/items/' + r.slug : undefined) + (r.quantity ? ' × ' + r.quantity : ''),
         ),
       ),
+      attracted.length > 0 &&
+        join(
+          section(
+            'Mice it attracts',
+            attracted.slice(0, ATTRACTED_LIMIT).map((mouse) => {
+              const best = mouse.spots[0];
+              return attractedRow(mouse, best, isCharm, catalog && spotEstimatorLink(catalog, mouse.type, best)?.href);
+            }),
+          ),
+          attracted.length > ATTRACTED_LIMIT &&
+            'Showing the top ' + formatNumber(ATTRACTED_LIMIT) + ' of ' + formatNumber(attracted.length) + ' mice.',
+        ),
       // Partial setups open the interactive estimator so hunters can choose their own gear.
       section(
         'Hunting locations',
@@ -215,32 +667,52 @@ function itemPage(item: GameItem): Page {
       ),
       pastHunts &&
         section('Past hunts', [
-          pastHunts.area +
-            ' · ' +
-            pastHunts.year +
-            ' · attracted mice on ' +
-            pastHunts.attracted +
+          'Hunters attracted mice on ' +
+            formatNumber(pastHunts.attracted) +
             ' of ' +
-            pastHunts.hunts +
-            ' hunts without a charm',
-          ...pastHunts.mice.map((m) => link(m.name, '/mice/' + mouseSlug(m.type)) + ' · ' + m.seen + ' sightings'),
+            formatCount(pastHunts.hunts, 'hunt') +
+            ' without a charm (' +
+            pastHunts.area +
+            ', ' +
+            pastHunts.year +
+            ')',
+          ...pastHunts.mice.map(
+            (m) => link(m.name, '/mice/' + mouseSlug(m.type)) + ': ' + formatCount(m.seen, 'attraction'),
+          ),
         ]),
+      section('Historical records and notes', notes),
       section(
-        'Historical records and notes',
-        [
-          historicalSources[type],
-          pastMapSource(item),
-          past && link(past.hint, past.source),
-          old && old.name + ' · ' + old.catches + ' recorded catches with this item in ' + old.year,
-        ].filter((s): s is string => !!s),
+        'Where to use it',
+        environments.map((env) => link(env.name, env.id && '/locations/' + env.id)),
       ),
+      effects.length > 0 &&
+        join(
+          '## Trap effects',
+          '[Compare effects across locations](/trap-special-effects)',
+          table(
+            ['Location', 'Effect'],
+            effects.map((row) => [
+              link(row.location, row.locationId && '/locations/' + row.locationId),
+              row.effects.map(cleanDescription).join(' '),
+            ]),
+          ),
+        ),
+      section('Skins', skins.map(itemLink)),
+      guideMentionsSection(mentions, GUIDE_SECTIONS),
+      section(relatedTitle(item), related.map(itemLink)),
       [
         link('Source data', records + '/sources'),
         link('Uses', records + '/uses'),
         item.is_tradable && link('Marketplace history', api + '/markethunt/items/' + id),
       ]
         .filter(Boolean)
-        .join(' · '),
+        .join(', '),
+      references([
+        ['In MouseHunt', 'https://www.mousehuntgame.com/item.php?item_type=' + encodeURIComponent(type)],
+        ['MHWiki', wikiUrl(item.name)],
+        ['MHCT', api + '/mhct-redirect-item/' + id],
+        ['Markethunt', item.is_tradable && 'https://markethunt.win/?item_id=' + id],
+      ]),
       sample,
     ),
   };
@@ -257,10 +729,23 @@ export function catalogPages(): Page[] {
       group.name,
       join(
         cleanDescription(group.description || group.description_short || ''),
-        list(getMiceForGroup(group).map(mouseLink)),
+        groupWhereToHunt(group),
+        groupMice(group, mouseLink),
       ),
     );
-  add('/mice', 'Mice by group', list(groups.map((g) => link(g.name, '/groups/' + g.id))));
+  add(
+    '/mice',
+    'Mice by group',
+    list(
+      groups.map(
+        (g) =>
+          link(g.name, '/groups/' + g.id) +
+          ': ' +
+          formatCount(g.mouse_ids.length, 'mouse', 'mice') +
+          (g.description_short ? '. ' + cleanDescription(g.description_short) : ''),
+      ),
+    ),
+  );
   add(
     '/mice/rankings',
     'Mouse rankings',
@@ -271,7 +756,7 @@ export function catalogPages(): Page[] {
           mice
             .toSorted((a, b) => b[key] - a[key])
             .slice(0, 20)
-            .map((m) => mouseLink(m) + ' · ' + m[key]),
+            .map((m) => mouseLink(m) + ': ' + formatNumber(m[key])),
         ),
       )
       .join('\n\n'),
@@ -284,55 +769,7 @@ export function catalogPages(): Page[] {
       classificationLabel(type),
       list(items.filter((i) => i.classification === type).map(itemLink)) || 'No detailed records in this category.',
     );
-  add('/locations', 'Hunting locations', list(getLocations().map((r) => link(r.name, '/regions/' + r.id))));
-  for (const region of getLocations()) {
-    add('/regions/' + region.id, region.name, list(region.locations.map((l) => link(l.name, '/locations/' + l.id))));
-    for (const { id, name } of region.locations) {
-      const location = getLocation(id);
-      add(
-        '/locations/' + id,
-        name,
-        join(
-          link(region.name, '/regions/' + region.id),
-          cleanDescription(location?.description ?? ''),
-          section(
-            'Mice and recommended bait',
-            getMiceForRegionName(name).map((m) => {
-              const r = bestAttractionRow(getMouseAttraction(m.id).filter((r) => r.location === name && !r.charm));
-              return [
-                mouseLink(m),
-                r?.cheese,
-                r?.stage,
-                r && formatAttractionRate(r.rate) + ' attraction',
-                r?.total_hunts && r.total_hunts + ' hunts',
-              ]
-                .filter(Boolean)
-                .join(' · ');
-            }),
-          ),
-          section(
-            'Loot by best recorded mouse',
-            getLocationLoot(name).map(
-              (r) =>
-                link(r.name, '/items/' + r.slug) +
-                ' · ' +
-                link(r.mouse_name, '/mice/' + r.mouse_slug) +
-                ' · ' +
-                r.rate +
-                '% of ' +
-                r.catches +
-                ' catches',
-            ),
-          ),
-          section(
-            'Shop',
-            listings.filter((r) => r.shop === name).map((r) => itemLink(r) + ' · ' + r.price + r.requirement),
-          ),
-          sample,
-        ),
-      );
-    }
-  }
+  pages.push(...locationPages());
   const scripts = getResourcesByCategory('userscript');
   const scriptLink = (s: (typeof scripts)[number]) => link(s.name, '/userscripts/' + s.id);
   for (const s of scripts)
@@ -361,13 +798,50 @@ export function catalogPages(): Page[] {
     add(
       '/' + category + 's',
       name,
-      list(getResourcesByCategory(category).map((r) => link(r.name, r.url) + ' — ' + r.description)),
+      list(getResourcesByCategory(category).map((r) => link(r.name, r.url) + ': ' + r.description)),
     );
   }
+  const unlocks = new Map(rankUnlocks().map((entry) => [entry.rank.id, entry]));
+  const unlockRows = (id: string) => {
+    const unlock = unlocks.get(id);
+    if (!unlock) return '';
+    // The game's article, such as "the" in "the Meadow", stays outside the link.
+    const place = (l: (typeof unlock.locations)[number]) =>
+      (l.article.endsWith(l.name) ? l.article.slice(0, -l.name.length) : '') + link(l.name, '/locations/' + l.id);
+    return list([
+      unlock.open === LOCATION_COUNT
+        ? 'All ' + LOCATION_COUNT + ' locations'
+        : unlock.open + ' of ' + LOCATION_COUNT + ' locations',
+      ...(unlock.locations.length ? ['Hunt in ' + listFormat.format(unlock.locations.map(place))] : []),
+      ...unlock.perks,
+    ]);
+  };
+  const rankAdventures = Map.groupBy(
+    adventures(getAllGameItems()).filter((entry) => !entry.archived),
+    (entry) => entry.rank.id,
+  );
   add(
     '/titles',
     'Hunter titles',
-    list(getTitles().map((t) => t.name + ' · ' + (WISDOM_BY_TITLE[t.id] ?? 'Unknown') + ' wisdom')),
+    join(
+      'Catch mice to earn [wisdom](' +
+        WISDOM_ITEM_URL +
+        ') and rank up. The [rank-up calculator](/rank-up-calculator) shows how much more you need.',
+      ...getTitles().map((t) =>
+        join(
+          '## ' + t.name,
+          WISDOM_BY_TITLE[t.id] !== undefined ? formatNumber(WISDOM_BY_TITLE[t.id]) + ' wisdom.' : 'Wisdom unknown.',
+          rankAdventures.has(t.id) &&
+            'Adventures: ' +
+              rankAdventures
+                .get(t.id)!
+                .map((entry) => itemLink(entry.item))
+                .join(', ') +
+              '.',
+          unlockRows(t.id),
+        ),
+      ),
+    ),
   );
   add(
     '/about',
@@ -384,57 +858,27 @@ export function catalogPages(): Page[] {
     ),
   );
   const reference: Record<string, string> = {
-    'power-types': list(powerPages.map((p) => link(p.name, p.href))),
-    'trap-progression':
-      '[Trap and base progression by rank](/guides/trap-progression) · [Weapons](/items/type/weapon) · [Bases](/items/type/base)',
-    mechanics:
-      'Cheese, stage, location, and some charms affect which mouse visits. If 90% of hunts attract a mouse and 80% of those visits end in catches, expect about 72 catches per 100 hunts. Power, effectiveness, and luck determine catch probability. Freshness affects bait spoilage after an empty hunt. [Compare setups](/catch-rate-estimator).',
-    crafting: list(
-      recipes.map((r) => r.quantity + ' × ' + itemLink(r.result) + ' requires ' + partText(r.ingredients)),
+    'power-types': join('[See how power affects a catch](/reference/mechanics)', powerIndex()),
+    'trap-progression': join(
+      'Weapons and bases by the rank that unlocks them, lowest power first. [Compare setups](/best-setup). See also the [trap and base progression guide](/guides/trap-progression), [Weapons](/items/type/weapon), and [Bases](/items/type/base).',
+      trapTables(),
     ),
-    'hunters-hammer': list(
-      items.flatMap((i) => {
-        const parts = getItemSources(i.type).parts;
-        return parts.length ? [itemLink(i) + ' → ' + partText(parts)] : [];
-      }),
+    mechanics,
+    crafting: join(
+      list(recipes.map((r) => r.quantity + ' × ' + itemLink(r.result) + ' requires ' + partText(r.ingredients))),
+      'Looking for parts? [Check what the Hunter’s Hammer gives you](/reference/hunters-hammer).',
     ),
-    currencies: currencyEntries()
-      .map((entry) =>
-        section(
-          entry.name,
-          (entry.links ?? []).map((trade) => link(trade.name, trade.href)),
-        ),
-      )
-      .join('\n\n'),
+    'hunters-hammer': join(hunterHammer(), '[Check what you can craft with the parts](/reference/crafting)'),
+    currencies: currencies(),
     glossary: list(
-      glossaryEntries().map(({ name, text, href, detail }) =>
-        [name, link(text, href), detail].filter(Boolean).join(' — '),
+      glossaryEntries().map(
+        ({ name, text, href, detail }) => name + ': ' + [link(text, href), detail].filter(Boolean).join('. '),
       ),
     ),
-    'spring-egg-hunt': list(items.filter((i) => springEggs.has(i.type)).map(itemLink)),
+    'spring-egg-hunt': springEggHunt(),
   };
-  for (const r of references) add(r.href, r.name, join(r.description, reference[r.slug]));
-  for (const p of powerPages)
-    add(
-      p.href,
-      p.name,
-      join(
-        p.description,
-        section(
-          'Weapons',
-          items
-            .filter((i) => i.classification === 'weapon' && i.has_stats && i.has_stats.power_type === p.slug)
-            .map(itemLink),
-        ),
-        section(
-          'Highest effectiveness',
-          mice
-            .toSorted((a, b) => (b.effectivenesses?.[p.slug] ?? 0) - (a.effectivenesses?.[p.slug] ?? 0))
-            .slice(0, 20)
-            .map((m) => mouseLink(m) + ' · ' + m.effectivenesses?.[p.slug] + '%'),
-        ),
-      ),
-    );
+  for (const r of referencePages) add(r.href, r.name, join(r.description, reference[r.slug]));
+  for (const p of powerPages) add(p.href, p.name, join(p.description, powerPage(p.slug)));
   for (const page of pages) {
     if (/^\/(items|mice|groups|locations|regions|reference)(\/|$)/.test(page.path))
       page.meta = { snapshot_date: snapshot.date, data_source: api + '/docs', ...page.meta };
