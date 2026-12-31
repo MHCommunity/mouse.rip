@@ -1,3 +1,4 @@
+import { compactSearchText } from './normalize-search-text';
 import abbreviations from '@/data/generated/item-abbreviations.json';
 
 /**
@@ -45,4 +46,14 @@ export function itemAbbreviations(type: string, name: string): ItemAbbreviations
 
   const acronym = initials(name);
   return { terms: acronym ? [acronym] : [], listed: false };
+}
+
+/** Exact aliases only. Partial initials swamp short searches with unrelated items. */
+export function itemAliases(type: string, name: string): string[] {
+  const { terms, listed } = itemAbbreviations(type, name);
+  if (!listed && !type.endsWith('_weapon') && !type.endsWith('_base')) return [];
+  return terms
+    .filter((term) => term !== 'charm')
+    .map(compactSearchText)
+    .filter(Boolean);
 }

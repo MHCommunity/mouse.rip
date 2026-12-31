@@ -10,6 +10,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import { Link } from '@/components/site-link';
 import { useSearchParams } from 'next/navigation';
+import { itemAliases } from '@/lib/item-abbreviations';
 import { compareCheeseOrder } from '@/lib/cheese-order';
 import { compactSearchText, hasSearchWords, searchWords } from '@/lib/normalize-search-text';
 import { ItemFilters } from '@/components/field-guide/item-filters';
@@ -152,42 +153,60 @@ export function ItemsBrowser({
   const sortedItems = useMemo(
     () =>
       items
-        ?.map((item) => ({ item, searchName: compactSearchText(itemDisplayName(item)) }))
+        ?.map((item) => ({
+          item,
+          searchName: compactSearchText(itemDisplayName(item)),
+          aliases: itemAliases(item.type, item.name),
+        }))
         .sort((a, b) => a.item.name.localeCompare(b.item.name)) ?? [],
     [items],
   );
 
   // The list and type counts must agree, including searches for symbols like "+".
+  const exact = compactSearchText(debouncedQuery);
   const matchingItems = useMemo(() => {
     const raw = debouncedQuery.trim();
     const words = searchWords(raw);
-    return sortedItems.filter(({ item, searchName }) => {
+    return sortedItems.filter(({ item, searchName, aliases }) => {
       if (tradableOnly && !item.tradable) return false;
       if (tag && !item.tags?.includes(tag)) return false;
-      return !raw || (words.length ? hasSearchWords(searchName, words) : itemDisplayName(item).includes(raw));
+      return (
+        !raw ||
+        aliases.includes(exact) ||
+        (words.length ? hasSearchWords(searchName, words) : itemDisplayName(item).includes(raw))
+      );
     });
-  }, [sortedItems, debouncedQuery, tradableOnly, tag]);
+  }, [sortedItems, debouncedQuery, exact, tradableOnly, tag]);
 
   // Sections are types, or a split type's sub-groups once that type is chosen.
   const { grouped, subCounts } = useMemo(() => {
     const map = new Map<string, IndexedItem[]>();
     const perSub: Record<string, number> = {};
-    for (const { item } of matchingItems) {
+    const priority = new Map<IndexedItem, number>();
+    for (const { item, searchName, aliases } of matchingItems) {
       if (active && item.classification !== active) continue;
       const group = subgroups ? (itemSubgroup(item) ?? '') : item.classification;
       if (subgroups) perSub[group] = (perSub[group] ?? 0) + 1;
       if (sub && group !== sub) continue;
       const list = map.get(group) ?? [];
+      if (exact && searchName === exact) priority.set(item, 2);
+      else if (aliases.includes(exact)) priority.set(item, 1);
       list.push(item);
       map.set(group, list);
     }
     map.get('bait')?.sort((a, b) => compareCheeseOrder(a.name, b.name));
     const order = active && subgroups ? subgroupsPresent(active, map.keys()) : classificationOrder;
+    const grouped = order.filter((key) => map.has(key)).map((key) => [key, map.get(key)!] as const);
+    if (priority.size) {
+      const first = (a: IndexedItem, b: IndexedItem) => (priority.get(b) ?? 0) - (priority.get(a) ?? 0);
+      for (const [, items] of grouped) items.sort(first);
+      grouped.sort((a, b) => first(a[1][0], b[1][0]));
+    }
     return {
-      grouped: order.filter((key) => map.has(key)).map((key) => [key, map.get(key)!] as const),
+      grouped,
       subCounts: perSub,
     };
-  }, [matchingItems, active, subgroups, sub, classificationOrder]);
+  }, [matchingItems, exact, active, subgroups, sub, classificationOrder]);
   const sectionName = (key: string) => (active && subgroups ? subgroupLabel(active, key) : classificationName(key));
 
   const total = grouped.reduce((sum, [, list]) => sum + list.length, 0);

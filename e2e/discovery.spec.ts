@@ -248,3 +248,23 @@ test('a shared recipe found past the first page stays visible in its search', as
   await expect(selection).toHaveAttribute('aria-pressed', 'true');
   await expect(selection).toHaveText(recipe, { useInnerText: true });
 });
+
+test('exact item aliases win over partial names in the directory and stat tables', async ({ page }) => {
+  for (const [query, slug, kind] of [
+    ['sb', 'super-brie-cheese', 'bait'],
+    ['sb+', 'super-brie-cheese', 'bait'],
+    ['ssdb', 'upgraded-denture-base', 'base'],
+  ]) {
+    const q = encodeURIComponent(query);
+    await page.goto('/items?q=' + q);
+    await expect(page.locator('main a[href^="/items/"]:not([href^="/items/type/"])').first()).toHaveAttribute(
+      'href',
+      '/items/' + slug,
+    );
+    await page.goto('/items/type/' + kind + '?q=' + q);
+    await expect(page.locator('main tbody th a').first()).toHaveAttribute('href', '/items/' + slug);
+  }
+  await page.goto('/items?type=weapon&q=sb');
+  await expect(page.getByRole('link', { name: 'Goldfrost Crossbow Trap', exact: true })).toBeVisible();
+  await expect(page.locator('main a[href="/items/super-brie-cheese"]')).toHaveCount(0);
+});

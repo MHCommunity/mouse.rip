@@ -1,3 +1,6 @@
+import { itemAliases } from './item-abbreviations';
+import { compactSearchText, hasSearchWords, searchWords } from './normalize-search-text';
+
 /**
  * The stat tables on the weapon, base, charm, and bait type pages: their rows, how they sort and filter, and how a
  * view is written to and read from the page's address. Nothing here reads game data, so the browser can use it.
@@ -172,18 +175,20 @@ export function nextSort<K extends string>(current: Sort<K>, key: K): Sort<K> {
   return { key, dir: firstDirection(key) };
 }
 
-/** Lowercase words of a name search, so "blast trap" finds "2010 Blastoff Trap". */
-function nameMatches(name: string, query: string): boolean {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  const lower = name.toLowerCase();
-  return words.every((word) => lower.includes(word));
+function nameMatches(row: Pick<GearRow, 'name' | 'slug'>, query: string): boolean {
+  const words = searchWords(query);
+  if (!words.length) return row.name.includes(query.trim());
+  return (
+    hasSearchWords(compactSearchText(row.name), words) ||
+    itemAliases(row.slug.replaceAll('-', '_'), row.name).includes(compactSearchText(query))
+  );
 }
 
 export function filterGear(rows: GearRow[], filters: GearFilters, rankOrder: Record<string, number>): GearRow[] {
   const maxRank = filters.rank ? rankOrder[filters.rank] : undefined;
   return rows.filter(
     (row) =>
-      (!filters.query.trim() || nameMatches(row.name, filters.query)) &&
+      (!filters.query.trim() || nameMatches(row, filters.query)) &&
       (!filters.powerType || row.powerType === filters.powerType) &&
       (filters.minPower === null || row.power >= filters.minPower) &&
       (filters.maxPower === null || row.power <= filters.maxPower) &&
@@ -338,7 +343,7 @@ export const DEFAULT_BAIT_SORT: Sort<BaitSortKey> = { key: 'name', dir: 'asc' };
 export function filterBait(rows: BaitRow[], query: string, show: BaitShow): BaitRow[] {
   return rows.filter(
     (row) =>
-      (!query.trim() || nameMatches(row.name, query)) &&
+      (!query.trim() || nameMatches(row, query)) &&
       (show === 'all' ||
         (show === 'shop' && row.shop !== null) ||
         (show === 'craft' && (row.recipes.length > 0 || row.potion)) ||
