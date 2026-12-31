@@ -12,7 +12,15 @@ import { SectionHeading } from '@/components/section-heading';
 import { itemImageUrl, mouseImageUrl } from '@/lib/image-urls';
 import { formatAttractionRate } from '@/lib/attraction';
 import { cheeseSlug, getLocationMiceByCheese, type CheeseGroup, type LocationMouse } from '@/lib/location-details';
-import { LiveStageLabel, LiveStageList, LiveStageNote, LiveStageProvider, LiveStageRow } from './live-stage';
+import { getLocationMiceByStage, type StageGroup } from '@/lib/location-stage-mice';
+import {
+  LiveStageLabel,
+  LiveStageList,
+  LiveStageNote,
+  LiveStageProvider,
+  LiveStageRow,
+  LiveStageTag,
+} from './live-stage';
 
 export { getLocationMiceByCheese };
 
@@ -36,7 +44,27 @@ function CheeseTitle({ cheese }: { cheese: string | null }) {
   );
 }
 
-function MouseRow({ entry }: { entry: LocationMouse }) {
+/** A stage group's row names the cheese, and the stage when the heading covers more than one. */
+function StageDetail({ entry, group }: { entry: LocationMouse; group: StageGroup<LocationMouse> }) {
+  const { best } = entry;
+  if (!best) return null;
+  const slug = cheeseSlug(best.cheese);
+  return (
+    <div className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">
+      <span className="tabular-nums">{formatAttractionRate(best.rate)}</span> attraction with{' '}
+      {slug ? (
+        <Link href={`/items/${slug}`} className="link-dotted">
+          {best.cheese}
+        </Link>
+      ) : (
+        best.cheese
+      )}
+      {best.stage && best.stage !== group.name && <LiveStageLabel stage={best.stage} />}
+    </div>
+  );
+}
+
+function MouseRow({ entry, detail }: { entry: LocationMouse; detail?: React.ReactNode }) {
   const { mouse, slug, best, minluck } = entry;
   return (
     <LiveStageRow stage={best?.stage} className="flex items-center gap-3 px-3 py-2.5 sm:px-4">
@@ -46,12 +74,13 @@ function MouseRow({ entry }: { entry: LocationMouse }) {
         <Link href={`/mice/${slug}`} className="font-medium row-link">
           {mouse.name}
         </Link>
-        {best && (
-          <div className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">
-            <span className="tabular-nums">{formatAttractionRate(best.rate)}</span> attraction
-            {best.stage && <LiveStageLabel stage={best.stage} />}
-          </div>
-        )}
+        {detail ??
+          (best && (
+            <div className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">
+              <span className="tabular-nums">{formatAttractionRate(best.rate)}</span> attraction
+              {best.stage && <LiveStageLabel stage={best.stage} />}
+            </div>
+          ))}
       </div>
       <div className="flex shrink-0 flex-col items-end gap-0.5">
         {minluck ? (
@@ -70,6 +99,43 @@ function MouseRow({ entry }: { entry: LocationMouse }) {
   );
 }
 
+const GROUP_HEADER =
+  'flex items-center justify-between gap-3 border-b border-zinc-200 bg-zinc-50 px-3 py-2 text-sm sm:px-4 dark:border-zinc-800 dark:bg-zinc-900/60';
+
+function StageGroups({ groups }: { groups: StageGroup<LocationMouse>[] }) {
+  return (
+    <div className="mt-4 space-y-4">
+      {groups.map((group) => (
+        <div key={group.kind + group.name} className={`overflow-hidden ${HEADLINE_PANEL}`}>
+          <div className={GROUP_HEADER}>
+            <div className="min-w-0">
+              <h3 className="flex min-w-0 flex-wrap items-center gap-x-2 font-semibold text-zinc-900 dark:text-white">
+                <span>{group.name}</span>
+                <span className="text-xs font-normal text-zinc-600 tabular-nums dark:text-zinc-400">
+                  {group.entries.length} {group.entries.length === 1 ? 'mouse' : 'mice'}
+                </span>
+                {group.kind === 'stage' && <LiveStageTag stages={group.stages} />}
+              </h3>
+              {group.note && <p className="mt-0.5 text-xs text-zinc-600 dark:text-zinc-400">{group.note}</p>}
+            </div>
+            <span aria-hidden="true" className="shrink-0 self-start text-xs text-zinc-600 dark:text-zinc-400">
+              Minluck
+            </span>
+          </div>
+          <LiveStageList
+            className="divide-y divide-zinc-100 dark:divide-zinc-800"
+            rows={group.entries.map((entry) => ({
+              key: entry.mouse.id,
+              stage: entry.best?.stage,
+              row: <MouseRow entry={entry} detail={entry.best && <StageDetail entry={entry} group={group} />} />,
+            }))}
+          />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function LocationMice({
   locationName,
   groups,
@@ -79,6 +145,7 @@ export function LocationMice({
   groups: CheeseGroup[];
   total: number;
 }) {
+  const stageGroups = getLocationMiceByStage(locationName);
   return (
     <LiveStageProvider locationName={locationName}>
       <section className="mt-10">
@@ -94,32 +161,36 @@ export function LocationMice({
           stages={[...new Set(groups.flatMap((group) => group.mice.flatMap((entry) => entry.best?.stage ?? [])))]}
         />
 
-        <div className="mt-4 space-y-4">
-          {groups.map((group) => (
-            <div key={group.cheese ?? 'none'} className={`overflow-hidden ${HEADLINE_PANEL}`}>
-              <div className="flex items-center justify-between gap-3 border-b border-zinc-200 bg-zinc-50 px-3 py-2 text-sm sm:px-4 dark:border-zinc-800 dark:bg-zinc-900/60">
-                <h3 className="flex min-w-0 flex-wrap items-center gap-x-2 font-semibold">
-                  <CheeseTitle cheese={group.cheese} />
-                  <span className="text-xs font-normal text-zinc-600 tabular-nums dark:text-zinc-400">
-                    {group.mice.length} {group.mice.length === 1 ? 'mouse' : 'mice'}
+        {stageGroups ? (
+          <StageGroups groups={stageGroups} />
+        ) : (
+          <div className="mt-4 space-y-4">
+            {groups.map((group) => (
+              <div key={group.cheese ?? 'none'} className={`overflow-hidden ${HEADLINE_PANEL}`}>
+                <div className={GROUP_HEADER}>
+                  <h3 className="flex min-w-0 flex-wrap items-center gap-x-2 font-semibold">
+                    <CheeseTitle cheese={group.cheese} />
+                    <span className="text-xs font-normal text-zinc-600 tabular-nums dark:text-zinc-400">
+                      {group.mice.length} {group.mice.length === 1 ? 'mouse' : 'mice'}
+                    </span>
+                  </h3>
+                  {/* Each row reads its own "Minluck" to a screen reader. */}
+                  <span aria-hidden="true" className="shrink-0 text-xs text-zinc-600 dark:text-zinc-400">
+                    Minluck
                   </span>
-                </h3>
-                {/* Each row reads its own "Minluck" to a screen reader. */}
-                <span aria-hidden="true" className="shrink-0 text-xs text-zinc-600 dark:text-zinc-400">
-                  Minluck
-                </span>
+                </div>
+                <LiveStageList
+                  className="divide-y divide-zinc-100 dark:divide-zinc-800"
+                  rows={group.mice.map((entry) => ({
+                    key: entry.mouse.id,
+                    stage: entry.best?.stage,
+                    row: <MouseRow entry={entry} />,
+                  }))}
+                />
               </div>
-              <LiveStageList
-                className="divide-y divide-zinc-100 dark:divide-zinc-800"
-                rows={group.mice.map((entry) => ({
-                  key: entry.mouse.id,
-                  stage: entry.best?.stage,
-                  row: <MouseRow entry={entry} />,
-                }))}
-              />
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </section>
     </LiveStageProvider>
   );

@@ -20,6 +20,7 @@ import { formatAttractionRate } from '@/lib/attraction';
 import { huntTools } from '@/lib/hunt-tools';
 import { isRetiredMap } from '@/lib/mouse-maps';
 import { mapName } from '@/lib/map-names';
+import { stageNote } from '@/lib/location-stages';
 
 export { mapName };
 
@@ -76,6 +77,12 @@ export type CatchRateLinkFor = (row: AttractionRow) => { href: string; label: st
 /** "Chamber of Time" beside its location, and the charm, for a row's link to say which hunt it opens. */
 function huntName(row: AttractionRow) {
   return `${row.location}${row.stage ? ` (${row.stage})` : ''} with ${row.cheese}${row.charm ? ` and ${row.charm}` : ''}`;
+}
+
+/** How to reach a row's stage, in one line under it. */
+function StageNote({ row }: { row: AttractionRow }) {
+  const note = stageNote(row.location, row.stage);
+  return note ? <span className="block text-xs text-zinc-600 dark:text-zinc-400">{note}</span> : null;
 }
 
 function AttractionTable({
@@ -137,13 +144,17 @@ function AttractionTable({
               {showLocation && (
                 <td className="px-3 py-2 align-top sm:px-4">
                   <LocationCell location={row.location} stage={row.stage} />
+                  <StageNote row={row} />
                 </td>
               )}
               {showCheese && (
                 <td className="px-3 py-2 align-top sm:px-4">
                   <CheeseCell cheese={row.cheese} />
                   {!showLocation && row.stage && (
-                    <span className="text-zinc-600 dark:text-zinc-400"> ({row.stage})</span>
+                    <>
+                      <span className="text-zinc-600 dark:text-zinc-400"> ({row.stage})</span>
+                      <StageNote row={row} />
+                    </>
                   )}
                   {/* On phones the Charm column is hidden, so the charm rides under the cheese. */}
                   {row.charm && (

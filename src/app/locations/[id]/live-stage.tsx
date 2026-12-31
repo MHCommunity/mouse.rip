@@ -99,3 +99,14 @@ export function LiveStageNote({ stages }: { stages: string[] }) {
     </p>
   );
 }
+
+/** "Running now" beside a stage group's heading, once the timer shows one of its stages is running. */
+export function LiveStageTag({ stages }: { stages: string[] }) {
+  const live = useContext(LiveStageContext);
+  if (!live || !stages.includes(live)) return null;
+  return (
+    <span className="inline-flex rounded-md bg-(--blush) px-1.5 py-0.5 text-xs font-medium text-(--plum)">
+      Running now
+    </span>
+  );
+}

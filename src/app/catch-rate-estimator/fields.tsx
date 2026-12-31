@@ -36,6 +36,7 @@ import { StatIcon, type Stat } from '@/components/trap-stat';
 import { itemImageUrl, locationImageUrl, mouseImageUrl } from '@/lib/image-urls';
 import { hintClasses, labelClasses } from '@/components/field-guide/calculator';
 import { powerTypeLabel } from '@/lib/power-types';
+import { sortStages } from '@/lib/location-stages';
 import { checkboxClasses } from '@/components/ui/checkbox-classes';
 
 export const cardClasses =
@@ -125,7 +126,9 @@ function stageOptions(catalog: Catalog, location: string) {
     if (pop.sample > (samples.get(key)?.sample ?? -1)) samples.set(key, pop);
   }
   const used = new Set<string>();
-  return stagesFor(catalog, location).map((value) => {
+  // Game order rather than the data order.
+  const ordered = sortStages(catalog.locationName.get(location) ?? location, stagesFor(catalog, location));
+  return ordered.map((value) => {
     const mice = samples.get(value)?.mice.toSorted((a, b) => b.rate - a.rate) ?? [];
     const mouse = mice.find((m) => !used.has(m.type)) ?? mice[0];
     if (mouse) used.add(mouse.type);
