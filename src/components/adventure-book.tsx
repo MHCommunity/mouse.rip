@@ -1,5 +1,5 @@
 import { type Adventure, type titleAchievement } from '@/lib/adventures';
-import { itemImageUrl, locationMapImageUrl, mouseImageUrl, titleImageUrl } from '@/lib/image-urls';
+import { itemImageUrl, locationMapImageUrl, mouseImageUrl } from '@/lib/image-urls';
 import { itemPath } from '@/lib/crafting';
 import { mouseSlug } from '@/lib/game-data';
 import { formatNumber } from '@/utils';
@@ -7,7 +7,7 @@ import { GameImage } from './game-image';
 import { Link } from './site-link';
 import { SectionHeading } from './section-heading';
 
-function adventureArt({ item, places, mice }: Adventure) {
+export function adventureArt({ item, places, mice }: Adventure) {
   if (mice.length) return mouseImageUrl(mice[0].type);
   const map = places.map((p) => p.slug && locationMapImageUrl(p.slug)).findLast(Boolean);
   return map ?? itemImageUrl(item.type);
@@ -49,54 +49,6 @@ export function AdventureLinks({ entries, showRank = false }: { entries: Adventu
     </ul>
   );
 }
-export function AdventureBook({ entries }: { entries: Adventure[] }) {
-  const current = entries.filter((e) => !e.archived);
-  const past = entries.filter((e) => e.archived);
-  const groups = Object.values(Object.groupBy(current, (e) => e.rank.id)).filter((g) => g !== undefined);
-  return (
-    <>
-      <nav className="mt-5 mb-6 flex flex-wrap gap-2" aria-label="Adventures by rank">
-        {groups.map(([{ rank }]) => (
-          <a className="pill-link" key={rank.id} href={'#' + rank.id}>
-            {rank.name}
-          </a>
-        ))}
-        {past.length > 0 && (
-          <a href="#past-adventures" className="pill-link">
-            Past adventures
-          </a>
-        )}
-      </nav>
-      {groups.map((group) => {
-        const { rank } = group[0];
-        return (
-          <section
-            key={rank.id}
-            className="grid items-start border-t border-(--line) py-1 lg:grid-cols-[minmax(0,26%)_1fr] lg:gap-5"
-          >
-            <SectionHeading id={rank.id} className="pt-4 text-balance">
-              <Link
-                href={'/titles#' + rank.id}
-                className="inline-flex max-w-full items-center gap-2 text-xl hover:underline"
-              >
-                <GameImage src={titleImageUrl(rank.id)} width={32} height={32} className="size-8 shrink-0" />
-                <span className="wrap-anywhere">{rank.name.replace('/', '/\u200b')}</span>
-              </Link>
-            </SectionHeading>
-            <AdventureLinks entries={group} />
-          </section>
-        );
-      })}
-      {past.length > 0 && (
-        <section className="mt-10 space-y-4">
-          <SectionHeading id="past-adventures">Past adventures</SectionHeading>
-          <AdventureLinks entries={past} />
-        </section>
-      )}
-    </>
-  );
-}
-
 export function AdventureDetails({ entry }: { entry: Adventure }) {
   const { places, mice } = entry;
   return (

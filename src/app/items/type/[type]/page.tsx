@@ -5,7 +5,8 @@ import { CheeseIcon } from '@/components/game-icons';
 import { PageHeader } from '@/components/page-header';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { adventures } from '@/lib/adventures';
-import { AdventureBook } from '@/components/adventure-book';
+import { AdventureList } from './adventure-list';
+import { adventureArt } from '@/components/adventure-book';
 import { JsonLd } from '@/components/json-ld';
 import { Heading } from '@/components/heading';
 import { GameImage } from '@/components/game-image';
@@ -151,15 +152,29 @@ export default async function ItemTypePage({ params }: { params: Promise<{ type:
       )}
       {table ??
         (book.length ? (
-          <>
-            <AdventureBook entries={book} />
-            {others.length > 0 && (
-              <>
-                <h2 className="mt-8 section-title">Other adventures</h2>
-                <CategoryList label="Other adventures" groups={categoryGroups(type, others)} />
-              </>
-            )}
-          </>
+          <AdventureList
+            rows={[
+              ...book.map((entry) => ({
+                name: entry.item.name,
+                slug: itemSlug(entry.item.type),
+                art: adventureArt(entry),
+                group: entry.archived ? 'past-adventures' : entry.rank.id,
+                label: entry.archived ? 'Past adventures' : entry.rank.name,
+                places: entry.places,
+                mice: entry.mice.map((m) => m.name),
+                past: entry.archived ? [entry.rank.name, entry.year].filter(Boolean).join(', ') : undefined,
+              })),
+              ...others.map((item) => ({
+                name: itemDisplayName(item),
+                slug: itemSlug(item.type),
+                art: itemImageUrl(item.type),
+                group: 'other-adventures',
+                label: 'Other adventures',
+                places: [],
+                mice: [],
+              })),
+            ]}
+          />
         ) : (
           <CategoryList label={label} groups={categoryGroups(type, items)} />
         ))}

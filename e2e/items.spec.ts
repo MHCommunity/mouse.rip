@@ -73,6 +73,31 @@ test('potions can be found by what they make', async ({ page }) => {
   await expect(page.locator('main a[href="/items/runic-cheese-potion"]')).toContainText('Makes Runic Cheese');
 });
 
+test('adventure search keeps the rank across screen sizes and links to the hunt', async ({ page }) => {
+  await page.goto('/items/type/adventure');
+  await hydrated(page);
+  await page
+    .getByRole('group', { name: 'Adventures by rank' })
+    .getByRole('button', { name: /Legendary/ })
+    .click();
+  const search = page.getByRole('searchbox', { name: /Search adventures/ });
+  await search.fill('Acolyte Mouse');
+  await expect(page.locator('main a[href="/locations/acolyte-realm"]')).toHaveText('Acolyte Realm');
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.reload();
+  const select = page.getByRole('combobox', { name: 'Adventure rank' });
+  await expect(select).toHaveValue('legendary');
+  await expect(search).toHaveValue('Acolyte Mouse');
+  await expect(page.locator('main a[href="/items/catch-acolyte-adv"]')).toBeVisible();
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await search.fill('Forbidden Grove');
+  await expect(page.locator('main a[href="/items/catch-acolyte-adv"]')).toBeVisible();
+  await search.clear();
+  await select.selectOption('past-adventures');
+  await expect(page.locator('#past-adventures')).toBeVisible();
+  await expect(page.locator('#legendary')).toHaveCount(0);
+});
+
 test('a price shows its trend while the item is trading', async ({ page }) => {
   const data = marketHistory(114);
   data.market_data.unshift(marketHistory(114, 90).market_data.at(-1)!);
