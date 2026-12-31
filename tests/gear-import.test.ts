@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 
 import raw from '@/data/generated/catch-rate.json';
 import { buildCatalog, type RawCatchRateData } from '@/lib/catch-rate/data';
-import { csvRows, parseGearLink, parseInventoryExport, readGearText } from '@/lib/upgrade-gear-import';
+import { csvRows, parseGearLink, parseInventoryExport, readGearText } from '@/lib/gear-import';
 
 const catalog = buildCatalog(raw as unknown as RawCatchRateData);
 const none = { weapons: [], bases: [], charms: [] };

@@ -7,7 +7,7 @@ import { itemImageUrl } from '@/lib/image-urls';
 import type { Catalog } from '@/lib/catch-rate/data';
 import type { OwnedItems } from '@/lib/catch-rate/camp';
 import type { Setup } from '@/lib/catch-rate/engine';
-import { MAX_GEAR_TEXT, readGearText } from '@/lib/upgrade-gear-import';
+import { MAX_GEAR_TEXT, readGearText } from '@/lib/gear-import';
 import { InventoryFile } from '@/components/field-guide/inventory-file';
 import { formatCount } from '@/utils';
 import actions from '@/components/field-guide/actions.module.css';

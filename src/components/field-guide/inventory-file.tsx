@@ -1,13 +1,10 @@
 'use client';
 import { useState } from 'react';
 
-import { MAX_GEAR_TEXT } from '@/lib/upgrade-gear-import';
+import { MAX_GEAR_TEXT } from '@/lib/gear-import';
 import actions from './actions.module.css';
 
-/**
- * A button to open MouseHunt Improved's Inventory export from disk, for Best Setup and the upgrade planner. The file
- * is read in the browser and never sent anywhere.
- */
+/** Read a MouseHunt Improved inventory export locally in the browser. */
 export function InventoryFile({ onText }: { onText: (text: string, name: string) => void }) {
   const [error, setError] = useState('');
   return (

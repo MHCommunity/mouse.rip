@@ -1,5 +1,5 @@
 /**
- * Owned gear from what a hunter can copy out of MouseHunt Improved, for Best Setup and the upgrade planner.
+ * Import owned gear into Best Setup.
  *
  * Three things can be pasted: MouseHunt Improved's Inventory export (Kingdom menu, Export Data, as JSON or CSV), the
  * Best Setup link its "Compare my gear" button opens, or a plain list of names. The first two list everything the
@@ -11,7 +11,7 @@ import type { OwnedItems } from './catch-rate/camp';
 import type { Catalog, Item } from './catch-rate/data';
 import { parseGearList } from './catch-rate/gear-list';
 
-/** The longest paste either tool reads. A veteran's whole inventory export is a few hundred kilobytes. */
+/** A veteran's whole inventory export is a few hundred kilobytes. */
 export const MAX_GEAR_TEXT = 2_000_000;
 
 /** The export's classification for each list a hunter owns. */
