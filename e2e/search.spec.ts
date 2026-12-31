@@ -14,6 +14,21 @@ test('the search box finds a mouse and opens its page', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Glazy/);
 });
 
+test.describe('touch search', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test('tapping search focuses the open list without a second tap', async ({ page }) => {
+    await page.goto('/');
+    await hydrated(page);
+    await page.getByRole('searchbox').tap();
+    const box = page.getByRole('combobox');
+    await expect(box).toBeFocused();
+    await expect(box).toHaveAttribute('aria-expanded', 'true');
+    await page.keyboard.type('glazy');
+    await expect(page.getByRole('option').first()).toContainText('Glazy Mouse');
+  });
+});
+
 test('search copes with typos and everyday words', async ({ page }) => {
   await page.goto('/');
   await hydrated(page);

@@ -207,7 +207,21 @@ export function SearchDialog({
   const trimmed = debouncedQuery.trim();
 
   return (
-    <Dialog initialFocus={inputRef} open={open} onClose={dismiss} aria-label="Search" className="relative z-50">
+    <Dialog
+      initialFocus={inputRef}
+      open={open}
+      onClose={dismiss}
+      aria-label="Search"
+      className="relative z-50"
+      onFocus={(event) => {
+        // On touch devices Headless UI focuses the dialog itself instead of the search field.
+        const dialog = event.currentTarget;
+        if (event.target === dialog)
+          requestAnimationFrame(() => {
+            if (document.activeElement === dialog) inputRef.current?.focus();
+          });
+      }}
+    >
       <DialogBackdrop
         transition
         className="fixed inset-0 bg-(--overlay-scrim) backdrop-blur-xs transition-opacity data-closed:opacity-0 data-enter:duration-200 data-enter:ease-out data-leave:duration-150 data-leave:ease-in"
