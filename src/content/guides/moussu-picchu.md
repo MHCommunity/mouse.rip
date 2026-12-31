@@ -6,7 +6,7 @@
 4. Craft [Dragonvine Cheese](/items/dragonvine-cheese) and hunt it with Draconic to raise both sides at once.
 5. At 100% wind and 100% rain, [Ful'Mina the Mountain Queen](/mice/ful-mina-mountain-queen) is the only mouse. Hunt her for [Dragon Scales](/items/dragon-scale-crafting-item).
 
-The [Moussu Picchu calculator](/moussu-picchu-calculator) plans a whole run from your traps: how many hunts, potions, vines, and Dragonvine Cheese it takes to reach the top and collect the scales you want.
+The [Moussu Picchu calculator](/moussu-picchu-calculator) estimates the hunts, potions, vines, and Dragonvine Cheese your traps need to reach your Dragon Scale target.
 
 ## Getting in
 
@@ -16,7 +16,7 @@ To enter [Moussu Picchu](/locations/moussu-picchu), you need the Grand Duke or G
 - [Climbing Boots of Fealty](/items/moussu-picchu-fealty-stat-item), from the [Paladin Weapon Master](/mice/manaforge-weapon-master)
 - [Climbing Vine of Scholars](/items/moussu-picchu-scholar-stat-item), from the [Soul Binder](/mice/soul-binder)
 
-Take all three and 50,000 gold to the [Labyrinth](/locations/labyrinth) or Zokor cartographer for the route. After that you can travel to and from Moussu Picchu whenever you like.
+Take all three and 50,000 gold to the [Labyrinth](/locations/labyrinth) or Zokor cartographer for the route.
 
 ## How the weather works
 
@@ -42,15 +42,13 @@ How intensity moves, per hunt:
 - A miss lowers both sides by 2%. The bosses cost more: missing the [Wind Warrior](/mice/wind-warrior) takes 10% off wind, missing the [Rainmancer](/mice/rainmancer) takes 10% off rain, and missing Ful'Mina takes 15% off both.
 - A hunt that attracts nothing lowers both sides by 3%.
 
-So the side you aren't raising falls 2% or 3% every hunt.
-
 At 3% a catch, Low takes 12 catches, Medium 15 more, and High another 7, so a climb from 0% to 100% with no misses is 34 catches. Every miss lowers the side again, and the mice get harder to catch as you go up, so plan on more.
 
 The Fire Bowl in the middle of the HUD stops intensity from falling while it's lit. It uses one [Fire Bowl Fuel](/items/tiki-fuel-stat-item) per hunt. Fuel drops from the [Homeopathic Apothecary](/mice/homeopathic-apothecary) (every catch), the [Windy Farmer](/mice/wind-harvester), the [Cloud Collector](/mice/cloud-collector), the Wind Warrior, and the Rainmancer, and the General Store sells it for 800 gold and 4 Dragon Scales each. It's also tradable on the Marketplace. Use it to hold one side at 100% while you raise the other, or to protect your climb on Dragonvine.
 
 With Dragonvine armed, the lower of the two weather meters sets the Storm Dragon level. If wind is at 100% and rain is Low, you only see the Low dragons.
 
-> Each meter on the HUD shows its percentage and level, with an arrow for whether a catch on the cheese you have armed will raise or lower it.
+> Each meter shows its percentage and level. The arrow shows how a catch with your current cheese affects it.
 
 ## The mice
 
@@ -161,7 +159,7 @@ The Charm Shoppe also sells the [Nightshade Farming Charm](/items/nightshade-boo
 
 Don't start the climb to Ful'Mina without enough Dragonvine to finish it. If you run out partway, wind and rain both fall while you collect more.
 
-This is the route the [Moussu Picchu calculator](/moussu-picchu-calculator) plans, from chro's community spreadsheet:
+The [Moussu Picchu calculator](/moussu-picchu-calculator) follows chro's spreadsheet.
 
 1. Hunt Glowing Gruyere for all the potions you'll need, and convert them.
 2. Climb the side your traps handle better, collecting its vine.
@@ -173,7 +171,7 @@ This is the route the [Moussu Picchu calculator](/moussu-picchu-calculator) plan
 Silvermane's alternatives:
 
 - Stay at 100% on one side for vines. At 100%, only the Wind Warrior or Rainmancer shows up, and each drops three to four vines. A miss lowers the side by 10%, and four catches bring it back to 100%. This needs no trap changes and no fuel.
-- Keep both sides near 90%. Get both sides to about 90% (using fuel to hold one while you raise the other), then alternate: two hunts of Rainy Cheese with your Shadow trap, then two of Windy Cheese with your Arcane trap. You collect high-level vines on both sides without either falling far, but it means a trap change every two hunts.
+- Use fuel to bring both sides to about 90%. Alternate two hunts on Rainy Cheese with Shadow and two on Windy Cheese with Arcane. This keeps both sides high for vines, but you need to switch traps every two hunts.
 
 Some Storm Dragons only show up in a Low storm. If you want a Silver (or better) crown on the Thunder Strike or Violet Stormchild, catch them before you climb, or hold the level with a Storm Condenser or Chrome Stormcaster Base.
 

@@ -9,13 +9,13 @@
 
 ## Getting in
 
-Bristle Woods Rift needs the Grand Duke or Grand Duchess title and the [Rift Detector](/items/rift-detector-map-piece), which the [Living Garden](/locations/living-garden) Cartographer sells for 120,000 gold and 5 [Dol Essence](/items/essence-d-crafting-item). You arrive at the Entrance, where a single portal leads to the Gearworks. From there you travel through portals from chamber to chamber until you reach the Acolyte Chamber, and catching the Absolute Acolyte sends you back to the Entrance to start again.
+Bristle Woods Rift needs the Grand Duke or Grand Duchess title and the [Rift Detector](/items/rift-detector-map-piece), which the [Living Garden](/locations/living-garden) Cartographer sells for 120,000 gold and 5 [Dol Essence](/items/essence-d-crafting-item). Follow the portal from the Entrance to the Gearworks, then take portals to the Acolyte Chamber. Catching the Absolute Acolyte returns you to the Entrance.
 
 For the Rift areas before this one, see the [Rift progression guide](/guides/rift-progression).
 
 ## Traps and setup
 
-Every mouse here is a Rift mouse, so arm a Rift trap. The location's highest minlucks with Rift power are the Absolute Acolyte at 124, the [Portal Pursuer](/mice/rift-stalker) at 100, the Portal Paladin at 64, the [Timeless Lich](/mice/rift-lich) at 50, the [Timeslither Pythoness](/mice/rift-gorgon) at 48, and the [Carrion Medium](/mice/rift-wight) at 46. No Rift setup reaches 124 luck, so power matters for the Acolyte. Check your numbers in the [catch rate estimator](/catch-rate-estimator) and on the [minlucks](/minlucks) page.
+Arm a Rift trap. The location's highest minlucks with Rift power are the Absolute Acolyte at 124, the [Portal Pursuer](/mice/rift-stalker) at 100, the Portal Paladin at 64, the [Timeless Lich](/mice/rift-lich) at 50, the [Timeslither Pythoness](/mice/rift-gorgon) at 48, and the [Carrion Medium](/mice/rift-wight) at 46. No Rift setup reaches 124 luck, so power matters for the Acolyte. Check your numbers in the [catch rate estimator](/catch-rate-estimator) and on the [minlucks](/minlucks) page.
 
 Buy the [Riftstalker Codex](/items/rift-luck-codex-stat-item) from the Bristle Woods Rift shop as soon as you can: 100,000 gold and 1 [Clockwork Cog](/items/rift-clockwork-cog-stat-item). The shop only sells the Codex and its Rift charms once you own the [Null Gauntlet](/items/null-gauntlet-stat-item) from [Burroughs Rift](/locations/burroughs-rift). Owning the Codex doubles the Riftwalker set bonus, from +20% power and +5 luck to +40% power (with two Rift pieces armed) and +10 luck (with three). Arm a Rift trap, a Rift base, and a Rift charm together to get all of it.
 
@@ -51,13 +51,13 @@ Mice in the area drop both potions, and the shop sells them for sprockets. The s
 | [Clockwork Cog](/items/rift-clockwork-cog-stat-item) | 30,000 gold, 500 Tiny Sprockets | Codex, trap, base, and Timesplit Runes |
 | [Timesplit Rune](/items/temporal-rune-stat-item) | 50,000 gold, 50 Clockwork Cogs | Trap, base, and Timesplit Charm |
 
-Timesplit Runes are also tradable on the Marketplace and come in the Acolyte's boxes (see below).
+Timesplit Runes are also tradable on the Marketplace and come in the Acolyte's boxes.
 
-Using a potion also costs the gold in the list above, so a shop-bought Ancient String Cheese Potion used on Brie String Cheese costs 2,000 gold and 30 Tiny Sprockets in all.
+Buying an Ancient String Cheese Potion and using it on Brie String Cheese costs 2,000 gold and 30 Tiny Sprockets in total.
 
 ### The way into Valour Rift
 
-The shop also sells the way into [Valour Rift](/locations/valour-rift), which needs the Archduke or Archduchess title:
+You need Archduke or Archduchess to enter [Valour Rift](/locations/valour-rift).
 
 1. Buy the [Rift Chronometer](/items/rift-chronometer-stat-item) for 200,000 gold, a [Raw Rift Crystal](/items/raw-rift-crystal-stat-item), a [Battery Fragment](/items/rift-battery-piece-crafting-item), and 100 Tiny Sprockets. You need the Null Gauntlet to buy it.
 2. With the Chronometer, buy the [Valour Rift Map Piece](/items/rift-valour-map-piece) for 2,000 [Rift Distortion](/items/rift-temporal-distortion-stat-item).
@@ -67,8 +67,6 @@ The [Valour Rift guide](/guides/valour-rift) picks up from there.
 ## How the chambers work
 
 Each chamber has a loot counter. It starts full and drops as you collect Rift loot there. When it reaches zero, new portals open and you choose where to go next. Only Rift loot counts: theme scraps, treasure map clues, and other non-Rift drops don't move the counter, and spending loot doesn't put it back.
-
-Every run starts in the Gearworks.
 
 | Group | Chamber | Loot needed |
 | --- | --- | --- |
@@ -106,7 +104,7 @@ Each hunt drops the temperature by 2 degrees, and the curse sets in at -30, so y
 
 ### Ingress Chamber
 
-Clearing it gives you a fourth portal each time portals appear, which helps when you're looking for a particular chamber. To avoid the curse, catch three [Portal Pursuers](/mice/rift-stalker) while you're there. If you don't, the Portal Pursuer follows you into every chamber, taking up hunts, until you find and clear a Pursuer Mousoleum. Enter it if you're confident of catching the three, and skip it if not.
+Clear this chamber for a fourth portal choice. To avoid the curse, catch three [Portal Pursuers](/mice/rift-stalker) while you're there. If you don't, the Portal Pursuer follows you into every chamber, taking up hunts, until you find and clear a Pursuer Mousoleum. Skip this chamber if three catches look doubtful.
 
 ## The end game
 
@@ -122,13 +120,13 @@ Every hunt in the Acolyte Chamber costs one Time Sand. You can retreat whenever 
 
 1. Charge the Obelisk to 100 with the Rift loot you collect. Until it's full, the Time Sand each hunt costs you goes to the Acolyte, so his sand grows by one every hunt. [Quantum Quartz](/items/rift-quantum-quartz-stat-item) and a vacuum charm speed this up, since their extra loot counts.
 2. Once the Obelisk is charged, each catch takes away one of the Acolyte's sand. Every hunt still costs one of yours.
-3. When his sand is gone, catch him. A [Rift Antiskele Charm](/items/rift-anti-skele-trinket) makes him show up more often, and a wealth charm such as the [Wealth Charm](/items/gold-bonus-trinket) adds to his 300,000 gold.
+3. When his sand is gone, catch him. A [Rift Antiskele Charm](/items/rift-anti-skele-trinket) makes him show up more often, and the [Wealth Charm](/items/gold-bonus-trinket) adds to his 300,000 gold.
 
-Silvermane's advice was to go in with at least 40 Time Sand and 50 Runic String Cheese, with the Guard Barracks cleared; charging usually took him 14 to 22 hunts. For numbers that fit your own trap, use the [Bristle Woods Rift sand calculator](/bristle-woods-sand-calculator): it works out the hunts and sand to charge, drain, and catch with your setup, for one run or for every run up to a box tier.
+Silvermane recommends at least 40 Time Sand and 50 Runic String Cheese, after clearing the Guard Barracks. Charging usually took him 14 to 22 hunts. The [Bristle Woods Rift sand calculator](/bristle-woods-sand-calculator) estimates hunts and sand for your setup, from one run up to a box tier.
 
 ### Acolyte boxes
 
-Every Absolute Acolyte catch drops a box, and which box depends on how many times you've caught him:
+Your Absolute Acolyte catch count determines which box he drops.
 
 | Catches | Box | What's inside |
 | --- | --- | --- |

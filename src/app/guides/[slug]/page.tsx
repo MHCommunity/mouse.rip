@@ -89,7 +89,7 @@ export default async function Guide({ params }: { params: Promise<{ slug: string
         }}
       />
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Guides', href: '/guides' }, { name: guide.name }]} />
-      <PageHeader title={guide.name} description={guide.description} icon={AcademicCapIcon} />
+      <PageHeader title={guide.name} icon={AcademicCapIcon} />
 
       {sections.length > 0 && (
         <nav aria-labelledby="contents-heading" className={`mb-8 p-4 ${HEADLINE_PANEL}`}>

@@ -2,7 +2,7 @@ Hunters call the [Labyrinth](/locations/labyrinth) and [Zokor](/locations/zokor)
 
 To get in, you need the Duke or Duchess title and the [Labyrinth Key](/items/labyrinth-map-piece), which the [Fungal Cavern](/locations/fungal-cavern) shop sells for 30,000 gold and 1 [Crystal Crucible](/items/crystal-crucible-crafting-item).
 
-> If [Glowing Gruyere Cheese](/items/glowing-gruyere-cheese) on the Marketplace ever costs as much as [SUPER|brie+](/items/super-brie-cheese) or more, go back to the older ways of collecting Nightshade and craft your own Glowing Gruyere before you start here.
+> If [Glowing Gruyere Cheese](/items/glowing-gruyere-cheese) on the Marketplace costs as much as [SUPER|brie+](/items/super-brie-cheese) or more, collect Nightshade and craft your own before you start.
 
 ## Gear to buy, in order
 
@@ -10,8 +10,8 @@ To get in, you need the Duke or Duchess title and the [Labyrinth Key](/items/lab
 - [Endless Labyrinth Trap](/items/endless-labyrinth-weapon)
 - [Infinite Labyrinth Trap](/items/infinite-labyrinth-weapon)
 - [Event Horizon Trap](/items/event-horizon-weapon)
-- [Temporal Turbine](/items/temporal-turbine) *(not really needed)*
-- [Minotaur Base](/items/minotaur-base) *(not really needed)*
+- [Temporal Turbine](/items/temporal-turbine) *(optional)*
+- [Minotaur Base](/items/minotaur-base) *(optional)*
 
 What each one costs at the Labyrinth and Zokor shops:
 
@@ -71,7 +71,7 @@ Start with a Treasury run. The Treasure Room door needs between 15 and 49 Treasu
 
 ### Later runs
 
-Once you have the [Labyrinth Base](/items/labyrinth-base), start working toward the [Endless Labyrinth Trap](/items/endless-labyrinth-weapon). Using the Laby Base in hallways gives you a chance to block Dead End Clues when you miss. From here, you want to finish one Fealty, one Tech, and one Scholar run for the [Moussu Picchu](/locations/moussu-picchu) map piece, and gather the materials for Endless Labyrinth Trap, [Infinite Labyrinth Trap](/items/infinite-labyrinth-weapon), and [Event Horizon Trap](/items/event-horizon-weapon).
+Once you have the [Labyrinth Base](/items/labyrinth-base), aim for the [Endless Labyrinth Trap](/items/endless-labyrinth-weapon). The base can block Dead End Clues on a miss. Finish one Fealty, one Tech, and one Scholar run for the [Moussu Picchu](/locations/moussu-picchu) map piece, and gather the materials for Endless Labyrinth Trap, [Infinite Labyrinth Trap](/items/infinite-labyrinth-weapon), and [Event Horizon Trap](/items/event-horizon-weapon).
 
 1. Pick your target district hallway, arm [Glowing Gruyere Cheese](/items/glowing-gruyere-cheese), and hunt for clue-dropping mice.
 2. Keep taking hallways of that same district until you reach 15 district clues (hold off on [Lantern Oil](/items/labyrinth-lantern-fuel) unless you have plenty to spare).
@@ -160,7 +160,7 @@ The Decrepit Tentacle Terror can also be caught with Shadow (minluck 80). Check 
 
 Get the [Infinite Labyrinth Trap](/items/infinite-labyrinth-weapon) next. [Floating Islands](/locations/floating-islands) will still be hard, but every later Labykor run has fewer misses.
 
-After that, buy the [Event Horizon Trap](/items/event-horizon-weapon) so you can hunt Arcane Islands in Floating Islands until you unlock the first Floating Islands Arcane trap. You *can* finish the Floating Islands adventure with a [Droid Archmagus Trap](/items/droid-archmagus-weapon), though it's best to avoid Arcane Islands until you have a proper Arcane upgrade.
+Buy the [Event Horizon Trap](/items/event-horizon-weapon) for Arcane Islands until you unlock a stronger trap there. You can finish Floating Islands with a [Droid Archmagus Trap](/items/droid-archmagus-weapon), but avoid Arcane Islands until you upgrade.
 
 ## Optional late-game gear
 
@@ -169,7 +169,7 @@ After that, buy the [Event Horizon Trap](/items/event-horizon-weapon) so you can
 
 ## Late in a run
 
-- Change to your strongest base when you're sure you're in your last hallway. Dead End Clues don't matter once you're exiting, so use the setup with the highest catch rate.
+- Use your best catch rate setup in the last hallway. Dead End Clues no longer matter.
 - If you're at 99 total clues with a few steps left and still short of 80 district clues, arm a non-Forgotten trap and [Compass Magnet Charms](/items/compass-magnet-trinket) to get another hallway. It costs charms, but it lets you finish the run with 80 district clues.
 - Reach 15 clues as fast as you can so your district (or Treasury) doors show up more often at intersections. Using [Glowing Gruyere Cheese](/items/glowing-gruyere-cheese) (and [Lantern Oil](/items/labyrinth-lantern-fuel) in the second hallway if needed) helps get past the slow first Plain hallway.
 - Save your Shuffler's Cubes until near the end of a run. Early on, it's usually better to take an off-district hallway and clear the stray clues with Compass Magnets.

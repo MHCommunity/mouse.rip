@@ -1,10 +1,10 @@
 If you skipped anything before Baron, catch up first with the [MouseHunt Essentials Guide](https://guide.mouse.rip/). You can ask questions on [Discord](https://discord.gg/mousehunt).
 
-This goes alongside the [Trap and base progression guide](/guides/trap-progression) (your Limited Edition traps may let you skip a few steps) and the printable [Baron to Viceroy progression checklist](/guides/progression-checklist).
+Compare your Limited Edition traps with the [Trap and base progression guide](/guides/trap-progression) to see which upgrades you can skip. Track your progress on the printable [Baron to Viceroy progression checklist](/guides/progression-checklist).
 
 ## Baron
 
-- When you reach Baron, travel to **[Fort Rox](/locations/fort-rox)**. Use [ACRONYM](/items/acronym-weapon) all the way through, or [Clockapult](/items/clockapult-of-time-weapon) during Twilight only with a Chrome or better charm. Use Crescent or Moon Cheese at night.
+- Travel to **[Fort Rox](/locations/fort-rox)**. Use [ACRONYM](/items/acronym-weapon) all the way through, or [Clockapult](/items/clockapult-of-time-weapon) during Twilight only with a Chrome or better charm. Use Crescent or Moon Cheese at night.
 - Keep running Fort Rox until you can build the **[Droid Archmagus Trap](/items/droid-archmagus-weapon)**.
 - Move to **[Fiery Warpath](/locations/fiery-warpath)**, catch the [Warmonger](/mice/desert-boss), and build **[Sphynx Wrath](/items/sphynx-weapon)**.
 - Next, travel to **[Muridae Market](/locations/muridae-market)** and rebuild the General Store, then the Charm Shoppe, then the Cartographer (or buy Artisan charms with King's Credits to rebuild the Cartographer right away).
@@ -15,7 +15,7 @@ This goes alongside the [Trap and base progression guide](/guides/trap-progressi
 
 If you haven't reached Count after all that, you can stay in Fort Rox for the [Meteor Prison Core Trap](/items/meteor-prison-core-weapon) (optional), finish rebuilding whatever's left in Muridae Market, or collect extra Living Garden essence so you're ready for the [Living Base](/items/living-base) later.
 
-Before you reach Count, buy the [Queso Dowsing Rod](/items/queso-canyon-map-piece), Droid Archmagus Trap, Interdimensional Crossbow, and Rift Detector. Save as much [SUPER|brie+](/items/super-brie-cheese) as you can for Count.
+Buy the [Queso Dowsing Rod](/items/queso-canyon-map-piece) before Count and save as much [SUPER|brie+](/items/super-brie-cheese) as you can.
 
 ## Count
 
@@ -31,7 +31,7 @@ Before you reach Count, buy the [Queso Dowsing Rod](/items/queso-canyon-map-piec
 - Catch the [Goliath Field Mouse](/mice/rift-field) and buy the **[Crystal Tower](/items/crystal-tower-weapon)**.
 - Snipe and leech until you rank up, or finish the [Sunken City](/guides/sunken-city) adventure.
 
-Before you reach Duke, buy the Overgrown Ember Stone Base, Blazing Ember Spear Trap, Queso Fount Trap, Crystal Tower, and [Fungal Cavern Map Piece](/items/fungal-cavern-map-piece). Save these for Duke: Cherry, Gnarled, and Stagnant Charms, Super Rift Vacuum Charms, [Glowing Gruyere Cheese](/items/glowing-gruyere-cheese), [Forgotten Charms](/items/forgotten-trinket), King's Credits, [Essence of Destruction](/items/essence-of-destruction-crafting-item), and [Enigmatic Core](/items/enigmatic-core-crafting-item).
+Before Duke, buy the [Fungal Cavern Map Piece](/items/fungal-cavern-map-piece). Save Cherry, Gnarled, and Stagnant Charms, Super Rift Vacuum Charms, [Glowing Gruyere Cheese](/items/glowing-gruyere-cheese), [Forgotten Charms](/items/forgotten-trinket), King's Credits, [Essence of Destruction](/items/essence-of-destruction-crafting-item), and [Enigmatic Core](/items/enigmatic-core-crafting-item).
 
 ## Duke
 
@@ -45,7 +45,7 @@ Before you reach Duke, buy the Overgrown Ember Stone Base, Blazing Ember Spear T
 - *(Optional)* Do one Fealty run to build the [Temporal Turbine](/items/temporal-turbine). *(Most hunters skip this because of the cost.)*
 - *(Optional)* Hunt in [Burroughs Rift](/guides/rift-progression#burroughs-rift) for 50 Rift Circuitry to buy the [Multi-Crystal Laser](/items/multi-crystal-laser-weapon).
 
-Before you reach Grand Duke, buy the Fracture Base (and the Fissure Base, if you want the Clockwork Base), Null Gauntlet, Event Horizon Trap, and [Moussu Picchu Climbing Route](/items/moussu-picchu-map-piece). Save these for Grand Duke: 3× Ful'Mina's Tooth, Chrome Storm Wrought Ballista Upgrade Kit, [Quantum Quartz](/items/rift-quantum-quartz-stat-item), Portal Scramblers, Portal Rekindling Keys, Enerchi Charms, [Ancient String Cheese](/items/ancient-string-cheese), and [Fire Bowl Fuel](/items/tiki-fuel-stat-item).
+Before Grand Duke, buy the [Moussu Picchu Climbing Route](/items/moussu-picchu-map-piece). Save 3× Ful'Mina's Tooth, Chrome Storm Wrought Ballista Upgrade Kit, [Quantum Quartz](/items/rift-quantum-quartz-stat-item), Portal Scramblers, Portal Rekindling Keys, Enerchi Charms, [Ancient String Cheese](/items/ancient-string-cheese), and [Fire Bowl Fuel](/items/tiki-fuel-stat-item).
 
 ## Grand Duke
 
@@ -63,7 +63,7 @@ Before you reach Grand Duke, buy the Fracture Base (and the Fissure Base, if you
 
 In whatever order you prefer: collect 36,400,000 gold, 50 Clockwork Cogs, and 10 Timesplit Runes in Bristle Woods Rift for the **[Timesplit Dissonance Trap](/items/temporal-dissonance-weapon)** (the shop sells runes for 50 cogs each); buy the **[Living Base](/items/living-base)** in [Gnawnia Rift](/locations/gnawnia-rift); finish the [Twisted Carmine](/mice/twisted-carmine) adventure with the Living Base; collect or buy Gauntlet potions to finish the [King's Gauntlet](/locations/kings-gauntlet) adventure; and finish repairing the remaining batteries until you reach Archduke.
 
-Before you reach Archduke, buy the Chrome Storm Wrought Ballista Trap, Riftstalker Codex, Attuned Enerchi Induction Base, and MYNORCA. Save these for Archduke: [Champion's Fire](/items/rift-gauntlet-fuel-stat-item), [Gauntlet String Cheese](/items/gauntlet-string-cheese), Cyclone Stones, and [Bottled Wind](/items/bottled-wind-stat-item).
+Save [Champion's Fire](/items/rift-gauntlet-fuel-stat-item), [Gauntlet String Cheese](/items/gauntlet-string-cheese), Cyclone Stones, and [Bottled Wind](/items/bottled-wind-stat-item) for Archduke.
 
 ## Archduke
 

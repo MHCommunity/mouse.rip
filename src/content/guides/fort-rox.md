@@ -15,16 +15,14 @@
 
 During the day, hunt miners with a Law trap for [Meteorite Pieces](/items/meteorite-piece-craft-item). When you're ready, click **Defend Fort** to start the night. Night mice attack your wall, and every hunt that doesn't catch its mouse damages it. If you last 130 hunts you reach Dawn, where the [Monster of the Meteor](/mice/monster-of-the-meteor) waits. If the wall falls first, you're sent back to the day with a broken wall.
 
-You can retreat from the night whenever you like, but retreating gives up the night's progress: you go back to the day, and the wall keeps whatever health it had. Travelling elsewhere and coming back costs you nothing.
-
-The area uses five currencies:
+You can retreat anytime. You'll return to day with your remaining wall health and lose the night's progress. Travelling elsewhere and back preserves your progress.
 
 - Meteorite Pieces repair the wall (one piece per point of health) and craft the night cheeses. Day mice drop them, and so does almost everything else here. If you run short, the [King's Arms](/locations/kings-arms) shop sells them for one [King's Credit](/items/prize-credit-stat-item) each.
 - [Howlite](/items/howlite-stat-item) and [Bloodstone](/items/blood-stone-stat-item) pay for fort upgrades and the area's traps. Night mice drop them, Howlite mostly in the early phases and Bloodstone mostly from Midnight on, and so does the Monster of the Meteor at Dawn.
 - [Tower Mana](/items/fort-rox-tower-mana-stat-item) powers the Mage Tower.
 - [Dawn Dust](/items/dawn-dust-stat-item) drops only at Dawn and buys the parts for two of the area's traps, the Heart of the Meteor's cheese and portal, and the rod that opens [Queso Canyon](/locations/queso-river).
 
-You need a wall to defend the fort, and the first one takes 50 Meteorite Pieces and 30,000 gold. Spend your first hunts here collecting the pieces.
+Collect 50 Meteorite Pieces and spend 30,000 gold to build your first wall.
 
 ## Cheese
 
@@ -37,7 +35,7 @@ Both night cheeses are crafted in the Fort Rox shop for 36 gold each:
 - Crescent Cheese: 3 Meteorite Pieces. The cheap choice, and what most hunters use.
 - Moon Cheese: 1 Meteorite Piece and 2 [Magic Essence](/items/magic-essence-craft-item), or buy it on the Marketplace. Moon Cheese brings in more Howlite and Bloodstone per catch in every phase, so your upgrades come sooner once you can afford it.
 
-Meteorite Pieces have to cover both your cheese and your wall repairs. Silvermane's advice still applies: put about half toward cheese and half toward repairs.
+Silvermane recommends splitting your Meteorite Pieces evenly between cheese and wall repairs.
 
 ## Upgrading the fort
 
@@ -49,8 +47,6 @@ You can only buy upgrades during the day, but you can open the upgrade panel any
 | Ballista | Basic Ballista: 1 Howlite, 30,000 gold | Silver Ballista: 20 Howlite, 45,000 gold | Sunsilver Ballista: 70 Howlite, 20 Bloodstone, 98,000 gold | |
 | Cannon | Small Cannon: 15 Howlite, 5 Bloodstone, 30,000 gold | Power Cannon: 25 Howlite, 12 Bloodstone, 45,000 gold | Energy Cannon: 40 Howlite, 50 Bloodstone, 98,000 gold | |
 | Moat | Small Moat: 5 Howlite, 30,000 gold | Big Moat: 30 Howlite, 2 Bloodstone, 45,000 gold | Silver Moat: 70 Howlite, 35 Bloodstone, 98,000 gold | |
-
-What each part does:
 
 - The Ballista works on the weremice, the Shadow-weak mice of the early night. Level 1 halves their power, level 2 adds about a 50% chance to catch one outright, and level 3 always catches the [Nightmancer Mouse](/mice/nightmancer).
 - The Cannon does the same for the Arcane-weak mice of the late night. Level 1 halves their power, level 2 adds the 50% outright catch, and level 3 always catches the [Nightfire Mouse](/mice/nightfire-wallbreak).
@@ -100,7 +96,7 @@ The Nightmancer doesn't hit the wall hard, but missing it adds 3 hunts to the ni
 
 Pitch is the one phase where the better trap isn't obvious. With a Shadow trap you risk missing the Nightfire (10 damage); with Arcane you risk missing the Nightmancer (3 more hunts). Silvermane switched to Arcane as soon as Pitch started, and that's still the usual choice, but the [Fort Rox calculator](/fort-rox-calculator) works out which of your two traps does less damage per hunt of progress in each phase.
 
-You don't have to stay for the whole night. Early on, go in, collect what Howlite you can before the wall gets low, and come back to spend it. A short night costs only a few Meteorite Pieces to repair and gets you the Basic Ballista or Small Moat sooner, which helps you last longer the next night.
+Early on, retreat with your Howlite before the wall gets low. You'll spend fewer Meteorite Pieces on repairs and get the Basic Ballista or Small Moat sooner.
 
 ## Dawn
 
@@ -145,7 +141,7 @@ Bolts and Birds are tradable, so compare the Marketplace price before you spend 
 
 Every mouse here is weak to one of three power types: Law by day, Shadow early in the night, Arcane late in the night and at Dawn. Use the [catch rate estimator](/catch-rate-estimator) with Fort Rox and your Ballista and Cannon levels set to check a setup, and [minlucks](/minlucks) to see how much luck guarantees a catch.
 
-The luck that guarantees a catch, with the Ballista and Cannon at level 1:
+These minlucks assume a level 1 Ballista and Cannon.
 
 - Day mice (Law): 19 to 54. The highest is the Meteorite Mover.
 - Weremice (Shadow): 38 to 50. The Nightmancer needs 104.
@@ -175,7 +171,7 @@ If you're coming through at Baron, the Droid Archmagus and Interdimensional Cros
 
 ## Traps you can build here
 
-Three traps are built at the Fort Rox Trapsmith from the area's loot:
+Build these at the Fort Rox Trapsmith.
 
 | Trap | Power type | Power | Luck | Cost |
 | --- | --- | --- | --- | --- |
@@ -187,14 +183,14 @@ Buying the Bird and all ten Bolts from the shop costs 1,000 Dawn Dust in total. 
 
 ## The Heart of the Meteor
 
-The [Heart of the Meteor](/mice/heart-of-the-meteor) lives inside a portal you open from Dawn. To get in:
+The [Heart of the Meteor](/mice/heart-of-the-meteor) lives inside a portal you open from Dawn.
 
 1. Get a [Fort Rox Portal Core](/items/fort-rox-portal-core-stat-item) and a [Fort Rox Portal Console](/items/fort-rox-portal-console-stat-item). Both come from Fort Rox treasure chests (about 19% each from a rare chest and about 6% from a regular one), and both are tradable. The [Fort Rox Scroll Case](/items/fort-rox-scroll-case-convertible) costs 5 Ancient Relics in the Fort Rox shop.
 2. Buy the [Fort Rox Portal Projector](/items/fort-rox-lair-key-stat-item) with both parts and 100 Dawn Dust.
 3. Craft [Sunrise Cheese](/items/fort-rox-lair-cheese) at 25 Dawn Dust each. It's the only cheese that attracts her.
 4. Reach Dawn and open the portal from the HUD.
 
-The projector is used up when the portal opens, and you can't come back in without another one, so bring all your Sunrise Cheese with you. Ten is enough: she loses power every time she's attracted, and the tenth attraction is a guaranteed catch. You can set her weakened state with the meteor width field in the [catch rate estimator](/catch-rate-estimator). Your fort's defenses do nothing inside the portal, and the Mage Tower turns off. Catching her, or retreating, returns you to Dawn with the same wall health you had when you went in, and catching her disarms your Sunrise Cheese.
+Bring 10 Sunrise Cheese. Opening the portal consumes the projector, and you'll need another to reenter. She loses power with each attraction until the tenth guarantees a catch. Set meteor width in the [catch rate estimator](/catch-rate-estimator) to match her current strength. Fort defenses have no effect here and the Mage Tower turns off. Retreating or catching her returns you to Dawn with your wall health unchanged. Catching her also disarms your Sunrise Cheese.
 
 She drops the Meteoric Core Fragments, the part for the Meteor Prison Core Trap, on your first catch: it's guaranteed until you own the fragments or the trap, so one trip is enough.
 

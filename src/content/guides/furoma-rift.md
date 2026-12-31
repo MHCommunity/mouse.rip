@@ -9,18 +9,16 @@
 
 ## Getting in
 
-[Furoma Rift](/locations/furoma-rift) needs the Grand Duke or Grand Duchess title and the [Rift Detector](/items/rift-detector-map-piece), the same map piece as the other Rifts. The [Living Garden](/locations/living-garden) Cartographer sells it for 120,000 gold and 5 [Dol Essence](/items/essence-d-crafting-item). Every mouse here is a Rift mouse, so arm a Rift trap.
+[Furoma Rift](/locations/furoma-rift) needs the Grand Duke or Grand Duchess title and the [Rift Detector](/items/rift-detector-map-piece). The [Living Garden](/locations/living-garden) Cartographer sells it for 120,000 gold and 5 [Dol Essence](/items/essence-d-crafting-item). Arm a Rift trap.
 
 ## How the area works
 
-Furoma Rift has two parts with different mice:
+- Start in the Training Grounds for Enerchi.
+- Hunt the Grand Pagoda for Battery Fragments and cheese ingredients.
 
-- The Training Grounds, where you start, and where the mice drop Enerchi.
-- The Grand Pagoda, where the mice drop Battery Fragments and the materials for the Pagoda's cheeses.
+Your Combat Droid carries your trap into the Pagoda. Choose a battery level on the HUD and spend enough Enerchi to fill every battery up to that level.
 
-You can't walk into the Pagoda. You send your Combat Droid in, and it carries your trap. To send it, choose a battery level on the HUD. Charging the Droid to that level costs all the Enerchi the batteries up to it hold, and that Enerchi becomes the Droid's charge.
-
-Every hunt in the Pagoda drains Enerchi from the highest battery that still has some. When a battery runs dry, the Droid drops to the one below, with its smaller bonus and smaller drain, and so on down to battery 1. When the last battery is empty, you're sent back to the Training Grounds. You can also recall the Droid at any time, and half of the charge it had left comes back to you as Enerchi.
+Each hunt drains the highest battery that still has charge. As batteries run dry, the Droid drops to lower levels with smaller bonuses and less drain. You return to the Training Grounds when battery 1 runs out. Recall the Droid early to recover half its remaining Enerchi.
 
 ### The batteries
 
@@ -82,8 +80,6 @@ The [Baron to Viceroy progression guide](/guides/rank-progression) suggests savi
 
 ## The Grand Pagoda
 
-Each cheese in the Pagoda attracts a different set of mice:
-
 | Cheese | Mice | Power type | Minluck | What they drop |
 | --- | --- | --- | --- | --- |
 | Any string cheese | [Wealth](/mice/rift-gold), [Raw Diamond](/mice/rift-diamond), [Shinobi](/mice/rift-ninja), [Shaolin Kung Fu](/mice/rift-kung-fu), [Wandering Monk](/mice/rift-monk), [Militant Samurai](/mice/rift-samurai) | Rift | 28 to 68 | Enerchi |
@@ -117,7 +113,7 @@ Rift Curd and Ionized Salt are sold in the Furoma Rift shop for 830 and 450 gold
 
 ### Which cheese at which battery
 
-Each hunt drains more Enerchi at the higher batteries, so use the cheese for the hardest mice while the Droid's bonus is highest. Toast's suggestion, from Nadeko's advice, which the [Furoma Rift calculator](/furoma-rift-calculator) starts from:
+Higher batteries drain faster. Hunt the toughest mice while the bonus is high. The [Furoma Rift calculator](/furoma-rift-calculator) starts with Toast's setup, based on Nadeko's advice.
 
 | Battery | Cheese |
 | --- | --- |
@@ -160,8 +156,6 @@ This follows the Grand Duke section of the [Baron to Viceroy progression guide](
 3. With battery 4 repaired, catch the Supreme Sensei for a Rift Blossom Branch and upgrade to the Attuned Enerchi Induction Base.
 4. Repair batteries 7 and 8 and buy MYNORCA, unless you already have the Multi-Crystal Laser.
 5. Keep repairing the remaining batteries alongside your other Grand Duke goals until you reach Archduke.
-
-Before you leave for Archduke, the rank guide lists the Attuned Enerchi Induction Base and MYNORCA as the gear to have from here.
 
 ## Treasure maps
 

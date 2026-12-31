@@ -29,7 +29,7 @@ Catching the Guardian, Defender, and Protector also unlocks the Havarti recipes.
 
 </div>
 
-Every one of these mice drops [Fire Salt](/items/fire-salt-craft-item), and each also has a chance to drop one of the six parts of the [Ancient Box Trap](/items/ancient-box-trap-weapon). The Trapsmith here sells the trap for those six parts, three Ancient Blueprint Pieces, and 158,175 gold.
+All six mice drop [Fire Salt](/items/fire-salt-craft-item) and can drop a part of the [Ancient Box Trap](/items/ancient-box-trap-weapon). The Trapsmith here sells the trap for all six parts, three Ancient Blueprint Pieces, and 158,175 gold.
 
 ## Shadow setup
 
@@ -44,7 +44,7 @@ The Havarti mice have 12,000 to 14,300 power, and Shadow is 200% effective again
 
 Dreaded Charms come from Tribal Isles Treasure Chests, the Jungle of Dread Champion Kit, and rare drops elsewhere. The limited-edition [Dreaded Totem Trap](/items/dreaded-totem-weapon) gets 8,500 more power here, so use it if you have one.
 
-The minlucks in the seed table are around 60, more luck than any of these traps have, so power decides most catches here. Check your own setup in the [catch rate estimator](/catch-rate-estimator?location=jungle_of_dread) or compare power types on the [minlucks](/minlucks) page.
+Minlucks here are around 60, beyond these traps alone. Prioritize power. Check your setup in the [catch rate estimator](/catch-rate-estimator?location=jungle_of_dread) or compare power types on the [minlucks](/minlucks) page.
 
 ## Inferno Havarti and Dracano
 

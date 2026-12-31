@@ -10,13 +10,11 @@
 
 ## Getting there
 
-Queso Canyon has four locations, and all of them need the Count or Countess title. The Queso River, Prickly Plains, and Cantera Quarry open with the Queso Dowsing Rod. The Fort Rox Cartographer sells it for 200,000 gold, 50 [Dawn Dust](/items/dawn-dust-stat-item), and the [Inert Queso Dowsing Rod](/items/inert-dowsing-rod-stat-item) from the Count adventure (see the [Fort Rox guide](/guides/fort-rox)). The Queso Geyser needs its own map piece, covered below.
+All four areas require Count or Countess. The Queso River, Prickly Plains, and Cantera Quarry open with the Queso Dowsing Rod. The Fort Rox Cartographer sells it for 200,000 gold, 50 [Dawn Dust](/items/dawn-dust-stat-item), and the [Inert Queso Dowsing Rod](/items/inert-dowsing-rod-stat-item) from the Count adventure (see the [Fort Rox guide](/guides/fort-rox)). The Queso Geyser needs its own map piece.
 
-Once you're in, the HUD has a travel button that moves you between the four locations for free.
+Use the HUD to travel between the four locations for free.
 
 ## How the canyon works
-
-Each location gives you something the next one needs:
 
 | Location | Power type | Cheese | What you collect |
 | --- | --- | --- | --- |
@@ -44,14 +42,14 @@ The Bland Queso cost goes up tenfold at each tier, so Magic Essence saves the mo
 
 ### Wild Tonic
 
-[Wild Tonic](/items/wild-tonic-stat-item) drops from many of the canyon's mice. Turn it on from the HUD and it uses one per hunt. While it's on, it doubles:
+[Wild Tonic](/items/wild-tonic-stat-item) drops from many of the canyon's mice. Activate it on the HUD to double the following for one Tonic per hunt.
 
 - The Bland Queso your pump makes at the Queso River
 - The Spice Leaves you loot at the Prickly Plains
 - The Nachore you loot at the Cantera Quarry
 - The Cork Bark you loot, the pressure each catch adds, and how fast the Dragon Nest grows at the Queso Geyser
 
-Turn it on for the hunts that gain the most from doubling: Nachous for Nachore, the hotter Spice mice, and pressure building on a large cork.
+Save Wild Tonic for Nachous, hotter Spice mice, and pressure building on a large cork.
 
 ## Queso River
 
@@ -70,9 +68,7 @@ Hunt with Gouda, SUPER|brie+, or Brie. Every catch pumps Bland Queso, and the am
 | 9 | 150 | 3,000 |
 | 10 | 200 | 5,000 |
 
-Things that add to each catch:
-
-- Wild Tonic doubles it.
+- Wild Tonic doubles the pump output.
 - The Overgrown Ember Stone Base adds 50%.
 - The [Queso Pump Charm](/items/remote-pumping-trinket) runs your pump one extra time on each catch, and it works anywhere in the game outside the Rift and the Acolyte Realm. The [Super Queso Pump Charm](/items/wild-tonic-remote-pumping-trinket) pumps double, and the [Extreme Queso Pump Charm](/items/extreme-wild-tonic-remote-pumping-trinket) pumps four times as much as the original. The extra pump doesn't get the Wild Tonic or base bonuses.
 - The limited-edition [Queso Factory Trap](/items/queso-factory-weapon) adds 500 Bland Queso every few catches, sooner at higher pump levels.
@@ -199,7 +195,7 @@ Hotter queso brings more of each eruption's material mouse. On Flamin' Queso, Si
 
 ## Traps and setup
 
-Use the [catch rate estimator](/catch-rate-estimator) to check a setup, and the [minlucks](/minlucks) page to see what each mouse needs. A trap with at least the minluck in luck catches that mouse every time.
+Check your setup in the [catch rate estimator](/catch-rate-estimator) or look up the [minlucks](/minlucks) for guaranteed catches.
 
 ### Law (Queso River)
 
@@ -259,8 +255,6 @@ This follows the Count section of the [Baron to Viceroy progression guide](/guid
 3. Buy the Queso Geyser map piece and run Small, Medium, and Large eruptions until you have the materials for an Epic cork.
 4. Run an Epic eruption on Wildfire Queso to catch Kalor'ignis, then buy the Queso Fount Trap.
 5. At Archduke, come back for the Ember Prison Core Trap, which costs very little by then, and the Dragon Slayer Cannon if you have the gold.
-
-Before you leave for Duke, the rank guide lists the Overgrown Ember Stone Base, Blazing Ember Spear Trap, and Queso Fount Trap as the gear to have.
 
 ## Treasure maps
 

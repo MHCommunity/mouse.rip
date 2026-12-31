@@ -1,11 +1,11 @@
-A treasure map is a list of mice that a group of hunters catches together. When the last mouse on the list is caught, everyone on the map claims a treasure chest of points, gold, charms, and cheese. Scavenger hunts work the same way with a list of loot items instead of mice.
+On a treasure map, hunters catch mice together to earn a chest of points, gold, charms, and cheese. Scavenger hunts use loot items in place of mice.
 
 ## How a map works
 
-1. Open a scroll case from your Special inventory, or accept an invite to someone else's map. The hunter who opens the scroll case owns the map. The owner can hand ownership to another hunter on the map, and if the owner leaves, a random remaining hunter becomes the owner.
+1. Open a scroll case from your Special inventory or accept an invite. Whoever opens the case owns the map and can transfer it to another hunter. If the owner leaves, a random remaining hunter takes over.
 2. Invite more hunters from the Treasure Map popup, or list the map for your friends, your team, or the public. You can't send invites once the map is complete.
-3. Catch the mice on the list. Each map mouse drops a [Treasure Map Clue](/items/map-clue-stat-item) the first time anyone on the map catches it, and it's marked as caught. Catching it again does nothing for the map.
-4. When every mouse is caught, each hunter on the map claims one treasure chest. A common map gives a common chest, and a map with [Rare Map Dust](/items/rare-map-dust-stat-item) on it gives a rare chest.
+3. Each mouse drops a [Treasure Map Clue](/items/map-clue-stat-item) the first time anyone on the map catches it. Repeat catches don't count.
+4. Once every mouse is caught, each hunter claims a common chest, or a rare one if anyone applied [Rare Map Dust](/items/rare-map-dust-stat-item).
 
 You can be on three maps at once: one Wanted Poster, one treasure map or scavenger hunt, and one event map.
 
@@ -32,7 +32,7 @@ Party Size scroll cases open the same maps with room for more hunters. During th
 
 ## Chests and auras
 
-The chest grows with the map. Rare chests give twice the points, gold, and Ancient Charms, more loot, and twice the chance of the rarest loot. These are the fixed rewards in the Relic Hunter and Slayer chests. The rest of each chest is random: open a chest's page, or look it up in [Convertible contents](/convertible-contents), to see everything it can hold.
+The chest grows with the map. Rare chests give twice the points, gold, and Ancient Charms, more loot, and twice the chance of the rarest loot. The table lists fixed rewards. For random drops, open a chest's page or check [Convertible contents](/convertible-contents).
 
 | Map | Points | Gold | Ancient Charms | Rare points | Rare gold | Rare Ancient Charms |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -51,11 +51,11 @@ Some chests add an aura to your trap. The time stacks when you open more chests 
 - Chrome and Chrome Slayer chests give the Chrome Aura: +5 luck, and a chance at [Chrome Charms](/items/chrome-trinket) and Chrome Theme Scrap II as loot. It lasts from 3 days for an Easy chest to 21 days for a Rare Elite chest. A [Chrome Skull](/items/chrome-skull-convertible) gives 5 days.
 - Lightning chests give the Lightning Aura: a 25% power bonus, and [Ful'Mina's Gift](/items/fulminas-gift-convertible) as loot.
 
-The [catch rate estimator](/catch-rate-estimator) has a box for each aura, so you can see what the luck does for the mice you're hunting. [Hunting mechanics](/reference/mechanics) explains how luck and power bonuses add up.
+Try each aura in the [catch rate estimator](/catch-rate-estimator). [Hunting mechanics](/reference/mechanics) explains how luck and power bonuses add up.
 
 ## Rare Map Dust
 
-Rare Map Dust turns a common map into a rare one. Any hunter on the map can apply it from the Treasure Map popup, and it upgrades the chest for everyone on the map. The mice on the list stay the same.
+Any hunter can apply Rare Map Dust from the Treasure Map popup. It upgrades everyone's chest without changing the mice.
 
 You can get Rare Map Dust:
 
@@ -65,7 +65,7 @@ You can get Rare Map Dust:
 
 ## Ancient Relics and the Relic Hunter
 
-The [Relic Hunter](/mice/relic-hunter) moves to a new location every 24 hours, and can stay where she is. She can show up on any hunt there as a bonus hunt, on top of the mouse your cheese attracts, and she uses no cheese or charm. She drops a Relic Hunter Scroll Case. The Treasure Map popup gives a hint to where she is, and the [Relic Hunter tracker](/relic-hunter) shows the latest sighting.
+The [Relic Hunter](/mice/relic-hunter) picks a location every 24 hours, sometimes the same one. She can appear there on any hunt as a bonus mouse without using cheese or a charm. She drops a Relic Hunter Scroll Case. The Treasure Map popup gives a hint to where she is, and the [Relic Hunter tracker](/relic-hunter) shows the latest sighting.
 
 Many other mice drop Ancient Relics in their home areas. The [Ancient Relic](/items/ancient-relic-collectible) page lists every mouse that drops them and how often.
 
@@ -83,12 +83,10 @@ Many other mice drop Ancient Relics in their home areas. The [Ancient Relic](/it
 3. Open a setup in the [catch rate estimator](/catch-rate-estimator) to see how often your trap catches each mouse, and check the [minlucks](/minlucks) for the hard ones. [Best setup](/best-setup) ranks the gear you own for a mouse or a location.
 4. Hunt the setup that clears the most mice, then plan again with what's left.
 
-For a scavenger hunt, use the [scavenger map planner](/scavenger-map-planner), which works the same way for loot items.
+For a scavenger hunt, use the [scavenger map planner](/scavenger-map-planner).
 
-Two more tools help you choose which map to open:
-
-- [Map clues](/map-clues): pick a map to see which mice turn up on it and how often, from MHCT records of real maps.
-- [Maps by clue](/maps-by-clue): pick a mouse or item to see which maps include it. For example, [Glazy](/mice/glazed) appears on about a third of New Year's Party Maps and Naughty Lists.
+- Check [Map clues](/map-clues) for mouse frequencies in MHCT records.
+- Look up a mouse or item in [Maps by clue](/maps-by-clue). [Glazy](/mice/glazed) appears on about a third of New Year's Party Maps and Naughty Lists.
 
 ---
 

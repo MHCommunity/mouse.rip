@@ -17,7 +17,7 @@ The first three areas, [Foreword Farm](/locations/foreword-farm), [Prologue Pond
 
 The Cartographer also wants an [Adorned Empyrean Jewel](/items/floating-trap-upgrade-stat-item). The area's adventure, *Outwrite the Mythweaver*, starts once you own the Dirigible and Flight License.
 
-Each area has the same shops, and every shop sells the area's traps and the [Folklore Printing Press Base](/items/folklore-printing-press-base). You can travel between the three areas freely once you're in.
+All three areas share shops selling the same traps and the [Folklore Printing Press Base](/items/folklore-printing-press-base). You can travel freely between the three areas.
 
 ## What each area makes
 
@@ -29,13 +29,13 @@ Each area has the same shops, and every shop sells the area's traps and the [Fol
 
 [Condensed Creativity](/items/condensed-creativity-stat-item) works in every Folklore Forest area. Turn it on from the HUD and it boosts something different in each one: in the Farm it doubles plant growth and Papyrus Seed, Crop Coin, and Parable Papyrus drops, and in Table of Contents it doubles the words from each catch. Mice in all three areas drop it, and every upgrade you unlock gives you 10.
 
-Magic Essence replaces the gold in every cheese recipe here and gives you two cheeses for the same ingredients, so the 2-Pack recipes halve the Grubs, Clams, Curd, Papyrus, and Ink you spend per cheese. Use [Magic Essence](/items/magic-essence-craft-item) for every recipe if you have it.
+Use [Magic Essence](/items/magic-essence-craft-item) in place of gold whenever you can. Every 2-Pack recipe halves the Grubs, Clams, Curd, Papyrus, or Ink you spend per cheese.
 
 ## Foreword Farm
 
 ### How the farm works
 
-You start with one plot and can unlock two more. Each plot holds one growing plant and one queued plant. Every catch grows each plant by 10 cm (20 cm with Condensed Creativity), and a plant is ripe at 200 cm, so a plant takes 20 catches, or 10 with Condensed Creativity. When it's ripe, its yield goes into the harvest bin and the queued plant starts growing. Uprooting a plant refunds what you paid for it.
+You start with one plot and can unlock two more. Each holds one growing plant and one queued plant. Plants ripen at 200 cm. Each catch adds 10 cm (20 catches total), or 20 cm with Condensed Creativity (10 catches). Ripe crops go into the harvest bin and the next plant starts growing. Uprooting refunds the cost.
 
 | Plant | Cost | Yield |
 | --- | --- | --- |
@@ -92,7 +92,7 @@ Upgrades apply to crops already in the harvest bin. The [Baron to Viceroy progre
 
 ### How fishing works
 
-The cheese you arm, and whether Brainstorm Chum is on, decide what the mice drop:
+Loot depends on your cheese and whether Brainstorm Chum is on.
 
 | Cheese | Chum off | Chum on |
 | --- | --- | --- |
@@ -108,7 +108,7 @@ The cheeses, from the Prologue Pond Cheese Shoppe:
 - Stormy Clamembert: 20 Clamembert, 20 Brainstorm Chum, and 10,000 gold, or 2 with 1 Magic Essence in place of the gold
 - [Brainstorm Chum](/items/brainstorm-chum-stat-item): 1 Pond Penny and 1,000 gold
 
-The order: hunt Gouda for Grubs, make Grubbeen and hunt it with Chum off for Pennies, then turn Chum on for Clams. Make Clamembert, but don't hunt with it beyond what the adventure asks: upgrade it to Stormy Clamembert and hunt that instead. Switch Chum on and off depending on whether you need Pennies or Ink, and turn on Condensed Creativity only when you arm Stormy Clamembert.
+Hunt Gouda for Grubs, then make Grubbeen. Leave Chum off for Pennies and turn it on for Clams. Use Clamembert only as long as the adventure requires, then upgrade to Stormy Clamembert. Switch Chum off for Pennies or on for Ink. Save Condensed Creativity for Stormy Clamembert.
 
 ### Prologue Pond mice
 
@@ -247,13 +247,13 @@ Charming PrinceBot is the trap for Bountiful Beanstalk, and Dark Magic Mirrors l
 
 ## Finishing Outwrite the Mythweaver
 
-The adventure walks through the whole loop: harvest Papyrus, unlock the first two Farm and Pond upgrades, write your first book, unlock Silk Binding Thread and Leather Bound Cover, then craft Final Draft Derby, reach the Encyclopedia, and catch the Mythweaver. It rewards 200,000 gold, 25,000,000 points, 50 Gnawbel Prizes, and 10 Final Draft Derby Cheese.
+Harvest Papyrus, unlock the first two Farm and Pond upgrades, write your first book, unlock Silk Binding Thread and Leather Bound Cover, then craft Final Draft Derby, reach the Encyclopedia, and catch the Mythweaver. You earn 200,000 gold, 25,000,000 points, 50 Gnawbel Prizes, and 10 Final Draft Derby Cheese.
 
 Finishing it unlocks the [Tale of the Bountiful Beanstalk](/items/bountiful-beanstalk-map-piece) (1,000,000 gold and 1,000 Gnawbel Prizes in any of the three areas' Cartographers) and the Extreme and Ultimate Spore Charms.
 
 ## The Viceroy areas
 
-All of them need the Viceroy title, and each opens with a map piece from the area before it.
+At Viceroy, each area opens with a map piece from the previous one.
 
 | Area | Power type | Map piece | Where to get it |
 | --- | --- | --- | --- |

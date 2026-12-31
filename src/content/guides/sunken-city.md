@@ -7,7 +7,6 @@
 5. Dive past 10,000 meters and catch the [Tritus Mouse](/mice/tritus) to finish the adventure.
 6. Spend Sand Dollars and dive materials on the [Rune Shark Trap](/items/rune-shark-weapon), then the [School of Sharks Trap](/items/upgraded-rune-shark-weapon).
 
-
 ## Getting in
 
 The Sunken City needs the Count or Countess title and the Sunken Souvenir. The [Muridae Market](/locations/muridae-market) Cartographer sells it for 228,000 gold and 90 [Molten Glass](/items/molten-glass-crafting-item), once you've rebuilt the Cartographer there.
@@ -16,13 +15,11 @@ Every mouse in the Sunken City is weak only to Hydro.
 
 ## How the area works
 
-You start docked. While docked, you hunt the Sunken City Citizens, and they drop Oxygen Canisters. When you have at least 10 canisters, start a dive from the HUD. The dive costs 10 canisters to start and one more every hunt. When you run out, you're returned to the dock.
+Hunt Sunken City Citizens at the dock for Oxygen Canisters. Starting a dive from the HUD costs 10 canisters, then each hunt costs one more. When you run out, you return to the dock.
 
-You can also end a dive yourself with the Return button. Returning costs no canisters, but the dive is over and your next one starts again from 0 meters. Travelling to another location doesn't end a dive or use canisters, so you can leave and come back where you were.
+Return ends the dive for free. Your next dive starts at 0 meters. To keep your depth, travel elsewhere and back without spending any canisters.
 
 ### Distance
-
-Each hunt moves you down:
 
 | Hunt | Distance |
 | --- | --- |
@@ -71,12 +68,12 @@ On Gouda, SUPER|brie+, or Brie, the dock attracts only a few Citizens, and most 
 | [Clumsy Carrier](/mice/clumsy-carrier) | Fishy Fromage only | Hydro | 58 | About 3 |
 | [Oxygen Baron](/mice/oxygen-baron) | Fishy Fromage only | Hydro | 62 | About 9 |
 
-Fishy Fromage only attracts mice while you're docked, so don't arm it on a dive. There are two ways to get it:
+Use Fishy Fromage only at the dock. It attracts nothing on a dive.
 
 - Buy it in the Sunken City Cheese Shoppe: 2 pieces for 2,000 gold and 3 each of Barnacles, Mouse Scales, and Damaged Coral Fragments, or 3 pieces with a [Magic Essence](/items/magic-essence-craft-item) added.
 - Craft it once you've caught a [Mlounder Flounder](/mice/mlounder-flounder): 4 Brined Curd and 3 each of Barnacles, Mouse Scales, and Damaged Coral Fragments make 2 pieces, or 3 with a Magic Essence. The shop sells Brined Curd for 500 gold, so this costs the same unless you loot the curd yourself. The Danger zone mice drop it.
 
-So the cycle is: dive for materials, craft Fishy Fromage, hunt it docked for a large stack of oxygen, and dive again. More oxygen means a longer dive, and a longer dive reaches the deeper zones, where the mice drop more.
+Save up oxygen for longer dives. Mice in deeper zones drop more loot.
 
 ## The mice
 
@@ -137,7 +134,7 @@ Check your setup in the [catch rate estimator](/catch-rate-estimator) and on the
 
 The Danger zones and the Lair of the Ancients, with minlucks up to 186, are where a stronger trap matters most.
 
-The [Trap and base progression guide](/guides/trap-progression) treats the shark traps as optional, since the Queso Fount Trap from the Queso Geyser is stronger than the School of Sharks for less and works in more places. The rank guide still lists the Chrome School of Sharks Trap among the traps to buy at Archduke.
+The [Trap and base progression guide](/guides/trap-progression) treats the shark traps as optional, since the Queso Fount Trap from the Queso Geyser is stronger than the School of Sharks for less and works in more places.
 
 ### Bases
 
@@ -162,7 +159,7 @@ If you have more of one material than the others, the shop trades 90 of it, a Sa
 
 ## Order of play
 
-The Sunken City is optional for rank. The Count section of the [Baron to Viceroy progression guide](/guides/rank-progression) lists it as something to finish while you collect points for Duke:
+Sunken City is optional. The [Baron to Viceroy progression guide](/guides/rank-progression) suggests finishing it while you work toward Duke.
 
 1. Dock and hunt standard cheese until you have enough canisters for a first dive.
 2. Dive and collect materials, then craft Fishy Fromage and collect oxygen with it.

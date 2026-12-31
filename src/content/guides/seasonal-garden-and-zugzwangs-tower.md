@@ -18,7 +18,7 @@ All three areas need the Lord or Lady title.
 
 ### The seasons
 
-The season changes every 80 hours, and each season has its own mice. The [Seasonal Garden](/locations/seasonal-garden) page and the home page show the current season and when the next one starts.
+Seasons and mice change every 80 hours. The [Seasonal Garden](/locations/seasonal-garden) page and the home page show the current season and when the next one starts.
 
 | Season | Best power type | Also works |
 | --- | --- | --- |
@@ -76,7 +76,7 @@ While you have a run going in the tower, the garden is locked. You come back her
 
 ### How the tower works
 
-In the tower, the amplifier multiplies your trap's power. It multiplies your luck only when it's below 100%, so at 100% or more your luck is normal, and below 100% you lose some of it. Each catch takes some amplifier away, and each hunt that attracts nothing takes 3%.
+The amplifier multiplies your trap's power. It only reduces your luck when the amplifier falls below 100%. Each catch drains the amplifier. Failing to attract costs 3%.
 
 There are two sides, Mystic and Technic, and both start with only their Pawns. Catching enough of one rank brings in the next rank of the same side:
 
@@ -100,7 +100,7 @@ Checkmate Cheese is crafted from a [Mystic Curd](/items/mystic-curd-crafting-ite
 
 After you catch a King, the [Chess Master](/mice/chess-master) can appear, and only on Checkmate Cheese. Catching him also sends you back to the garden unless you have a Stalemate Charm armed. The Stalemate Charm comes from Chrome Slayer treasure chests and Ronza's Traveling Shoppe.
 
-Your first run will be a single run for most hunters. Catch one King without Checkmate, go back to the garden, recharge, and come back for the other side. Once you have both Kings, you have both Checkmate ingredients.
+On your first trip, catch one King without Checkmate, recharge in the garden, then return for the other King. You'll have both Kings' ingredients for Checkmate Cheese.
 
 ### Traps for the tower
 
@@ -116,8 +116,6 @@ The Zugzwang traps are sold in all three areas:
 | [Obvious Ambush Trap](/items/obvious-ambush-weapon) | 3,000 | 12 | 650,000 gold and a Droid Jetpack |
 
 The Magic Feather also comes from the Dragon's Chest. The [Trap and base progression guide](/guides/trap-progression#tactical) takes the Zugzwang traps as the higher catch rate path to Tactical: Zugzwang's Last Move at Grandmaster, then Zugzwang's First Move at Lord, which can give you a 3 to 4% better catch rate than the Venus traps. The [Mutated Venus Mouse Trap](/items/mutated-venus-mouse-trap-weapon) has better stats than Zugzwang's Last Move, but you need the Last Move to build the First Move.
-
-The special traps:
 
 - The Pawn Pinchers attract more of their own side's Pawns and fewer of the other's, and add 10,920 power and 51 luck against their own Pawns. Use one to collect the 8 Pawns quickly, then switch traps.
 - Blackstone Pass adds 1,800 power and 6 luck against Mystic mice, and takes 2,400 power and 9 luck away against Technic mice. The Mystic Crystal drops from the Mystic King.
@@ -136,7 +134,7 @@ The Kings also drop the parts for the [Spellbook Base](/items/spellbook-base) (5
 
 ### Research assignments
 
-In the [Crystal Library](/locations/crystal-library) you take one research assignment at a time. Each one is a list of tasks, usually catching a mouse with a certain cheese, charm, or power type, or looting an item somewhere. When you finish, you earn [Library Points](/items/library-point-collectible), and enough points unlock the next research. You can end an assignment early with the Hunter's Hammer and start another an hour later.
+Take one [Crystal Library](/locations/crystal-library) assignment at a time. Most ask you to catch mice with specific cheese, charms, or power types, or to find loot. Earn [Library Points](/items/library-point-collectible) to unlock more research. You can end an assignment early with the Hunter's Hammer and start another an hour later.
 
 | Research | Unlocks at | Reward |
 | --- | --- | --- |
@@ -174,9 +172,7 @@ The [Crown Collector Mouse](/mice/crown-collector-mouse) shows up here too (37 l
 
 ### Zurreal the Eternal
 
-The *Capture Zurreal the Eternal* adventure goes:
-
-1. Collect 900 Library Points and take the Zurreal Trap Research Assignment.
+1. To start *Capture Zurreal the Eternal*, earn 900 Library Points and take the Zurreal Trap Research Assignment.
 2. Collect the nine ingredients it lists and craft [Zurreal's Folly](/items/zurreals-folly-weapon) (Tactical, 2,930 power, 12 luck). It's the only trap that works on Zurreal.
 3. Buy an [Uncharged Scholar Charm](/items/library-boss-uncharged-trinket) in the Crystal Library for 6,300 gold, and catch the Chess Master in Zugzwang's Tower with it armed. That charges it into a [Scholar Charm](/items/library-boss-trinket).
 4. Arm the Scholar Charm and Zurreal's Folly in the Crystal Library to attract and catch Zurreal.

@@ -1,15 +1,15 @@
-The [King's Gauntlet](/locations/kings-gauntlet) has 8 tiers. Each favors a different setup. On the first 7 tiers, mice drop potions you can use to make cheese for the next tier. Drop rates are from Trevor Hastings.
+The [King's Gauntlet](/locations/kings-gauntlet) has 8 tiers with different setups. Mice on tiers 1 to 7 drop potions for the next tier's cheese. Drop rates are from Trevor Hastings.
 
 To get in, you need the Hero title and the [King's Gauntlet Floorplan](/items/gauntlet-map-piece), which the [Bazaar](/locations/bazaar) sells for 50,000 gold and a [Crown Jewel](/items/crown-jewel-collective) (dropped by the [Master Burglar](/mice/master-burglar)). Tier 1 takes standard cheese, and each later tier takes the Gauntlet Cheese for that tier.
 
 ## How to read this
 
-- The number before each cheese is how many pieces you can convert with one potion. The gold cost of each potion is in parentheses after each cheese.
-- The estimates assume you start with 1,000 hunts on Tier 1. They show how much cheese you can make for each later tier using [SUPER|brie+](/items/super-brie-cheese) or the second-best cheese. The × figure is the average number of pieces you can make for the next tier per hunt on this one.
+- Conversions show pieces per potion, with gold costs in parentheses.
+- Estimates start with 1,000 Tier 1 hunts using [SUPER|brie+](/items/super-brie-cheese) or the second-best cheese. The × figure gives the average yield of next-tier cheese per hunt.
 
 ## Traps for each tier
 
-Once your trap's luck reaches a mouse's minluck, you catch it every time it visits, whatever your power. The Gauntlet's mice have low minlucks, so luck matters more here than power.
+Gauntlet mice have low minlucks. Once you reach a mouse's minluck, you catch it every time it visits, whatever your power.
 
 The suggested traps below are ones a Hero can own, from the [trap progression guide](/guides/trap-progression). The [catch rate estimator](/catch-rate-estimator?location=kings_gauntlet) shows your own odds. The Valour Rift's Codex of Valour pages also help here: the Puppetry, Melee, Magic, Noble, Dusty, and Eclipse Pages each add a 5% power bonus to Physical, Tactical, Shadow, Arcane, Hydro, and Forgotten traps, and the Thievery and Bard Pages add 1 luck to Physical and Tactical traps.
 

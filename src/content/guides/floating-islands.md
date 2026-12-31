@@ -14,11 +14,11 @@ Floating Islands needs the Archduke or Archduchess title and the Dirigible and F
 
 [Ful'Mina the Mountain Queen](/mice/ful-mina-mountain-queen) drops the [Damaged Oculus](/items/damaged-oculus-crafting-item). Once you've caught her three times, you can repair it into a Skyfarer's Oculus with 3 [Crystal Crucibles](/items/crystal-crucible-crafting-item), 6 [Dragon Embers](/items/dragon-ember), 9 [Gold Leaf](/items/gold-leaf-crafting-item), 12 [Essence Prisms](/items/essence-prism-crafting-item), and 18 [Shards of Glass](/items/glass-shard-crafting-item). With a working Oculus, any Storm Dragon at Moussu Picchu can drop the Warden Stones.
 
-The rank guide asks for at least one strong trap of every power type before you come here (see [Traps and setup](#traps-and-setup)).
+Bring a strong trap of each power type (see [Traps and setup](#traps-and-setup)).
 
 ## The Launch Pad
 
-You arrive at the Launch Pad. Its mice take every power type except Rift, and they drop Cloud Curd:
+Launch Pad mice drop Cloud Curd and take every power type except Rift.
 
 | Mouse | Cheese | Minluck | Cloud Curd per catch |
 | --- | --- | --- | --- |
@@ -29,7 +29,7 @@ You arrive at the Launch Pad. Its mice take every power type except Rift, and th
 
 The Cheese Shoppe sells Cloud Cheesecake for 1,000 gold and 1 Cloud Curd, or 2 for 1 Cloud Curd and a [Magic Essence](/items/magic-essence-craft-item). Bring at least 75 pieces on a flight: that's the most hunts an island can take.
 
-The Launch Pad is also where you upgrade your Oculus in the Workshop, open the Sky Map, and, later, use the Launch Console for the Sky Palace.
+At the Launch Pad, upgrade your Oculus in the Workshop, open the Sky Map, and use the Launch Console for the Sky Palace.
 
 ## The Sky Map
 
@@ -114,14 +114,14 @@ High altitude islands can still have empty tiles at Oculus 6 and below.
 
 ## Which islands to pick
 
-From the Archduke section of the [Baron to Viceroy progression guide](/guides/rank-progression):
+Check the [Baron to Viceroy progression guide](/guides/rank-progression) for when to switch to Folklore Forest.
 
 - On low altitude islands, look for a Shrine on the first or second tile and no more than one empty tile. Otherwise, reroll the map.
 - On high altitude islands at Oculus 1 to 3, choose any three resource tiles that aren't Cloud Curd. At Oculus 4 to 7, aim for a Loot Cache and two of the same resource, or three of the same resource.
 - At Oculus 8, collect Corsair's Curd on high altitude islands and Sky Pirate Seals on low altitude islands with two Sky Pirate Dens, while you collect the materials for the Thought Manipulator Trap. Spend the seals on pirate maps while you collect for the rest of the traps.
 - At Oculus 9, roll for two Loot Caches and a Sky Pirate Den, or for Cloud Curd Bonuses, on both low and high altitude islands. Two Sky Pirate Dens on low altitude islands still work too.
 
-The [Floating Islands calculator](/floating-islands-calculator) lists how many boards, on average, it takes to roll each of these goals at each Oculus level.
+The [Floating Islands calculator](/floating-islands-calculator) estimates how many rolls each board takes at your Oculus level.
 
 ## The Sky Palace
 
@@ -129,13 +129,13 @@ Finishing the Explore the Floating Islands adventure lets you buy the [High Alti
 
 Spend 50 Storm Cells on the Launch Console to fly to a vault in the Empyrean Sky Palace in place of an island. A vault works like an island, with its power type's vault mice (see the table above), the Sky Palace modifiers, and the Empress waiting where your steps meet. The Empress takes every power type and needs 260 luck. Bring Extra Rich Cloud Cheesecake.
 
-Rank guide advice for the Sky Palace: unlock the boosters as soon as you can. Sky Palace flights don't affect your low and high altitude islands. At Oculus 1 to 8, roll the Launch Console for four Loot Caches. At Oculus 9, when you need Sky Palace maps, roll for four Empyrean Seal Stowages, three Loot Caches and an Empyrean Seal Stowage, or four Sky Pirate Dens. Otherwise keep rolling for four Loot Caches.
+Unlock the boosters as soon as you can. Sky Palace flights don't affect your low and high altitude islands. At Oculus 1 to 8, roll the Launch Console for four Loot Caches. At Oculus 9, when you need Sky Palace maps, roll for four Empyrean Seal Stowages, three Loot Caches and an Empyrean Seal Stowage, or four Sky Pirate Dens. Otherwise keep rolling for four Loot Caches.
 
 The Empress drops one of the four Paragon parts about a quarter of the time each, an [Adorned Empyrean Jewel](/items/floating-trap-upgrade-stat-item) about 15% of the time, and an [Empyrean Codex Page](/items/empyrean-codex-page-stat-item) about 14% of the time. Eight pages and 900,000 gold buy the [Empyrean Codex](/items/empyrean-codex-stat-item), which gives [Ancient Charms](/items/ancient-trinket) a chance to combine into the next tier when they're used up. Catching her finishes the Collapse the Empyrean Empire adventure, which rewards 3,000 Empyrean Seals.
 
 ## Traps and setup
 
-The rank guide's minimum before you come here, one trap per power type:
+Bring at least one trap for each island type.
 
 - Physical: [Smoldering Stone Sentinel Trap](/items/geyser-physical-weapon) or [Chrome MonstroBot](/items/chrome-monstrobot-weapon)
 - Tactical: [Sphynx Wrath](/items/sphynx-weapon)
@@ -146,11 +146,11 @@ The rank guide's minimum before you come here, one trap per power type:
 - Draconic: [Chrome Storm Wrought Ballista Trap](/items/chrome-storm-wrought-ballista-weapon)
 - Law: [Ember Prison Core Trap](/items/ember-prison-core-weapon)
 
-Its recommended set swaps in the [Chrome Sphynx Wrath](/items/chrome-sphynx-weapon), [Chrome School of Sharks Trap](/items/chrome-school-of-sharks-weapon), [Infinite Labyrinth Trap](/items/infinite-labyrinth-weapon), and [Dragon Slayer Cannon](/items/geyser-draconic-weapon). The [Trap and base progression guide](/guides/trap-progression) notes that the Chrome Dragon Slayer Cannon is very strong here, and that the Ember Prison Core Trap is one of the cheapest strong traps to bring.
+If you can, upgrade to the [Chrome Sphynx Wrath](/items/chrome-sphynx-weapon), [Chrome School of Sharks Trap](/items/chrome-school-of-sharks-weapon), [Infinite Labyrinth Trap](/items/infinite-labyrinth-weapon), and [Dragon Slayer Cannon](/items/geyser-draconic-weapon). The [Trap and base progression guide](/guides/trap-progression) notes that the Chrome Dragon Slayer Cannon is very strong here, and that the Ember Prison Core Trap is one of the cheapest strong traps to bring.
 
 Save a setup for each island in the Trap Library on the HUD. It arms that setup automatically when you land on an island of that type.
 
-Check your setups with the [catch rate estimator](/catch-rate-estimator), and compare minlucks on the [minlucks](/minlucks) page.
+Compare setups in the [catch rate estimator](/catch-rate-estimator) and check [minlucks](/minlucks).
 
 ### Traps you can buy here
 
@@ -173,9 +173,9 @@ The shop sells Adorned Empyrean Jewels for 2,500 Sky Ore, 2,500 Sky Glass, and 2
 
 ### Paragon parts
 
-The Paragon parts come from the Paragons and the Empress. On a high altitude island, the Paragon Shrine on the board decides which part its Paragon drops, so pick boards with the Shrine for the part you're shortest on. The traps take equal numbers of all four.
+On high altitude islands, pick the Paragon Shrine for the part you need most. Each trap takes equal numbers of all four parts. The Empress can also drop them.
 
-The rank guide buys the Thought Manipulator, Thought Obliterator, and Chrome Thought Obliterator first, then the rest in the Trap and base progression guide's order. That guide says to have the Thought Obliterator or its Chrome version before you go to [Table of Contents](/locations/table-of-contents), where the mice are hard to catch.
+Buy the Thought Manipulator, Thought Obliterator, and Chrome Thought Obliterator first, then follow the Trap and base progression guide. Bring at least the Thought Obliterator to [Table of Contents](/locations/table-of-contents), where the mice are hard to catch.
 
 ### Effects here
 

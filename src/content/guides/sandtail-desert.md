@@ -8,7 +8,7 @@
 
 ## Getting in
 
-The six areas of the Living Garden complex all need the Baron or Baroness title and the [Living Garden Key](/items/desert-oasis-map-piece). The Muridae Market Cartographer sells it for 180,000 gold once you've rebuilt the Cartographer there. The [Baron to Viceroy progression guide](/guides/rank-progression) rebuilds the General Store, the Charm Shoppe, and then the Cartographer, or buys Artisan Charms with King's Credits to rebuild the Cartographer right away.
+All six Living Garden areas require the Baron or Baroness title and the [Living Garden Key](/items/desert-oasis-map-piece). Rebuild the Muridae Market Cartographer to buy it for 180,000 gold. The [Baron to Viceroy progression guide](/guides/rank-progression) rebuilds the General Store, the Charm Shoppe, and then the Cartographer, or buys Artisan Charms with King's Credits to rebuild the Cartographer right away.
 
 Only three of the six areas are open at a time:
 
@@ -18,8 +18,6 @@ Only three of the six areas are open at a time:
 Catching Carmine the Apothecary in the Living Garden moves you to the Twisted world. Arming any cheese the Twisted areas don't use (anything but Duskshade or Lunaria Camembert in the Twisted Garden, or anything but Graveblossom Camembert in the Cursed City or Sand Crypts) sends you back to the normal world. The site's location pages for Living Garden, Lost City, and Sand Dunes also cover their Twisted versions.
 
 ## The cheese chain
-
-Each area drops the ingredient for the next cheese:
 
 | Step | Area | Cheese | Drops | For |
 | --- | --- | --- | --- | --- |
@@ -49,7 +47,7 @@ Almost every mouse here drops Garden Essence. Mice drop Aleth, Ber, Cynd, and hi
 
 Aleth → Ber → Cynd → Dol → Est → Fel → Gur → Hix → Icuri
 
-The [Essence calculator](/essence-calculator) shows how far your essence goes up the chain and what's left over. What you spend it on:
+The [Essence calculator](/essence-calculator) shows which tiers you can craft and what's left over.
 
 - [Rift Detector](/items/rift-detector-map-piece): 120,000 gold and 5 [Dol Essence](/items/essence-d-crafting-item), from the Living Garden Cartographer. This is the map piece for [every Rift area](/guides/rift-progression), and finishing it completes the *Obtain a Rift Detector* adventure.
 - Charms: the [Sponge Charm](/items/sponge-trinket), [Searcher Charm](/items/searcher-trinket), and [Grubling Chow Charm](/items/grubling-chow-trinket) each cost 1 Aleth Essence and some gold (200, 350, and 350). The [Shattering Charm](/items/shattering-trinket) costs an [Icuri Essence](/items/essence-i-crafting-item), an Epic Orb (125,000 gold), Aromatic Oil (1,000,000 gold), and 1,000 Charmbits.
@@ -102,7 +100,7 @@ Only Shadow works here, and every mouse needs Dewthief Camembert. A Grubling Sta
 | [Quesodillo Mouse](/mice/quesodillo) | 50 |
 | [Dunehopper Mouse](/mice/dunehopper) | 50 |
 
-The progression guide's plan for Baron: start a stampede with a Bonanza Charm, buy Grubling Chow Charms, and collect 15 Cynd Essence with the [Interdimensional Crossbow](/items/wolfsbane-weapon). Five Dol Essence for the Rift Detector is exactly 15 Cynd.
+At Baron, start a stampede with a Bonanza Charm, buy Grubling Chow Charms, and collect 15 Cynd Essence with the [Interdimensional Crossbow](/items/wolfsbane-weapon). That makes the 5 Dol Essence you need for the Rift Detector.
 
 ## The Twisted world
 

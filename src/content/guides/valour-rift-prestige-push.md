@@ -14,7 +14,7 @@ To find the odds of reaching `<this floor or step>` in `<this many hunts>` or fe
 
 ### Planning a retreat
 
-To set a rule such as "I'll retreat if I can't reach TEx by y hunts":
+Choose a checkpoint and a hunt limit for reaching it.
 
 1. On the Sim sheet, set Step = 0 and Siphon = 0.
 2. Watch how the **At least** number changes at your checkpoint TEx (anywhere from TE2 to TE6).
@@ -126,17 +126,16 @@ You can retreat and restart with Ultimate Charms or with your best non-Ultimate 
 - Average run and odds of each TE: [Valour Rift simulator](/valour-rift-simulator) (choose Ultimate Charm on every hunt)
 - Average run: [Aaron's sim](https://docs.google.com/spreadsheets/d/1ntN6GWsSR6Hq5EUDqHzrT-QBGCDo7_BCKzSdS_R8duA/edit#gid=61828636)
 - Odds of reaching a specific TE: [Re's sim (modified)](https://docs.google.com/spreadsheets/d/13Xim9pWDPAYbq7vZjfchGV_wCF44_pUuivRN1sTonOA/edit#gid=354376783)
-- Checking a run in progress: see [Checking a run in progress](#checking-a-run-in-progress) above.
+- [Checking a run in progress](#checking-a-run-in-progress)
 
 ### Splitting the climb and saving Champion's Fire
 
 - You can split the climb up over time, since the climb itself doesn't need an aura or event boost. Even if you don't have all the Ultimate Charms yet, raising your [Prestige Base](/items/valour-rift-prestige-base) makes collecting the rest of them faster.
 - 300–400 Ultimate Charms is enough to start with. That gives you ~600 hunts (TE14) to ~850 hunts (TE17), the two Prestige Base levels that make reaching Twisted Carmine's minluck much easier. You can always collect more Ultimate Charms later from Ful'Mina, Unstable Rift Cores, Kalor, LotA, upcoming events, or more Carmine runs.
-- Turn CF off whenever it won't save you a hunt. Check the grid below.
 
 ### When should I turn off Champion's Fire?
 
-[Champion's Fire](/items/rift-gauntlet-fuel-stat-item) adds one extra step per hunt, but it's only worth using when that step lowers the number of hunts you need to reach the next Total Eclipse. Check your steps until the next TE (the number on your HUD minus 1) in the grid below.
+[Champion's Fire](/items/rift-gauntlet-fuel-stat-item) adds one step per catch. Use it when that saves a hunt to the next Total Eclipse. Subtract 1 from the steps remaining on your HUD to find your cell.
 
 - Turn CF off at 1–10, 12–20, 23–30, 34–40, 45–50, 56–60, 67–70, 78–80, 89–90, and 100 steps. These are the bold cells with a green border.
 - Keep CF on at 11, 21–22, 31–33, 41–44, 51–55, 61–66, 71–77, 81–88, 91–99, and anything from 101 up. There you still reach the next TE one hunt sooner. These are the plain cells.
@@ -150,8 +149,6 @@ You can retreat and restart with Ultimate Charms or with your best non-Ultimate 
 This chart shows the probability of finishing your Prestige push at each Total Eclipse floor, for different push charms (Rift 20xx Charm, [Ultimate Lucky Power Charm](/items/ultimate-luck-power-trinket), [Rift Ultimate Power Charm](/items/rift-ultimate-power-trinket), [Rift Ultimate Lucky Power Charm](/items/rift-ultimate-luck-power-trinket), Timesplit Charm (TSC), [Rift Rainbow Spore Charm](/items/rift-rainbow-spore-trinket), Ember, [Ultimate Charm](/items/ultimate-trinket)) and event-boost levels. Floors are color-coded TE11 (brown) through TE18 (purple).
 
 ![Prestige push Total Eclipse expectations by charm and event boost](/images/guides/chance-of-prestige-push.png)
-
-With no event boost, most push charms finish around TE14; Ember reaches TE15 most of the time, and a full Ultimate Charm setup reaches TE17 ~75% of the time:
 
 | Charm | Most likely floor (no event boost) |
 | --- | --- |

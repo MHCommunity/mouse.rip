@@ -1,12 +1,12 @@
-A progression guide for [Valour Rift](/locations/valour-rift) outside of events. For the full rank-by-rank path, see the [Baron to Viceroy progression guide](/guides/rank-progression). For the Rift areas before this one, see the [Rift progression guide](/guides/rift-progression).
+These [Valour Rift](/locations/valour-rift) targets assume no event boosts. For earlier areas, see the [Baron to Viceroy progression guide](/guides/rank-progression) or the [Rift progression guide](/guides/rift-progression).
 
 ## What is Valour Rift?
 
-When you first arrive in Valour Rift, you hunt with String Cheese to collect [Gauntlet Elixir](/items/gauntlet-elixir-stat-item), which you craft or exchange into [Gauntlet String Cheese](/items/gauntlet-string-cheese). Once you have enough Gauntlet String Cheese, you can enter the tower. Before starting a climb, there are 6 augmentations you can turn on using gold and loot from inside the tower. You need the **Ultimate Umbra** augmentation to face **[The Total Eclipse](/mice/rift-gaunt-final-eclipse)**, the boss that drops Cores of the Eclipse, instead of the normal [Shade of the Eclipse](/mice/rift-gaunt-eclipse). As you reach higher floors, more augmentations unlock and you can upgrade your Speed, Sync, and Siphon so later climbs go further. The [Valour Rift floors](/valour-rift-floors) tool shows which floor type comes next and where the next Eclipse floor is.
+Hunt with String Cheese for [Gauntlet Elixir](/items/gauntlet-elixir-stat-item). Craft or trade it for [Gauntlet String Cheese](/items/gauntlet-string-cheese) to climb the tower. Higher floors unlock upgrades and six augmentations you can buy with gold and tower loot before each climb. **Ultimate Umbra** brings out **[The Total Eclipse](/mice/rift-gaunt-final-eclipse)**, who drops Cores of the Eclipse, in place of the [Shade of the Eclipse](/mice/rift-gaunt-eclipse). Check [Valour Rift floors](/valour-rift-floors) for the next floor type and Eclipse.
 
 Valour Rift needs the Archduke or Archduchess title and the [Valour Rift Map Piece](/items/rift-valour-map-piece). The [Bristle Woods Rift shop](/guides/bristle-woods-rift#the-way-into-valour-rift) trades it for 2,000 Rift Distortion once you own a [Rift Chronometer](/items/rift-chronometer-stat-item), which the same shop sells for 200,000 gold, a Raw Rift Crystal, a Battery Fragment, and 100 Tiny Sprockets (you need the [Null Gauntlet](/items/null-gauntlet-stat-item) to buy it).
 
-The goal in [Valour Rift](/locations/valour-rift) is **Ultimate Umbra (UU)** runs (UU1 is your first UU run, UU2 your second, and so on; `x/x/x` stands for **Speed / Sync / Siphon**). Those runs drop the Cores of the Eclipse you need for the [Prestige Base](/items/valour-rift-prestige-base) and the strongest Rift trap in the game. Unlike other bases, the Prestige Base starts weak and gets stronger as you climb higher in UU runs.
+In [Valour Rift](/locations/valour-rift), UU1 and UU2 refer to your first and second **Ultimate Umbra** runs. `x/x/x` means **Speed / Sync / Siphon**. Spend Cores on the [Prestige Base](/items/valour-rift-prestige-base) and the strongest Rift trap. The base starts weak and gains strength as you climb higher in UU.
 
 ## Cheese
 
@@ -61,7 +61,7 @@ Once you reach 10/7/5, use the [Prestige push guide](/guides/valour-rift-prestig
 
 ## Upgrades and augmentations
 
-Upgrades are permanent, and you can buy them inside or outside the tower. They take effect at once, so you can buy one in the middle of a run.
+Upgrades are permanent and take effect as soon as you buy them, even mid-run.
 
 - Speed is how many steps a catch moves you. It starts at 1 and goes up 1 a level, to 10. [Champion's Fire](/items/rift-gauntlet-fuel-stat-item) adds 1 step to every catch. A Terrified Adventurer catch moves you twice as far (2× Speed, plus 2 with Champion's Fire), or four times as far with String Stepping.
 - Sync is how many hunts a run starts with. It starts at 40 and goes up 10 a level, to 100 at level 7.

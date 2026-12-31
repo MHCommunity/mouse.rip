@@ -1,10 +1,8 @@
-Already climbing [Valour Rift](/locations/valour-rift)? Use this guide to decide what to buy between Eclipses. For your first climb, start with the [Valour Rift guide](/guides/valour-rift).
+For your first [Valour Rift](/locations/valour-rift) climb, start with the [Valour Rift guide](/guides/valour-rift).
 
 ## Valour Rift upgrade order
 
 Speed 7 → Prestige Base [1] → Speed 8 → Speed 9 + Siphon 5 (see "Speed 9 or Siphon 5 first?" below) → Speed 10 → Celestial Dissonance Trap [3] → Sync 7
-
-*Notes:*
 
 1. If you're doing 4 UU runs, wait to buy Prestige Base until after Speed 8.
 2. During an event boost, recalculate how many TEs you need for your run, though the upgrade order stays mostly the same.
@@ -13,18 +11,18 @@ Speed 7 → Prestige Base [1] → Speed 8 → Speed 9 + Siphon 5 (see "Speed 9 o
 
 ## Simulators
 
-Enter your current upgrades, power, luck and augmentations in the [Valour Rift simulator](/valour-rift-simulator). In **Chance by Eclipse**, use **At least** for the chance of passing a target. **Exactly** counts runs that pass that Eclipse and stop before passing the next.
+Enter your current upgrades, power, luck, and augmentations in the [Valour Rift simulator](/valour-rift-simulator). In **Chance by Eclipse**, **At least** gives your odds of passing a target. **Exactly** counts runs that pass that Eclipse and stop before passing the next.
 
-If you prefer Google Sheets, [Re’s simulator](https://docs.google.com/spreadsheets/d/1CxF0BZyUSsfQPNjwgBRNUziWBQUo9PQzTQr1WjlbIKw/edit?usp=sharing) and [Aaron’s simulator](https://docs.google.com/spreadsheets/d/1ntN6GWsSR6Hq5EUDqHzrT-QBGCDo7_BCKzSdS_R8duA/edit#gid=61828636) are also available.
+[Re’s simulator](https://docs.google.com/spreadsheets/d/1CxF0BZyUSsfQPNjwgBRNUziWBQUo9PQzTQr1WjlbIKw/edit?usp=sharing) and [Aaron’s simulator](https://docs.google.com/spreadsheets/d/1ntN6GWsSR6Hq5EUDqHzrT-QBGCDo7_BCKzSdS_R8duA/edit#gid=61828636) run in Google Sheets.
 
 ## Simulating mid-run upgrades
 
 Suppose you’ll have enough Cores and Secrets to buy Speed 7 after the first Total Eclipse. Set Speed to 6 and enter **1** in **Buy Speed after Eclipses**. Compare your target’s **At least** percentage with and without the purchase.
 
-If you’ve already made the purchase, resume from camp instead. For example, with Champion’s Fire, Sync 4, Siphon 4 and Super Siphon, suppose you caught the first Total Eclipse on hunt 23.
+If you’ve already made the purchase, resume from camp instead. For example, with Champion’s Fire, Sync 4, Siphon 4, and Super Siphon, suppose you caught the first Total Eclipse on hunt 23.
 
 - **Steps** is 147. The Eclipse was at step 140 and that catch used Speed 6 plus 1 from Champion’s Fire.
-- **Hunts left** is 87. You started with 70, spent 23 and gained 40 from Super Siphon.
+- **Hunts left** is 87. You started with 70, spent 23, and gained 40 from Super Siphon.
 - Set **Speed** to 7 and leave the completed purchase out of the schedule. The new speed applies on the next catch.
 
 ## Common Valour Rift questions
@@ -48,9 +46,8 @@ If you’ve already made the purchase, resume from camp instead. For example, wi
 
 **Should I get Sync 5 and 6?**
 
-- They barely speed up collecting secrets (at best 1 extra secret per 50 hunts), so buying them early slows down your secret collecting.
-- That said, you might need them to reach your next TE in a UU run. Check your setup in the simulator to be sure.
-- Wait to buy Sync 5 and 6 until right before a UU run that needs them.
+- Sync 5 and 6 earn at most 1 extra secret per 50 hunts. Buying them early slows your progress.
+- Check the simulator before each UU run. Buy only the Sync levels you need to reach your next TE.
 
 **Speed 9 or Siphon 5 first?**
 

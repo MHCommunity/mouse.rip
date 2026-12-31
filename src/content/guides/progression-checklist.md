@@ -39,7 +39,7 @@ Use the [rank guide](/guides/rank-progression) for the route and the [trap guide
 
 ## Grand Duke
 
-- [ ] *(optional)* Unlock [Ancient String Cheese](/items/ancient-string-cheese) in the King's Calibrator (the sooner the better)
+- [ ] *(optional)* Unlock [Ancient String Cheese](/items/ancient-string-cheese) in the King's Calibrator early
 - [ ] Finish the [Ful'Mina](/mice/ful-mina-mountain-queen) adventure
 - [ ] Get the [Chrome Storm Wrought Ballista Trap](/items/chrome-storm-wrought-ballista-weapon)
 - [ ] Finish the Kalor adventure

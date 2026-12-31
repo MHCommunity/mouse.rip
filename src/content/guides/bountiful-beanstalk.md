@@ -6,19 +6,18 @@
 4. Save 100 Fabled Fertilizer for a Tall Vine to the Great Hall Floor, where the mice drop [Golden Goose Eggs](/items/golden-goose-egg-stat-item) and the [Mythical Giant King](/mice/mythical-giant-king) waits at the end.
 5. Spend the eggs on [Golden Geese](/items/golden-goose-stat-item) for the [Legendary KingBot](/items/legendary-kingbot-weapon) and the [Infinite Dark Magic Mirrors Trap](/items/infinite-dark-magic-mirror-weapon).
 
-
 ## Getting in
 
 [Bountiful Beanstalk](/locations/bountiful-beanstalk) needs the Viceroy title and the [Tale of the Bountiful Beanstalk](/items/bountiful-beanstalk-map-piece). The Foreword Farm, Prologue Pond, and Table of Contents shops sell it for 1,000,000 gold and 1,000 [Gnawbel Prizes](/items/gnawbel-prize-stat-item) once you've finished the Outwrite the Mythweaver adventure.
 
-Buy the map piece when you can, but wait to enter until you have two things:
+Buy the map piece early, but wait until you have both upgrades to enter.
 
 - The Golden Quill, the sixth [Table of Contents](/locations/table-of-contents) upgrade. It makes a [Golden Goose Feather](/items/golden-goose-feather-stat-item) multiply loot by 4 instead of 2.
 - [Charming PrinceBot](/items/charming-princebot-weapon). Only Physical traps work here.
 
 ## The Beanstalk
 
-The Beanstalk is a series of zones, each 20 hunts long. A zone is Standard, Super, Extreme, or Ultimate, and that sets how many Magic Beans each catch drops:
+Each zone lasts 20 hunts. Its quality sets the Magic Beans per catch.
 
 | Zone | Magic Beans a catch | With Condensed Creativity |
 | --- | --- | --- |
@@ -43,11 +42,11 @@ Fabled Fertilizer plants a vine from the Beanstalk to one of three floors:
 | Ballroom | Medium | 12 | Royal Ruby Bean, Golden Harp String, Mystery | 400 | [Malevolent Maestro](/mice/malevolent-maestro) | 40 Magic Beans, 20 Fabled Fertilizer |
 | Great Hall | Tall | 100 | Golden Goose Egg | 300 | Mythical Giant King | 1,000 Golden Goose Eggs; 100 each of Magic, Lavish Lapis, and Royal Ruby Beans; 100 Golden Harp Strings; 0 to 30 Fabled Fertilizer |
 
-Each floor is a run of rooms, 20 hunts each. A room has a type, which sets the item its mice drop, and a quality (Standard, Super, Extreme, or Ultimate), which sets how many. A Mystery room drops any of the five items. Both are random, and the HUD shows the room you're in and the next one.
+Each room lasts 20 hunts. Its type sets the loot and its quality sets the quantity. Both are random. Mystery rooms can drop any of the five items. The HUD shows the current and next rooms.
 
 ### Loot multiplier
 
-Each catch in a room drops one of the room's item times the loot multiplier:
+Loot per catch depends on room quality and cheese.
 
 | Room quality | Gouda or SUPER\|brie+ | [Beanster](/items/beanster-cheese) | [Lavish](/items/lavish-beanster-cheese) or [Leaping Lavish](/items/leaping-lavish-beanster-cheese) | [Royal Beanster](/items/royal-beanster-cheese) |
 | --- | --- | --- | --- | --- |
@@ -56,17 +55,17 @@ Each catch in a room drops one of the room's item times the loot multiplier:
 | Extreme | 4 | 8 | 16 | 64 |
 | Ultimate | 8 | 16 | 32 | 128 |
 
-Three things double it on top of that:
+These bonuses stack.
 
-- Condensed Creativity, while it's lit. The extra loot comes in a separate journal entry.
-- A Golden Goose Feather, for the whole visit. With the Golden Quill it multiplies by 4.
-- The Giant Chase.
+- Lit Condensed Creativity doubles loot. The extra loot comes in a separate journal entry.
+- A Golden Goose Feather doubles loot for the whole visit. With the Golden Quill it multiplies by 4.
+- The Giant Chase doubles loot.
 
 ### Noise and the giant
 
 Every hunt in a room adds noise to the meter. A catch adds as much noise as the loot multiplier. A miss, or a hunt that attracts nothing, adds the room quality times the feather. At the end of a room, if the meter is full, the giant wakes and chases you.
 
-The Giant Chase is 20 hunts. Chase catches drop twice the loot. The 20th hunt meets the giant, who stays until caught. Catching the giant sends you back to the Beanstalk.
+On hunt 20 of the Giant Chase, the giant appears and stays until you catch it. You then return to the Beanstalk.
 
 Golden Harp Strings move the meter by 1 noise each, up or down. Lower it to stay in a good room longer, or raise it to wake the giant sooner and get the Fabled Fertilizer faster. The Auto-Harp plays strings each hunt to cancel the noise you make. You can't use strings once the chase starts.
 
@@ -102,7 +101,6 @@ Leaping Lavish moves 5 steps a hunt, so a room takes 4 hunts instead of 20. It m
 5. Alternate Medium and Short Vines until you have 100 Fabled Fertilizer for a Tall Vine, plus 12 more to start again at Medium.
 6. Tall Vine: bring a Giant's Golden Key and a Golden Goose Feather. Leap until you reach an Ultimate egg room, then light Condensed Creativity and arm your strongest setup. Leave out Ultimate Charms and Embers.
 7. Buy the Legendary KingBot as soon as you can, start again at Medium Vines, and buy the Infinite Dark Magic Mirrors Trap when you're ready.
-
 
 ## What the eggs buy
 
