@@ -22,19 +22,19 @@ const browse = [
 
 export function Footer() {
   return (
-    <footer className="mt-16 border-t border-zinc-200 pt-8 text-sm dark:border-zinc-800">
-      <div className="grid gap-6 sm:grid-cols-[1fr_2fr]">
-        <div className="flex flex-wrap items-center justify-between gap-2 sm:flex-col sm:items-start">
-          <Link href="/" aria-label="mouse.rip home" className="max-sm:[--mark-size:clamp(1.2rem,6vw,1.8rem)]">
+    <footer className="@container mt-16 border-t border-zinc-200 pt-8 text-sm dark:border-zinc-800">
+      <div className="grid gap-6 @min-[39rem]:grid-cols-[1fr_2fr]">
+        <div className="flex flex-wrap items-center justify-between gap-2 @min-[39rem]:flex-col @min-[39rem]:items-start">
+          <Link href="/" aria-label="mouse.rip home" className="@max-[39rem]:[--mark-size:clamp(1.2rem,6vw,1.8rem)]">
             <Wordmark />
           </Link>
           <ThemeSwitch />
         </div>
 
-        <div className="grid grid-cols-3 gap-4">
-          <div className="col-span-2">
+        <div className="grid gap-4 @min-[18rem]:grid-cols-3">
+          <div className="@min-[18rem]:col-span-2">
             <div className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Browse</div>
-            <ul className="mt-3 grid grid-flow-col grid-cols-2 grid-rows-4 gap-x-4 gap-y-1">
+            <ul className="mt-3 grid gap-x-4 gap-y-1 @min-[11rem]:grid-flow-col @min-[11rem]:grid-cols-2 @min-[11rem]:grid-rows-4">
               {browse.map((item) => (
                 <li key={item.href}>
                   <Link
