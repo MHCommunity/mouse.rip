@@ -17,7 +17,7 @@ import { ConvertibleContents } from './convertible-contents';
 import { SectionHeading } from '@/components/section-heading';
 import { ScrollTable } from '@/components/scroll-table';
 import { getGameItemBySlug, itemSlug } from '@/lib/game-data';
-import { archiveSightings, type pastSources } from '@/lib/past-sources';
+import { archiveSightings, pastSourceLabel, type pastSources } from '@/lib/past-sources';
 import { SourceLink } from '@/components/source-link';
 import { GameImage } from '@/components/game-image';
 
@@ -185,11 +185,7 @@ export function ItemData({
                 <>
                   {' '}
                   <a className="source-link" href={past.source}>
-                    {past.source.startsWith('https://www.mousehuntgame.com/')
-                      ? 'Game announcement'
-                      : past.source.includes('dbgames.info')
-                        ? 'Shop listing'
-                        : 'Hunter’s guide'}
+                    {pastSourceLabel(past.source)}
                   </a>
                 </>
               )}
