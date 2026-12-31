@@ -351,7 +351,7 @@ const GUIDE_KEYWORDS: Record<string, string> = {
   'furoma-rift-guide': 'frift f-rift pagoda enerchi battery mynorca',
   'sunken-city-guide': 'sc dive oxygen tritus fishy fromage',
   'folklore-forest-guide':
-    'ff folklore foreword farm prologue pond toc table of contents mythweaver gnawbel school of sorcery sos draconic depths afterword acres epilogue falls conclusion cliffs',
+    'ff folklore foreword farm prologue pond toc table of contents mythweaver gnawbel papyrus ink draft derby',
   'rift-progression-guide':
     'rift route riftwalker riftstalker rift set gnawnia rift burroughs rift whisker woods rift wwr furoma rift null gauntlet rift detector',
   'seasonal-garden-and-zugzwangs-tower-guide':

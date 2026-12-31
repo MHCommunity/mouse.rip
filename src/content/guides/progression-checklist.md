@@ -1,4 +1,4 @@
-For details on each step, see the [Baron to Viceroy progression guide](/guides/rank-progression).
+Use the [rank guide](/guides/rank-progression) for the route and the [trap guide](/guides/trap-progression) for gear choices.
 
 ## Baron
 
@@ -62,20 +62,10 @@ For details on each step, see the [Baron to Viceroy progression guide](/guides/r
 - [ ] *(optional)* Get [Adorned Empyrean Refractor Base](/items/empyrean-jewel-base)
 - [ ] Get [Chrome Celestial Dissonance](/items/chrome-celestial-dissonance-weapon)
 - [ ] Get [Prestige Base](/items/valour-rift-prestige-base) (at least TE10)
-- [ ] Get [Ember Prison Core](/items/ember-prison-core-weapon)
-- [ ] Get [Smoldering Stone Sentinel](/items/geyser-physical-weapon) or [Sandstorm MonstroBot](/items/sandstormbot-weapon) (or its Chrome upgrade, [Chrome MonstroBot](/items/chrome-monstrobot-weapon))
-- [ ] *(optional)* Get [Chrome Sphynx Wrath](/items/chrome-sphynx-weapon) (or go directly to the [Sleeping Stone Trap](/items/floating-tactical-weapon))
-- [ ] *(optional)* Get [Chrome School of Sharks](/items/chrome-school-of-sharks-weapon)
-- [ ] *(optional)* Get [Dragon Slayer Cannon](/items/geyser-draconic-weapon)
+- [ ] Check [trap upgrades by power type](/guides/trap-progression) before entering Floating Islands
 - [ ] Get the [High Altitude Flight License](/items/high-altitude-license-stat-item)
-- [ ] Get [Sleeping Stone Trap](/items/floating-tactical-weapon)
-- [ ] Get [Circlet of Seeking](/items/floating-arcane-weapon)
-- [ ] Finish the [Floating Islands](/guides/floating-islands) adventure
-- [ ] Get [Slumbering Boulder](/items/floating-tactical-upgraded-weapon)
-- [ ] Finish the Sky Palace adventure
-- [ ] Get [Thought Manipulator](/items/floating-forgotten-weapon) and [Chrome Thought Obliterator](/items/chrome-floating-forgotten-upgraded-weapon)
-- [ ] Get [Circlet of Pursuing](/items/floating-arcane-upgraded-weapon)
-- [ ] Get [S.T.I.N.G. Trap](/items/floating-law-weapon) and [S.T.I.N.G.E.R. Trap](/items/floating-law-upgraded-weapon)
+- [ ] Finish the [Floating Islands](/guides/floating-islands) and Sky Palace adventures
+- [ ] Get [Chrome Thought Obliterator](/items/chrome-floating-forgotten-upgraded-weapon)
 - [ ] Reach Oculus 9
 - [ ] Finish the [Folklore Forest](/guides/folklore-forest) adventure
 - [ ] Get the [Dark Magic Mirrors Trap](/items/dark-magic-mirror-weapon)

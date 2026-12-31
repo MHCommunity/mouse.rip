@@ -116,33 +116,11 @@ The Widow drops [Widow's Webs](/items/widows-web-crafting-item). The Whisker Woo
 
 ## Furoma Rift
 
-Hunt the Training Grounds for [Enerchi](/items/combat-energy-stat-item), then spend it to send your Combat Droid into the Grand Pagoda. The Droid's batteries give your trap bonus power and luck in the Pagoda, and each catch or miss drains Enerchi from them. When a battery runs out, the next one down takes over, until the Droid returns to the Training Grounds. Recalling it early returns half of the remaining charge as Enerchi.
+Repair Battery 4 first. Use the three Masters’ Heirlooms to buy the [Enerchi Induction Base](/items/furoma-rift-energy-base), then catch the [Supreme Sensei](/mice/rift-dojo-sensei) for the Rift Blossom Branch to upgrade it to the [Attuned Enerchi Induction Base](/items/furoma-rift-energy-upgraded-base).
 
-You start with Battery 1 and repair the rest with [Battery Fragments](/items/rift-battery-piece-crafting-item) and [Tiny Platinum Bars](/items/platinum-bar-crafting-item) (60,000 gold each in the Furoma Rift shop), plus Rift Circuitry from Battery 6 up:
+If you still need [MYNORCA](/items/rift-mynorca-weapon), repair Batteries 7 and 8. Save 8 Null Onyx Stones, 20 Rift Circuitry and 16,400,000 gold for the trap. Skip it if you already have the Multi-Crystal Laser.
 
-| Battery | Repair cost | Enerchi to charge | Bonus power | Bonus luck |
-| --- | --- | --- | --- | --- |
-| 1 | | 20 | 90 | 0 |
-| 2 | 2 Fragments, 1 Bar | 65 | 500 | 1 |
-| 3 | 8 Fragments, 1 Bar | 140 | 3,000 | 2 |
-| 4 | 18 Fragments, 1 Bar | 260 | 8,500 | 5 |
-| 5 | 30 Fragments, 4 Bars | 460 | 16,000 | 10 |
-| 6 | 90 Fragments, 4 Bars, 1 Circuitry | 770 | 30,000 | 12 |
-| 7 | 200 Fragments, 4 Bars, 2 Circuitry | 1,220 | 50,000 | 25 |
-| 8 | 400 Fragments, 6 Bars, 3 Circuitry | 1,835 | 90,000 | 35 |
-| 9 | 700 Fragments, 6 Bars, 4 Circuitry | 2,625 | 190,000 | 50 |
-| 10 | 1,000 Fragments, 10 Bars, 5 Circuitry | 3,600 | 300,000 | 100 |
-
-Because the battery adds so much, your trap's own stats matter less here than anywhere else in the Rift. The [Furoma Rift calculator](/furoma-rift-calculator) works out how many hunts each battery gives you and what it costs.
-
-The Pagoda's cheese chain:
-
-1. On String Cheese (best on [Maki String Cheese](/items/maki-string-cheese)), the three Students drop Chi Fang, Chi Claw, and Chi Belt Tokens. Students need 63 Rift luck before the battery.
-2. One of each Token and 2 Rift Curd make 2 [Master Fusion Cheese](/items/rift-master-cheese) (3 with 2 Magic Essence). The three Masters drop Chi Heirlooms and need 172 luck.
-3. One of each Heirloom buys the [Enerchi Induction Base](/items/furoma-rift-energy-base) (2,399,000 gold and 1 Rift Circuitry), which makes extra Enerchi. The Heirlooms also make [Rift Rumble Cheese](/items/rift-rumble-cheese) for the [Grand Master of the Dojo](/mice/rift-dojo-master) (291 luck), who drops Null Onyx Stones.
-4. The Grand Master's loot makes Null Onyx Gorgonzola for the [Supreme Sensei](/mice/rift-dojo-sensei) (322 luck), who drops the Rift Blossom Branch.
-
-The Rift Blossom Branch upgrades the Enerchi Induction Base into the [Attuned Enerchi Induction Base](/items/furoma-rift-energy-upgraded-base) (351,000 gold and 1 Rift Circuitry), and with 8 Null Onyx Stones and 20 Rift Circuitry buys [MYNORCA](/items/rift-mynorca-weapon) (16,400,000 gold). The progression guide's plan: repair Battery 4, get the Attuned Enerchi Induction Base, then repair Batteries 7 and 8 and buy MYNORCA, unless you already have the Multi-Crystal Laser.
+The [Furoma Rift guide](/guides/furoma-rift) covers the cheese chain and when to leave the Pagoda. Use the [battery calculator](/furoma-rift-calculator) to budget Enerchi and fragments.
 
 ## Bristle Woods Rift
 

@@ -557,7 +557,7 @@
   {
     "id": "valour-rift-additional-info",
     "name": "Valour Rift upgrades, simulators, and FAQ",
-    "description": "Upgrade order, how to use the simulators, and answers to common Valour Rift questions.",
+    "description": "Compare mid-run upgrades and decide when to use Valour Rift augmentations.",
     "url": "/guides/valour-rift-upgrades-and-simulators",
     "sourceUrl": "https://pastebin.com/3E59L69r",
     "published": "2026-07-07",
@@ -781,7 +781,7 @@
   {
     "id": "folklore-forest-guide",
     "name": "Folklore Forest guide",
-    "description": "Run the Farm, Pond, and Table of Contents loop, buy the upgrades in order, catch the Mythweaver, and find your way through the Viceroy areas.",
+    "description": "Run the Farm, Pond, and Table of Contents loop, buy the upgrades in order, catch the Mythweaver, and unlock Bountiful Beanstalk.",
     "url": "/guides/folklore-forest",
     "published": "2026-12-30",
     "updated": "2026-12-30",
@@ -793,12 +793,7 @@
     "locations": [
       "foreword-farm",
       "prologue-pond",
-      "table-of-contents",
-      "school-of-sorcery",
-      "draconic-depths",
-      "afterword-acres",
-      "epilogue-falls",
-      "conclusion-cliffs"
+      "table-of-contents"
     ]
   },
   {

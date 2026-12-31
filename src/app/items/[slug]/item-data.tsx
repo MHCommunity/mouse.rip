@@ -299,6 +299,13 @@ function MapRelations({
   return (
     <section>
       <SectionHeading id="item-maps">{isScrollCase ? 'Maps it opens' : 'Which map awards it'}</SectionHeading>
+      {!isScrollCase && (
+        <p className="mt-2 text-sm">
+          <Link className="source-link" href="/guides/treasure-maps#chests-and-auras">
+            How map chests and auras work
+          </Link>
+        </p>
+      )}
       <div className="mt-4 space-y-3">
         {relations.map((relation) => (
           <div key={`${relation.map.mhctId}-${relation.scrollCase.id}`} className={`p-4 ${HEADLINE_PANEL}`}>

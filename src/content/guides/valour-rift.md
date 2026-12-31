@@ -50,10 +50,9 @@ If UU1 ends at TE5 or TE6, do a normal run with SH/SR/SSi and full Rift Extreme 
 - Mid-run upgrades: Speed 9 after TE4, Speed 10 after TE8, and [Celestial Dissonance Trap](/items/celestial-dissonance-weapon) (or its Chrome upgrade) after TE9.
 - **Goal: TE10** with [Rift Ultimate Power Charm](/items/rift-ultimate-power-trinket) all the way.
 
-## UU3 (Prestige push): what to have before starting
+## Preparing for a Prestige push
 
-- Reach 10/7/5, 1.5k secrets, 1.5k sigils, triple aura + skull, Lunar New Year (required), full CF, every augmentation except Elixir Rain, 800 Ful'mina's Charged Toothlets, and the [Signature Series Denture Base](/items/upgraded-denture-base).
-- **Goal: TE15** (at least TE14), using [Rift Ultimate Lucky Power Charm](/items/rift-ultimate-luck-power-trinket) throughout (or Ember Charms or Timesplit Charms (TSC) if you have them).
+Once you reach 10/7/5, use the [Prestige push guide](/guides/valour-rift-prestige-push) to budget charms and boosts and decide when to retreat.
 
 ## Traps and bases
 
@@ -141,4 +140,4 @@ On Eclipse floors, the Shade of the Eclipse has a Rift minluck of 1,337 and The 
 
 ## Simulators and advanced strategy
 
-The [Valour Rift simulator](/valour-rift-simulator) estimates how far a run will go from your upgrades, augmentations, power, and luck, and can continue a run in progress. Re and Aaron's Google Sheets simulators do the same; see [Valour Rift upgrades, simulators, and FAQ](/guides/valour-rift-upgrades-and-simulators) for how to use them. To track your climb, decide when to retreat, or collect [Ultimate Charms](/items/ultimate-trinket), see [Valour Rift advanced strategy and prestige push](/guides/valour-rift-prestige-push).
+The [Valour Rift simulator](/valour-rift-simulator) estimates how far a run will go from your upgrades, augmentations, power, and luck, and can continue a run in progress. See the [upgrade order and worked example](/guides/valour-rift-upgrades-and-simulators) to compare purchases between Eclipses. To track your climb, decide when to retreat, or collect [Ultimate Charms](/items/ultimate-trinket), see [Valour Rift advanced strategy and prestige push](/guides/valour-rift-prestige-push).
