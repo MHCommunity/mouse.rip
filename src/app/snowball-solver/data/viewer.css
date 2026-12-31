@@ -1,0 +1,1061 @@
+.snowball-data {
+  --snow: var(--paper);
+  --cell: var(--wash);
+  --control: var(--panel);
+  --soft: var(--muted);
+  --edge: var(--field-edge);
+  --blue: var(--plum);
+  --sky: var(--wash);
+  --hill-far: var(--panel);
+  --body: var(--font-sans);
+  --display: var(--body);
+  --r-2: var(--radius-panel);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  & button {
+    cursor: pointer;
+  }
+  & button:disabled {
+    cursor: default;
+  }
+  h2,
+  h3 {
+    color: var(--heading);
+  }
+  h2 {
+    font-weight: var(--weight-heading);
+    letter-spacing: -0.02em;
+  }
+  .dataMeta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-bottom: 0.4rem;
+  }
+  #scope {
+    margin-inline-end: auto;
+  }
+  --holly: #b23a2a;
+  --gold: #8a5d00;
+  --grey: #6b7480;
+  --miss: #a7aeb7;
+  --fs-h2: 26px;
+  --fs-h3: 18px;
+  --fs-lead: 17px;
+  --fs-note: 15px;
+  --fs-small: 13px;
+  /* Spacing scale: pick from these rather than one-off values. */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 72px;
+  /* One color per solver everywhere on the site (solver-identity.js). Validated as a set for color
+     vision deficiency in both schemes; each solver also has its own shape as a second cue. */
+  --sv-blue: #257de0;
+  --sv-orange: #f47230;
+  --sv-aqua: #00b894;
+  --sv-yellow: #f2a600;
+  --sv-magenta: #ee7fac;
+  --sv-green: #008a17;
+  --sv-violet: #6a4ce2;
+  --sv-red: #ec4647;
+  &[data-dark] {
+    --holly: #e8826e;
+    --gold: #e2b94f;
+    --grey: #8e98a5;
+    --miss: #3a4452;
+    --sv-blue: #338ced;
+    --sv-orange: #e76624;
+    --sv-aqua: #00a888;
+    --sv-yellow: #d28e05;
+    --sv-magenta: #e24d8b;
+    --sv-green: #0aac23;
+    --sv-violet: #9887ef;
+    --sv-red: #eb6263;
+  }
+  * {
+    box-sizing: border-box;
+    min-width: 0;
+  }
+  [hidden] {
+    display: none !important;
+  }
+  b,
+  strong {
+    font-weight: 650;
+  }
+  .sr {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  h2 {
+    font-size: var(--fs-h2);
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  h3 {
+    font-weight: 650;
+    font-size: var(--fs-h3);
+    line-height: 1.3;
+    margin: 0 0 var(--s-2);
+  }
+  #load,
+  #boardsLoad {
+    padding: 5rem 5%;
+    text-align: center;
+    font-size: 18px;
+    color: var(--soft);
+  }
+
+  /* Tabs */
+  nav {
+    border-bottom: 1px solid var(--line);
+  }
+  nav .wrap {
+    flex-wrap: wrap;
+    margin-bottom: -1px;
+  }
+  nav .wrap,
+  nav a,
+  .row,
+  .seg {
+    display: flex;
+    align-items: center;
+  }
+  nav .wrap {
+    gap: clamp(18px, 3vw, 36px);
+  }
+  nav a {
+    flex: none;
+    min-height: 52px;
+    position: relative;
+    color: var(--soft);
+    font-weight: 500;
+    text-decoration: none;
+    font-size: 16px;
+    white-space: nowrap;
+  }
+  nav a[aria-current] {
+    color: var(--ink);
+    font-weight: 650;
+  }
+  nav a:hover {
+    color: var(--ink);
+  }
+  nav a[aria-current]:after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    border-radius: 2px 2px 0 0;
+    background: var(--ink);
+  }
+  #mapNav {
+    position: sticky;
+    top: var(--header-height);
+    z-index: 3;
+    background: var(--paper);
+  }
+  #mapNav .wrap {
+    gap: var(--s-5);
+  }
+  #mapNav a {
+    min-height: 44px;
+    font-size: 14px;
+  }
+  #mapNav a[aria-current] {
+    color: var(--blue);
+  }
+  #mapNav a[aria-current]::after {
+    background: currentColor;
+  }
+  .views {
+    padding-block: var(--s-5);
+    min-height: 560px;
+  }
+  #explorer {
+    max-width: 860px;
+    margin-inline: auto;
+    container-type: inline-size;
+  }
+  .row,
+  .seg {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .heading {
+    justify-content: space-between;
+  }
+  p {
+    max-width: 72ch;
+    text-wrap: pretty;
+    margin: 8px 0 16px;
+  }
+
+  /* Links and controls */
+  a,
+  .link {
+    color: var(--blue);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+    text-underline-offset: 3px;
+  }
+  a:hover,
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
+  button,
+  select,
+  input {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    accent-color: var(--blue);
+  }
+  button {
+    border: none;
+    background: none;
+    padding: 0;
+    font-weight: 500;
+  }
+  button,
+  a,
+  select {
+    transition:
+      background-color 0.12s,
+      color 0.12s,
+      border-color 0.12s;
+  }
+  :focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+  }
+  .link {
+    font-size: 14px;
+  }
+  .seg button,
+  .btn,
+  select {
+    padding: 7px 13px;
+    background: var(--control);
+    border: 1px solid var(--edge);
+    border-radius: 4px;
+    font-size: 15px;
+    min-height: 38px;
+  }
+  .seg button:hover,
+  .btn:hover,
+  select:hover {
+    border-color: var(--soft);
+    background: color-mix(in srgb, var(--cell) 60%, transparent);
+  }
+  .seg button[aria-pressed='true'],
+  #gPlay,
+  #dotPlay {
+    color: var(--snow);
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+  #statsType {
+    border: 1px solid var(--edge);
+    border-radius: 4px;
+    gap: 0;
+    flex-wrap: nowrap;
+    overflow: hidden;
+    background: var(--control);
+  }
+  #statsType button {
+    font-size: 14px;
+    border: none;
+    border-radius: 0;
+    min-height: 34px;
+    padding: 6px 13px;
+    white-space: nowrap;
+  }
+  #statsType button + button {
+    border-left: 1px solid var(--edge);
+  }
+  #statsType button[aria-pressed='false'] {
+    color: var(--soft);
+    background: none;
+  }
+  #statsType button[aria-pressed='false']:hover {
+    color: var(--ink);
+    background: var(--cell);
+  }
+  button:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+
+  /* Heatmaps */
+  #explorer,
+  .heatmap {
+    scroll-margin-top: 64px;
+  }
+  .heatmap + .heatmap {
+    margin-top: var(--s-7);
+    padding-top: var(--s-7);
+    border-top: 1px solid var(--line);
+    scroll-margin-top: 44px;
+  }
+  .heatmap .download {
+    padding-block: 6px;
+    scroll-margin-top: 50px;
+  }
+  #mapFact {
+    margin: 12px 0 0 24px;
+  }
+  .mapNote {
+    display: flex;
+    align-items: baseline;
+    gap: 2px 16px;
+    flex-wrap: wrap;
+    margin: 8px 0 18px;
+  }
+  .heatmap table {
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: clamp(2px, 0.55cqw, 5px);
+  }
+  .heatmap th,
+  .heatmap td {
+    padding: 0;
+    border: 0;
+    text-align: center;
+  }
+  .heatmap tr > :first-child {
+    width: 18px;
+  }
+  .heatmap th,
+  .ax {
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--soft);
+    text-align: center;
+    align-self: center;
+  }
+  /* heatmaps.js fills each tile from the scheme's heat stops and picks its label color. A tile with no
+   value (too few throws) stays an empty outline. */
+  .heatmap tbody td {
+    height: clamp(38px, 7cqw, min(60px, 6.5svh));
+    font-size: clamp(10px, 2.05cqw, 16px);
+    font-weight: 650;
+    color: var(--soft);
+    border-radius: 3px;
+  }
+  .heatmap tbody td:not([style*='background']) {
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .scale {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--soft);
+    margin: 16px 0 0 24px;
+  }
+  .scale i {
+    height: 8px;
+    flex: 1;
+  }
+  select {
+    width: 100%;
+    min-height: 40px;
+    text-overflow: ellipsis;
+  }
+  #fits,
+  .shapeFacts {
+    border-top: 1px solid var(--line);
+    padding-top: 6px;
+  }
+  /* Stats */
+  .grid2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+    gap: 36px;
+  }
+  .band {
+    margin-top: 36px;
+  }
+  .cohort {
+    margin: 0;
+    font-size: 15px;
+    color: var(--soft);
+  }
+  output {
+    color: var(--ink);
+    font-weight: 700;
+  }
+  /* Charts, tooltip and tables */
+  svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+    margin-top: 8px;
+  }
+  /* A solver's name links to its entry on the Solvers tab, without looking like a loud link. */
+  a.solverLink {
+    color: inherit;
+    text-decoration: underline dotted;
+    text-decoration-color: var(--edge);
+    text-underline-offset: 3px;
+  }
+  a.solverLink:hover {
+    text-decoration: underline;
+    text-decoration-color: currentColor;
+  }
+  svg a.solverLink text {
+    text-decoration: inherit;
+    /* Chart text ignores the pointer so hover targets work; a solver's name is the exception. */
+    pointer-events: auto;
+    cursor: pointer;
+  }
+  /* A solver's icon sits inline with its name wherever it appears (solver-identity.js). */
+  svg.solverIcon {
+    display: inline-block;
+    flex: none;
+    width: auto;
+    height: auto;
+    margin: 0;
+    vertical-align: -1px;
+  }
+  svg text {
+    font: 13px var(--display);
+    fill: var(--soft);
+    font-variant-numeric: tabular-nums;
+  }
+  svg text,
+  svg line,
+  svg polyline,
+  svg path {
+    pointer-events: none;
+  }
+  svg [data-tip]:hover,
+  svg [data-tip].hov {
+    stroke: var(--ink);
+    stroke-width: 2;
+  }
+  svg rect.col {
+    fill: transparent;
+    stroke: none;
+  }
+  svg rect.col:hover {
+    fill: color-mix(in oklab, var(--ink) 7%, transparent);
+    stroke: none;
+  }
+  #byThrow {
+    cursor: pointer;
+  }
+  #tt {
+    position: fixed;
+    z-index: 10;
+    pointer-events: none;
+    background: var(--ink);
+    color: var(--snow);
+    font: 14px/1.4 var(--display);
+    padding: 6px 10px;
+    border-radius: 3px;
+    white-space: pre-line;
+    max-width: 280px;
+    opacity: 0;
+    transition: opacity 0.1s;
+  }
+  #tt.on {
+    opacity: 1;
+  }
+  .note {
+    font-size: var(--fs-note);
+    color: var(--soft);
+  }
+  .scroll {
+    overflow-x: auto;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+  }
+  th {
+    text-align: left;
+    font-size: 13px;
+    color: var(--soft);
+    font-weight: 600;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--edge);
+  }
+  td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: middle;
+  }
+  td.n,
+  th.n {
+    text-align: right;
+  }
+  .key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .key span::before {
+    content: '';
+    display: inline-block;
+    width: 14px;
+    height: 3px;
+    background: currentColor;
+    vertical-align: middle;
+    margin-right: 6px;
+  }
+
+  .mini {
+    display: grid;
+    grid-template-columns: repeat(11, 1fr);
+    gap: 1.5px;
+  }
+  .mini i {
+    aspect-ratio: 1;
+    border-radius: 1px;
+    background: var(--cell);
+  }
+  .footprint {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), 6px);
+    gap: 2px;
+    flex: none;
+    justify-content: center;
+    width: 38px;
+  }
+  .footprint i {
+    background: var(--shape);
+    width: 6px;
+    height: 6px;
+    border-radius: 1px;
+  }
+
+  /* Disclosures and the About dialog */
+  details {
+    margin-top: 14px;
+  }
+  details summary::before {
+    content: '+';
+    font-weight: 600;
+    color: var(--soft);
+    width: 1em;
+    margin-right: 6px;
+  }
+  details[open] > summary::before {
+    content: '−';
+  }
+  details summary::-webkit-details-marker {
+    display: none;
+  }
+  details summary {
+    cursor: pointer;
+    font-weight: 600;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    color: var(--ink);
+  }
+  dialog {
+    background: var(--field);
+    border: 1px solid var(--line);
+    border-radius: var(--r-2);
+    width: min(92%, 580px);
+    max-height: calc(100dvh - 2 * var(--s-5));
+    overflow-y: auto;
+    padding: var(--s-6) var(--s-6) var(--s-5);
+    color: var(--ink);
+    margin: auto;
+    box-shadow: 0 12px 40px rgb(0 0 0 / 0.22);
+  }
+  dialog h2 {
+    margin-bottom: var(--s-4);
+  }
+  dialog p {
+    margin: 0 0 var(--s-4);
+  }
+  dialog::backdrop {
+    background: rgb(10 14 20 / 0.55);
+  }
+  dialog form {
+    float: right;
+  }
+
+  /* Get the data */
+  #dataGuide {
+    width: min(94%, 700px);
+    padding-top: 0;
+    font-size: var(--fs-note);
+    overflow-wrap: anywhere;
+    overscroll-behavior: contain;
+    scroll-padding-top: 74px;
+  }
+  #dataGuide form {
+    float: none;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--field);
+    padding: var(--s-4) 0;
+  }
+  #dataGuide h2 {
+    margin: 0;
+  }
+  #dataGuide details,
+  #dataGuide h3 {
+    border-top: 1px solid var(--line);
+    margin-top: var(--s-4);
+  }
+  #dataGuide h3 {
+    padding-top: var(--s-4);
+  }
+  #dataGuide dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--s-2) var(--s-4);
+  }
+  #dataGuide dt {
+    font-weight: 650;
+  }
+  #dataGuide dd {
+    margin: 0;
+  }
+  .exports {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+    gap: var(--s-4);
+  }
+  .exports a {
+    display: block;
+    text-align: center;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .exports > div:first-child a {
+    background: var(--blue);
+    color: var(--snow);
+    border-color: var(--blue);
+  }
+  .exports a:hover {
+    text-decoration: underline;
+  }
+  .exports p {
+    margin: var(--s-2) 0 0;
+    color: var(--soft);
+    font-size: 14px;
+  }
+  .exampleRow,
+  .exampleGame {
+    background: var(--snow);
+    border-radius: var(--r-2);
+    padding: var(--s-3);
+    margin: 0 0 var(--s-4);
+    font-size: 14px;
+  }
+  .exampleRow {
+    white-space: pre-wrap;
+    font-size: 13px;
+  }
+  .tileCodes {
+    text-align: center;
+    line-height: 1.7;
+    font-size: clamp(12px, 3vw, 16px);
+  }
+  .examplePair,
+  .exampleBoard {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: center;
+    align-items: center;
+    column-gap: var(--s-4);
+  }
+  .exampleBoard {
+    grid-template-columns: minmax(0, 295px) auto;
+  }
+  .examplePair code {
+    white-space: nowrap;
+    font-size: clamp(12px, 3vw, 17px);
+    line-height: 1.6;
+  }
+  .examplePair mark {
+    color: var(--snow);
+    background: var(--ink);
+    outline: 2px solid var(--ink);
+  }
+  .exampleGame input {
+    display: block;
+    width: min(100%, 365px);
+    margin: var(--s-2) auto;
+    height: 30px;
+  }
+  .exampleGame output {
+    display: block;
+    text-align: center;
+    font-weight: 650;
+    margin-bottom: var(--s-3);
+  }
+  .exampleGrid {
+    display: grid;
+    grid-template-columns: repeat(11, 1fr);
+    gap: 2px;
+    width: min(100%, 295px);
+  }
+  .exampleGame [data-shape] {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    font: 600 14px monospace;
+    border-radius: 3px;
+  }
+  .exampleGrid .current {
+    color: white;
+    background: #1c232c;
+    outline: 2px solid #1c232c;
+  }
+  .exampleGame [data-shape]:not(.current) {
+    color: #1c232c;
+    background: var(--tile, #d1dde6);
+  }
+  .exampleGame [data-shape='1'] {
+    --tile: #a9d7ff;
+  }
+  .exampleGame [data-shape='2'] {
+    --tile: #ffdc74;
+  }
+  .exampleGame [data-shape='6'] {
+    --tile: #ecb880;
+  }
+  .exampleGame [data-shape='8'] {
+    --tile: #d3bdff;
+  }
+  .exampleKey {
+    display: grid;
+    gap: var(--s-1);
+  }
+  .exampleKey span {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .exampleKey b {
+    width: 20px;
+  }
+  @media (max-width: 550px) {
+    .exampleBoard {
+      grid-template-columns: 100%;
+      justify-items: center;
+      gap: var(--s-3);
+    }
+    .exampleKey {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      justify-content: center;
+    }
+    .examplePair {
+      column-gap: 6px;
+      font-size: 12px;
+    }
+  }
+  @media (max-width: 350px) {
+    .examplePair {
+      grid-template-columns: auto;
+    }
+  }
+
+  /* Shapes */
+  #atlas button:disabled {
+    opacity: 0.52;
+    cursor: default;
+  }
+  #shapePicker {
+    display: grid;
+    grid-template-columns: repeat(11, 1fr);
+    gap: 6px;
+    margin: 20px 0 32px;
+  }
+  #shapePicker button,
+  #faces button {
+    display: grid;
+    border-radius: 4px;
+    background: var(--field);
+    border: 1px solid var(--line);
+    padding: 10px 2px;
+    gap: 4px;
+    justify-items: center;
+    font-size: 14px;
+  }
+  #shapePicker .footprint,
+  #faces .footprint {
+    height: 40px;
+    align-content: center;
+  }
+  #shapePicker button:hover,
+  #faces button:not(:disabled):hover {
+    border-color: var(--edge);
+  }
+  #shapePicker [aria-pressed='true'],
+  #faces [aria-pressed='true'] {
+    background: color-mix(in srgb, var(--shape) 14%, var(--field));
+    border-color: var(--shape);
+    box-shadow: inset 0 0 0 1px var(--shape);
+    font-weight: 600;
+  }
+  .atlasLayout {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 5%;
+  }
+  #atlas h3 {
+    margin: 0;
+  }
+  #shapeBoard {
+    display: grid;
+    grid-template-columns: 16px repeat(11, 1fr);
+    gap: 3px;
+    container-type: inline-size;
+  }
+  /* atlas.js fills each tile from an empty cell to the shape's color and picks its label color. */
+  #shapeBoard button {
+    aspect-ratio: 1.12;
+    border-radius: 3px;
+    transition: none;
+    font-weight: 600;
+    font-size: clamp(9px, 2.5cqw, 16px);
+  }
+  #shapeBoard [aria-pressed='true'] {
+    color: #000;
+    background: #f0c64a;
+    font-size: clamp(14px, 4cqw, 26px);
+  }
+  #shapeBoard [aria-disabled='true'] {
+    cursor: default;
+  }
+  #shapeBoard button[aria-disabled='false']:hover {
+    outline: 2px solid var(--ink);
+    outline-offset: 1px;
+  }
+  #shapeBest {
+    color: var(--ink);
+    font-weight: 650;
+    margin: 14px 0 0;
+  }
+  #shapeTip {
+    margin: 3px 0 0;
+  }
+  #faces {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  #faces button {
+    position: relative;
+    gap: 0;
+    padding: 6px 0 9px;
+    font-size: 16px;
+    overflow: hidden;
+  }
+  #faces button:after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    width: var(--share);
+    background: var(--shape);
+  }
+  #faces small {
+    color: var(--soft);
+  }
+  .fit {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    align-items: center;
+    padding-top: 20px;
+    margin-top: 20px;
+    gap: 18px;
+    border-top: 1px solid var(--line);
+  }
+  .fit p {
+    margin: 3px 0 10px;
+    font-size: 14px;
+  }
+  #fitBoard .lit {
+    background: var(--shape);
+  }
+  .shapeFacts {
+    font-size: 15px;
+    color: var(--soft);
+    margin-top: 18px;
+  }
+
+  @media (min-width: 681px) and (max-height: 850px) {
+    .views {
+      padding-top: var(--s-4);
+    }
+    .mapNote {
+      margin-bottom: 8px;
+    }
+    .heatmap tbody td {
+      height: clamp(36px, 5.8svh, 7cqw);
+    }
+    .scale {
+      margin-top: 8px;
+    }
+  }
+
+  /* Narrower screens */
+  @media (max-width: 1120px) {
+    #shapePicker {
+      grid-template-columns: repeat(6, 1fr);
+    }
+    .atlasLayout {
+      grid-template-columns: 1.25fr 1fr;
+      gap: 3%;
+    }
+  }
+  @media (max-width: 930px) {
+    .atlasLayout {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+    #shapePicker button {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 6px;
+      padding: 4px 8px;
+      font-size: 13px;
+      text-align: left;
+    }
+    #shapePicker {
+      grid-template-columns: repeat(4, 1fr);
+      margin: 14px 0 20px;
+    }
+    .fit {
+      grid-template-columns: minmax(0, 280px) 1fr;
+    }
+  }
+  @media (max-width: 680px) {
+    nav .wrap {
+      justify-content: space-between;
+    }
+    nav .wrap {
+      gap: clamp(9px, 3vw, 16px);
+    }
+    nav a {
+      font-size: min(15px, 4.1vw);
+      min-height: 46px;
+    }
+    .views {
+      padding-top: var(--s-5);
+    }
+    & {
+      --fs-h2: 22px;
+      --fs-h3: 17px;
+      --fs-lead: 16px;
+    }
+    dialog {
+      padding: var(--s-5) var(--s-4) var(--s-4);
+    }
+    .heatmap tr > :first-child {
+      width: 12px;
+    }
+    .heatmap tbody td {
+      font-size: clamp(8px, 2.8cqw, 14px);
+      height: 9cqw;
+      border-radius: 2px;
+    }
+    .heatmap th,
+    .ax {
+      font-size: 11px;
+    }
+    .scale {
+      margin: 10px 0 0;
+    }
+    .mapNote .note {
+      font-size: 14px;
+    }
+    .mapNote {
+      margin-bottom: 10px;
+    }
+    #mapFact {
+      margin-left: 0;
+      font-size: 13px;
+    }
+    .heatmap + .heatmap {
+      margin-top: var(--s-6);
+      padding-top: var(--s-6);
+    }
+    table {
+      font-size: 14px;
+    }
+    td,
+    th {
+      padding-inline: 6px;
+    }
+    .seg button,
+    .btn {
+      font-size: 14px;
+      padding: 6px 9px;
+    }
+  }
+  @media (max-width: 600px) {
+    #shapePicker {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+    #shapePicker button {
+      font-size: clamp(11px, 3.3vw, 14px);
+      padding: 1px 6px 1px 2px;
+      gap: 5px;
+    }
+    #shapePicker .footprint {
+      transform: scale(0.82);
+      width: 32px;
+    }
+    #shapeBest,
+    #shapeTip {
+      font-size: 14px;
+    }
+    #shapeBoard {
+      grid-template-columns: 12px repeat(11, 1fr);
+      gap: 2px;
+    }
+    #shapeBoard button {
+      aspect-ratio: 0.84;
+      font-size: clamp(7px, 2.65cqw, 13px);
+      border-radius: 2px;
+    }
+    .fit {
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    #atlas h3 {
+      font-size: 16px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

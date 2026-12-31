@@ -1,0 +1,196 @@
+.snowball-data {
+  /* The board of every throw. The dot colors are read by throws.js. */
+  #watch {
+    --dot-tile: #fbfdff;
+    --dot-hit: #1c5f97;
+    --dot-miss: #a3c3d9;
+  }
+  &[data-dark] {
+    #watch {
+      --dot-tile: #1e2f40;
+      --dot-hit: #8ecbf0;
+      --dot-miss: #4b6a84;
+    }
+  }
+  .dotHead {
+    margin-bottom: var(--s-4);
+  }
+  .dotHead h2 {
+    margin: 0;
+  }
+  /* The figures read as one quiet line, like the masthead's. */
+  .lapse {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    margin: 16px 0 0 22px;
+  }
+  #dotPlay {
+    min-width: 84px;
+  }
+  .lapse input {
+    flex: 1 1 200px;
+    max-width: 460px;
+  }
+  .lapse output {
+    font-size: 15px;
+    font-weight: 600;
+    min-width: 26ch;
+  }
+  .dotLayout {
+    display: grid;
+    grid-template-columns: minmax(0, 800px) 280px;
+    justify-content: space-between;
+    gap: 24px 48px;
+    align-items: start;
+  }
+  /* Tile buttons sit over the canvas. They're clear, so the dots show through. */
+  #dotBoard {
+    position: relative;
+    display: grid;
+    grid-template-columns: 18px repeat(11, 1fr);
+    gap: 4px;
+    font-size: 12px;
+    color: var(--soft);
+  }
+  #dotBoard .ax {
+    display: grid;
+    place-items: center;
+    font-weight: 600;
+  }
+  #dotBoard canvas {
+    position: absolute;
+    pointer-events: none;
+  }
+  .dotTile {
+    position: relative;
+    z-index: 1;
+    aspect-ratio: 1;
+    min-height: 0;
+    padding: 0;
+    border: none;
+    border-radius: 4px;
+    background: none;
+    cursor: pointer;
+  }
+  .dotTile:hover,
+  .dotTile.on {
+    outline: 2px solid var(--ink);
+    outline-offset: 1px;
+  }
+  .dotTile:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 1px;
+  }
+  .dotKey {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    margin: 10px 0 0 22px;
+    font-size: 14px;
+    color: var(--soft);
+  }
+  .dotKey > span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .dotKey i {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+  }
+  .dotKey .hit i {
+    background: var(--dot-hit);
+  }
+  .dotKey .miss i {
+    background: var(--dot-miss);
+  }
+  #dotInfo h3 {
+    margin: 0;
+    font-size: 22px;
+  }
+  #dotFigs {
+    margin: var(--s-1) 0 0;
+  }
+  #dotWhen {
+    margin: 2px 0 0;
+    min-height: 3em;
+  }
+  .dotChart {
+    margin: 12px 0 18px;
+  }
+  .dotChart figcaption {
+    font-size: var(--fs-small);
+    margin-bottom: 6px;
+  }
+  .dotChart svg {
+    height: 64px;
+    margin: 0;
+    border-bottom: 1px solid var(--edge);
+  }
+  #dotMiss {
+    fill: var(--dot-miss);
+  }
+  #dotHit {
+    fill: var(--dot-hit);
+  }
+  #dotMark {
+    fill: var(--ink);
+    opacity: 0.7;
+  }
+  .dotAxis {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 4px;
+    font-size: var(--fs-small);
+    color: var(--soft);
+  }
+  #dotGame {
+    width: 100%;
+  }
+  #dotText {
+    margin: 28px 0 0 22px;
+  }
+  #dotText table {
+    max-width: 560px;
+  }
+  #replay {
+    margin-top: 56px;
+    padding-top: 40px;
+    border-top: 1px solid var(--line);
+  }
+  @media (max-width: 900px) {
+    .dotLayout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    #dotInfo {
+      max-width: 420px;
+    }
+  }
+  @media (max-width: 680px) {
+    .lapse output {
+      min-width: 0;
+      flex-basis: 100%;
+    }
+    /* On phones the board runs nearly edge to edge. The page margin is 4vw here. */
+    .dotMain {
+      margin-inline: calc(4px - 4vw);
+    }
+    #dotBoard {
+      grid-template-columns: 14px repeat(11, 1fr);
+      gap: 2px;
+      font-size: 11px;
+    }
+    .lapse,
+    .dotKey,
+    #dotText {
+      margin-left: calc(4vw - 4px);
+    }
+    #replay {
+      margin-top: 40px;
+      padding-top: 28px;
+    }
+  }
+}

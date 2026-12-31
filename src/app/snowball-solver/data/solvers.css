@@ -1,0 +1,129 @@
+.snowball-data {
+  /* The Solvers tab: two cards across. Each card sets --c to its solver's color. */
+  #solvers {
+    max-width: none;
+  }
+  .solverCards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-5);
+    margin-top: var(--s-5);
+  }
+  .solverCard {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--r-2);
+    background: var(--field);
+    scroll-margin-top: var(--s-5);
+  }
+  /* The art keeps its own proportions at full width and crops at the sides on a phone. */
+  .solverArt {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 600 / 88;
+    min-height: 72px;
+    max-height: 120px;
+    margin: 0;
+    overflow: hidden;
+    border-bottom: 1px solid color-mix(in oklab, var(--c) 22%, var(--line));
+  }
+  .solverArt use {
+    fill: currentColor;
+  }
+  .solverArt .tint {
+    fill: currentColor;
+    opacity: 0.08;
+  }
+  .solverArt .wave {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    opacity: 0.45;
+  }
+  .solverArt .line,
+  .solverArt .big {
+    fill: none;
+    stroke: currentColor;
+  }
+  .solverArt .line {
+    opacity: 0.7;
+  }
+  .solverArt .big {
+    opacity: 0.28;
+  }
+  &[data-dark] {
+    .solverArt .tint {
+      opacity: 0.11;
+    }
+    .solverArt .wave {
+      opacity: 0.55;
+    }
+  }
+  .cardBody {
+    padding: 20px var(--s-5) var(--s-5);
+  }
+  .solverCard h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-size: 20px;
+  }
+  .solverCard p {
+    margin: var(--s-3) 0 0;
+  }
+  .solverCard .cardMeta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    margin-top: var(--s-2);
+    font-size: 14px;
+    color: var(--soft);
+  }
+  .cardAverage b {
+    font-size: 20px;
+  }
+  .kind {
+    padding: 1px var(--s-2);
+    border: 1px solid var(--edge);
+    border-radius: 999px;
+    font-size: var(--fs-small);
+    font-weight: 600;
+    color: var(--ink);
+    cursor: help;
+  }
+  .kind.trained {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--snow);
+  }
+  .solverCard ul {
+    margin: var(--s-3) 0 0;
+    padding-left: 18px;
+    font-size: var(--fs-note);
+    color: var(--soft);
+  }
+  .solverCard li {
+    text-wrap: pretty;
+  }
+  .solverCard li + li {
+    margin-top: 6px;
+  }
+  .solverCard .name {
+    white-space: nowrap;
+  }
+  @media (max-width: 820px) {
+    .solverCards {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-4);
+    }
+  }
+  @media (max-width: 600px) {
+    .cardBody {
+      padding: var(--s-4) var(--s-4) 20px;
+    }
+  }
+}

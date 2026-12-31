@@ -300,11 +300,12 @@ describe('links', () => {
     for (const entry of entries) expect(entry.url.startsWith('https://mouse.rip')).toBe(true);
   });
 
-  test('the sitemap lists every public static page, leaving out the style guide and the estimator share path', () => {
+  test('the sitemap lists public pages and omits direct-link pages', () => {
     const listed = new Set(sitemap().map((entry) => new URL(entry.url).pathname.replace(/\/$/, '') || '/'));
     expect([...staticPages].filter((page) => !listed.has(page) && !redirects.has(page)).sort()).toEqual([
       // The estimator's share path: the same page as /catch-rate-estimator, which is the one listed.
       '/catch-rate-estimator/s',
+      '/snowball-solver/data',
       '/style-guide',
       '/style-guide/components',
     ]);
