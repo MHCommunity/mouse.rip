@@ -8,6 +8,7 @@ import { Breadcrumbs } from '@/components/breadcrumbs';
 import { ExternalRefs } from '@/components/external-refs';
 import { Profile } from '@/components/field-guide/profile';
 import { Link } from '@/components/site-link';
+import { PartOfEvent } from '@/app/events/part-of-event';
 
 import {
   getAllMice,
@@ -202,6 +203,7 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
               )}
               {mouse.subgroup ? ` (${mouse.subgroup})` : ''}
             </p>
+            <PartOfEvent mouse={mouse} />
             {best.length > 3 ? (
               <Link href="#effective-power-types" className={`${accentLink} mt-2 inline-block text-sm`}>
                 {best.length === POWER_TYPES.length ? 'All power types' : `${best.length} power types`} are equally

@@ -1,0 +1,68 @@
+import events from '../src/data/events.json';
+import { expect, test } from './fixtures';
+
+const slug = (id: string) => id.replaceAll('_', '-');
+
+test('the events page links every event', async ({ page }) => {
+  await page.goto('/events');
+  await expect(page.getByRole('heading', { level: 1, name: 'Events' })).toBeVisible();
+  for (const event of events) {
+    await expect(page.locator(`main a.tool-card[href="/events/${slug(event.id)}"]`)).toContainText(event.name);
+  }
+});
+
+test('an event page lists its areas, mice, and past years', async ({ page }) => {
+  await page.goto('/events/great-winter-hunt');
+  await expect(page.getByRole('heading', { level: 1, name: 'Great Winter Hunt' })).toBeVisible();
+  const areas = page.getByRole('region', { name: 'Areas' });
+  await expect(areas.locator('a[href="/locations/ice-fortress"]')).toContainText('Ice Fortress');
+  await expect(page.getByRole('link', { name: 'Glazy Mouse' }).first()).toHaveAttribute('href', '/mice/glazed');
+  const years = page.getByRole('region', { name: 'Past years' });
+  await expect(years.getByRole('link', { name: 'Great Winter Hunt 2026' })).toBeVisible();
+  await expect(years.getByText('8 December 2026 to 5 January 2027 (areas open until 12 January 2027)')).toBeVisible();
+});
+
+test('an event area has a location page that links back to its event', async ({ page }) => {
+  await page.goto('/locations/ice-fortress');
+  await expect(page.getByRole('heading', { level: 1, name: 'Ice Fortress' })).toBeVisible();
+  const note = page.getByRole('navigation', { name: 'Event' });
+  await expect(note.getByRole('link', { name: 'Great Winter Hunt' })).toHaveAttribute(
+    'href',
+    '/events/great-winter-hunt',
+  );
+  await expect(note.getByRole('link', { name: 'Cinnamon Hill' })).toHaveAttribute('href', '/locations/cinnamon-hill');
+  await expect(
+    page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Events' }),
+  ).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Getting here' }).getByText('Recruit or higher')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Glazy Mouse' }).first()).toBeVisible();
+
+  // Ronza's mice are listed under a shorter name in the game data.
+  await page.goto('/locations/ronzas-traveling-shoppe');
+  await expect(page.getByRole('heading', { name: /mice? found here/ })).toBeVisible();
+});
+
+test('event mice and items say which event they belong to', async ({ page }) => {
+  await page.goto('/mice/glazed');
+  await expect(page.getByRole('link', { name: 'Great Winter Hunt' }).first()).toHaveAttribute(
+    'href',
+    '/events/great-winter-hunt',
+  );
+  await page.goto('/items/confetti-collectible');
+  await expect(page.getByRole('link', { name: 'MouseHunt Birthday' }).first()).toHaveAttribute(
+    'href',
+    '/events/birthday',
+  );
+  await page.goto('/items/brie-cheese');
+  await expect(page.getByText(/^Part of /)).toHaveCount(0);
+});
+
+test('the home page shows a running event with its areas', async ({ page }) => {
+  await page.goto('/');
+  const strip = page.getByRole('region', { name: /^Events? running$/ });
+  // Whether an event is on depends on when the site was built.
+  if ((await strip.count()) === 0) return;
+  await expect(strip.getByRole('link', { name: 'All events' })).toHaveAttribute('href', '/events');
+  const links = strip.locator('a[href^="/events/"]');
+  expect(await links.count()).toBeGreaterThan(0);
+});
