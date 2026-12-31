@@ -310,13 +310,6 @@
   /* Long enough to take two lines beside the map; balanced so neither line is one word. */
   text-wrap: balance;
 }
-.intro > p:first-of-type {
-  font-size: clamp(0.98rem, 1.22vw, 1.115rem);
-  line-height: 1.5;
-  margin-top: 0.5rem;
-  font-weight: 500;
-  text-wrap: pretty;
-}
 .intro .search {
   margin-top: 1.65rem;
   padding: 0.95rem 1.1rem;
@@ -601,7 +594,6 @@
 .toolIcon {
   margin-bottom: 0.7rem;
 }
-.tools strong + span,
 .directory p {
   color: var(--muted);
   font-size: var(--size-note);
@@ -834,9 +826,6 @@
   .hero h1 {
     font-size: 4.05vw;
   }
-  .intro > p:first-of-type {
-    max-width: 19rem;
-  }
   .intro .search input {
     font-size: var(--size-body);
   }
@@ -888,11 +877,6 @@
   .intro {
     width: 100%;
   }
-  .intro > p:first-of-type {
-    max-width: none;
-    margin-top: 0.3rem;
-    font-size: 0.9rem;
-  }
   .hero h1 {
     font-size: 7.75vw;
   }
@@ -941,19 +925,14 @@
   .tools a {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    align-content: center;
+    align-items: center;
     column-gap: 0.65rem;
     text-align: left;
     padding: 0.6rem 0.65rem;
   }
   .tools .toolIcon {
-    grid-row: span 2;
     align-self: center;
     margin: 0;
-  }
-  .tools strong + span {
-    font-size: 0.79rem;
-    margin-top: 0.1rem;
   }
   .tools strong {
     font-size: 0.9rem;

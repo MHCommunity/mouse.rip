@@ -8,7 +8,8 @@ import { Link } from '@/components/site-link';
 import { ItemList } from '@/components/item-list';
 import { SearchBar, SearchExamples } from '@/components/search/search-button';
 import { getAllGameItems, getAllMice, itemSlug } from '@/lib/game-data';
-import { guideReferences, interactiveReferences } from '@/lib/reference';
+import { getToolDirectory } from './tools/directory-data';
+import { guideReferences } from '@/lib/reference';
 import { getLocations, getPopularResources, getResourcesByCategory } from '@/lib/site-data';
 import { itemImageUrl } from '@/lib/image-urls';
 import { CLASSIFICATION_ORDER, classificationName } from '@/lib/item-classifications';
@@ -68,7 +69,7 @@ export default function Home() {
     ['mice', 'Mice', getAllMice().length],
     ['items', 'Items', getAllGameItems().length],
     ['locations', 'Locations', getLocations().reduce((sum, region) => sum + region.locations.length, 0)],
-    ['tools', 'Tools', getResourcesByCategory('tool').length + interactiveReferences.length],
+    ['tools', 'Tools', getToolDirectory().items.length],
     ['guides', 'Guides', getResourcesByCategory('guide').length + guideReferences.length],
     ['extensions', 'Extensions', getResourcesByCategory('extension').length],
     ['userscripts', 'Userscripts', getResourcesByCategory('userscript').length],
@@ -93,11 +94,7 @@ export default function Home() {
         />
         <div className={styles.wrap}>
           <div className={styles.intro}>
-            <h1>MouseHunt guides, tools, and resources</h1>
-            <p>
-              {formatNumber(getAllMice().length)} mice, {formatNumber(getAllGameItems().length)} items, and{' '}
-              {getLocations().reduce((sum, region) => sum + region.locations.length, 0)} locations
-            </p>
+            <h1>MouseHunt guides and tools</h1>
             <SearchBar className={styles.search} />
             <SearchExamples examples={['Glazy', 'CRE', 'minluck']} label="Try" className={styles.examples} />
           </div>
@@ -116,12 +113,11 @@ export default function Home() {
               </Link>
             </div>
             <ul className={styles.tools}>
-              {fieldTools.map(({ href, name, detail }) => (
+              {fieldTools.map(({ href, name }) => (
                 <li key={href}>
                   <Link href={href}>
                     <PageIcon {...pageIcons[href]} className={styles.toolIcon} />
                     <strong>{name}</strong>
-                    <span>{detail}</span>
                   </Link>
                 </li>
               ))}
@@ -142,7 +138,7 @@ export default function Home() {
             </section>
           )}
           <nav aria-labelledby="browse-heading">
-            <h2 id="browse-heading">Browse by category</h2>
+            <h2 id="browse-heading">Browse</h2>
             <ul className={styles.directory}>
               {directory.map(([path, label, count]) => (
                 <li key={path}>

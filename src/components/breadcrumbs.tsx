@@ -36,15 +36,8 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
           {items.map((crumb, index) => {
             const isLast = index === items.length - 1;
             return (
-              <li
-                key={`${crumb.name}-${index}`}
-                className={
-                  isLast && items.length > 2
-                    ? 'flex items-center gap-x-1.5 max-sm:sr-only'
-                    : 'flex items-center gap-x-1.5'
-                }
-              >
-                {index > 0 && (
+              <li key={`${crumb.name}-${index}`} className={isLast ? 'sr-only' : 'flex items-center gap-x-1.5'}>
+                {index > 0 && !isLast && (
                   <Icon name="chevron-right" className="size-4 shrink-0 text-zinc-300 dark:text-zinc-600" />
                 )}
                 {crumb.href && !isLast ? (

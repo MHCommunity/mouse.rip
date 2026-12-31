@@ -78,7 +78,7 @@ export function Footer() {
                   href="/about"
                   className="inline-block py-0.5 text-zinc-600 transition hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
                 >
-                  About
+                  About and privacy
                 </Link>
               </li>
             </ul>
@@ -87,7 +87,7 @@ export function Footer() {
       </div>
 
       <div className="mt-8 border-t border-zinc-100 py-6 text-xs text-zinc-600 dark:border-zinc-800/60 dark:text-zinc-400">
-        Mouse, item, and catch data from{' '}
+        Game data from{' '}
         <a
           href="https://mhct.win"
           target="_blank"
@@ -105,7 +105,7 @@ export function Footer() {
         >
           MH-Tools
         </a>
-        . Marketplace prices from{' '}
+        . Prices from{' '}
         <a
           href="https://markethunt.win"
           target="_blank"
