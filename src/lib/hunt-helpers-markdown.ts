@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { attractionEvidence } from './attraction';
 import type { Catalog } from '@/lib/catch-rate/data';
 import { cheeseWays } from '@/lib/cheese-sources';
 import { itemPath, type Part } from '@/lib/crafting';
@@ -107,7 +108,9 @@ export function wisdomSpotLines(
         ' wisdom per hunt' +
         (hunts !== undefined && needed > 0 && targetName
           ? ', about ' + formatCount(hunts, 'hunt') + ' to ' + targetName
-          : '')
+          : '') +
+        ' · ' +
+        attractionEvidence({ total_hunts: spot.sample })
       );
     });
 }

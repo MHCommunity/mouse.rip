@@ -3,6 +3,7 @@
  * ranked by the wisdom one hunt earns on average.
  */
 
+import { measuredFirst } from './attraction';
 import type { Catalog, Population } from '@/lib/catch-rate/data';
 import { attractionRate, mouseCatch, trapStats } from '@/lib/catch-rate/engine';
 import { stagesFor } from '@/lib/catch-rate/options';
@@ -138,7 +139,7 @@ export function wisdomSpots(
     const score = scorePopulation(catalog, trap, population);
     if (!score || score.wisdom <= 0) continue;
     const top = best.get(population.location);
-    if (top && top.wisdom >= score.wisdom) continue;
+    if (top && (measuredFirst(top, population) || score.wisdom - top.wisdom) <= 0) continue;
     best.set(population.location, {
       place: byId.get(population.location)!,
       stage: population.stage,
@@ -152,5 +153,7 @@ export function wisdomSpots(
       singleMouse,
     });
   }
-  return [...best.values()].sort((a, b) => b.wisdom - a.wisdom || a.place.name.localeCompare(b.place.name));
+  return [...best.values()].sort(
+    (a, b) => measuredFirst(a, b) || b.wisdom - a.wisdom || a.place.name.localeCompare(b.place.name),
+  );
 }

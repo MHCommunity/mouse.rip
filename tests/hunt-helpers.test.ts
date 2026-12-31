@@ -83,7 +83,12 @@ describe('wisdomSpots', () => {
   test('ranks one hunt per location, best first', () => {
     expect(spots.length).toBeGreaterThan(10);
     expect(new Set(spots.map((spot) => spot.place.id)).size).toBe(spots.length);
-    for (let i = 1; i < spots.length; i++) expect(spots[i - 1].wisdom).toBeGreaterThanOrEqual(spots[i].wisdom);
+    for (let i = 1; i < spots.length; i++) {
+      const prev = spots[i - 1],
+        next = spots[i];
+      if (!prev.sample) expect(next.sample).toBe(0);
+      if (Boolean(prev.sample) === Boolean(next.sample)) expect(prev.wisdom).toBeGreaterThanOrEqual(next.wisdom);
+    }
   });
 
   test('matches the catch rate estimator’s wisdom per hunt for the same setup', () => {
@@ -375,7 +380,7 @@ describe('Markdown', () => {
       targetName: 'Master',
     });
     expect(lines.length).toBe(5);
-    expect(lines[0]).toMatch(/wisdom per hunt, about [\d,]+ hunts to Master$/);
+    expect(lines[0]).toMatch(/wisdom per hunt, about [\d,]+ hunts to Master · [\d,]+ attractions$/);
   });
 });
 

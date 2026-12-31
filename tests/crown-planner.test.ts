@@ -188,6 +188,22 @@ describe('ranking', () => {
     ]);
   });
 
+  test('a well-sampled recommendation beats a higher uncounted rate in both lists', () => {
+    const direct = { ...spots[0], sample: 1000 };
+    const uncounted = {
+      ...spots[0],
+      location: 'elsewhere',
+      sample: 0,
+      byWeapon: [{ weapon: 'x', mice: [{ type: 'glazed', perHunt: 0.31 }] }],
+    };
+    for (const sort of ['catches', 'crowns'] as const) {
+      expect(rankSpots([uncounted, direct], needs, sort)[0].location).toBe('a');
+    }
+    expect(bestSpotByMouse([uncounted, direct]).get('glazed')?.location).toBe('a');
+    expect(bestSpotByMouse([direct, uncounted]).get('glazed')?.location).toBe('a');
+    expect(bestSpotByMouse([uncounted]).get('glazed')?.location).toBe('elsewhere');
+  });
+
   test('the crowns sort favors mice nearly at a crown', () => {
     const ranked = rankSpots(spots, needs, 'crowns');
     // Glazy is 2 short of Silver (0.3 / 2) and White is 90 short (0.4 / 90).
@@ -242,7 +258,10 @@ describe('with the catch rate data', () => {
     const ranked = rankSpots(spots, needs, 'catches');
     expect(ranked.length).toBeGreaterThan(0);
     expect(ranked[0].mice.every((mouse) => needs.has(mouse.type))).toBe(true);
-    expect(ranked.slice(1).every((spot, i) => spot.catches <= ranked[i].catches)).toBe(true);
+    for (const measured of [true, false]) {
+      const group = ranked.filter((s) => (s.sample ?? 0) >= 100 === measured);
+      expect(group.slice(1).every((spot, i) => spot.catches <= group[i].catches)).toBe(true);
+    }
   });
 
   test('includes special charm populations even without a plain counterpart', () => {

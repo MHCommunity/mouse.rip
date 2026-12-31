@@ -8,6 +8,10 @@ export function wellSampled(count: number | null | undefined) {
   return (count ?? 0) >= MIN_SAMPLE;
 }
 
+export function measuredFirst(a: { sample?: number }, b: { sample?: number }) {
+  return Number(wellSampled(b.sample)) - Number(wellSampled(a.sample));
+}
+
 type Evidence = Pick<AttractionRow, 'total_hunts' | 'inferredFromCharm'>;
 
 export function attractionEvidence({ total_hunts: count, inferredFromCharm }: Evidence) {

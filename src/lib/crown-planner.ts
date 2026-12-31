@@ -6,6 +6,7 @@
  * Platinum at 1,000, and Diamond at 2,500.
  */
 
+import { measuredFirst } from '@/lib/attraction';
 import type { Catalog } from '@/lib/catch-rate/data';
 import { estimate, type Setup } from '@/lib/catch-rate/engine';
 import { EMPTY_SETUP } from '@/lib/catch-rate/options';
@@ -369,7 +370,7 @@ export function rankSpots(spots: SpotRates[], needs: ReadonlyMap<string, Need>, 
     }
   }
   const other = sort === 'catches' ? 'crowns' : 'catches';
-  return ranked.sort((a, b) => b[sort] - a[sort] || b[other] - a[other]);
+  return ranked.sort((a, b) => measuredFirst(a, b) || b[sort] - a[sort] || b[other] - a[other]);
 }
 
 export interface LocationGroup {
@@ -408,7 +409,8 @@ export function bestSpotByMouse(spots: SpotRates[]): Map<string, BestSpot> {
   for (const spot of spots) {
     for (const { weapon, mice } of spot.byWeapon) {
       for (const { type, perHunt } of mice) {
-        if (perHunt > (best.get(type)?.perHunt ?? 0)) {
+        const previous = best.get(type);
+        if (perHunt > 0 && (!previous || (measuredFirst(spot, previous) || previous.perHunt - perHunt) < 0)) {
           best.set(type, {
             sample: spot.sample,
             location: spot.location,

@@ -55,6 +55,7 @@ import {
 import regions from '@/data/locations.json';
 import { LOCATION_ALIASES, isOpenNow } from '@/lib/event-locations';
 import { itemImageUrl, mouseImageUrl } from '@/lib/image-urls';
+import { attractionEvidence } from '@/lib/attraction';
 import { formatHunts } from '@/lib/map-plan';
 import { optionalNumber, restoreFields, sameEntries, savedEntries, type SavedEntries } from '@/lib/saved-entries';
 import { useStoredState } from '@/lib/use-stored-state';
@@ -401,10 +402,10 @@ export function Planner({
 
       {best && (
         <div aria-busy={computing}>
-          <ClosestCrowns catalog={catalog} closest={closest} />
+          <ClosestCrowns catalog={catalog} closest={closest} gear={deferredGear} />
           <WhereToHunt
             catalog={catalog}
-            gear={gear}
+            gear={deferredGear}
             groups={groups}
             sort={entries.sort}
             closed={entries.closed}
@@ -533,10 +534,13 @@ function spotName(catalog: Catalog, spot: { location: string; stage: string; che
 
 function estimatorHref(
   gear: CrownGear,
-  spot: RankedSpot | { location: string; stage: string; cheese: string; weapon: string },
+  spot: { location: string; stage: string; cheese: string; weapon: string },
+  target?: string,
 ) {
   const setup = setupFor(gear, { ...spot, stage: pickerStage(spot.stage) }, spot.weapon);
-  return '/catch-rate-estimator?' + setupToParams(setup).toString();
+  const params = setupToParams(setup);
+  if (target) params.set('target', target);
+  return '/catch-rate-estimator?' + params;
 }
 
 function MiceList({ catalog, mice }: { catalog: Catalog; mice: RankedSpot['mice'] }) {
@@ -600,7 +604,7 @@ function WhereToHunt({
         </Toggle>
       </div>
       <p className={clsx(hintClasses, 'mt-2')}>
-        Rates show catches per 100 hunts for mice below your target crown, together and individually.
+        Catches per 100 hunts for mice below your target crown. Samples of at least 100 attractions rank first.
       </p>
       <TableRegion label="Where to hunt" className="mt-4">
         <table className="min-w-full divide-y divide-zinc-200 dark:divide-zinc-800">
@@ -647,7 +651,7 @@ function WhereToHunt({
                     </td>
                     <td className={leftTdClasses}>
                       <Link
-                        href={estimatorHref(gear, spot)}
+                        href={estimatorHref(gear, spot, spot.mice.length === 1 ? spot.mice[0].type : undefined)}
                         className="underline decoration-zinc-300 underline-offset-2 dark:decoration-zinc-600"
                       >
                         {catalog.weapons.get(spot.weapon)?.name ?? spot.weapon}
@@ -701,20 +705,22 @@ function WhereToHunt({
 }
 
 function sampleLabel(sample?: number) {
-  if (!sample) return 'Attraction sample unknown';
-  return (
-    'Attraction sample: ' +
-    formatNumber(sample) +
-    (sample === 1 ? ' hunt' : ' hunts') +
-    (sample < 100 ? ' (small sample)' : '')
-  );
+  return attractionEvidence({ total_hunts: sample ?? null });
 }
 
-function ClosestCrowns({ catalog, closest }: { catalog: Catalog; closest: ReturnType<typeof closestCrowns> }) {
+function ClosestCrowns({
+  catalog,
+  closest,
+  gear,
+}: {
+  catalog: Catalog;
+  closest: ReturnType<typeof closestCrowns>;
+  gear: CrownGear;
+}) {
   const [shown, setShown] = useState(MICE_SHOWN);
   if (!closest.length) return null;
   return (
-    <section className="mt-8" aria-labelledby="crown-closest">
+    <section className="mt-8">
       <h2 id="crown-closest" className={sectionHeadingClasses}>
         Closest to the next crown
       </h2>
@@ -757,7 +763,9 @@ function ClosestCrowns({ catalog, closest }: { catalog: Catalog; closest: Return
                 <td className={leftTdClasses}>
                   {spot ? (
                     <>
-                      {spotName(catalog, spot)} ({catalog.weapons.get(spot.weapon)?.name ?? spot.weapon})
+                      <Link className="source-link" href={estimatorHref(gear, spot, need.type)}>
+                        {spotName(catalog, spot)} ({catalog.weapons.get(spot.weapon)?.name ?? spot.weapon})
+                      </Link>
                       <span className="cell-sub">{sampleLabel(spot.sample)}</span>
                     </>
                   ) : (

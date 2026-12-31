@@ -4,6 +4,7 @@ import React, { useMemo, useState } from 'react';
 import clsx from 'clsx';
 
 import { HEADLINE_PANEL } from '@/components/panel';
+import { attractionEvidence } from '@/lib/attraction';
 import { HunterTrapFields, useLazyCatalog } from '@/components/hunter-trap-fields';
 import { Toggle } from '@/app/catch-rate-estimator/fields';
 import { LoadFailed } from '@/components/load-failed';
@@ -151,7 +152,7 @@ export function WisdomPlaces({
                 </button>
               )}
               <p className="mt-3 text-xs text-zinc-600 dark:text-zinc-400">
-                Rates use at least 250 hunts per setup from MHCT and MH-Tools. Wisdom bonuses are excluded.
+                MHCT samples of 250+ attractions rank ahead of uncounted MH-Tools rates. Excludes wisdom bonuses.
                 {!bosses && ' Single-mouse stages, including bosses, are hidden.'}
               </p>
             </>
@@ -203,7 +204,7 @@ function SpotRow({
           {spot.charmName && <> and {spot.charmName}</>}
         </span>
         <span className="mt-0.5 block text-xs text-zinc-600 dark:text-zinc-400">
-          Catches on {percent(spot.catches * 100)} of hunts.{' '}
+          Catches on {percent(spot.catches * 100)} of hunts. {attractionEvidence({ total_hunts: spot.sample })}.{' '}
           <Link className="source-link" href={estimator}>
             Catch rates here
           </Link>
