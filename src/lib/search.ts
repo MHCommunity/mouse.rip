@@ -1,3 +1,4 @@
+import { encounterRequirement } from './encounter';
 import { goldComparison } from './hunting-search';
 import { references, powerPages } from './reference';
 import { huntToolList } from './hunt-tools';
@@ -36,6 +37,7 @@ export interface MouseAnswer {
   /** Lowest minlucks first, each with the power types that share it. */
   minlucks: { value: number; label: string; types: string[] }[];
   weakTo: string[];
+  requirement?: string;
   best?: IndexedMouse['best'];
 }
 
@@ -293,7 +295,12 @@ function mouseAnswer(mouse: IndexedMouse): MouseAnswer {
     label: powerTypeSetLabel(types),
     types,
   }));
-  return { minlucks, weakTo: bestPowerTypes(mouse.eff), best: mouse.best };
+  return {
+    minlucks,
+    weakTo: bestPowerTypes(mouse.eff),
+    best: mouse.best,
+    requirement: encounterRequirement(mouse.type),
+  };
 }
 
 export function toMouseRecord(mouse: IndexedMouse): SearchRecord {
@@ -307,7 +314,7 @@ export function toMouseRecord(mouse: IndexedMouse): SearchRecord {
     kind: 'mouse',
     title: mouse.name,
     subtitle,
-    badge: lowest ? `Minluck ${lowest.value} (${lowest.label})` : undefined,
+    badge: lowest && !answer.requirement ? `Minluck ${lowest.value} (${lowest.label})` : undefined,
     mouse: answer,
     href: `/mice/${mouse.type.replaceAll('_', '-')}`,
     image: mouseImageUrl(mouse.type),

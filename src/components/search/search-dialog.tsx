@@ -22,7 +22,8 @@ import { pageIconFor, pageIcons } from '@/components/page-icons';
 import { fieldTools } from '@/components/field-guide/tools';
 import styles from './search-dialog.module.css';
 import { ColorScaleBadge } from '@/components/color-scale-badge';
-import { formatAttractionRate } from '@/lib/attraction';
+import { locationWithAvailability } from '@/lib/event-locations';
+import { attractionEvidence, formatAttractionRate } from '@/lib/attraction';
 import { compactSearchText } from '@/lib/normalize-search-text';
 import { useClientIndex } from '@/lib/use-client-index';
 import { useDebouncedValue } from '@/lib/use-debounced-value';
@@ -107,12 +108,6 @@ function exactMatch(records: SearchRecord[], query: string): SearchRecord | unde
   if (!top) return undefined;
   const title = compactSearchText(top.title);
   return title === wanted || (top.kind === 'mouse' && title === `${wanted}mouse`) ? top : undefined;
-}
-
-/** The search index stores hunt counts but not the source of each row. */
-function rateSource(hunts?: number | null): string {
-  if (!hunts) return 'Hunt count unavailable';
-  return `From ${new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(hunts)} hunts`;
 }
 
 export function SearchDialog({
@@ -387,6 +382,7 @@ export function SearchDialog({
                       </div>
                     </div>
 
+                    {answer.mouse.requirement && <p className="mt-2 text-sm font-medium">{answer.mouse.requirement}</p>}
                     <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
                       <div>
                         <dt className="text-xs text-zinc-600 dark:text-zinc-400">Minluck</dt>
@@ -407,7 +403,7 @@ export function SearchDialog({
                       </div>
                       {answer.mouse.best && (
                         <div>
-                          <dt className="text-xs text-zinc-600 dark:text-zinc-400">Best attraction</dt>
+                          <dt className="text-xs text-zinc-600 dark:text-zinc-400">Share of attractions</dt>
                           <dd className="mt-1 text-zinc-800 dark:text-zinc-200">
                             <span className="font-semibold text-zinc-900 tabular-nums dark:text-white">
                               {formatAttractionRate(answer.mouse.best.rate)}
@@ -415,11 +411,14 @@ export function SearchDialog({
                             with {answer.mouse.best.cheese}
                             {answer.mouse.best.charm && ` and ${answer.mouse.best.charm}`}
                             <span className="block text-zinc-600 dark:text-zinc-400">
-                              {answer.mouse.best.location}
+                              {locationWithAvailability(answer.mouse.best.location)}
                               {answer.mouse.best.stage ? ` (${answer.mouse.best.stage})` : ''}
                             </span>
                             <span className="mt-0.5 block text-xs text-zinc-600 tabular-nums dark:text-zinc-400">
-                              {rateSource(answer.mouse.best.hunts)}
+                              {attractionEvidence({
+                                ...answer.mouse.best,
+                                total_hunts: answer.mouse.best.hunts ?? null,
+                              })}
                             </span>
                           </dd>
                         </div>

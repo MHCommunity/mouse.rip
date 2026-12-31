@@ -4,14 +4,14 @@ export const calculators = new Map<string, [string, string]>([
     'catch-rate-estimator',
     [
       'location=meadow&cheese=cheddar_cheese&type=physical&power=1000&luck=10',
-      'Enter the game types for location and cheese. Stage is optional. For total stats, enter power type, power, and luck with all bonuses included. For gear, enter weapon and base types and an optional charm. Gear includes the Lucky Golden Shield unless gs=0.',
+      'Enter the game types for location and cheese. Stage is optional. Set target to a mouse type (for example target=white) for that mouse’s odds. For total stats, enter power type, power, and luck with all bonuses included. For gear, enter weapon and base types and an optional charm. Gear includes the Lucky Golden Shield unless gs=0.',
     ],
   ],
   [
     'best-setup',
     [
       'location=meadow&cheese=cheddar_cheese&weapons=acronym_weapon,hot_tub_weapon&bases=rift_base',
-      'Enter location and cheese, then list up to ten weapon types and ten base types, separated by commas. Stage and charm are optional. Results rank your setups by catch rate.',
+      'Enter location and cheese, then list up to ten weapon types and ten base types, separated by commas. Stage and charm are optional. Set target to a mouse type for catches of that mouse per hunt. Otherwise setups rank by catch rate.',
     ],
   ],
   ['minlucks', ['mouse=acolyte', 'Supply the mouse type, page slug, or name. Thresholds apply after attraction.']],

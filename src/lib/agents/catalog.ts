@@ -2,7 +2,8 @@ import type { GameItem, Mouse } from '@/types';
 import { cleanDescription, formatCount, formatNumber, parseItemSet } from '@/utils';
 import { wikiUrl } from '@/components/external-refs';
 import { adventure, adventures, titleAchievement } from '../adventures';
-import { bestAttractionRow, formatAttractionRate } from '../attraction';
+import { encounterRequirement } from '../encounter';
+import { attractionEvidence, bestAttractionRow, formatAttractionRate } from '../attraction';
 import { baitNotes } from '../bait-notes';
 import { buildCatalog, type Catalog } from '../catch-rate/data';
 import { bestSetupLinkFor, estimatorLinkFor } from '../catch-rate/options';
@@ -276,9 +277,8 @@ function mousePage(m: Mouse): Page {
       row.stage,
       row.cheese,
       row.charm,
-      formatAttractionRate(row.rate) + ' attraction',
-      row.total_hunts != null ? formatCount(row.total_hunts, 'hunt') : 'sample size unknown',
-      row.inferredFromCharm ? 'inferred from charm hunts' : '',
+      formatAttractionRate(row.rate) + ' of attractions',
+      attractionEvidence(row),
     ]
       .filter(Boolean)
       .join(', ');
@@ -313,8 +313,9 @@ function mousePage(m: Mouse): Page {
       paragraphs.length > 0 && '## Description\n\n' + paragraphs.join('\n\n'),
       join(
         '## How to catch it',
+        encounterRequirement(m.type),
         best
-          ? 'Best place to find it: ' +
+          ? 'Hunting spot: ' +
               setup(best) +
               (estimator ? '. ' + link(estimator.label, origin + estimator.href) : '') +
               (bestSetup ? '. ' + link('Best setup for this mouse', origin + bestSetup) : '')
@@ -330,7 +331,8 @@ function mousePage(m: Mouse): Page {
               (r.minluck ? formatNumber(r.minluck) + ' minluck' : 'minluck unknown'),
           ),
         ),
-        'Minimum luck guarantees a catch once attracted. [Estimate a setup](/catch-rate-estimator).',
+        'Minimum luck guarantees a catch on an eligible attraction.' +
+          (estimator ? '' : ' [Estimate a setup](/catch-rate-estimator).'),
         best &&
           bestSpotGuides.length > 0 &&
           (guideKinds.size > 1 ? 'Guides and tools' : guideKinds.has(true) ? 'Guides' : 'Tools') +
@@ -434,9 +436,9 @@ function attractedRow(mouse: { type: string; name: string }, spot: AttractionSpo
       area(spot.locationName),
       spot.stage,
       charm ? 'with ' + spot.cheeseName : spot.charmName && 'with ' + spot.charmName,
-      formatAttractionRate(spot.rate) + ' attraction',
+      formatAttractionRate(spot.rate) + ' of attractions',
       charm && without && 'without the charm: ' + without,
-      spot.sample ? formatCount(spot.sample, 'hunt') : 'sample size unknown',
+      attractionEvidence({ total_hunts: spot.sample, inferredFromCharm: Boolean(spot.sampleCharmName && !spot.charm) }),
       href && link('check your catch rate', origin + href),
     ]
       .filter(Boolean)

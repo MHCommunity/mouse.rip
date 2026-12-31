@@ -46,7 +46,10 @@ import { isRetiredMap } from '@/lib/mouse-maps';
 import { mouseJsonLd, mouseSeo } from '@/lib/entity-seo';
 import { ogCard, pageMetadata, notFoundMetadata } from '@/seo';
 import { mouseImageUrl } from '@/lib/image-urls';
-import { bestAttractionRow, formatAttractionRate } from '@/lib/attraction';
+import { encounterRequirement } from '@/lib/encounter';
+import { isOpenNow } from '@/lib/event-locations';
+import { ScrollRegion } from '@/components/wide-table';
+import { attractionEvidence, bestAttractionRow, formatAttractionRate } from '@/lib/attraction';
 
 import { eggsByMouse } from '@/lib/spring-eggs';
 import { MouseData } from './mouse-data';
@@ -162,6 +165,7 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
   const drops = getMouseDrops(mouse.id);
   const maps = getMouseMaps(mouse.id);
   const bestSpot = bestAttractionRow(attraction);
+  const requirement = encounterRequirement(mouse.type);
   const rateCatalog = catchRateCatalog();
   const catchRateLink = bestSpot ? estimatorLinkFor(rateCatalog, mouse.type, bestSpot) : undefined;
   const bestSetupHref = bestSpot ? bestSetupLinkFor(rateCatalog, mouse.type, bestSpot) : undefined;
@@ -291,6 +295,7 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
       {(typeRows.length > 0 || whereCard) && (
         <section aria-labelledby="how-to-catch-heading" className="mt-10">
           <SectionHeading id="how-to-catch-heading">How to catch it</SectionHeading>
+          {requirement && <p className="mt-2 font-medium">{requirement}</p>}
           <div
             className={`mt-3 grid items-start gap-x-10 gap-y-4 rounded-2xl border border-(--line) bg-(--panel) p-4 sm:px-5 ${whereCard && typeRows.length ? 'md:grid-cols-2' : 'max-w-xl'}`}
           >
@@ -298,7 +303,9 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
               <div className={typeRows.length ? 'border-(--line) max-md:border-b max-md:pb-4' : undefined}>
                 {bestSpot ? (
                   <>
-                    <h3 className="text-sm font-semibold text-(--muted)">Best place to find it</h3>
+                    {!isOpenNow(bestSpot.location) && (
+                      <p className="text-sm font-semibold text-(--caution)">Event area closed at the last update</p>
+                    )}
                     <p className="mt-2 text-base text-pretty">
                       <LocationCell location={bestSpot.location} stage={bestSpot.stage} />
                       <span className="text-zinc-600 dark:text-zinc-400"> with </span>
@@ -312,8 +319,10 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
                     </p>
                     <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm sm:gap-x-5">
                       <p className="rounded-full bg-(--blush) px-3 py-1 text-lg/6 font-semibold text-(--plum) tabular-nums">
-                        {formatAttractionRate(bestSpot.rate)} <span className="text-sm font-medium">attraction</span>
+                        {formatAttractionRate(bestSpot.rate)}{' '}
+                        <span className="text-sm font-medium">of attractions</span>
                       </p>
+                      <span className="text-(--muted)">{attractionEvidence(bestSpot)}</span>
                       {catchRateLink && (
                         <Link href={catchRateLink.href} className={`${accentLink} py-0.5`}>
                           {catchRateLink.label}
@@ -325,11 +334,6 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
                         </Link>
                       )}
                     </div>
-                    {attraction.some((row) => row.inferredFromCharm && row.rate > bestSpot.rate) && (
-                      <p className="mt-2 text-sm text-(--muted)">
-                        This rate was measured directly. Higher rates marked “inferred” come from charm hunts.
-                      </p>
-                    )}
                     {bestSpotGuides.length > 0 && (
                       <LocationGuides location={bestSpot.location} resources={bestSpotGuides} />
                     )}
@@ -348,38 +352,40 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
             )}
 
             {typeRows.length > 0 && (
-              <table
-                id="effective-power-types"
-                aria-label="Effective power types"
-                className="w-full text-right text-sm lg:text-base"
-              >
-                <thead className="text-xs text-(--muted) sm:text-sm">
-                  <tr>
-                    <th scope="col" className="text-left font-semibold">
-                      Power type
-                    </th>
-                    <th scope="col" className="w-px px-2 font-semibold sm:px-4 lg:px-10">
-                      Effectiveness
-                    </th>
-                    <th scope="col" className="w-px font-semibold lg:w-20">
-                      Minluck
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-(--line)">
-                  {typeRows.map(({ types, effectiveness, minluck }) => (
-                    <tr key={types.join('-')} className="align-top">
-                      <th scope="row" className="py-2 text-left font-medium">
-                        <EffectivePowerTypes types={types} best={best} />
+              <ScrollRegion label="Power types and minlucks" className="min-w-0 overflow-auto">
+                <table
+                  id="effective-power-types"
+                  aria-label="Effective power types"
+                  className="w-full text-right text-sm lg:text-base"
+                >
+                  <thead className="text-xs text-(--muted) sm:text-sm">
+                    <tr>
+                      <th scope="col" className="text-left font-semibold">
+                        Power type
                       </th>
-                      <td className="px-2 py-2 text-base font-semibold sm:px-4 lg:px-10">{effectiveness}%</td>
-                      <td className="py-1.5 text-base font-semibold">
-                        {minluck > 0 ? <ColorScaleBadge value={minluck} /> : '—'}
-                      </td>
+                      <th scope="col" className="w-px px-2 font-semibold sm:px-4 lg:px-10">
+                        Effectiveness
+                      </th>
+                      <th scope="col" className="w-px font-semibold lg:w-20">
+                        Minluck
+                      </th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-(--line)">
+                    {typeRows.map(({ types, effectiveness, minluck }) => (
+                      <tr key={types.join('-')} className="align-top">
+                        <th scope="row" className="py-2 text-left font-medium">
+                          <EffectivePowerTypes types={types} best={best} />
+                        </th>
+                        <td className="px-2 py-2 text-base font-semibold sm:px-4 lg:px-10">{effectiveness}%</td>
+                        <td className="py-1.5 text-base font-semibold">
+                          {minluck > 0 ? <ColorScaleBadge value={minluck} /> : '—'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </ScrollRegion>
             )}
           </div>
         </section>

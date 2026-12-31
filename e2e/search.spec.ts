@@ -192,3 +192,21 @@ test('tool and site search take gold questions to catch rewards with the right g
   await page.keyboard.press('Enter');
   await expect(page.getByRole('radio', { name: 'Most gold' })).toHaveAttribute('aria-checked', 'true');
 });
+
+test('the same requirement and evidence accompany the quick answer and the mouse profile', async ({ page }) => {
+  await page.goto('/');
+  await hydrated(page);
+  await page.keyboard.press('ControlOrMeta+k');
+  const box = page.getByRole('dialog', { name: 'Search' }).getByRole('combobox');
+  await box.fill('where to hunt Acolyte');
+  const answer = page.getByRole('option').first();
+  await expect(answer).toContainText('Runic Cheese');
+  await expect(answer).toContainText('Share of attractions');
+  await box.fill('Absolute Acolyte');
+  const gate = 'Drain the Absolute Acolyte’s sand first.';
+  await expect(answer).toContainText(gate);
+  await page.keyboard.press('Enter');
+  const hunt = page.getByRole('region', { name: 'How to catch it' });
+  await expect(hunt).toContainText(gate);
+  await expect(hunt).toContainText('124');
+});

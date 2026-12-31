@@ -156,7 +156,7 @@ test('item pages lead with the description and mouse pages lead with the hunt', 
   await page.locator('#lore summary').click();
   await expect(page.locator('#lore p').first()).toBeVisible();
   const catchInfo = page.getByRole('region', { name: 'How to catch it' });
-  await expect(catchInfo).toContainText('17.3% attraction');
+  await expect(catchInfo).toContainText('17.3% of attractions');
   await expect(catchInfo).not.toContainText(/Attraction rate from|Data sources/);
   await expect(catchInfo).toContainText('All power types');
   await expect(catchInfo.getByText('19', { exact: true })).toBeVisible();

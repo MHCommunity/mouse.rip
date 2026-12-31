@@ -51,7 +51,7 @@ test('catalog coverage matches public routes and preserves rate units', () => {
   expect(mouse.body).toContain('https://tsitu.github.io/MH-Tools/');
   expect(mouse.body).toContain('https://mhct.win/');
   expect(mouse.body).toContain('Forgotten');
-  expect(mouse.body).toMatch(/\d+(\.\d+)?% attraction/);
+  expect(mouse.body).toMatch(/\d+(\.\d+)?% of attractions/);
   expect(mouse.body).not.toContain('0% effectiveness, 0 luck');
   expect(render({ path: '/', title: 'Home', body: '[Old basket](/items/excluded)' }, paths)).toEndWith('Old basket\n');
 });
@@ -114,6 +114,9 @@ test('documents carry the sections their HTML pages show', () => {
   expect(gauntlet).toContain('## Where to hunt');
   expect(body('/mice')).toMatch(/\[Gauntlet Gladiators\]\(\/groups\/gauntlet\): \d+ mice/);
 
+  expect(body('/mice/rift-acolyte')).toContain('Drain the Absolute Acolyte’s sand first.');
+  expect(body('/mice/library-boss')).toContain('Zurreal’s Folly');
+  expect(body('/mice/desert-boss')).toContain('12 Theurgy Wardens');
   const acolyte = body('/mice/acolyte');
   expect(acolyte).toContain('[The Forgotten Mice](/groups/forgotten)');
   expect(acolyte).toMatch(/36,309 gold \(#\d+ of [\d,]+\)/);
@@ -175,6 +178,9 @@ test('item and mouse documents carry the sections the newer HTML pages added', (
     'Hunter’s Hammer: smash [Arcane Capturing Rod Of Never Yielding Mystery](/items/acronym-weapon). You get 1 × A.C.R.O.N.Y.M. Parts.',
   );
 
+  expect(body('/mice/rift-acolyte')).toContain('Drain the Absolute Acolyte’s sand first.');
+  expect(body('/mice/library-boss')).toContain('Zurreal’s Folly');
+  expect(body('/mice/desert-boss')).toContain('12 Theurgy Wardens');
   const acolyte = body('/mice/acolyte');
   expect(acolyte).toMatch(/18,000 power \(#\d+ of [\d,]+\)\./);
   expect(acolyte).toContain('[Best setup for this mouse](https://mouse.rip/best-setup?location=acolyte_realm');
