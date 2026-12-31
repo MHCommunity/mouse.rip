@@ -7,11 +7,20 @@ import { bestAttractionRow } from './attraction';
 import { compareCheeseOrder } from './cheese-order';
 import { EVENT_AREAS, eventAreaPath, type EventArea } from './event-locations';
 import { type GameEvent, eventsForItem, eventsForMouse } from './event-records';
-import { getAllGameItems, getAllMice, getMouseAttraction, getMouseMaps, mouseSlug } from './game-data';
+import {
+  getAllGameItems,
+  getAllMice,
+  getGameItemBySlug,
+  getMouseAttraction,
+  getMouseMaps,
+  itemSlug,
+  mouseSlug,
+} from './game-data';
 import { GUIDE_BODIES, type GuideMention } from './guide-mentions';
 import { headingSlug } from './heading-id';
 import { CLASSIFICATION_ORDER, classificationLabel } from './item-classifications';
 import { isRetiredMap } from './mouse-maps';
+import { PAST_SOURCE_EVENTS, pastSourcesForEvent, type PastSourceEvent } from './past-sources';
 import { minlucksByValue } from './power-types';
 import { getLocations, getOnSiteGuides } from './site-data';
 import type { CheeseGroup, LocationMouse } from './location-details';
@@ -131,6 +140,27 @@ export function eventItems(event: GameEvent): { classification: string; label: s
     label: classificationLabel(classification),
     items: items.filter((item) => item.classification === classification).sort((a, b) => a.name.localeCompare(b.name)),
   }));
+}
+
+/** One year of an event's limited edition items from the past sources, with how hunters got them. */
+export interface EventPastYear {
+  /** Missing when the record doesn't say which year. */
+  year?: number;
+  sources: { items: GameItem[]; hint: string; source?: string }[];
+}
+
+/** The items past sources tie to an event, by year, oldest first. Records with no year come last. */
+export function eventPastItems(event: GameEvent): EventPastYear[] {
+  if (!(PAST_SOURCE_EVENTS as readonly string[]).includes(event.id)) return [];
+  const years: EventPastYear[] = [];
+  for (const record of pastSourcesForEvent(event.id as PastSourceEvent)) {
+    const items = record.items.flatMap((type) => getGameItemBySlug(itemSlug(type)) ?? []);
+    if (!items.length) continue;
+    let entry = years.at(-1);
+    if (!entry || entry.year !== record.year) years.push((entry = { year: record.year, sources: [] }));
+    entry.sources.push({ items, hint: record.hint, source: 'source' in record ? record.source : undefined });
+  }
+  return years;
 }
 
 /** The shops that open with an event, with how much each sells, linked to the shop on its area's page. */

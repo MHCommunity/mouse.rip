@@ -18,6 +18,7 @@ import { SectionHeading } from '@/components/section-heading';
 import { ScrollTable } from '@/components/scroll-table';
 import { getGameItemBySlug, itemSlug } from '@/lib/game-data';
 import { archiveSightings, pastSourceLabel, type pastSources } from '@/lib/past-sources';
+import { eventPath, getEvent } from '@/lib/event-records';
 import { SourceLink } from '@/components/source-link';
 import { GameImage } from '@/components/game-image';
 
@@ -110,6 +111,7 @@ export function ItemData({
   itemSlugs: Record<number, string>;
 }) {
   const sighting = archiveSightings.get(itemType);
+  const pastEvent = past?.event ? getEvent(past.event) : undefined;
   const listing = packListings[itemType];
   return (
     <div className="mt-10 space-y-10">
@@ -187,6 +189,14 @@ export function ItemData({
                   <a className="source-link" href={past.source}>
                     {pastSourceLabel(past.source)}
                   </a>
+                </>
+              )}
+              {pastEvent && (
+                <>
+                  {' '}
+                  <Link className="source-link" href={eventPath(pastEvent) + '#past-items'}>
+                    More {pastEvent.name} items by year
+                  </Link>
                 </>
               )}
             </p>

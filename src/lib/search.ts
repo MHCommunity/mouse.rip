@@ -73,11 +73,13 @@ export interface SearchRecord {
 }
 
 const PAGE_RECORDS: SearchRecord[] = [
-  ...[...references, ...powerPages].map((item) => [
+  ...references.map((item) => [item.href, item.name, item.description, item.slug.replaceAll('-', ' ')]),
+  // Each power type page lists the mice that count toward its mastery on King's Crowns.
+  ...powerPages.map((item) => [
     item.href,
     item.name,
     item.description,
-    item.slug.replaceAll('-', ' '),
+    item.slug.replaceAll('-', ' ') + " power type mastery king's crowns mastery kings crowns",
   ]),
   ['/', 'Home', 'Guides, tools, and resources', 'home start overview'],
   [

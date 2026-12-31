@@ -24,8 +24,10 @@ import {
   eventMaps,
   eventMice,
   eventMiceByPlace,
+  eventPastItems,
   eventShops,
 } from './events';
+import { pastSourceLabel } from './past-sources';
 
 function summary(event: GameEvent): string {
   const mice = eventMice(event).length;
@@ -57,6 +59,7 @@ export function eventMarkdown(event: GameEvent): string {
   const { places, unlisted } = eventMiceByPlace(event);
   const parents = (event.partOf ?? []).flatMap((other) => getEvent(other) ?? []);
   const maps = eventMaps(event);
+  const pastItems = eventPastItems(event);
   return join(
     event.description,
     eventStatus(event) +
@@ -116,6 +119,25 @@ export function eventMarkdown(event: GameEvent): string {
       join(
         '## Items',
         ...eventItems(event).map((group) => '### ' + group.label + '\n\n' + list(group.items.map(itemLink))),
+      ),
+    pastItems.length > 0 &&
+      join(
+        '## Limited edition items by year',
+        ...pastItems.map(
+          (entry) =>
+            '### ' +
+            (entry.year ?? 'Year not recorded') +
+            '\n\n' +
+            list(
+              entry.sources.map(
+                (record) =>
+                  record.items.map(itemLink).join(', ') +
+                  ': ' +
+                  record.hint +
+                  (record.source ? ' ' + link(pastSourceLabel(record.source), record.source) : ''),
+              ),
+            ),
+        ),
       ),
     section(
       'Shops',

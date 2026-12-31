@@ -22,6 +22,7 @@ import { articleFor, eventForArea, eventPath } from '../event-records';
 import { eventAreaMice } from '../events';
 import { cheeseSourcesMarkdown } from '../hunt-helpers-markdown';
 import { locationStageMiceMarkdown } from '../location-stages-markdown';
+import { locationUpstreamMarkdown } from '../upstream-markdown';
 import type { Page } from './documents';
 import { origin } from './http';
 import {
@@ -198,6 +199,7 @@ function locationPage(region: Region | undefined, id: string, name: string, area
         groups.map((group) => group.cheese),
         environment,
       ),
+      locationUpstreamMarkdown(id),
       loot.length > 0 &&
         join(
           '## Loot found here',
