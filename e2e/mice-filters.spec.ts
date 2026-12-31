@@ -66,3 +66,17 @@ test('rankings sort by power, and a mouse page can link to its row', async ({ pa
   await expect(page.getByRole('columnheader', { name: 'Power' })).toHaveAttribute('aria-sort', 'descending');
   await expect(page.locator('tr#glazed')).toBeInViewport();
 });
+
+test('minluck results show conditions that still apply at the threshold', async ({ page }) => {
+  for (const [query, mouse, requirement] of [
+    ['absolute', 'rift-acolyte', 'Drain the Absolute Acolyte’s sand first.'],
+    ['warmonger', 'desert-boss', '12 Theurgy Wardens'],
+    ['artillery commander', 'desert-artillery-commander', 'Clear the guards'],
+    ['zurreal', 'library-boss', 'Scholar Charm to attract Zurreal and Zurreal’s Folly to catch him'],
+  ]) {
+    await page.goto('/minlucks?q=' + encodeURIComponent(query));
+    const row = page.locator(`main li:has(a[href="/mice/${mouse}"])`);
+    await expect(row).toContainText(requirement);
+    if (mouse === 'rift-acolyte') await expect(row).toContainText('124');
+  }
+});

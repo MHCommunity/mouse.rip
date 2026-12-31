@@ -3,6 +3,7 @@ import { Link } from '@/components/site-link';
 import { GameImage } from '@/components/game-image';
 import { ColorScaleBadge } from '@/components/color-scale-badge';
 import { mouseImageUrl } from '@/lib/image-urls';
+import { encounterRequirement } from '@/lib/encounter';
 import { minlucksByValue, minluckFor } from '@/lib/power-types';
 import type { SlimMouse } from '@/types';
 import { formatNumber } from '@/utils';
@@ -12,11 +13,12 @@ export const POWER_COLUMN = 'w-16 shrink-0 text-right sm:w-20';
 
 /** A mouse's row in the minlucks list: its name and group, its power, and its minlucks. */
 export function MinluckPowerRow({ mouse, power }: { mouse: SlimMouse & { power?: number }; power: string | null }) {
+  const requirement = encounterRequirement(mouse.type);
   const value = power && minluckFor(mouse.minlucks, power);
   const rows = power ? (value ? [{ value, types: [power] }] : []) : minlucksByValue(mouse.minlucks);
 
   return (
-    <li className="flex items-center gap-3 border-b border-zinc-100 py-2.5 [contain-intrinsic-size:auto_72px] [content-visibility:auto] last:border-b-0 dark:border-zinc-800">
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-zinc-100 py-2.5 [contain-intrinsic-size:auto_72px] [content-visibility:auto] last:border-b-0 dark:border-zinc-800">
       <GameImage src={mouseImageUrl(mouse.type)} width={48} height={48} className="size-12 shrink-0" />
       <div className="min-w-0 flex-1">
         <Link
@@ -52,6 +54,7 @@ export function MinluckPowerRow({ mouse, power }: { mouse: SlimMouse & { power?:
           ))
         )}
       </dl>
+      {requirement && <p className="basis-full text-sm text-(--ink) sm:pl-15">{requirement}</p>}
     </li>
   );
 }

@@ -376,7 +376,7 @@ export function mechanicsSections(raw: RawCatchRateData): MechanicsSection[] {
       blocks: [
         {
           kind: 'p',
-          text: 'Once the luck part of the formula, 2 × ⌊min(E, 1.4) × L⌋², reaches the mouse’s power, the top of the fraction is at least the bottom, whatever your power. That luck is the mouse’s minluck for that power type, and you catch it every time it visits.',
+          text: 'Once the luck part of the formula, 2 × ⌊min(E, 1.4) × L⌋², reaches the mouse’s power, the top of the fraction is at least the bottom, whatever your power. That’s the minluck for that power type. It guarantees the catch only if the mouse is catchable.',
         },
         { kind: 'formula', text: 'Minluck = ⌈⌈√(M ÷ 2)⌉ ÷ min(E, 1.4)⌉' },
         {
@@ -393,7 +393,7 @@ export function mechanicsSections(raw: RawCatchRateData): MechanicsSection[] {
           items: [
             'Some traps catch a share of mice whatever the catch rate. [Zugzwang’s Ultimate Move](/items/zugzwang-ultimate-move-weapon) catches half the mice that escape it in Zugzwang’s Tower and the Seasonal Garden, and the anniversary traps catch 10% of them.',
             'Some areas change the mouse instead of the trap. In Fort Rox, the weremice and cosmic mice are twice as strong until the Ballista and Cannon are built, and the Heart of the Meteor weakens as its width falls.',
-            'Some mice can only be caught under the area’s conditions. The Absolute Acolyte can’t be caught while it has sand left.',
+            'Even an Ultimate Charm can’t catch the [Absolute Acolyte](/mice/rift-acolyte) with sand left or the [Warmonger](/mice/desert-boss) with guards left.',
           ],
         },
         {

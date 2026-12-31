@@ -245,6 +245,19 @@ describe('special cases against particular mice', () => {
     expect(against('library_boss', { charm: 'ultimate_trinket' }).catchRate).toBe(0);
   });
 
+  test('sand and guards block even sure catches, only in the corresponding encounter', () => {
+    for (const [type, location, stage, extras] of [
+      ['rift_acolyte', 'rift_bristle_woods', 'Acolyte', { acolyteSand: true }],
+      ['desert_boss', 'desert_warpath', 'Wave 4', { warpathGuards: true }],
+      ['desert_artillery_commander', 'desert_warpath', 'Portal', { warpathGuards: true }],
+    ] as const) {
+      const gear = { location, stage, charm: 'ultimate_trinket' };
+      expect(against(type, { ...gear, extras })).toEqual({ catchRate: 0, minluck: undefined });
+      expect(against(type, gear)).toEqual({ catchRate: 1, minluck: 0 });
+      expect(against('white', { ...gear, extras }).catchRate).toBe(1);
+    }
+  });
+
   test('the Anniversary traps add a 10% chance to catch', () => {
     const plain = against('big_bad_burroughs', { weapon: 'acronym_weapon' });
     const anniversary = against('big_bad_burroughs', { weapon: 'anniversary_acronym_weapon' });

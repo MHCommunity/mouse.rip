@@ -6,6 +6,7 @@
  * HitGrab confirmed in May 2020.
  */
 
+import { blockedEncounter } from '../encounter.ts';
 import { group, type Catalog, type Item, type Population } from './data.ts';
 import { BONUSES } from './bonuses.ts';
 import { resolveStage } from './stages.ts';
@@ -472,6 +473,7 @@ export function mouseCatch(
 ): { catchRate: number; minluck?: number } {
   const mouse = catalog.mice.get(mouseType);
   if (!mouse) return { catchRate: 0 };
+  if (blockedEncounter(mouseType, setup)) return { catchRate: 0, minluck: undefined };
   const { extras, location, stage } = setup;
 
   const delta = setup.manual ? {} : deltaFor(setup, catalog, mouseType);
@@ -479,9 +481,6 @@ export function mouseCatch(
   let effectiveness = (mouse.effectiveness[against.powerType as keyof typeof mouse.effectiveness] ?? 0) / 100;
   let power = mouse.power;
   let guaranteed = false;
-  // Mechanics that make a catch impossible whatever the trap, even with a sure-catch charm.
-  let blocked = false;
-
   // What the area does to the mouse itself (MouseHunt Improved's applyMouseEffects).
   if (location === 'ancient_city') {
     if (mouseType === 'retired_minotaur') power *= (extras.zokorWidth ?? 100) / 100;
@@ -500,16 +499,6 @@ export function mouseCatch(
       guaranteed = true;
     }
     if (mouseType === 'heart_of_the_meteor') power *= (extras.meteorWidth ?? 100) / 100;
-  } else if (location === 'desert_warpath') {
-    if (
-      extras.warpathGuards &&
-      ((mouseType === 'desert_boss' && stage === 'Wave 4') ||
-        (mouseType === 'desert_artillery_commander' && stage === 'Portal'))
-    ) {
-      blocked = true;
-    }
-  } else if (location === 'rift_bristle_woods') {
-    if (mouseType === 'rift_acolyte' && extras.acolyteSand) blocked = true;
   } else if (location === 'sand_crypts') {
     if (group(catalog, 'sand_dunes').has(mouseType) && (extras.salt ?? 0) > 0) {
       power = saltedPower(mouseType, power, extras.salt ?? 0);
@@ -522,9 +511,7 @@ export function mouseCatch(
   if (setup.charm === 'ultimate_trinket') guaranteed = true;
   if (location === 'sunken_city' && setup.charm === 'ultimate_anchoring_trinket' && stage !== 'Docked')
     guaranteed = true;
-  if (mouseType === 'library_boss' && setup.weapon !== 'zurreals_folly_weapon') blocked = true;
 
-  if (blocked) return { catchRate: 0, minluck: undefined };
   // A sure catch beats the power type: the Ultimate Charm catches even a mouse the trap's type can't touch.
   if (guaranteed) return { catchRate: 1, minluck: 0 };
   if (effectiveness <= 0) return { catchRate: 0, minluck: undefined };
