@@ -1,14 +1,14 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 
-/** Markethunt's list with SUPER|brie+ at 15,000 gold and Ionized Salt at 500, so the totals are easy to check. */
+/** Markethunt's list with SUPER|brie+ at 15,000 gold and Flawless Orb at 900, so the totals are easy to check. */
 async function prices(page: Page) {
   const date = new Date().toISOString().slice(0, 10);
   await page.route('https://api.markethunt.win/items', (route) =>
     route.fulfill({
       json: [
         [114, 15_000],
-        [207, 500],
+        [492, 900],
       ].map(([item_id, price]) => ({
         item_info: { item_id, currently_tradeable: true },
         latest_market_data: { date, price, sb_price: price / 15_000, volume: 10 },
@@ -63,4 +63,14 @@ test('crafting keeps the pump visible alongside currency trades at double text s
   await expect(detail).toContainText('9,900 more');
   await expect(detail).toContainText("King's Credit");
   await expect.poll(() => detail.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+});
+
+test('a Marketplace ingredient links to its price history', async ({ page }) => {
+  await prices(page);
+  await page.goto('/reference/crafting?item=anchor_trinket');
+  const orb = page.locator('#recipe-detail li').filter({ hasText: 'Flawless Orb' });
+  await expect(orb).toContainText('900 gold');
+  await orb.getByRole('link', { name: 'Marketplace' }).click();
+  await expect(page).toHaveURL(/\/items\/flawless-orb-crafting-item#marketplace$/);
+  await expect(page.locator('#marketplace')).toBeInViewport();
 });

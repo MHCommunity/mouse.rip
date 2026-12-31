@@ -56,6 +56,7 @@ export function IngredientCosts({
           ? routeLabel(route.route, economy)
           : undefined;
     const source = part.area ?? buy ?? part.source ?? 'Where to get it';
+    const href = itemPath(part.type) + (!part.area && route?.kind === 'market' ? '#marketplace' : '#obtain');
     const gold = batch && (batch.gold || !extra.length) ? [formatGold(batch.gold) + ' gold'] : [];
     const price = batch ? [...gold, ...extra].join(' + ') : 'No gold price';
     const alternative =
@@ -64,7 +65,7 @@ export function IngredientCosts({
         : part.area && buy
           ? `Or ${buy} · ${price}`
           : undefined;
-    return { part, missing, source, batch, extra, price: alternative ?? price };
+    return { part, missing, source, href, batch, extra, price: alternative ?? price };
   });
   const total = lines.reduce((sum, line) => sum + (line.batch?.gold ?? 0), 0);
   const unpriced = lines.reduce((sum, line) => sum + (line.batch ? line.extra.length : Number(line.missing > 0)), 0);
@@ -73,13 +74,13 @@ export function IngredientCosts({
   return (
     <>
       <ul className={styles.materials}>
-        {lines.map(({ part, missing, source, batch, price }) => (
+        {lines.map(({ part, missing, source, href, batch, price }) => (
           <li key={part.type}>
             <GameImage src={itemImageUrl(part.type)} width={34} height={34} />
             <div className="min-w-0">
               <Link href={itemPath(part.type)}>{part.name}</Link>
               {missing > 0 && (
-                <Link className={styles.route} href={itemPath(part.type) + '#obtain'}>
+                <Link className={styles.route} href={href}>
                   {source}
                 </Link>
               )}
