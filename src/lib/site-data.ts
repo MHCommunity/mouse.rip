@@ -62,10 +62,6 @@ export function getResourcesForLocation(location: string): Resource[] {
   return getResources().filter((item) => item.locations?.includes('all') || item.locations?.includes(location));
 }
 
-export function getPopularResources(): Resource[] {
-  return getResources().filter((item) => item.highlight);
-}
-
 export function getTitles(): Title[] {
   return [...(titles as Title[])].sort((a, b) => a.order - b.order);
 }

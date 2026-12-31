@@ -10,7 +10,6 @@ export const ResourceSchema = z.object({
   category: z.string(),
   locations: z.array(z.string()).optional(),
   priority: z.number().optional(),
-  highlight: z.boolean().optional(),
   tags: z.array(z.string()).optional(),
   /** Guides only: who wrote it, as the guide itself credits them. */
   authors: z.array(z.string()).optional(),

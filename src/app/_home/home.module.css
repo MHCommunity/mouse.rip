@@ -679,11 +679,6 @@
 .directory p {
   font-weight: 400;
 }
-.count {
-  margin-left: auto;
-  color: var(--muted);
-  font-weight: 400;
-}
 
 .hero .map {
   opacity: var(--hero-map-opacity, 1);

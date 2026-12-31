@@ -5,16 +5,11 @@ import { ArrowRightIcon, ArrowUpRightIcon } from '@heroicons/react/20/solid';
 
 import { GameImage } from '@/components/game-image';
 import { Link } from '@/components/site-link';
-import { ItemList } from '@/components/item-list';
 import { SearchBar, SearchExamples } from '@/components/search/search-button';
-import { getAllGameItems, getAllMice, itemSlug } from '@/lib/game-data';
-import { getToolDirectory } from './tools/directory-data';
-import { guideReferences } from '@/lib/reference';
-import { getLocations, getPopularResources, getResourcesByCategory } from '@/lib/site-data';
+import { getAllGameItems, itemSlug } from '@/lib/game-data';
 import { itemImageUrl } from '@/lib/image-urls';
 import { CLASSIFICATION_ORDER, classificationName } from '@/lib/item-classifications';
 import { pageMetadata } from '@/seo';
-import { formatNumber } from '@/utils';
 
 import { EventStrip } from './_home/event-strip';
 import { ImprovedBanner } from './_home/improved-banner';
@@ -64,17 +59,6 @@ function NewItems() {
 }
 
 export default function Home() {
-  const popular = getPopularResources();
-  const directory = [
-    ['mice', 'Mice', getAllMice().length],
-    ['items', 'Items', getAllGameItems().length],
-    ['locations', 'Locations', getLocations().reduce((sum, region) => sum + region.locations.length, 0)],
-    ['tools', 'Tools', getToolDirectory().items.length],
-    ['guides', 'Guides', getResourcesByCategory('guide').length + guideReferences.length],
-    ['extensions', 'Extensions', getResourcesByCategory('extension').length],
-    ['userscripts', 'Userscripts', getResourcesByCategory('userscript').length],
-    ['spreadsheets', 'Spreadsheets', getResourcesByCategory('spreadsheet').length],
-  ] as const;
   return (
     <>
       <section className={styles.hero}>
@@ -130,29 +114,6 @@ export default function Home() {
           <PageIcon {...pageIcons['/guides']} />
           <strong>New to MouseHunt?</strong> Start with the Essentials guide <ArrowUpRightIcon width={18} />
         </a>
-        <div className={styles.columns}>
-          {popular.length > 0 && (
-            <section aria-labelledby="favorites-heading">
-              <h2 id="favorites-heading">Community favorites</h2>
-              <ItemList items={popular} headingLevel={3} showCategory={false} compact />
-            </section>
-          )}
-          <nav aria-labelledby="browse-heading">
-            <h2 id="browse-heading">Browse</h2>
-            <ul className={styles.directory}>
-              {directory.map(([path, label, count]) => (
-                <li key={path}>
-                  <Link href={`/${path}`}>
-                    <PageIcon {...pageIcons[`/${path}`]} small />
-                    {label}
-                    <span className={styles.count}>{formatNumber(count)}</span>
-                    <ArrowRightIcon width={16} />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </div>
       </div>
     </>
   );

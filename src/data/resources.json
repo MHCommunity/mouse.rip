@@ -10,7 +10,6 @@
       "all"
     ],
     "priority": 1,
-    "highlight": true,
     "install": [
       {
         "browser": "Chrome",
@@ -71,8 +70,7 @@
       "queso-geyser",
       "gnawnia-rift"
     ],
-    "priority": 2,
-    "highlight": true
+    "priority": 2
   },
   {
     "id": "mhct-extension",
@@ -151,7 +149,6 @@
     "source": "mhct.win",
     "category": "tool",
     "priority": 3,
-    "highlight": true,
     "tags": [
       "map helper",
       "maps",
@@ -181,8 +178,7 @@
     "description": "Price and trade history for Marketplace items.",
     "url": "https://markethunt.win/",
     "source": "markethunt.win",
-    "category": "tool",
-    "highlight": true
+    "category": "tool"
   },
   {
     "id": "mousehunt-api",
