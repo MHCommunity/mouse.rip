@@ -98,7 +98,7 @@ export default async function Guide({ params }: { params: Promise<{ slug: string
               <li key={section.id} className="break-inside-avoid">
                 <a
                   href={`#${section.id}`}
-                  className="text-pink-700 underline decoration-pink-700/30 underline-offset-2 hover:text-pink-900 hover:decoration-current dark:text-pink-300 dark:decoration-pink-300/40 dark:hover:text-pink-200"
+                  className="block min-h-6 w-fit text-pink-700 underline decoration-pink-700/30 underline-offset-2 hover:text-pink-900 hover:decoration-current dark:text-pink-300 dark:decoration-pink-300/40 dark:hover:text-pink-200"
                 >
                   {section.title}
                 </a>
