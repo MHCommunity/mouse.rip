@@ -459,14 +459,14 @@ export function RankUpCalculator({
                   </p>
                 ) : (
                   <p className="mt-2 text-xs text-zinc-600 dark:text-zinc-400">
-                    Open a setup in the{' '}
+                    In the{' '}
                     <Link
                       href="/catch-rate-estimator"
                       className="font-medium text-pink-700 underline decoration-pink-700/30 underline-offset-2 hover:text-pink-900 dark:text-pink-300 dark:decoration-pink-300/40 dark:hover:text-pink-200"
                     >
                       catch rate estimator
-                    </Link>{' '}
-                    and choose “Hunts to your next title with this setup” to use its estimate.
+                    </Link>
+                    , choose “Hunts to your next title with this setup” to import the estimate.
                   </p>
                 )}
               </div>

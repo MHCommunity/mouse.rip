@@ -52,8 +52,8 @@ export function AddGear({
       <div className="mt-2 space-y-2">
         <p>Separate gear names or abbreviations with commas or line breaks.</p>
         <p>
-          For everything you own, export your inventory from MouseHunt Improved (Kingdom menu, then Export Data, then
-          Inventory) as JSON or CSV, and open the file or paste it here.
+          In MouseHunt Improved, open Export Data in the Kingdom menu and choose Inventory. Open or paste the JSON or
+          CSV file here.
         </p>
         {saved.length > 0 && (
           <label className="flex items-center gap-2">

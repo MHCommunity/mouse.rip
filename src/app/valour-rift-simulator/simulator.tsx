@@ -424,8 +424,7 @@ export function ValourRiftSimulator({ data }: { data: ValourRiftData }) {
               Count only the hunts left (no Siphon hunts from Eclipses)
             </Check>
             <p className="text-sm text-(--muted)">
-              Leave steps and hunts blank for a new run. Each Eclipse listed buys one level, and an Eclipse can be
-              listed twice.
+              Leave steps and hunts blank for a new run. List an Eclipse once per upgrade, up to twice.
             </p>
           </fieldset>
 
@@ -519,8 +518,8 @@ export function ValourRiftSimulator({ data }: { data: ValourRiftData }) {
             </table>
           </TableRegion>
           <p className="mt-2 text-sm text-(--muted)">
-            Champion’s Fire adds one {entries.umbra ? 'Core' : 'Fragment'} to each Eclipse it burns on. Sigils and
-            secrets that mice drop come on top of the floor cache.
+            Burn Champion’s Fire on an Eclipse for one extra {entries.umbra ? 'Core' : 'Fragment'}. Sigils and secrets
+            include mouse drops and floor caches.
           </p>
 
           <details className="mt-8">
@@ -604,7 +603,7 @@ export function ValourRiftSimulator({ data }: { data: ValourRiftData }) {
             </table>
           </TableRegion>
           <p className="mt-2 text-sm text-(--muted)">
-            Each rate weighs every mouse on the floor by how often it shows up, with attraction from MH-Tools’ records.
+            Rates are weighted by each mouse’s attraction on that floor (MH-Tools).
           </p>
         </details>
       )}

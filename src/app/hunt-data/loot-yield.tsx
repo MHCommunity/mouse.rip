@@ -17,7 +17,7 @@ export function LootYield({ slug }: { slug: string }) {
   if (slug === 'bland-queso-cheese')
     return (
       <p>
-        For steady Bland Queso production, use the <Link href="/queso-pump-calculator">Queso pump calculator</Link>.
+        For Bland Queso, use the <Link href="/queso-pump-calculator">Queso pump calculator</Link>.
       </p>
     );
   return (
@@ -73,28 +73,28 @@ function YieldResults({ slug, trap, catalog }: { slug: string; trap: typeof EMPT
   return (
     <>
       <p className="text-sm">
-        Long-run averages for {data.item.name} using all-time samples, regardless of the period below. Rare bundles can
-        take many hunts to drop. Small samples come last.
+        Long-run averages for {data.item.name} use all dates, even with a time filter. Rare bundles can take many hunts
+        to drop. Small samples come last.
       </p>
       <ol className="space-y-3">
         {spots.map(({ spot }) => (
           <li key={spot.location}>
             <Link href={spot.href}>
               {spot.locationName}
-              {spot.stage !== '-' && ' · ' + spot.stage} · {spot.cheeseName}
-              {spot.charmName && ' · ' + spot.charmName}
+              {spot.stage !== '-' && ', ' + spot.stage}, {spot.cheeseName}
+              {spot.charmName && ', ' + spot.charmName}
             </Link>
             {spot.closed && ' (closed)'} <strong>{formatPerHunt(spot.perHunt)} per hunt</strong>
             <details className="mt-1 text-sm text-muted-foreground">
               <summary className="cursor-pointer">
-                {spot.sample ? formatCount(spot.sample, 'hunt') : 'Unknown sample'} ·{' '}
+                {spot.sample ? formatCount(spot.sample, 'hunt') : 'Unknown sample'},{' '}
                 {formatCount(spot.mice.length, 'mouse', 'mice')}
-                {(spot.fewHunts || spot.fewCatches) && ' · small sample'}
+                {(spot.fewHunts || spot.fewCatches) && ', small sample'}
               </summary>
               <ul className="mt-1 space-y-1">
                 {spot.mice.map((mouse) => (
                   <li key={mouse.type}>
-                    {mouse.name} · {percent(mouse.attraction * 100, 2)} attraction × {percent(mouse.catchRate * 100, 2)}{' '}
+                    {mouse.name}, {percent(mouse.attraction * 100, 2)} attraction × {percent(mouse.catchRate * 100, 2)}{' '}
                     catch × {percent(mouse.chance * 100, 2)} drop chance × {formatPerHunt(mouse.quantity)} per drop (
                     {formatCount(mouse.catches, 'catch', 'catches')}
                     {mouse.pooled && ' across locations'})

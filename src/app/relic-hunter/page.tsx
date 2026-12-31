@@ -39,7 +39,7 @@ export default function RelicHunterPage() {
   return (
     <div>
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Tools', href: '/tools' }, { name: 'Relic Hunter' }]} />
-      <PageHeader title="Relic Hunter" description="The Relic Hunter moves each day." {...relicHunterIcon} />
+      <PageHeader title="Relic Hunter" description="She moves at midnight UTC." {...relicHunterIcon} />
 
       <RelicHunterLive locationIds={locationIds} />
 

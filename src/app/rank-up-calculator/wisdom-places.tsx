@@ -151,10 +151,8 @@ export function WisdomPlaces({
                 </button>
               )}
               <p className="mt-3 text-xs text-zinc-600 dark:text-zinc-400">
-                Each location shows its best stage and cheese for your trap. Rates come from MHCT and MH-Tools records;
-                setups with fewer than 250 recorded hunts are left out.{' '}
-                {!bosses && 'So are stages with only one mouse, such as bosses. '}
-                Wisdom bonuses aren’t counted.
+                Rates use at least 250 hunts per setup from MHCT and MH-Tools. Wisdom bonuses are excluded.
+                {!bosses && ' Single-mouse stages, including bosses, are hidden.'}
               </p>
             </>
           )}

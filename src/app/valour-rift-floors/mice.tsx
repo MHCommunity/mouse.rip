@@ -57,7 +57,7 @@ export function FloorMice({ data, start, umbra }: { data: FloorsData; start: num
         Mice on floors {formatNumber(start)}–{formatNumber(start + 7)}
       </h2>
       <p className="mt-1 text-sm text-(--muted)">
-        Every Valour Rift mouse needs a Rift trap. Attraction is from MH-Tools’ records for Gauntlet String Cheese
+        Only Rift traps work here. Attraction rates from MH-Tools use Gauntlet String Cheese
         {umbra ? ' with Ultimate Umbra' : ''}.
       </p>
       <TableRegion label="Each floor’s own mice" className="mt-3">

@@ -66,7 +66,7 @@ export default function MapPlannerPage() {
         title="Map planner"
         description={
           <>
-            Paste the names left on your map to see which mice you can hunt together. Attraction rates come from{' '}
+            Paste your remaining mice to find shared hunting spots. Attraction rates from{' '}
             <PageLink href="https://www.mhct.win/">MHCT</PageLink>.
           </>
         }

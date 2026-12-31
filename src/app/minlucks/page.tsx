@@ -32,7 +32,7 @@ export default function MinLucksPage() {
         title="Minlucks"
         description={
           <>
-            Minluck is the least luck you need to guarantee a catch if you attract the mouse. It varies by power type.{' '}
+            Minluck is the least luck that guarantees a catch after attraction. It varies by power type.{' '}
             <PageLink href="/reference/mechanics">How power and luck add up</PageLink>
           </>
         }

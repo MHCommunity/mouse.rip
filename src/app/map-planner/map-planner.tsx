@@ -252,7 +252,7 @@ export function MapPlanner({
           Mice on your map
         </label>
         <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
-          Separate names with commas or line breaks. You can leave off “Mouse”.
+          Separate names with commas or line breaks. “Mouse” is optional.
         </p>
         <Textarea
           ref={textRef}
@@ -353,9 +353,7 @@ export function MapPlanner({
             Count your catch rates{isCompleteTrap(trap) && catalog ? ' (on)' : ''}
           </summary>
           <div className="space-y-3 border-t border-zinc-100 px-4 pt-3 pb-4 dark:border-zinc-800">
-            <p className="text-sm text-zinc-600 dark:text-zinc-400">
-              Spots are ranked by the chance your trap catches each mouse, so spots where it misses rank lower.
-            </p>
+            <p className="text-sm text-zinc-600 dark:text-zinc-400">Rank spots by catch chance per hunt.</p>
             {catalog ? (
               <>
                 <HunterTrapFields catalog={catalog} trap={trap} onChange={(next) => setTrapQuery(trapToQuery(next))} />
@@ -415,23 +413,21 @@ export function MapPlanner({
                         <span className="rounded border border-pink-300 bg-pink-50 px-1 text-pink-900 dark:border-pink-800 dark:bg-pink-950/40 dark:text-pink-100">
                           only here
                         </span>{' '}
-                        marks the only place in this plan for that mouse.
+                        means no other spot in this plan attracts that mouse.
                       </li>
                       <li>An asterisk means MHCT recorded fewer than {formatNumber(MIN_HUNTS)} hunts.</li>
                       {plan.weighted ? (
                         <>
-                          <li>
-                            “Per hunt” is the chance of catching any of the mice listed for that setup with your trap.
-                          </li>
+                          <li>“Per hunt” is your chance to catch any listed mouse.</li>
                           <li>The hunt estimate counts each mouse’s first catch.</li>
                           <li>
-                            Each mouse shows its chance of visiting per hunt, then your chance of catching it on a
-                            visit. Spots without an estimate are omitted.
+                            Each mouse lists its visit chance per hunt, then your catch chance per visit. Spots without
+                            estimates are hidden.
                           </li>
                         </>
                       ) : (
                         <>
-                          <li>“Per hunt” is the chance of attracting any of the mice listed for that setup.</li>
+                          <li>“Per hunt” is your chance to attract any listed mouse.</li>
                           <li>The hunt estimate counts each mouse’s first visit, even if it escapes.</li>
                         </>
                       )}

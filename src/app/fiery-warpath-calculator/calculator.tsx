@@ -939,14 +939,14 @@ function Notes() {
         3, 6, and 9 times in a row makes 2, 4, and 6 more of it retreat. A miss, a hunt that attracts nothing, or any
         other mouse ends the streak. The <PageLink href={mousePath('desert_general')}>Crimson Commander</PageLink> makes
         as many of each group retreat as your streak was long. Missing the{' '}
-        <PageLink href={mousePath('desert_supply')}>Caravan Guard</PageLink> adds 1 mouse to each group, which friends
-        hunting here can sometimes stop; the estimate counts every one. Both leave once fewer than {SUPPORT_UNTIL[1]},{' '}
-        {SUPPORT_UNTIL[2]}, or {SUPPORT_UNTIL[3]} mice are left in Waves 1, 2, and 3. Wave 4 takes {WARDENS_TO_CATCH}{' '}
-        Theurgy Wardens before the Warmonger can be caught.
+        <PageLink href={mousePath('desert_supply')}>Caravan Guard</PageLink> adds 1 mouse per group. Friends hunting
+        here can sometimes prevent this. The estimate counts every reinforcement. The Commander and Guard leave once
+        fewer than {SUPPORT_UNTIL[1]}, {SUPPORT_UNTIL[2]}, or {SUPPORT_UNTIL[3]} mice are left in Waves 1, 2, and 3.
+        Wave 4 takes {WARDENS_TO_CATCH} Theurgy Wardens before the Warmonger can be caught.
       </p>
       <p className={noteClasses}>
-        The <PageLink href={mousePath('desert_beast')}>Gargantuamouse</PageLink> is counted at its average attraction
-        rate, though it only shows up at a streak of 7 or more and more often the longer the streak.
+        The <PageLink href={mousePath('desert_beast')}>Gargantuamouse</PageLink> can appear from streak 7 and gets more
+        common as the streak grows. The estimate uses its average attraction rate.
       </p>
       <p className={noteClasses}>
         Rules from <PageLink href="https://mhwiki.hitgrab.com/wiki/index.php/Fiery_Warpath">MHWiki</PageLink>.

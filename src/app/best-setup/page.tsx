@@ -26,11 +26,7 @@ export default function BestSetupPage() {
     <div>
       <ToolJsonLd name={tool.title} description={tool.description} path={tool.path} />
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Tools', href: '/tools' }, { name: 'Best setup' }]} />
-      <PageHeader
-        title="Best setup"
-        description="Compare all traps or paste your gear list to rank the setups you own."
-        {...pageIcons['/best-setup']}
-      />
+      <PageHeader title="Best setup" {...pageIcons['/best-setup']} />
       {/* Best Setup reads a shared link with useSearchParams, which needs a Suspense boundary to prerender. */}
       <Suspense fallback={<BestSetup syncUrl={false} />}>
         <BestSetupFromUrl />

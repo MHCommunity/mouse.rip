@@ -161,9 +161,7 @@ export function Scavenger({
       <div className="space-y-4" ref={listRef}>
         {!pending && !plan && (
           <>
-            <p className="text-(--muted)">
-              Locations with the most matches come first. Quantities don’t affect the order.
-            </p>
+            <p className="text-(--muted)">Ranked by item matches, regardless of quantity.</p>
             {items.length > 0 && (
               <ul className="list-inside list-disc">
                 {items.map((item) => (
@@ -192,9 +190,7 @@ export function Scavenger({
             {plan.groups.length > 0 && (
               <>
                 <SectionHeading>Matching hunting spots</SectionHeading>
-                <p className="text-sm">
-                  Each percentage shows how often the item dropped when hunters caught a mouse with that cheese.
-                </p>
+                <p className="text-sm">Percentages show drop chance per catch with that cheese.</p>
                 {plan.groups.slice(0, shown).map(({ location, stage, items: found }, index) => (
                   <details
                     key={JSON.stringify([location, stage])}

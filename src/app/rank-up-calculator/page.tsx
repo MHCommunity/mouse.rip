@@ -50,8 +50,7 @@ export default function RankUpCalculatorPage() {
         title="Rank-up calculator"
         description={
           <>
-            Use your title and progress or check the <PageLink href={WISDOM_ITEM_URL}>Wisdom</PageLink> item in your
-            inventory for the exact amount.
+            For an exact count, check <PageLink href={WISDOM_ITEM_URL}>Wisdom</PageLink> in your inventory.
           </>
         }
         {...pageIcons['/rank-up-calculator']}

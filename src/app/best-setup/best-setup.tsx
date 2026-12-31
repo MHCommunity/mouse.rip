@@ -526,7 +526,6 @@ function BestSetupForm({
               </span>
             )}
           </summary>
-          <p className={clsx(hintClasses, 'mt-2')}>For bonuses your camp shows that aren’t listed above.</p>
           <div className="mt-3 grid grid-cols-2 gap-3">
             <NumberField
               stat="power_bonus"

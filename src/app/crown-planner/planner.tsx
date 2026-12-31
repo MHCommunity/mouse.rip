@@ -486,7 +486,7 @@ function WeaponList({
         onChange={(weapon) => weapon && onChange([...weapons, weapon])}
       />
       <p className={hintClasses}>
-        Add a weapon of each power type you own. Each spot uses the weapon that catches the most mice you need there.
+        Add one weapon per power type. Each spot uses your best weapon for the mice you need.
       </p>
       {weapons.length > 0 && (
         <ul className="space-y-1">
@@ -600,8 +600,7 @@ function WhereToHunt({
         </Toggle>
       </div>
       <p className={clsx(hintClasses, 'mt-2')}>
-        Catches per 100 hunts count only mice short of the target crown. The number after each mouse is its own catches
-        per 100 hunts.
+        Rates show catches per 100 hunts for mice below your target crown, together and individually.
       </p>
       <TableRegion label="Where to hunt" className="mt-4">
         <table className="min-w-full divide-y divide-zinc-200 dark:divide-zinc-800">

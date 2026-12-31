@@ -13,11 +13,7 @@ export default function CrownPlannerPage() {
       <Breadcrumbs
         items={[{ name: 'Home', href: '/' }, { name: 'Tools', href: '/tools' }, { name: 'Crown planner' }]}
       />
-      <PageHeader
-        {...pageIcons['/crown-planner']}
-        title="Crown planner"
-        description="The mice closest to a King’s Crown, and the spots where your trap catches the most mice you still need."
-      />
+      <PageHeader {...pageIcons['/crown-planner']} title="Crown planner" />
       <CrownPlanner />
       <footer className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-(--muted)">
         <span>

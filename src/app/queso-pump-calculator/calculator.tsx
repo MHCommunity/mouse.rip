@@ -240,7 +240,7 @@ export function QuesoPumpCalculator() {
               <Rate label="Quarry" value={quarry} change={set('quarry')} />
             </div>
             <p className="text-sm text-(--muted)">
-              Use catches per 100 hunts. The estimate counts one piece of cheese for every hunt, including misses.
+              Enter catches per 100 hunts. Misses still cost one piece of cheese.
             </p>
             <details
               open={ratesOpen || overrides.some((v) => v !== '')}

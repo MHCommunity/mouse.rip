@@ -161,9 +161,7 @@ export function GolemPlanner() {
               {hasParts && missing && <p>You need {partsList(short)} more.</p>}
               <p className={mutedClasses}>Each golem takes {formatCount(GOLEM.hunts, 'hunt')} to come back.</p>
             </>
-          ) : (
-            <p>Choose where to send your golems.</p>
-          )
+          ) : null
         }
       >
         <form className="space-y-5" aria-label="Golem planner" onSubmit={(event) => event.preventDefault()}>
@@ -378,9 +376,8 @@ function HaulTable({
         </table>
       </TableRegion>
       <p className={clsx(mutedClasses, 'mt-3')}>
-        Each slot gives one of the entries listed for it. MHWiki doesn’t publish the odds, so entries that share a slot
-        vary between trips. Rarity labels are the game’s 2024 loot preview; newer entries have none. A Lucky Golden
-        Shield adds {GOLEM.shieldGildedCharms} Gilded Charms to each golem you claim.
+        Each slot gives one listed reward. MHWiki doesn’t publish the odds. Rarities come from the 2024 loot preview and
+        exclude newer rewards. A Lucky Golden Shield adds {GOLEM.shieldGildedCharms} Gilded Charms per golem claimed.
       </p>
     </section>
   );
@@ -629,9 +626,9 @@ function LevelTable({ level, shards, shardsBack }: { level: number; shards: numb
         </table>
       </TableRegion>
       <p className={clsx(mutedClasses, 'mt-3')}>
-        Each level also adds an Area Loot slot, and a golem keeps every bonus from the levels below its own. From{' '}
-        <PageLink href={SOURCES.levels}>MHWiki’s golem level table</PageLink>; past level{' '}
-        {formatNumber(GOLEM_DATA.levels.length)} a level costs 3 × level × level shards.
+        Each level adds one Area Loot slot and keeps all earlier bonuses. Beyond level{' '}
+        {formatNumber(GOLEM_DATA.levels.length)}, each level costs 3 × level² shards.{' '}
+        <PageLink href={SOURCES.levels}>MHWiki’s golem level table</PageLink>
       </p>
     </section>
   );
