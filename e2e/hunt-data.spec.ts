@@ -26,26 +26,37 @@ test('Other sites lists each community tool collection once', async ({ page }) =
   await expect(mhct.getByRole('heading')).toHaveText('MHCT');
 });
 
-test('Maps fits three tools per row on desktop and one on phones', async ({ page }) => {
+test('Maps pairs the clue lookups in a single row on desktop and stacks cards on phones', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/tools');
   const cards = page.getByRole('region', { name: 'Maps', exact: true }).getByRole('listitem');
   const tops = () => cards.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().top));
-  await expect(cards).toHaveCount(4);
-  const [first, second, third, fourth] = await tops();
-  expect([second, third]).toEqual([first, first]);
-  expect(fourth).toBeGreaterThan(first);
+  await expect(cards).toHaveCount(3);
+  await expect(cards.last().getByRole('link')).toHaveText(['Map clues', 'Maps by clue']);
+  expect(new Set(await tops()).size).toBe(1);
   await page.setViewportSize({ width: 390, height: 844 });
-  expect(new Set(await tops()).size).toBe(4);
+  expect(new Set(await tops()).size).toBe(3);
+  const loot = page.getByRole('region', { name: 'Loot', exact: true });
+  await expect(loot.getByRole('listitem').filter({ hasText: 'Convertible contents' }).getByRole('link')).toHaveText([
+    'Convertible contents',
+    'Convertibles by item',
+  ]);
 });
 
 test('filter tools by purpose and search the MHCT names', async ({ page }) => {
   await page.goto('/tools');
   await page.getByRole('button', { name: 'Maps', exact: true }).click();
   const query = page.getByRole('searchbox', { name: 'Search tools by name or abbreviation' });
+  await query.fill('mapper');
+  await expect(page.locator('main .tool-card')).toHaveAttribute('href', '/map-clues');
   await query.fill('reverse mapper');
   await expect(page.locator('main .tool-card')).toHaveCount(1);
   await expect(page.locator('main .tool-card')).toHaveAttribute('href', '/maps-by-clue');
+  await query.fill('converter');
+  await page.getByRole('button', { name: /Show 1 match in all categories/ }).click();
+  await expect(page.locator('main .tool-card')).toHaveAttribute('href', '/convertible-contents');
+  await query.fill('reverse converter');
+  await expect(page.locator('main .tool-card')).toHaveAttribute('href', '/convertibles-by-item');
   await query.fill('looter');
   await page.getByRole('button', { name: 'Clear filters' }).click();
   await expect(query).toHaveValue('');

@@ -30,6 +30,23 @@ export function ToolDirectoryFromUrl(props: DirectoryProps) {
 
 const groupId = (name: string) => name.toLowerCase().replaceAll(' ', '-');
 
+const pairedWith: Record<string, string> = {
+  'maps-by-clue': 'map-clues',
+  'convertibles-by-item': 'convertible-contents',
+};
+
+// Browse both directions together. Search shows each matching tool with its description.
+function toolRows(tools: Entry[], searching: boolean) {
+  const rows = new Map<string, Entry[]>();
+  for (const tool of tools) {
+    const key = searching ? tool.id : (pairedWith[tool.id] ?? tool.id);
+    const row = rows.get(key);
+    if (row) row.push(tool);
+    else rows.set(key, [tool]);
+  }
+  return [...rows.values()];
+}
+
 export function ToolDirectory({ items, groups, search }: DirectoryProps & { search?: string }) {
   const input = useRef<HTMLInputElement>(null);
   const requested = new URLSearchParams(search).get('category');
@@ -45,7 +62,9 @@ export function ToolDirectory({ items, groups, search }: DirectoryProps & { sear
   // Short area initials such as FI otherwise match every description containing "find".
   const exact = items.filter(
     (item) =>
-      normalizeSearchText(item.name) === normalized || (normalized.length <= 3 && item.tags?.includes(normalized)),
+      normalizeSearchText(item.name) === normalized ||
+      ((normalized.length <= 3 || normalized === 'mapper' || normalized === 'converter') &&
+        item.tags?.includes(normalized)),
   );
   const found = gold
     ? items.filter((item) => item.id === 'best-setup')
@@ -104,8 +123,14 @@ export function ToolDirectory({ items, groups, search }: DirectoryProps & { sear
         if (!entries.length) return null;
         const regions = [...new Set(entries.map((item) => item.region?.name))].sort();
         return (
-          <section key={group} aria-labelledby={'tool-group-' + index}>
-            <SectionHeading id={'tool-group-' + index}>{group}</SectionHeading>
+          <section
+            key={group}
+            className={category ? styles.selected : undefined}
+            aria-labelledby={'tool-group-' + index}
+          >
+            <SectionHeading id={'tool-group-' + index} className={category ? 'sr-only' : undefined}>
+              {group}
+            </SectionHeading>
             {regions.map((name) => {
               const tools = entries.filter((item) => item.region?.name === name);
               const region = tools[0].region;
@@ -119,19 +144,22 @@ export function ToolDirectory({ items, groups, search }: DirectoryProps & { sear
                     </h3>
                   )}
                   <ul className={styles.grid}>
-                    {tools.map((item) => (
-                      <li key={item.id}>
-                        <ToolCard
-                          href={gold?.href ?? item.url}
-                          title={item.name}
-                          image={item.image}
-                          icon={
-                            item.image ? undefined : <PageIcon {...(pageIconFor(item.url) ?? pageIcons['/tools'])} />
-                          }
-                          description={gold?.description ?? item.description}
-                          external={item.external}
-                          headingLevel={region ? 4 : 3}
-                        />
+                    {toolRows(tools, !!normalized).map((row) => (
+                      <li key={row[0].id} className={row.length > 1 ? styles.pair : undefined}>
+                        {row.map((item) => (
+                          <ToolCard
+                            key={item.id}
+                            href={gold?.href ?? item.url}
+                            title={item.name}
+                            image={item.image}
+                            icon={
+                              item.image ? undefined : <PageIcon {...(pageIconFor(item.url) ?? pageIcons['/tools'])} />
+                            }
+                            description={row.length > 1 ? undefined : (gold?.description ?? item.description)}
+                            external={item.external}
+                            headingLevel={region ? 4 : 3}
+                          />
+                        ))}
                       </li>
                     ))}
                   </ul>

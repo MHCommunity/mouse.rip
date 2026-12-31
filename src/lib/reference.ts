@@ -20,19 +20,19 @@ export const references = [
   {
     slug: 'mechanics',
     name: 'Hunting mechanics',
-    description: 'See how trap power, luck, attraction, and freshness add up, and how they decide a catch.',
+    description: 'How attraction, trap power, luck and cheese freshness work.',
     image: toolArt.minlucks,
   },
   {
     slug: 'currencies',
     name: 'Currencies and trade-ins',
-    description: 'Find where a currency drops and what you can buy with it.',
+    description: 'Where to spend each currency and what it buys.',
     image: itemImageUrl('ancient-relic-collectible', 'large'),
   },
   {
     slug: 'crafting',
     name: 'Crafting recipes',
-    description: 'Find a recipe, plan whole batches and price the ingredients you’re missing.',
+    description: 'Plan batches and price missing ingredients.',
     image: itemImageUrl('magic_essence_craft_item', 'large'),
   },
   {
@@ -62,7 +62,7 @@ export const guideReferences = [
   {
     name: 'Mouse rankings',
     href: '/mice/rankings',
-    description: 'Rank mice by the points, gold, or wisdom you earn for each catch.',
+    description: 'Compare points, gold and wisdom per catch.',
     image: mouseImageUrl('glazed', 'card'),
   },
 ];
@@ -71,5 +71,5 @@ export const powerPages = POWER_TYPES.map((type) => ({
   name: powerTypeLabel(type) + ' power',
   href: `/reference/power-types/${type}`,
   image: '/images/power-types/' + type + '.png',
-  description: `Compare ${powerTypeLabel(type)} traps in MouseHunt and find the mice and hunting spots where this power type works best.`,
+  description: `Compare ${powerTypeLabel(type)} traps and find where to use them.`,
 }));
