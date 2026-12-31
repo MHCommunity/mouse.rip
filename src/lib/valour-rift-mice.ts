@@ -41,7 +41,6 @@ export interface ValourRiftData {
 /**
  * The tower's attraction rates by band, from the catch rate data. Every floor type in a band shares the same rates,
  * so they come from the Puppetry floors with Puppetto and the Puppet Champion turned into the floor's own two mice.
- * (The Noble floors' rates have their two mice the wrong way round, which this also avoids.)
  */
 export function valourRiftData(raw: RawCatchRateData): ValourRiftData {
   const location = raw.locations.findIndex((entry) => entry.id === LOCATION);
