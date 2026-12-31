@@ -925,13 +925,12 @@ function Rules({ plan, area, entries, cheeseName }: { plan: Plan; area: Area; en
         )}
         <li>
           Ancient Relics, Condensed Creativity from mice, and the {castle ? 'giant' : 'boss'}&apos;s random loot are
-          MHCT averages, which leave out what Condensed Creativity adds. Cheese costs come from the Bountiful Beanstalk
-          Cheese Shoppe.
+          averages excluding bonuses from Condensed Creativity. Cheese prices are from the Bountiful Beanstalk Cheese
+          Shoppe.
         </li>
       </ul>
       <p className="mt-3 text-sm/6 text-zinc-600 dark:text-zinc-400">
         Rules from <PageLink href="https://mhwiki.hitgrab.com/wiki/index.php/Bountiful_Beanstalk">MHWiki</PageLink>.
-        Attraction and drop rates come from <PageLink href="https://www.mhct.win/">MHCT</PageLink>.
       </p>
     </section>
   );

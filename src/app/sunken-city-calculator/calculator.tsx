@@ -692,9 +692,7 @@ function Notes() {
         miss.
       </p>
       <p className={noteClasses}>
-        Rules from <PageLink href="https://mhwiki.hitgrab.com/wiki/index.php/Sunken_City">MHWiki</PageLink>. Attraction
-        rates and loot from <PageLink href="https://www.mhct.win/">MHCT</PageLink> and{' '}
-        <PageLink href="https://github.com/tsitu/MH-Tools">MH-Tools</PageLink>.
+        Rules from <PageLink href="https://mhwiki.hitgrab.com/wiki/index.php/Sunken_City">MHWiki</PageLink>.
       </p>
     </section>
   );

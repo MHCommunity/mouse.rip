@@ -461,7 +461,7 @@ function Calculator({
                     Add one Dragon Scale per drop
                   </Toggle>
                   <p className={hintClasses}>
-                    MHCT drop rates mix hunts with and without this weapon, so this can count the bonus twice.
+                    Drop rates include hunts with and without this weapon, so the bonus may count twice.
                   </p>
                 </div>
               )}
@@ -897,8 +897,8 @@ function PhaseTable({ phases, condenser }: { phases: Phases; condenser: boolean 
         </table>
       </TableRegion>
       <p className="mt-3 text-sm/6 text-zinc-600 dark:text-zinc-400">
-        Attraction and drop rates come from <PageLink href="https://www.mhct.win/">MHCT</PageLink>. Glowing Gruyere
-        attracts the same mice everywhere, so the potion step uses whichever of your traps catches them best.
+        Glowing Gruyere attracts the same mice everywhere, so the potion step uses whichever of your traps catches them
+        best.
       </p>
     </section>
   );

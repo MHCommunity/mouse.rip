@@ -961,8 +961,6 @@ function Notes() {
       </p>
       <p className={noteClasses}>
         Rules from <PageLink href="https://mhwiki.hitgrab.com/wiki/index.php/Fiery_Warpath">MHWiki</PageLink>.
-        Attraction rates from <PageLink href="https://www.mhct.win/">MHCT</PageLink> and{' '}
-        <PageLink href="https://github.com/tsitu/MH-Tools">MH-Tools</PageLink>.
       </p>
     </section>
   );

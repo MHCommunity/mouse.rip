@@ -37,8 +37,7 @@ export function EstimatorPage() {
       <footer className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-(--muted)">
         <PageLink href="/reference/mechanics">How power and luck add up</PageLink>
         <span>
-          Based on <PageLink href="https://tsitu.github.io/MH-Tools/cre.html">tsitu’s catch rate estimator</PageLink>{' '}
-          with attraction rates from <PageLink href="https://www.mhct.win/">MHCT</PageLink>.
+          Based on <PageLink href="https://tsitu.github.io/MH-Tools/cre.html">tsitu’s catch rate estimator</PageLink>.
         </span>
       </footer>
     </div>

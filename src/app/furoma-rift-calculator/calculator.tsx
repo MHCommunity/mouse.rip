@@ -1015,9 +1015,6 @@ function Notes() {
         Enerchi. <PageLink href={itemPath('unstable_broom_convertible')}>Unstable Brooms</PageLink> hold 25 to 300
         Enerchi, so they aren't counted.
       </p>
-      <p className={noteClasses}>
-        Attraction and drop rates come from <PageLink href="https://www.mhct.win/">MHCT</PageLink>.
-      </p>
     </section>
   );
 }

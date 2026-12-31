@@ -23,11 +23,11 @@ export default function EssenceCalculatorPage() {
         title="Essence calculator"
         description={
           <>
-            Copy your essence counts from the{' '}
+            Paste your counts from the{' '}
             <PageLink href="https://www.mousehuntgame.com/inventory.php?tab=crafting&sub_tab=crafting_table">
               Crafting Table
-            </PageLink>{' '}
-            and paste anywhere on this page.
+            </PageLink>
+            .
           </>
         }
       />

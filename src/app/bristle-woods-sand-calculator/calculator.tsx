@@ -420,8 +420,7 @@ function Calculator({
       <p className="mt-6 text-sm/6 text-zinc-600 dark:text-zinc-400">
         Each hunt costs one <PageLink href={itemPath('rift_hourglass_sand_stat_item')}>Time Sand</PageLink>. A missed{' '}
         <PageLink href={mousePath(PALADIN)}>Portal Paladin</PageLink> steals one more. Sand found in the chamber or on
-        the way back is excluded. All mice use the same average Rift loot per catch from{' '}
-        <PageLink href="https://www.mhct.win/">MHCT</PageLink> hunts with{' '}
+        the way back is excluded. All mice use the same average Rift loot per catch with{' '}
         <PageLink href={itemPath('runic_string_cheese')}>Runic String Cheese</PageLink>. Once the{' '}
         <PageLink href={mousePath(ACOLYTE)}>Absolute Acolyte</PageLink> runs out of sand, his estimated attraction is
         50% with a <PageLink href={itemPath('rift_anti_skele_trinket')}>Rift Antiskele Charm</PageLink> and 40% without.

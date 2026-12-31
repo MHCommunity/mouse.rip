@@ -611,9 +611,7 @@ export function ValourRiftSimulator({ data }: { data: ValourRiftData }) {
               </tbody>
             </table>
           </TableRegion>
-          <p className="mt-2 text-sm text-(--muted)">
-            Rates are weighted by each mouse’s attraction on that floor (MH-Tools).
-          </p>
+          <p className="mt-2 text-sm text-(--muted)">Rates are weighted by each mouse’s attraction on that floor.</p>
         </details>
       )}
     </>

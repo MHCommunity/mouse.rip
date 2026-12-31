@@ -983,10 +983,7 @@ function NightTable({
       </TableRegion>
       <details className={clsx('mt-3', mutedClasses)}>
         <summary className="cursor-pointer font-semibold text-(--plum)">Trap choice and wall damage</summary>
-        <p className="mt-2">
-          Each phase uses the trap that costs the least wall health per step. Rates come from{' '}
-          <PageLink href="https://www.mhct.win/">MHCT</PageLink>.
-        </p>
+        <p className="mt-2">Each phase uses the trap that costs the least wall health per step.</p>
         <ul className="mt-1 space-y-1">
           <li>
             A miss costs 3 wall health. Theft or no attraction costs 5. A{' '}
