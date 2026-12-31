@@ -313,9 +313,15 @@ export function MapPlanner({
         {/* Always there, so a screen reader hears what the planner made of the list. */}
         <p role="status" className="sr-only">
           {plan
-            ? `${formatNumber(ranked.length)} ${ranked.length === 1 ? 'hunting spot' : 'hunting spots'} for ${matched.length} ${
-                matched.length === 1 ? 'mouse' : 'mice'
-              }.${unmatched.length > 0 ? ` ${unmatched.length} ${unmatched.length === 1 ? "name wasn't" : "names weren't"} recognized.` : ''}`
+            ? [
+                `${formatCount(ranked.length + plan.guaranteed.length + plan.hard.length, 'hunting spot')} for ${formatCount(matched.length, 'mouse', 'mice')}.`,
+                plan.blocked.length &&
+                  `Your trap can't catch ${formatCount(plan.blocked.length, 'mouse', 'mice')} here.`,
+                unmatched.length &&
+                  `${unmatched.length} ${unmatched.length === 1 ? "name wasn't" : "names weren't"} recognized.`,
+              ]
+                .filter(Boolean)
+                .join(' ')
             : ''}
         </p>
 
@@ -399,18 +405,30 @@ export function MapPlanner({
             </section>
           )}
 
-          <section aria-labelledby="setups-heading">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <SectionHeading id="setups-heading">Where to hunt</SectionHeading>
-                <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-                  {!ranked.length
-                    ? 'No matching spots to rank.'
-                    : plan.weighted
+          {plan.blocked.length > 0 && (
+            <section aria-labelledby="blocked-heading">
+              <SectionHeading id="blocked-heading">Your trap can’t catch these mice here</SectionHeading>
+              <ul className={`mt-3 divide-y divide-zinc-100 dark:divide-zinc-800 ${HEADLINE_PANEL}`}>
+                {plan.blocked.map(({ mouse, advice }) => (
+                  <li key={mouse.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 text-sm">
+                    <MouseName mouse={mouse} />
+                    <span className="text-(--muted)">{advice}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {ranked.length > 0 && (
+            <section aria-labelledby="setups-heading">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <SectionHeading id="setups-heading">Where to hunt</SectionHeading>
+                  <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+                    {plan.weighted
                       ? 'Chance to catch any listed mouse per hunt with your trap.'
                       : `${formatCount(ranked.length, 'hunting spot')} ${ranked.length === 1 ? 'attracts' : 'attract'} at least one of your mice on ${RATE_FLOOR}% of hunts or more without bonuses.`}
-                </p>
-                {ranked.length > 0 && (
+                  </p>
                   <details className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
                     <summary className="cursor-pointer text-sm text-zinc-700 hover:text-pink-700 dark:text-zinc-300 dark:hover:text-pink-300">
                       How to read this
@@ -443,47 +461,47 @@ export function MapPlanner({
                       )}
                     </ul>
                   </details>
+                </div>
+                {ranked.length > 1 && (
+                  <label className="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+                    Sort
+                    <NativeSelect value={sort} onChange={(event) => setSort(event.target.value as SortKey)}>
+                      <option value="best">Best overall</option>
+                      <option value="mice">Most mice</option>
+                      <option value="hunts">Quickest to clear</option>
+                    </NativeSelect>
+                  </label>
                 )}
               </div>
-              {ranked.length > 1 && (
-                <label className="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
-                  Sort
-                  <NativeSelect value={sort} onChange={(event) => setSort(event.target.value as SortKey)}>
-                    <option value="best">Best overall</option>
-                    <option value="mice">Most mice</option>
-                    <option value="hunts">Quickest to clear</option>
-                  </NativeSelect>
-                </label>
+
+              <ol ref={listRef} className="mt-4 space-y-3">
+                {visible.map((setup) => (
+                  <SetupCard
+                    key={setup.key}
+                    setup={setup}
+                    places={places}
+                    estimator={estimator}
+                    rowsByMouse={plan.rowsByMouse}
+                    trapQuery={plan.weighted ? trapToQuery(trap) : ''}
+                  />
+                ))}
+              </ol>
+
+              {!showAll && ranked.length > initial.length && (
+                <button
+                  type="button"
+                  onClick={(event) => {
+                    // The first view can include extra rows further down the ranking.
+                    if (event.detail === 0) focusNext(ranked.findIndex((setup, i) => setup !== initial[i]));
+                    setShowAll(true);
+                  }}
+                  className={clsx(linkClasses, 'mt-4 text-sm')}
+                >
+                  Show all {formatNumber(ranked.length)} hunting spots
+                </button>
               )}
-            </div>
-
-            <ol ref={listRef} className="mt-4 space-y-3">
-              {visible.map((setup) => (
-                <SetupCard
-                  key={setup.key}
-                  setup={setup}
-                  places={places}
-                  estimator={estimator}
-                  rowsByMouse={plan.rowsByMouse}
-                  trapQuery={plan.weighted ? trapToQuery(trap) : ''}
-                />
-              ))}
-            </ol>
-
-            {!showAll && ranked.length > initial.length && (
-              <button
-                type="button"
-                onClick={(event) => {
-                  // The first view can include extra rows further down the ranking.
-                  if (event.detail === 0) focusNext(ranked.findIndex((setup, i) => setup !== initial[i]));
-                  setShowAll(true);
-                }}
-                className={clsx(linkClasses, 'mt-4 text-sm')}
-              >
-                Show all {formatNumber(ranked.length)} hunting spots
-              </button>
-            )}
-          </section>
+            </section>
+          )}
 
           <PlanMapGroups mice={matched} groups={mapGroups} />
 

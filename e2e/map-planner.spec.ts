@@ -154,6 +154,19 @@ test('sharing immediately after changing a map uses the new list and keeps corre
   await expect(box).toHaveValue('Zombie Mouse\nBurglar Mouse\nUnknown');
 });
 
+test('a map keeps impossible clues out of the ranked spots and explains how to catch them', async ({ page }) => {
+  await page.goto('/map-planner?mice=2,344,217&trap=weapon%3Dmouse_deathbot_weapon%26base%3Dstone_base');
+  const blocked = page.getByRole('region', { name: /Your trap can’t catch/ });
+  await expect(blocked).toContainText('Try a Forgotten weapon.');
+  await expect(blocked).toContainText('Zurreal’s Folly');
+  const ranked = page.getByRole('region', { name: 'Where to hunt' });
+  await expect(ranked).toContainText('White Mouse');
+  await expect(ranked).not.toContainText(/Acolyte Mouse|Zurreal|not every mouse can be caught/);
+  await page.getByRole('button', { name: 'Stop counting catch rates' }).click();
+  await expect(blocked).toHaveCount(0);
+  await expect(ranked).toContainText('Acolyte Mouse');
+});
+
 test('White and Grey include Cheddar misses before and after entering a trap', async ({ page }) => {
   for (const trap of ['', '&trap=type%3Dphysical%26power%3D5000%26luck%3D20%26attraction%3D0']) {
     await page.goto('/map-planner?mice=white,grey' + trap);

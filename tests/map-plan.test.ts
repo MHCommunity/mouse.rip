@@ -185,6 +185,33 @@ describe('rowsForMouse', () => {
 });
 
 describe('buildPlan', () => {
+  test('weighted plans separate missing data and impossible catches before ranking', () => {
+    const table = data({
+      1: [[0, 0, 0, 10000, 500]],
+      2: [[0, 0, 0, 10000, 500]],
+      3: [
+        [0, 0, 0, 10000, 500],
+        [1, 0, 0, 200, 20],
+      ],
+      4: [[0, 0, 0, 1500, 500]],
+    });
+    const plan = buildPlan(
+      [1, 2, 3, 4].map((id) => mouse(id)),
+      table,
+      (m, row) => (m.id === 2 ? undefined : { ...row, catchRate: m.id === 4 || row.location !== 'Meadow' ? 1 : 0 }),
+    );
+    expect(plan.blocked.map(({ mouse }) => mouse.id)).toEqual([1]);
+    expect(plan.noData).toEqual([mouse(2)]);
+    expect(plan.hard.map(({ mouse }) => mouse.id)).toEqual([3]);
+    expect(plan.rowsByMouse.has(1)).toBe(false);
+    for (const sort of ['best', 'hunts', 'mice'] as const) {
+      const spots = rankSetups(plan.setups, sort);
+      expect(spots).toHaveLength(1);
+      expect(spots[0].mice.map(({ mouse }) => mouse.id)).toEqual([4]);
+      expect(spots[0].hunts).toBeCloseTo(100 / 15);
+    }
+  });
+
   test('groups mice that share a setup and scores it', () => {
     const table = data({
       1: [[0, 0, 0, 3000, 1000]],

@@ -11,7 +11,6 @@ import {
   buildPlan,
   catchesPerHunt,
   expectedHuntsToClear,
-  formatHunts,
   mapHeadings,
   parseMice,
   plannerCatchRates,
@@ -244,15 +243,15 @@ describe('map plans with catch rates', () => {
     expect(plan.setups.find((setup) => setup.location === 'Meadow')!.raw).toBe(60);
   });
 
-  test('a spot with a mouse the trap cannot catch ranks last for clearing', () => {
+  test('a spot still ranks for the mice the trap can catch there', () => {
     const plan = buildPlan([mouse(1), mouse(2)], data, (m, row) => ({
       ...row,
       catchRate: m.type === 'mouse_2' && row.location === 'Meadow' ? 0 : 1,
     }));
     const meadow = plan.setups.find((setup) => setup.location === 'Meadow')!;
-    expect(meadow.hunts).toBe(Infinity);
-    expect(rankSetups(plan.setups, 'hunts').map((setup) => setup.location)).toEqual(['Town of Gnawnia', 'Meadow']);
-    expect(formatHunts(Infinity)).toBe('not every mouse can be caught');
+    expect(plan.blocked.map(({ mouse }) => mouse.id)).toEqual([2]);
+    expect(meadow.hunts).toBeCloseTo(2.5);
+    expect(rankSetups(plan.setups, 'hunts').map((setup) => setup.location)).toEqual(['Meadow', 'Town of Gnawnia']);
   });
 
   test('Town with Cheddar uses the same failed-attraction odds before and after adding a guaranteed catch trap', () => {

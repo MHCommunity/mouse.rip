@@ -11,6 +11,7 @@ import { locationImageUrl } from '@/lib/image-urls';
 import { EVENT_AREAS, LOCATION_ALIASES, eventAreaImageUrl, preferOpen } from '@/lib/event-locations';
 import type { Catalog } from '@/lib/catch-rate/data';
 import { attractionRate, estimate, type Estimate } from '@/lib/catch-rate/engine';
+import { catchAdvice } from '@/lib/catch-rate/objective';
 import { setupAt, type HunterTrap } from '@/lib/hunter-trap';
 
 export { LOCATION_ALIASES, plainName };
@@ -71,7 +72,7 @@ export interface SetupMouse {
 export type CatchRateFor = (
   mouse: PlanMouse,
   row: Row,
-) => { rate: number; catchRate: number; hunts: number | null } | undefined;
+) => { rate: number; catchRate: number; hunts: number | null; advice?: string } | undefined;
 
 /** Percent of hunts that catch the mouse: its attraction rate, times the catch rate when that's known. */
 export function catchesPerHunt(entry: { rate: number; catchRate?: number }): number {
@@ -105,6 +106,7 @@ export interface Plan {
   guaranteed: (Row & { mouse: PlanMouse })[];
   /** Mice with no setup at or above RATE_FLOOR; best known setup attached. */
   hard: (Row & { mouse: PlanMouse })[];
+  blocked: { mouse: PlanMouse; advice: string }[];
   noData: PlanMouse[];
   /** Each planned mouse's usable setups, best first. */
   rowsByMouse: Map<number, Row[]>;
@@ -187,6 +189,7 @@ export function buildPlan(mice: PlanMouse[], data: PlannerData, catchRateFor?: C
   const setups = new Map<string, Setup>();
   const guaranteed: Plan['guaranteed'] = [];
   const hard: Plan['hard'] = [];
+  const blocked: Plan['blocked'] = [];
   const noData: PlanMouse[] = [];
   const rowsByMouse = new Map<number, Row[]>();
   const locationCount = new Map<number, number>();
@@ -201,14 +204,22 @@ export function buildPlan(mice: PlanMouse[], data: PlannerData, catchRateFor?: C
     }
 
     // Apply the bait and bonus before testing the cutoff. An equipped trap can bring a mouse over it.
+    let advice: string | undefined;
     const rated = catchRateFor
       ? rows.flatMap((row) => {
           const rates = catchRateFor(mouse, row);
-          return rates ? [{ ...row, ...rates }] : [];
+          if (!rates) return [];
+          // Exclude impossible catches before the attraction and sample cutoffs. A rarer spot may work.
+          if (catchesPerHunt(rates) <= 0) {
+            advice ??= rates.advice ?? 'Try another weapon or charm.';
+            return [];
+          }
+          return [{ ...row, ...rates }];
         })
       : rows;
     if (!rated.length) {
-      noData.push(mouse);
+      if (advice) blocked.push({ mouse, advice });
+      else noData.push(mouse);
       continue;
     }
     const viable = rated.filter((row) => row.rate >= RATE_FLOOR);
@@ -270,7 +281,15 @@ export function buildPlan(mice: PlanMouse[], data: PlannerData, catchRateFor?: C
     setup.hunts = expectedHuntsToClear(setup.mice.map((entry) => catchesPerHunt(entry) / 100));
   }
 
-  return { setups: [...setups.values()], guaranteed, hard, noData, rowsByMouse, weighted: Boolean(catchRateFor) };
+  return {
+    setups: [...setups.values()],
+    guaranteed,
+    hard,
+    blocked,
+    noData,
+    rowsByMouse,
+    weighted: Boolean(catchRateFor),
+  };
 }
 
 /** The catch rate estimator's ids for the planner's location, cheese, and charm names. */
@@ -301,7 +320,15 @@ export function plannerCatchRates(catalog: Catalog, ids: EstimatorIds, trap: Hun
     const result = estimates.get(key);
     const found = result?.mice.find((entry) => entry.type === mouse.type);
     if (!result || !found) return;
-    return { rate: found.attraction, catchRate: found.catchRate, hunts: result.population.sample || null };
+    return {
+      rate: found.attraction,
+      catchRate: found.catchRate,
+      hunts: result.population.sample || null,
+      advice:
+        found.catchRate === 0
+          ? catchAdvice(catalog, mouse.type, setupAt(trap, result.population), result.trap.powerType)
+          : undefined,
+    };
   };
 }
 
