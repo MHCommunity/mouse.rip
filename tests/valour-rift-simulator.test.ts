@@ -208,6 +208,21 @@ describe('run simulation', () => {
     expect(run).toMatchObject({ floor: 9, eclipse: 1, hunts: 1, loot: 2, fire: 1, ultimate: 1 });
   });
 
+  test('Speed bought after an Eclipse applies only to the following hunt', () => {
+    const options = {
+      ...OPTIONS,
+      speed: 5,
+      startStep: 140,
+      hunts: 5,
+      siphon: 0,
+      fire: 'eclipse' as const,
+      ultimate: 'all' as const,
+      speedUps: [1],
+    };
+    const resumed = { ...options, startStep: 146, speed: 6, hunts: 4, speedUps: [] };
+    expect(simulate(options, data, 1000).floors).toEqual(simulate(resumed, data, 1000).floors);
+  });
+
   test('a catch stops at the Eclipse', () => {
     const options = { ...OPTIONS, startStep: 135, hunts: 1 };
     expect(simulateRun(options, oddsFor(options, data), seededRandom(3)).floor).toBe(8);

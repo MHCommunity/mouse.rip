@@ -73,6 +73,10 @@ describe('openPlaces', () => {
   });
 });
 
+test('a Novice cannot farm wisdom in Recruit event areas', () => {
+  expect(openPlaces(wisdomPlaces(), ['novice', 'recruit'], 'novice').map((p) => p.name)).toEqual(['Meadow']);
+});
+
 describe('wisdomSpots', () => {
   const spots = wisdomSpots(catalog, trap, everywhere);
 

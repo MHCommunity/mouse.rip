@@ -15,7 +15,7 @@ export interface WisdomPlace {
   name: string;
   /** The site's location page. */
   href?: string;
-  /** The title needed to travel there. Undefined for an event area, which any hunter can visit while it's open. */
+  /** The title needed to travel there. Undefined only for unrestricted places. */
   rank?: string;
 }
 
@@ -58,7 +58,7 @@ export function huntsFor(needed: number, perHunt: number): number | undefined {
   return Math.ceil(needed / perHunt);
 }
 
-/** The places open at a title: ranked ones at or below it, and event areas. `titles` are ids in order. */
+/** The places open at a title: ranked ones at or below it, including open event areas. `titles` are ids in order. */
 export function openPlaces(places: WisdomPlace[], titles: string[], current: string): WisdomPlace[] {
   const at = titles.indexOf(current);
   return places.filter((place) => {
@@ -93,7 +93,7 @@ function scorePopulation(catalog: Catalog, trap: HunterTrap, population: Populat
 /**
  * The best hunt at each place for this trap, best first. A place's hunts with a charm only count when the trap has
  * that charm, and replace the hunt without one. Iceberg stages count for the base the trap has. Stages with only one
- * mouse, such as bosses, count only with `bosses`, as on Profit per hunt.
+ * mouse, such as bosses, count only with `bosses`.
  */
 export function wisdomSpots(
   catalog: Catalog,

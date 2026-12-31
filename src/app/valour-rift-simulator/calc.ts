@@ -188,10 +188,10 @@ export function simulateRun(options: RunOptions, odds: ReturnType<typeof oddsFor
         const eclipse = floor / 8;
         run.loot += eclipseLoot(eclipse) + (burnEclipse ? 1 : 0);
         left += siphon;
+        step += burnEclipse ? climb : perCatch;
         // Upgrades bought after this Eclipse: a Speed level counts from the next catch, a Sync level adds 10 hunts.
         for (const at of speedUps) if (at === eclipse && perCatch < MAX_SPEED) climb = ++perCatch + 1;
         for (const at of syncUps) if (at === eclipse) left += 10;
-        step += burnEclipse ? climb : perCatch;
       }
       continue;
     }

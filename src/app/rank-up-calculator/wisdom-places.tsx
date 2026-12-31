@@ -77,8 +77,8 @@ export function WisdomPlaces({
     <section aria-labelledby="wisdom-places-heading">
       <SectionHeading id="wisdom-places-heading">Where to earn wisdom</SectionHeading>
       <p className="mt-1 max-w-prose text-sm text-zinc-600 dark:text-zinc-400">
-        The {formatNumber(open.length)} locations open at your title, ranked by the wisdom one hunt earns with your
-        trap.
+        Best stage and cheese for your trap at each of {formatNumber(open.length)} locations within your rank. You may
+        still need travel items or stage unlocks.
       </p>
       <div className={clsx(styles.split, 'mt-4')}>
         <div
