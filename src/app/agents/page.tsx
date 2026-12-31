@@ -52,11 +52,18 @@ export default function Agents() {
         <Subheading>Connect an assistant</Subheading>
         <p>
           Add <code className="wrap-anywhere">https://api.mouse.rip/mcp</code> as a remote MCP server using Streamable
-          HTTP. No sign-in is required. The{' '}
+          HTTP. No sign-in is required. In Claude Code, run{' '}
+          <code className="wrap-anywhere">claude mcp add --transport http mousehunt https://api.mouse.rip/mcp</code>.
+          The{' '}
           <PageLink target="_blank" rel="noopener noreferrer" href="https://api.mouse.rip/docs/mcp">
             setup guide
           </PageLink>{' '}
-          covers questions about where to hunt, how to get an item, and what it sold for.
+          covers Claude, ChatGPT, and other clients.
+        </p>
+        <p>
+          The server answers where to hunt a mouse, how to get an item, and what it sells for. It also ranks the gear a
+          hunter owns for a location or mouse, works out catch rates from a weapon, base, and charm, runs the mouse.rip
+          calculators, and searches the guides on this site.
         </p>
         <p>
           In browsers with WebMCP, this site also offers read-only tools for page content, search, game records, and
