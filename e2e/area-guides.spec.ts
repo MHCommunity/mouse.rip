@@ -34,3 +34,24 @@ test('phone guides start with the advice and keep keyboard access to section lin
   await cheese.press('Enter');
   await expect(page.getByRole('heading', { name: 'Cheese', exact: true })).toBeInViewport();
 });
+
+test('rank links and guide contents reach the same sections through Viceroy', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/titles#viceroy');
+  const links = page.locator('main a[href^="/guides/rank-progression#"]');
+  await expect(links).toHaveCount(6);
+  const destinations = await links.evaluateAll((nodes) =>
+    nodes.map((node) => node.getAttribute('href')!.split('#')[1]),
+  );
+  await page
+    .locator('#viceroy')
+    .getByRole('link', { name: /Progression guide/ })
+    .click();
+  await expect(page.getByRole('heading', { name: 'Bountiful Beanstalk (Viceroy)' })).toBeInViewport();
+  const contents = page.getByRole('navigation', { name: 'Contents' });
+  await contents.locator('summary').press('Enter');
+  for (const id of destinations) {
+    await expect(contents.locator('a[href="#' + id + '"]')).toBeVisible();
+    await expect(page.locator('article h2#' + id)).toHaveCount(1);
+  }
+});

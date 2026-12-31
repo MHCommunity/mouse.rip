@@ -1,10 +1,8 @@
 Cat's trap upgrade path, adapted from Zafiast's Traps and Bases 2.0 guide. For route order, see the [Baron to Viceroy progression guide](/guides/rank-progression).
 
-Older Limited Edition traps may still win. Use the [catch rate estimator](/catch-rate-estimator) to compare.
+Gear appears in upgrade order. **BiS** means Best in Slot for that power type.
 
-Gear appears in upgrade order. **BiS** means Best in Slot, the strongest trap for that power type.
-
-Rank your own gear in [Best setup](/best-setup).
+[Rank your traps](/best-setup) or [compare catch rates](/catch-rate-estimator) before replacing Limited Edition gear.
 
 **Traps:** [Physical](#physical), [Tactical](#tactical), [Shadow](#shadow), [Hydro](#hydro), [Arcane](#arcane), [Forgotten](#forgotten), [Draconic](#draconic), [Rift](#rift), [Law](#law)
 

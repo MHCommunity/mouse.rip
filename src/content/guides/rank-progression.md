@@ -1,6 +1,6 @@
-If you skipped anything before Baron, catch up first with the [MouseHunt Essentials Guide](https://guide.mouse.rip/). You can ask questions on [Discord](https://discord.gg/mousehunt).
+Before Baron, start with [MouseHunt Essentials](https://guide.mouse.rip/). For help, ask on [Discord](https://discord.gg/mousehunt).
 
-Compare your Limited Edition traps with the [Trap and base progression guide](/guides/trap-progression) to see which upgrades you can skip. Track your progress on the printable [Baron to Viceroy progression checklist](/guides/progression-checklist).
+[Printable checklist](/guides/progression-checklist) · [Trap and base upgrades](/guides/trap-progression)
 
 ## Baron
 
@@ -78,9 +78,9 @@ Save [Champion's Fire](/items/rift-gauntlet-fuel-stat-item), [Gauntlet String Ch
 - Work toward the [Chrome Thought Obliterator](/items/chrome-floating-forgotten-upgraded-weapon) in the Islands before your main Table of Contents runs.
 - Finish *Outwrite the Mythweaver* and save Gnawbel Prizes for the upgrades you need before Beanstalk.
 
-### Bountiful Beanstalk (Viceroy)
+## Bountiful Beanstalk (Viceroy)
 
-- Buy the [Bountiful Beanstalk](/locations/bountiful-beanstalk) map piece, but **don't enter** until you have the Golden Quill ([Table of Contents](/locations/table-of-contents) upgrade 6) and [Charming PrinceBot](/items/charming-princebot-weapon).
+- Buy the [Tale of the Bountiful Beanstalk](/items/bountiful-beanstalk-map-piece) after *Outwrite the Mythweaver*. Before your first run, we recommend the Golden Quill ([Table of Contents](/locations/table-of-contents) upgrade 6) and [Charming PrinceBot](/items/charming-princebot-weapon).
 - Follow the [Beanstalk guide](/guides/bountiful-beanstalk) from the first Vinneus catch through Tall Vines. Keep enough Fabled Fertilizer to restart at Medium Vine.
 
 After Bountiful Beanstalk, continue to School of Sorcery, Draconic Depths, and the later [Folklore Forest areas](/guides/folklore-forest). The [Trap and base progression guide](/guides/trap-progression) lists their traps.

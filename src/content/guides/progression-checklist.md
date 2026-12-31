@@ -70,3 +70,9 @@ Use the [rank guide](/guides/rank-progression) for the route and the [trap guide
 - [ ] Finish the [Folklore Forest](/guides/folklore-forest) adventure
 - [ ] Get the [Dark Magic Mirrors Trap](/items/dark-magic-mirror-weapon)
 - [ ] Get [Charming PrinceBot](/items/charming-princebot-weapon)
+
+## Viceroy
+
+- [ ] Buy the [Tale of the Bountiful Beanstalk](/items/bountiful-beanstalk-map-piece)
+- [ ] Upgrade to the Golden Quill in the [Table of Contents](/locations/table-of-contents)
+- [ ] Plant a Tall Vine in the [Bountiful Beanstalk](/guides/bountiful-beanstalk)

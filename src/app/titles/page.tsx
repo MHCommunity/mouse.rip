@@ -21,6 +21,15 @@ export const metadata = pageMetadata({
   image: ogCard({ title: 'Titles and ranks', icon: 'trophy', accent: 'amber' }),
 });
 
+const rankSections = new Map([
+  ['baron_baroness', 'baron'],
+  ['count_countess', 'count'],
+  ['duke_dutchess', 'duke'],
+  ['grand_duke', 'grand-duke'],
+  ['archduke_archduchess', 'archduke'],
+  ['viceroy', 'bountiful-beanstalk-viceroy'],
+]);
+
 const linkClass =
   'underline decoration-zinc-300 underline-offset-2 hover:text-zinc-900 dark:decoration-zinc-600 dark:hover:text-zinc-200';
 
@@ -88,6 +97,7 @@ export default function TitlesPage() {
         {titles.map((title) => {
           const wisdom = WISDOM_BY_TITLE[title.id];
           const unlock = unlocks.get(title.id);
+          const section = rankSections.get(title.id);
 
           return (
             <li key={title.id} id={title.id} className={`p-5 ${HEADLINE_PANEL}`}>
@@ -115,6 +125,11 @@ export default function TitlesPage() {
                 {adventureRanks.has(title.id) && (
                   <Link className="source-link" href={'/items/type/adventure#' + title.id}>
                     {title.name} adventures
+                  </Link>
+                )}
+                {section && (
+                  <Link className="source-link" href={'/guides/rank-progression#' + section}>
+                    Progression guide<span className="sr-only"> for {title.name}</span>
                   </Link>
                 )}
               </div>
