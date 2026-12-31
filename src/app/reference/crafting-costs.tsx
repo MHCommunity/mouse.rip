@@ -34,11 +34,15 @@ function how(cost: Cost | undefined, data: EconomyData): string | undefined {
  * of buying or crafting it, and a link to where to get it. Costs load with Markethunt's prices; until then the
  * list is the plain one.
  */
-export function IngredientCosts({ parts }: { parts: Part[] }) {
+export function IngredientCosts({ parts, choices }: { parts: Part[]; choices: Record<string, string> }) {
   const { data: economy } = useClientIndex(loadEconomyData);
   const { data: market } = useClientIndex(loadMarketSnapshot);
   const prices = market?.prices ?? null;
-  const costs = useMemo(() => (economy ? cheapestCosts(economy, { prices }) : undefined), [economy, prices]);
+  const costs = useMemo(() => {
+    if (!economy) return;
+    const asIs = new Set(Object.keys(choices).filter((type) => choices[type] === ''));
+    return cheapestCosts(economy, { prices, asIs });
+  }, [economy, prices, choices]);
   const [have, setHave] = useState<Record<string, string>>({});
 
   const lines = parts.map((part) => {

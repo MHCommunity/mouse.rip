@@ -203,6 +203,8 @@ export interface CostOptions {
   title?: string;
   /** Items the hunter farms or already has, which count as no gold. */
   free?: ReadonlySet<string>;
+  /** “Use as is” still permits a direct purchase, but never adds a recipe back to the shopping list. */
+  asIs?: ReadonlySet<string>;
 }
 
 export type CostSource =
@@ -289,12 +291,16 @@ export function cheapestCosts(data: EconomyData, options: CostOptions = {}): Map
       if (price !== undefined) costs.set(type, { gold: price, source: { kind: 'market' }, farmed: 0 });
     }
   }
+  const available = (type: string) => {
+    const routes = usableRoutes(data, type, title);
+    return options.asIs?.has(type) ? routes.filter((route) => route.kind === 'shop') : routes;
+  };
   const candidates = Object.keys(data.routes)
     .filter((type) => !free?.has(type))
-    .map((type) => [type, usableRoutes(data, type, title)] as const);
+    .map((type) => [type, available(type)] as const);
   // With no price and no way to make or buy it, an item is farmed: no gold, but the hunter has to hunt for it.
   for (const type of Object.keys(data.items)) {
-    const routes = usableRoutes(data, type, title).filter((route) => !route.parts.some((part) => part.type === type));
+    const routes = available(type).filter((route) => !route.parts.some((part) => part.type === type));
     if (!costs.has(type) && routes.length === 0) {
       costs.set(type, { gold: 0, source: { kind: 'farmed' }, farmed: 1 });
     }

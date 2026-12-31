@@ -96,6 +96,18 @@ const potions = [
 
 const data = buildEconomyData({ shops, recipes, potions, items, titles, open: (name) => !name.startsWith('Ronza') });
 
+test('using a part as is keeps direct purchase prices and skips cheaper recipes', () => {
+  const prices = new Map([
+    [3, 10],
+    [6, 300],
+  ]);
+  expect(cheapestCosts(data, { prices }).get('fancy_cheese')?.gold).toBeCloseTo(35 / 3);
+  const asIs = new Set(['fancy_cheese', 'brie_cheese']);
+  const costs = cheapestCosts(data, { prices, asIs });
+  expect(costs.get('fancy_cheese')?.gold).toBe(300);
+  expect(costs.get('brie_cheese')?.gold).toBe(200);
+});
+
 describe('buildEconomyData', () => {
   test('keeps baits and what they are made from, and nothing else', () => {
     expect(Object.keys(data.items).sort()).toEqual(

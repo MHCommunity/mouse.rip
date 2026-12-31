@@ -277,7 +277,7 @@ export function Crafting({
                   {result.output > Number(amount) && <> {formatNumber(result.output - Number(amount))} left over.</>}
                 </p>
                 <h3>Ingredients needed</h3>
-                <IngredientCosts parts={result.parts} />
+                <IngredientCosts parts={result.parts} choices={choices} />
                 {result.tree.some((branch) => branch.choices.length > 0) && (
                   <div>
                     <h3>Crafting tree</h3>
