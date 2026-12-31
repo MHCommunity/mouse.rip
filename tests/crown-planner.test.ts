@@ -245,6 +245,11 @@ describe('with the catch rate data', () => {
     expect(ranked.slice(1).every((spot, i) => spot.catches <= ranked[i].catches)).toBe(true);
   });
 
+  test('includes special charm populations even without a plain counterpart', () => {
+    const special = catalog.populations.find((p) => p.charm !== '-' && catalog.charms.has(p.charm))!;
+    const spots = spotRates({ ...catalog, populations: [special] }, { ...gear, charm: special.charm });
+    expect(spots[0]?.sample).toBe(special.sample);
+  });
   test('has no spots without a usable weapon and base', () => {
     expect(spotRates(catalog, { ...gear, weapons: ['not_a_weapon'] })).toEqual([]);
     expect(spotRates(catalog, { ...gear, base: '' })).toEqual([]);

@@ -401,6 +401,7 @@ export function Planner({
 
       {best && (
         <div aria-busy={computing}>
+          <ClosestCrowns catalog={catalog} closest={closest} />
           <WhereToHunt
             catalog={catalog}
             gear={gear}
@@ -410,7 +411,6 @@ export function Planner({
             onSort={(sort) => change({ sort })}
             onClosed={(closed) => change({ closed })}
           />
-          <ClosestCrowns catalog={catalog} closest={closest} />
         </div>
       )}
       {hasCatches && <CrownTotals totals={totals} />}
@@ -644,6 +644,11 @@ function WhereToHunt({
                     <td className={firstTdClasses}>
                       {spot.stage !== '-' && spot.stage + ', '}
                       {catalog.cheeseName.get(spot.cheese) ?? spot.cheese}
+                      <span className="cell-sub">
+                        {spot.sample
+                          ? formatNumber(spot.sample) + ' hunts' + (spot.sample < 100 ? ', small sample' : '')
+                          : 'Sample unknown'}
+                      </span>
                     </td>
                     <td className={leftTdClasses}>
                       <Link

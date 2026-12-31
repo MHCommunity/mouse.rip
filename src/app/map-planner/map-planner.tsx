@@ -63,7 +63,11 @@ const loadMap = () => Promise.all([loadMouseIndex(), loadPlannerData()]);
 export type { EstimatorIds };
 
 /** A catch rate estimator link with this setup's location, stage, cheese, and charm, or none if it can't pick them. */
-export function estimatorHref(ids: EstimatorIds, setup: Pick<Setup, 'location' | 'stage' | 'cheese' | 'charm'>) {
+export function estimatorHref(
+  ids: EstimatorIds,
+  setup: Pick<Setup, 'location' | 'stage' | 'cheese' | 'charm'>,
+  trapQuery = '',
+) {
   const location = ids.locations[setup.location];
   const cheese = ids.cheeses[setup.cheese];
   const charm = setup.charm ? ids.charms[setup.charm] : '';
@@ -72,6 +76,7 @@ export function estimatorHref(ids: EstimatorIds, setup: Pick<Setup, 'location' |
   const split = setup.stage ? ids.stages[setup.location + '|' + setup.stage] : undefined;
   if (setup.stage) params.set('stage', split?.stage ?? setup.stage);
   params.set('cheese', cheese);
+  for (const [key, value] of new URLSearchParams(trapQuery)) params.set(key, value);
   if (charm) params.set('charm', charm);
   if (split) {
     params.set('base', split.base);
@@ -419,7 +424,10 @@ export function MapPlanner({
                             “Per hunt” is the chance of catching any of the mice listed for that setup with your trap.
                           </li>
                           <li>The hunt estimate counts each mouse’s first catch.</li>
-                          <li>Each mouse shows its attraction rate, then your catch rate.</li>
+                          <li>
+                            Each mouse shows its chance of visiting per hunt, then your chance of catching it on a
+                            visit. Spots without an estimate are omitted.
+                          </li>
                         </>
                       ) : (
                         <>
@@ -457,7 +465,7 @@ export function MapPlanner({
                   places={places}
                   estimator={estimator}
                   rowsByMouse={plan.rowsByMouse}
-                  weighted={plan.weighted}
+                  trapQuery={plan.weighted ? trapToQuery(trap) : ''}
                 />
               ))}
             </ol>
@@ -546,17 +554,18 @@ function SetupCard({
   places,
   estimator,
   rowsByMouse,
-  weighted = false,
+  trapQuery,
 }: {
   setup: Setup;
   places: Record<string, Place>;
   estimator: EstimatorIds;
   rowsByMouse: Map<number, Row[]>;
   /** The plan counts the hunter's catch rates. */
-  weighted?: boolean;
+  trapQuery: string;
 }) {
   const place = places[setup.location];
-  const catchRates = estimatorHref(estimator, setup);
+  const weighted = Boolean(trapQuery);
+  const catchRates = estimatorHref(estimator, setup, trapQuery);
   // Name the stage and the charm only when they differ from this setup's.
   const alternatives = setup.alternatives.map((alt) => {
     const bait = alt.charm && alt.charm !== setup.charm ? `${alt.cheese} and ${alt.charm}` : alt.cheese;

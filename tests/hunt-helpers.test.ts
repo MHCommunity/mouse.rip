@@ -217,7 +217,10 @@ describe('map plans with catch rates', () => {
       'mouse_1|Town of Gnawnia': 1,
       'mouse_2|Meadow': 0.25,
     };
-    const plan = buildPlan([mouse(1), mouse(2)], data, (m, row) => rates[m.type + '|' + row.location]);
+    const plan = buildPlan([mouse(1), mouse(2)], data, (m, row) => ({
+      ...row,
+      catchRate: rates[m.type + '|' + row.location],
+    }));
     expect(plan.weighted).toBe(true);
     const meadow = plan.setups.find((setup) => setup.location === 'Meadow')!;
     expect(meadow.raw).toBeCloseTo(40 * 0.5 + 20 * 0.25);
@@ -236,9 +239,10 @@ describe('map plans with catch rates', () => {
   });
 
   test('a spot with a mouse the trap cannot catch ranks last for clearing', () => {
-    const plan = buildPlan([mouse(1), mouse(2)], data, (m, row) =>
-      m.type === 'mouse_2' && row.location === 'Meadow' ? 0 : 1,
-    );
+    const plan = buildPlan([mouse(1), mouse(2)], data, (m, row) => ({
+      ...row,
+      catchRate: m.type === 'mouse_2' && row.location === 'Meadow' ? 0 : 1,
+    }));
     const meadow = plan.setups.find((setup) => setup.location === 'Meadow')!;
     expect(meadow.hunts).toBe(Infinity);
     expect(rankSetups(plan.setups, 'hunts').map((setup) => setup.location)).toEqual(['Town of Gnawnia', 'Meadow']);
@@ -256,7 +260,8 @@ describe('map plans with catch rates', () => {
     const white = { id: 0, name: 'White Mouse', type: 'white' };
     const row = { location: 'Meadow', stage: '', cheese: 'Cheddar', charm: '', rate: 30, hunts: 1000 };
     const shown = estimate(setupAt(trap, { location: 'meadow', stage: '-', cheese: 'cheddar_cheese' }), catalog);
-    expect(rateFor(white, row)).toBeCloseTo(shown!.mice.find((m) => m.type === 'white')!.catchRate, 9);
+    expect(rateFor(white, row)?.rate).toBeCloseTo(shown!.mice.find((m) => m.type === 'white')!.attraction, 9);
+    expect(rateFor(white, row)?.catchRate).toBeCloseTo(shown!.mice.find((m) => m.type === 'white')!.catchRate, 9);
     expect(rateFor(white, { ...row, location: 'Nowhere' })).toBeUndefined();
   });
 });
@@ -270,6 +275,11 @@ describe('a whole pasted map', () => {
     const { matched, unmatched } = parseMice(text, mice, headings);
     expect(matched.map((m) => m.name)).toEqual(['White Mouse', 'Glazy Mouse', 'Brown Mouse']);
     expect(unmatched).toEqual(['Not A Mouse']);
+  });
+
+  test('only plans names under uncaught headings', () => {
+    const text = 'Uncaught mice (1)\nWhite Mouse\nCaught mice (1)\nBrown Mouse';
+    expect(parseMice(text, mice, headings).matched.map((m) => m.type)).toEqual(['white']);
   });
 
   test('takes every mouse on a long map', () => {

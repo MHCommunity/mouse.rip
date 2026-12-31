@@ -233,6 +233,7 @@ export interface CrownGear {
 
 /** A location, stage, and cheese with attraction data, and what each weapon catches there. */
 export interface SpotRates {
+  sample?: number;
   location: string;
   /** The stage as the data has it, '-' for none. */
   stage: string;
@@ -268,16 +269,18 @@ export function spotRates(catalog: Catalog, gear: CrownGear): SpotRates[] {
   const seen = new Set<string>();
   const spots: SpotRates[] = [];
   for (const population of catalog.populations) {
-    if (population.charm !== '-') continue;
+    if (population.charm !== '-' && population.charm !== gear.charm) continue;
     const stage = resolveStage(catalog, population.location, pickerStage(population.stage), gear.base);
     const key = population.location + '|' + stage + '|' + population.cheese;
     if (seen.has(key)) continue;
     seen.add(key);
     const spot = { location: population.location, stage, cheese: population.cheese };
     const byWeapon: SpotRates['byWeapon'] = [];
+    let sample = 0;
     for (const weapon of weapons) {
       const result = estimate(setupFor(gear, spot, weapon), catalog);
       if (!result) continue;
+      sample = result.population.sample;
       byWeapon.push({
         weapon,
         mice: result.mice
@@ -285,7 +288,7 @@ export function spotRates(catalog: Catalog, gear: CrownGear): SpotRates[] {
           .map((mouse) => ({ type: mouse.type, perHunt: mouse.catches / 100 })),
       });
     }
-    if (byWeapon.length) spots.push({ ...spot, byWeapon });
+    if (byWeapon.length) spots.push({ ...spot, byWeapon, sample });
   }
   return spots;
 }
@@ -325,6 +328,7 @@ export function needsFor(counts: ReadonlyMap<string, number>, target: CrownKey, 
 export type CrownSort = 'catches' | 'crowns';
 
 export interface RankedSpot {
+  sample?: number;
   location: string;
   stage: string;
   cheese: string;
@@ -361,7 +365,7 @@ export function rankSpots(spots: SpotRates[], needs: ReadonlyMap<string, Need>, 
       if (!best || result[sort] > best[sort]) best = result;
     }
     if (best && best.catches > 0) {
-      ranked.push({ location: spot.location, stage: spot.stage, cheese: spot.cheese, ...best });
+      ranked.push({ sample: spot.sample, location: spot.location, stage: spot.stage, cheese: spot.cheese, ...best });
     }
   }
   const other = sort === 'catches' ? 'crowns' : 'catches';

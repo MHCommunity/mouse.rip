@@ -10,7 +10,7 @@ import { plainName } from '@/lib/normalize-search-text';
 import { locationImageUrl } from '@/lib/image-urls';
 import { EVENT_AREAS, LOCATION_ALIASES, eventAreaImageUrl, preferOpen } from '@/lib/event-locations';
 import type { Catalog } from '@/lib/catch-rate/data';
-import { mouseCatch, trapStats, type Trap } from '@/lib/catch-rate/engine';
+import { estimate, type Estimate } from '@/lib/catch-rate/engine';
 import { setupAt, type HunterTrap } from '@/lib/hunter-trap';
 
 export { LOCATION_ALIASES, plainName };
@@ -66,7 +66,10 @@ export interface SetupMouse {
 }
 
 /** The hunter's catch rate for a mouse at a row's setup, 0–1, or undefined when it can't be worked out. */
-export type CatchRateFor = (mouse: PlanMouse, row: Row) => number | undefined;
+export type CatchRateFor = (
+  mouse: PlanMouse,
+  row: Row,
+) => { rate: number; catchRate: number; hunts: number | null } | undefined;
 
 /** Percent of hunts that catch the mouse: its attraction rate, times the catch rate when that's known. */
 export function catchesPerHunt(entry: { rate: number; catchRate?: number }): number {
@@ -211,7 +214,7 @@ export function buildPlan(mice: PlanMouse[], data: PlannerData, catchRateFor?: C
     const best = rows.reduce((top, row) =>
       row.rate > top.rate || (row.rate === top.rate && (row.hunts ?? 0) > (top.hunts ?? 0)) ? row : top,
     );
-    if (best.rate >= GUARANTEED_RATE) {
+    if (!catchRateFor && best.rate >= GUARANTEED_RATE) {
       guaranteed.push({ mouse, ...best });
       continue;
     }
@@ -224,11 +227,16 @@ export function buildPlan(mice: PlanMouse[], data: PlannerData, catchRateFor?: C
 
     const trusted = viable.filter((row) => !fewHunts(row.hunts));
     const usable = (trusted.length > 0 ? trusted : viable)
-      .map((row) => {
-        const catchRate = catchRateFor?.(mouse, row);
-        return catchRate === undefined ? row : { ...row, catchRate };
+      .flatMap((row) => {
+        if (!catchRateFor) return [row];
+        const rates = catchRateFor(mouse, row);
+        return rates ? [{ ...row, ...rates }] : [];
       })
       .sort((a, b) => catchesPerHunt(b) - catchesPerHunt(a) || b.rate - a.rate);
+    if (!usable.length) {
+      noData.push(mouse);
+      continue;
+    }
     rowsByMouse.set(mouse.id, usable);
     locationCount.set(mouse.id, new Set(usable.map((row) => row.location)).size);
 
@@ -290,24 +298,21 @@ export interface EstimatorIds {
  * whose location, cheese, or charm the catch rate data doesn't know.
  */
 export function plannerCatchRates(catalog: Catalog, ids: EstimatorIds, trap: HunterTrap): CatchRateFor {
-  const traps = new Map<string, { setup: ReturnType<typeof setupAt>; stats: Trap } | null>();
+  const estimates = new Map<string, Estimate | undefined>();
   return (mouse, row) => {
     const key = [row.location, row.stage, row.cheese, row.charm].join('|');
-    let spot = traps.get(key);
-    if (spot === undefined) {
+    if (!estimates.has(key)) {
       const location = ids.locations[row.location];
       const cheese = ids.cheeses[row.cheese];
       const charm = row.charm ? ids.charms[row.charm] : '';
-      const setup =
-        location && cheese && charm !== undefined
-          ? setupAt(trap, { location, stage: row.stage || '-', cheese, charm })
-          : undefined;
-      const stats = setup && trapStats(setup, catalog);
-      spot = setup && stats ? { setup, stats } : null;
-      traps.set(key, spot);
+      const split = ids.stages[row.location + '|' + row.stage];
+      if (!location || !cheese || charm === undefined || (split && trap.base !== split.base)) return;
+      estimates.set(key, estimate(setupAt(trap, { location, stage: row.stage || '-', cheese, charm }), catalog));
     }
-    if (!spot || !catalog.mice.has(mouse.type)) return undefined;
-    return mouseCatch(spot.setup, catalog, spot.stats, mouse.type).catchRate;
+    const result = estimates.get(key);
+    const found = result?.mice.find((entry) => entry.type === mouse.type);
+    if (!result || !found) return;
+    return { rate: found.attraction, catchRate: found.catchRate, hunts: result.population.sample || null };
   };
 }
 
@@ -393,10 +398,16 @@ export function parseMice<T extends PlanMouse & { abbreviated_name?: string }>(
   const matched: T[] = [];
   const unmatched: string[] = [];
   const seen = new Set<number>();
+  let caught = false;
   for (const part of text.split(/[\r\n,;\t]+/)) {
     const cleaned = plainName(part);
     if (!cleaned) continue;
     const key = mouseNameKey(cleaned);
+    if (/^(?:un)?caughtmice\d*$/.test(key)) {
+      caught = key.startsWith('caught');
+      continue;
+    }
+    if (caught) continue;
     const mouse = byName.get(key);
     // A whole map copied from the game also has location headings and counts between the names.
     if (!mouse && (skip?.has(key.replace(/\d+$/, '')) || !/[a-z]/.test(key))) continue;
