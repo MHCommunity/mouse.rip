@@ -46,7 +46,7 @@ export function eventsIndexMarkdown(): string {
   const running = sorted.filter((event) => isEventRunning(event));
   return join(
     section('Running now', running.map(summary)),
-    section('Coming up', sorted.filter((event) => !running.includes(event) && !event.retired).map(summary)),
+    section('Seasonal events', sorted.filter((event) => !running.includes(event) && !event.retired).map(summary)),
     section('Retired', sorted.filter((event) => event.retired).map(summary)),
     'Dates are from the [MHWiki Events list](' +
       wikiUrl('Events') +
@@ -69,6 +69,10 @@ export function eventMarkdown(event: GameEvent): string {
           parents.map((parent) => articleFor(parent) + link(parent.name, eventPath(parent))).join(' and ') +
           '.'
         : ''),
+    section(
+      'Related pages',
+      (event.links ?? []).map((entry) => link(entry.name, entry.href)),
+    ),
     section(
       'Areas',
       eventAreas(event).map(
@@ -157,10 +161,6 @@ export function eventMarkdown(event: GameEvent): string {
             map.name + ': ' + formatCount(map.mice, 'event mouse', 'event mice') + (map.retired ? ', retired' : ''),
         ),
       ) + '\n\nFrom MHCT’s map records. A mouse counts when MHCT has seen it on the map.',
-    section(
-      'Related pages',
-      (event.links ?? []).map((entry) => link(entry.name, entry.href)),
-    ),
     event.years.length > 0 &&
       '## Past years\n\n' +
         table(

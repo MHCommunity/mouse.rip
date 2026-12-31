@@ -5,6 +5,7 @@ import { EVENT_AREAS, eventAreaPath, eventAreaSlug, getEventArea } from '@/lib/e
 import {
   EVENTS,
   currentYear,
+  eventStatus,
   eventForArea,
   eventPath,
   eventsForItem,
@@ -85,9 +86,11 @@ describe('running now', () => {
     expect(isEventRunning(gwh, past, none)).toBe(false);
   });
 
-  test('or while today falls inside a dated year, up to the day its areas close', () => {
+  test('or while today falls inside a dated year, until the event ends, before the areas close', () => {
     expect(currentYear(gwh, new Date('2026-12-30T12:00:00Z'))?.year).toBe(2026);
-    expect(isEventRunning(gwh, new Date('2027-01-12T23:00:00Z'), none)).toBe(true);
+    expect(eventStatus(gwh, new Date('2027-01-05T23:00:00Z'))).toBe('Ends 5 January 2027. Areas close 12 January 2027');
+    expect(eventStatus(gwh, new Date('2027-01-06T00:00:00Z'))).toBe('Event ended. Areas open until 12 January 2027');
+    expect(isEventRunning(gwh, new Date('2027-01-12T23:00:00Z'), new Set(['winter_hunt_fortress']))).toBe(false);
     expect(isEventRunning(gwh, new Date('2027-01-13T01:00:00Z'), none)).toBe(false);
     expect(isEventRunning(event('lunar_new_year'), new Date('2026-01-15T12:00:00Z'), none)).toBe(true);
   });

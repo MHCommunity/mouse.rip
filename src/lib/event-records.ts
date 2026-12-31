@@ -1,3 +1,4 @@
+import snapshot from '@/data/generated/snapshot.json';
 import records from '@/data/events.json';
 import environmentEvents from '@/data/generated/environments-events.json';
 
@@ -95,7 +96,18 @@ export function currentYear(event: GameEvent, now = new Date()): EventYear | und
  * dates. Pages are built ahead of time, so this is as of the build.
  */
 export function isEventRunning(event: GameEvent, now = new Date(), openAreas = OPEN_AREAS): boolean {
-  return event.areas.some((area) => openAreas.has(area)) || currentYear(event, now) !== undefined;
+  const year = currentYear(event, now);
+  if (year) return !year.end || isoDay(now) <= year.end;
+  // An area marked active during the last edition can remain in the weekly snapshot after the deadline.
+  const expired = event.years.some(
+    (row) =>
+      row.start &&
+      row.end &&
+      row.start <= snapshot.date &&
+      snapshot.date <= (row.closes ?? row.end) &&
+      row.end < isoDay(now),
+  );
+  return !expired && event.areas.some((area) => openAreas.has(area));
 }
 
 /** The events on now, in list order. */
@@ -180,13 +192,13 @@ export function yearDates(year: EventYear): string | undefined {
   return year.closes ? `${range} (areas open until ${formatEventDate(year.closes)})` : range;
 }
 
-/** "Running now, until 12 January 2027", or when it usually runs and when it last did. */
-export function eventStatus(event: GameEvent): string {
-  if (isEventRunning(event)) {
-    const year = currentYear(event);
-    const last = year && (year.closes ?? year.end);
-    return last ? `Running now, until ${formatEventDate(last)}` : 'Running now';
+export function eventStatus(event: GameEvent, now = new Date()): string {
+  const year = currentYear(event, now);
+  if (year?.end) {
+    if (year.closes && isoDay(now) > year.end) return 'Event ended. Areas open until ' + formatEventDate(year.closes);
+    return 'Ends ' + formatEventDate(year.end) + (year.closes ? '. Areas close ' + formatEventDate(year.closes) : '');
   }
+  if (isEventRunning(event, now)) return 'Running now';
   const months = monthsLabel(event.months);
   const latest = event.years.find((year) => year.start && year.end);
   const last = latest?.start && latest.end && `${formatEventDate(latest.start)} to ${formatEventDate(latest.end)}`;

@@ -132,6 +132,18 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
         )}
       </p>
 
+      {event.links && event.links.length > 0 && (
+        <ul className="mt-10 space-y-1 text-sm/6">
+          {event.links.map((link) => (
+            <li key={link.href}>
+              <Link href={link.href} className="source-link">
+                {link.name}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+
       <SectionLinks
         sections={[
           areas.length > 0 && ['areas', 'Areas'],
@@ -260,10 +272,10 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
           <SectionHeading id="past-items">Limited edition items by year</SectionHeading>
           <div className="mt-4 space-y-5">
             {pastItems.map((entry) => (
-              <div key={entry.year ?? 'unknown'}>
-                <h3 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+              <details key={entry.year ?? 'unknown'}>
+                <summary className="cursor-pointer text-sm font-semibold text-zinc-700 dark:text-zinc-300">
                   {entry.year ?? 'Year not recorded'}
-                </h3>
+                </summary>
                 <ul className="mt-2 space-y-2 text-sm/6">
                   {entry.sources.map((record) => (
                     <li key={record.items[0].type}>
@@ -290,7 +302,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
                     </li>
                   ))}
                 </ul>
-              </div>
+              </details>
             ))}
           </div>
         </section>
@@ -299,20 +311,23 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
       {shops.length > 0 && (
         <section className="mt-10" aria-labelledby="shops">
           <SectionHeading id="shops">{shops.length === 1 ? 'Shop' : 'Shops'}</SectionHeading>
-          <ul className="mt-3 space-y-1 text-sm/6">
-            {shops.map((shop) => (
-              <li key={shop.id}>
-                {shop.href ? (
-                  <Link href={shop.href} className="source-link">
-                    {shop.name}
-                  </Link>
-                ) : (
-                  shop.name
-                )}{' '}
-                <span className="text-(--muted)">({formatCount(shop.items, 'item')} for sale)</span>
-              </li>
-            ))}
-          </ul>
+          <details open={shops.length <= 8}>
+            <summary className="mt-3 cursor-pointer text-sm font-medium">View {shops.length} shops</summary>
+            <ul className="mt-3 space-y-1 text-sm/6">
+              {shops.map((shop) => (
+                <li key={shop.id}>
+                  {shop.href ? (
+                    <Link href={shop.href} className="source-link">
+                      {shop.name}
+                    </Link>
+                  ) : (
+                    shop.name
+                  )}{' '}
+                  <span className="text-(--muted)">({formatCount(shop.items, 'item')} for sale)</span>
+                </li>
+              ))}
+            </ul>
+          </details>{' '}
         </section>
       )}
 
@@ -326,33 +341,24 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
       {maps.length > 0 && (
         <section className="mt-10" aria-labelledby="maps">
           <SectionHeading id="maps">Treasure maps</SectionHeading>
-          <ul className="mt-3 space-y-1 text-sm/6">
-            {maps.map((map) => (
-              <li key={map.name}>
-                {map.name}{' '}
-                <span className="text-(--muted)">
-                  ({formatCount(map.mice, 'event mouse', 'event mice')}
-                  {map.retired && ', retired'})
-                </span>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-2 text-sm text-(--muted)">
-            From MHCT’s map records. A mouse counts when MHCT has seen it on the map.
-          </p>
+          <details open={maps.length <= 8}>
+            <summary className="mt-3 cursor-pointer text-sm font-medium">View {maps.length} maps</summary>
+            <ul className="mt-3 space-y-1 text-sm/6">
+              {maps.map((map) => (
+                <li key={map.name}>
+                  {map.name}{' '}
+                  <span className="text-(--muted)">
+                    ({formatCount(map.mice, 'event mouse', 'event mice')}
+                    {map.retired && ', retired'})
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2 text-sm text-(--muted)">
+              From MHCT’s map records. A mouse counts when MHCT has seen it on the map.
+            </p>
+          </details>{' '}
         </section>
-      )}
-
-      {event.links && event.links.length > 0 && (
-        <ul className="mt-10 space-y-1 text-sm/6">
-          {event.links.map((link) => (
-            <li key={link.href}>
-              <Link href={link.href} className="source-link">
-                {link.name}
-              </Link>
-            </li>
-          ))}
-        </ul>
       )}
 
       {event.years.length > 0 && (

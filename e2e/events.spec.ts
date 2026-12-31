@@ -70,7 +70,7 @@ test('the home page shows a running event with its areas', async ({ page }) => {
 test('an event page lists its limited edition items by year, and the items link back', async ({ page }) => {
   await page.goto('/events/halloween');
   const past = page.getByRole('region', { name: 'Limited edition items by year' });
-  await expect(past.getByRole('heading', { name: '2012' })).toBeVisible();
+  await past.getByText('2012', { exact: true }).click();
   await expect(past.getByRole('link', { name: 'Terrifying Spider Trap' })).toHaveAttribute(
     'href',
     '/items/terrifying-spider-weapon',

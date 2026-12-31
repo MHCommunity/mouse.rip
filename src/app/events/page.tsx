@@ -106,7 +106,7 @@ export default function EventsPage() {
 
       {later.length > 0 && (
         <section aria-labelledby="later-heading" className={running.length ? 'mt-10' : undefined}>
-          <SectionHeading id="later-heading">Coming up</SectionHeading>
+          <SectionHeading id="later-heading">Seasonal events</SectionHeading>
           <EventCards events={later} />
         </section>
       )}

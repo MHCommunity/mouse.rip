@@ -149,7 +149,7 @@ export interface EventPastYear {
   sources: { items: GameItem[]; hint: string; source?: string }[];
 }
 
-/** The items past sources tie to an event, by year, oldest first. Records with no year come last. */
+/** The items past sources tie to an event, by year, newest first. Records with no year come last. */
 export function eventPastItems(event: GameEvent): EventPastYear[] {
   if (!(PAST_SOURCE_EVENTS as readonly string[]).includes(event.id)) return [];
   const years: EventPastYear[] = [];
@@ -160,7 +160,7 @@ export function eventPastItems(event: GameEvent): EventPastYear[] {
     if (!entry || entry.year !== record.year) years.push((entry = { year: record.year, sources: [] }));
     entry.sources.push({ items, hint: record.hint, source: 'source' in record ? record.source : undefined });
   }
-  return years;
+  return years.sort((a, b) => (b.year ?? 0) - (a.year ?? 0));
 }
 
 /** The shops that open with an event, with how much each sells, linked to the shop on its area's page. */
