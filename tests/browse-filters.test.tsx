@@ -153,6 +153,7 @@ describe('rankings', () => {
         points: 0,
         gold: 0,
         wisdom: mouse.wisdom ?? 0,
+        power: 0,
       }),
     ),
     'wisdom',

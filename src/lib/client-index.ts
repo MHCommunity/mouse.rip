@@ -24,8 +24,14 @@ export interface IndexedItem {
 
 /** The search index's mouse, plus what the /mice browser filters on. */
 export type IndexedMouse = SlimMouse & {
-  /** Wisdom per catch, for the rank-up calculator. */
+  /** Wisdom per catch, for the rank-up calculator and the /mice browser's sort. */
   wisdom?: number;
+  points?: number;
+  gold?: number;
+  /** The mouse's power stat. */
+  power?: number;
+  /** The game's ids for the areas it lives in; see mousePlaces(). */
+  env?: string[];
   /** Non-zero power-type effectivenesses; feed to bestPowerTypes(). */
   eff?: Record<string, number>;
   /** The best place to hunt it (no charm if possible, trusted sample), for search's quick answer. */

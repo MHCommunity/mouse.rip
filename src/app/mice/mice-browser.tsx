@@ -14,7 +14,23 @@ import { compactSearchText, hasSearchWords, searchWords } from '@/lib/normalize-
 import { SearchField } from '@/components/field-guide/search-field';
 
 import { loadMouseIndex } from '@/lib/client-index';
-import { POWER_TYPES, isWeakTo, powerTypeLabel } from '@/lib/power-types';
+import {
+  MOUSE_SORTS,
+  NO_FILTERS,
+  filtersFromParams,
+  hasPlaceOrGroupFilter,
+  isMouseSort,
+  knownFilters,
+  mouseFilter,
+  mouseStat,
+  sortMice,
+  writeFilterParams,
+  type MousePlace,
+  type MouseRegion,
+  type MouseSort,
+} from '@/lib/mice-filters';
+import { POWER_TYPES, powerTypeLabel } from '@/lib/power-types';
+import { MouseFilterFields, SelectField, type FilterGroup, type PlaceFilters } from '@/components/mouse-filter-fields';
 import { mouseGroupImageUrl, mouseImageUrl } from '@/lib/image-urls';
 import { GameImage } from '@/components/game-image';
 import { SectionHeading } from '@/components/section-heading';
@@ -30,13 +46,28 @@ export interface SlimGroup {
   name: string;
   count: number;
   description?: string;
+  /** In name order; empty when the group has none. */
+  subgroups: string[];
 }
 
-function filtersFromUrl(params: URLSearchParams) {
+/** What the filters can offer, worked out on the server. */
+export interface BrowserOptions {
+  groups: SlimGroup[];
+  places: MousePlace[];
+  regions: MouseRegion[];
+  /** The events (Event Mice subgroups), in name order. */
+  events: string[];
+}
+
+function filtersFromUrl(params: URLSearchParams, { groups, places, regions, events }: BrowserOptions) {
   const weakTo = params.get('weakto');
+  const sort = params.get('sort');
+  const place = knownFilters(filtersFromParams(params, places, regions), groups, events);
   return {
     power: weakTo && (POWER_TYPES as readonly string[]).includes(weakTo) ? weakTo : null,
     query: params.get('q') ?? '',
+    place,
+    sort: isMouseSort(sort) ? sort : 'name',
   };
 }
 
@@ -45,27 +76,34 @@ function filtersFromUrl(params: URLSearchParams) {
  * Suspense boundary, so the page gives that boundary a plain MiceBrowser as its fallback: that's what lands in the
  * HTML, and this takes over once the page is running.
  */
-export function MiceBrowserFromUrl({ groups }: { groups: SlimGroup[] }) {
+export function MiceBrowserFromUrl(options: BrowserOptions) {
   const searchParams = useSearchParams();
-  return <MiceBrowser groups={groups} search={searchParams.toString()} syncUrl />;
+  return <MiceBrowser {...options} search={searchParams.toString()} syncUrl />;
 }
 
 export function MiceBrowser({
-  groups,
   search = '',
   syncUrl = false,
-}: {
-  groups: SlimGroup[];
+  ...options
+}: BrowserOptions & {
   /** The address's query string. Empty for the prerendered view, which has no filters. */
   search?: string;
   /** Off for the prerendered view, which mustn't rewrite an address it couldn't read. */
   syncUrl?: boolean;
 }) {
   // The URL is the source of truth for the view, so a filtered page is linkable.
-  const initial = filtersFromUrl(new URLSearchParams(search));
+  const { groups, places, regions, events } = options;
+  const initial = filtersFromUrl(new URLSearchParams(search), options);
 
   const [query, setQuery] = useState(initial.query);
   const [activePower, setActivePower] = useState<string | null>(initial.power);
+  const [place, setPlace] = useState<PlaceFilters>(initial.place);
+  const [sort, setSort] = useState<MouseSort>(initial.sort);
+  const filterGroups = useMemo<FilterGroup[]>(
+    () =>
+      groups.map((group) => ({ name: group.name, image: mouseGroupImageUrl(group.slug), subgroups: group.subgroups })),
+    [groups],
+  );
 
   // Reflect the active filters back into the URL so the view stays shareable.
   // replaceState feeds back into useSearchParams, so remember what we wrote to
@@ -79,19 +117,26 @@ export function MiceBrowser({
     else params.delete('weakto');
     if (query.trim()) params.set('q', query.trim());
     else params.delete('q');
+    writeFilterParams(params, place);
+    if (sort !== 'name') params.set('sort', sort);
+    else params.delete('sort');
     written.current = params.toString();
     replaceQuery(written.current);
-  }, [activePower, query, syncUrl]);
+  }, [activePower, query, place, sort, syncUrl]);
 
   // Client-side navigation can change the URL filters without remounting this component.
   useEffect(() => {
     if (search === written.current) return;
-    const next = filtersFromUrl(new URLSearchParams(search));
+    const next = filtersFromUrl(new URLSearchParams(search), options);
     setActivePower(next.power);
     setQuery(next.query);
+    setPlace(next.place);
+    setSort(next.sort);
+    // The options come from the server and are the same on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search]);
 
-  const filtering = query.trim().length > 0 || activePower !== null;
+  const filtering = query.trim().length > 0 || activePower !== null || hasPlaceOrGroupFilter(place) || sort !== 'name';
 
   const { data: mice, failed: loadFailed, retry } = useClientIndex(loadMouseIndex, filtering);
 
@@ -106,17 +151,36 @@ export function MiceBrowser({
     if (!filtering) return [];
     const raw = query.trim();
     const words = searchWords(raw);
-    return sortedMice
+    const matches = mouseFilter({ ...place, weakTo: activePower }, places);
+    const found = sortedMice
       .filter(({ mouse, name }) => {
-        if (activePower && !isWeakTo(mouse.eff, activePower)) return false;
+        if (!matches(mouse)) return false;
         return words.length ? hasSearchWords(name, words) : mouse.name.includes(raw);
       })
       .map(({ mouse }) => mouse);
-  }, [sortedMice, query, activePower, filtering]);
+    return sort === 'name' ? found : sortMice(found, sort);
+  }, [sortedMice, query, activePower, place, places, sort, filtering]);
+
+  const clearFilters = () => {
+    setQuery('');
+    setActivePower(null);
+    setPlace({ ...NO_FILTERS });
+    setSort('name');
+    searchRef.current?.focus();
+  };
 
   // How many results are shown. Kept across a visit to a mouse's page and Back, so "Show all" doesn't have to be
   // pressed again to return to the same mouse. Changing the filter caps the list again.
-  const filterKey = `${query.trim().toLowerCase()}|${activePower ?? ''}`;
+  const filterKey = [
+    query.trim().toLowerCase(),
+    activePower ?? '',
+    place.location,
+    place.region,
+    place.group,
+    place.subgroup,
+    place.event,
+    sort,
+  ].join('|');
   const [cap, setCap] = useRememberedCount(
     syncUrl ? `mice|${filterKey}` : null,
     ROW_LIMIT,
@@ -151,15 +215,30 @@ export function MiceBrowser({
           <button
             type="button"
             className="min-h-9 px-1 text-sm font-medium text-(--plum) underline underline-offset-2"
-            onClick={() => {
-              setQuery('');
-              setActivePower(null);
-              searchRef.current?.focus();
-            }}
+            onClick={clearFilters}
           >
             Clear filters
           </button>
         )}
+      </div>
+
+      <div className="mt-4">
+        <MouseFilterFields
+          value={place}
+          onChange={setPlace}
+          places={places}
+          regions={regions}
+          groups={filterGroups}
+          events={events}
+        >
+          <SelectField label="Sort by" value={sort} onChange={(value) => setSort(isMouseSort(value) ? value : 'name')}>
+            {MOUSE_SORTS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.value === 'name' ? option.label : `${option.label}, highest first`}
+              </option>
+            ))}
+          </SelectField>
+        </MouseFilterFields>
       </div>
 
       {filtering ? (
@@ -183,7 +262,15 @@ export function MiceBrowser({
           <p className="mt-10 text-sm text-zinc-600 dark:text-zinc-400">
             No matches
             {query.trim() && <> for "{query.trim()}"</>}
-            {activePower && <> among mice weak to {powerTypeLabel(activePower)}</>}.
+            {activePower && <> among mice weak to {powerTypeLabel(activePower)}</>}
+            {hasPlaceOrGroupFilter(place) && <> with these filters</>}.{' '}
+            <button
+              type="button"
+              className="font-medium text-pink-700 underline underline-offset-2 hover:text-pink-900 dark:text-pink-300 dark:hover:text-pink-200"
+              onClick={clearFilters}
+            >
+              Clear filters
+            </button>
           </p>
         ) : (
           <>
@@ -196,6 +283,7 @@ export function MiceBrowser({
             <ul ref={listRef} className={activePower ? 'mt-4 flex flex-wrap gap-2' : 'mt-8 flex flex-wrap gap-2'}>
               {results.slice(0, cap).map((mouse) => {
                 const slug = mouse.type.replaceAll('_', '-');
+                const stat = sort === 'name' ? undefined : mouseStat(mouse, sort);
                 return (
                   <li key={mouse.id}>
                     <Link
@@ -205,6 +293,11 @@ export function MiceBrowser({
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={mouseImageUrl(slug)} alt="" loading="lazy" className="size-6 shrink-0" />
                       {mouse.name}
+                      {stat !== undefined && (
+                        <span className="text-xs text-zinc-600 tabular-nums dark:text-zinc-400">
+                          {formatNumber(stat)}
+                        </span>
+                      )}
                     </Link>
                   </li>
                 );

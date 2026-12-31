@@ -32,6 +32,40 @@ const setMinlucks = (mice) => {
   }
 };
 
+/**
+ * A mouse as the client-side mouse index has it: what site search, the /mice browser, the minlucks table, and the
+ * rank-up calculator need, without the descriptions and images that make the full file ~3MB.
+ */
+export const slimMouse = (mouse) => {
+  // Non-zero power-type effectivenesses, so the browser can work out what a mouse is weak to with bestPowerTypes()
+  // rather than this script re-implementing the rule. `power` is the mouse's power stat, not a power type, so it
+  // doesn't belong here.
+  const eff = {};
+  for (const [type, value] of Object.entries(mouse.effectivenesses ?? {})) {
+    if ('power' !== type && value > 0) eff[type] = value;
+  }
+  const power = mouse.effectivenesses?.power;
+
+  return {
+    id: mouse.id,
+    type: mouse.type,
+    name: mouse.name,
+    abbreviated_name: mouse.abbreviated_name,
+    group: mouse.group,
+    subgroup: mouse.subgroup,
+    minlucks: mouse.minlucks,
+    // For the rank-up calculator's "in catches of" answer, and the /mice browser's sort.
+    wisdom: mouse.wisdom,
+    points: mouse.points,
+    gold: mouse.gold,
+    // The mouse's power stat, for the minlucks table and the /mice browser's sort.
+    power: power > 0 ? power : undefined,
+    eff: Object.keys(eff).length > 0 ? eff : undefined,
+    // The game's ids for the areas it lives in, for the location, region, and event filters.
+    env: mouse.environments?.length ? mouse.environments : undefined,
+  };
+};
+
 const slugify = (value) => String(value).replaceAll('_', '-');
 
 // The CDN's large folder mirrors images.upscaled when it exists. Some equipment only
@@ -357,33 +391,7 @@ const updateDataFiles = async () => {
 
     if ('mice' === file) {
       mice = json;
-      // The client-side mouse index, shared by site search, the /mice browser
-      // and the minlucks table (the full file is ~3MB and would otherwise ship
-      // to the client).
-      const slim = json.map((mouse) => {
-        // Non-zero power-type effectivenesses, so the browser can work out what
-        // a mouse is weak to with bestPowerTypes() rather than this script
-        // re-implementing the rule. `power` is the mouse's power stat, not a
-        // power type, so it doesn't belong here.
-        const eff = {};
-        for (const [type, value] of Object.entries(mouse.effectivenesses ?? {})) {
-          if ('power' !== type && value > 0) eff[type] = value;
-        }
-
-        return {
-          id: mouse.id,
-          type: mouse.type,
-          name: mouse.name,
-          abbreviated_name: mouse.abbreviated_name,
-          group: mouse.group,
-          subgroup: mouse.subgroup,
-          minlucks: mouse.minlucks,
-          // For the rank-up calculator's "in catches of" answer.
-          wisdom: mouse.wisdom,
-          eff: Object.keys(eff).length > 0 ? eff : undefined,
-        };
-      });
-      stage('mice-search', slim);
+      stage('mice-search', json.map(slimMouse));
     }
   }
 
