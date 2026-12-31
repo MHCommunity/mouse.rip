@@ -46,11 +46,14 @@
     "shops": [],
     "maps": ["New Year's Party"],
     "guideTerms": ["New Year's"],
-    "partOf": ["great_winter_hunt", "lunar_new_year"],
-    "description": "New Year mice join the Great Winter Hunt near its end (December 29 in 2026). They’ve also appeared during Lunar New Year.",
+    "links": [
+      {"name": "Great Winter Hunt", "href": "/events/great-winter-hunt"},
+      {"name": "Lunar New Year", "href": "/events/lunar-new-year"}
+    ],
+    "description": "New Year mice join the Great Winter Hunt near its end. They’ve also appeared during Lunar New Year.",
     "wiki": "New Year's",
     "years": [
-      {"year": 2026, "name": "Great Winter Hunt 2026", "wiki": "Great Winter Hunt 2026", "start": "2026-12-29", "end": "2027-01-05", "closes": "2027-01-12"}
+      {"year": 2026, "name": "Great Winter Hunt 2026", "wiki": "Great Winter Hunt 2026", "start": "2026-12-29", "end": "2027-01-05"}
     ]
   },
   {
@@ -64,7 +67,7 @@
     "shops": [],
     "maps": ["Lunar", "Lantern Lighter"],
     "guideTerms": ["Lunar New Year"],
-    "description": "Lunar New Year falls in January or February and sometimes overlaps with Valentine’s Day.",
+    "description": "Light your Lunar Lantern for extra luck. Regular candles double many loot drops. Red candles triple them.",
     "wiki": "Lunar New Year",
     "years": [
       {"year": 2026, "name": "Lunar New Year 2026", "wiki": "Lunar New Year 2026", "start": "2026-01-10", "end": "2026-01-24"},
@@ -194,7 +197,7 @@
     "areas": [],
     "shops": [],
     "guideTerms": ["King's Giveaway"],
-    "description": "Prize Mice appear more often across the Kingdom. Dates vary each year.",
+    "description": "Prize Mice appear more often across the Kingdom.",
     "wiki": "King's Giveaway",
     "years": [
       {"year": 2026, "name": "King's Giveaway (2026)", "wiki": "King's Giveaway (2026)", "start": "2026-08-18", "end": "2026-09-01"},

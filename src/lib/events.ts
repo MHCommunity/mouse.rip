@@ -4,7 +4,8 @@ import miceRegions from '@/data/generated/mice-regions.json';
 import shops from '@/data/generated/shops.json';
 import { adventures, type Adventure } from './adventures';
 import { EVENT_AREAS, eventAreaPath, type EventArea } from './event-locations';
-import { type GameEvent, eventsForItem, eventsForMouse } from './event-records';
+import { formatCount } from '@/utils';
+import { type GameEvent, eventStatus, eventsForItem, eventsForMouse } from './event-records';
 import { getAllGameItems, getAllMice, getGameItemBySlug, getMouseMaps, itemSlug } from './game-data';
 import { GUIDE_BODIES, type GuideMention } from './guide-mentions';
 import { headingSlug } from './heading-id';
@@ -19,6 +20,16 @@ import type { GameItem, MiceRegion, Mouse } from '@/types';
 export function eventMice(event: GameEvent): Mouse[] {
   if (!event.mouseSubgroup) return [];
   return getAllMice().filter((mouse) => eventsForMouse(mouse).includes(event));
+}
+
+/** "Usually in March. 31 mice and 71 items." */
+export function eventSummary(event: GameEvent): string {
+  const mice = eventMice(event).length;
+  const items = eventItems(event).reduce((sum, group) => sum + group.items.length, 0);
+  const counts = [mice > 0 && formatCount(mice, 'mouse', 'mice'), items > 0 && formatCount(items, 'item')].filter(
+    (part): part is string => Boolean(part),
+  );
+  return [eventStatus(event), counts.length > 0 && counts.join(' and ')].filter(Boolean).join('. ') + '.';
 }
 
 /** An event's own areas, in the event's order. */

@@ -9,11 +9,10 @@ import { SectionHeading } from '@/components/section-heading';
 import { ToolCard } from '@/components/tool-card';
 import styles from '@/components/field-guide/directory.module.css';
 import { eventAreaImageUrl } from '@/lib/event-locations';
-import { EVENTS, eventPath, eventStatus, isEventRunning, sortEvents, type GameEvent } from '@/lib/event-records';
-import { eventAreas, eventItems, eventMice } from '@/lib/events';
+import { EVENTS, eventPath, isEventRunning, sortEvents, type GameEvent } from '@/lib/event-records';
+import { eventAreas, eventMice, eventSummary } from '@/lib/events';
 import { mouseImageUrl } from '@/lib/image-urls';
 import { ogCard, pageMetadata } from '@/seo';
-import { formatCount } from '@/utils';
 
 import { PlacePill } from './event-parts';
 
@@ -32,16 +31,6 @@ function eventImage(event: GameEvent): string | undefined {
   if (area) return eventAreaImageUrl(area);
   const mouse = eventMice(event)[0];
   return mouse && mouseImageUrl(mouse.type);
-}
-
-/** "Usually in March. 31 mice and 71 items." */
-function eventSummary(event: GameEvent): string {
-  const mice = eventMice(event).length;
-  const items = eventItems(event).reduce((sum, group) => sum + group.items.length, 0);
-  const counts = [mice > 0 && formatCount(mice, 'mouse', 'mice'), items > 0 && formatCount(items, 'item')].filter(
-    (part): part is string => Boolean(part),
-  );
-  return [eventStatus(event), counts.length > 0 && counts.join(' and ')].filter(Boolean).join('. ') + '.';
 }
 
 function EventCards({ events }: { events: GameEvent[] }) {

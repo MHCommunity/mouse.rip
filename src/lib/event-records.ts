@@ -38,8 +38,6 @@ export interface GameEvent {
   maps?: string[];
   /** Words that mark a passage of an on-site guide as about this event. */
   guideTerms: string[];
-  /** For New Year's: the events it runs inside. */
-  partOf?: string[];
   retired?: boolean;
   dataFile?: string;
   /** Other pages on this site about it. */
@@ -200,12 +198,8 @@ export function eventStatus(event: GameEvent, now = new Date()): string {
   }
   if (isEventRunning(event, now)) return 'Running now';
   const months = monthsLabel(event.months);
+  if (months && !event.retired) return `Usually in ${months}`;
   const latest = event.years.find((year) => year.start && year.end);
   const last = latest?.start && latest.end && `${formatEventDate(latest.start)} to ${formatEventDate(latest.end)}`;
-  return [
-    event.retired ? 'Retired' : months ? `Usually in ${months}` : 'Runs in a different month each year',
-    last && `last held ${last}`,
-  ]
-    .filter(Boolean)
-    .join(', ');
+  return [event.retired ? 'Retired' : 'Dates vary', last && `last held ${last}`].filter(Boolean).join(', ');
 }

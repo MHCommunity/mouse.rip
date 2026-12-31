@@ -4,17 +4,7 @@ import type { Page } from './agents/documents';
 import { guideMentionsSection, itemLink, join, link, list, mouseLink, section, table } from './agents/markdown';
 import { attractionEvidence, formatAttractionRate } from './attraction';
 import { powerTypeSetLabel } from './power-types';
-import {
-  EVENTS,
-  articleFor,
-  eventPath,
-  eventStatus,
-  getEvent,
-  isEventRunning,
-  sortEvents,
-  yearDates,
-  type GameEvent,
-} from './event-records';
+import { EVENTS, eventPath, eventStatus, isEventRunning, sortEvents, yearDates, type GameEvent } from './event-records';
 import {
   eventAdventures,
   eventAreas,
@@ -22,22 +12,15 @@ import {
   eventItems,
   eventLocations,
   eventMaps,
-  eventMice,
   eventMiceByPlace,
   eventPastItems,
   eventShops,
+  eventSummary,
 } from './events';
 import { pastSourceLabel } from './past-sources';
 
 function summary(event: GameEvent): string {
-  const mice = eventMice(event).length;
-  const items = eventItems(event).reduce((sum, group) => sum + group.items.length, 0);
-  const counts = [mice > 0 && formatCount(mice, 'mouse', 'mice'), items > 0 && formatCount(items, 'item')].filter(
-    Boolean,
-  );
-  return (
-    link(event.name, eventPath(event)) + ': ' + eventStatus(event) + (counts.length ? '. ' + counts.join(' and ') : '')
-  );
+  return link(event.name, eventPath(event)) + ': ' + eventSummary(event);
 }
 
 /** The /events page's Markdown body: running events, then the rest by month, then retired ones. */
@@ -57,18 +40,11 @@ export function eventsIndexMarkdown(): string {
 /** An event page's Markdown body, with the same sections as the HTML page. */
 export function eventMarkdown(event: GameEvent): string {
   const { places, unlisted } = eventMiceByPlace(event);
-  const parents = (event.partOf ?? []).flatMap((other) => getEvent(other) ?? []);
   const maps = eventMaps(event);
   const pastItems = eventPastItems(event);
   return join(
     event.description,
-    eventStatus(event) +
-      '.' +
-      (parents.length
-        ? ' Runs during ' +
-          parents.map((parent) => articleFor(parent) + link(parent.name, eventPath(parent))).join(' and ') +
-          '.'
-        : ''),
+    eventStatus(event) + '.',
     section(
       'Related pages',
       (event.links ?? []).map((entry) => link(entry.name, entry.href)),

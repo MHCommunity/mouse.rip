@@ -18,11 +18,9 @@ import { GuideMentions } from '@/app/mice/[slug]/mouse-extras';
 import { eventAreaImageUrl } from '@/lib/event-locations';
 import {
   EVENTS,
-  articleFor,
   eventPath,
   eventSlug,
   eventStatus,
-  getEvent,
   getEventBySlug,
   isEventRunning,
   yearDates,
@@ -92,7 +90,6 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
   const maps = eventMaps(event);
   const adventures = eventAdventures(event);
   const guides = eventGuides(event);
-  const parents = (event.partOf ?? []).flatMap((other) => getEvent(other) ?? []);
   const running = isEventRunning(event);
 
   return (
@@ -110,30 +107,12 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
       />
       <PageHeader title={event.name} {...pageIcons['/events']} description={event.description} />
 
-      <p className="text-sm font-medium">
-        <span className={running ? 'text-emerald-700 dark:text-emerald-300' : 'text-(--muted)'}>
-          {eventStatus(event)}.
-        </span>
-        {parents.length > 0 && (
-          <span className="text-(--muted)">
-            {' '}
-            Runs during{' '}
-            {parents.map((parent, index) => (
-              <React.Fragment key={parent.id}>
-                {index > 0 && ' and '}
-                {articleFor(parent)}
-                <Link href={eventPath(parent)} className="source-link">
-                  {parent.name}
-                </Link>
-              </React.Fragment>
-            ))}
-            .
-          </span>
-        )}
+      <p className={`text-sm font-medium ${running ? 'text-emerald-700 dark:text-emerald-300' : 'text-(--muted)'}`}>
+        {eventStatus(event)}.
       </p>
 
       {event.links && event.links.length > 0 && (
-        <ul className="mt-10 space-y-1 text-sm/6">
+        <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm/6">
           {event.links.map((link) => (
             <li key={link.href}>
               <Link href={link.href} className="source-link">

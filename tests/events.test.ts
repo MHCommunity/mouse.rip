@@ -54,7 +54,9 @@ describe('events.json', () => {
       }
       for (const shop of record.shops) expect(shopIds).toContain(shop);
       expect(eventLocations(record)).toHaveLength(record.locations?.length ?? 0);
-      for (const other of record.partOf ?? []) expect(getEvent(other)).toBeDefined();
+      for (const { href } of record.links ?? []) {
+        if (href.startsWith('/events/')) expect(getEventBySlug(href.slice('/events/'.length))).toBeDefined();
+      }
       for (const month of record.months) expect(month >= 1 && month <= 12).toBe(true);
     }
   });
@@ -98,7 +100,10 @@ describe('running now', () => {
   test("New Year's starts late in the Great Winter Hunt", () => {
     const newYear = event('new_year');
     expect(isEventRunning(newYear, new Date('2026-12-20T12:00:00Z'), none)).toBe(false);
-    expect(isEventRunning(newYear, new Date('2026-12-30T12:00:00Z'), none)).toBe(true);
+    const during = new Date('2026-12-30T12:00:00Z');
+    expect(isEventRunning(newYear, during, none)).toBe(true);
+    expect(eventStatus(newYear, during)).toBe('Ends 5 January 2027');
+    expect(currentYear(newYear, new Date('2027-01-06T00:00:00Z'))).toBeUndefined();
   });
 
   test('the index puts running events first, then the soonest', () => {
