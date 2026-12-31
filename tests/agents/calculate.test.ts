@@ -31,7 +31,6 @@ const expected: Record<string, string[]> = {
   'floating-islands-calculator': ['Hunts to treasure: 43', 'Sky Glass: 87.60', "Corsair's Curd: 0.00"],
   'valour-rift-simulator': ['over 2,000 runs', 'Cores of the Eclipse', 'Ends past Eclipse'],
   'fiery-warpath-calculator': ['hunts to clear wave 1', 'pieces of cheese'],
-  'item-farming-planner': ['20 × [Ancient Relic]', 'a hunt', 'Open this plan'],
   'cheese-cost-calculator': [
     'gold for 10 Runic Cheese at shop prices',
     '[Gouda Cheese](https://mouse.rip/items/gouda-cheese)',
@@ -80,8 +79,6 @@ test('reject impossible or unbounded setups', async () => {
       'area=attic&room=egg&quality=ultimate&cheese=royal_beanster_cheese&catch=45&boss=30&cc=1&feather=quill',
     ],
     ['cheese-cost-calculator', 'cheese=no_such_cheese&quantity=10&title=baron_baroness'],
-    ['item-farming-planner', 'item=no-such-item&quantity=20&type=arcane&power=20000&luck=40'],
-    ['item-farming-planner', 'item=ancient-relic-collectible&quantity=20&weapon=no_such_weapon&base=wooden_base'],
     ['cheese-cost-calculator', 'cheese=runic_cheese&quantity=1.5&title=baron_baroness'],
   ]) {
     await expect(calculate(tool, new URLSearchParams(q))).rejects.toThrow(InvalidInput);

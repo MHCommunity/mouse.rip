@@ -3,6 +3,7 @@
 import { LoadFailed } from '@/components/load-failed';
 import React, { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { LootYield } from './loot-yield';
 import { ItemPicker } from '@/components/item-picker';
 import { type View, indexChoices, lookups, lootTable, type Choice, type Lookup } from '@/lib/hunt-data';
 import { choicesUrl, periodsUrl, recordsUrl, results, toChoices, toDrops, toPeriods } from '@/lib/mhct';
@@ -172,7 +173,8 @@ function LookupForm({ kind, timed = false }: { kind: Lookup; timed?: boolean }) 
   const options = choices.loaded?.data;
   // Without the list of periods, all time still works.
   const periods = periodChoices.loaded?.data ?? (periodChoices.failed ? ALL_TIME : undefined);
-  const id = params.get('id') ?? '';
+  const linked = kind === 'loot' ? params.get('item') : null;
+  const id = params.get('id') ?? (linked ? options?.find((choice) => choice.type === linked)?.value : undefined) ?? '';
   const time = params.get('time') ?? 'all_time';
   const validTime = !timed || time === 'all_time' || periods?.some((p) => p.value === time);
   const valid = options?.some((o) => o.value === id);
@@ -191,6 +193,7 @@ function LookupForm({ kind, timed = false }: { kind: Lookup; timed?: boolean }) 
     picked.current = true;
     setSpoken('');
     const url = new URL(window.location.href);
+    if (name === 'id') url.searchParams.delete('item');
     if (value) url.searchParams.set(name, value);
     else url.searchParams.delete(name);
     window.history.replaceState(null, '', url);
@@ -279,6 +282,8 @@ function LookupForm({ kind, timed = false }: { kind: Lookup; timed?: boolean }) 
           Loading records…
         </p>
       )}
+      {linked && options && !id && <p role="alert">No matching item in the MHCT records.</p>}
+      {kind === 'loot' && page && <LootYield slug={page.href.slice('/items/'.length)} />}
       {id && valid === false && (
         <p role="alert" className="text-sm text-destructive">
           MHCT has no match for this link. Choose another {lookups[kind].toLowerCase()}.

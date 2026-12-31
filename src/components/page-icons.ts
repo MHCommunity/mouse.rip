@@ -1,7 +1,6 @@
 import { TOOL_PATHS } from '@/lib/tool-paths';
 import {
   AcademicCapIcon,
-  ArchiveBoxIcon,
   ArrowTrendingUpIcon,
   Battery50Icon,
   BeakerIcon,
@@ -57,7 +56,6 @@ export const pageIcons = {
   '/crown-planner': { icon: TrophyIcon },
   '/minlucks': luckIcon,
   '/map-planner': { icon: MapIcon },
-  '/item-farming-planner': { icon: ArchiveBoxIcon },
   '/rank-up-calculator': { icon: ArrowTrendingUpIcon },
   '/trap-special-effects': { icon: Cog6ToothIcon },
   '/relic-hunter': relicHunterIcon,

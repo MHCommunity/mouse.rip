@@ -52,24 +52,6 @@ const further: Partial<Record<View, React.ReactNode>> = {
       New to treasure maps? Read the <PageLink href="/guides/treasure-maps">treasure maps guide</PageLink>.
     </>
   ),
-  convertible: (
-    <>
-      The <PageLink href="/guides/treasure-maps#chests-and-auras">treasure maps guide</PageLink> explains the chests
-      that maps give.
-    </>
-  ),
-  loot: (
-    <>
-      To rank places by your own trap’s catch rate, use the{' '}
-      <PageLink href="/item-farming-planner">item farming planner</PageLink>.
-    </>
-  ),
-  scavenger: (
-    <>
-      To rank places by your own trap’s catch rate, use the{' '}
-      <PageLink href="/item-farming-planner">item farming planner</PageLink>.
-    </>
-  ),
 };
 
 export function HuntTool({ kind }: { kind: View }) {

@@ -1,7 +1,7 @@
 import { farmableItems, farmingData } from '@/lib/item-farming';
 
 /**
- * One item's drop table and other sources for the planner, written at build time. The planner page is prerendered
+ * One item's drop table for Loot drops, written at build time. The lookup is prerendered
  * and loads the item it's asked for from here, so no visit downloads every item's drops.
  */
 export const dynamic = 'force-static';

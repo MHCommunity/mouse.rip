@@ -420,17 +420,6 @@
     ]
   },
   {
-    "id": "item-farming-planner",
-    "name": "Item farming planner",
-    "description": "Find where to farm an item with your trap, and the hunts and cheese it takes.",
-    "url": "/item-farming-planner",
-    "category": "tool",
-    "tags": [
-      "calculator",
-      "mhct"
-    ]
-  },
-  {
     "id": "rank-up-calculator",
     "name": "Rank-up calculator",
     "description": "Estimate hunts to your next title.",

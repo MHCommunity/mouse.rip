@@ -4,16 +4,14 @@ import {
   getAllGameItems,
   getAllMice,
   getCatchRateData,
-  getConvertiblesContaining,
   getGameItemBySlug,
   getItemDrops,
   getLocationLoot,
   getMouseDrops,
   itemSlug,
 } from './game-data';
-import { isEventLocation, isOpenNow } from './event-locations';
-import { getItemSources, partText, shopLink } from './item-sources';
-import type { DropAt, FarmDrop, FarmingData, FarmingItem, OtherSources } from './item-farming-plan';
+import { isOpenNow } from './event-locations';
+import type { DropAt, FarmDrop, FarmingData, FarmingItem } from './item-farming-plan';
 import type { GameItem, LocationLootRow } from '@/types';
 
 /** Work something out the first time it's asked for, then reuse it. */
@@ -123,53 +121,6 @@ export const farmableItems = lazy(() =>
     .sort((a, b) => a.name.localeCompare(b.name)),
 );
 
-function shopName(name: string) {
-  if (isEventLocation(name)) return { name, note: isOpenNow(name) ? 'event, open now' : 'event only' };
-  return { name, href: shopLink(name) };
-}
-
-/** The ways to get an item besides hunting, as the item page lists them. */
-export function otherSources(item: GameItem): OtherSources {
-  const sources = getItemSources(item.type);
-  // Shops selling at the same price and terms read as one row.
-  const groups = new Map<string, typeof sources.shops>();
-  for (const row of sources.shops) {
-    const key = JSON.stringify([row.gold_cost, row.item_costs, row.requirements]);
-    groups.set(key, [...(groups.get(key) ?? []), row]);
-  }
-  const shops = [...groups.values()]
-    .sort((a, b) => b.length - a.length || a[0].gold_cost - b[0].gold_cost)
-    .map((rows) => ({
-      shops: rows.map((row) => shopName(row.shop)).sort((a, b) => a.name.localeCompare(b.name)),
-      price: rows[0].price,
-      ...(rows[0].requirements.length && { requires: partText(rows[0].requirements) }),
-    }));
-  return {
-    shops,
-    recipes: sources.recipes.map((recipe) => ({
-      name: recipe.name,
-      type: recipe.type,
-      ingredients: partText(recipe.ingredients),
-    })),
-    potions: sources.madeWithPotion.map((row) => ({
-      title: row.title?.name ?? row.title_required,
-      text:
-        partText([row.potion, row.input]) +
-        (row.gold_cost > 0 ? ' + ' + partText([{ type: 'gold', name: 'Gold', quantity: row.gold_cost }]) : '') +
-        ' → ' +
-        partText([row.output]),
-    })),
-    smashedFrom: sources.smashedFrom.map((part) => ({
-      name: part.name,
-      slug: itemSlug(part.type),
-      quantity: part.quantity,
-    })),
-    convertibles: getConvertiblesContaining(item.id).map(({ name, slug }) => ({ name, ...(slug && { slug }) })),
-    storePacks: sources.store.length,
-    tradable: Boolean(item.is_tradable),
-  };
-}
-
 /** Everything the planner needs for an item, by its page slug. */
 export function farmingData(slug: string): FarmingData | undefined {
   const item = getGameItemBySlug(slug);
@@ -181,6 +132,5 @@ export function farmingData(slug: string): FarmingData | undefined {
     item: farmingItem(item),
     drops,
     closed: [...closed].filter((id) => drops.some((drop) => drop.at.some((at) => at.location === id))),
-    others: otherSources(item),
   };
 }

@@ -191,12 +191,6 @@ const PAGE_RECORDS: SearchRecord[] = [
     'treasure map planner plan mice solver route mhct map helper whole map catch rate map map with my trap',
   ],
   [
-    '/item-farming-planner',
-    'Item farming planner',
-    'Where to farm an item with your trap, and the hunts and cheese it takes',
-    'item farming planner farm farming where to farm where to get loot planner drop planner hunts for item item drops per hunt farm calculator',
-  ],
-  [
     '/rank-up-calculator',
     'Rank-up calculator',
     'Wisdom to your next title',

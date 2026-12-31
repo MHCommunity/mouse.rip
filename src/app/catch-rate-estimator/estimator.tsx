@@ -47,7 +47,6 @@ import {
   setupToParams,
 } from '@/lib/catch-rate/options';
 import { useSaved, useSavedQuery } from '@/lib/catch-rate/saved';
-import { trapOf, trapToQuery } from '@/lib/hunter-trap';
 import { percent } from '@/lib/catch-rate/share';
 import { mouseImageUrl } from '@/lib/image-urls';
 import { WHOLE_NUMBERS_ONLY, useWholeNumbers } from '@/lib/whole-number';
@@ -548,8 +547,6 @@ function Results({
   const { overall } = result;
   // Rounding to a whole wisdom here can shift the rank-up estimate by hundreds of hunts.
   const wisdomPerHunt = Number(result.perHunt.wisdom.toFixed(6));
-  // The trap without its place, as the gold ranking and the farming planner read it: they try every spot themselves.
-  const trapParams = trapToQuery(trapOf(setup));
   const mice =
     !order || order === 'attraction'
       ? result.mice
@@ -701,9 +698,6 @@ function Results({
             Hunts to your next title with this setup
           </Link>
         )}
-        <Link className={styles.compare} href={`/item-farming-planner?${trapParams}`}>
-          Where to farm an item with this trap
-        </Link>
       </div>
     </div>
   );

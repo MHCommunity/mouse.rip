@@ -368,3 +368,17 @@ test('retrying the scavenger item list keeps the map and keyboard focus', async 
   await expect(box).toHaveValue('1,200 × Scrap Metal');
   await expect(page.getByRole('button', { name: 'Find hunting spots (1)' })).toBeEnabled();
 });
+
+test('loot yields keep the linked item and omit target times', async ({ page }) => {
+  await stubMhct(page);
+  await page.goto('/loot-drops?item=scrap_metal_craft_item');
+  await page.getByText('Compare drops per hunt with my trap').click();
+  await page.getByText('Enter stats', { exact: true }).click();
+  await page.getByRole('combobox', { name: 'Power type' }).fill('Phys');
+  await page.getByRole('option', { name: 'Physical' }).click();
+  await picked(page);
+  await page.getByLabel('Power', { exact: true }).fill('20000');
+  await page.getByLabel('Luck', { exact: true }).fill('40');
+  await expect(page.getByText(/Long-run averages for Scrap Metal/)).toBeVisible();
+  await expect(page.locator('details a[href^="/catch-rate-estimator?"]').first()).toBeVisible();
+});

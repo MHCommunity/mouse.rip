@@ -1,6 +1,6 @@
 /**
  * The item farming planner's arithmetic: for each place, cheese, and charm with attraction data, how many of an item
- * a hunt brings in with the hunter's trap, and what a target quantity takes in hunts and cheese.
+ * a hunt brings in with the hunter's trap.
  *
  * Expected drops per hunt = Σ over the mice attracted there of
  * (attraction rate × catch rate × drop chance × average quantity a drop).
@@ -9,7 +9,7 @@
 
 import type { Catalog, Population } from './catch-rate/data';
 import { estimate, type Setup } from './catch-rate/engine';
-import { EMPTY_SETUP, pickerStage, resolveStage, setupFromParams, setupToParams } from './catch-rate/options';
+import { pickerStage, resolveStage, setupToParams } from './catch-rate/options';
 import { MIN_SAMPLE } from './attraction';
 
 /** One mouse's drops of the item at one location. */
@@ -39,24 +39,11 @@ export interface FarmingItem {
   slug: string;
 }
 
-/** Ways to get the item without hunting for it, ready to show. */
-export interface OtherSources {
-  shops: { shops: { name: string; href?: string; note?: string }[]; price: string; requires?: string }[];
-  recipes: { name: string; type: string; ingredients: string }[];
-  potions: { text: string; title: string }[];
-  smashedFrom: { name: string; slug: string; quantity: number }[];
-  convertibles: { name: string; slug?: string }[];
-  storePacks: number;
-  tradable: boolean;
-}
-
-/** Everything the planner needs for one item. */
 export interface FarmingData {
   item: FarmingItem;
   drops: FarmDrop[];
   /** Event locations closed at the last data update. */
   closed: string[];
-  others: OtherSources;
 }
 
 /** Hunts behind an attraction sample, or catches behind a drop rate, below which a figure is a small sample. */
@@ -78,18 +65,6 @@ export function expectedDrops(
     (sum, mouse) => sum + mouse.attraction * mouse.catchRate * dropsPerCatch(mouse.chance, mouse.quantity),
     0,
   );
-}
-
-/** Hunts for `quantity` items at `perHunt` a hunt, rounded up; Infinity when the spot never drops it. */
-export function huntsNeeded(quantity: number, perHunt: number): number {
-  if (quantity <= 0) return 0;
-  return perHunt > 0 ? Math.ceil(quantity / perHunt) : Infinity;
-}
-
-/** Pieces of cheese those hunts use: a hunt uses a piece when it attracts a mouse. `attraction` is 0–1. */
-export function cheeseNeeded(hunts: number, attraction: number): number {
-  if (!Number.isFinite(hunts)) return Infinity;
-  return Math.ceil(hunts * Math.min(1, Math.max(0, attraction)));
 }
 
 export interface SpotMouse {
@@ -117,8 +92,6 @@ export interface Spot {
   charm: string;
   charmName: string;
   perHunt: number;
-  hunts: number;
-  cheesePieces: number;
   /** Share of hunts that attract a mouse at all, 0–1. */
   attraction: number;
   /** Hunts behind the attraction rates; 0 when the source doesn't say. */
@@ -135,14 +108,8 @@ export interface Spot {
 }
 
 export interface RankOptions {
-  quantity: number;
   /** Include places whose attraction data needs a charm other than the hunter's own. */
   otherCharms: boolean;
-}
-
-/** The trap fields of a setup, without any place in it. */
-export function trapOnly(setup: Setup): Setup {
-  return { ...setup, location: '', stage: '-', cheese: '', empowered: false };
 }
 
 /** The estimator's address for a spot, keeping the hunter's trap. */
@@ -198,7 +165,7 @@ export function rankSpots(
     const result = estimate(setup, catalog);
     // The hunter's own charm can have its own data here, which is ranked as its own spot.
     if (!result || result.population !== population) continue;
-    const spot = spotFrom(catalog, population, result, byMouse, options.quantity);
+    const spot = spotFrom(catalog, population, result, byMouse);
     spot.charm = special ? population.charm : '';
     spot.charmName = special ? (catalog.charms.get(population.charm)?.name ?? population.charm) : '';
     spot.stage = stage;
@@ -233,7 +200,6 @@ function spotFrom(
   population: Population,
   result: NonNullable<ReturnType<typeof estimate>>,
   byMouse: Map<string, { drop: FarmDrop; at: DropAt }>,
-  quantity: number,
 ): Spot {
   const mice: SpotMouse[] = [];
   for (const mouse of result.mice) {
@@ -256,7 +222,6 @@ function spotFrom(
   mice.sort((a, b) => b.perHunt - a.perHunt);
   const perHunt = mice.reduce((sum, mouse) => sum + mouse.perHunt, 0);
   const attraction = result.overall.attraction / 100;
-  const hunts = huntsNeeded(quantity, perHunt);
   const dropCatches = mice[0]?.catches ?? 0;
   return {
     location: population.location,
@@ -267,8 +232,6 @@ function spotFrom(
     charm: '',
     charmName: '',
     perHunt,
-    hunts,
-    cheesePieces: cheeseNeeded(hunts, attraction),
     attraction,
     sample: population.sample,
     dropCatches,
@@ -278,55 +241,6 @@ function spotFrom(
     mice,
     href: '',
   };
-}
-
-/** Up to a million of an item: more would only overflow the hunt counts. */
-export const MAX_QUANTITY = 1_000_000;
-export const DEFAULT_QUANTITY = 10;
-
-export function quantityFrom(value: string | null): number {
-  const number = Number(value);
-  return value && Number.isSafeInteger(number) && number >= 1 ? Math.min(number, MAX_QUANTITY) : DEFAULT_QUANTITY;
-}
-
-export const PLANNER_STORAGE_KEY = 'mouse.rip:item-farming-planner';
-
-/** What the planner's address holds: the item, how many, whether to try other charms, and the trap. */
-export interface PlannerState {
-  /** The item's page slug. */
-  item: string;
-  quantity: number;
-  otherCharms: boolean;
-  trap: Setup;
-}
-
-export const EMPTY_PLANNER: PlannerState = {
-  item: '',
-  quantity: DEFAULT_QUANTITY,
-  otherCharms: true,
-  trap: EMPTY_SETUP,
-};
-
-/** Parameters that put a trap in a link, as the estimator reads them. */
-export const TRAP_PARAMS = ['weapon', 'base', 'charm', 'type'];
-
-export function plannerFromParams(params: URLSearchParams): PlannerState {
-  return {
-    item: params.get('item') ?? '',
-    quantity: quantityFrom(params.get('quantity')),
-    otherCharms: params.get('charms') !== 'mine',
-    trap: trapOnly(setupFromParams(params)),
-  };
-}
-
-/** The planner as a link, leaving out what's at its default. The trap uses the estimator's parameters. */
-export function plannerToParams(state: PlannerState): URLSearchParams {
-  const params = new URLSearchParams();
-  if (state.item) params.set('item', state.item);
-  if (state.quantity !== DEFAULT_QUANTITY) params.set('quantity', String(state.quantity));
-  if (!state.otherCharms) params.set('charms', 'mine');
-  for (const [key, value] of setupToParams(trapOnly(state.trap))) params.set(key, value);
-  return params;
 }
 
 /** "0.637", "2.45", "12": three significant figures below 10, whole numbers from there. */

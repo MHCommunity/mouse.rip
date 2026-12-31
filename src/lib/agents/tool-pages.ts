@@ -10,7 +10,6 @@ import type { Page } from './documents';
 import { crownPlannerMarkdown } from '../crown-planner-markdown';
 import { cheeseCostMarkdown } from '../economy-markdown';
 import { golemPlannerMarkdown } from '../golem-planner-markdown';
-import { itemFarmingPlannerMarkdown } from '../item-farming-markdown';
 import { mouseFilterLinksMarkdown } from '../mice-filters-markdown';
 import { valourRiftFloorsMarkdown, valourRiftSimulatorMarkdown } from '../valour-rift-markdown';
 import { fieryWarpathMarkdown } from '../warpath-sunken-markdown';
@@ -21,7 +20,6 @@ const TOOL_MARKDOWN: Record<string, () => string> = {
   'crown-planner': crownPlannerMarkdown,
   'fiery-warpath-calculator': fieryWarpathMarkdown,
   'golem-planner': golemPlannerMarkdown,
-  'item-farming-planner': () => itemFarmingPlannerMarkdown(),
   minlucks: () => mouseFilterLinksMarkdown('/minlucks'),
   'valour-rift-floors': valourRiftFloorsMarkdown,
   'valour-rift-simulator': () => valourRiftSimulatorMarkdown(),

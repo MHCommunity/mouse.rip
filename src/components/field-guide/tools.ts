@@ -17,7 +17,6 @@ export const toolArt = {
   'convertibles-by-item': itemImageUrl('giant-golden-key-stat-item', 'large'),
   'location-timers': locationImageUrl('seasonal-garden'),
   'map-planner': '/images/field-guide/treasure-map-message-item.png',
-  'item-farming-planner': itemImageUrl('gold_leaf_crafting_item', 'large'),
   'rank-up-calculator': titleImageUrl('knight'),
   'trap-special-effects': '/images/power-types/arcane.png',
   'relic-hunter': mouseImageUrl('relic_hunter'),

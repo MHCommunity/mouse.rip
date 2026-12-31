@@ -16,7 +16,6 @@ export const TOOL_PATHS = [
   '/reference/currencies',
   '/titles',
   '/map-planner',
-  '/item-farming-planner',
   ...huntToolList.map((tool) => '/' + tool.slug),
   '/rank-up-calculator',
   '/minlucks',

@@ -35,14 +35,7 @@ const groups = [
   { name: 'Maps', ids: ['map-planner', 'scavenger-map-planner', 'map-clues', 'maps-by-clue'] },
   {
     name: 'Loot',
-    ids: [
-      'loot-drops',
-      'item-farming-planner',
-      'convertible-contents',
-      'convertibles-by-item',
-      'crafting',
-      'currencies',
-    ],
+    ids: ['loot-drops', 'convertible-contents', 'convertibles-by-item', 'crafting', 'currencies'],
   },
   {
     name: 'Trackers',

@@ -25,7 +25,6 @@ import { MIN_LEVEL, resolveUpgrades, PARTS, type Part } from '@/app/fort-rox-cal
 import { DROPS, simulate, TILES, type Tile } from '@/app/floating-islands-calculator/calc';
 import { GOLEM_GUARDIAN_TYPES, ISLE_IDOL_SKINS } from '../catch-rate/special';
 import { cheeseCostLines } from '../economy-markdown';
-import { itemFarmingLines } from '../item-farming-markdown';
 import { isCompleteTrap, trapFromQuery } from '../hunter-trap';
 import { wisdomSpotLines } from '../hunt-helpers-markdown';
 import { wisdomPlaces } from '../wisdom-places';
@@ -93,7 +92,6 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
   const inputs = new Set(new URLSearchParams(spec[0]).keys());
   if (tool === 'rank-up-calculator') for (const key of ['target', 'bosses', ...RANK_UP_TRAP]) inputs.add(key);
   if (tool === 'valour-rift-simulator') for (const key of VALOUR_RIFT_OPTIONS) inputs.add(key);
-  if (tool === 'item-farming-planner') for (const key of ['weapon', 'base', 'charm', 'charms']) inputs.add(key);
   if (tool === 'catch-rate-estimator' || tool === 'best-setup') {
     // The UI parser normalizes old bookmarks and clamps out-of-range bonuses.
     // Reject lossy conversions here so the answer describes exactly what was requested.
@@ -376,33 +374,6 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
           (sim.milestones.treasure == null ? 'not reached' : formatNumber(sim.milestones.treasure)),
         ...DROPS.map(({ key, name }) => name + ': ' + sim.noRetreat.total[key].toFixed(2)),
       ];
-    }
-    case 'item-farming-planner': {
-      await prepareGameData([
-        'game-items.json',
-        'mice.json',
-        'catch-rate.json',
-        'item-drops.json',
-        'mouse-drops.json',
-        'location-loot.json',
-        'convertible-contents.json',
-        'item-found-in.json',
-      ]);
-      if (q.has('quantity')) n('quantity', 1, 1e6);
-      check(!q.has('charms') || q.get('charms') === 'mine');
-      const manual = q.has('type') || q.has('power') || q.has('luck');
-      check(manual ? !q.has('weapon') && !q.has('base') && !q.has('charm') : q.has('weapon') && q.has('base'));
-      if (!manual) {
-        catalog ??= buildCatalog(getCatchRateData());
-        check(
-          catalog.weapons.has(q.get('weapon')!) &&
-            catalog.bases.has(q.get('base')!) &&
-            (!q.has('charm') || catalog.charms.has(q.get('charm')!)),
-        );
-      }
-      const lines = itemFarmingLines(q);
-      check(lines);
-      return linkedInFull(lines);
     }
     case 'cheese-cost-calculator': {
       if (q.has('free')) check(values('free', 50));

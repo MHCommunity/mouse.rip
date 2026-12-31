@@ -94,13 +94,6 @@ export const calculators = new Map<string, [string, string]>([
     ],
   ],
   [
-    'item-farming-planner',
-    [
-      'item=ancient-relic-collectible&quantity=20&type=arcane&power=20000&luck=40',
-      'Enter the item page slug as item and how many you need as quantity (default 10). Enter the trap as the catch rate estimator does: type, power, and luck, or weapon, base, and an optional charm. Add charms=mine to skip spots that need another charm.',
-    ],
-  ],
-  [
     'cheese-cost-calculator',
     [
       'cheese=runic_cheese&quantity=10&title=baron_baroness',

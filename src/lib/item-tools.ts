@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { getBaitEconomy } from './economy-data';
-import { getCatchRateData, getItemDrops, itemSlug } from './game-data';
+import { getCatchRateData, getItemDrops } from './game-data';
 import type { GameItem } from '@/types';
 
 /** A calculator or planner that works with an item, as its item page links it. */
@@ -43,8 +43,8 @@ const AREA_TOOLS: { name: string; href: string; items: (type: string) => boolean
 let attracted: { locations: Map<string, string>; mice: Set<string> } | undefined;
 
 /**
- * Whether the item farming planner can rank places for an item: a mouse drops it somewhere the catch rate data has
- * attraction for that mouse. The planner counts these drop records and a few more; this reads only the data an item
+ * Whether Loot drops can rank places for an item: a mouse drops it somewhere the catch rate data has
+ * attraction for that mouse. The comparison counts these drop records and a few more; this reads only the data an item
  * page already has, as pages rendered on the Worker must.
  */
 function farmable(item: GameItem) {
@@ -70,10 +70,10 @@ function farmable(item: GameItem) {
  */
 export function itemTools(item: GameItem): ItemTool[] {
   const tools: ItemTool[] = [];
-  const slug = itemSlug(item.type);
+
   for (const tool of AREA_TOOLS) if (tool.items(item.type)) tools.push({ name: tool.name, href: tool.href });
   if (item.classification === 'bait' && getBaitEconomy().routes[item.type]?.length)
     tools.push({ name: 'Cheese cost calculator', href: '/cheese-cost-calculator?cheese=' + item.type });
-  if (farmable(item)) tools.push({ name: 'Item farming planner', href: '/item-farming-planner?item=' + slug });
+  if (farmable(item)) tools.push({ name: 'Loot drops', href: '/loot-drops?item=' + encodeURIComponent(item.type) });
   return tools;
 }
