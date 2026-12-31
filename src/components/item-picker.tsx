@@ -117,10 +117,7 @@ export function ItemPicker({
   return (
     <Headless.Field
       disabled={disabled}
-      className={clsx(
-        'min-w-0 gap-1.5',
-        inlineLabel ? 'grid grid-cols-[5rem_minmax(0,1fr)] items-center' : 'flex flex-col',
-      )}
+      className={clsx('min-w-0 gap-1.5', inlineLabel ? 'flex flex-wrap items-center [&>label]:w-20' : 'flex flex-col')}
     >
       <Headless.Label
         className={
@@ -142,7 +139,7 @@ export function ItemPicker({
         immediate
       >
         <div
-          className="@container relative min-w-0"
+          className={clsx('relative min-w-0', inlineLabel && 'flex-[1_1_9rem]')}
           onKeyDownCapture={(event) => {
             // The list opens when the field takes focus, with its first option ready to pick, and Tab picks it.
             // Someone tabbing past the field hasn't chosen anything, so Tab only moves on.
@@ -155,7 +152,7 @@ export function ItemPicker({
               src={selected.image}
               width={24}
               height={24}
-              className="pointer-events-none absolute top-1/2 left-2.5 size-6 -translate-y-1/2 rounded object-contain @max-[11rem]:hidden"
+              className="pointer-events-none absolute top-1/2 left-[10px] size-[24px] -translate-y-1/2 rounded object-contain"
             />
           )}
           <Headless.ComboboxInput
@@ -165,7 +162,7 @@ export function ItemPicker({
               clearable && selected
                 ? 'pr-[min(4.25rem,96px)] pointer-coarse:pr-[96px]'
                 : 'pr-[min(2.25rem,52px)] pointer-coarse:pr-[52px]',
-              selected?.image ? 'pl-10 @max-[11rem]:pl-2' : 'pl-3',
+              selected?.image ? 'pl-[40px]' : 'pl-3',
             )}
             title={selected?.name}
             displayValue={(option: PickerOption | null) => option?.name ?? ''}
