@@ -3,7 +3,6 @@ import { getOnSiteGuides } from './site-data';
 
 // Bundled as text rather than read from disk, so pages rendered on the Worker (which has no file system) get them
 // too. Bun reads `type`, Turbopack reads `turbopackModuleType`. A test checks every on-site guide is listed here.
-import birthday from '@/content/guides/birthday.md' with { type: 'text', turbopackModuleType: 'text' };
 import bountifulBeanstalk from '@/content/guides/bountiful-beanstalk.md' with {
   type: 'text',
   turbopackModuleType: 'text',
@@ -17,19 +16,15 @@ import floatingIslands from '@/content/guides/floating-islands.md' with { type: 
 import folkloreForest from '@/content/guides/folklore-forest.md' with { type: 'text', turbopackModuleType: 'text' };
 import fortRox from '@/content/guides/fort-rox.md' with { type: 'text', turbopackModuleType: 'text' };
 import furomaRift from '@/content/guides/furoma-rift.md' with { type: 'text', turbopackModuleType: 'text' };
-import greatWinterHunt from '@/content/guides/great-winter-hunt.md' with { type: 'text', turbopackModuleType: 'text' };
-import halloween from '@/content/guides/halloween.md' with { type: 'text', turbopackModuleType: 'text' };
 import jungleOfDreadPeppers from '@/content/guides/jungle-of-dread-peppers.md' with {
   type: 'text',
   turbopackModuleType: 'text',
 };
 import kingsGauntlet from '@/content/guides/kings-gauntlet.md' with { type: 'text', turbopackModuleType: 'text' };
-import kingsGiveaway from '@/content/guides/kings-giveaway.md' with { type: 'text', turbopackModuleType: 'text' };
 import labyrinthAndZokor from '@/content/guides/labyrinth-and-zokor.md' with {
   type: 'text',
   turbopackModuleType: 'text',
 };
-import lunarNewYear from '@/content/guides/lunar-new-year.md' with { type: 'text', turbopackModuleType: 'text' };
 import moussuPicchu from '@/content/guides/moussu-picchu.md' with { type: 'text', turbopackModuleType: 'text' };
 import progressionChecklist from '@/content/guides/progression-checklist.md' with {
   type: 'text',
@@ -43,15 +38,9 @@ import seasonalGarden from '@/content/guides/seasonal-garden-and-zugzwangs-tower
   type: 'text',
   turbopackModuleType: 'text',
 };
-import springEggHunt from '@/content/guides/spring-egg-hunt.md' with { type: 'text', turbopackModuleType: 'text' };
 import sunkenCity from '@/content/guides/sunken-city.md' with { type: 'text', turbopackModuleType: 'text' };
 import trapProgression from '@/content/guides/trap-progression.md' with { type: 'text', turbopackModuleType: 'text' };
-import treasureMapMegaParty from '@/content/guides/treasure-map-mega-party.md' with {
-  type: 'text',
-  turbopackModuleType: 'text',
-};
 import treasureMaps from '@/content/guides/treasure-maps.md' with { type: 'text', turbopackModuleType: 'text' };
-import valentines from '@/content/guides/valentines.md' with { type: 'text', turbopackModuleType: 'text' };
 import valourRift from '@/content/guides/valour-rift.md' with { type: 'text', turbopackModuleType: 'text' };
 import valourRiftPrestigePush from '@/content/guides/valour-rift-prestige-push.md' with {
   type: 'text',
@@ -64,7 +53,6 @@ import valourRiftUpgrades from '@/content/guides/valour-rift-upgrades-and-simula
 
 /** Each on-site guide's Markdown, by slug. */
 export const GUIDE_BODIES: Record<string, string> = {
-  birthday,
   'bountiful-beanstalk': bountifulBeanstalk,
   'bristle-woods-rift': bristleWoodsRift,
   'cheese-crafting': cheeseCrafting,
@@ -72,13 +60,9 @@ export const GUIDE_BODIES: Record<string, string> = {
   'folklore-forest': folkloreForest,
   'fort-rox': fortRox,
   'furoma-rift': furomaRift,
-  'great-winter-hunt': greatWinterHunt,
-  halloween,
   'jungle-of-dread-peppers': jungleOfDreadPeppers,
   'kings-gauntlet': kingsGauntlet,
-  'kings-giveaway': kingsGiveaway,
   'labyrinth-and-zokor': labyrinthAndZokor,
-  'lunar-new-year': lunarNewYear,
   'moussu-picchu': moussuPicchu,
   'progression-checklist': progressionChecklist,
   'queso-canyon': quesoCanyon,
@@ -86,12 +70,9 @@ export const GUIDE_BODIES: Record<string, string> = {
   'rift-progression': riftProgression,
   'sandtail-desert': sandtailDesert,
   'seasonal-garden-and-zugzwangs-tower': seasonalGarden,
-  'spring-egg-hunt': springEggHunt,
   'sunken-city': sunkenCity,
   'trap-progression': trapProgression,
-  'treasure-map-mega-party': treasureMapMegaParty,
   'treasure-maps': treasureMaps,
-  valentines,
   'valour-rift': valourRift,
   'valour-rift-prestige-push': valourRiftPrestigePush,
   'valour-rift-upgrades-and-simulators': valourRiftUpgrades,

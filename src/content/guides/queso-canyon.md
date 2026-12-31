@@ -8,8 +8,6 @@
 6. Buy the map piece for the [Queso Geyser](/locations/queso-geyser) (Draconic), build bigger corks, and catch [Kalor'ignis of the Geyser](/mice/geyser-eruption-dragon-wildfire) in an Epic eruption.
 7. Spend what you collect on the [Overgrown Ember Stone Base](/items/queso-canyon-base), the [Blazing Ember Spear Trap](/items/queso-canyon-draconic-weapon), and the [Queso Fount Trap](/items/geyser-hydro-weapon).
 
-The [Queso pump calculator](/queso-pump-calculator) works out how many hunts and how much Bland Queso each cheese takes for the Nachore you want.
-
 ## Getting there
 
 Queso Canyon has four locations, and all of them need the Count or Countess title. The Queso River, Prickly Plains, and Cantera Quarry open with the Queso Dowsing Rod. The Fort Rox Cartographer sells it for 200,000 gold, 50 [Dawn Dust](/items/dawn-dust-stat-item), and the [Inert Queso Dowsing Rod](/items/inert-dowsing-rod-stat-item) from the Count adventure (see the [Fort Rox guide](/guides/fort-rox)). The Queso Geyser needs its own map piece, covered below.
@@ -126,7 +124,7 @@ Hunt here with a Shadow trap and queso. The hotter the queso, the more Nachore t
 | [Fiery Crusher](/mice/fiery-crusher) | Hot Queso | Shadow | 51 | About 18 |
 | [Nachous the Molten](/mice/nachous) | Flamin' Queso only | Shadow | 83 | 100 to 120, plus Ember Stone |
 
-Nachous also drops one to five Ember Stone a catch (about 1.7 on average), an [Ultimate Power Charm](/items/ultimate-power-trinket), and a spread of crafting items. Each tier of queso costs ten times the Bland Queso of the last, so hotter queso saves hunts only once your pump makes enough Bland Queso to craft it. The [Queso pump calculator](/queso-pump-calculator) uses your pump level, catch rates, and bonuses to work out which tier takes the fewest hunts.
+Nachous also drops one to five Ember Stone a catch (about 1.7 on average), an [Ultimate Power Charm](/items/ultimate-power-trinket), and a spread of crafting items. Each tier of queso costs ten times the Bland Queso of the last, so hotter queso saves hunts only once your pump makes enough Bland Queso to craft it.
 
 ### What Nachore buys
 
@@ -272,4 +270,4 @@ The [Queso Canyoneer Journal Theme](/items/queso-canyon-theme-collectible) takes
 
 ---
 
-*Mechanics from MHWiki's [Queso River](https://mhwiki.hitgrab.com/wiki/index.php/Queso_River), [Prickly Plains](https://mhwiki.hitgrab.com/wiki/index.php/Prickly_Plains), [Cantera Quarry](https://mhwiki.hitgrab.com/wiki/index.php/Cantera_Quarry), and [Queso Geyser](https://mhwiki.hitgrab.com/wiki/index.php/Queso_Geyser) pages and the game's item descriptions. Minlucks, attraction rates, and loot come from the same game and MHCT data as the site's mouse and location pages. Strategy follows the [Baron to Viceroy Progression Guide](/guides/rank-progression).*
+*Mechanics from MHWiki's [Queso River](https://mhwiki.hitgrab.com/wiki/index.php/Queso_River), [Prickly Plains](https://mhwiki.hitgrab.com/wiki/index.php/Prickly_Plains), [Cantera Quarry](https://mhwiki.hitgrab.com/wiki/index.php/Cantera_Quarry), and [Queso Geyser](https://mhwiki.hitgrab.com/wiki/index.php/Queso_Geyser) pages and the game's item descriptions. Minlucks, attraction rates, and loot are from the game and MHCT data. Strategy follows the [Baron to Viceroy Progression Guide](/guides/rank-progression).*

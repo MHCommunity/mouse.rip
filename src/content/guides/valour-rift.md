@@ -64,9 +64,9 @@ If UU1 ends at TE5 or TE6, do a normal run with SH/SR/SSi and full Rift Extreme 
 
 Upgrades are permanent, and you can buy them inside or outside the tower. They take effect at once, so you can buy one in the middle of a run.
 
-- **Speed** is how many steps a catch moves you. It starts at 1 and goes up 1 a level, to 10. [Champion's Fire](/items/rift-gauntlet-fuel-stat-item) adds 1 step to every catch. A Terrified Adventurer catch moves you twice as far (2× Speed, plus 2 with Champion's Fire), or four times as far with String Stepping.
-- **Sync** is how many hunts a run starts with. It starts at 40 and goes up 10 a level, to 100 at level 7.
-- **Siphon** is how many hunts each Shade of the Eclipse or Total Eclipse catch adds. It starts at 5 and goes up 5 a level, to 25 at level 5. Super Siphon doubles it.
+- Speed is how many steps a catch moves you. It starts at 1 and goes up 1 a level, to 10. [Champion's Fire](/items/rift-gauntlet-fuel-stat-item) adds 1 step to every catch. A Terrified Adventurer catch moves you twice as far (2× Speed, plus 2 with Champion's Fire), or four times as far with String Stepping.
+- Sync is how many hunts a run starts with. It starts at 40 and goes up 10 a level, to 100 at level 7.
+- Siphon is how many hunts each Shade of the Eclipse or Total Eclipse catch adds. It starts at 5 and goes up 5 a level, to 25 at level 5. Super Siphon doubles it.
 
 | Level | Speed | Sync | Siphon |
 | --- | --- | --- | --- |
@@ -108,11 +108,11 @@ The tower repeats eight floor types in order: Puppetry, Thievery, Melee, Bard, M
 | 9 | 65–71 | 100 | 72 | 3,788 | 17 |
 | 10 | 73–79 | 110 | 80 | 4,559 | 19 |
 
-Each Eclipse drops 2 more Fragments or Cores than the one before through the 10th, then 3 more each from the 11th (22, 25, 28, and so on). Champion's Fire adds 1 to each. When a run ends, the floor cache pays Tower Sigils and Tower Secrets for the highest floor you reached, such as 272 sigils and 37 secrets at floor 25. The cache stops growing at 500 sigils (floor 64) and 300 secrets (floor 80). The [Valour Rift floors](/valour-rift-floors) tool shows the floor type and mice for any floor and where the next Eclipse is.
+Each Eclipse drops 2 more Fragments or Cores than the one before through the 10th, then 3 more each from the 11th (22, 25, 28, and so on). Champion's Fire adds 1 to each. When a run ends, the floor cache pays Tower Sigils and Tower Secrets for the highest floor you reached, such as 272 sigils and 37 secrets at floor 25. The cache stops growing at 500 sigils (floor 64) and 300 secrets (floor 80).
 
 ## Mice and power types
 
-Every Valour Rift mouse is weak only to Rift, so arm a Rift weapon. Each floor type has its own mouse, and from floor 9 its own champion as well. The minlucks below are for a Rift trap.
+Every Valour Rift mouse is weak only to Rift, so arm a Rift weapon. Each floor type has its own mouse, and from floor 9 its own champion as well.
 
 | Floor type | Floors | Floor mouse | Rift minluck | Champion (from floor 9) | Rift minluck |
 | --- | --- | --- | --- | --- | --- |

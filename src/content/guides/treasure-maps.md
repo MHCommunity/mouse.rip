@@ -28,7 +28,7 @@ Most scroll cases cost [Ancient Relics](/items/ancient-relic-collectible). Each 
 | [Sealed Wanted Poster](/items/wanted-poster-convertible) | A Wanted Poster for one gang | Wanted Posters have their own slot, so they don't use up your treasure map slot |
 | [Golden Jade Scroll Case](/items/relic-scroll-case-convertible) | Golden Jade Map | 90,000 gold at Ronza's Traveling Shoppe while she visits |
 
-Party Size scroll cases open the same maps with room for more hunters. During the [Treasure Map Mega Party](/guides/treasure-map-mega-party) each November, most maps hold twice as many hunters. Event scroll cases come from the event's own areas and shops.
+Party Size scroll cases open the same maps with room for more hunters. During the [Treasure Map Mega Party](/events/treasure-map-mega-party) each November, most maps hold twice as many hunters. Event scroll cases come from the event's own areas and shops.
 
 ## Chests and auras
 
@@ -55,7 +55,7 @@ The [catch rate estimator](/catch-rate-estimator) has a box for each aura, so yo
 
 ## Rare Map Dust
 
-Rare Map Dust turns a common map into a rare one. Any hunter on the map can apply it from the Treasure Map popup, and it upgrades the chest for everyone on the map. The mice on the list stay the same. Applying dust to a map is called dusting it.
+Rare Map Dust turns a common map into a rare one. Any hunter on the map can apply it from the Treasure Map popup, and it upgrades the chest for everyone on the map. The mice on the list stay the same.
 
 You can get Rare Map Dust:
 
@@ -65,7 +65,7 @@ You can get Rare Map Dust:
 
 ## Ancient Relics and the Relic Hunter
 
-The [Relic Hunter](/mice/relic-hunter) moves to a new location every 24 hours, and can stay where she is. She can show up on any hunt there, in addition to the mouse your cheese attracts, and she ignores your cheese and charm. Catching her is a bonus hunt that uses no cheese or charms, and she drops a Relic Hunter Scroll Case. The Treasure Map popup gives a hint to where she is, and the [Relic Hunter tracker](/relic-hunter) shows the latest sighting.
+The [Relic Hunter](/mice/relic-hunter) moves to a new location every 24 hours, and can stay where she is. She can show up on any hunt there as a bonus hunt, on top of the mouse your cheese attracts, and she uses no cheese or charm. She drops a Relic Hunter Scroll Case. The Treasure Map popup gives a hint to where she is, and the [Relic Hunter tracker](/relic-hunter) shows the latest sighting.
 
 Many other mice drop Ancient Relics in their home areas. The [Ancient Relic](/items/ancient-relic-collectible) page lists every mouse that drops them and how often.
 
@@ -79,7 +79,7 @@ Many other mice drop Ancient Relics in their home areas. The [Ancient Relic](/it
 ## Planning a map with mouse.rip
 
 1. Copy the mouse names from your map into the [map planner](/map-planner?mice=Glazy,Abominable%20Snow,Relic%20Hunter). It reads full names and common abbreviations, one per line or separated by commas.
-2. The planner groups the mice into setups: a location, stage, cheese, and charm, ranked by how often each one attracts a mouse from your map. Each setup lists the attraction rate for each mouse and the hunts it takes on average to see every mouse once. The planner leaves out rates under 5% and marks rates from fewer than 250 recorded hunts with an asterisk. Mice that show up on 99% of hunts or more somewhere are listed apart, since one setup takes care of them.
+2. The planner groups the mice into setups (a location, stage, cheese, and charm), ranked by how often each attracts a mouse from your map. It leaves out rates under 5% and marks rates from fewer than 250 recorded hunts with an asterisk.
 3. Open a setup in the [catch rate estimator](/catch-rate-estimator) to see how often your trap catches each mouse, and check the [minlucks](/minlucks) for the hard ones. [Best setup](/best-setup) ranks the gear you own for a mouse or a location.
 4. Hunt the setup that clears the most mice, then plan again with what's left.
 
@@ -87,7 +87,7 @@ For a scavenger hunt, use the [scavenger map planner](/scavenger-map-planner), w
 
 Two more tools help you choose which map to open:
 
-- [Map clues](/map-clues): pick a map to see which mice turn up on it and how often, from MHCT records of real maps. Use it to see what an Elite Map or a Rainbow Map usually asks for before you open the scroll case.
+- [Map clues](/map-clues): pick a map to see which mice turn up on it and how often, from MHCT records of real maps.
 - [Maps by clue](/maps-by-clue): pick a mouse or item to see which maps include it. For example, [Glazy](/mice/glazed) appears on about a third of New Year's Party Maps and Naughty Lists.
 
 ---

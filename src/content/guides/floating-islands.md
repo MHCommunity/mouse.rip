@@ -8,8 +8,6 @@
 6. Buy the High Altitude Flight License and Rocket Boosters, collect 50 [Storm Cells](/items/airship-rocket-fuel-stat-item), and take a vault in the Empyrean Sky Palace to catch the [Empyrean Empress](/mice/empyrean-treasure-guardian).
 7. Buy the Floating Islands traps in the order the [Trap & Base Progression Guide](/guides/trap-progression) gives.
 
-The [Floating Islands calculator](/floating-islands-calculator) estimates how many hunts an island takes to reach the Warden or Paragon, what you collect depending on when you retreat, and how many Sky Map rerolls a board goal takes at each Oculus level.
-
 ## Getting there
 
 Floating Islands needs the Archduke or Archduchess title and the Dirigible and Flight License. The Moussu Picchu Cartographer sells the license for 2,500,000 gold, a [Skyfarer's Oculus](/items/oculus-stat-item), and the four Warden Stones: [Wind](/items/wind-warden-stone-stat-item), [Rain](/items/rain-warden-stone-stat-item), [Fog](/items/fog-warden-stone-stat-item), and [Frost](/items/frost-warden-stone-stat-item).
@@ -67,7 +65,7 @@ When your steps and the mice's steps meet, the island's boss comes out: a Warden
 
 From that point you can retreat whenever you like. Retreating ends the flight, even if you haven't caught the boss. If you keep going, a catch turns a step of the mice's back into yours, and a miss does the reverse, but never back past the tile where you met the boss. When all 40 steps are yours, you've explored the island and get its chest: a [Low Altitude Treasure Trove](/items/light-floating-loot-cache-convertible), [High Altitude Treasure Trove](/items/heavy-floating-loot-cache-convertible), or [Empyrean Treasure Trove](/items/empyrean-floating-loot-cache-convertible).
 
-The [Floating Islands calculator](/floating-islands-calculator) takes your tiles, altitude, catch rates, and Bottled Wind and shows when you reach the boss, when you catch it, and what you collect by retreating at each point. The shop sells Bottled Wind for 900 gold, 50 Sky Ore, and 50 Sky Glass.
+The shop sells Bottled Wind for 900 gold, 50 Sky Ore, and 50 Sky Glass. The [Floating Islands calculator](/floating-islands-calculator) shows when you reach and catch the boss on a given board, and what you collect by retreating at each point.
 
 ## Island mice
 
@@ -197,4 +195,4 @@ The Floating Islands Cartographer also sells the [Legendary Looking Glass](/item
 
 ---
 
-*Mechanics from MHWiki's [Floating Islands](https://mhwiki.hitgrab.com/wiki/index.php/Floating_Islands) page, its Adventure Book entries, and the game's item descriptions. Minlucks, attraction rates, and loot come from the same game and MHCT data as the site's mouse and location pages. Strategy follows the [Baron to Viceroy Progression Guide](/guides/rank-progression) and the [Trap & Base Progression Guide](/guides/trap-progression). The calculator is ported from 50's "Floating Islands Sim".*
+*Mechanics from MHWiki's [Floating Islands](https://mhwiki.hitgrab.com/wiki/index.php/Floating_Islands) page, its Adventure Book entries, and the game's item descriptions. Minlucks, attraction rates, and loot are from the game and MHCT data. Strategy follows the [Baron to Viceroy Progression Guide](/guides/rank-progression) and the [Trap & Base Progression Guide](/guides/trap-progression). The calculator is ported from 50's "Floating Islands Sim".*

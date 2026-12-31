@@ -7,8 +7,6 @@
 5. Buy the [Enerchi Induction Base](/items/furoma-rift-energy-base), then the [Attuned Enerchi Induction Base](/items/furoma-rift-energy-upgraded-base).
 6. Repair batteries 7 and 8, catch the [Supreme Sensei](/mice/rift-dojo-sensei), and buy [MYNORCA](/items/rift-mynorca-weapon).
 
-The [Furoma Rift calculator](/furoma-rift-calculator) plans a Pagoda cycle from your trap: how much Enerchi a charge costs, how many hunts and pieces of cheese each battery level takes, and how many Battery Fragments you bring back.
-
 ## Getting in
 
 [Furoma Rift](/locations/furoma-rift) needs the Grand Duke or Grand Duchess title and the [Rift Detector](/items/rift-detector-map-piece), the same map piece as the other Rifts. The [Living Garden](/locations/living-garden) Cartographer sells it for 120,000 gold and 5 [Dol Essence](/items/essence-d-crafting-item). Every mouse here is a Rift mouse, so arm a Rift trap.
@@ -43,7 +41,7 @@ Battery 1 works from the start. Each of the others has to be repaired once with 
 
 A miss is a hunt that fails to attract or fails to catch. A pillage is a failed catch where the mouse also steals from you, and a [Shielding Charm](/items/shielding-trinket) stops pillaging. Repairing all ten batteries takes 2,448 Battery Fragments, 37 Tiny Platinum Bars, and 15 Rift Circuitry. The Furoma Rift shop sells Tiny Platinum Bars for 60,000 gold each.
 
-The battery bonus is so large that your own trap's stats matter much less here than anywhere else in the Rift. At battery 10, the Droid adds 300,000 power and 100 luck.
+The battery bonus is so large that your own trap's stats matter much less here than anywhere else in the Rift.
 
 ## The Training Grounds
 
@@ -119,7 +117,7 @@ Rift Curd and Ionized Salt are sold in the Furoma Rift shop for 830 and 450 gold
 
 ### Which cheese at which battery
 
-Each hunt drains more Enerchi at the higher batteries, so use the cheese for the hardest mice while the Droid's bonus is highest. The [Furoma Rift calculator](/furoma-rift-calculator) starts from Toast's suggestion, from Nadeko's advice:
+Each hunt drains more Enerchi at the higher batteries, so use the cheese for the hardest mice while the Droid's bonus is highest. Toast's suggestion, from Nadeko's advice, which the [Furoma Rift calculator](/furoma-rift-calculator) starts from:
 
 | Battery | Cheese |
 | --- | --- |
@@ -128,11 +126,9 @@ Each hunt drains more Enerchi at the higher batteries, so use the cheese for the
 | 6 and 7 | Master Fusion Cheese |
 | 1 to 5 | Brie String Cheese |
 
-Change any level in the calculator to see what it does to the hunts, Enerchi, and fragments of a cycle.
-
 ## Traps and setup
 
-Every mouse here takes Rift power only. The battery adds most of your power and luck, so the trap matters less than in the other Rifts. Wear as much of the Rift set as you can: two Rift pieces (trap, base, or charm) give +20% power and three give +5 luck, doubled once you own the [Riftstalker Codex](/items/rift-luck-codex-stat-item) from [Bristle Woods Rift](/guides/bristle-woods-rift).
+Wear as much of the Rift set as you can: two Rift pieces (trap, base, or charm) give +20% power and three give +5 luck, doubled once you own the [Riftstalker Codex](/items/rift-luck-codex-stat-item) from [Bristle Woods Rift](/guides/bristle-woods-rift).
 
 Traps, in the order the [Trap & Base Progression Guide](/guides/trap-progression) lists them:
 
@@ -151,7 +147,7 @@ The Furoma Rift shop sells:
 - The Attuned Enerchi Induction Base (500 power, 10% power bonus, 10 luck) for the Enerchi Induction Base, 351,000 gold, 1 Rift Circuitry, and 1 Rift Blossom Branch. Besides its extra Enerchi, it adds 1 Battery Fragment whenever a mouse drops some.
 - MYNORCA for 16,400,000 gold, 1 Rift Blossom Branch, 8 Null Onyx Stones, and 20 Rift Circuitry. It needs the [Null Gauntlet](/items/null-gauntlet-stat-item) from Burroughs Rift.
 
-The Rift Blossom Branch drops only from the Supreme Sensei. Branches can also be smashed for 100 Enerchi each, which the calculator can count toward a cycle.
+The Rift Blossom Branch drops only from the Supreme Sensei. Branches can also be smashed for 100 Enerchi each.
 
 The limited-edition [Furoma Base](/items/furoma-base) has a chance to add an extra Chi Token when you catch a Student.
 
@@ -173,4 +169,4 @@ The Furoma Rift shop sells the [Furoma Rift Scroll Case](/items/furoma-rift-scro
 
 ---
 
-*Mechanics from MHWiki's [Furoma Rift](https://mhwiki.hitgrab.com/wiki/index.php/Furoma_Rift) page and the game's item descriptions. The battery table matches Toast's "Furoma Rift Battery Calculator" and Ulver's "F-Rift Cycle Calculator", which the [Furoma Rift calculator](/furoma-rift-calculator) is built from. Minlucks, attraction rates, and loot come from the same game and MHCT data as the site's mouse and location pages. Strategy follows the [Baron to Viceroy Progression Guide](/guides/rank-progression).*
+*Mechanics from MHWiki's [Furoma Rift](https://mhwiki.hitgrab.com/wiki/index.php/Furoma_Rift) page and the game's item descriptions. The battery table matches Toast's "Furoma Rift Battery Calculator" and Ulver's "F-Rift Cycle Calculator", which the [Furoma Rift calculator](/furoma-rift-calculator) is built from. Minlucks, attraction rates, and loot are from the game and MHCT data. Strategy follows the [Baron to Viceroy Progression Guide](/guides/rank-progression).*

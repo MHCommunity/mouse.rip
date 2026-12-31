@@ -1,6 +1,6 @@
-Most areas past the Meadow want their own cheese. Each entry below says where to hunt with a cheese, where to buy it, how to craft it, and which potions make it or turn it into another cheese. Potion amounts are for the lowest title that can use the potion, with the most you can get at a higher title in parentheses. The potions that turn standard cheese into an area’s cheese are listed under that area’s cheese.
+Most areas past the Meadow need their own cheese. Potion amounts are for the lowest title that can use the potion, with the most you can get at a higher title in parentheses. The potions that turn standard cheese into an area’s cheese are listed under that area’s cheese.
 
-The [crafting planner](/reference/crafting) adds up every ingredient for a batch. [Where the ingredients come from](#where-the-ingredients-come-from) lists the shops and mice for each ingredient and potion. Drop rates come from [MHCT](https://www.mhct.win) records.
+The [crafting planner](/reference/crafting) adds up every ingredient for a batch. Drop rates come from [MHCT](https://www.mhct.win) records.
 
 ## Standard cheese
 

@@ -54,7 +54,7 @@ export function valourRiftSimulatorMarkdown(data: ValourRiftData = valourRiftDat
     5000,
   );
   return join(
-    'Simulates the rest of a Valour Rift climb many times from your upgrades, augmentations, Champion’s Fire, Ultimate Charm use, and Rift power and luck. It reports the average floor and hunts, the chance of passing each Eclipse, Cores or Fragments, the floor cache’s sigils and secrets, and the cheese, Champion’s Fire, and Ultimate Charms used. Enter a step count and hunts left to continue a run in progress, a retreat floor, and the Eclipses after which you buy Speed or Sync.',
+    'Simulates a Valour Rift climb many times from your upgrades, augmentations, Champion’s Fire, Ultimate Charm use, and Rift power and luck. Enter a step count and hunts left to continue a run in progress.',
     rules(),
     '## Example: Ultimate Charm prestige push',
     'Speed 10, Sync 7, Siphon 5, Ultimate Umbra, Super Siphon, String Stepping, and Champion’s Fire and an Ultimate Charm on every hunt, over ' +

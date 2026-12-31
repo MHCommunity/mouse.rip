@@ -76,7 +76,7 @@ While you have a run going in the tower, the garden is locked. You come back her
 
 ### How the tower works
 
-In the tower, the amplifier multiplies your trap's power. It multiplies your luck only when it's below 100%, so at 100% or more your luck is normal, and below 100% you lose some of it. Each catch takes some amplifier away, and each hunt that attracts nothing takes 3%. Charge to your maximum before you go in.
+In the tower, the amplifier multiplies your trap's power. It multiplies your luck only when it's below 100%, so at 100% or more your luck is normal, and below 100% you lose some of it. Each catch takes some amplifier away, and each hunt that attracts nothing takes 3%.
 
 There are two sides, Mystic and Technic, and both start with only their Pawns. Catching enough of one rank brings in the next rank of the same side:
 

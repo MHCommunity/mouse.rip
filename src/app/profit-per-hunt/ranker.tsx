@@ -279,7 +279,7 @@ export function Ranker({
               </NativeSelect>
             </label>
           </div>
-          <p className={hintClasses}>Your title sets how many pieces a potion makes, for cheese you brew.</p>
+          <p className={hintClasses}>Potions brew more pieces at higher titles.</p>
           <Toggle checked={query.charms} onChange={(charms) => update({ charms })}>
             Include spots that need a particular charm
           </Toggle>
@@ -345,10 +345,9 @@ export function Ranker({
           </>
         )}
         <p className={hintClasses}>
-          Gold per hunt adds the gold from the mice you catch and the Markethunt value of the loot they drop, then takes
-          off the cheese a hunt uses: one piece for each mouse attracted, caught or not. Loot is each mouse’s average
-          from MHCT, counting only items in the location’s own loot table; loot that can’t be traded counts as nothing.
-          Cheese costs come from the{' '}
+          Each mouse attracted uses a piece of cheese, caught or not. Loot is each mouse’s MHCT average, counting only
+          items in the location’s own loot table; loot that can’t be traded counts as nothing. Cheese costs come from
+          the{' '}
           <Link className="source-link" href="/cheese-cost-calculator">
             cheese cost calculator
           </Link>

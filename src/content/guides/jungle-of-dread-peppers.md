@@ -2,7 +2,7 @@ Plant two seeds in a [Plant Pot](/items/plant-pot-craft-item) to grow peppers fo
 
 ## Where the seeds come from
 
-Each seed color comes from one of the Tribal Isles areas. The mice below drop their seed on every catch, in MHCT records:
+In MHCT records, these mice drop their seed on every catch:
 
 | Seed | Where | Mice |
 | --- | --- | --- |
@@ -12,7 +12,7 @@ Each seed color comes from one of the Tribal Isles areas. The mice below drop th
 
 [Balack the Banished](/mice/balack-the-banished) in [Balack's Cove](/locations/balacks-cove) drops each color about a quarter of the time. Plant Pots cost 900 gold in every Tribal Isles shop, the Jungle of Dread's included.
 
-Catching the Guardian, Defender, and Protector also unlocks the Havarti recipes, so you'll have the seeds and the recipes from the same hunts.
+Catching the Guardian, Defender, and Protector also unlocks the Havarti recipes.
 
 ## Seed combinations and target mice
 
@@ -33,7 +33,7 @@ Every one of these mice drops [Fire Salt](/items/fire-salt-craft-item), and each
 
 ## Shadow setup
 
-The Havarti mice have 12,000 to 14,300 power, and Shadow is 200% effective against all six. You need the Hero title to travel here. The [Dreaded Charm](/items/dreaded-trinket) adds a 300% power bonus in the Jungle of Dread. With it, the Clockapult of Time catches about two thirds of these mice instead of about two fifths. These catch rates are from the [catch rate estimator](/catch-rate-estimator?location=jungle_of_dread&cheese=spicy_havarti_cheese) for the six target mice:
+The Havarti mice have 12,000 to 14,300 power, and Shadow is 200% effective against all six. You need the Hero title to travel here. The [Dreaded Charm](/items/dreaded-trinket) adds a 300% power bonus in the Jungle of Dread. Catch rates against the six target mice, from the [catch rate estimator](/catch-rate-estimator?location=jungle_of_dread&cheese=spicy_havarti_cheese):
 
 | Weapon | Base | Charm | Power | Luck | Catch rate |
 | --- | --- | --- | ---: | ---: | ---: |
@@ -42,7 +42,7 @@ The Havarti mice have 12,000 to 14,300 power, and Shadow is 200% effective again
 | [Interdimensional Crossbow](/items/wolfsbane-weapon) | [Overgrown Ember Stone Base](/items/queso-canyon-base) | None | 6,188 | 30 | 60–64% |
 | Clockapult of Time | Aqua Base | Dreaded Charm | 12,013 | 18 | 66–70% |
 
-Dreaded Charms come from Tribal Isles Treasure Chests, the Jungle of Dread Champion Kit, and rare drops elsewhere. The Limited Edition [Dreaded Totem Trap](/items/dreaded-totem-weapon) gets 8,500 more power here, so use it if you have one.
+Dreaded Charms come from Tribal Isles Treasure Chests, the Jungle of Dread Champion Kit, and rare drops elsewhere. The limited-edition [Dreaded Totem Trap](/items/dreaded-totem-weapon) gets 8,500 more power here, so use it if you have one.
 
 The minlucks in the seed table are around 60, more luck than any of these traps have, so power decides most catches here. Check your own setup in the [catch rate estimator](/catch-rate-estimator?location=jungle_of_dread) or compare power types on the [minlucks](/minlucks) page.
 

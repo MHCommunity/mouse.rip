@@ -19,9 +19,9 @@ An older [upgrade order chart](https://imgur.com/a/sv6Z1lB) shows the same order
 - [Re's sim](https://docs.google.com/spreadsheets/d/1CxF0BZyUSsfQPNjwgBRNUziWBQUo9PQzTQr1WjlbIKw/edit?usp=sharing)
 - [Aaron's sim](https://docs.google.com/spreadsheets/d/1ntN6GWsSR6Hq5EUDqHzrT-QBGCDo7_BCKzSdS_R8duA/edit#gid=61828636)
 
-> These simulators **only work in Google Sheets, not Excel.** (If you see Shade 5 on the first run, the sheet did not load correctly.)
+> Re's and Aaron's sims **only work in Google Sheets, not Excel.** (If you see Shade 5 on the first run, the sheet did not load correctly.)
 
-The mouse.rip simulator takes the same inputs as Re's sim below: Steps and Hunts left for a run in progress, your Speed, Sync, and Siphon levels, the augmentations, Champion's Fire on every hunt or only on Eclipse floors, and a retreat floor. Enter one power and luck for every floor, and another for the Eclipse if you change setups for it. Its "Chance by Eclipse" table has the same Exactly and At least columns.
+The mouse.rip simulator takes the same inputs as Re's sim below, and its "Chance by Eclipse" table has the same Exactly and At least columns.
 
 ## How to use Re's Valour Rift Simulator
 

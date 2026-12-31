@@ -74,7 +74,7 @@ export function golemPlannerMarkdown(): string {
       `A golem takes ${GOLEM.heads} Snow Golem Head, ${GOLEM.torsos} Snow Golem Torso, and ${GOLEM.limbs} Snow Golem Limbs. Send it to any location outside the event you can travel to. It comes back after ${GOLEM.hunts} hunts; each Festive Jingle Bell takes one hunt off.`,
       'A golem gives Hailstone, Reinforced Ice Shards, and the bonus items for its level, plus one slot of the location’s Area Loot per level.',
       `A Magical Holiday Hat adds ${GOLEM.hatSlots} slots from the hat list and a scarf adds ${GOLEM.scarfSlots} from the scarf list. A Lucky Golden Shield adds ${GOLEM.shieldGildedCharms} Gilded Charms.`,
-      'Each slot gives one entry from its list. A list with one entry gives it every time. MHWiki publishes no odds for lists with several entries; the rarity labels are the in-game loot preview as recorded in 2024, and entries added since have none.',
+      'Each slot gives one entry from its list. A list with one entry gives it every time. MHWiki publishes no odds for lists with several entries. Rarity labels are the game’s 2024 loot preview; newer entries have none.',
       `Claiming a golem gives ${GOLEM.auraHours} hours of Winter Aura, or ${GOLEM.hatAuraHours} if it wore a hat.`,
       `A golem keeps every level bonus below its level, so a level 10 golem gives ${rewardText(levelBonus(10))}.`,
       `Golem Workshop forges (2025 rules): a head or torso takes ${FORGE.head} units of progress and a limb ${FORGE.limb}. Each running forge uses ${FORGE.cinnamonPerHunt} Compressed Cinnamon and makes 1 unit a hunt, or ${FORGE.festiveSpiritProgress} with Festive Spirit.`,

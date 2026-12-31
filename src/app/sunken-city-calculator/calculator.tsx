@@ -488,12 +488,7 @@ function Calculator({
 function Headline({ result, problem }: { result: Dive | undefined; problem: string | undefined }) {
   if (problem || !result) return <p>{problem}</p>;
   if (result.endless) {
-    return (
-      <p>
-        More Oxygen Canisters come in than the dive uses, so it doesn’t run out. Use the Return button when you want to
-        stop.
-      </p>
-    );
+    return <p>More Oxygen Canisters come in than the dive uses, so it doesn’t run out.</p>;
   }
   return (
     <>
@@ -692,9 +687,9 @@ function Notes() {
         Sand Dollar when a mouse drops some.
       </p>
       <p className={noteClasses}>
-        Zones are drawn at random, each a multiple of {ZONE_STEP} m long. The game doesn’t say how often each zone comes
-        up, so the estimate counts every zone open at a depth as equally common. Each hunt that attracts a mouse uses a
-        piece of cheese, and mice can steal more on a miss.
+        Zones are drawn at random, each a multiple of {ZONE_STEP} m long, and the estimate assumes every zone open at a
+        depth is equally common. Each hunt that attracts a mouse uses a piece of cheese, and mice can steal more on a
+        miss.
       </p>
       <p className={noteClasses}>
         Rules from <PageLink href="https://mhwiki.hitgrab.com/wiki/index.php/Sunken_City">MHWiki</PageLink>. Attraction

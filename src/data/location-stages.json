@@ -28,7 +28,7 @@
       {
         "stage": "Low Tide",
         "changes": "timer",
-        "note": "The tide is out. Tides rise and fall on a fixed timer."
+        "note": "Tides rise and fall on a fixed timer."
       },
       {
         "stage": "Medium Tide",
@@ -37,8 +37,7 @@
       },
       {
         "stage": "High Tide",
-        "changes": "timer",
-        "note": "The tide is in."
+        "changes": "timer"
       }
     ]
   },
@@ -150,8 +149,7 @@
       {
         "stage": "Gearworks",
         "group": "Gearworks",
-        "changes": "choice",
-        "note": "The Gearworks chamber."
+        "changes": "choice"
       },
       {
         "stage": "Gearworks (Paladin's Bane)",
@@ -168,8 +166,7 @@
       {
         "stage": "Ancient Lab",
         "group": "Ancient Lab",
-        "changes": "choice",
-        "note": "The Ancient Lab chamber."
+        "changes": "choice"
       },
       {
         "stage": "Ancient Lab (Pursued)",
@@ -192,8 +189,7 @@
       {
         "stage": "Runic Laboratory",
         "group": "Runic Laboratory",
-        "changes": "choice",
-        "note": "The Runic Laboratory chamber."
+        "changes": "choice"
       },
       {
         "stage": "Runic Laboratory (Paladin's Bane)",
@@ -204,8 +200,7 @@
       {
         "stage": "Lucky Tower",
         "group": "Lucky Tower",
-        "changes": "choice",
-        "note": "The Lucky Tower chamber."
+        "changes": "choice"
       },
       {
         "stage": "Lucky Tower (Paladin's Bane)",
@@ -216,8 +211,7 @@
       {
         "stage": "Hidden Treasury",
         "group": "Hidden Treasury",
-        "changes": "choice",
-        "note": "The Hidden Treasury chamber."
+        "changes": "choice"
       },
       {
         "stage": "Hidden Treasury (Paladin's Bane)",
@@ -288,8 +282,7 @@
       {
         "stage": "Timewarp",
         "group": "Timewarp",
-        "changes": "choice",
-        "note": "The Timewarp Chamber."
+        "changes": "choice"
       },
       {
         "stage": "Timewarp (Pursued)",
@@ -312,8 +305,7 @@
       {
         "stage": "Acolyte",
         "group": "Acolyte",
-        "changes": "choice",
-        "note": "The Acolyte Chamber."
+        "changes": "choice"
       },
       {
         "stage": "Acolyte (Paladin's Bane)",
@@ -444,33 +436,27 @@
       },
       {
         "stage": "Writing Romance",
-        "changes": "choice",
-        "note": "Writing a Romance chapter."
+        "changes": "choice"
       },
       {
         "stage": "Writing Adventure",
-        "changes": "choice",
-        "note": "Writing an Adventure chapter."
+        "changes": "choice"
       },
       {
         "stage": "Writing Comedy",
-        "changes": "choice",
-        "note": "Writing a Comedy chapter."
+        "changes": "choice"
       },
       {
         "stage": "Writing Tragedy",
-        "changes": "choice",
-        "note": "Writing a Tragedy chapter."
+        "changes": "choice"
       },
       {
         "stage": "Writing Suspense",
-        "changes": "choice",
-        "note": "Writing a Suspense chapter."
+        "changes": "choice"
       },
       {
         "stage": "Writing Fantasy",
-        "changes": "choice",
-        "note": "Writing a Fantasy chapter."
+        "changes": "choice"
       },
       {
         "stage": "Postscript",
@@ -567,27 +553,27 @@
     "groups": [
       {
         "name": "Morsel zones",
-        "note": "Rapids zones whose main loot is Morsels. Sparse, Common, and Abundant say how much drops."
+        "note": "Rapids zones whose main loot is Morsels."
       },
       {
         "name": "Halophyte zones",
-        "note": "Rapids zones whose main loot is Halophytes. Sparse, Common, and Abundant say how much drops."
+        "note": "Rapids zones whose main loot is Halophytes."
       },
       {
         "name": "Algae zones",
-        "note": "Rapids zones whose main loot is Algae. Sparse, Common, and Abundant say how much drops."
+        "note": "Rapids zones whose main loot is Algae."
       },
       {
         "name": "Coral zones",
-        "note": "Rapids zones whose main loot is Coral. Sparse, Common, and Abundant say how much drops."
+        "note": "Rapids zones whose main loot is Coral."
       },
       {
         "name": "Shell zones",
-        "note": "Rapids zones whose main loot is Seashells. Sparse, Common, and Abundant say how much drops."
+        "note": "Rapids zones whose main loot is Seashells."
       },
       {
         "name": "Plot Hook zones",
-        "note": "Rapids zones whose main loot is Plot Hooks. Sparse, Common, and Abundant say how much drops."
+        "note": "Rapids zones whose main loot is Plot Hooks."
       },
       {
         "name": "Within the Waterfall",
@@ -638,18 +624,15 @@
     "stages": [
       {
         "stage": "Wave 1",
-        "changes": "progress",
-        "note": "The first wave of the warpath."
+        "changes": "progress"
       },
       {
         "stage": "Wave 2",
-        "changes": "progress",
-        "note": "The second wave."
+        "changes": "progress"
       },
       {
         "stage": "Wave 3",
-        "changes": "progress",
-        "note": "The third wave."
+        "changes": "progress"
       },
       {
         "stage": "Wave 4",

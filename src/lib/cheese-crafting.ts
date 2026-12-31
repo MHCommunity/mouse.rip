@@ -423,8 +423,8 @@ const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1
 /** The whole guide, as written to src/content/guides/cheese-crafting.md. */
 export function cheeseCraftingMarkdown(sections: Section[] = cheeseSections()): string {
   const intro = [
-    'Most areas past the Meadow want their own cheese. Each entry below says where to hunt with a cheese, where to buy it, how to craft it, and which potions make it or turn it into another cheese. Potion amounts are for the lowest title that can use the potion, with the most you can get at a higher title in parentheses. The potions that turn standard cheese into an area’s cheese are listed under that area’s cheese.',
-    'The [crafting planner](/reference/crafting) adds up every ingredient for a batch. [Where the ingredients come from](#where-the-ingredients-come-from) lists the shops and mice for each ingredient and potion. Drop rates come from [MHCT](https://www.mhct.win) records.',
+    'Most areas past the Meadow need their own cheese. Potion amounts are for the lowest title that can use the potion, with the most you can get at a higher title in parentheses. The potions that turn standard cheese into an area’s cheese are listed under that area’s cheese.',
+    'The [crafting planner](/reference/crafting) adds up every ingredient for a batch. Drop rates come from [MHCT](https://www.mhct.win) records.',
   ];
   const body = sections.map(
     (section) => '## ' + section.name + '\n\n' + section.cheeses.map(cheeseMarkdown).join('\n\n'),

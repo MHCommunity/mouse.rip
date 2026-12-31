@@ -600,8 +600,8 @@ function WhereToHunt({
         </Toggle>
       </div>
       <p className={clsx(hintClasses, 'mt-2')}>
-        Catches per 100 hunts of mice short of the target crown, with the weapon from your list that catches the most of
-        them. The mice column shows each mouse’s catches per 100 hunts.
+        Catches per 100 hunts count only mice short of the target crown. The number after each mouse is its own catches
+        per 100 hunts.
       </p>
       <TableRegion label="Where to hunt" className="mt-4">
         <table className="min-w-full divide-y divide-zinc-200 dark:divide-zinc-800">

@@ -333,7 +333,7 @@ export function mechanicsSections(raw: RawCatchRateData): MechanicsSection[] {
       blocks: [
         {
           kind: 'p',
-          text: 'These bonuses come from items in your inventory or from events, not from your trap. The catch rate estimator has a box for each. The Folklore Motif-Index codexes, one power and one luck volume for each power type, add 20% power bonus or 5 luck while a trap of that type is armed.',
+          text: 'These bonuses come from items in your inventory or from events, not from your trap. The Folklore Motif-Index codexes, one power and one luck volume for each power type, add 20% power bonus or 5 luck while a trap of that type is armed.',
         },
         { kind: 'table', head: ['Bonus', 'Luck', 'Power bonus', 'Applies'], numeric: [1, 2], rows: auraRows },
       ],

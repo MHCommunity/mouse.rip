@@ -349,8 +349,7 @@ export function MapPlanner({
           </summary>
           <div className="space-y-3 border-t border-zinc-100 px-4 pt-3 pb-4 dark:border-zinc-800">
             <p className="text-sm text-zinc-600 dark:text-zinc-400">
-              With your trap, each hunting spot counts the chance a hunt catches each mouse instead of only attracting
-              it, so spots where your trap misses rank lower.
+              Spots are ranked by the chance your trap catches each mouse, so spots where it misses rank lower.
             </p>
             {catalog ? (
               <>

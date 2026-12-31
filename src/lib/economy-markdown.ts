@@ -42,11 +42,11 @@ export function cheeseCostMarkdown(data: EconomyData = getBaitEconomy()): string
       ];
     });
   return join(
-    'What one piece of each MouseHunt cheese costs in gold, through its whole crafting chain: shops, recipes, and potions, picking the cheapest way for each ingredient. Ingredients with no gold price (drops, chests, and event items) are listed and left out of the total. This table uses shop prices only. The calculator page adds Markethunt prices for tradable ingredients and shows the total in SUPER|brie+.',
+    'What one piece of each MouseHunt cheese costs in gold through its whole crafting chain of shops, recipes, and potions, taking the cheapest way for each ingredient. Ingredients with no gold price (drops, chests, and event items) are listed and left out of the total. The calculator page adds Markethunt prices for tradable ingredients and shows the total in SUPER|brie+.',
     '[Open the calculator](/cheese-cost-calculator). Its address takes `cheese` (an item type such as `runic_cheese`), `quantity`, `title` (a title id such as `baron_baroness`, for potions that make more pieces at higher titles), and `free` (item types to count as free, separated by commas).',
     '## Cheapest way at shop prices\n\n' +
       table(['Cheese', 'Gold a piece', 'Cheapest way', 'Also needs (no gold price)'], rows),
-    'Shop prices come from the game. Marketplace prices: [Markethunt](https://markethunt.win).',
+    'Marketplace prices come from [Markethunt](https://markethunt.win).',
   );
 }
 

@@ -185,8 +185,8 @@ export function CheeseCostCalculator({
             <Shopping totals={totals} data={data} />
             <Alternatives type={item.type} data={data} costs={costs} title={query.title} prices={prices} />
             <p className={hintClasses}>
-              Shop prices come from the game. Marketplace prices are Markethunt’s latest, without the listing fee.
-              Recipes make whole batches, so you may make a few pieces more than you need.
+              Marketplace prices leave out the listing fee. Recipes make whole batches, so you may make a few pieces
+              more than you need.
             </p>
           </div>
         )}

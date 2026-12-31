@@ -16,7 +16,7 @@ export default function CrownPlannerPage() {
       <PageHeader
         {...pageIcons['/crown-planner']}
         title="Crown planner"
-        description="Paste your catch counts and your trap to find the mice closest to a King’s Crown and the spots that catch the most mice you still need."
+        description="The mice closest to a King’s Crown, and the spots where your trap catches the most mice you still need."
       />
       <CrownPlanner />
       <footer className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-(--muted)">

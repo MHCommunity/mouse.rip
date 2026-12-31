@@ -209,9 +209,7 @@ function M400Locations({ entries }: { entries: ReturnType<typeof m400Locations> 
   return (
     <section>
       <SectionHeading id="m400-locations">Where an M400 assignment can send you</SectionHeading>
-      <p className="mt-2 max-w-prose text-sm/6 text-(--muted)">
-        Your assignment picks one of these locations. Where mice are listed, they carry the intel there.
-      </p>
+      <p className="mt-2 max-w-prose text-sm/6 text-(--muted)">Where mice are listed, they carry the intel there.</p>
       <ul className="mt-3 grid gap-x-8 sm:grid-cols-2">
         {entries.map((entry) => (
           <li key={entry.environment} className="border-t border-(--line) py-2 text-sm/6">

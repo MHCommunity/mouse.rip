@@ -72,7 +72,7 @@ export function WisdomPlaces({
       <SectionHeading id="wisdom-places-heading">Where to earn wisdom</SectionHeading>
       <p className="mt-1 max-w-prose text-sm text-zinc-600 dark:text-zinc-400">
         The {formatNumber(open.length)} locations open at your title, ranked by the wisdom one hunt earns with your
-        trap: each mouse’s attraction rate times your catch rate times its wisdom, added up.
+        trap.
       </p>
       <div className={clsx(styles.split, 'mt-4')}>
         <div
@@ -140,8 +140,8 @@ export function WisdomPlaces({
                 </button>
               )}
               <p className="mt-3 text-xs text-zinc-600 dark:text-zinc-400">
-                Each location shows its best stage and cheese for your trap. Rates come from MHCT and MH-Tools records,
-                and hunts with fewer than 250 records are left out. Bonuses that add wisdom are not counted.
+                Each location shows its best stage and cheese for your trap. Rates come from MHCT and MH-Tools records;
+                setups with fewer than 250 recorded hunts are left out. Wisdom bonuses aren’t counted.
               </p>
             </>
           )}

@@ -6,7 +6,7 @@
 4. Save 100 Fabled Fertilizer for a Tall Vine to the Great Hall Floor, where the mice drop [Golden Goose Eggs](/items/golden-goose-egg-stat-item) and the [Mythical Giant King](/mice/mythical-giant-king) waits at the end.
 5. Spend the eggs on [Golden Geese](/items/golden-goose-stat-item) for the [Legendary KingBot](/items/legendary-kingbot-weapon) and the [Infinite Dark Magic Mirrors Trap](/items/infinite-dark-magic-mirror-weapon).
 
-The [Bountiful Beanstalk calculator](/bountiful-beanstalk-calculator) works out a zone or a castle run from your trap: the hunts it takes, the rooms before the giant wakes, the loot and cheese, and the trips to a Tall Vine.
+The [Bountiful Beanstalk calculator](/bountiful-beanstalk-calculator) works out the hunts, loot, and cheese for a zone or a castle run with your trap.
 
 ## Getting in
 
@@ -95,8 +95,6 @@ Every Beanster cheese comes from the Bountiful Beanstalk Cheese Shoppe. Each rec
 Leaping Lavish moves 5 steps a hunt, so a room takes 4 hunts instead of 20. It makes the same noise whether you catch or miss. It doesn't leap during the Giant Chase.
 
 ## A route through the Beanstalk
-
-This follows the Viceroy section of the [Rank Progression Guide](/guides/rank-progression).
 
 1. *(Optional)* Join Bountiful Beanstalk maps, and collect or buy Beanster Cheese. Collect beans in Ultimate zones once you have the Golden Quill and Charming PrinceBot. Extreme zones are fine for your first few runs.
 2. Catch Vinneus at least once for your first Fabled Fertilizer.

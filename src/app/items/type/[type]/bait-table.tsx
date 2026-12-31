@@ -81,7 +81,7 @@ export function BaitTable({ rows }: { rows: BaitRow[] }) {
             onClick={() => update({ query: '', show: 'all' })}
             className="min-h-9 px-1 font-medium text-(--plum) underline underline-offset-2"
           >
-            Clear the filters
+            Clear filters
           </button>
         )}
       </div>

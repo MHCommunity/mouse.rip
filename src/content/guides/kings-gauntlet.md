@@ -9,15 +9,15 @@ To get in, you need the Hero title and the [King's Gauntlet Floorplan](/items/ga
 
 ## Traps for each tier
 
-Each tier's table has a minluck column for the power type that tier wants. Once your trap's luck reaches a mouse's minluck, you catch it every time it visits, whatever your power. The Gauntlet's mice have low minlucks, so luck matters more here than power.
+Once your trap's luck reaches a mouse's minluck, you catch it every time it visits, whatever your power. The Gauntlet's mice have low minlucks, so luck matters more here than power.
 
-The suggested traps below are the ones a Hero can own, from the [trap progression guide](/guides/trap-progression). Stronger traps of the same power type work better, and the [catch rate estimator](/catch-rate-estimator?location=kings_gauntlet) shows your own odds. The Valour Rift's Codex of Valour pages also help here: the Puppetry, Melee, Magic, Noble, Dusty, and Eclipse Pages each add a 5% power bonus to Physical, Tactical, Shadow, Arcane, Hydro, and Forgotten traps, and the Thievery and Bard Pages add 1 luck to Physical and Tactical traps.
+The suggested traps below are ones a Hero can own, from the [trap progression guide](/guides/trap-progression). The [catch rate estimator](/catch-rate-estimator?location=kings_gauntlet) shows your own odds. The Valour Rift's Codex of Valour pages also help here: the Puppetry, Melee, Magic, Noble, Dusty, and Eclipse Pages each add a 5% power bonus to Physical, Tactical, Shadow, Arcane, Hydro, and Forgotten traps, and the Thievery and Bard Pages add 1 luck to Physical and Tactical traps.
 
 ## Tier 1: Puppet (Physical or Tactical)
 
 Gauntlet Potion Tier 2 (about 0.22 drops per hunt)
 
-Physical and Tactical both work, at a quarter of the minluck of other types. An [Enraged RhinoBot](/items/enraged-rhinobot-weapon) (6,000 power, 20 luck) catches every mouse here on its own luck. A [Horrific Venus Mouse Trap](/items/horrific-venus-mouse-trap-weapon) (3,400 power, 16 luck) does too.
+Physical and Tactical both work, at a quarter of the minluck of other types. An [Enraged RhinoBot](/items/enraged-rhinobot-weapon) (6,000 power, 20 luck) or [Horrific Venus Mouse Trap](/items/horrific-venus-mouse-trap-weapon) (3,400 power, 16 luck) catches every mouse here on its own luck.
 
 | Mouse | Points | Gold | Frequency | Physical minluck |
 | --- | --- | --- | --- | ---: |

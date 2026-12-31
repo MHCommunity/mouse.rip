@@ -81,7 +81,7 @@ So the cycle is: dive for materials, craft Fishy Fromage, hunt it docked for a l
 
 ## The mice
 
-All the dive mice are Hydro, and their minlucks rise with depth. Most are between 34 and 75.
+Dive mice minlucks rise with depth. Most are between 34 and 75.
 
 | Zone | Mice (minluck) |
 | --- | --- |
@@ -124,7 +124,7 @@ Tritus is in the Monster Trench, a Danger zone you only reach after 10,000 meter
 
 ## Traps and setup
 
-Only Hydro works here. Check your setup in the [catch rate estimator](/catch-rate-estimator) and on the [minlucks](/minlucks) page.
+Check your setup in the [catch rate estimator](/catch-rate-estimator) and on the [minlucks](/minlucks) page.
 
 | Trap | Power | Power bonus | Luck | Where |
 | --- | --- | --- | --- | --- |
@@ -136,7 +136,7 @@ Only Hydro works here. Check your setup in the [catch rate estimator](/catch-rat
 | [Queso Fount Trap](/items/geyser-hydro-weapon) | 11,000 | 30% | 25 | [Queso Geyser](/guides/queso-canyon) |
 | [Chrome School of Sharks Trap](/items/chrome-school-of-sharks-weapon) | 12,500 | 25% | 32 | The School of Sharks Trap and a Chrome School of Sharks Upgrade Kit |
 
-Most dive mice need 75 luck or less. The Danger zones and the Lair of the Ancients, with minlucks up to 186, are where a stronger trap matters most.
+The Danger zones and the Lair of the Ancients, with minlucks up to 186, are where a stronger trap matters most.
 
 The [Trap & Base Progression Guide](/guides/trap-progression) treats the shark traps as optional, since the Queso Fount Trap from the Queso Geyser is stronger than the School of Sharks for less and works in more places. The rank guide still lists the Chrome School of Sharks Trap among the traps to buy at Archduke.
 
@@ -176,4 +176,4 @@ The [Sunken City Scroll Case](/items/sunken-city-scroll-case-convertible) costs 
 
 ---
 
-*Mechanics from MHWiki's [Sunken City](https://mhwiki.hitgrab.com/wiki/index.php/Sunken_City) page and the game's item descriptions. Minlucks, attraction rates, and loot come from the same game and MHCT data as the site's mouse and location pages. Strategy follows the [Baron to Viceroy Progression Guide](/guides/rank-progression) and the [Trap & Base Progression Guide](/guides/trap-progression).*
+*Mechanics from MHWiki's [Sunken City](https://mhwiki.hitgrab.com/wiki/index.php/Sunken_City) page and the game's item descriptions. Minlucks, attraction rates, and loot are from the game and MHCT data. Strategy follows the [Baron to Viceroy Progression Guide](/guides/rank-progression) and the [Trap & Base Progression Guide](/guides/trap-progression).*

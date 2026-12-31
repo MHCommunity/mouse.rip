@@ -21,8 +21,6 @@ Each area has the same shops, and every shop sells the area's traps and the [Fol
 
 ## What each area makes
 
-The three areas feed each other. Most of what you collect pays for cheese in Table of Contents or for upgrades.
-
 | Area | Power type | Currency for upgrades | What it makes for Table of Contents |
 | --- | --- | --- | --- |
 | Foreword Farm | Tactical | [Crop Coin](/items/crop-coin-stat-item) | [Parable Papyrus](/items/parable-papyrus-stat-item) |
@@ -162,11 +160,7 @@ When you aren't writing, standard cheese attracts the Folklore Authors, who drop
 
 At 4,000 words you reach the Encyclopedia, and the [Mythweaver](/mice/mythweaver) starts to show up. Each Mythweaver catch adds 2 hunts to the book, so a strong Forgotten trap can keep writing volumes.
 
-Condensed Creativity doubles the words from each catch. The Silver, Golden, and Rainbow Quill upgrades add 25%, 50%, and 75% more.
-
 ### The cheeses
-
-All three are crafted from equal amounts of Curd, Papyrus, and Ink:
 
 | Cheese | Per cheese | With Magic Essence (makes 2) |
 | --- | --- | --- |
@@ -219,7 +213,7 @@ The Rainbow Quill needs the Silver and Golden Quills first. It also helps in the
 
 ## Traps for the first three areas
 
-Each area takes one power type. Use the [catch rate estimator](/catch-rate-estimator) to check a setup, and [minlucks](/minlucks) to see what luck guarantees each catch.
+Use the [catch rate estimator](/catch-rate-estimator) to check a setup, and [minlucks](/minlucks) to see what luck guarantees each catch.
 
 ### Tactical (Foreword Farm)
 
@@ -259,7 +253,7 @@ Finishing it unlocks the [Tale of the Bountiful Beanstalk](/items/bountiful-bean
 
 ## The Viceroy areas
 
-Each later area opens with a map piece from the area before it, and each one adds a new power type. The table shows how you get in and what the area is for.
+All of them need the Viceroy title, and each opens with a map piece from the area before it.
 
 | Area | Power type | Map piece | Where to get it |
 | --- | --- | --- | --- |
@@ -267,8 +261,6 @@ Each later area opens with a map piece from the area before it, and each one add
 | [School of Sorcery](/locations/school-of-sorcery) | Arcane and Shadow | [Tale of the Sorcerer's Apprentice](/items/school-of-sorcery-map-piece) | Bountiful Beanstalk Cartographer (1,000,000 gold and 1,000 Golden Goose Eggs, after *Slay the Mythical Giant King*), or from the M1000 |
 | [Draconic Depths](/locations/draconic-depths) | Draconic | [Tale of the First Dragons](/items/draconic-depths-map-piece) | School of Sorcery Cartographer (1,000,000 gold and 1,000 Sorcerer's Sapphire, after *Become a Master Sorcerer*) |
 | [Afterword Acres](/locations/afterword-acres), [Epilogue Falls](/locations/epilogue-falls), and [Conclusion Cliffs](/locations/conclusion-cliffs) | Tactical, Hydro, and Law | [Mythweaver's Guide to World Domination](/items/folklore-forest-finale-map-piece) | Draconic Depths Cartographer (1,000,000 gold and 2,000 Dragon's Breath Opal, after *Vanquish the Mythical Dragon Emperor*) |
-
-All of them need the Viceroy title. Bountiful Beanstalk has [its own guide](/guides/bountiful-beanstalk).
 
 ### School of Sorcery
 

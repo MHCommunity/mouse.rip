@@ -19,8 +19,6 @@ Arming more than one Rift piece (weapon, base, or charm) turns on a set bonus. T
 
 Rift charms for the set include every charm with "Rift" in its name, plus the Cherry, Gnarled, Stagnant, Enerchi, Super Enerchi, and Timesplit Charms. The [Living Base](/items/living-base) isn't a Rift base, so it doesn't count. The [Codex of Valour](/items/codex-of-valour-stat-item), from the Valour Rift adventure, adds another 5% power bonus while a Rift trap is armed. The [catch rate estimator](/catch-rate-estimator) counts your Rift pieces and the Codex for you.
 
-The Codex costs 100,000 gold and 1 [Clockwork Cog](/items/rift-clockwork-cog-stat-item) in the Bristle Woods Rift shop, and the shop only sells it once you own the Null Gauntlet. Buy it on your first trip there.
-
 ## Getting into the Rift
 
 All six areas use the same map piece, the [Rift Detector](/items/rift-detector-map-piece). The [Living Garden](/locations/living-garden) Cartographer sells it for 120,000 gold and 5 [Dol Essence](/items/essence-d-crafting-item). [Living Garden mice](/guides/sandtail-desert#essence) drop [Aleth Essence](/items/essence-a-crafting-item), and you craft 3 Aleth into 1 Ber, 3 Ber into 1 Cynd, and 3 Cynd into 1 Dol, using an [Essence Prism](/items/essence-prism-crafting-item) (500 gold) for each craft. The [Essence calculator](/essence-calculator) works out how much you need.
@@ -148,17 +146,17 @@ The Rift Blossom Branch upgrades the Enerchi Induction Base into the [Attuned En
 
 ## Bristle Woods Rift
 
-Bristle Woods Rift has its own guide: the [Bristle Woods Rift Guide](/guides/bristle-woods-rift) covers the chambers, the Ancient and Runic String Cheese, the Timesplit Obelisk, and the [Absolute Acolyte](/mice/rift-acolyte). The [Bristle Woods sand calculator](/bristle-woods-sand-calculator) works out the Acolyte chamber.
+The [Bristle Woods Rift Guide](/guides/bristle-woods-rift) covers the chambers, the Ancient and Runic String Cheese, the Timesplit Obelisk, and the [Absolute Acolyte](/mice/rift-acolyte). The [Bristle Woods sand calculator](/bristle-woods-sand-calculator) works out the Acolyte chamber.
 
-For your Rift gear, this is where you buy:
+Rift gear sold here:
 
-- the [Riftstalker Codex](/items/rift-luck-codex-stat-item): 100,000 gold and 1 Clockwork Cog
+- the [Riftstalker Codex](/items/rift-luck-codex-stat-item): 100,000 gold and 1 [Clockwork Cog](/items/rift-clockwork-cog-stat-item). Buy it on your first trip.
 - the [Clockwork Base](/items/clockwork-base): 8,400,000 gold, 25 Clockwork Cogs, and 1 Timesplit Rune, after the Fissure Base
 - the [Timesplit Dissonance Trap](/items/temporal-dissonance-weapon): 36,400,000 gold, 50 Clockwork Cogs, and 10 Timesplit Runes
 - the [Rift Chronometer](/items/rift-chronometer-stat-item): 200,000 gold, 1 Raw Rift Crystal, 1 Battery Fragment, and 100 Tiny Sprockets
 - Rift Luck, Super Luck, Antiskele, Realm Ripper, and Timesplit Charms
 
-The Codex, Chronometer, and charms all need the Null Gauntlet. Timesplit Runes are also sold here for 50 Clockwork Cogs and 50,000 gold each. Keep a Raw Rift Crystal for the Chronometer: the Goliath Field Mouse drops one almost every catch, so go back to Gnawnia Rift if you spent yours.
+Timesplit Runes are also sold here for 50 Clockwork Cogs and 50,000 gold each. Keep a Raw Rift Crystal for the Chronometer: the Goliath Field Mouse drops one almost every catch, so go back to Gnawnia Rift if you spent yours.
 
 ## Valour Rift
 

@@ -393,18 +393,10 @@ const GUIDE_KEYWORDS: Record<string, string> = {
   'sandtail-desert-guide':
     'lg living garden twisted garden tg lost city lc cursed city cc sand dunes sd sand crypts twisted carmine essence pouring salt',
   'bountiful-beanstalk-guide': 'bb beanstalk castle in the clouds giant beanster magic bean tall vine kingbot',
-  'great-winter-hunt-guide': 'gwh golems frost king captain crook winter sky raid pecan pecorino',
   'treasure-maps-guide':
     'treasure map maps scroll case map dust rare map dust dusting leech snipe relic hunter map chest slayer map chrome map rainbow map',
   'cheese-crafting-guide':
     'cheese recipe craft cheese potion cheese potion how to make cheese rumble checkmate runic ancient gnarled havarti fusion fondue beanster',
-  'halloween-guide': 'hween gloomy greenwood baba gaga evil extract cauldron',
-  'birthday-guide': 'super brie factory sb factory vincent coggy colby bday',
-  'lunar-new-year-guide': 'lny lantern dumpling nian gao’da',
-  'spring-egg-hunt-guide': 'seh chocolatonium eggscavator eggs',
-  'kings-giveaway-guide': 'kg prize mice mystery prize pack king’s vault',
-  'valentines-guide': 'cupid romeo juliyes gilded cheese',
-  'treasure-map-mega-party-guide': 'tmmp map party double map slots',
 };
 
 /** Extra words for pages whose records are built from other lists. */

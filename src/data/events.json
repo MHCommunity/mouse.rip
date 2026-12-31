@@ -11,7 +11,7 @@
     "shops": ["winter_hunt_grove", "winter_hunt_workshop", "winter_hunt_fortress", "winter_hunt_sky_raid"],
     "maps": ["Naughty", "Nice "],
     "guideTerms": ["Great Winter Hunt"],
-    "links": [{"name": "Great Winter Hunt guide", "href": "/guides/great-winter-hunt"}, {"name": "Golem planner", "href": "/golem-planner"}],
+    "links": [{"name": "Golem planner", "href": "/golem-planner"}],
     "description": "A yearly winter event from early December into January. In 2026 it has four areas in the Great Winter Taiga, open from Recruit rank. Hunters build Snow Golems and send them to other locations for loot. The Hailstone they bring back smashes the Ice Fortress shield, and the Frost King drops the Cerulean Frost Globe Cannonball that hunters fire at Captain Crook’s ship in Winter Sky Raid.",
     "wiki": "Great Winter Hunt",
     "years": [
@@ -47,7 +47,7 @@
     "maps": ["New Year's Party"],
     "guideTerms": ["New Year's"],
     "partOf": ["great_winter_hunt", "lunar_new_year"],
-    "description": "New Year mice join the Great Winter Hunt near its end (from 29 December in 2026) and have also appeared during Lunar New Year. MHWiki lists them with the Great Winter Hunt, not as an event of their own.",
+    "description": "New Year mice join the Great Winter Hunt near its end (from 29 December in 2026) and have also appeared during Lunar New Year.",
     "wiki": "New Year's",
     "years": [
       {"year": 2026, "name": "Great Winter Hunt 2026", "wiki": "Great Winter Hunt 2026", "start": "2026-12-29", "end": "2027-01-05", "closes": "2027-01-12"}
@@ -64,7 +64,6 @@
     "shops": [],
     "maps": ["Lunar", "Lantern Lighter"],
     "guideTerms": ["Lunar New Year"],
-    "links": [{"name": "Lunar New Year guide", "href": "/guides/lunar-new-year"}],
     "description": "A yearly event for the Lunar New Year holiday, in January or February. In some years it ran together with Valentine’s Day.",
     "wiki": "Lunar New Year",
     "years": [
@@ -99,8 +98,7 @@
     "maps": ["Valentine's"],
     "guideTerms": ["Valentine's Day"],
     "retired": true,
-    "links": [{"name": "Valentine's mice guide", "href": "/guides/valentines"}],
-    "description": "An event around 14 February, sometimes run together with Lunar New Year. MHWiki lists it as retired, and its mice, such as Cupid Mouse, moved to other mouse groups.",
+    "description": "An event around 14 February, sometimes run together with Lunar New Year. Its mice, such as Cupid Mouse, have moved to other mouse groups.",
     "wiki": "Valentine's Day",
     "years": [
       {"year": 2023, "name": "Valentine's Day 2023", "wiki": "Valentine's Day 2023", "start": "2023-02-13", "end": "2023-02-22"},
@@ -130,7 +128,6 @@
     "shops": ["super_brie_factory"],
     "maps": ["Birthday", "Time Traveler"],
     "guideTerms": ["MouseHunt Birthday", "SUPER|brie+ Factory"],
-    "links": [{"name": "MouseHunt Birthday guide", "href": "/guides/birthday"}],
     "description": "A yearly event for MouseHunt’s birthday on 7 March. Since 2019 it has opened the SUPER|brie+ Factory.",
     "wiki": "MouseHunt Birthday",
     "years": [
@@ -165,7 +162,7 @@
     "shops": [],
     "guideTerms": ["Spring Egg Hunt"],
     "dataFile": "spring-egg-hunt.json",
-    "links": [{"name": "Spring Egg Hunt guide", "href": "/guides/spring-egg-hunt"}, {"name": "Where to find each egg", "href": "/reference/spring-egg-hunt"}],
+    "links": [{"name": "Where to find each egg", "href": "/reference/spring-egg-hunt"}],
     "description": "A yearly event for Easter. Mice throughout the Kingdom can drop eggs while it runs.",
     "wiki": "Spring Egg Hunt",
     "years": [
@@ -197,7 +194,6 @@
     "areas": [],
     "shops": [],
     "guideTerms": ["King's Giveaway"],
-    "links": [{"name": "King's Giveaway guide", "href": "/guides/kings-giveaway"}],
     "description": "A Kingdom-wide event with more Prize Mice than usual. It has run in different months each year.",
     "wiki": "King's Giveaway",
     "years": [
@@ -297,7 +293,6 @@
     "shops": ["halloween_event_location"],
     "maps": ["Halloween", "Undead", "Grand Ghostship"],
     "guideTerms": ["Halloween"],
-    "links": [{"name": "Halloween guide", "href": "/guides/halloween"}],
     "description": "A yearly event from mid October into early November, held in Gloomy Greenwood.",
     "wiki": "Halloween",
     "years": [
@@ -330,7 +325,6 @@
     "areas": [],
     "shops": [],
     "guideTerms": ["Treasure Map Mega Party"],
-    "links": [{"name": "Treasure Map Mega Party guide", "href": "/guides/treasure-map-mega-party"}],
     "description": "An event in November when every map except Solo Maps and Wanted Posters has twice as many hunter slots. Hunters already on a map stay on it when the event ends.",
     "wiki": "Treasure Map Mega Party",
     "years": [

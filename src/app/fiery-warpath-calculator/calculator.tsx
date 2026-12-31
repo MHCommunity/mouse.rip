@@ -749,8 +749,8 @@ function GroupTable({
         Each group
       </h2>
       <p className={noteClasses}>
-        Groups are hunted down in this order, each with its own charm. Hunts and catch rates are for the hunts spent on
-        that group; other groups’ mice caught along the way count toward their own group.
+        Groups are hunted in this order. Hunts and catch rates cover the hunts spent on each group; other groups’ mice
+        caught along the way count toward their own group.
       </p>
       <TableRegion label="Each group" className="mt-3">
         <table className={clsx(styles.rows, 'min-w-full divide-y divide-zinc-200 dark:divide-zinc-800')}>
@@ -959,9 +959,7 @@ function Notes() {
       <p className={noteClasses}>
         The <PageLink href={mousePath('desert_beast')}>Gargantuamouse</PageLink> is counted at its average attraction
         rate, though it only shows up at a streak of 7 or more and more often the longer the streak. Mice can steal more
-        than one piece of cheese on a miss, so bring a little more than the estimate. The{' '}
-        <PageLink href={itemPath('super_flame_march_general_trinket')}>Super Warpath Commander’s Charm</PageLink> is
-        counted only where there’s attraction data for it.
+        than one piece of cheese on a miss, so bring a little more than the estimate.
       </p>
       <p className={noteClasses}>
         Rules from <PageLink href="https://mhwiki.hitgrab.com/wiki/index.php/Fiery_Warpath">MHWiki</PageLink>.

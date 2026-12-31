@@ -68,7 +68,7 @@ describe('location stage data', () => {
       for (const stage of stages) {
         const info = stageInfo(location, stage)!;
         if (groups.length) expect(groups, `${location}: ${stage}`).toContain(info.group);
-        expect(info.note).not.toMatch(/\$\d/);
+        expect(info.note ?? '').not.toMatch(/\$\d/);
         expect(info.group).not.toMatch(/\$\d/);
       }
     }
@@ -92,6 +92,7 @@ describe('location stage data', () => {
       for (const stage of stages) {
         const { note, groupNote } = stageInfo(location, stage)!;
         for (const text of [note, groupNote]) {
+          if (text === undefined) continue;
           expect(text).not.toMatch(/[—·]/);
           expect(text).toMatch(/^[A-Z0-9$]/);
           expect(text).toMatch(/[.!]$/);

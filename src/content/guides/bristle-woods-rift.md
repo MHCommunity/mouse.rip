@@ -53,7 +53,7 @@ Mice in the area drop both potions, and the shop sells them for sprockets. The s
 
 Timesplit Runes are also tradable on the Marketplace and come in the Acolyte's boxes (see below).
 
-The prices on the potion rows are what the shop charges for a potion. Using one costs the gold in the list above as well, so a shop-bought Ancient String Cheese Potion used on Brie String Cheese costs 2,000 gold and 30 Tiny Sprockets in all.
+Using a potion also costs the gold in the list above, so a shop-bought Ancient String Cheese Potion used on Brie String Cheese costs 2,000 gold and 30 Tiny Sprockets in all.
 
 ### The way into Valour Rift
 

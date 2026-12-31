@@ -924,7 +924,7 @@ function Rules({ plan, area, entries, cheeseName }: { plan: Plan; area: Area; en
           </li>
         )}
         <li>
-          Ancient Relics, the Condensed Creativity mice drop, and the {castle ? 'giant' : 'boss'}&apos;s random loot are
+          Ancient Relics, Condensed Creativity from mice, and the {castle ? 'giant' : 'boss'}&apos;s random loot are
           MHCT averages, which leave out what Condensed Creativity adds. Cheese costs come from the Bountiful Beanstalk
           Cheese Shoppe.
         </li>

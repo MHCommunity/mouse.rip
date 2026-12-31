@@ -111,7 +111,7 @@ The Lair of the Minotaur has no Stealth. The Minotaur starts at 100% strength, a
 
 ## Zokor mice and minlucks
 
-Minluck is the luck that catches the mouse every time with that power type. "None" means that type can't catch it. Forgotten is the best type for every mouse here except the farmers, which take Arcane just as well. [Glowing Gruyere Cheese](/items/glowing-gruyere-cheese) keeps the Shadow Stalker away.
+"None" means that type can't catch it. Forgotten is the best type for every mouse here except the farmers, which take Arcane just as well. [Glowing Gruyere Cheese](/items/glowing-gruyere-cheese) keeps the Shadow Stalker away.
 
 | Mouse | Where | Forgotten | Arcane |
 | --- | --- | ---: | ---: |
@@ -154,7 +154,7 @@ Minluck is the luck that catches the mouse every time with that power type. "Non
 | [Decrepit Tentacle Terror](/mice/decrepit-tentacle-terror) | Lair of the Minotaur | 80 | 111 |
 | [Retired Minotaur](/mice/retired-minotaur) | Lair of the Minotaur | 683 | 956 |
 
-The Decrepit Tentacle Terror can also be caught with Shadow (minluck 80). Check your own odds for any of these in the [catch rate estimator](/catch-rate-estimator?location=ancient_city), or see every minluck on the [Minlucks](/minlucks) page.
+The Decrepit Tentacle Terror can also be caught with Shadow (minluck 80). Check your own odds in the [catch rate estimator](/catch-rate-estimator?location=ancient_city), or see every minluck on the [Minlucks](/minlucks) page.
 
 ## Next upgrades
 

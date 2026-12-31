@@ -132,7 +132,6 @@ export function GolemPlanner() {
   const haul = location ? batchHaul(location, level, golems, hats, scarves) : [];
   const hailstone = golems * stats.hailstone;
   const shardsBack = golems * stats.shards;
-  const threeCannons = shieldBreak(3);
 
   const title = location ? `${formatCount(golems, 'golem')} to ${location.name}` : 'Choose where to send your golems';
 
@@ -167,10 +166,7 @@ export function GolemPlanner() {
                   {formatNumber(snowCost(short))} Animated Snow at last year’s shop prices.
                 </p>
               )}
-              <p className={mutedClasses}>
-                Each golem takes {formatCount(GOLEM.hunts, 'hunt')} to come back. One break of the Ice Fortress shield
-                takes {formatNumber(threeCannons.hailstone)} Hailstone with three cannons firing.
-              </p>
+              <p className={mutedClasses}>Each golem takes {formatCount(GOLEM.hunts, 'hunt')} to come back.</p>
             </>
           ) : (
             <p>Choose where to send your golems.</p>
@@ -387,10 +383,9 @@ function HaulTable({
         </table>
       </TableRegion>
       <p className={clsx(mutedClasses, 'mt-3')}>
-        Each Area Loot slot, and each of a hat’s {GOLEM.hatSlots} slots, gives one of the entries listed for it. MHWiki
-        doesn’t publish the odds, so a slot with several entries counts only toward the most a golem can bring back. The
-        rarity labels are the game’s loot preview as recorded in 2024, and entries added since have none. A Lucky Golden
-        Shield adds {GOLEM.shieldGildedCharms} Gilded Charms to each golem you claim.
+        Each slot gives one of the entries listed for it. MHWiki doesn’t publish the odds, so entries that share a slot
+        count only toward the most a golem can bring back. Rarity labels are the game’s 2024 loot preview; newer entries
+        have none. A Lucky Golden Shield adds {GOLEM.shieldGildedCharms} Gilded Charms to each golem you claim.
       </p>
     </section>
   );
@@ -488,8 +483,8 @@ function TargetSection({
       )}
       {location && anyFromHere && wanted > 0 && configs.every((config) => config.guaranteed === 0) && (
         <p className={clsx(mutedClasses, 'mt-3')}>
-          No slot here always gives {name}, so the count is the fewest golems it could take if every slot that can roll
-          it did. The real number depends on odds MHWiki doesn’t publish.
+          No slot here always gives {name}, so the count is the fewest golems it could take. MHWiki doesn’t publish the
+          odds.
         </p>
       )}
       {planned && planned.guaranteed > 0 && (

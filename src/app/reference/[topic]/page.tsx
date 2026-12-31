@@ -72,10 +72,7 @@ export default async function Reference({ params }: Props) {
         <div className="flex flex-wrap gap-5 border-t border-(--line) pt-4 text-sm">
           {page.slug === 'trap-progression' && <Link href="/best-setup">Compare setups</Link>}
           {page.slug === 'spring-egg-hunt' && (
-            <>
-              <Link href="/guides/spring-egg-hunt">Spring Egg Hunt guide</Link>
-              <Link href="/events/spring-egg-hunt">Spring Egg Hunt dates and mice</Link>
-            </>
+            <Link href="/events/spring-egg-hunt">Spring Egg Hunt dates and mice</Link>
           )}
           <Link href={section.href}>All {section.name.toLowerCase()}</Link>
         </div>

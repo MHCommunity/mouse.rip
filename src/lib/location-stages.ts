@@ -23,7 +23,8 @@ interface StageRule {
   /** The location page heading these stages share. Defaults to the stage itself. */
   group?: string;
   changes: StageChange;
-  note: string;
+  /** Left out where the stage's name says it all ("Wave 2"). */
+  note?: string;
 }
 
 interface LocationStageData {
@@ -37,9 +38,9 @@ export interface StageInfo {
   /** The location page heading the stage is listed under. */
   group: string;
   /** How to reach the group, for its heading. */
-  groupNote: string;
+  groupNote?: string;
   /** How to reach this stage, in one line. */
-  note: string;
+  note?: string;
   changes: StageChange;
   /** Game order: the group's place, then the rule's, then each capture's. */
   key: number[];
@@ -104,7 +105,7 @@ export function stageInfo(location: string, stage: string | null | undefined): S
     }
     const group = rule.group ? fill(rule.group, captures) : name;
     const known = entry.groups.get(group);
-    const note = fill(rule.note, captures);
+    const note = rule.note && fill(rule.note, captures);
     const ranks = captures.map((capture, i) => {
       const values = rule.order?.[i] ?? [];
       const rank = values.indexOf(capture);

@@ -38,7 +38,7 @@ test('weapon filters narrow the table and come back from a shared link', async (
   await page.goto('/items/type/weapon?powertype=zzz&minpower=999999999');
   await hydrated(page);
   await expect(page.getByText('No weapons match these filters.')).toBeVisible();
-  await page.getByRole('button', { name: 'Clear the filters' }).click();
+  await page.getByRole('button', { name: 'Clear filters' }).click();
   await expect(page.locator(rows)).not.toHaveCount(0);
 });
 
