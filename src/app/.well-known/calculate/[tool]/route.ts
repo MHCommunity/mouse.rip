@@ -43,7 +43,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ tool
           origin +
           path +
           interactive +
-          ') · [Repeat calculation](' +
+          '), [Repeat calculation](' +
           origin +
           path +
           '.md?' +

@@ -1,9 +1,11 @@
 import 'server-only';
 import abbreviations from '@/data/generated/item-abbreviations.json';
+import locationAbbreviations from '@/data/location-abbreviations.json';
+import { getLocations } from '@/lib/site-data';
 import { shopLink, getItemSources, partText, listings } from '@/lib/item-sources';
 import { getAllGameItems, getItemDrops, getConvertiblesContaining, itemSlugForId } from '@/lib/game-data';
 import { type Part, itemPath } from '@/lib/crafting';
-import { itemImageUrl } from '@/lib/image-urls';
+import { itemImageUrl, locationImageUrl } from '@/lib/image-urls';
 import { formatCount, formatNumber } from '@/utils';
 import type { Entry } from './directory';
 
@@ -86,6 +88,15 @@ export function currencyEntries(): Entry[] {
   return entries;
 }
 
+/** What the glossary adds to a location's shorthand: a line about the place, and nicknames search doesn't use. */
+const LOCATION_NOTES: Record<string, { detail: string; aliases?: string[] }> = {
+  'Bristle Woods Rift': { detail: 'The rift with the Acolyte Chamber.' },
+  'Floating Islands': { detail: 'The region with island tiles, wardens, and paragons.' },
+  'Furoma Rift': { detail: 'The rift where batteries power your trap.' },
+  'Moussu Picchu': { detail: 'The mountain where hunters build up wind and rain.' },
+  'Valour Rift': { detail: 'The rift with the Tower of Valour.', aliases: ['VRift'] },
+};
+
 export function glossaryEntries() {
   const terms = [
     [
@@ -103,12 +114,7 @@ export function glossaryEntries() {
     ['MHI', 'MouseHunt Improved', 'A browser extension for MouseHunt.'],
     ['LE', 'Limited edition', 'Equipment or items released for a limited time.'],
     ['SB+', 'SUPER|brie+', 'A cheese hunters also use in trades.'],
-    ['BWR', 'Bristle Woods Rift', 'The rift with the Acolyte Chamber.'],
-    ['FI', 'Floating Islands', 'The region with island tiles, wardens, and paragons.'],
-    ['FRift', 'Furoma Rift', 'The rift where batteries power your trap.'],
     ['GWH', 'Great Winter Hunt', 'A seasonal winter event.'],
-    ['MoPi', 'Moussu Picchu', 'The mountain where hunters build up wind and rain.'],
-    ['VRift', 'Valour Rift', 'The rift with the Tower of Valour.'],
   ];
   const entries: (Entry & { text: string })[] = terms.map(([name, text, detail]) => ({
     name,
@@ -116,6 +122,21 @@ export function glossaryEntries() {
     detail,
     group: 'Hunting terms',
   }));
+  // Location shorthand, from the same list search uses. A location's entry links to its page, or its region's.
+  const regions = getLocations();
+  for (const [name, aliases] of Object.entries(locationAbbreviations)) {
+    const location = regions.flatMap((region) => region.locations).find((entry) => entry.name === name);
+    const region = location ? undefined : regions.find((entry) => entry.name === name);
+    const extra = LOCATION_NOTES[name];
+    entries.push({
+      name: [...aliases, ...(extra?.aliases ?? [])].join(', '),
+      text: name,
+      detail: extra?.detail,
+      href: location ? '/locations/' + location.id : region && '/regions/' + region.id,
+      image: location ? locationImageUrl(location.id) : undefined,
+      group: 'Location abbreviations',
+    });
+  }
   // The alias list also feeds search, where a word such as "charm" or "funnel" is a tag on several items. A nickname
   // names one item, or two at most, so anything more widely shared is left out here.
   const uses = new Map<string, number>();

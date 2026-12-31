@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto';
 import { getGuideBody } from '@/app/guides/[slug]/guide-content';
+import { formatMonth, sourceName } from '../guide-credits';
 import { getOnSiteGuides } from '../site-data';
+import { listFormat } from './markdown';
 import { TOOL_PATHS } from '../tool-paths';
 import { markdownPath, origin } from './http';
 import type { Page } from './documents';
@@ -18,7 +20,14 @@ Use [site search](https://mouse.rip/.well-known/search?q=valour+rift) for guides
 
 ## Connect to the game API
 
-If your client supports remote MCP, use Streamable HTTP at https://api.mouse.rip/mcp without credentials. Follow the [connection guide](https://api.mouse.rip/docs/mcp). Use where_to_catch for hunt recommendations, item_sources for acquisition, plan_map for clues, and market_history for past prices. Use site search for strategy guides.
+If your client supports remote MCP, use Streamable HTTP at https://api.mouse.rip/mcp without credentials. Follow the [connection guide](https://api.mouse.rip/docs/mcp). Its tools take names as hunters write them, such as SB or BWR.
+
+- Where to hunt a mouse: where_to_catch. Add period, such as "GWH 2025" or "3 months", for one event or a recent window. mouse_loot takes period too.
+- What to use: best_setup with the weapons, bases, and charms the hunter owns, or catch_rate with a weapon, base, charm, location, and cheese. Gear counts location and per-mouse effects that the game's totals leave out.
+- How to get an item: item_sources. Set include_drop_rates for the best places to farm it.
+- Crafting and calculators: calculate, for crafting with batch rounding and leftovers, essences, the Queso pump, Valour Rift floors, rank-ups, the Furoma Rift battery, and Floating Islands runs.
+- Strategy, mechanics, and terms: guides, which searches the mouse.rip guides and glossary.
+- Maps and prices: plan_map with every mouse left on the map, and market_price, market_history, or market_rank.
 
 ## Calculate and compare
 
@@ -31,9 +40,9 @@ Use [game search](https://api.mouse.rip/search?q=sb) for names or abbreviations 
 - Where can I get Magic Essence? Read [sources](https://api.mouse.rip/items/211/sources) and [uses](https://api.mouse.rip/items/211/uses). Check event dates, retirement, and requirements. A historical sighting does not establish current availability. Treat missing records as unknown.
 - Where should I hunt Acolyte? Compare [recorded setups](https://mouse.rip/mice/acolyte.md) by cheese, stage, charm, and sample size. Treat small or inferred samples as estimates.
 - What should I buy next? Ask for rank, budget, and owned gear. Read [trap progression](https://mouse.rip/guides/trap-progression.md), compare setups, and check [market prices](https://api.mouse.rip/markethunt/prices) with trade dates. Guides reflect their authors' strategies and publication dates.
-- Can I guarantee a catch? Check minimum luck for the chosen power type. For example, [calculate against Acolyte](https://api.mouse.rip/catch-rate?mouse=acolyte&power=1000&luck=10&power_type=forgotten) using total equipped stats. The API catch_rate is a fraction.
+- Can I guarantee a catch? Check minimum luck for the chosen power type. For example, [calculate against Acolyte](https://api.mouse.rip/catch-rate?mouse=acolyte&power=1000&luck=10&power_type=forgotten) using total equipped stats. This REST endpoint gives catch_rate as a fraction from 0 to 1. The MCP tools give catch_pct as a percentage.
 
-Attraction is the chance of encountering a mouse. Catch rate measures how often you catch a mouse once you attract it. Drop chance measures how often a catch yields the item. Average quantity per catch can exceed one. The estimator reports catch rate per encounter. Multiply that fraction by encounters per 100 hunts to get catches per 100 hunts. The reported catches per 100 hunts already include attraction.
+Attraction is the chance of encountering a mouse. Catch rate measures how often you catch a mouse once you attract it. Drop chance measures how often a catch yields the item. Average quantity per catch can exceed one. The estimator reports catch rate per encounter. Multiply that rate by encounters per 100 hunts to get catches per 100 hunts. The reported catches per 100 hunts already include attraction.
 
 The snapshot_date field marks the catalog revision. Individual hunt samples may be older. Check [API versions](https://api.mouse.rip/versions) for changes and use current API results when freshness matters. Never request account credentials or assume access to a hunter's inventory.
 `;
@@ -47,12 +56,27 @@ export function guides(): Page[] {
         path: url,
         title: name,
         meta: { authors, original_authors: originalAuthors, source: sourceUrl, published, updated, description },
-        body: body
-          .replace(/^<div aria-hidden="true".*$/gm, '')
-          // Adjacent seed icons have separate labels in the same table cell.
-          .replace(/<\/div>[ \t]*<div\b[^>]*>/gi, ' + ')
-          .replace(/<img\b[^>]*alt=""[^>]*>|<\/?(?:div|span)\b[^>]*>/g, '')
-          .replace(/<br\s*\/?>/gi, ' · '),
+        body: [
+          description,
+          body
+            .replace(/^<div aria-hidden="true".*$/gm, '')
+            // Adjacent seed icons have separate labels in the same table cell.
+            .replace(/<\/div>[ \t]*<div\b[^>]*>/gi, ' + ')
+            .replace(/<img\b[^>]*alt=""[^>]*>|<\/?(?:div|span)\b[^>]*>/g, '')
+            .replace(/<br\s*\/?>/gi, ', ')
+            .trim(),
+          // The guide page's footer.
+          [
+            authors?.length && 'By ' + listFormat.format(authors) + '.',
+            originalAuthors?.length && 'Originally by ' + listFormat.format(originalAuthors) + '.',
+            sourceUrl && 'First published on [' + sourceName(sourceUrl) + '](' + sourceUrl + ').',
+            updated && 'Updated ' + formatMonth(updated) + '.',
+          ]
+            .filter(Boolean)
+            .join(' '),
+        ]
+          .filter(Boolean)
+          .join('\n\n'),
       };
     },
   );
@@ -117,8 +141,8 @@ export function indexes(files: Map<string, string>, pages: Page[]) {
     '',
     '## Data and instructions',
     '',
-    '- [Site search](https://mouse.rip/.well-known/search?q=valour+rift) · replace q with your query.',
-    '- [Remote MCP server](https://api.mouse.rip/docs/mcp) · Streamable HTTP at https://api.mouse.rip/mcp',
+    '- [Site search](https://mouse.rip/.well-known/search?q=valour+rift): replace q with your query.',
+    '- [Remote MCP server](https://api.mouse.rip/docs/mcp): Streamable HTTP at https://api.mouse.rip/mcp, no sign-in. Covers game data, catch rates, best setups, the calculators, and the guides.',
     '- [MouseHunt agent skill](' + origin + skillPath + ')',
     '- [Game API](https://api.mouse.rip/docs) and [OpenAPI](https://api.mouse.rip/openapi)',
     '- [Sitemap](https://mouse.rip/sitemap.xml)',
@@ -226,7 +250,8 @@ export function indexes(files: Map<string, string>, pages: Page[]) {
         data: {
           name: 'mousehunt',
           title: 'MouseHunt game data',
-          description: 'Read-only lookups of mice, items, locations, hunt records, and Marketplace prices.',
+          description:
+            "Read-only MouseHunt data: mice, items, locations, hunt records, and Marketplace prices, with catch rates and best setups from owned gear, and mouse.rip's calculators and guides.",
           endpoint: 'https://api.mouse.rip/mcp',
           transport: 'http',
           authentication: 'none',

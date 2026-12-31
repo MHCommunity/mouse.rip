@@ -25,6 +25,7 @@ import { MIN_LEVEL, resolveUpgrades, PARTS, type Part } from '@/app/fort-rox-cal
 import { DROPS, simulate, TILES, type Tile } from '@/app/floating-islands-calculator/calc';
 import { GOLEM_GUARDIAN_TYPES, ISLE_IDOL_SKINS } from '../catch-rate/special';
 import { locationWithAvailability } from '../event-locations';
+import { formatCount, formatNumber } from '@/utils';
 import { origin } from './http';
 import { calculators } from './tools';
 
@@ -34,7 +35,7 @@ function huntRates({ attraction, catches, catchRate }: { attraction: number; cat
     percent(catchRate * 100) + ' estimated catch rate per encounter',
     percent(attraction) + ' attraction',
     catches.toFixed(1) + ' catches per 100 hunts',
-  ].join(' · ');
+  ].join(', ');
 }
 
 /** A mouse by game type, page slug, or name: "acolyte", "Acolyte", and "Acolyte Mouse" are the same mouse. */
@@ -125,7 +126,7 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
         check(estimate);
         const { card, query } = estimate;
         return [
-          [card.location, card.stage, ...card.items.map((i) => i.name)].filter(Boolean).join(' · '),
+          [card.location, card.stage, ...card.items.map((i) => i.name)].filter(Boolean).join(', '),
           huntRates(estimate.overall),
           '[Open this setup](' + origin + '/catch-rate-estimator/s?' + query + ')',
         ];
@@ -144,7 +145,7 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
       return results.map(
         (r) =>
           huntRates(r) +
-          ' · [' +
+          ' with [' +
           data.weapons.get(r.weapon)?.name +
           ' + ' +
           data.bases.get(r.base)?.name +
@@ -163,7 +164,7 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
       return [
         m.name,
         ...(rows.length
-          ? rows.map((r) => powerTypeSetLabel(r.types) + ' · ' + r.value + ' luck')
+          ? rows.map((r) => powerTypeSetLabel(r.types) + ': ' + formatNumber(r.value) + ' luck')
           : ['No recorded thresholds.']),
       ];
     }
@@ -191,23 +192,21 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
       return [
         ...ranked
           .filter((s) => selected.has(s))
-          .map((s) =>
-            [
-              locationWithAvailability(s.location),
-              s.stage,
-              s.cheese,
-              s.charm,
+          .map(
+            (s) =>
+              [locationWithAvailability(s.location), s.stage, s.cheese, s.charm].filter(Boolean).join(', ') +
+              ': ' +
               s.mice.map((m) => m.mouse.name + ' ' + recordedRate(m)).join(', '),
-            ]
-              .filter(Boolean)
-              .join(' · '),
           ),
-        ...[...plan.guaranteed, ...plan.hard].map((r) =>
-          [r.mouse.name, locationWithAvailability(r.location), r.stage, r.cheese, r.charm, recordedRate(r)]
-            .filter(Boolean)
-            .join(' · '),
+        ...[...plan.guaranteed, ...plan.hard].map(
+          (r) =>
+            r.mouse.name +
+            ': ' +
+            [locationWithAvailability(r.location), r.stage, r.cheese, r.charm, recordedRate(r)]
+              .filter(Boolean)
+              .join(', '),
         ),
-        ...plan.noData.map((m) => m.name + ' · no matching setup in the planner data'),
+        ...plan.noData.map((m) => m.name + ': no matching setup in the planner data'),
       ];
     }
     case 'rank-up-calculator': {
@@ -224,23 +223,26 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
       check(Number.isSafeInteger(hunts));
       return result.target
         ? [
-            result.current.name + ' → ' + result.target.name + ' · ' + result.needed + ' wisdom remaining',
-            ...(perHunt ? [hunts + ' hunts'] : []),
+            result.current.name + ' → ' + result.target.name + ': ' + formatNumber(result.needed) + ' wisdom remaining',
+            ...(perHunt ? [formatCount(hunts, 'hunt')] : []),
           ]
         : ['Highest known rank reached.'];
     }
     case 'valour-rift-floors': {
       const start = n('floor', 1, LAST_START);
       return [
-        'Next Eclipse at floor ' + (start + 8 - (start % 8)),
-        ...reorderFloors(start).map((r, i) => start + i + ' · ' + r.name),
+        'Next Eclipse at floor ' + formatNumber(start + 8 - (start % 8)),
+        ...reorderFloors(start).map((r, i) => 'Floor ' + formatNumber(start + i) + ': ' + r.name),
       ];
     }
     case 'essence-calculator': {
       const counts = values('amounts').map((s) => amount(s));
       check(counts.length === ESSENCES.length);
       const { prisms, finalCounts } = craftEssences(counts);
-      return [prisms + ' Essence Prisms required', ...finalCounts.map((v, i) => ESSENCES[i] + ' · ' + v)];
+      return [
+        formatCount(prisms, 'Essence Prism') + ' required',
+        ...finalCounts.map((v, i) => ESSENCES[i] + ': ' + formatNumber(v)),
+      ];
     }
     case 'queso-pump-calculator':
       return calculateStrategies({
@@ -249,22 +251,29 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
         useMagicEssence: false,
         useOesb: false,
         useQpc: false,
-      }).map((r) => r.name + ' · ' + r.hunts + ' hunts · ' + r.blandQueso + ' Bland Queso');
+      }).map((r) => r.name + ': ' + formatCount(r.hunts, 'hunt') + ', ' + formatNumber(r.blandQueso) + ' Bland Queso');
     case 'moussu-picchu-calculator':
       return [false, true].map((magic) => {
         const count = vinesFor(n('dragonvine'), magic);
-        return count + ' Arcanevines and ' + count + ' Shadowvines ' + (magic ? 'with' : 'without') + ' Magic Essence';
+        return (
+          formatNumber(count) +
+          ' Arcanevines and ' +
+          formatNumber(count) +
+          ' Shadowvines ' +
+          (magic ? 'with' : 'without') +
+          ' Magic Essence'
+        );
       });
     case 'furoma-rift-calculator': {
       const b = battery(n('level', 1, 10));
       return [
-        b.cumulative + ' Enerchi from empty',
-        'Repair · ' +
-          b.repair.fragments +
+        formatNumber(b.cumulative) + ' Enerchi from empty',
+        'Repair: ' +
+          formatNumber(b.repair.fragments) +
           ' fragments, ' +
-          b.repair.tinyPlatinumBars +
+          formatNumber(b.repair.tinyPlatinumBars) +
           ' Tiny Platinum Bars, ' +
-          b.repair.riftCircuitry +
+          formatNumber(b.repair.riftCircuitry) +
           ' Rift Circuitry',
       ];
     }
@@ -278,7 +287,8 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
       return [
         ...upgrades.map((r) => r.name),
         ...Object.entries(FORT_ROX_COSTS).map(
-          ([key, name]) => upgrades.reduce((a, r) => a + r[key as keyof typeof FORT_ROX_COSTS], 0) + ' ' + name,
+          ([key, name]) =>
+            formatNumber(upgrades.reduce((a, r) => a + r[key as keyof typeof FORT_ROX_COSTS], 0)) + ' ' + name,
         ),
       ];
     }
@@ -295,8 +305,9 @@ export async function calculate(tool: string, q: URLSearchParams): Promise<strin
         windAfterTreasure: false,
       });
       return [
-        'Hunts to treasure · ' + (sim.milestones.treasure ?? 'not reached'),
-        ...DROPS.map(({ key, name }) => name + ' · ' + sim.noRetreat.total[key].toFixed(2)),
+        'Hunts to treasure: ' +
+          (sim.milestones.treasure == null ? 'not reached' : formatNumber(sim.milestones.treasure)),
+        ...DROPS.map(({ key, name }) => name + ': ' + sim.noRetreat.total[key].toFixed(2)),
       ];
     }
     default:

@@ -7,26 +7,18 @@ import { archiveSightings, pastSources } from '@/lib/past-sources';
 import { historicalSources } from '@/lib/item-records';
 import { locations, shopLink, getItemSources, partText } from '@/lib/item-sources';
 import { recipes } from '@/lib/item-sources';
-import {
-  getMiceForRegionName,
-  getAllMice,
-  getAllMiceGroups,
-  getAllGameItems,
-  getItemDrops,
-  getConvertiblesContaining,
-  getCatchRateData,
-  mouseSlug,
-} from '@/lib/game-data';
+import { getAllMiceGroups, getAllGameItems, getItemDrops, getConvertiblesContaining, mouseSlug } from '@/lib/game-data';
 import { getTitles } from '@/lib/site-data';
 import { itemPath } from '@/lib/crafting';
-import { itemImageUrl, mouseImageUrl, locationImageUrl, titleImageUrl, mouseGroupImageUrl } from '@/lib/image-urls';
-import { formatCount, formatNumber, cleanDescription } from '@/utils';
-import { isWeakTo, type PowerType } from '@/lib/power-types';
+import { itemImageUrl, locationImageUrl, titleImageUrl, mouseGroupImageUrl } from '@/lib/image-urls';
+import { formatCount } from '@/utils';
+import { type PowerType } from '@/lib/power-types';
 import { powerPages } from '@/lib/reference';
+import { powerTypeMice, powerTypeMouseCount, powerTypePlaces, trapEntries } from '@/lib/reference-entries';
 import { GameImage } from '@/components/game-image';
 import { Link } from '@/components/site-link';
 import { Directory, type Entry } from './directory';
-import { PAGE_SIZE, currencyEntries, glossaryEntries, recipeLinks, sellers, sources } from './directory-data';
+import { PAGE_SIZE, currencyEntries, glossaryEntries } from './directory-data';
 import styles from './reference.module.css';
 
 export function Hammer() {
@@ -117,51 +109,7 @@ export function craftingRecipes() {
 
 export function Traps({ power }: { power?: string }) {
   const titles = getTitles();
-  const byTitle = new Map(titles.map((title) => [title.id, title]));
-  const entries: Entry[] = getAllGameItems()
-    .flatMap((item) => {
-      const stats = item.has_stats;
-      if (!stats || !['weapon', 'base'].includes(item.classification) || (power && stats.power_type !== power))
-        return [];
-      const title = byTitle.get(stats.min_title ?? '');
-      const shops = sellers(item.type);
-      const craft = recipeLinks(item.type);
-      const powerBonus =
-        stats.power_bonus && stats.power_bonus_formatted ? '+' + stats.power_bonus_formatted : undefined;
-      const text = stats.min_points ? 'Requires ' + formatNumber(stats.min_points) + ' points' : undefined;
-      const detail =
-        shops[0]?.name ??
-        craft[0]?.name ??
-        (item.is_limited_edition
-          ? 'Limited edition'
-          : item.obtain_hint
-            ? cleanDescription(item.obtain_hint)
-            : historicalSources[item.type]);
-      const links = [
-        { name: 'Try in the estimator', href: '/catch-rate-estimator?' + item.classification + '=' + item.type },
-        ...shops,
-        ...craft,
-        ...sources(item.id),
-      ];
-      return [
-        {
-          name: item.name,
-          href: itemPath(item.type),
-          image: itemImageUrl(item.type),
-          type: stats.power_type || 'base',
-          group: title?.name ?? 'Rank unlisted',
-          limited: !!item.is_limited_edition,
-          stats: { power: stats.power ?? 0, luck: stats.luck ?? 0, powerBonus },
-          search: [stats.power_formatted, 'power', stats.luck ?? 0, 'luck', powerBonus].join(' '),
-          text,
-          detail,
-          more: 'Sources and catch rates',
-          links,
-          rank: title?.order ?? 100,
-        },
-      ];
-    })
-    .sort((a, b) => a.rank - b.rank || a.stats.power - b.stats.power);
+  const entries = trapEntries(power);
   return (
     <Directory
       entries={entries}
@@ -176,11 +124,10 @@ export function Traps({ power }: { power?: string }) {
 }
 
 export function PowerIndex() {
-  const mice = getAllMice();
   return (
     <div className={styles.grid}>
       {powerPages.map((power) => {
-        const count = mice.filter((m) => isWeakTo(m.effectivenesses, power.slug)).length;
+        const count = powerTypeMouseCount(power.slug);
         return (
           <Link className={styles.tile} href={power.href} key={power.slug}>
             <GameImage src={power.image} width={52} height={52} />
@@ -195,28 +142,8 @@ export function PowerIndex() {
   );
 }
 export function PowerDetails({ type }: { type: PowerType }) {
-  const mice = getAllMice().filter((mouse) => isWeakTo(mouse.effectivenesses, type));
-  const entries = mice
-    .map((m) => {
-      const min = m.minlucks?.[type];
-      return {
-        name: m.name,
-        href: '/mice/' + mouseSlug(m.type),
-        image: mouseImageUrl(m.type),
-        text: formatNumber(m.effectivenesses?.[type] ?? 0) + '% effectiveness' + (min ? ', ' + min + ' minluck' : ''),
-        group: m.group,
-        pct: m.effectivenesses?.[type] ?? 0,
-      };
-    })
-    .sort((a, b) => b.pct - a.pct || a.name.localeCompare(b.name));
-  const matching = new Set(mice.map((mouse) => mouse.id));
-  const places = getCatchRateData()
-    .locations.map((location) => {
-      const count = getMiceForRegionName(location.name).filter((m) => matching.has(m.id)).length;
-      return { ...location, count, href: shopLink(location.name) };
-    })
-    .filter((place) => place.count && place.href)
-    .sort((a, b) => b.count - a.count);
+  const entries = powerTypeMice(type);
+  const places = powerTypePlaces(type);
   return (
     <>
       <section>
