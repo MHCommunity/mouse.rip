@@ -2,10 +2,13 @@ import listings from '@/data/pack-listings.json';
 import type { GameItem } from '@/types';
 import type { Recipe } from './crafting';
 
+type AreaSource = { place: string; hint: string; href: string; method: string; tool?: string };
+
 // Area mechanics from the Queso Canyon and Fort Rox guides. Drop records alone don't explain these routes.
-export const areaSources: Record<string, { place: string; href: string; method: string; tool?: string }> = {
+export const areaSources: Record<string, AreaSource> = {
   bland_queso_cheese: {
     place: 'Queso River',
+    hint: 'Pump at Queso River',
     href: '/locations/queso-river',
     method:
       'Hunt with a Law trap and Gouda or Brie. Each catch pumps Bland Queso. You need Count or Countess and the Queso Dowsing Rod.',
@@ -13,6 +16,7 @@ export const areaSources: Record<string, { place: string; href: string; method: 
   },
   nachore_stat_item: {
     place: 'Cantera Quarry',
+    hint: 'Hunt at Cantera Quarry',
     href: '/locations/cantera-quarry',
     method:
       'Hunt with a Shadow trap and queso. Hotter queso attracts mice that carry more Nachore. You can also find it at the Queso Geyser.',
@@ -20,6 +24,7 @@ export const areaSources: Record<string, { place: string; href: string; method: 
   },
   meteorite_piece_craft_item: {
     place: 'Fort Rox',
+    hint: 'Hunt by day at Fort Rox',
     href: '/locations/fort-rox',
     method: 'Hunt miners by day with a Law trap and Gouda. You need 50 Meteorite Pieces for the first wall.',
   },

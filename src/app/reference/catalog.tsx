@@ -4,7 +4,7 @@ import { classificationName } from '@/lib/item-classifications';
 import { springEggs } from '@/lib/spring-eggs';
 import { SourceLink } from '@/components/source-link';
 import { archiveSightings, pastSources } from '@/lib/past-sources';
-import { historicalSources } from '@/lib/item-records';
+import { areaSources, historicalSources } from '@/lib/item-records';
 import { locations, shopLink, getItemSources, partText } from '@/lib/item-sources';
 import { recipes } from '@/lib/item-sources';
 import { getAllMiceGroups, getAllGameItems, getItemDrops, getConvertiblesContaining, mouseSlug } from '@/lib/game-data';
@@ -103,7 +103,11 @@ export function craftingRecipes() {
   }
   return recipes.map((recipe) => ({
     ...recipe,
-    ingredients: recipe.ingredients.map((part) => ({ ...part, source: source(part.type) })),
+    ingredients: recipe.ingredients.map((part) => ({
+      ...part,
+      area: areaSources[part.type]?.hint,
+      source: source(part.type),
+    })),
   }));
 }
 

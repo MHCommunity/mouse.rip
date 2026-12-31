@@ -1,40 +1,34 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
 import { GameImage } from '@/components/game-image';
 import { Link } from '@/components/site-link';
 import { Input } from '@/components/ui/input';
 import { itemPath, type Part } from '@/lib/crafting';
-import {
-  cheapestCosts,
-  costTree,
-  costTotals,
-  inSuperBrie,
-  routeLabel,
-  type Cost,
-  type EconomyData,
-} from '@/lib/economy-cheese-cost';
+import { cheapestCosts, costTree, costTotals, inSuperBrie, routeLabel } from '@/lib/economy-cheese-cost';
 import { loadEconomyData } from '@/lib/economy-client';
 import { loadMarketSnapshot } from '@/lib/economy-market';
 import { itemImageUrl } from '@/lib/image-urls';
 import { useClientIndex } from '@/lib/use-client-index';
-import { formatGold, formatNumber, formatSb } from '@/utils';
+import { useWholeNumbers, WHOLE_NUMBERS_ONLY } from '@/lib/whole-number';
+import { formatCount, formatGold, formatNumber, formatSb } from '@/utils';
 import styles from './reference.module.css';
 
-function how(cost: Cost | undefined, data: EconomyData): string | undefined {
-  if (!cost) return undefined;
-  if (cost.source.kind === 'market') return 'Marketplace';
-  if (cost.source.kind === 'route') return routeLabel(cost.source.route, data);
-  return undefined;
-}
+type Stock = Record<string, string>;
 
-/**
- * The ingredients a recipe needs, with what the hunter already has, what each missing one costs at the cheapest
- * of buying or crafting it, and a link to where to get it. Costs load with Markethunt's prices; until then the
- * list is the plain one.
- */
-export function IngredientCosts({ parts, choices }: { parts: Part[]; choices: Record<string, string> }) {
+export function IngredientCosts({
+  parts,
+  choices,
+  have,
+  setHave,
+}: {
+  parts: Part[];
+  choices: Record<string, string>;
+  have: Stock;
+  setHave: (values: Stock) => void;
+}) {
+  const { accept, refused } = useWholeNumbers();
   const { data: economy } = useClientIndex(loadEconomyData);
   const { data: market } = useClientIndex(loadMarketSnapshot);
   const prices = market?.prices ?? null;
@@ -43,11 +37,9 @@ export function IngredientCosts({ parts, choices }: { parts: Part[]; choices: Re
     const asIs = new Set(Object.keys(choices).filter((type) => choices[type] === ''));
     return cheapestCosts(economy, { prices, asIs });
   }, [economy, prices, choices]);
-  const [have, setHave] = useState<Record<string, string>>({});
 
   const lines = parts.map((part) => {
-    const owned = Number(have[part.type] || 0);
-    const missing = Math.max(0, part.quantity - (Number.isFinite(owned) ? owned : 0));
+    const missing = Math.max(0, part.quantity - Number(have[part.type] || 0));
     const cost = costs?.get(part.type);
     const priced = cost && cost.source.kind !== 'farmed' && cost.source.kind !== 'free';
     const batch = priced && costs && missing ? costTree(part.type, missing, costs) : undefined;
@@ -56,40 +48,56 @@ export function IngredientCosts({ parts, choices }: { parts: Part[]; choices: Re
           (entry) => formatNumber(entry.quantity) + ' ' + (economy?.items[entry.type]?.name ?? entry.type),
         )
       : [];
-    return { part, missing, cost, batch, extra, gold: batch?.gold };
+    const route = batch?.source;
+    const buy =
+      route?.kind === 'market'
+        ? 'Marketplace'
+        : route?.kind === 'route' && economy
+          ? routeLabel(route.route, economy)
+          : undefined;
+    const source = part.area ?? buy ?? part.source ?? 'Where to get it';
+    const gold = batch && (batch.gold || !extra.length) ? [formatGold(batch.gold) + ' gold'] : [];
+    const price = batch ? [...gold, ...extra].join(' + ') : 'No gold price';
+    const alternative =
+      part.area && route?.kind === 'route' && route.route.kind === 'shop'
+        ? `Or ${price} at ${route.route.shopName}`
+        : part.area && buy
+          ? `Or ${buy} · ${price}`
+          : undefined;
+    return { part, missing, source, batch, extra, price: alternative ?? price };
   });
-  const total = lines.reduce((sum, line) => sum + (line.gold ?? 0), 0);
-  const unpriced = lines.filter(
-    (line) => line.missing > 0 && (line.gold === undefined || line.extra.length > 0),
-  ).length;
+  const total = lines.reduce((sum, line) => sum + (line.batch?.gold ?? 0), 0);
+  const unpriced = lines.reduce((sum, line) => sum + (line.batch ? line.extra.length : Number(line.missing > 0)), 0);
   const sb = economy ? inSuperBrie(total, economy, prices) : undefined;
 
   return (
     <>
       <ul className={styles.materials}>
-        {lines.map(({ part, missing, cost, batch, extra, gold }) => (
+        {lines.map(({ part, missing, source, batch, price }) => (
           <li key={part.type}>
             <GameImage src={itemImageUrl(part.type)} width={34} height={34} />
             <div className="min-w-0">
               <Link href={itemPath(part.type)}>{part.name}</Link>
-              <Link className={styles.route} href={itemPath(part.type) + '#obtain'}>
-                {part.source ?? 'Where to get it'}
-              </Link>
+              {missing > 0 && (
+                <Link className={styles.route} href={itemPath(part.type) + '#obtain'}>
+                  {source}
+                </Link>
+              )}
               {costs && (
                 <small className="block text-(--muted)">
-                  {gold !== undefined
-                    ? `${missing ? `${formatNumber(missing)} more: ${formatGold(gold)} gold` : 'You have enough'}${
-                        missing && how(cost, economy!) ? ` (${how(cost, economy!)})` : ''
-                      }`
-                    : missing
-                      ? `${formatNumber(missing)} more, no gold price`
-                      : 'You have enough'}
-                  {batch && batch.quantity > missing && ', makes ' + formatNumber(batch.quantity)}
-                  {extra.length > 0 && ', plus ' + extra.join(', ')}
+                  {!missing ? (
+                    'You have enough'
+                  ) : (
+                    <>
+                      {missing < part.quantity && `${formatNumber(missing)} more · `}
+                      {price}
+                      {batch && batch.quantity > missing && ', makes ' + formatNumber(batch.quantity)}
+                    </>
+                  )}
                 </small>
               )}
             </div>
-            <span className="ml-auto flex shrink-0 flex-col items-end gap-1">
+            <span className={styles.stock}>
               <b>× {formatNumber(part.quantity)}</b>
               {costs && (
                 <label className="flex items-center gap-1.5 text-xs text-(--muted)">
@@ -102,10 +110,11 @@ export function IngredientCosts({ parts, choices }: { parts: Part[]; choices: Re
                     aria-label={`${part.name} you have`}
                     value={have[part.type] ?? ''}
                     placeholder="0"
-                    onChange={(event) => {
-                      const digits = event.target.value.replace(/[\s,]/g, '');
-                      if (/^\d{0,9}$/.test(digits)) setHave({ ...have, [part.type]: digits });
-                    }}
+                    onChange={(event) =>
+                      accept(event.target.value, (digits) => {
+                        if (digits.length <= 9) setHave({ ...have, [part.type]: digits });
+                      })
+                    }
                   />
                 </label>
               )}
@@ -113,16 +122,21 @@ export function IngredientCosts({ parts, choices }: { parts: Part[]; choices: Re
           </li>
         ))}
       </ul>
+      {refused && <p role="alert">{WHOLE_NUMBERS_ONLY}</p>}
       {costs && (
         <p role="status">
-          <b>{formatGold(total)} gold</b>
-          {sb !== undefined && <> ({formatSb(sb)} SUPER|brie+)</>} for what’s missing. Whole batches priced from{' '}
-          {market?.date ? 'shops and Markethunt' : 'shops'}.
-          {unpriced > 0 && (
+          {lines.every((line) => !line.missing) ? (
+            'You have all the ingredients.'
+          ) : !total && unpriced ? (
+            'No gold price for the remaining ingredients.'
+          ) : (
             <>
-              {' '}
-              {unpriced === 1 ? 'One ingredient has' : `${formatNumber(unpriced)} ingredients have`} unpriced
-              requirements excluded from this total.
+              <b>{formatGold(total)} gold</b>
+              {sb !== undefined && <> ({formatSb(sb)} SUPER|brie+)</>}
+              {unpriced > 0 && <> + {formatCount(unpriced, 'ingredient')} without a gold price</>}
+              <small className="block text-(--muted)">
+                Whole batches at {market?.date ? 'shop and Markethunt prices' : 'shop prices'}.
+              </small>
             </>
           )}
         </p>

@@ -132,6 +132,7 @@ export function Crafting({
   const selected = recipes.find((r) => r.type === item);
   const [query, setQuery] = useState(initialQuery ?? selected?.name ?? '');
   const [amount, setAmount] = useState(quantity);
+  const [have, setHave] = useState<Record<string, string>>({});
   const [choices, setChoices] = useState(initialChoices);
   const shown = useMemo(() => findRecipes(recipes, query), [recipes, query]);
   const [limit, setLimit] = useState(() => {
@@ -277,11 +278,10 @@ export function Crafting({
                   {result.output > Number(amount) && <> {formatNumber(result.output - Number(amount))} left over.</>}
                 </p>
                 <h3>Ingredients needed</h3>
-                <IngredientCosts parts={result.parts} choices={choices} />
+                <IngredientCosts parts={result.parts} choices={choices} have={have} setHave={setHave} />
                 {result.tree.some((branch) => branch.choices.length > 0) && (
                   <div>
                     <h3>Crafting tree</h3>
-                    <p className="text-sm text-(--muted)">“Use as is” skips crafting that ingredient.</p>
                     <Ingredients tree={result.tree} choose={choose} />
                   </div>
                 )}

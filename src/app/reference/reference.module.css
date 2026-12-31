@@ -151,6 +151,7 @@
 .controls.quantity label {
   font-weight: 600;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.7rem;
   max-width: 100%;
@@ -167,6 +168,16 @@
   border-color: var(--plum);
   background: var(--blush);
 }
+.materials {
+  container-type: inline-size;
+}
+.stock {
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+}
 .materials li {
   display: flex;
   gap: 0.7rem;
@@ -174,9 +185,25 @@
   border-top: 1px solid var(--line);
   padding: 0.6rem 0;
 }
-.materials li img,
-.materials li b {
-  flex-shrink: 0;
+@container (width < 19rem) {
+  .materials li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.35rem;
+  }
+  .materials li img {
+    display: none;
+  }
+  .stock {
+    margin: 0;
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .stock label {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
 }
 .materials li .route {
   display: block;
@@ -192,7 +219,6 @@
   color: var(--plum);
 }
 .materials li b {
-  margin-left: auto;
   font-variant-numeric: tabular-nums;
 }
 .split {

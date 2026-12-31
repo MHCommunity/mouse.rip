@@ -1,6 +1,6 @@
 import { compactSearchText, hasSearchWords, searchWords } from './normalize-search-text';
 
-export type Part = { type: string; name: string; quantity: number; source?: string };
+export type Part = { type: string; name: string; quantity: number; source?: string; area?: string };
 export type Recipe = {
   type: string;
   name: string;

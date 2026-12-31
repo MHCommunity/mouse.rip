@@ -28,11 +28,39 @@ test('bait pages distinguish a whole brew from its unit cost', async ({ page }) 
 test('the crafting planner prices what is missing', async ({ page }) => {
   await prices(page);
   await page.goto('/reference/crafting?item=runic_cheese_1_piece&quantity=2', { waitUntil: 'networkidle' });
-  const status = page.getByRole('status').filter({ hasText: 'for what’s missing' });
-  // Six Ionized Salt at 450 each from a shop, cheaper than the Marketplace's 500. Runes and Stale Cheese have no
-  // gold price.
+  const status = page.locator('#recipe-detail').getByRole('status').last();
   await expect(status).toContainText('2,700 gold');
-  await expect(status).toContainText('2 ingredients have unpriced requirements');
-  await page.getByLabel('Ionized Salt you have').fill('6');
-  await expect(status).toContainText('0 gold');
+  await expect(status).toContainText('2 ingredients without a gold price');
+  const salt = page.getByLabel('Ionized Salt you have');
+  await salt.fill('1,5');
+  await expect(page.locator('#recipe-detail').getByRole('alert')).toContainText('Whole numbers only');
+  await expect(salt).toHaveValue('');
+  await salt.fill('2');
+  await expect(status).toContainText('1,800 gold');
+  const quantity = page.getByLabel('Quantity needed');
+  await quantity.clear();
+  await quantity.fill('2');
+  await expect(salt).toHaveValue('2');
+  await salt.fill('6');
+  await expect(status).toHaveText('No gold price for the remaining ingredients.');
+  await page.getByLabel('Rune you have').fill('2');
+  await page.getByLabel('Stale Cheese you have').fill('1,000');
+  await expect(status).toHaveText('You have all the ingredients.');
+});
+
+test('crafting keeps the pump visible alongside currency trades at double text size', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto('/reference/crafting?q=queso');
+  await page.getByLabel('Bland Queso you have').fill('100');
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = '200%';
+  });
+  const detail = page.locator('#recipe-detail');
+  await expect(detail.getByRole('link', { name: 'Pump at Queso River' })).toHaveAttribute(
+    'href',
+    '/items/bland-queso-cheese#obtain',
+  );
+  await expect(detail).toContainText('9,900 more');
+  await expect(detail).toContainText("King's Credit");
+  await expect.poll(() => detail.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
 });
