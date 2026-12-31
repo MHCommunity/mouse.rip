@@ -4,14 +4,14 @@ import React from 'react';
 
 import { Link } from '@/components/site-link';
 
-import { packListings, openingEffects } from '@/lib/item-records';
+import { areaSources, packListings, openingEffects } from '@/lib/item-records';
 import { researchEnvelopes } from '@/lib/research-assignments';
 import { AssignmentOptions, ResearchSource } from '@/components/research-assignments';
 import { DropFigureHeadings, DropFigures, DropLocations } from '@/components/mhct-cells';
 import type { ConvertibleRow, FoundInConvertible, ItemDropper, MapRelation } from '@/types';
 import { formatCount, formatNumber } from '@/utils';
 import { itemImageUrl } from '@/lib/image-urls';
-import { Obtain, ItemUses } from './item-sources';
+import { Obtain, ItemUses, Salvage } from './item-sources';
 import type { getItemSources } from '@/lib/item-sources';
 import type { UnlockPart } from '@/lib/recipe-unlocks';
 import { ConvertibleContents } from './convertible-contents';
@@ -113,6 +113,7 @@ export function ItemData({
   /** Slugs for the ids named in `mapRelations`. */
   itemSlugs: Record<number, string>;
 }) {
+  const area = areaSources[itemType];
   const sighting = archiveSightings.get(itemType);
   const pastEvent = past?.event ? getEvent(past.event) : undefined;
   const batches = bait ? baitBatches(itemType) : [];
@@ -176,6 +177,22 @@ export function ItemData({
       {canObtain && (
         <section>
           <SectionHeading id="obtain">How to get it</SectionHeading>
+          {area && (
+            <p className="mt-3 max-w-prose text-base/7">
+              <Link className="source-link" href={area.href}>
+                {area.place}
+              </Link>
+              . {area.method}
+              {area.tool && (
+                <>
+                  {' '}
+                  <Link className="source-link" href={area.tool}>
+                    Queso pump calculator
+                  </Link>
+                </>
+              )}
+            </p>
+          )}
           {batches.map((batch) => (
             <p key={batch.kind} className="mt-3 text-sm/6">
               {batch.method}. At shop prices, <strong>{batch.price}</strong>
@@ -189,7 +206,7 @@ export function ItemData({
             </p>
           ))}
 
-          {obtainHint && (
+          {obtainHint && !area && (
             <p className="mt-3 max-w-prose rounded-lg bg-(--caution-bg) px-4 py-3 text-sm/6 text-(--caution) ring-1 ring-(--caution)/20">
               {obtainHint}
             </p>
@@ -228,10 +245,12 @@ export function ItemData({
               .
             </p>
           )}
-          <Obtain sources={sources} itemName={itemName} unlocks={recipeUnlocks} />
+          <Obtain sources={sources} unlocks={recipeUnlocks} />
           {drops.length > 0 && (
             <div className="mt-5">
-              <h3 className="text-sm font-semibold text-zinc-900 dark:text-white">Hunting drops</h3>
+              <h3 className="text-sm font-semibold text-zinc-900 dark:text-white">
+                {area ? 'Recorded drops' : 'Hunting drops'}
+              </h3>
               <div className="mt-4">
                 <DropsTable rows={drops} />
               </div>
@@ -240,7 +259,7 @@ export function ItemData({
           {foundIn.length > 0 && (
             <div className={drops.length > 0 ? 'mt-8' : 'mt-5'}>
               <h3 className="text-sm font-semibold text-zinc-900 dark:text-white">
-                Found inside{' '}
+                Possible rewards from containers you own{' '}
                 <span className="font-normal text-zinc-600 dark:text-zinc-400">({formatNumber(foundIn.length)})</span>
               </h3>
               <ul className="mt-3 flex flex-wrap gap-2">
@@ -267,6 +286,7 @@ export function ItemData({
               )}
             </div>
           )}
+          <Salvage sources={sources} itemName={itemName} />
         </section>
       )}
 

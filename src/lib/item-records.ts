@@ -2,6 +2,29 @@ import listings from '@/data/pack-listings.json';
 import type { GameItem } from '@/types';
 import type { Recipe } from './crafting';
 
+// Area mechanics from the Queso Canyon and Fort Rox guides. Drop records alone don't explain these routes.
+export const areaSources: Record<string, { place: string; href: string; method: string; tool?: string }> = {
+  bland_queso_cheese: {
+    place: 'Queso River',
+    href: '/locations/queso-river',
+    method:
+      'Hunt with a Law trap and Gouda or Brie. Each catch pumps Bland Queso. You need Count or Countess and the Queso Dowsing Rod.',
+    tool: '/queso-pump-calculator',
+  },
+  nachore_stat_item: {
+    place: 'Cantera Quarry',
+    href: '/locations/cantera-quarry',
+    method:
+      'Hunt with a Shadow trap and queso. Hotter queso attracts mice that carry more Nachore. You can also find it at the Queso Geyser.',
+    tool: '/queso-pump-calculator',
+  },
+  meteorite_piece_craft_item: {
+    place: 'Fort Rox',
+    href: '/locations/fort-rox',
+    method: 'Hunt miners by day with a Law trap and Gouda. You need 50 Meteorite Pieces for the first wall.',
+  },
+};
+
 // Fill only recipes without an ingredient list. Prefer the generated record as soon as it has one.
 export const recipeNotes: Record<string, Pick<Recipe, 'ingredients' | 'ingredient_source'>> = {
   new_years_event_horizon_recipe: {

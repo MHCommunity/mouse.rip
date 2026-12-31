@@ -36,7 +36,7 @@ import { itemDetails } from '../item-details';
 import { formatChance, formatQuantity } from '../reward-values';
 import { origin } from './http';
 import { itemPageIndexable } from '../item-index';
-import { historicalSources, pastMapSource } from '../item-records';
+import { areaSources, historicalSources, pastMapSource } from '../item-records';
 import { itemEnvironments, rankNote, relatedItems, relatedTitle, skinTarget } from '../item-relations';
 import { baitBatches } from '../economy-data';
 import { getItemSources, partText, recipes } from '../item-sources';
@@ -492,7 +492,16 @@ function itemPage(item: GameItem): Page {
     ' (' +
     (row.title?.name ?? titleName(row.title_required)) +
     ' and up)';
+  const source = areaSources[type];
   const obtain = [
+    ...(source
+      ? [
+          link(source.place, source.href) +
+            '. ' +
+            source.method +
+            (source.tool ? ' ' + link('Queso pump calculator', source.tool) : ''),
+        ]
+      : []),
     ...(item.classification === 'bait'
       ? baitBatches(type).map((batch) => batch.method + '. At shop prices, ' + batch.price + batch.extra + '.')
       : []),
@@ -503,6 +512,10 @@ function itemPage(item: GameItem): Page {
       return 'Craft ' + r.quantity + ' with ' + partText(r.ingredients) + (unlock ? '. ' + unlockText(unlock) : '');
     }),
     ...src.madeWithPotion.map(potion),
+    ...getItemDrops(id).map((r) => link(r.mouse_name, '/mice/' + r.mouse_slug) + ': ' + dropText(r)),
+    ...getConvertiblesContaining(id).map(
+      (r) => 'If owned, possible reward from ' + link(r.name, r.slug ? '/items/' + r.slug : undefined),
+    ),
     ...src.smashedFrom.map(
       (r) =>
         'Hunter’s Hammer: smash ' +
@@ -514,10 +527,6 @@ function itemPage(item: GameItem): Page {
         '. Smashing consumes the ' +
         r.name +
         '.',
-    ),
-    ...getItemDrops(id).map((r) => link(r.mouse_name, '/mice/' + r.mouse_slug) + ': ' + dropText(r)),
-    ...getConvertiblesContaining(id).map(
-      (r) => 'Possible reward from ' + link(r.name, r.slug ? '/items/' + r.slug : undefined),
     ),
   ];
   const notes = [
@@ -632,7 +641,7 @@ function itemPage(item: GameItem): Page {
       (type === 'library_m400_research_quest_item' || type === 'library_m400_assignment_convertible') &&
         link('Where an M400 assignment can send you', '/mice/m400#m400-locations'),
       egg && 'Spring Egg Hunt: ' + eggText(egg),
-      cleanDescription(item.obtain_hint ?? ''),
+      !source && cleanDescription(item.obtain_hint ?? ''),
       itemSet &&
         join(
           '## ' + itemSet.name,

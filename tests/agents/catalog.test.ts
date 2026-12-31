@@ -25,6 +25,8 @@ test('catalog coverage matches public routes and preserves rate units', () => {
   expect(glossary).toContain('VR, VRift: [Valour Rift](/locations/valour-rift). The rift with the Tower of Valour.');
   expect(glossary).toContain('FF: [Folklore Forest](/regions/folklore-forest)');
   const doc = (slug: string) => pages.find((p) => p.path === '/items/' + slug)!.body;
+  const bland = doc('bland-queso-cheese');
+  expect(bland).toMatch(/How to obtain[\s\S]*Queso River[\s\S]*Each catch pumps Bland Queso[\s\S]*Hunter’s Hammer/);
   const gift = doc('2011-bday-gift-convertible');
   const contents = getConvertibleContents(503);
   expect(contents.length).toBeGreaterThan(0);

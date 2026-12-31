@@ -44,7 +44,7 @@ import { researchEnvelopes, researchQuests } from '@/lib/research-assignments';
 import { HuntHistory } from './hunt-history';
 import { archiveSightings, pastSources } from '@/lib/past-sources';
 import { springEggs, type EggRecord } from '@/lib/spring-eggs';
-import { historicalSources, openingEffects, pastMapSource } from '@/lib/item-records';
+import { areaSources, historicalSources, openingEffects, pastMapSource } from '@/lib/item-records';
 import { ChestPastMaps } from '@/components/upstream-facts';
 import { pastMapsForChest } from '@/lib/upstream-data';
 import { getItemSources } from '@/lib/item-sources';
@@ -350,6 +350,7 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
     item.obtain_hint || historicalSources[item.type] || (!mapRelations.length ? pastMapSource(item) : undefined);
   const egg = springEggs.get(item.type);
   const canObtain = Boolean(
+    areaSources[item.type] ||
     past ||
     archiveSightings.has(item.type) ||
     obtainHint ||
@@ -366,6 +367,14 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
   );
   // Bait without a source already says so beside its picture; adventure, title and egg items explain themselves.
   const pastMaps = pastMapsForChest(item.type);
+  const description = paragraphs.length > 0 && (
+    <div className="mt-3 max-w-3xl space-y-3 text-base/7 text-pretty text-zinc-600 dark:text-zinc-300">
+      {paragraphs.map((paragraph, index) => (
+        <p key={index}>{paragraph}</p>
+      ))}
+    </div>
+  );
+  const foldDescription = item.classification === 'bait' && canObtain;
   const noSource =
     !canObtain &&
     !mapRelations.length &&
@@ -554,7 +563,8 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
 
       <SectionLinks
         sections={[
-          paragraphs.length > 0 && ['about-item', entry ? 'From the Adventure Book' : 'Description'],
+          paragraphs.length > 0 &&
+            !foldDescription && ['about-item', entry ? 'From the Adventure Book' : 'Description'],
           itemSet && ['item-set', itemSet.name],
           entry && ['adventure', 'Hunting locations'],
           achievement && ['rank', 'How to earn this title'],
@@ -586,16 +596,18 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
         ]}
       />
 
-      {paragraphs.length > 0 && (
-        <section className="mt-10">
-          <SectionHeading id="about-item">{entry ? 'From the Adventure Book' : 'Description'}</SectionHeading>
-          <div className="mt-3 max-w-3xl space-y-3 text-base/7 text-pretty text-zinc-600 dark:text-zinc-300">
-            {paragraphs.map((paragraph, index) => (
-              <p key={index}>{paragraph}</p>
-            ))}
-          </div>
-        </section>
-      )}
+      {description &&
+        (foldDescription ? (
+          <details id="about-item" className="mt-4">
+            <summary className="cursor-pointer font-semibold text-(--plum)">Description</summary>
+            {description}
+          </details>
+        ) : (
+          <section className="mt-10">
+            <SectionHeading id="about-item">{entry ? 'From the Adventure Book' : 'Description'}</SectionHeading>
+            {description}
+          </section>
+        ))}
 
       {itemSet && (
         <section className="mt-8">

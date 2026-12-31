@@ -165,11 +165,9 @@ function ShopPrice({ row }: { row: ShopRow }) {
 
 export function Obtain({
   sources,
-  itemName,
   unlocks,
 }: {
   sources: Sources;
-  itemName: string;
   /** Each recipe's unlock sentence, by recipe type, for the recipes that have one. */
   unlocks: Record<string, UnlockPart[]>;
 }) {
@@ -195,23 +193,6 @@ export function Obtain({
         )}
       />
       <PotionRows rows={sources.madeWithPotion} />
-      <SourceList
-        title="Hunter’s Hammer"
-        rows={sources.smashedFrom}
-        render={(item) => (
-          <>
-            <span>
-              Smash{' '}
-              <Link className="source-link" href={itemPath(item.type) + '#uses'}>
-                {item.name}
-              </Link>
-            </span>
-            <span>
-              You get {formatNumber(item.quantity)} × {itemName}. Smashing consumes the {item.name}.
-            </span>
-          </>
-        )}
-      />
       <SourceList
         title="Recorded shop prices"
         rows={shopGroups(sources.shops)}
@@ -355,5 +336,27 @@ export function ItemUses({
         )}
       />
     </section>
+  );
+}
+
+export function Salvage({ sources, itemName }: { sources: Sources; itemName: string }) {
+  return (
+    <SourceList
+      title="Hunter’s Hammer"
+      rows={sources.smashedFrom}
+      render={(item) => (
+        <>
+          <span>
+            Smash{' '}
+            <Link className="source-link" href={itemPath(item.type) + '#uses'}>
+              {item.name}
+            </Link>
+          </span>
+          <span>
+            You get {formatNumber(item.quantity)} × {itemName}. Smashing consumes the {item.name}.
+          </span>
+        </>
+      )}
+    />
   );
 }

@@ -95,3 +95,15 @@ test('an egg found in three places lists them with a comma before "and"', async 
   const section = page.locator('section').filter({ has: page.locator('#spring-hunt') });
   await expect(section).toContainText(`in ${areas[0]}, ${areas[1]}, and ${areas[2]} during the ${year} event.`);
 });
+
+test('Bland Queso leads with pumping and keeps destructive recovery secondary', async ({ page }) => {
+  await page.goto('/items/bland-queso-cheese');
+  const section = page.locator('#obtain').locator('..');
+  await expect(page.locator('main h2').first()).toHaveText('How to get it');
+  await expect(section.getByRole('link').first()).toHaveAttribute('href', '/locations/queso-river');
+  await expect(section).toContainText('Each catch pumps Bland Queso');
+  await expect(section).toContainText('Queso Dowsing Rod');
+  await expect(section).toContainText("Smashing consumes the Flamin' Queso");
+  await section.getByRole('link', { name: 'Queso pump calculator' }).click();
+  await expect(page).toHaveURL(/queso-pump-calculator/);
+});

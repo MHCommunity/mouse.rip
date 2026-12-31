@@ -11,7 +11,6 @@ export interface ItemTool {
 
 /** The items an area calculator counts or uses, by the calculator. */
 const AREA_TOOLS: { name: string; href: string; items: (type: string) => boolean }[] = [
-  { name: 'Queso pump calculator', href: '/queso-pump-calculator', items: (type) => type === 'bland_queso_cheese' },
   {
     name: 'Fiery Warpath calculator',
     href: '/fiery-warpath-calculator',
