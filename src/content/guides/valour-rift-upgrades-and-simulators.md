@@ -2,7 +2,7 @@ Extra data and notes for [Valour Rift](/locations/valour-rift), meant to be read
 
 ## Valour Rift upgrade order
 
-Speed 7 → Prestige Base [1] → Speed 8 → Speed 9 + Siphon 5 (see “Speed 9 or Siphon 5 first?” below) → Speed 10 → Celestial Dissonance Trap [3] → Sync 7
+Speed 7 → Prestige Base [1] → Speed 8 → Speed 9 + Siphon 5 (see "Speed 9 or Siphon 5 first?" below) → Speed 10 → Celestial Dissonance Trap [3] → Sync 7
 
 *Notes:*
 
@@ -42,6 +42,8 @@ An older [upgrade order chart](https://imgur.com/a/sv6Z1lB) shows the same order
 - **Lap 3**: floors 17–23
 - **Lap 4**: floors 25–31+
 
+To see which floor type a floor is, or where the next Eclipse is, use the [Valour Rift floors](/valour-rift-floors) tool.
+
 **Charts at the bottom:**
 
 - **Floor**: floor reached
@@ -59,7 +61,7 @@ An older [upgrade order chart](https://imgur.com/a/sv6Z1lB) shows the same order
 3. Take your base hunts, add the extra hunts from Siphon, and subtract the hunts it took to reach your target TE (from the sim).
 4. Enter those new Steps and Sync numbers in the sim with your upgraded levels.
 
-**Example:** say you get a 3rd extra core from TE1 (from Lunar New Year or Spring Egg Hunt) and want to see what upgrading Speed 6 → 7 after TE1 does:
+For example, say you get a 3rd extra core from TE1 (from Lunar New Year or Spring Egg Hunt) and want to see what upgrading Speed 6 → 7 after TE1 does:
 
 - Set Bail Floor to 9 (the floor right after catching TE1).
 - Look up the minimum steps to TE1 and add the steps from catching it: `140 + 6 + 1 = 147` (minimum steps, your Speed level, and 1 for CF).
@@ -106,7 +108,5 @@ An older [upgrade order chart](https://imgur.com/a/sv6Z1lB) shows the same order
   - **2 UU runs:** TE5 (30 cores) + TE9 (90) = 120
   - **3 UU runs:** TE4 (20) + TE5 (30) + TE8 (72) = 122
   - **4 UU runs:** TE3 (12) + TE4 (20) + TE6 (42) + TE7 (56) = 128
-- Remember to turn on CF, and use the sims to plan your charms and auras. For 2 or 3 UU runs, expect at least Lightning or Spooky with CF and R2021+.
+- Remember to turn on CF, and use the sims to plan your charms and auras. For 2 or 3 UU runs, expect at least Lightning or Spooky with CF and a Rift 2021 Charm or a newer Rift 20xx Charm.
 - Almost never start a UU run without enough secrets on hand for every upgrade you plan to buy mid-run.
-
-Buy upgrades in the [order at the top of this guide](#valour-rift-upgrade-order).

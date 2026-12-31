@@ -20,12 +20,12 @@ The tables list gear in upgrade order and show the rank you need for each piece.
 | Legendary | [RhinoBot](/items/rhinobot-weapon) |
 | Legendary | [Enraged RhinoBot](/items/enraged-rhinobot-weapon) |
 | Baron | [Sandstorm MonstroBot](/items/sandstormbot-weapon) and [Chrome MonstroBot](/items/chrome-monstrobot-weapon) *Optional* |
-| Count | or [Smoldering Stone Sentinel](/items/geyser-physical-weapon) *Optional* |
+| Count | [Smoldering Stone Sentinel](/items/geyser-physical-weapon) (instead of Chrome MonstroBot) *Optional* |
 | Archduke | [Charming PrinceBot](/items/charming-princebot-weapon) |
 | Viceroy | [Legendary KingBot](/items/legendary-kingbot-weapon) |
 | Viceroy | [Chrome Legendary KingBot](/items/chrome-legendary-kingbot-weapon) **BiS** |
 
-Smoldering Stone Sentinel usually beats Chrome MonstroBot on price. You don't strictly need this step, though it helps when you go back to finish [Muridae](/locations/muridae-market) and gives you another strong trap in [Floating Islands](/locations/floating-islands) (even if Draconic's [Chrome Dragon Slayer Cannon](/items/chrome-dragon-slayer-cannon-weapon) and Law's [Ember Prison Core Trap](/items/ember-prison-core-weapon) / [C.L.A.W.](/items/claw-machine-weapon) are better there). You can also skip Physical upgrades after Enraged Rhinobot and clear Muridae with [Sphynx Wrath](/items/sphynx-weapon) or the Easter Physical trap, [Jacked Rabbot](/items/jacked-rabbot-weapon).
+Smoldering Stone Sentinel usually beats Chrome MonstroBot on price. You don't strictly need this step, though it helps when you go back to finish [Muridae](/locations/muridae-market) and gives you another strong trap in [Floating Islands](/locations/floating-islands) (even if Draconic's [Chrome Dragon Slayer Cannon](/items/chrome-dragon-slayer-cannon-weapon) and Law's [Ember Prison Core Trap](/items/ember-prison-core-weapon) and [C.L.A.W.](/items/claw-machine-weapon) are better there). You can also skip Physical upgrades after Enraged Rhinobot and clear Muridae with [Sphynx Wrath](/items/sphynx-weapon) or the Easter Physical trap, [Jacked Rabbot](/items/jacked-rabbot-weapon).
 
 ### Tactical
 
@@ -60,7 +60,7 @@ Costs more, but can give you a 3 to 4% better catch rate. Mutated Venus Mouse Tr
 | Baron | [Sphynx Wrath](/items/sphynx-weapon) |
 | Baron | [Chrome Sphynx Wrath](/items/chrome-sphynx-weapon) *Optional* |
 | Archduke | [Sleeping Stone Trap](/items/floating-tactical-weapon) |
-| Viceroy | or [Lumberdroid Sawmill Trap](/items/lumberdroid-sawmill-weapon) *Optional* |
+| Viceroy | [Lumberdroid Sawmill Trap](/items/lumberdroid-sawmill-weapon) (instead of Slumbering Boulder Trap) *Optional* |
 | Archduke | [Slumbering Boulder Trap](/items/floating-tactical-upgraded-weapon) |
 | Archduke | [Chrome Slumbering Boulder Trap](/items/chrome-floating-tactical-upgraded-weapon) **BiS** |
 
@@ -107,7 +107,7 @@ Now that Chrome School of Sharks is no longer BiS, you can clear [Epilogue Falls
 | Legendary | [Obelisk of Incineration](/items/obelisk-of-incineration-weapon) *Optional* |
 | Legendary | [ACRONYM](/items/acronym-weapon) |
 | Baron | [Droid Archmagus Trap](/items/droid-archmagus-weapon) |
-| Halloween event | or [Boiling Cauldron Trap](/items/boiling-cauldron-weapon) |
+| Halloween event | [Boiling Cauldron Trap](/items/boiling-cauldron-weapon) (instead of Droid Archmagus Trap) |
 | Duke | [Event Horizon Trap](/items/event-horizon-weapon) *Optional* |
 | Archduke | [Circlet of Seeking Trap](/items/floating-arcane-weapon) |
 | Archduke | [Circlet of Pursuing Trap](/items/floating-arcane-upgraded-weapon) |
@@ -159,8 +159,8 @@ Dragon Devastator Multi-cannon is very strong, though it mostly matters for [Dra
 | --- | --- |
 | Count | [Crystal Tower](/items/crystal-tower-weapon) |
 | Duke | [Multi-Crystal Laser](/items/multi-crystal-laser-weapon) *Optional* |
-| Grand Duke | or [MYNORCA](/items/rift-mynorca-weapon) *Optional* |
-| Count, Ronza event | or [Derelict Airship Trap](/items/derelict-airship-weapon) *Optional* |
+| Grand Duke | [MYNORCA](/items/rift-mynorca-weapon) (instead of Multi-Crystal Laser) *Optional* |
+| Count, Ronza event | [Derelict Airship Trap](/items/derelict-airship-weapon) (instead of Multi-Crystal Laser) *Optional* |
 | Grand Duke+ | [Timesplit Dissonance Trap](/items/temporal-dissonance-weapon) |
 | Archduke+ | [Celestial Dissonance Trap](/items/celestial-dissonance-weapon) |
 | Archduke+ | [Chrome Celestial Dissonance Trap](/items/chrome-celestial-dissonance-weapon) **BiS** |
@@ -177,12 +177,12 @@ Your trap's stats don't matter much in [Furoma Rift](/locations/furoma-rift) any
 | Lord | [S.L.A.C. II](/items/slac-ii-sling-weapon) |
 | Baron | [Meteor Prison Core Trap](/items/meteor-prison-core-weapon) |
 | Count | [Ember Prison Core Trap](/items/ember-prison-core-weapon) |
-| Count+ | [C.L.A.W.](/items/claw-machine-weapon) *Optional* |
+| Archduke | [C.L.A.W.](/items/claw-machine-weapon) *Optional* |
 | Archduke+ | [S.T.I.N.G.](/items/floating-law-weapon) |
 | Archduke+ | [S.T.I.N.G.E.R.](/items/floating-law-upgraded-weapon) |
 | Viceroy | [Rainbow Diamond Ball and Chain Trap](/items/rainbow-diamond-ball-and-chain-weapon) **BiS** |
 
-Ember Prison Core Trap (or C.L.A.W., if you bought it from Ronza) is one of the cheapest strong traps you can bring into [Floating Islands](/locations/floating-islands).
+Ember Prison Core Trap is one of the cheapest strong traps you can bring into [Floating Islands](/locations/floating-islands). The C.L.A.W. is sold in the [Cerulean Skyport](/locations/cerulean_skyport) shop for 5,000,000 gold and 25 Cerulean Chrome Ingots once you've liberated the Skyport from Captain Crook.
 
 ## Bases
 
@@ -223,7 +223,7 @@ The Prestige Base route isn't as popular as it used to be now that the Refractor
 
 The [Cerulean Skyport](/locations/cerulean_skyport) introduced the Chrome Base along with upgraded versions of several older Limited Edition bases. None of them are required to progress. They're boosts for areas you enjoy hunting in.
 
-The Chrome Base generates Chrome Skulls, which give 5 days of +5 Luck and guarantee upgrades on chrome charm variants. You need it before you can buy any of the other chrome bases, and once you own all seven, you can buy the Ultimate Chrome Base to combine all their effects.
+The Chrome Base makes a [Chrome Skull](/items/chrome-skull-convertible) every 300 hunts, and each skull gives 5 days of Chrome Aura (+5 luck and a chance to find Chrome Charms). While the base is armed, it also always rolls an armed Chrome Charm up to its next version. You need it before you can buy any of the other chrome bases, and once you own all seven, you can buy the Ultimate Chrome Base to combine all their effects.
 
 ### Special bases
 

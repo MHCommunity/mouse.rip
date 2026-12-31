@@ -22,10 +22,10 @@ Take all three and 50,000 gold to the [Labyrinth](/locations/labyrinth) or Zokor
 
 The HUD has two sides, wind and rain, each running from 0% to 100%. The cheese you arm decides which side rises and which mice show up:
 
-- **Windy Cheese** raises wind and attracts Arcane mice.
-- **Rainy Cheese** raises rain and attracts Shadow mice.
-- **Dragonvine Cheese** raises both and attracts the Draconic Storm Dragons.
-- **Gouda, SUPER|brie+, and Glowing Gruyere** raise neither and attract the mice that drop ingredients and potions. Each catch of one of those mice lowers both sides by 3%.
+- Windy Cheese raises wind and attracts Arcane mice.
+- Rainy Cheese raises rain and attracts Shadow mice.
+- Dragonvine Cheese raises both and attracts the Draconic Storm Dragons.
+- Gouda, SUPER|brie+, and Glowing Gruyere raise neither and attract the mice that drop ingredients and potions. Each catch of one of those mice lowers both sides by 3%.
 
 Each side has four levels, and the mice change at each one:
 
@@ -46,15 +46,15 @@ So the side you aren't raising falls 2% or 3% every hunt.
 
 At 3% a catch, Low takes 12 catches, Medium 15 more, and High another 7, so a climb from 0% to 100% with no misses is 34 catches. Every miss lowers the side again, and the mice get harder to catch as you go up, so plan on more.
 
-**The Fire Bowl.** The bowl in the middle of the HUD stops intensity from falling while it's lit. It uses one [Fire Bowl Fuel](/items/tiki-fuel-stat-item) per hunt. Fuel drops from the [Homeopathic Apothecary](/mice/homeopathic-apothecary) (every catch), the [Windy Farmer](/mice/wind-harvester), the [Cloud Collector](/mice/cloud-collector), the Wind Warrior, and the Rainmancer, and the General Store sells it for 800 gold and 4 Dragon Scales each. It's also tradable on the Marketplace. Use it to hold one side at 100% while you raise the other, or to protect your climb on Dragonvine.
+The Fire Bowl in the middle of the HUD stops intensity from falling while it's lit. It uses one [Fire Bowl Fuel](/items/tiki-fuel-stat-item) per hunt. Fuel drops from the [Homeopathic Apothecary](/mice/homeopathic-apothecary) (every catch), the [Windy Farmer](/mice/wind-harvester), the [Cloud Collector](/mice/cloud-collector), the Wind Warrior, and the Rainmancer, and the General Store sells it for 800 gold and 4 Dragon Scales each. It's also tradable on the Marketplace. Use it to hold one side at 100% while you raise the other, or to protect your climb on Dragonvine.
 
-With Dragonvine armed, the lower of the two weather meters sets the **Storm Dragon** level. If wind is at 100% and rain is Low, you only see the Low dragons.
+With Dragonvine armed, the lower of the two weather meters sets the Storm Dragon level. If wind is at 100% and rain is Low, you only see the Low dragons.
 
 > Each meter on the HUD shows its percentage and level, with an arrow for whether a catch on the cheese you have armed will raise or lower it.
 
 ## The mice
 
-**Mice that drop ingredients and potions** show up on Gouda, [SUPER|brie+](/items/super-brie-cheese), and Glowing Gruyere. Arcane, Shadow, and Draconic all work on them.
+Mice that drop ingredients and potions show up on Gouda, [SUPER|brie+](/items/super-brie-cheese), and Glowing Gruyere. Arcane, Shadow, and Draconic all work on them.
 
 | Mouse | Cheese | Main drop |
 | --- | --- | --- |
@@ -67,7 +67,7 @@ With Dragonvine armed, the lower of the two weather meters sets the **Storm Drag
 | [Rainwater Purifier](/mice/rain-purifier) | Gouda, SUPER\|brie+, Glowing Gruyere | Rainy Potion (about half the time) |
 | Homeopathic Apothecary | Glowing Gruyere only | Both potions and Fire Bowl Fuel |
 
-**Wind mice** come on Windy Cheese. Arcane is very effective; Shadow works but needs much more luck.
+Wind mice come on Windy Cheese. Arcane is very effective; Shadow works but needs much more luck.
 
 | Level | Mice |
 | --- | --- |
@@ -76,7 +76,7 @@ With Dragonvine armed, the lower of the two weather meters sets the **Storm Drag
 | High | Cycloness, Wind Warrior (about two in five) |
 | Max | Wind Warrior only |
 
-**Rain mice** come on Rainy Cheese. Shadow is very effective; Arcane works but needs more luck.
+Rain mice come on Rainy Cheese. Shadow is very effective; Arcane works but needs more luck.
 
 | Level | Mice |
 | --- | --- |
@@ -87,7 +87,7 @@ With Dragonvine armed, the lower of the two weather meters sets the **Storm Drag
 
 Vine drops get better as you climb. The Low mice only sometimes drop a vine, the Medium mice usually drop one or two, and the Wind Warrior and Rainmancer drop three to four.
 
-**Storm Dragons** come on Dragonvine Cheese, and only Draconic works on them.
+Storm Dragons come on Dragonvine Cheese, and only Draconic works on them.
 
 | Storm level | Mice |
 | --- | --- |
@@ -102,27 +102,33 @@ Ful'Mina's minluck is 142 and the Dragoon's is 111, so no trap guarantees either
 
 ## Cheese
 
-**Glowing Gruyere.** Hunt Gouda (600 gold in the Cheese Shoppe) to start. The Spore Salesman and Nightshade Flower Girl give you Cavern Fungus and Nightshade for crafting Glowing Gruyere, and you'll pick up some potions too. SUPER|brie+ adds the Nightshade Maiden, who drops the most of both. Glowing Gruyere is also tradable on the Marketplace, and buying it is often simpler.
+### Glowing Gruyere
 
-**Potions.** Hunt Glowing Gruyere for Windy and Rainy Potions. It attracts mostly potion droppers, including the Homeopathic Apothecary, who drops both potions and Fire Bowl Fuel. Each potion converts:
+Hunt Gouda (600 gold in the Cheese Shoppe) to start. The Spore Salesman and Nightshade Flower Girl give you Cavern Fungus and Nightshade for crafting Glowing Gruyere, and you'll pick up some potions too. SUPER|brie+ adds the Nightshade Maiden, who drops the most of both. Glowing Gruyere is also tradable on the Marketplace, and buying it is often simpler.
 
-- 2 Gouda into 2 Windy or Rainy Cheese
-- 3 SUPER|brie+ into 3
-- 3 Glowing Gruyere into 3
+### Potions
 
-If you crafted Glowing Gruyere from SUPER|brie+ loot, save it for hunting and use SUPER|brie+ for conversions. If you have Glowing Gruyere to spare, use it for both. Hunting with Glowing Gruyere and converting with Gouda is slower but cheap.
+Hunt Glowing Gruyere for Windy and Rainy Potions. It attracts mostly potion droppers, including the Homeopathic Apothecary, who drops both potions and Fire Bowl Fuel. Each potion converts:
 
-**Dragonvine Cheese.** The recipe unlocks once you've caught both the Wind Warrior and the Rainmancer. A batch takes 6 Arcanevine, 6 Shadowvine, 25 [Curds and Whey](/items/curds-and-whey-craft-item), and 10 [Ionized Salt](/items/ionized-salt-craft-item) (both sold in the General Store, 4,800 gold for the lot). That makes 3 Dragonvine, or 5 if you add 2 [Magic Essence](/items/magic-essence-craft-item).
+- 2 Gouda into 2 Windy or Rainy Cheese, for 1,000 gold
+- 3 SUPER|brie+ into 3, with no gold cost
+- 3 Glowing Gruyere into 3, with no gold cost
+
+If you crafted Glowing Gruyere from SUPER|brie+ loot, save it for hunting and use SUPER|brie+ for conversions. If you have Glowing Gruyere to spare, use it for both. Hunting with Glowing Gruyere and converting with Gouda is slower, and each Gouda conversion costs 1,000 gold on top of the Gouda.
 
 The wind and rain mice don't drop potions, and going back to Glowing Gruyere mid-climb lowers both sides with every catch. Collect all the potions you need before you start.
 
+### Dragonvine Cheese
+
+The recipe unlocks once you've caught both the Wind Warrior and the Rainmancer. A batch takes 6 Arcanevine, 6 Shadowvine, 25 [Curds and Whey](/items/curds-and-whey-craft-item), and 10 [Ionized Salt](/items/ionized-salt-craft-item) (both sold in the General Store, 4,800 gold for the lot). That makes 3 Dragonvine, or 5 if you add 2 [Magic Essence](/items/magic-essence-craft-item).
+
 ## Traps
 
-**Arcane, for wind.** Arriving from Zokor, most hunters use the [Event Horizon Trap](/items/event-horizon-weapon) (6,000 power). Stronger options come later from [Floating Islands](/locations/floating-islands): the [Circlet of Seeking Trap](/items/floating-arcane-weapon) (7,200), [Circlet of Pursuing Trap](/items/floating-arcane-upgraded-weapon) (9,000), and [Chrome Circlet of Pursuing Trap](/items/chrome-floating-arcane-upgraded-weapon) (12,000).
+For wind (Arcane), most hunters arriving from Zokor use the [Event Horizon Trap](/items/event-horizon-weapon) (6,000 power). Stronger options come later from [Floating Islands](/locations/floating-islands): the [Circlet of Seeking Trap](/items/floating-arcane-weapon) (7,200), [Circlet of Pursuing Trap](/items/floating-arcane-upgraded-weapon) (9,000), and [Chrome Circlet of Pursuing Trap](/items/chrome-floating-arcane-upgraded-weapon) (12,000).
 
-**Shadow, for rain.** The [Temporal Turbine](/items/temporal-turbine) (5,000) and [Chrome Temporal Turbine](/items/chrome-temporal-turbine-weapon) (6,000) are the usual choices at this point. Later, the [Dark Magic Mirrors Trap](/items/dark-magic-mirror-weapon) (8,000) and [Infinite Dark Magic Mirrors Trap](/items/infinite-dark-magic-mirror-weapon) (10,000) are the strongest Shadow traps.
+For rain (Shadow), the [Temporal Turbine](/items/temporal-turbine) (5,000) and [Chrome Temporal Turbine](/items/chrome-temporal-turbine-weapon) (6,000) are the usual choices at this point. Later, the [Dark Magic Mirrors Trap](/items/dark-magic-mirror-weapon) (8,000) and [Infinite Dark Magic Mirrors Trap](/items/infinite-dark-magic-mirror-weapon) (10,000) are the strongest Shadow traps.
 
-**Draconic, for the Storm Dragons.** Moussu Picchu has its own line of Draconic traps, and most of them add extra Dragon Scales here:
+For the Storm Dragons (Draconic), Moussu Picchu has its own line of traps, and most of them add extra Dragon Scales here:
 
 | Trap | Power | Power bonus | Luck | How to get it |
 | --- | --- | --- | --- | --- |
@@ -139,11 +145,11 @@ The Storm Dragons only take Draconic, so you need a Draconic trap before you can
 
 Any strong base works, but several bases change how the weather moves:
 
-- **[Forecaster Base](/items/forecaster-base)** (limited edition): doubles the intensity each catch adds, 6% instead of 3%, which roughly halves the catches needed to climb.
-- **[Storm Condenser Base](/items/picchu-freeze-base)** (limited edition): stops intensity from rising. Use it to stay at a level, for example to keep hunting the Dragoon at Storm High.
-- **[Chrome Stormcaster Base](/items/chrome-stormcaster-base)**: switches between Forecasting Mode and Condensing Mode, so it does both. It's built at the [Cerulean Skyport](/locations/cerulean_skyport).
-- **[Ultimate Chrome Base](/items/ultimate-chrome-base)**: has the same two Moussu Picchu modes, plus effects in many other areas.
-- **[Denture Base](/items/denture-base)**: powered by [Ful'mina's Charged Toothlets](/items/fulmina-charged-tooth-stat-item) (smash one Ful'Mina's Tooth for 15). With at least one toothlet in your inventory it has 1,500 power, 25% power bonus, 25% attraction bonus, and 20 luck, and about half your catches use a toothlet up. It sells in Ronza's Traveling Shoppe.
+- [Forecaster Base](/items/forecaster-base) (limited edition): doubles the intensity each catch adds, 6% instead of 3%, which roughly halves the catches needed to climb.
+- [Storm Condenser Base](/items/picchu-freeze-base) (limited edition): stops intensity from rising. Use it to stay at a level, for example to keep hunting the Dragoon at Storm High.
+- [Chrome Stormcaster Base](/items/chrome-stormcaster-base): switches between Forecasting Mode and Condensing Mode, so it does both. It's built at the [Cerulean Skyport](/locations/cerulean_skyport).
+- [Ultimate Chrome Base](/items/ultimate-chrome-base): has the same two Moussu Picchu modes, plus effects in many other areas.
+- [Denture Base](/items/denture-base): powered by [Ful'mina's Charged Toothlets](/items/fulmina-charged-tooth-stat-item) (smash one Ful'Mina's Tooth for 15). With at least one toothlet in your inventory it has 1,500 power, 25% power bonus, 25% attraction bonus, and 20 luck, and about half your catches use a toothlet up. It sells in Ronza's Traveling Shoppe.
 
 ## Charms
 
@@ -166,18 +172,22 @@ This is the route the [Moussu Picchu calculator](/moussu-picchu-calculator) plan
 
 Silvermane's alternatives:
 
-- **Stay at 100% on one side for vines.** At 100%, only the Wind Warrior or Rainmancer shows up, and each drops three to four vines. A miss lowers the side by 10%, and four catches bring it back to 100%. This needs no trap changes and no fuel.
-- **Keep both sides near 90%.** Get both sides to about 90% (using fuel to hold one while you raise the other), then alternate: two hunts of Rainy Cheese with your Shadow trap, then two of Windy Cheese with your Arcane trap. You collect high-level vines on both sides without either falling far, but it means a trap change every two hunts.
+- Stay at 100% on one side for vines. At 100%, only the Wind Warrior or Rainmancer shows up, and each drops three to four vines. A miss lowers the side by 10%, and four catches bring it back to 100%. This needs no trap changes and no fuel.
+- Keep both sides near 90%. Get both sides to about 90% (using fuel to hold one while you raise the other), then alternate: two hunts of Rainy Cheese with your Shadow trap, then two of Windy Cheese with your Arcane trap. You collect high-level vines on both sides without either falling far, but it means a trap change every two hunts.
 
 Some Storm Dragons only show up in a Low storm. If you want a Silver (or better) crown on the Thunder Strike or Violet Stormchild, catch them before you climb, or hold the level with a Storm Condenser or Chrome Stormcaster Base.
 
 ## After Ful'Mina
 
-**Dragon Scales** buy the Ballista line, Ful'Mina's Teeth, Fire Bowl Fuel, Dragonbane Charms, and the [Frosted Dragonvine Ballista Trap Skin](/items/frosted-dragonvine-ballista-skin) (100,000 gold and 400 scales).
+Dragon Scales buy the Ballista line, Ful'Mina's Teeth, Fire Bowl Fuel, Dragonbane Charms, and the [Frosted Dragonvine Ballista Trap Skin](/items/frosted-dragonvine-ballista-skin) (100,000 gold and 400 scales).
 
-**The way to Floating Islands.** The cartographer sells the [Dirigible and Flight License](/items/floating-islands-map-piece), which opens [Floating Islands](/locations/floating-islands) at Archduke or Archduchess. It costs 2,500,000 gold, a [Skyfarer's Oculus](/items/oculus-stat-item), and four Warden Stones: [Wind](/items/wind-warden-stone-stat-item), [Rain](/items/rain-warden-stone-stat-item), [Fog](/items/fog-warden-stone-stat-item), and [Frost](/items/frost-warden-stone-stat-item). Ful'Mina drops the [Damaged Oculus](/items/damaged-oculus-crafting-item), and the recipe to repair it into a Skyfarer's Oculus unlocks after you've caught her three times. The repair takes other crafting items too, some from the Storm Dragons. Once you carry a working Oculus, any Storm Dragon can drop the Warden Stones.
+### The way to Floating Islands
 
-**Journal theme.** The [Moussu Picchu Journal Theme](/items/moussu-picchu-journal-theme-collectible) takes three scraps:
+The cartographer sells the [Dirigible and Flight License](/items/floating-islands-map-piece), which opens [Floating Islands](/locations/floating-islands) at Archduke or Archduchess. It costs 2,500,000 gold, a [Skyfarer's Oculus](/items/oculus-stat-item), and four Warden Stones: [Wind](/items/wind-warden-stone-stat-item), [Rain](/items/rain-warden-stone-stat-item), [Fog](/items/fog-warden-stone-stat-item), and [Frost](/items/frost-warden-stone-stat-item). Ful'Mina drops the [Damaged Oculus](/items/damaged-oculus-crafting-item), and the recipe to repair it into a Skyfarer's Oculus unlocks after you've caught her three times. The repair takes other crafting items too, some from the Storm Dragons. Once you carry a working Oculus, any Storm Dragon can drop the Warden Stones.
+
+### Journal theme
+
+The [Moussu Picchu Journal Theme](/items/moussu-picchu-journal-theme-collectible) takes three scraps:
 
 - [Theme Scrap I](/items/moussu-picchu-theme-scrap-1-crafting-item): General Store, 990,000 gold and 900 Dragon Scales
 - [Theme Scrap II](/items/moussu-picchu-theme-scrap-2-crafting-item): a rare drop from the Wind Warrior or Rainmancer
