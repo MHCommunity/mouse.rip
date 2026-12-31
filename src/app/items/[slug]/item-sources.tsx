@@ -124,8 +124,8 @@ function shopGroups(rows: ShopRow[]) {
     groups.set(key, [...(groups.get(key) ?? []), row]);
   }
   return [...groups.values()]
-    .map((shops) => ({ shops: shops.toSorted((a, b) => a.shop.localeCompare(b.shop)) }))
-    .sort((a, b) => b.shops.length - a.shops.length || a.shops[0].gold_cost - b.shops[0].gold_cost);
+
+    .sort((a, b) => b.length - a.length || a[0].gold_cost - b[0].gold_cost);
 }
 
 function ShopName({ row }: { row: ShopRow }) {
@@ -174,6 +174,42 @@ export function Obtain({
   return (
     <>
       <SourceList
+        title="Recorded shop prices"
+        rows={shopGroups(sources.shops)}
+        render={(shops) => (
+          <>
+            <div>
+              {(shops.length > 3 ? shops.slice(0, 1) : shops).map((row, i) => (
+                <React.Fragment key={row.shop}>
+                  {i > 0 && ', '}
+                  <ShopName row={row} />
+                </React.Fragment>
+              ))}
+              {shops.length > 3 && (
+                <details>
+                  <summary className="cursor-pointer font-semibold text-(--plum)">
+                    {formatNumber(shops.length - 1)} more shops
+                  </summary>
+                  <ul className="mt-1 space-y-1">
+                    {shops
+                      .slice(1)
+                      .sort((a, b) => a.shop.localeCompare(b.shop))
+                      .map((row) => (
+                        <li key={row.shop}>
+                          <ShopName row={row} />
+                        </li>
+                      ))}
+                  </ul>
+                </details>
+              )}
+            </div>
+            <span>
+              <ShopPrice row={shops[0]} />
+            </span>
+          </>
+        )}
+      />
+      <SourceList
         title="Crafting recipes"
         rows={sources.recipes}
         render={(recipe) => (
@@ -193,43 +229,6 @@ export function Obtain({
         )}
       />
       <PotionRows rows={sources.madeWithPotion} />
-      <SourceList
-        title="Recorded shop prices"
-        rows={shopGroups(sources.shops)}
-        render={(group) => (
-          <>
-            <span>
-              {group.shops.length <= 3 ? (
-                group.shops.map((row, i) => (
-                  <React.Fragment key={row.shop}>
-                    {i > 0 && ', '}
-                    <ShopName row={row} />
-                  </React.Fragment>
-                ))
-              ) : (
-                <details>
-                  <summary className="cursor-pointer font-semibold text-(--plum)">
-                    {formatNumber(group.shops.length)} shops
-                  </summary>
-                  <ul className="mt-1 space-y-1">
-                    {group.shops.map((row) => (
-                      <li key={row.shop}>
-                        <ShopName row={row} />
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-              )}
-            </span>
-            <span>
-              <ShopPrice row={group.shops[0]} />
-            </span>
-          </>
-        )}
-      />
-      {sources.shops.length > 0 && (
-        <p className="mt-2 text-sm text-(--muted)">Stock and prices can change during events.</p>
-      )}
       {sources.store.length > 0 && (
         <>
           <SourceList

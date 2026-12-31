@@ -22,6 +22,7 @@ test('bait pages distinguish a whole brew from its unit cost', async ({ page }) 
   const batch = page.locator('#obtain + p');
   await expect(batch).toContainText('3,500 gold for 8');
   await expect(batch).toContainText('1 Ancient Potion');
+  expect((await batch.innerText()).match(/Ancient Potion/g)).toHaveLength(1);
   await expect(batch).toContainText('438 gold per piece');
 });
 
@@ -73,4 +74,14 @@ test('a Marketplace ingredient links to its price history', async ({ page }) => 
   await orb.getByRole('link', { name: 'Marketplace' }).click();
   await expect(page).toHaveURL(/\/items\/flawless-orb-crafting-item#marketplace$/);
   await expect(page.locator('#marketplace')).toBeInViewport();
+});
+
+test('Fort Rox bait prices show the parts the shop accepts', async ({ page }) => {
+  await page.goto('/items/crescent-cheese');
+  const obtain = page.locator('#obtain').locator('..');
+  await expect(obtain).toContainText('36 gold + 3 × Meteorite Piece');
+  await expect(obtain).not.toContainText("King's Credit");
+  await expect(obtain).not.toContainText('Buy in Fort Rox');
+  await obtain.getByRole('link', { name: 'Plan crafting batches' }).click();
+  await expect(page).toHaveURL(/crafting\?item=crescent_cheese/);
 });

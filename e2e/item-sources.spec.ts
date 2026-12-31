@@ -139,7 +139,7 @@ test('tradable potion bait gives hunters without a potion a route to price histo
     .filter({ has: page.locator('#obtain') })
     .last();
   await expect(obtain.locator('p').first()).toContainText('Check the Marketplace');
-  await expect(obtain).toContainText('150 gold for 15 (10 gold per piece), plus 1 Epic Cheese Potion');
+  await expect(obtain).toContainText(/Use 1 Epic Cheese Potion.*150 gold for 15 \(10 gold per piece\)/);
   await obtain.getByRole('link', { name: 'Price history' }).click();
   await expect(page.locator('#marketplace')).toBeInViewport();
   await page.goto('/items/gouda-cheese');

@@ -204,14 +204,14 @@ export function ItemData({
           )}
           {batches.map((batch) => (
             <p key={batch.kind} className="mt-3 text-sm/6">
-              {batch.method}. At shop prices, <strong>{batch.price}</strong>
-              {batch.extra}.
-              {batch.recipe && (
-                <>
-                  {' '}
-                  <Link href={'/reference/crafting?item=' + batch.recipe}>Plan batches</Link>
-                </>
-              )}
+              {batch.recipe ? (
+                <Link className="source-link" href={'/reference/crafting?item=' + batch.recipe}>
+                  Plan crafting batches
+                </Link>
+              ) : (
+                batch.method
+              )}{' '}
+              · <strong>{batch.price}</strong> at shop prices{batch.extra}.
             </p>
           ))}
 

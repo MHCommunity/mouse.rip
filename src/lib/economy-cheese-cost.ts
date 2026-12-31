@@ -199,6 +199,8 @@ export type MarketPrices = ReadonlyMap<number, number>;
 
 export interface CostOptions {
   prices?: MarketPrices | null;
+  /** Keep barter-only ingredients in a gold estimate instead of assuming a currency exchange. */
+  goldShopsOnly?: boolean;
   /** The hunter's title: potions brew more at higher titles, and a lower title can't use those brews. */
   title?: string;
   /** Items the hunter farms or already has, which count as no gold. */
@@ -293,7 +295,9 @@ export function cheapestCosts(data: EconomyData, options: CostOptions = {}): Map
   }
   const available = (type: string) => {
     const routes = usableRoutes(data, type, title);
-    return options.asIs?.has(type) ? routes.filter((route) => route.kind === 'shop') : routes;
+    return routes.filter((route) =>
+      route.kind === 'shop' ? !options.goldShopsOnly || route.gold > 0 : !options.asIs?.has(type),
+    );
   };
   const candidates = Object.keys(data.routes)
     .filter((type) => !free?.has(type))
@@ -436,5 +440,5 @@ export function routeLabel(route: EconomyRoute, data: EconomyData): string {
   const input = route.parts.find((part) => part.type !== route.potion);
   const title = data.titles.find((entry) => entry.id === route.title)?.name;
   const using = input ? ` on ${input.quantity} ${data.items[input.type]?.name ?? input.type}` : '';
-  return `Use ${potion}${using}${title && route.title !== data.titles[0]?.id ? ` (${title} and up)` : ''}`;
+  return `Use 1 ${potion}${using}${title && route.title !== data.titles[0]?.id ? ` (${title} and up)` : ''}`;
 }

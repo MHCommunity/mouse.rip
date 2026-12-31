@@ -137,13 +137,13 @@ describe('buildEconomyData', () => {
       { type: 'brie_potion', quantity: 1 },
       { type: 'cheddar_cheese', quantity: 10 },
     ]);
-    expect(routeLabel(brew, data)).toBe('Use Brie Potion on 10 Cheddar Cheese');
+    expect(routeLabel(brew, data)).toBe('Use 1 Brie Potion on 10 Cheddar Cheese');
     expect(
       routeLabel(
         data.routes.brie_cheese.find((route) => route.kind === 'potion' && route.yield === 20)!,
         data,
       ),
-    ).toBe('Use Brie Potion on 20 Cheddar Cheese (Knight and up)');
+    ).toBe('Use 1 Brie Potion on 20 Cheddar Cheese (Knight and up)');
   });
 });
 

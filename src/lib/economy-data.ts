@@ -46,26 +46,32 @@ let baitCosts: ReturnType<typeof cheapestCosts> | undefined;
 export function baitBatches(type: string) {
   const data = getBaitEconomy();
   if (!data.routes[type]?.length) return [];
-  const costs = (baitCosts ??= cheapestCosts(data));
+  const costs = (baitCosts ??= cheapestCosts(data, { goldShopsOnly: true }));
   const options = bestRoutes(data, type).flatMap((route) => {
     if (route.parts.some((part) => part.type === type)) return [];
     const tree = costTree(type, 1, costs, new Set(), route);
     if (!tree.gold || !Number.isFinite(tree.gold)) return [];
-    const missing = costTotals(tree).farmed.map(
-      (part) => formatNumber(part.quantity) + ' ' + (data.items[part.type]?.name ?? part.type),
-    );
+    // The brew already names its potion. Keep it in the comparison, but list it just once.
+    const { farmed } = costTotals(tree);
+    const missing = farmed
+      .filter((part) => !(route.kind === 'potion' && part.type === route.potion && part.quantity === 1))
+      .map((part) => formatNumber(part.quantity) + ' × ' + (data.items[part.type]?.name ?? part.type));
     const unit = tree.gold / tree.quantity;
     const price =
       formatNumber(tree.gold) +
-      ' gold for ' +
-      formatNumber(tree.quantity) +
-      (tree.quantity > 1 ? ' (' + formatNumber(Math.round(unit)) + ' gold per piece)' : '');
+      ' gold' +
+      (tree.quantity > 1
+        ? ' for ' + formatNumber(tree.quantity) + ' (' + formatNumber(Math.round(unit)) + ' gold per piece)'
+        : '');
+    const method = route.kind === 'recipe' ? 'Craft' : routeLabel(route, data);
+    const label = route.kind === 'shop' && tree.gold > route.gold ? method + ' (including ingredients)' : method;
     return [
       {
         kind: route.kind,
         unit,
-        missing: missing.length,
-        method: routeLabel(route, data),
+        missing: farmed.length,
+        method: label,
+        direct: route.kind === 'shop' && !route.pack && tree.gold === route.gold,
         price,
         extra: missing.length ? ', plus ' + missing.join(', ') : '',
         recipe: route.kind === 'recipe' ? route.recipe : undefined,
@@ -79,5 +85,9 @@ export function baitBatches(type: string) {
 /** A potion's ingredient cost only helps hunters who have the potion. */
 export function baitSources(item: Pick<GameItem, 'classification' | 'type' | 'is_tradable'>) {
   const batches = item.classification === 'bait' ? baitBatches(item.type) : [];
-  return { batches, checkMarket: item.is_tradable && batches[0]?.kind === 'potion' };
+  // Direct purchases already have an exact shop row. Keep packs and totals that include ingredients.
+  return {
+    batches: batches.filter((batch) => !batch.direct),
+    checkMarket: item.is_tradable && batches[0]?.kind === 'potion',
+  };
 }

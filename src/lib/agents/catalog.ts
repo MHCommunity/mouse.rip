@@ -510,7 +510,7 @@ function itemPage(item: GameItem): Page {
             link('Price history', 'https://markethunt.win/?item_id=' + id),
         ]
       : []),
-    ...batches.map((batch) => batch.method + '. At shop prices, ' + batch.price + batch.extra + '.'),
+    ...batches.map((batch) => batch.method + ' · ' + batch.price + ' at shop prices' + batch.extra + '.'),
     ...src.shops.map((row) => area(row.shop) + ': ' + row.price + row.requirement),
     ...src.recipes.map((r) => {
       const unlock = recipeUnlock(r.type);
