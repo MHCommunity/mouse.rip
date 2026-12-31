@@ -11,6 +11,12 @@ test('plans a pasted map, and the link brings it back', async ({ page }) => {
   await expect(page.getByText(/hunting spots? attracts? at least one of your mice/)).toBeVisible();
   await expect(page).toHaveURL(/mice=/);
 
+  await expect(
+    page
+      .locator('[aria-labelledby="guaranteed-heading"]')
+      .getByRole('link', { name: /^Catch rate for/ })
+      .first(),
+  ).toHaveAttribute('href', /target=\w+/);
   const shared = page.url();
   await page.goto('about:blank');
   await page.goto(shared);

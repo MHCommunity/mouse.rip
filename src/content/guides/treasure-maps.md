@@ -79,7 +79,7 @@ Many other mice drop Ancient Relics in their home areas. The [Ancient Relic](/it
 ## Planning a map with mouse.rip
 
 1. Copy the mouse names from your map into the [map planner](/map-planner?mice=Glazy,Abominable%20Snow,Relic%20Hunter). It reads full names and common abbreviations, one per line or separated by commas.
-2. The planner groups the mice into setups (a location, stage, cheese, and charm), ranked by how often each attracts a mouse from your map. It leaves out rates under 5% and marks rates from fewer than 250 recorded hunts with an asterisk.
+2. The planner ranks shared spots by attraction per hunt, including hunts where the cheese attracts nothing. Add your trap to rank by catches instead. Mice below 5% attraction appear separately. An asterisk marks fewer than 250 recorded attractions.
 3. Open a setup in the [catch rate estimator](/catch-rate-estimator) to see how often your trap catches each mouse, and check the [minlucks](/minlucks) for the hard ones. [Best setup](/best-setup) ranks the gear you own for a mouse or a location.
 4. Hunt the setup that clears the most mice, then plan again with what's left.
 

@@ -23,7 +23,7 @@ export function crownPlannerMarkdown(): string {
     list([
       'Pick a target crown. Every mouse short of it still needs catches. Mice missing from your list can count as 0 catches.',
       'At every location, stage, and cheese with attraction data, each weapon on your list is estimated with your base, charm, and bonuses, the same way as the [catch rate estimator](/catch-rate-estimator).',
-      'A spot’s score is its expected catches per hunt of mice that still need catches (attraction rate times catch rate, summed over those mice), using the weapon that scores highest there.',
+      'Samples of at least 100 attractions rank first. Each spot uses the weapon with the most expected catches per hunt across your remaining mice (visit chance per hunt times catch chance per visit).',
       'The other sort divides each mouse’s catches by the catches it has left to its next crown, so mice nearly at a crown count for more.',
       'Each mouse’s best spot gives the hunts its next crown should take.',
       'Spots are grouped by location. Event areas that were closed at the last data update are left out unless you include them.',

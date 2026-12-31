@@ -392,6 +392,7 @@ export function MapPlanner({
                     <span className="text-zinc-600 dark:text-zinc-400">
                       <PlaceName row={entry} places={places} />
                     </span>
+                    <ClueLink entry={entry} estimator={estimator} trapQuery={plan.weighted ? trapToQuery(trap) : ''} />
                   </li>
                 ))}
               </ul>
@@ -499,6 +500,7 @@ export function MapPlanner({
                     <span className="text-zinc-600 dark:text-zinc-400">
                       Attracted on {formatRate(entry.rate)} of hunts at <PlaceName row={entry} places={places} />
                     </span>
+                    <ClueLink entry={entry} estimator={estimator} trapQuery={plan.weighted ? trapToQuery(trap) : ''} />
                   </li>
                 ))}
                 {plan.noData.map((mouse) => (
@@ -514,6 +516,23 @@ export function MapPlanner({
       )}
     </div>
   );
+}
+
+function ClueLink({
+  entry,
+  estimator,
+  trapQuery,
+}: {
+  entry: Row & { mouse: { type: string; name: string } };
+  estimator: EstimatorIds;
+  trapQuery: string;
+}) {
+  const href = estimatorHref(estimator, entry, trapQuery, entry.mouse.type);
+  return href ? (
+    <Link className={linkClasses} href={href}>
+      Catch rate<span className="sr-only"> for {entry.mouse.name}</span>
+    </Link>
+  ) : null;
 }
 
 function MouseName({ mouse }: { mouse: { name: string; type: string } }) {
