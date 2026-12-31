@@ -136,15 +136,10 @@ describe('trap totals', () => {
     expect(trap({ goldenShield: true }).luck - trap().luck).toBe(7);
   });
 
-  test('each Lucky Codex adds one luck and the 2026 selection keeps its saved ID', () => {
-    const ids = (year: number) =>
-      CODEXES.filter((book) => book.icon === year + '_lucky_codex_stat_item').map((book) => book.id);
-    const previous = ids(2026);
-    const current = ids(2027);
-    expect(previous).toEqual(['lucky']);
-    expect(current).toEqual(['lucky-2027']);
-    expect(trap({ bonuses: current }).luck).toBe(trap().luck + 1);
-    expect(trap({ bonuses: [...previous, ...current] }).luck).toBe(trap().luck + 2);
+  test('the saved Lucky Codex bonus adds one luck for 2027 and ignores the expired 2026 codex', () => {
+    const lucky = CODEXES.filter((book) => book.icon.endsWith('_lucky_codex_stat_item'));
+    expect(lucky.map(({ id, icon }) => [id, icon])).toEqual([['lucky', '2027_lucky_codex_stat_item']]);
+    expect(trap({ bonuses: ['lucky'] }).luck).toBe(trap().luck + 1);
   });
 
   test('two Rift pieces add 20% power bonus, three add 5 luck, and the Riftstalker Codex doubles both', () => {

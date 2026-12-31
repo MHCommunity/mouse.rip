@@ -209,7 +209,7 @@ test('a saved Prestige setup restores its floor, keeps Bristle Woods charms and 
   await floor.fill('100');
   await page.getByText(/More auras and codexes/).click();
   await page.getByRole('button', { name: 'Select all codexes and pages' }).click();
-  await expect(page.getByText('More auras and codexes (3)')).toBeVisible();
+  await expect(page.getByText('More auras and codexes (2)')).toBeVisible();
   await expect(floor).toHaveValue('100');
   await page.getByLabel('Luck', { exact: true }).fill('-4');
   await page.getByLabel('Power bonus %').fill('-5');

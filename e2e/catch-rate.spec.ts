@@ -61,7 +61,7 @@ test('bonus tiles keep their effects accessible and extra inputs line up on a ph
   await page.goto(STINGER);
   const chrome = page.getByRole('checkbox', { name: 'Chrome', exact: true });
   await expect(chrome).toHaveAccessibleDescription('+5 luck');
-  await expect(page.getByRole('checkbox', { name: '2027 Lucky Codex' })).toHaveAccessibleDescription('+1 luck');
+  await expect(page.getByRole('checkbox', { name: 'Lucky Codex' })).toHaveAccessibleDescription('+1 luck');
   await expect(page.locator('#bonus-chrome')).toBeHidden();
   await chrome.hover();
   await expect(page.locator('#bonus-chrome')).toBeVisible();
@@ -269,15 +269,8 @@ test('the Codexes grid lists the bonuses for the current weapon together', async
   await page.goto('/catch-rate-estimator?location=meadow&weapon=chrome_legendary_kingbot_weapon&base=clockwork_base');
   const grid = page.getByRole('group', { name: 'Codexes', exact: true });
   await expect(grid.locator('details')).toHaveCount(0);
-  await expect(grid.getByRole('checkbox')).toHaveCount(6);
-  for (const name of [
-    '2026 Lucky Codex',
-    '2027 Lucky Codex',
-    'Physical Power',
-    'Physical Luck',
-    'Puppetry Page',
-    'Thievery Page',
-  ]) {
+  await expect(grid.getByRole('checkbox')).toHaveCount(5);
+  for (const name of ['Lucky Codex', 'Physical Power', 'Physical Luck', 'Puppetry Page', 'Thievery Page']) {
     await expect(grid.getByRole('checkbox', { name, exact: true })).toBeVisible();
     await expect(grid.getByText(name, { exact: true })).toBeVisible();
   }
@@ -285,7 +278,7 @@ test('the Codexes grid lists the bonuses for the current weapon together', async
   await power.hover();
   await expect(grid.getByText('Folklore Motif-Index: Physical Power')).toBeVisible();
   await grid.getByRole('button', { name: 'Select all codexes and pages' }).click();
-  await expect(grid.getByRole('checkbox', { checked: true })).toHaveCount(6);
+  await expect(grid.getByRole('checkbox', { checked: true })).toHaveCount(5);
   await grid.getByRole('button', { name: 'Clear all codexes and pages' }).click();
   await expect(grid.getByRole('checkbox', { checked: true })).toHaveCount(0);
 });
@@ -296,7 +289,7 @@ test('aura and codex selections affect stats and restore from a complete link', 
     /Golden Shield/,
   );
   await page.getByRole('checkbox', { name: 'Slayer' }).click();
-  await page.getByRole('checkbox', { name: '2027 Lucky Codex' }).click();
+  await page.getByRole('checkbox', { name: 'Lucky Codex' }).click();
   await expect(page.locator('#results')).toContainText('83 luck');
   const link = page.url();
   await page.goto('/catch-rate-estimator?location=meadow&weapon=acronym_weapon&base=rift_base&gs=0');
