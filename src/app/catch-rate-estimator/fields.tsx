@@ -562,8 +562,8 @@ export function EditSetup({ catalog, setup }: { catalog: Catalog; setup: Setup }
   const place = catalog.locations.find((entry) => entry.id === setup.location);
   if (!place) return null;
   return (
-    <div className="mb-4 flex items-center justify-between gap-3 text-sm lg:hidden">
-      <span className="flex items-center gap-2 font-semibold">
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-3 text-sm lg:hidden">
+      <span className="flex min-w-0 items-center gap-2 font-semibold wrap-anywhere">
         <GameImage key={place.id} src={placeImage(place)} width={32} height={32} className="rounded-md" />
         {place.name}
         {setup.stage && setup.stage !== '-' ? ', ' + setup.stage : ''}

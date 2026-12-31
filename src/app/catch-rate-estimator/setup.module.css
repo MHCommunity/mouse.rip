@@ -1,4 +1,5 @@
 .layout {
+  container: setup / inline-size;
   /* Tall enough for the footer to start off screen, so results arriving don't push it down. */
   min-height: 100svh;
   display: grid;
@@ -142,6 +143,10 @@ a.compare {
   font-weight: 600;
   font-size: 0.94rem;
   line-height: 1.25;
+}
+.gear span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .gear img {
   flex-shrink: 0;
@@ -316,7 +321,7 @@ a.compare {
   background: var(--paper);
   padding-block: 0.5rem;
 }
-.summary > dl {
+.summary > dl:has(+ span) {
   border-bottom-right-radius: 0;
   border-bottom-left-radius: 0;
 }
@@ -338,7 +343,7 @@ a.compare {
   }
 }
 @media (min-width: 64rem) and (min-height: 40rem) {
-  .summary {
+  .summary:not(.summary + .summary) {
     position: sticky;
     top: var(--header-height);
     z-index: 2;
@@ -360,4 +365,35 @@ a.compare {
 }
 .bonus > :not(input) {
   pointer-events: none;
+}
+
+/* At enlarged text sizes a rank and two portraits leave no room for names or trap stats. */
+@container setup (width < 18rem) {
+  .layout form [role='radiogroup'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .layout form button[role='radio'] {
+    grid-column: auto;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    overflow-wrap: anywhere;
+    padding: 0.5rem;
+  }
+  .row .gear img {
+    display: none;
+  }
+  .row p > span > span,
+  .summary > span > span {
+    flex-wrap: wrap;
+  }
+  .row p > span,
+  .summary > span {
+    max-width: 100%;
+  }
+  .row .rank {
+    padding-top: 0;
+  }
 }

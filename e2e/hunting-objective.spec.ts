@@ -90,3 +90,33 @@ test('a gold task overrides a saved mouse goal and keeps the cost boundary visib
   await expect(page.getByText(/Gold from catches before/)).toBeVisible();
   await expect(page).not.toHaveURL(/target=acolyte/);
 });
+
+test('at double text size the named chance stays intact and ranked gear fits a narrow phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 840 });
+  for (const tool of ['catch-rate-estimator', 'best-setup']) {
+    await page.goto(
+      '/' +
+        tool +
+        '?' +
+        acolyte +
+        (tool === 'catch-rate-estimator'
+          ? '&weapon=chrome_floating_forgotten_upgraded_weapon&base=upgraded_denture_base'
+          : ''),
+    );
+    await page.addStyleTag({ content: 'html{font-size:200%!important}' });
+    if (tool === 'catch-rate-estimator') {
+      const figure = page.locator('#results dd').first();
+      await expect(figure).toHaveText('8.30');
+      expect(
+        await figure.evaluate(
+          (el) => el.getBoundingClientRect().height <= Math.ceil(parseFloat(getComputedStyle(el).lineHeight)),
+        ),
+      ).toBe(true);
+    } else {
+      await expect(page.locator('#results ol > li').first()).toContainText('8.30');
+      const goals = page.getByRole('radiogroup', { name: 'Aim for' }).getByRole('radio');
+      expect(await goals.evaluateAll((buttons) => buttons.every((el) => el.scrollWidth <= el.clientWidth))).toBe(true);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  }
+});
