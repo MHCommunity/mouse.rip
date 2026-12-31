@@ -73,6 +73,20 @@ test('the table scrolls inside itself at phone width', async ({ page }) => {
   await expect(page.locator('main tbody tr:first-child td').first()).toBeInViewport({ ratio: 1 });
 });
 
+test('extra gear filters stay visible when following a filtered link on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/items/type/weapon');
+  await hydrated(page);
+  const luck = page.getByRole('textbox', { name: 'Luck from' });
+  await expect(luck).toBeHidden();
+  await page.getByRole('button', { name: 'Power, luck, rank, and edition' }).click();
+  await luck.fill('10');
+  await page.reload();
+  await hydrated(page);
+  await expect(luck).toBeVisible();
+  await expect(luck).toHaveValue('10');
+});
+
 test('an expanded gear table still scrolls with the keyboard on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto('/items/type/weapon');

@@ -109,6 +109,11 @@ export function GearTable({ kind, rows, titles }: { kind: GearKind; rows: GearRo
     replaceQuery(gearViewToQuery(viewFrom(merged), kind, window.location.search));
   };
   const narrow = useNarrowScreen();
+  const [expanded, setExpanded] = useState<boolean>();
+  const hasExtraFilters = Boolean(
+    draft.minPower || draft.maxPower || draft.minLuck || draft.rank || draft.edition !== 'all',
+  );
+  const showFilters = !narrow || (expanded ?? hasExtraFilters);
   const table = React.useRef<HTMLTableElement>(null);
   const onSort = (key: GearSortKey) => {
     update({ sort: nextSort(draft.sort, key) });
@@ -179,51 +184,63 @@ export function GearTable({ kind, rows, titles }: { kind: GearKind; rows: GearRo
             onChange={(powerType) => update({ powerType: powerType ?? '' })}
           />
         )}
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]">
-          <NumberField
-            label="Power from"
-            value={draft.minPower}
-            invalid={invalid(draft.minPower)}
-            onChange={(minPower) => update({ minPower })}
-          />
-          <NumberField
-            label="Power up to"
-            value={draft.maxPower}
-            invalid={invalid(draft.maxPower)}
-            onChange={(maxPower) => update({ maxPower })}
-          />
-          <NumberField
-            label="Luck from"
-            value={draft.minLuck}
-            invalid={invalid(draft.minLuck)}
-            onChange={(minLuck) => update({ minLuck })}
-          />
-          {ranked && (
+        {narrow && (
+          <button
+            type="button"
+            aria-expanded={showFilters}
+            onClick={() => setExpanded(!showFilters)}
+            className="min-h-10 text-sm font-medium text-(--plum)"
+          >
+            {showFilters ? 'Hide filters' : ranked ? 'Power, luck, rank, and edition' : 'Power, luck, and edition'}
+          </button>
+        )}
+        {showFilters && (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]">
+            <NumberField
+              label="Power from"
+              value={draft.minPower}
+              invalid={invalid(draft.minPower)}
+              onChange={(minPower) => update({ minPower })}
+            />
+            <NumberField
+              label="Power up to"
+              value={draft.maxPower}
+              invalid={invalid(draft.maxPower)}
+              onChange={(maxPower) => update({ maxPower })}
+            />
+            <NumberField
+              label="Luck from"
+              value={draft.minLuck}
+              invalid={invalid(draft.minLuck)}
+              onChange={(minLuck) => update({ minLuck })}
+            />
+            {ranked && (
+              <label className="flex flex-col gap-1.5 text-sm font-medium">
+                Usable at rank
+                <NativeSelect value={draft.rank} onChange={(event) => update({ rank: event.target.value })}>
+                  <option value="">Any rank</option>
+                  {titles.map((title) => (
+                    <option key={title.id} value={title.id}>
+                      {title.name}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </label>
+            )}
             <label className="flex flex-col gap-1.5 text-sm font-medium">
-              Usable at rank
-              <NativeSelect value={draft.rank} onChange={(event) => update({ rank: event.target.value })}>
-                <option value="">Any rank</option>
-                {titles.map((title) => (
-                  <option key={title.id} value={title.id}>
-                    {title.name}
-                  </option>
-                ))}
+              Edition
+              <NativeSelect
+                value={draft.edition}
+                onChange={(event) => update({ edition: event.target.value as Edition })}
+              >
+                <option value="all">Any edition</option>
+                <option value="limited">Limited edition</option>
+                <option value="regular">Not limited edition</option>
               </NativeSelect>
             </label>
-          )}
-          <label className="flex flex-col gap-1.5 text-sm font-medium">
-            Edition
-            <NativeSelect
-              value={draft.edition}
-              onChange={(event) => update({ edition: event.target.value as Edition })}
-            >
-              <option value="all">Any edition</option>
-              <option value="limited">Limited edition</option>
-              <option value="regular">Not limited edition</option>
-            </NativeSelect>
-          </label>
-        </div>
-        {(invalid(draft.minPower) || invalid(draft.maxPower) || invalid(draft.minLuck)) && (
+          </div>
+        )}
+        {showFilters && (invalid(draft.minPower) || invalid(draft.maxPower) || invalid(draft.minLuck)) && (
           <p role="alert" className="text-xs text-destructive">
             Whole numbers only.
           </p>
