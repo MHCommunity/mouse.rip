@@ -3,7 +3,9 @@
 import React, { useId, useMemo, useState, useSyncExternalStore } from 'react';
 
 import { useNarrowScreen } from '@/lib/use-narrow-screen';
-import { PowerFilter } from '@/components/field-guide/power-filter';
+import { AdjustmentsHorizontalIcon } from '@heroicons/react/20/solid';
+import { powerTypeLabel } from '@/lib/power-types';
+import { ViewSwitch } from './view-switch';
 import { SearchField } from '@/components/field-guide/search-field';
 import { PowerTypeName } from '@/components/power-type';
 import { ScrollTable } from '@/components/scroll-table';
@@ -13,6 +15,7 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { itemImageUrl } from '@/lib/image-urls';
 import {
   NO_GEAR_FILTERS,
+  defaultGearSort,
   filterGear,
   gearViewFromQuery,
   gearViewToQuery,
@@ -42,6 +45,7 @@ export interface RankTitle {
 
 /** What the filter fields hold: the number fields as typed, so a half-typed "1,0" isn't thrown away. */
 interface Draft {
+  costs: boolean;
   query: string;
   powerType: string;
   minPower: string;
@@ -54,9 +58,10 @@ interface Draft {
 
 const typed = (value: number | null) => (value === null ? '' : String(value));
 
-function draftFrom({ filters, sort }: GearView): Draft {
+function draftFrom({ filters, sort, costs = false }: GearView): Draft {
   return {
     ...filters,
+    costs,
     minPower: typed(filters.minPower),
     maxPower: typed(filters.maxPower),
     minLuck: typed(filters.minLuck),
@@ -74,7 +79,7 @@ function viewFrom(draft: Draft): GearView {
     rank: draft.rank,
     edition: draft.edition,
   };
-  return { filters, sort: draft.sort };
+  return { filters, sort: draft.sort, costs: draft.costs };
 }
 
 const NOUNS: Record<GearKind, [string, string]> = {
@@ -113,7 +118,8 @@ export function GearTable({ kind, rows, titles }: { kind: GearKind; rows: GearRo
   const hasExtraFilters = Boolean(
     draft.minPower || draft.maxPower || draft.minLuck || draft.rank || draft.edition !== 'all',
   );
-  const showFilters = !narrow || (expanded ?? hasExtraFilters);
+  const showFilters = expanded ?? hasExtraFilters;
+  const powerTypes = useMemo(() => [...new Set(rows.map((row) => row.powerType).filter(Boolean))].sort(), [rows]);
   const table = React.useRef<HTMLTableElement>(null);
   const onSort = (key: GearSortKey) => {
     update({ sort: nextSort(draft.sort, key) });
@@ -169,8 +175,16 @@ export function GearTable({ kind, rows, titles }: { kind: GearKind; rows: GearRo
       cell: (row) => <Price text={row.priceText} shop={row.shop} />,
     },
   ];
-  const visibleColumns = columns.filter(({ key }) => (weapons || key !== 'powerType') && (ranked || key !== 'rank'));
-  if (narrow) visibleColumns.sort((a, b) => Number(b.key === view.sort.key) - Number(a.key === view.sort.key));
+  // Keep the sorted stat alongside prices so a hunter can check costs without losing the comparison.
+  const visibleColumns = columns.filter(({ key }) => {
+    if (key === 'source' || key === 'price') return draft.costs;
+    if (draft.costs) return key === draft.sort.key;
+    return (weapons || key !== 'powerType') && (ranked || key !== 'rank');
+  });
+  if (narrow) {
+    const first = draft.costs && view.sort.key !== 'source' ? 'price' : view.sort.key;
+    visibleColumns.sort((a, b) => Number(b.key === first) - Number(a.key === first));
+  }
   const filtered = isFiltered(view.filters);
   const { minPower, maxPower } = view.filters;
   const reversed = minPower !== null && maxPower !== null && maxPower < minPower;
@@ -179,31 +193,39 @@ export function GearTable({ kind, rows, titles }: { kind: GearKind; rows: GearRo
   return (
     <div className="mt-6">
       <div className="@container space-y-3">
-        <SearchField
-          type="search"
-          aria-label={`Search ${many} by name`}
-          placeholder={`Search ${many} by name`}
-          value={draft.query}
-          onChange={(event) => update({ query: event.target.value })}
-        />
-        {weapons && (
-          <PowerFilter
-            label="Power type"
-            allLabel="All power types"
-            value={draft.powerType || null}
-            onChange={(powerType) => update({ powerType: powerType ?? '' })}
+        <div className="flex flex-wrap items-center gap-3">
+          <SearchField
+            className="grow basis-60"
+            type="search"
+            aria-label={`Search ${many} by name`}
+            placeholder={`Search ${many} by name`}
+            value={draft.query}
+            onChange={(event) => update({ query: event.target.value })}
           />
-        )}
-        {narrow && (
+          {weapons && (
+            <NativeSelect
+              aria-label="Power type"
+              value={draft.powerType}
+              onChange={(event) => update({ powerType: event.target.value })}
+            >
+              <option value="">All power types</option>
+              {powerTypes.map((type) => (
+                <option key={type} value={type}>
+                  {powerTypeLabel(type)}
+                </option>
+              ))}
+            </NativeSelect>
+          )}
           <button
             type="button"
             aria-expanded={showFilters}
             onClick={() => setExpanded(!showFilters)}
-            className="min-h-10 text-sm font-medium text-(--plum)"
+            className="inline-flex min-h-11 items-center gap-2 rounded-(--radius-control) border border-input bg-(--field) px-3 text-sm font-medium hover:border-(--plum) aria-expanded:bg-(--blush)"
           >
-            {showFilters ? 'Hide filters' : ranked ? 'Power, luck, rank, and edition' : 'Power, luck, and edition'}
+            <AdjustmentsHorizontalIcon className="size-5" aria-hidden="true" />
+            {showFilters ? 'Hide filters' : hasExtraFilters ? 'Filters applied' : 'Filters'}
           </button>
-        )}
+        </div>
         {showFilters && (
           <div className="grid gap-3 @min-[17rem]:grid-cols-2 @min-[36rem]:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]">
             <NumberField
@@ -266,17 +288,27 @@ export function GearTable({ kind, rows, titles }: { kind: GearKind; rows: GearRo
         {filtered && (
           <button
             type="button"
-            onClick={() => update({ ...draftFrom({ filters: NO_GEAR_FILTERS, sort: draft.sort }) })}
+            onClick={() => update({ ...draftFrom({ filters: NO_GEAR_FILTERS, sort: draft.sort, costs: draft.costs }) })}
             className="min-h-9 px-1 font-medium text-(--plum) underline underline-offset-2"
           >
             Clear filters
           </button>
         )}
+        <ViewSwitch
+          label="Equipment view"
+          options={['Stats', 'Cost & source']}
+          second={draft.costs}
+          onChange={(costs) => {
+            const byCost = draft.sort.key === 'source' || draft.sort.key === 'price';
+            update({ costs, sort: !costs && byCost ? defaultGearSort(kind) : draft.sort });
+            if (table.current?.parentElement) table.current.parentElement.scrollLeft = 0;
+          }}
+        />
       </div>
 
       <div className="@container mt-2">
         <ScrollTable
-          label={`${many.charAt(0).toUpperCase() + many.slice(1)} and their stats`}
+          label={`${many.charAt(0).toUpperCase() + many.slice(1)} and their ${draft.costs ? 'costs and sources' : 'stats'}`}
           rows={shown.length}
           className="bg-white shadow-xs ring-1 ring-zinc-200 scroll-shadows @min-[19rem]:scroll-ps-[9.5rem] @min-[26rem]:scroll-ps-[12.5rem] dark:bg-zinc-900 dark:ring-zinc-800"
         >
@@ -312,12 +344,20 @@ export function GearTable({ kind, rows, titles }: { kind: GearKind; rows: GearRo
                   >
                     <Link
                       href={`/items/${row.slug}`}
-                      className="flex w-32 items-center gap-2 row-link @min-[26rem]:w-44"
+                      className="flex w-32 items-center gap-2 row-link @min-[26rem]:w-44 @min-[60rem]:w-56"
                     >
                       {/* A plain image: a component in every row is a lot for the browser to start up. */}
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={itemImageUrl(row.slug)} alt="" loading="lazy" className="size-6 shrink-0 rounded" />
-                      <span className="wrap-anywhere">{row.name}</span>
+                      <img
+                        src={itemImageUrl(row.slug)}
+                        alt=""
+                        loading="lazy"
+                        className="size-7 shrink-0 object-contain sm:size-9"
+                      />
+                      <span className="wrap-anywhere">
+                        {row.name}
+                        {row.limited && <span className="cell-sub">Limited edition</span>}
+                      </span>
                     </Link>
                   </th>
                   {visibleColumns.map((column) => (
@@ -402,7 +442,6 @@ function Sources({ row }: { row: GearRow }) {
           {part}
         </React.Fragment>
       ))}
-      {row.limited && <span className="cell-sub">Limited edition</span>}
     </span>
   );
 }

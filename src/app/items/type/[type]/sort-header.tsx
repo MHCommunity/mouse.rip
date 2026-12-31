@@ -41,7 +41,7 @@ export function SortHeader<K extends string>({
         className={clsx(
           'inline-flex min-h-10 w-full items-center gap-1 px-3 py-2 whitespace-nowrap hover:text-zinc-950 focus-visible:outline-offset-[-2px] dark:hover:text-white',
           align === 'right' && 'justify-end',
-          active && 'text-zinc-950 dark:text-white',
+          active && 'font-semibold text-(--plum)',
         )}
       >
         {label}

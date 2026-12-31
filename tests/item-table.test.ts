@@ -154,6 +154,12 @@ describe('gear views in the address', () => {
     expect(gearViewFromQuery('', 'trinket', titles).sort).toEqual({ key: 'name', dir: 'asc' });
   });
 
+  test('old links sorted by source or price open the cost view', () => {
+    for (const sort of ['source', 'price']) {
+      expect(gearViewFromQuery('sort=' + sort, 'weapon', titles).costs).toBe(true);
+    }
+  });
+
   test('a view survives the round trip', () => {
     const search =
       'q=rod&powertype=arcane&minpower=1000&maxpower=5000&minluck=10&rank=journeyman&edition=limited&sort=luck&order=asc';
@@ -326,7 +332,9 @@ describe('type pages', () => {
     const count = getAllGameItems().filter((item) => item.classification === 'weapon').length;
     expect(html.match(/<th scope="row"/g)).toHaveLength(count);
     expect(html).toMatch(/aria-sort="descending"[^>]*><button[^>]*>Power</);
-    expect(html).toContain('Usable at rank');
+    expect(html).toContain('>Rank<');
+    expect(html).toContain('Cost &amp; source');
+    expect(html).not.toContain('>Shop price<');
   });
 
   test('charms leave out power type and rank, and bait gets its own table', async () => {

@@ -122,6 +122,7 @@ export interface GearFilters {
 }
 
 export interface GearView {
+  costs?: boolean;
   filters: GearFilters;
   sort: Sort<GearSortKey>;
 }
@@ -258,6 +259,7 @@ export function gearViewFromQuery(search: string, kind: GearKind, titles: readon
       ? key
       : undefined;
   return {
+    costs: params.get('view') === 'cost' || sortKey === 'price' || sortKey === 'source',
     filters: {
       query: params.get('q') ?? '',
       powerType: kind === 'weapon' && /^[a-z]+$/.test(powerType) ? powerType : '',
@@ -282,6 +284,7 @@ export function gearViewToQuery(view: GearView, kind: GearKind, base = ''): URLS
     if (value === null || value === unset) params.delete(name);
     else params.set(name, String(value));
   };
+  set('view', view.costs ? 'cost' : '');
   set('q', filters.query.trim());
   set('powertype', filters.powerType);
   set('minpower', filters.minPower);

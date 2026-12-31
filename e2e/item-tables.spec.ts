@@ -28,7 +28,9 @@ test('the weapons table sorts by any column and keeps the order in the URL', asy
 test('weapon filters narrow the table and come back from a shared link', async ({ page }) => {
   await page.goto('/items/type/weapon');
   await hydrated(page);
-  await page.getByRole('button', { name: 'Arcane' }).click();
+  await page.getByRole('combobox', { name: 'Power type' }).selectOption('arcane');
+  await page.getByRole('button', { name: 'Filters', exact: true }).click();
+  await expect(page.getByRole('combobox', { name: 'Usable at rank' })).toBeVisible();
   await expect(page).toHaveURL(/powertype=arcane/);
   await page.getByRole('textbox', { name: 'Power from' }).fill('5,000');
   await expect(page).toHaveURL(/minpower=5000/);
@@ -40,6 +42,23 @@ test('weapon filters narrow the table and come back from a shared link', async (
   await expect(page.getByText('No weapons match these filters.')).toBeVisible();
   await page.getByRole('button', { name: 'Clear filters' }).click();
   await expect(page.locator(rows)).not.toHaveCount(0);
+});
+
+test('a shared cost view keeps the chosen stat, item order, and filters', async ({ page }) => {
+  await page.goto('/items/type/weapon?powertype=physical&sort=luck');
+  await hydrated(page);
+  const first = await page.locator(firstName).innerText();
+  await expect(page.getByRole('columnheader', { name: 'Shop price' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Cost & source' }).click();
+  await expect(page).toHaveURL(/view=cost/);
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Cost & source' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator(firstName)).toHaveText(first);
+  await expect(page.getByRole('columnheader', { name: 'Luck' })).toBeVisible();
+  await expect(page.getByRole('columnheader', { name: 'Shop price' })).toBeVisible();
+  await page.getByRole('button', { name: 'Stats', exact: true }).click();
+  await expect(page).not.toHaveURL(/view=cost/);
+  await expect(page).toHaveURL(/sort=luck/);
 });
 
 test('charms have no power type or rank columns', async ({ page }) => {
@@ -71,6 +90,9 @@ test('the table scrolls inside itself at phone width', async ({ page }) => {
   await expect(second).toHaveText('Luck');
   await expect(second).toBeInViewport({ ratio: 1 });
   await expect(page.locator('main tbody tr:first-child td').first()).toBeInViewport({ ratio: 1 });
+  await page.getByRole('button', { name: 'Cost & source' }).click();
+  await expect(second).toHaveText('Shop price');
+  await expect(second).toBeInViewport({ ratio: 1 });
 });
 
 test('extra gear filters stay visible when following a filtered link on a phone', async ({ page }) => {
@@ -79,7 +101,7 @@ test('extra gear filters stay visible when following a filtered link on a phone'
   await hydrated(page);
   const luck = page.getByRole('textbox', { name: 'Luck from' });
   await expect(luck).toBeHidden();
-  await page.getByRole('button', { name: 'Power, luck, rank, and edition' }).click();
+  await page.getByRole('button', { name: 'Filters', exact: true }).click();
   await luck.fill('10');
   await page.reload();
   await hydrated(page);
