@@ -114,15 +114,15 @@ export default async function UserscriptPage({ params }: { params: Promise<{ id:
         className={`mt-10 p-5 text-sm/6 text-zinc-700 sm:p-6 dark:text-zinc-300 ${HEADLINE_PANEL}`}
       >
         <h2 id="how-to-heading" className="text-lg font-semibold text-zinc-950 dark:text-white">
-          How to install this script
+          Installation
         </h2>
         <ol className="mt-3 list-inside list-decimal space-y-2">
           <li>
-            Install a userscript manager for your browser.
+            Install a userscript manager.
             <ul className="mt-1 ml-5 list-inside list-disc space-y-1">
               <li>
-                Chrome or Edge: <PageLink href="https://www.tampermonkey.net/">Tampermonkey</PageLink>. Then open its
-                Details page in your browser's extension settings and turn on Allow User Scripts.
+                Chrome or Edge: <PageLink href="https://www.tampermonkey.net/">Tampermonkey</PageLink>. In the
+                extension’s Details, turn on Allow User Scripts.
               </li>
               <li>
                 Firefox: <PageLink href="https://violentmonkey.github.io/">Violentmonkey</PageLink> or Tampermonkey.

@@ -102,7 +102,7 @@ export function toolPages(): Page[] {
     path: '/agents',
     title: 'Data and agents',
     body:
-      'Use [site search](/.well-known/search?q=valour+rift) or [the index](/llms.txt) to find public pages. Append .md, send Accept: text/markdown, or use ?format=markdown. [Agent instructions](/.well-known/agent-skills/mousehunt/SKILL.md) explain how to use the [game API](https://api.mouse.rip/docs). For [remote MCP](https://api.mouse.rip/docs/mcp), connect to https://api.mouse.rip/mcp over Streamable HTTP. No sign-in is required. In Claude Code, run `claude mcp add --transport http mousehunt https://api.mouse.rip/mcp`. The server answers where to hunt a mouse, how to get an item, and what it sells for. It also ranks the gear a hunter owns for a location or mouse, works out catch rates from a weapon, base, and charm, runs the mouse.rip calculators, and searches the guides.\n\n## Calculations\n\n' +
+      'Use [site search](/.well-known/search?q=valour+rift) or [the index](/llms.txt) to find public pages. Append .md, send Accept: text/markdown, or use ?format=markdown. [Agent instructions](/.well-known/agent-skills/mousehunt/SKILL.md) explain how to use the [game API](https://api.mouse.rip/docs). For [remote MCP](https://api.mouse.rip/docs/mcp), connect to https://api.mouse.rip/mcp over Streamable HTTP. No sign-in is required. In Claude Code, run `claude mcp add --transport http mousehunt https://api.mouse.rip/mcp`. Use MCP to look up hunting spots, item sources, and prices, compare your gear, estimate catch rates, run calculators, or search guides.\n\n## Calculations\n\n' +
       list(
         [...calculators].map(
           ([key, [query, help]]) => '[' + (pageTitle('/' + key) ?? key) + '](/' + key + '.md?' + query + '): ' + help,

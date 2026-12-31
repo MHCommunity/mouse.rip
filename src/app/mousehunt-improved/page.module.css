@@ -33,13 +33,6 @@
   font-size: clamp(2.6rem, 6.4vw, 4.5rem);
   line-height: 1;
 }
-.tagline {
-  margin-top: var(--space-3);
-  color: var(--plum);
-  font: var(--weight-heading) clamp(1.25rem, 2.6vw, 1.75rem) / 1.25 var(--font-sans);
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
 .lede {
   max-width: 40rem;
   margin-top: var(--space-6);

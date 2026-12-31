@@ -17,11 +17,7 @@ export default function Agents() {
   return (
     <div className="max-w-3xl space-y-6">
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Data and agents' }]} />
-      <PageHeader
-        {...pageIcons['/agents']}
-        title="Data and agents"
-        description="Read guides, search game records, and run calculations without a MouseHunt account."
-      />
+      <PageHeader {...pageIcons['/agents']} title="Data and agents" />
       <section className="space-y-3">
         <Subheading>Read a page</Subheading>
         <p>
@@ -61,14 +57,10 @@ export default function Agents() {
           covers Claude, ChatGPT, and other clients.
         </p>
         <p>
-          The server answers where to hunt a mouse, how to get an item, and what it sells for. It also ranks the gear a
-          hunter owns for a location or mouse, works out catch rates from a weapon, base, and charm, runs the mouse.rip
-          calculators, and searches the guides on this site.
+          Use MCP to look up hunting spots, item sources, and prices, compare your gear, estimate catch rates, run
+          calculators, or search guides.
         </p>
-        <p>
-          In browsers with WebMCP, this site also offers read-only tools for page content, search, game records, and
-          trap comparisons. They use public data and the inputs you supply.
-        </p>
+        <p>WebMCP tools are read-only. They use public game records and the inputs you supply.</p>
       </section>
       <section className="space-y-3">
         <Subheading>Find records</Subheading>
@@ -92,12 +84,12 @@ export default function Agents() {
           <PageLink target="_blank" rel="noopener noreferrer" href="https://api.mouse.rip/docs">
             game API
           </PageLink>
-          . Pages here use saved samples. Prices, event access, and hunt records can change between updates.
+          . Prices, event access, and hunt records can change between site updates.
         </p>
       </section>
       <section className="space-y-3">
         <Subheading>Run an example</Subheading>
-        <p>Each link returns a Markdown result. Edit its query parameters to try another setup.</p>
+        <p>Change the query parameters to try another setup. Results are in Markdown.</p>
         <ul className="space-y-4">
           {[...calculators].map(([key, [query, description]]) => (
             <li key={key}>
