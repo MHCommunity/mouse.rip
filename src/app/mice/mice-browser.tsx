@@ -35,12 +35,8 @@ import { MouseFilterFields, SelectField, type FilterGroup, type PlaceFilters } f
 import { mouseGroupImageUrl, mouseImageUrl } from '@/lib/image-urls';
 import { GameImage } from '@/components/game-image';
 import { SectionHeading } from '@/components/section-heading';
-import { useResultFocus } from '@/lib/use-result-focus';
-import { useRememberedCount } from '@/lib/use-remembered-count';
-import { formatNumber } from '@/utils';
-
-// A broad filter can match hundreds of mice, so this many render until the rest are asked for.
-const ROW_LIMIT = 400;
+import { useDirectoryResults } from '@/components/field-guide/directory-results';
+import { formatCount, formatNumber } from '@/utils';
 
 export interface SlimGroup {
   slug: string;
@@ -170,8 +166,6 @@ export function MiceBrowser({
     searchRef.current?.focus();
   };
 
-  // How many results are shown. Kept across a visit to a mouse's page and Back, so "Show all" doesn't have to be
-  // pressed again to return to the same mouse. Changing the filter caps the list again.
   const filterKey = [
     query.trim().toLowerCase(),
     activePower ?? '',
@@ -182,17 +176,11 @@ export function MiceBrowser({
     place.event,
     sort,
   ].join('|');
-  const [cap, setCap] = useRememberedCount(
+  const { limit, listRef, showAll } = useDirectoryResults<HTMLUListElement>(
     syncUrl ? `mice|${filterKey}` : null,
-    ROW_LIMIT,
+    results.length,
     !filtering || mice !== null,
   );
-  const { listRef, focusNext } = useResultFocus<HTMLUListElement>(cap);
-  const [lastFilterKey, setLastFilterKey] = useState(filterKey);
-  if (filterKey !== lastFilterKey) {
-    setLastFilterKey(filterKey);
-    setCap(ROW_LIMIT);
-  }
 
   return (
     <div>
@@ -206,7 +194,7 @@ export function MiceBrowser({
       >
         {/* Always there, so a screen reader hears the count change as the filters do. */}
         <span role="status" className="shrink-0 text-xs text-zinc-600 tabular-nums dark:text-zinc-400">
-          {filtering && mice && `${formatNumber(results.length)} of ${formatNumber(mice.length)} mice`}
+          {filtering && mice && formatCount(results.length, 'mouse', 'mice')}
         </span>
       </SearchField>
 
@@ -275,7 +263,7 @@ export function MiceBrowser({
               </p>
             )}
             <ul ref={listRef} className={activePower ? 'mt-4 flex flex-wrap gap-2' : 'mt-8 flex flex-wrap gap-2'}>
-              {results.slice(0, cap).map((mouse) => {
+              {results.slice(0, limit).map((mouse) => {
                 const slug = mouse.type.replaceAll('_', '-');
                 const stat = sort === 'name' ? undefined : mouseStat(mouse, sort);
                 return (
@@ -296,22 +284,8 @@ export function MiceBrowser({
                   </li>
                 );
               })}
-              {results.length > cap && (
-                <li className="w-full pt-2 text-sm text-zinc-600 dark:text-zinc-400">
-                  Showing the first {formatNumber(cap)} of {formatNumber(results.length)}.{' '}
-                  <button
-                    type="button"
-                    onClick={(event) => {
-                      if (event.detail === 0) focusNext();
-                      setCap(results.length);
-                    }}
-                    className="font-medium text-pink-700 underline underline-offset-2 hover:text-pink-900 dark:text-pink-300 dark:hover:text-pink-200"
-                  >
-                    Show all {formatNumber(results.length)}
-                  </button>
-                </li>
-              )}
             </ul>
+            {showAll}
           </>
         )
       ) : (

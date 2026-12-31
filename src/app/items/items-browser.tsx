@@ -31,15 +31,11 @@ import { ResultIcon } from './result-icon';
 import { TYPE_ART } from './type-art';
 import { GameImage } from '@/components/game-image';
 import { itemImageUrl } from '@/lib/image-urls';
-import { useResultFocus } from '@/lib/use-result-focus';
-import { useRememberedCount } from '@/lib/use-remembered-count';
+import { useDirectoryResults } from '@/components/field-guide/directory-results';
 import { useDebouncedValue } from '@/lib/use-debounced-value';
-import { formatNumber } from '@/utils';
+import { formatCount, formatNumber } from '@/utils';
 import { SectionHeading } from '@/components/section-heading';
 import { checkboxClasses } from '@/components/ui/checkbox-classes';
-
-/** The mice browser's cap too: past this, rows render on request. */
-const ROW_LIMIT = 400;
 
 const emptyActionClasses =
   'rounded-full bg-white px-3 py-1 text-sm font-medium text-pink-700 ring-1 ring-zinc-200 hover:ring-pink-300 dark:bg-zinc-900 dark:text-pink-300 dark:ring-zinc-700';
@@ -221,20 +217,12 @@ export function ItemsBrowser({
     return out;
   }, [items, counts, matchingItems]);
 
-  // Broad filters can match thousands of items. Remember the expanded count for Back,
-  // but start each new filter at ROW_LIMIT.
   const filterKey = [debouncedQuery.trim(), active, sub, tradableOnly, tag].join('|');
-  const [limit, setLimit] = useRememberedCount(
+  const { limit, listRef, showAll } = useDirectoryResults<HTMLDivElement>(
     syncUrl ? `items|${filterKey}` : null,
-    ROW_LIMIT,
+    total,
     !filtering || items !== null,
   );
-  const { listRef, focusNext } = useResultFocus<HTMLDivElement>(limit);
-  const [lastFilterKey, setLastFilterKey] = useState(filterKey);
-  if (filterKey !== lastFilterKey) {
-    setLastFilterKey(filterKey);
-    setLimit(ROW_LIMIT);
-  }
   const visible = useMemo(() => {
     let budget = limit;
     const out = [];
@@ -263,7 +251,7 @@ export function ItemsBrowser({
       >
         {/* Always there, so a screen reader hears the count change as the filters do. */}
         <span role="status" className="shrink-0 text-xs text-zinc-600 tabular-nums dark:text-zinc-400">
-          {filtering && items && `${formatNumber(total)} of ${formatNumber(items.length)} items`}
+          {filtering && items && formatCount(total, 'item')}
         </span>
       </SearchField>
 
@@ -294,7 +282,7 @@ export function ItemsBrowser({
         )}
       </div>
       {filtering && (
-        <div className="mt-4">
+        <div className="mt-4 empty:hidden">
           <ItemFilters
             order={classificationOrder}
             counts={chipCounts}
@@ -422,9 +410,11 @@ export function ItemsBrowser({
             <section key={key}>
               <h2 className="text-sm font-semibold tracking-tight text-zinc-900 dark:text-white">
                 {sectionName(key)}
-                <span className="ml-2 text-xs font-normal text-zinc-500 tabular-nums dark:text-zinc-400">
-                  {formatNumber(list.length)}
-                </span>
+                {grouped.length > 1 && (
+                  <span className="ml-2 text-xs font-normal text-zinc-500 tabular-nums dark:text-zinc-400">
+                    {formatNumber(list.length)}
+                  </span>
+                )}
               </h2>
               <ul className="mt-3 columns-2 gap-x-6 sm:columns-3 lg:columns-4">
                 {shown.map((item) => {
@@ -446,21 +436,7 @@ export function ItemsBrowser({
               </ul>
             </section>
           ))}
-          {total > limit && (
-            <p className="text-sm text-zinc-500 dark:text-zinc-400">
-              Showing the first {formatNumber(limit)} of {formatNumber(total)}.{' '}
-              <button
-                type="button"
-                onClick={(event) => {
-                  if (event.detail === 0) focusNext();
-                  setLimit(total);
-                }}
-                className="font-medium text-pink-700 hover:text-pink-900 dark:text-pink-300 dark:hover:text-pink-200"
-              >
-                Show all
-              </button>
-            </p>
-          )}
+          {showAll}
         </div>
       )}
     </div>
