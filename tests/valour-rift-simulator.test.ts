@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test';
 import raw from '@/data/generated/catch-rate.json';
 import type { RawCatchRateData } from '@/lib/catch-rate/data';
 import { catchRate } from '@/lib/catch-rate/engine';
-import { FLOOR_MICE, floorPool, riftMinluck, valourRiftData } from '@/lib/valour-rift-mice';
+import { floorPool, riftMinluck, valourRiftData } from '@/lib/valour-rift-mice';
 import {
   BANDS,
   NORMAL_FLOOR_TYPES,
@@ -114,7 +114,7 @@ describe('tower mice', () => {
     }
   });
 
-  test('every floor type but Noble matches its own recorded population', () => {
+  test('every floor type matches its own recorded population', () => {
     const location = catchRateData.locations.findIndex((l) => l.id === 'rift_valour');
     const recorded = (stage: string) => {
       const row = catchRateData.populations.find((p) => p[0] === location && catchRateData.stages[p[1]] === stage)!;
@@ -125,18 +125,10 @@ describe('tower mice', () => {
     for (const umbra of [false, true])
       BANDS.forEach((band, i) => {
         for (const type of NORMAL_FLOOR_TYPES) {
-          if (type === 'Noble') continue;
           const built = Object.fromEntries(floorPool(data, i, type, umbra).map((m) => [m.type, m.rate]));
           expect(built).toEqual(recorded((umbra ? 'Umbra ' : '') + band + ' - ' + type));
         }
       });
-  });
-
-  test('the Noble floors’ champion takes the champion’s rate', () => {
-    const rate = (floor: 'Noble' | 'Puppetry', type: string) =>
-      floorPool(data, 3, floor, true).find((m) => m.type === type)!.rate;
-    expect(rate('Noble', FLOOR_MICE.Noble.champion)).toBe(rate('Puppetry', FLOOR_MICE.Puppetry.champion));
-    expect(rate('Noble', FLOOR_MICE.Noble.normal)).toBe(rate('Puppetry', FLOOR_MICE.Puppetry.normal));
   });
 
   test('Rift minlucks', () => {
