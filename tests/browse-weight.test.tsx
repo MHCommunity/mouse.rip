@@ -43,7 +43,7 @@ describe('currencies', () => {
       expect(entry.more).toBe(`What it buys (${all[index].links?.length})`);
       expect(entry.linksAt).toEqual({
         href: all[index].href + '#uses',
-        name: `See the trades on the ${entry.name} page`,
+        name: `Trades for ${entry.name}`,
       });
     }
   });
