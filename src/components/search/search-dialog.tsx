@@ -134,23 +134,7 @@ export function SearchDialog({
   // under an empty field as the palette closed.
   const debouncedQuery = query.trim() === '' ? '' : pausedQuery;
 
-  // Opened from the phone menu, the menu closes in the same moment and hands focus back to its own button, taking
-  // it from this field. Claim it back once that has happened, unless the visitor has already moved on inside.
   const inputRef = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const claim = () => {
-      const input = inputRef.current;
-      if (input && !input.closest('[role="dialog"]')?.contains(document.activeElement)) input.focus();
-    };
-    const frame = requestAnimationFrame(claim);
-    const timer = setTimeout(claim, 350);
-    return () => {
-      cancelAnimationFrame(frame);
-      clearTimeout(timer);
-    };
-  }, [open]);
-
   const notes = useNotes();
   const pathname = usePathname();
   const shortcuts = useMemo(() => {
@@ -223,7 +207,7 @@ export function SearchDialog({
   const trimmed = debouncedQuery.trim();
 
   return (
-    <Dialog open={open} onClose={dismiss} aria-label="Search" className="relative z-50">
+    <Dialog initialFocus={inputRef} open={open} onClose={dismiss} aria-label="Search" className="relative z-50">
       <DialogBackdrop
         transition
         className="fixed inset-0 bg-(--overlay-scrim) backdrop-blur-xs transition-opacity data-closed:opacity-0 data-enter:duration-200 data-enter:ease-out data-leave:duration-150 data-leave:ease-in"
@@ -241,7 +225,6 @@ export function SearchDialog({
               <MagnifyingGlassIcon className="size-5 shrink-0 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />
               <ComboboxInput
                 ref={inputRef}
-                autoFocus
                 aria-label="Search mice, items, locations, guides, and tools"
                 className="min-w-0 flex-1 bg-transparent text-base outline-none"
                 placeholder="Search mice, items, guides…"

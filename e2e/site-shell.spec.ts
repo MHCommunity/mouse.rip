@@ -151,6 +151,9 @@ test('opening search offers the same six shortcuts as the homepage', async ({ pa
   const options = page.getByRole('option');
   await expect(options).toHaveCount(6);
   await expect(options.locator('strong')).toHaveText(names);
+  const field = page.getByRole('dialog', { name: 'Search' }).getByRole('combobox');
+  await expect(field).toBeFocused();
+  await expect(field).toHaveAttribute('aria-expanded', 'true');
   await page.keyboard.press('End');
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/trap-special-effects$/);
