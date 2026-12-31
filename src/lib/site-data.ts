@@ -1,3 +1,4 @@
+import { encounterRequirement } from './encounter';
 import { huntToolList } from './hunt-tools';
 import environments from '@/data/generated/environments.json';
 import titles from '@/data/generated/titles.json';
@@ -66,8 +67,22 @@ export function getTitles(): Title[] {
   return [...(titles as Title[])].sort((a, b) => a.order - b.order);
 }
 
+// Show the bait exclusion wherever the sheet's guaranteed Ram catch appears.
+const locationEffects = trapEffects.map((area) =>
+  area.location_type === 'fort_rox'
+    ? {
+        ...area,
+        effects: area.effects.map((row) =>
+          row.items.some((item) => item.type === 'battering_ram_buster_weapon')
+            ? { ...row, effect: `Always catches the Battering Ram. ${encounterRequirement('battering_ram_night')}` }
+            : row,
+        ),
+      }
+    : area,
+);
+
 export function getTrapEffects(): TrapEffectLocation[] {
-  return trapEffects as TrapEffectLocation[];
+  return locationEffects;
 }
 
 export function getRelicHunterHints(): RelicHunterHints {

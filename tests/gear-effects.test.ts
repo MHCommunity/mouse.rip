@@ -50,6 +50,12 @@ describe('gearEffects', () => {
     expect(gearEffects('nothing', table)).toEqual([]);
   });
 
+  test('the Moonbeam Barrier catch requires bait that can attract the Ram', () => {
+    expect(gearEffects('battering_ram_buster_weapon')[0].effects.join(' ')).toContain(
+      'Crescent and Moon Cheese keep the Battering Ram away.',
+    );
+  });
+
   test('the real sheet has the Steam AugerBot 3000 at the Iceberg', () => {
     expect(gearEffects('winter_hunt_iceberg_weapon')).toContainEqual({
       location: 'Iceberg',
