@@ -4,6 +4,7 @@ import { getOnSiteGuides } from './site-data';
 // Bundled as text rather than read from disk, so pages rendered on the Worker (which has no file system) get them
 // too. Bun reads `type`, Turbopack reads `turbopackModuleType`. A test checks every on-site guide is listed here.
 import birthday from '@/content/guides/birthday.md' with { type: 'text', turbopackModuleType: 'text' };
+import cheeseCrafting from '@/content/guides/cheese-crafting.md' with { type: 'text', turbopackModuleType: 'text' };
 import bristleWoodsRift from '@/content/guides/bristle-woods-rift.md' with {
   type: 'text',
   turbopackModuleType: 'text',
@@ -38,6 +39,7 @@ import treasureMapMegaParty from '@/content/guides/treasure-map-mega-party.md' w
   turbopackModuleType: 'text',
 };
 import valentines from '@/content/guides/valentines.md' with { type: 'text', turbopackModuleType: 'text' };
+import treasureMaps from '@/content/guides/treasure-maps.md' with { type: 'text', turbopackModuleType: 'text' };
 import valourRiftPrestigePush from '@/content/guides/valour-rift-prestige-push.md' with {
   type: 'text',
   turbopackModuleType: 'text',
@@ -53,6 +55,7 @@ export const GUIDE_BODIES: Record<string, string> = {
   birthday,
   'bristle-woods-rift': bristleWoodsRift,
   'floating-islands': floatingIslands,
+  'cheese-crafting': cheeseCrafting,
   'fort-rox': fortRox,
   'furoma-rift': furomaRift,
   halloween,
@@ -70,6 +73,7 @@ export const GUIDE_BODIES: Record<string, string> = {
   'trap-progression': trapProgression,
   'treasure-map-mega-party': treasureMapMegaParty,
   valentines,
+  'treasure-maps': treasureMaps,
   'valour-rift-prestige-push': valourRiftPrestigePush,
   'valour-rift-upgrades-and-simulators': valourRiftUpgrades,
   'valour-rift': valourRift,
