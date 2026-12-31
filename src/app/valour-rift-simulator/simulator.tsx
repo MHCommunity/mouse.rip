@@ -195,15 +195,23 @@ export function ValourRiftSimulator({ data }: { data: ValourRiftData }) {
   return (
     <>
       <CalculatorWorkspace
-        title="Average run"
+        title="Eclipse odds"
         location="valour-rift"
         longForm
-        figure={summary ? 'floor ' + one(summary.floor) : undefined}
+        figure={likely ? percent(likely.exactly * 100) + ' finish with ' + likely.value + ' passed' : undefined}
         message={message}
         breakdown={summary ? 'Chance by Eclipse' : undefined}
         summary={
           summary ? (
             <div aria-busy={pending}>
+              {likely && (
+                <p>
+                  {likely.value === 0
+                    ? 'The most common finish is before the first Eclipse'
+                    : `The most common finish is past Eclipse ${likely.value}, the ${eclipseName} on floor ${likely.value * 8}`}{' '}
+                  ({percent(likely.exactly * 100)} of runs).
+                </p>
+              )}
               <Metrics
                 items={[
                   ['Floor', one(summary.floor)],
@@ -212,14 +220,6 @@ export function ValourRiftSimulator({ data }: { data: ValourRiftData }) {
                   [entries.umbra ? 'Cores' : 'Fragments', one(summary.loot)],
                 ]}
               />
-              {likely && (
-                <p>
-                  {likely.value === 0
-                    ? 'Most runs end before the first Eclipse'
-                    : `Most runs end past Eclipse ${likely.value}, the ${eclipseName} on floor ${likely.value * 8}`}{' '}
-                  ({percent(likely.exactly * 100)} of runs).
-                </p>
-              )}
               <p className="mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400">
                 From {formatNumber(RUNS)} simulated runs starting on floor {formatNumber(startFloor)}.
                 {pending && ' Updating…'}

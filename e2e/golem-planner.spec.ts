@@ -39,10 +39,20 @@ test('the reward track and level table follow what has been claimed and saved', 
   await page.goto('/golem-planner', { waitUntil: 'networkidle' });
   await hydrated(page);
   await page.getByLabel('Golems claimed so far').fill('12');
+  await page.getByText('Reward track milestones').click();
   const track = page.getByRole('region', { name: 'Reward track' });
   await expect(track.getByRole('row').filter({ hasText: 'Queso Quenched Cinnamon Tree Trap' })).toContainText(
     '3 golems to go',
   );
   await page.getByLabel('Reinforced Ice Shards you have').fill('264');
   await expect(page.getByText('Your shards raise your golems to level 10 (264 shards).')).toBeVisible();
+});
+
+test('Hailstone needs no destination', async ({ page }) => {
+  await page.goto('/golem-planner', { waitUntil: 'networkidle' });
+  await hydrated(page);
+  await page.getByRole('combobox', { name: 'Item you want' }).fill('Hailstone');
+  await page.getByRole('option', { name: 'Hailstone', exact: true }).click();
+  await page.getByLabel('How many').fill('12');
+  await expect(page.getByText(/Hailstone from any destination/)).toContainText('to guarantee 12');
 });

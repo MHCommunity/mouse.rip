@@ -10,7 +10,6 @@ import {
   affordableLevel,
   batchHaul,
   auraHours,
-  forgeCost,
   golemHaul,
   golemItems,
   golemsFor,
@@ -20,8 +19,6 @@ import {
   locationsWithItem,
   partsShort,
   rewardTrack,
-  shieldBreak,
-  snowCost,
   upgradeCost,
 } from '@/lib/golem-planner';
 
@@ -109,17 +106,6 @@ describe('building golems', () => {
     expect(golemsFromParts({ heads: 0, torsos: 5, limbs: 40 })).toBe(0);
     expect(partsShort(5, { heads: 3, torsos: 5, limbs: 13 })).toEqual({ heads: 2, torsos: 0, limbs: 7 });
   });
-
-  test('forge hunts are the slowest forge, and every running forge burns cinnamon', () => {
-    // One golem: 12 hunts for the head and torso, 24 for four limbs.
-    expect(forgeCost({ heads: 1, torsos: 1, limbs: 4 })).toEqual({ hunts: 24, cinnamon: 48 });
-    expect(forgeCost({ heads: 1, torsos: 1, limbs: 4 }, true)).toEqual({ hunts: 12, cinnamon: 24 });
-    expect(forgeCost({ heads: 0, torsos: 0, limbs: 1 }, true)).toEqual({ hunts: 3, cinnamon: 3 });
-  });
-
-  test('prices parts in Animated Snow', () => {
-    expect(snowCost({ heads: 1, torsos: 1, limbs: 4 })).toBe(80);
-  });
 });
 
 describe('golem haul', () => {
@@ -167,7 +153,7 @@ describe('golem haul', () => {
   });
 });
 
-describe('reward track, shield, and aura', () => {
+describe('reward track and aura', () => {
   test('marks milestones claimed, reached by this batch, or still ahead', () => {
     const track = rewardTrack(10, 5);
     expect(track.slice(3, 6).map((row) => [row.golems, row.status, row.golemsToGo])).toEqual([
@@ -175,13 +161,6 @@ describe('reward track, shield, and aura', () => {
       [15, 'reached', 5],
       [25, 'ahead', 15],
     ]);
-  });
-
-  test('works out the hunts and Hailstone to break the shield', () => {
-    expect(shieldBreak(3)).toEqual({ hunts: 12, hailstone: 36 });
-    expect(shieldBreak(3, true)).toEqual({ hunts: 9, hailstone: 27 });
-    expect(shieldBreak(1, true)).toEqual({ hunts: 18, hailstone: 18 });
-    expect(shieldBreak(2, true)).toEqual({ hunts: 12, hailstone: 24 });
   });
 
   test('adds up Winter Aura hours, more for golems in hats', () => {

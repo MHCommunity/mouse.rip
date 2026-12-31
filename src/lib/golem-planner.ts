@@ -1,10 +1,9 @@
 /**
  * Snow Golem math for the Great Winter Hunt: what a golem brings back from each location at each level, what it
- * costs to build and upgrade, the reward track, and the Hailstone it takes to break the Ice Fortress shield.
+ * costs to build and upgrade, and the reward track.
  *
  * The level table, reward table, and reward track come from MHWiki's Great Winter Hunt 2026 page, by way of
- * src/data/golem-rewards.json (rebuilt by scripts/golem-rewards.ts). The Golem Workshop forge and Ice Fortress
- * shield rules aren't on the 2026 page yet, so they come from the 2025 area pages and are marked as such.
+ * src/data/golem-rewards.json (rebuilt by scripts/golem-rewards.ts).
  */
 import rewardData from '@/data/golem-rewards.json';
 
@@ -77,33 +76,8 @@ export const GOLEM = {
 /** The highest level the planner takes. The wiki's formula goes on past it, but no hunter is near. */
 export const MAX_GOLEM_LEVEL = 100;
 
-/** Golem Workshop forges, from MHWiki's Golem Workshop 2025 page. */
-export const FORGE = {
-  /** Hunts of progress for one part. */
-  head: 12,
-  torso: 12,
-  limb: 6,
-  /** Compressed Cinnamon each running forge uses per hunt. */
-  cinnamonPerHunt: 1,
-  /** Progress per hunt with Festive Spirit, instead of 1. */
-  festiveSpiritProgress: 2,
-} as const;
-
-/** Golem parts in the 2025 General Store, priced in Animated Snow (MHWiki, Template:Shops/Table/GWH2025). */
-export const PART_SNOW_COST = { head: 20, torso: 20, limb: 10 } as const;
-
-/** The Ice Fortress shield, from MHWiki's Ice Fortress 2025 page. */
-export const SHIELD = {
-  hp: 36,
-  /** Each firing cannon deals 1 damage and uses 1 Hailstone a hunt; Festive Spirit adds 1 damage. */
-  maxCannons: 3,
-} as const;
-
 export const SOURCES = {
   ...GOLEM_DATA.sources,
-  workshop: 'https://mhwiki.hitgrab.com/wiki/index.php/Golem_Workshop_2025',
-  fortress: 'https://mhwiki.hitgrab.com/wiki/index.php/Ice_Fortress_2025',
-  shop: 'https://mhwiki.hitgrab.com/wiki/index.php/Template:Shops/Table/GWH2025_General_Store',
   event: 'https://mhwiki.hitgrab.com/wiki/index.php/Great_Winter_Hunt_2026',
 } as const;
 
@@ -161,26 +135,6 @@ export function partsShort(golems: number, owned: Parts): Parts {
     torsos: Math.max(0, golems * GOLEM.torsos - owned.torsos),
     limbs: Math.max(0, golems * GOLEM.limbs - owned.limbs),
   };
-}
-
-/**
- * What the Golem Workshop forges take to make some parts. The three forges run side by side, so the hunts are the
- * slowest forge's; each running forge burns Compressed Cinnamon every hunt.
- */
-export function forgeCost(parts: Parts, festiveSpirit = false): { hunts: number; cinnamon: number } {
-  const progress = festiveSpirit ? FORGE.festiveSpiritProgress : 1;
-  const forgeHunts = [parts.heads * FORGE.head, parts.torsos * FORGE.torso, parts.limbs * FORGE.limb].map((units) =>
-    Math.ceil(units / progress),
-  );
-  return {
-    hunts: Math.max(...forgeHunts),
-    cinnamon: forgeHunts.reduce((sum, hunts) => sum + hunts, 0) * FORGE.cinnamonPerHunt,
-  };
-}
-
-/** Animated Snow to buy some parts at the 2025 General Store prices. */
-export function snowCost(parts: Parts): number {
-  return parts.heads * PART_SNOW_COST.head + parts.torsos * PART_SNOW_COST.torso + parts.limbs * PART_SNOW_COST.limb;
 }
 
 export const HAILSTONE = { type: 'hailstone_stat_item', name: 'Hailstone' } as const;
@@ -320,13 +274,6 @@ export function rewardTrack(
     status: milestone.golems <= claimed ? 'claimed' : milestone.golems <= claimed + sending ? 'reached' : 'ahead',
     golemsToGo: Math.max(0, milestone.golems - claimed),
   }));
-}
-
-/** Hunts and Hailstone to break the Ice Fortress shield once, with some cannons firing. */
-export function shieldBreak(cannons: number, festiveSpirit = false): { hunts: number; hailstone: number } {
-  const firing = Math.min(SHIELD.maxCannons, Math.max(1, Math.floor(cannons)));
-  const hunts = Math.ceil(SHIELD.hp / (firing + (festiveSpirit ? 1 : 0)));
-  return { hunts, hailstone: hunts * firing };
 }
 
 /** Winter Aura hours for claiming some golems, of which `hats` wore a Magical Holiday Hat. */

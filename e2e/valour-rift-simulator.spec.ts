@@ -12,7 +12,7 @@ test('an Ultimate Charm push needs no power or luck and reports the chance of ea
   await page.getByLabel(/String Stepping/).check();
   await page.getByRole('combobox', { name: /^Champion’s Fire/ }).selectOption('all');
   await page.getByRole('combobox', { name: /^Ultimate Charm/ }).selectOption('all');
-  await expect(results).toContainText('Most runs end past Eclipse 17');
+  await expect(results).toContainText('The most common finish is past Eclipse 17');
   const table = page.getByRole('region', { name: 'Chance by Eclipse' });
   await expect(table.getByRole('row', { name: /Eclipse 17/ })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Loot and supplies per run' })).toContainText('Cores of the Eclipse');

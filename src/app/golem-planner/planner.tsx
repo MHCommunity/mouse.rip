@@ -23,22 +23,21 @@ import {
   GOLEM_DATA,
   GOLEM_LOCATIONS,
   MAX_GOLEM_LEVEL,
-  SHIELD,
   SOURCES,
   affordableLevel,
   auraHours,
   batchHaul,
-  forgeCost,
   golemHaul,
   golemItems,
   golemsFor,
   golemsFromParts,
+  HAILSTONE,
+  SHARD,
+  levelBonus,
   levelStats,
   locationsWithItem,
   partsShort,
   rewardTrack,
-  shieldBreak,
-  snowCost,
   upgradeCost,
   type GolemLocation,
   type GolemReward,
@@ -106,7 +105,7 @@ function chance(part: HaulPart): string {
 }
 
 const perGolem = (part: HaulPart) =>
-  part.choices === 1 ? formatNumber(part.quantity * part.slots) : `Up to ${formatNumber(part.quantity * part.slots)}`;
+  part.choices === 1 ? formatNumber(part.quantity * part.slots) : formatNumber(part.quantity) + ' per roll';
 
 export function GolemPlanner() {
   const [saved, setSaved] = useStoredPlan('mouse.rip:golem-planner', EMPTY_SAVED, parseEntries);
@@ -159,13 +158,7 @@ export function GolemPlanner() {
                 {scarves > 0 && <>, {formatNumber(scarves)} in a scarf</>}.
               </p>
               {hasParts && entries.golems === undefined && <p>Your parts build {formatCount(buildable, 'golem')}.</p>}
-              {hasParts && missing && (
-                <p>
-                  You need {partsList(short)} more: {formatCount(forgeCost(short).hunts, 'hunt')} and{' '}
-                  {formatNumber(forgeCost(short).cinnamon)} Compressed Cinnamon in the Golem Workshop forges, or{' '}
-                  {formatNumber(snowCost(short))} Animated Snow at last year’s shop prices.
-                </p>
-              )}
+              {hasParts && missing && <p>You need {partsList(short)} more.</p>}
               <p className={mutedClasses}>Each golem takes {formatCount(GOLEM.hunts, 'hunt')} to come back.</p>
             </>
           ) : (
@@ -176,6 +169,23 @@ export function GolemPlanner() {
         <form className="space-y-5" aria-label="Golem planner" onSubmit={(event) => event.preventDefault()}>
           <fieldset className={clsx(styles.panel, 'space-y-4')}>
             <legend className={styles.legend}>Golems</legend>
+            <ItemPicker
+              label="Item you want"
+              options={itemOptions}
+              value={entries.target}
+              onChange={set('target')}
+              placeholder="Type an item name"
+              clearable
+              clearLabel="No item"
+            />
+            <NumberField
+              label="How many"
+              placeholder="0"
+              value={entries.wanted}
+              onChange={set('wanted')}
+              min={0}
+              max={MAX_COUNT}
+            />
             <ItemPicker
               label="Send them to"
               options={locationOptions}
@@ -249,24 +259,7 @@ export function GolemPlanner() {
           </fieldset>
           <fieldset className={clsx(styles.panel, 'space-y-4')}>
             <legend className={styles.legend}>Goals</legend>
-            <ItemPicker
-              label="Item you want"
-              options={itemOptions}
-              value={entries.target}
-              onChange={set('target')}
-              placeholder="Type an item name"
-              clearable
-              clearLabel="No item"
-            />
             <div className="grid gap-4 sm:grid-cols-2">
-              <NumberField
-                label="How many"
-                placeholder="0"
-                value={entries.wanted}
-                onChange={set('wanted')}
-                min={0}
-                max={MAX_COUNT}
-              />
               <NumberField
                 label="Golems claimed so far"
                 placeholder="0"
@@ -295,7 +288,6 @@ export function GolemPlanner() {
         </form>
       </CalculatorWorkspace>
 
-      {location && <HaulTable location={location} level={level} golems={golems} hats={hats} scarves={scarves} />}
       {location && haul.length > 0 && entries.target && (
         <TargetSection
           location={location}
@@ -308,9 +300,12 @@ export function GolemPlanner() {
       {!location && entries.target && (
         <TargetSection location={undefined} level={level} target={entries.target} wanted={entries.wanted ?? 0} />
       )}
+      {location && <HaulTable location={location} level={level} golems={golems} hats={hats} scarves={scarves} />}
       <LevelTable level={level} shards={entries.shards} shardsBack={stats.shards} />
-      <RewardTrack claimed={entries.claimed ?? 0} sending={location ? golems : 0} />
-      <ShieldTable hailstone={location ? hailstone : undefined} />
+      <details className="mt-6">
+        <summary className="cursor-pointer font-semibold">Reward track milestones</summary>
+        <RewardTrack claimed={entries.claimed ?? 0} sending={location ? golems : 0} />
+      </details>
     </>
   );
 }
@@ -373,7 +368,7 @@ function HaulTable({
                       {perGolem(part)}
                     </td>
                     <td data-label={formatCount(golems, 'golem')} className={tdClasses}>
-                      {part.choices === 1 ? formatNumber(total) : `Up to ${formatNumber(total)}`}
+                      {part.choices === 1 ? formatNumber(total) : 'Varies'}
                     </td>
                   </tr>
                 );
@@ -384,8 +379,8 @@ function HaulTable({
       </TableRegion>
       <p className={clsx(mutedClasses, 'mt-3')}>
         Each slot gives one of the entries listed for it. MHWiki doesn’t publish the odds, so entries that share a slot
-        count only toward the most a golem can bring back. Rarity labels are the game’s 2024 loot preview; newer entries
-        have none. A Lucky Golden Shield adds {GOLEM.shieldGildedCharms} Gilded Charms to each golem you claim.
+        vary between trips. Rarity labels are the game’s 2024 loot preview; newer entries have none. A Lucky Golden
+        Shield adds {GOLEM.shieldGildedCharms} Gilded Charms to each golem you claim.
       </p>
     </section>
   );
@@ -406,6 +401,16 @@ function TargetSection({
 }) {
   const name = itemNames.get(target) ?? target;
   const sources = locationsWithItem(target);
+  const stats = levelStats(level);
+  const guaranteed =
+    target === HAILSTONE.type
+      ? stats.hailstone
+      : target === SHARD.type
+        ? stats.shards
+        : levelBonus(level)
+            .filter((item) => item.type === target)
+            .reduce((sum, item) => sum + item.quantity, 0);
+  const unlocked = GOLEM_DATA.levels.find((row) => row.bonus.some((item) => item.type === target));
   // Per golem, with neither, a hat, a scarf, or both.
   const configs = location
     ? (
@@ -426,10 +431,22 @@ function TargetSection({
       <h2 id="golem-target" className={headingClasses}>
         <ItemLink reward={{ type: target, name }} />
       </h2>
-      {location && !anyFromHere && (
+      {guaranteed > 0 && (
+        <p>
+          Every level {level} golem brings back {guaranteed} {name} from any destination.
+          {wanted > 0 &&
+            ' Send ' +
+              formatCount(golemsFor(wanted, guaranteed)!, 'golem') +
+              ' to guarantee ' +
+              formatNumber(wanted) +
+              '.'}
+        </p>
+      )}
+      {!guaranteed && unlocked && <p>Every golem brings this back from level {unlocked.level}.</p>}
+      {location && !anyFromHere && !unlocked && (
         <p className={clsx(mutedClasses, 'mt-2')}>Golems sent to {location.name} don’t bring it back.</p>
       )}
-      {location && anyFromHere && (
+      {location && anyFromHere && sources.length > 0 && (
         <TableRegion label={`Golems for ${name}`} className="mt-4">
           <table className={tableClasses}>
             <thead className={headClasses}>
@@ -439,9 +456,6 @@ function TargetSection({
                 </th>
                 <th scope="col" className={thClasses}>
                   Always
-                </th>
-                <th scope="col" className={thClasses}>
-                  At most
                 </th>
                 {wanted > 0 && (
                   <th scope="col" className={thClasses}>
@@ -453,7 +467,6 @@ function TargetSection({
             <tbody className={bodyClasses}>
               {configs.map((config) => {
                 const sure = golemsFor(wanted, config.guaranteed);
-                const best = golemsFor(wanted, config.upTo);
                 return (
                   <tr key={config.label}>
                     <th scope="row" className={rowHeaderClasses}>
@@ -467,11 +480,7 @@ function TargetSection({
                     </td>
                     {wanted > 0 && (
                       <td data-label={`Golems for ${formatNumber(wanted)}`} className={tdClasses}>
-                        {sure !== undefined
-                          ? formatNumber(sure)
-                          : best !== undefined
-                            ? `At least ${formatNumber(best)}`
-                            : 'None'}
+                        {sure !== undefined ? formatNumber(sure) : config.upTo ? 'Unknown' : 'None'}
                       </td>
                     )}
                   </tr>
@@ -483,8 +492,7 @@ function TargetSection({
       )}
       {location && anyFromHere && wanted > 0 && configs.every((config) => config.guaranteed === 0) && (
         <p className={clsx(mutedClasses, 'mt-3')}>
-          No slot here always gives {name}, so the count is the fewest golems it could take. MHWiki doesn’t publish the
-          odds.
+          The odds of getting {name} are unknown. There’s no guaranteed number of golems.
         </p>
       )}
       {planned && planned.guaranteed > 0 && (
@@ -678,67 +686,6 @@ function RewardTrack({ claimed, sending }: { claimed: number; sending: number })
       <p className={clsx(mutedClasses, 'mt-3')}>
         Every milestone also gives 5 Festive Spirit (10 at the last), and the 25-golem milestone adds 10 Cerulean Frost
         Globe Cannonballs. Claim each reward by hand. From <PageLink href={SOURCES.rewardTrack}>MHWiki</PageLink>.
-      </p>
-    </section>
-  );
-}
-
-function ShieldTable({ hailstone }: { hailstone: number | undefined }) {
-  const rows = [1, 2, 3].flatMap((cannons) =>
-    [false, true].map((spirit) => ({ cannons, spirit, ...shieldBreak(cannons, spirit) })),
-  );
-  return (
-    <section className="mt-8" aria-labelledby="golem-shield">
-      <h2 id="golem-shield" className={headingClasses}>
-        Ice Fortress shield
-      </h2>
-      <TableRegion label="Ice Fortress shield" className="mt-4">
-        <table className={tableClasses}>
-          <thead className={headClasses}>
-            <tr>
-              <th scope="col" className={firstThClasses}>
-                Cannons firing
-              </th>
-              <th scope="col" className={thClasses}>
-                Hunts per break
-              </th>
-              <th scope="col" className={thClasses}>
-                Hailstone per break
-              </th>
-              {hailstone !== undefined && (
-                <th scope="col" className={thClasses}>
-                  Breaks from your golems
-                </th>
-              )}
-            </tr>
-          </thead>
-          <tbody className={bodyClasses}>
-            {rows.map((row) => (
-              <tr key={`${row.cannons}-${row.spirit}`}>
-                <th scope="row" className={rowHeaderClasses}>
-                  {formatNumber(row.cannons)}
-                  {row.spirit && ' with Festive Spirit'}
-                </th>
-                <td data-label="Hunts per break" className={tdClasses}>
-                  {formatNumber(row.hunts)}
-                </td>
-                <td data-label="Hailstone per break" className={tdClasses}>
-                  {formatNumber(row.hailstone)}
-                </td>
-                {hailstone !== undefined && (
-                  <td data-label="Breaks from your golems" className={tdClasses}>
-                    {formatNumber(Math.floor(hailstone / row.hailstone))}
-                  </td>
-                )}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </TableRegion>
-      <p className={clsx(mutedClasses, 'mt-3')}>
-        The shield has {formatNumber(SHIELD.hp)} HP. Each firing cannon deals 1 damage and uses 1 Hailstone a hunt, and
-        Festive Spirit adds 1 damage. These are the <PageLink href={SOURCES.fortress}>2025 Ice Fortress rules</PageLink>
-        ; MHWiki has no 2026 Ice Fortress page yet.
       </p>
     </section>
   );

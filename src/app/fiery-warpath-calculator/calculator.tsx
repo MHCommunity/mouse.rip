@@ -447,7 +447,12 @@ function Calculator({
         breakdown={plan ? 'Waves, groups, and streaks' : undefined}
         summary={
           <>
-            {plan && <Headline plan={plan} start={start} />}
+            {plan && (
+              <>
+                <Headline plan={plan} start={start} />
+                <p className={noteClasses}>Bring extra cheese. A miss can cost more than one piece.</p>
+              </>
+            )}
             {!plan && <GearPrompt required={gear} />}
           </>
         }
@@ -581,7 +586,7 @@ function Calculator({
           <GroupTable plan={plan} odds={odds} mouseName={mouseName} />
           <div className="mt-6 grid gap-6 lg:grid-cols-2">
             <CharmTable plan={plan} charmName={charmName} />
-            <StreakTable plan={plan} />
+            <StreakTable />
           </div>
         </>
       )}
@@ -889,23 +894,12 @@ function CharmTable({ plan, charmName }: { plan: Plan; charmName: (type: string)
   );
 }
 
-function StreakTable({ plan }: { plan: Plan }) {
-  // Streaks are longest against the group with the best chance a hunt.
-  const best = plan.waves
-    .flatMap((wave) => wave.groups.map((row) => ({ wave: wave.wave, ...row })))
-    .filter((row) => row.hunts > 0)
-    .sort((a, b) => b.catchPerHunt - a.catchPerHunt)[0];
+function StreakTable() {
   return (
     <section aria-labelledby="warpath-streaks">
       <h2 id="warpath-streaks" className={headingClasses}>
         Streak value
       </h2>
-      {best && (
-        <p className={noteClasses}>
-          Chances are for the Wave {best.wave} {GROUP_NAME[best.group].toLowerCase()}, caught on{' '}
-          {percent(best.catchPerHunt)} of hunts.
-        </p>
-      )}
       <TableRegion label="Streak value" className="mt-3">
         <table className="min-w-full divide-y divide-zinc-200 dark:divide-zinc-800">
           <thead className="bg-zinc-50 dark:bg-zinc-800/50">
@@ -916,11 +910,6 @@ function StreakTable({ plan }: { plan: Plan }) {
               <th scope="col" className={thClasses}>
                 Mice removed
               </th>
-              {best && (
-                <th scope="col" className={thClasses}>
-                  Chance to reach
-                </th>
-              )}
             </tr>
           </thead>
           <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
@@ -930,7 +919,6 @@ function StreakTable({ plan }: { plan: Plan }) {
                   {streak} in a row
                 </th>
                 <td className={tdClasses}>{streakRemoved(streak)}</td>
-                {best && <td className={tdClasses}>{percent(best.catchPerHunt ** streak)}</td>}
               </tr>
             ))}
           </tbody>
@@ -958,8 +946,7 @@ function Notes() {
       </p>
       <p className={noteClasses}>
         The <PageLink href={mousePath('desert_beast')}>Gargantuamouse</PageLink> is counted at its average attraction
-        rate, though it only shows up at a streak of 7 or more and more often the longer the streak. Mice can steal more
-        than one piece of cheese on a miss, so bring a little more than the estimate.
+        rate, though it only shows up at a streak of 7 or more and more often the longer the streak.
       </p>
       <p className={noteClasses}>
         Rules from <PageLink href="https://mhwiki.hitgrab.com/wiki/index.php/Fiery_Warpath">MHWiki</PageLink>.

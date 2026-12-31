@@ -2,14 +2,11 @@ import { formatNumber } from '@/utils';
 
 import { join, list, table } from './agents/markdown';
 import {
-  FORGE,
   GOLEM,
   GOLEM_DATA,
   GOLEM_LOCATIONS,
-  SHIELD,
   SOURCES,
   levelBonus,
-  shieldBreak,
   upgradeCost,
   type GolemReward,
 } from './golem-planner';
@@ -42,15 +39,6 @@ export function golemPlannerMarkdown(): string {
     ['Golems claimed', 'Rewards'],
     GOLEM_DATA.rewardTrack.map((row) => [row.golems, rewardText(row.rewards)]),
   );
-  const shield = table(
-    ['Cannons firing', 'Festive Spirit', 'Hunts per break', 'Hailstone per break'],
-    [1, 2, 3].flatMap((cannons) =>
-      [false, true].map((spirit) => {
-        const result = shieldBreak(cannons, spirit);
-        return [cannons, spirit ? 'Yes' : 'No', result.hunts, result.hailstone];
-      }),
-    ),
-  );
   const rewards = table(
     [
       'Location',
@@ -68,7 +56,7 @@ export function golemPlannerMarkdown(): string {
     ]),
   );
   return join(
-    'What a Snow Golem brings back from each location at each level in the Great Winter Hunt 2026, what it costs, and the reward track. Open the page to plan a batch of golems and count the golems a reward takes.',
+    'What a Snow Golem brings back from each location at each level in the Great Winter Hunt 2026, what it costs, and the reward track. Open the page to plan a batch of golems and count golems for guaranteed rewards.',
     '## How golems work',
     list([
       `A golem takes ${GOLEM.heads} Snow Golem Head, ${GOLEM.torsos} Snow Golem Torso, and ${GOLEM.limbs} Snow Golem Limbs. Send it to any location outside the event you can travel to. It comes back after ${GOLEM.hunts} hunts; each Festive Jingle Bell takes one hunt off.`,
@@ -77,8 +65,6 @@ export function golemPlannerMarkdown(): string {
       'Each slot gives one entry from its list. A list with one entry gives it every time. MHWiki publishes no odds for lists with several entries. Rarity labels are the game’s 2024 loot preview; newer entries have none.',
       `Claiming a golem gives ${GOLEM.auraHours} hours of Winter Aura, or ${GOLEM.hatAuraHours} if it wore a hat.`,
       `A golem keeps every level bonus below its level, so a level 10 golem gives ${rewardText(levelBonus(10))}.`,
-      `Golem Workshop forges (2025 rules): a head or torso takes ${FORGE.head} units of progress and a limb ${FORGE.limb}. Each running forge uses ${FORGE.cinnamonPerHunt} Compressed Cinnamon and makes 1 unit a hunt, or ${FORGE.festiveSpiritProgress} with Festive Spirit.`,
-      `Ice Fortress shield (2025 rules): ${SHIELD.hp} HP. Each firing cannon deals 1 damage and uses 1 Hailstone a hunt; Festive Spirit adds 1 damage. Catching the Frost King resets it.`,
     ]),
     '## Golem levels',
     levels,
@@ -88,16 +74,12 @@ export function golemPlannerMarkdown(): string {
     '## Reward track',
     track,
     'Every milestone also gives 5 Festive Spirit (10 at the last), and the 25-golem milestone adds 10 Cerulean Frost Globe Cannonballs.',
-    '## Ice Fortress shield',
-    shield,
     '## Rewards by location',
     rewards,
     '## Sources',
     list([
       '[MHWiki: Great Winter Hunt 2026](' + SOURCES.event + ')',
       '[mhwiki-tools golem loot preview](' + SOURCES.rarity + ')',
-      '[MHWiki: Golem Workshop 2025](' + SOURCES.workshop + ')',
-      '[MHWiki: Ice Fortress 2025](' + SOURCES.fortress + ')',
     ]),
   );
 }
