@@ -462,6 +462,8 @@ export interface MouseResult {
   catches: number;
   /** Undefined when this trap can't catch the mouse at all. */
   minluck?: number;
+  /** Luck against this mouse when it differs from the setup's displayed luck. */
+  effectiveLuck?: number;
 }
 
 /** One mouse against the setup: its catch rate and minluck, with every special case applied. */
@@ -470,7 +472,7 @@ export function mouseCatch(
   catalog: Catalog,
   trap: Trap,
   mouseType: string,
-): { catchRate: number; minluck?: number } {
+): Pick<MouseResult, 'catchRate' | 'minluck' | 'effectiveLuck'> {
   const mouse = catalog.mice.get(mouseType);
   if (!mouse) return { catchRate: 0 };
   if (blockedEncounter(mouseType, setup)) return { catchRate: 0, minluck: undefined };
@@ -539,7 +541,11 @@ export function mouseCatch(
   if (S.ANNIVERSARY_WEAPONS.has(setup.weapon)) instant(0.1);
   if (setup.weapon === 'pirate_sleigh_weapon' && S.PIRATE_MICE.has(mouseType)) instant(0.33);
 
-  return { catchRate: Math.min(1, rate), minluck: minluck(effectiveness, power) };
+  return {
+    catchRate: Math.min(1, rate),
+    minluck: minluck(effectiveness, power),
+    ...(against.luck !== trap.luck && { effectiveLuck: against.luck }),
+  };
 }
 
 /** The population for a setup: the charm's own when there is one, otherwise the one for no particular charm. */
@@ -599,9 +605,8 @@ export function estimate(setup: Setup, catalog: Catalog): Estimate | undefined {
       type,
       name: catalog.mice.get(type)?.name ?? type,
       attraction,
-      catchRate: result.catchRate,
+      ...result,
       catches: attraction * result.catchRate,
-      minluck: result.minluck,
     };
   });
 

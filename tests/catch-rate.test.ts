@@ -57,6 +57,28 @@ const trap = (changes: Partial<Setup> = {}) => {
 const against = (mouse: string, changes: Partial<Setup> = {}) =>
   mouseCatch(setup(changes), catalog, trap(changes), mouse);
 
+test('a Technic Knight sees the opposing side penalty and the matching side bonus', () => {
+  const hunt = {
+    location: 'zugzwang_tower',
+    stage: 'Technic Knights',
+    cheese: 'super_brie_cheese',
+    charm: 'super_rainbow_spore_trinket',
+    goldenShield: true,
+    base: 'clockwork_base',
+  };
+  for (const [weapon, effectiveLuck] of [
+    ['blackstone_pass_weapon', 58],
+    ['obvious_ambush_weapon', 73],
+  ] as const) {
+    const result = estimate(setup({ ...hunt, weapon }), catalog)!;
+    expect(result.trap.luck).toBe(67);
+    const knight = result.mice.find((m) => m.type === 'tech_knight')!;
+    expect(knight.effectiveLuck).toBe(effectiveLuck);
+    expect(knight.minluck).toBe(66);
+    expect(knight.catchRate === 1).toBe(effectiveLuck >= knight.minluck!);
+  }
+});
+
 describe('the catch formula', () => {
   test('power alone: equal trap and mouse power catches half the time', () => {
     expect(catchRate(1, 10_000, 0, 10_000)).toBe(0.5);

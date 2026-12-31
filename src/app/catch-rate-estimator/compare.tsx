@@ -39,6 +39,7 @@ function Gear({
   label: string;
 }) {
   const row = result.mice.find((mouse) => mouse.type === target);
+  const luck = row?.effectiveLuck ?? result.trap.luck;
   return (
     <div>
       <b>{label}</b>
@@ -51,8 +52,8 @@ function Gear({
           <span>{percent((row ?? result.overall).catchRate * 100)} catch if attracted</span>
           {row && row.minluck !== undefined && (
             <span>
-              Minluck {row.minluck} (
-              {result.trap.luck >= row.minluck ? 'met' : `${row.minluck - result.trap.luck} short`})
+              Minluck {row.minluck} ({luck >= row.minluck ? 'met' : `${row.minluck - luck} short`})
+              {row.effectiveLuck !== undefined && `, ${luck} luck against this mouse`}
             </span>
           )}
         </>

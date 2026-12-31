@@ -64,6 +64,16 @@ test('incompatible hunts keep the target until explicitly cleared', async ({ pag
   await expect(page).not.toHaveURL(/target=/);
 });
 
+test('a comparison checks minluck against the targeted side of the chessboard', async ({ page }) => {
+  const hunt =
+    'location=zugzwang_tower&stage=Technic+Knights&cheese=super_brie_cheese&charm=super_rainbow_spore_trinket&base=clockwork_base';
+  const pin = encodeURIComponent(hunt + '&weapon=obvious_ambush_weapon');
+  await page.goto('/catch-rate-estimator/s?' + hunt + '&weapon=blackstone_pass_weapon&target=tech_knight&pin=' + pin);
+  const results = page.locator('#results');
+  await expect(results).toContainText('Minluck 66 (8 short), 58 luck against this mouse');
+  await expect(results).toContainText('Minluck 66 (met), 73 luck against this mouse');
+});
+
 test('a comparison shows direct costs and warns before destroying pinned equipment', async ({ page }) => {
   const hunt = 'location=meadow&cheese=cheddar_cheese';
   const compare = (weapon: string, old: string) =>
