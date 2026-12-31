@@ -15,10 +15,13 @@ An older [upgrade order chart](https://imgur.com/a/sv6Z1lB) shows the same order
 
 ## Simulators
 
+- [Valour Rift simulator](/valour-rift-simulator) on mouse.rip: runs in the browser, keeps your entries, and can buy Speed or Sync after chosen Eclipses
 - [Re's sim](https://docs.google.com/spreadsheets/d/1CxF0BZyUSsfQPNjwgBRNUziWBQUo9PQzTQr1WjlbIKw/edit?usp=sharing)
 - [Aaron's sim](https://docs.google.com/spreadsheets/d/1ntN6GWsSR6Hq5EUDqHzrT-QBGCDo7_BCKzSdS_R8duA/edit#gid=61828636)
 
 > These simulators **only work in Google Sheets, not Excel.** (If you see Shade 5 on the first run, the sheet did not load correctly.)
+
+The mouse.rip simulator takes the same inputs as Re's sim below: Steps and Hunts left for a run in progress, your Speed, Sync, and Siphon levels, the augmentations, Champion's Fire on every hunt or only on Eclipse floors, and a retreat floor. Enter one power and luck for every floor, and another for the Eclipse if you change setups for it. Its "Chance by Eclipse" table has the same Exactly and At least columns.
 
 ## How to use Re's Valour Rift Simulator
 
@@ -34,7 +37,7 @@ An older [upgrade order chart](https://imgur.com/a/sv6Z1lB) shows the same order
 - **Str. Step**: String Stepping augmentation, on or off.
 - **Bail Flr**: the floor where you plan to retreat. Leave this high unless you're simulating a retreat right after a Shade/TE. In that case, set it to the floor *after* that mouse.
 
-**Stats on the right-hand side:** your Power and Luck values for each stage.
+**Stats on the right-hand side:** your Power and Luck values for each stage. Upgrade levels and what each gives are in the [Valour Rift Guide](/guides/valour-rift#upgrades-and-augmentations).
 
 - **EC**: Shade / Total Eclipse floor
 - **Lap 1**: floors 1–7
@@ -55,6 +58,8 @@ To see which floor type a floor is, or where the next Eclipse is, use the [Valou
 > The totals for secrets and sigils on the left probably exclude caches. Adjust the totals for any missing cache loot.
 
 ## Simulating mid-run upgrades
+
+In the [Valour Rift simulator](/valour-rift-simulator), list the Eclipses after which you'll buy a level in "Buy Speed after Eclipses" or "Buy Sync after Eclipses" (for example `2, 4` for Speed 7 after TE2 and Speed 8 after TE4). Each Sync level bought mid-run adds its 10 hunts. In Re's sim, simulate it in two parts:
 
 1. Run the sim with Bail Floor set to your target TE floor + 1.
 2. Look up the minimum steps to that TE floor on the wiki, then add your Speed (and +1 if CF is on).
