@@ -38,7 +38,7 @@ export function lootTable(drops: Drop[]): DataSet {
   return {
     title: 'Drops by location',
     sort: 3,
-    note: 'Drop chance counts catches that yielded at least one item. Averages include zero drops. Margins use 95% confidence.',
+    note: 'Drop chance is per catch. Averages include zero drops. Margins use 95% confidence.',
     columns: [
       'Location',
       'Stage',
@@ -138,8 +138,6 @@ export function matchItems(text: string, options: Choice[] | ReturnType<typeof i
   }
   return { items: [...matched], unknown: [...unknown] };
 }
-
-export const SMALL_SAMPLE = 100;
 
 export function groupDrops(results: { name: string; drops: Drop[] }[]) {
   const groups = new Map<string, { location: string; stage: string; items: Map<string, Drop[]> }>();

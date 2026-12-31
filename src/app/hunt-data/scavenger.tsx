@@ -5,7 +5,8 @@ import { Place } from './place';
 import { SectionHeading } from '@/components/section-heading';
 import { compareCheeseOrder } from '@/lib/cheese-order';
 import { useResultFocus } from '@/lib/use-result-focus';
-import { groupDrops, indexChoices, matchItems, SMALL_SAMPLE, type Choice, type Drop } from '@/lib/hunt-data';
+import { wellSampled } from '@/lib/attraction';
+import { groupDrops, indexChoices, matchItems, type Choice, type Drop } from '@/lib/hunt-data';
 import { recordsUrl, toDrops } from '@/lib/mhct';
 import { formatCount } from '@/utils';
 import { action } from './results';
@@ -219,7 +220,7 @@ export function Scavenger({
                       // Match Loot drops: a tiny sample shouldn't displace a well-recorded cheese.
                       const [best, ...others] = drops.toSorted(
                         (a, b) =>
-                          Number(a.total_hunts < SMALL_SAMPLE) - Number(b.total_hunts < SMALL_SAMPLE) ||
+                          Number(wellSampled(b.total_catches)) - Number(wellSampled(a.total_catches)) ||
                           b.drop_pct - a.drop_pct ||
                           b.total_catches - a.total_catches,
                       );
@@ -271,7 +272,7 @@ function CheeseDrop({ drop }: { drop: Drop }) {
       <span className="text-(--muted)">
         <strong className="text-(--ink)">{drop.drop_pct}%</strong> across{' '}
         {formatCount(drop.total_catches, 'catch', 'catches')} in {formatCount(drop.total_hunts, 'hunt')}
-        {drop.total_hunts < SMALL_SAMPLE && ', small sample'}
+        {!wellSampled(drop.total_catches) && ', small sample'}
       </span>
     </div>
   );

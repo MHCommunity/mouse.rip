@@ -148,7 +148,7 @@ test('loot opens ranked by drop chance, with small samples after the rest', asyn
     ids: { loot: [{ mhct_id: 246, name: 'Scrap Metal', kind: 'item', id: 246, type: 'scrap_metal_craft_item' }] },
     records: () => [
       { ...row, location: 'Catacombs', total_hunts: 500, total_catches: 250, total_drops: 50, drop_pct: 20 },
-      { ...row, location: 'Meadow', total_hunts: 5, total_catches: 2, total_drops: 2, drop_pct: 100 },
+      { ...row, location: 'Meadow', total_hunts: 120, total_catches: 2, total_drops: 2, drop_pct: 100 },
       { ...row, location: 'Laboratory', total_hunts: 400, total_catches: 200, total_drops: 80, drop_pct: 40 },
     ],
   });
@@ -437,4 +437,24 @@ test('changing loot and returning from an estimate keeps the trap until the comp
   await expect(page).toHaveURL(/id=3/);
   await toggle.click();
   await expect(power).toHaveValue('5000');
+});
+
+test('loot and scavenger rank a drop by the catches behind it, not attempts', async ({ page }) => {
+  const row = { location: 'Catacombs', stage: null, total_hunts: 200, min_amt: 1, max_amt: 1 };
+  await stubMhct(page, {
+    records: () => [
+      { ...row, cheese: 'Brie', total_catches: 10, total_drops: 8, drop_pct: 80 },
+      { ...row, cheese: 'Gouda', total_catches: 100, total_drops: 20, drop_pct: 20 },
+    ],
+  });
+  await page.goto('/loot-drops?id=246');
+  const rows = page.getByRole('list', { name: 'Drops by location' }).getByRole('listitem');
+  await expect(rows.first()).toContainText('Gouda');
+  await expect(rows.last()).toContainText('small sample');
+  await page.goto('/scavenger-map-planner');
+  await page.getByLabel('Paste one item per line').fill('Scrap Metal');
+  await page.getByRole('button', { name: 'Find hunting spots (1)' }).click();
+  await expect(page.getByText('Gouda', { exact: true })).toBeVisible();
+  await page.getByText('Other cheeses (1)').click();
+  await expect(page.getByText(/10 catches in 200 hunts, small sample/)).toBeVisible();
 });
