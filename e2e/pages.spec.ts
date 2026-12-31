@@ -104,7 +104,7 @@ test('a linked page is fetched when its link is pointed at, not when it scrolls 
   const link = page.locator('main a[href^="/mice/"]').first();
   const href = await link.getAttribute('href');
   await link.hover();
-  await expect.poll(() => fetched).toContain(href);
+  await expect.poll(() => fetched).toContain(href?.split('?')[0]);
 });
 
 test('the items and mice pages arrive with their content, not waiting on JavaScript', async ({ browser }) => {

@@ -192,15 +192,16 @@ export function MarketPrice({ itemId }: { itemId: number }) {
     };
   }, [itemId, attempt]);
 
-  if (state.status === 'empty')
-    return (
-      <p id="marketplace" className="mt-8 text-sm text-(--muted)">
-        No price history available from Markethunt.
-      </p>
-    );
   return (
     <section className="mt-10">
       <SectionHeading id="marketplace">Marketplace price</SectionHeading>
+
+      {state.status === 'empty' && (
+        <p className="mt-4 rounded-2xl px-4 py-3 text-sm text-zinc-700 ring-1 ring-zinc-200 dark:text-zinc-300 dark:ring-zinc-800">
+          Markethunt has no price history for this item.{' '}
+          <MarkethuntLink itemId={itemId}>Check it on Markethunt</MarkethuntLink>.
+        </p>
+      )}
 
       {state.status === 'loading' && attempt === 0 && (
         <div className="mt-4 h-64 animate-pulse rounded-lg bg-zinc-100 dark:bg-zinc-800" />
@@ -221,21 +222,27 @@ export function MarketPrice({ itemId }: { itemId: number }) {
           >
             {state.status === 'loading' ? 'Trying again…' : 'Try again'}
           </button>{' '}
-          or{' '}
-          <a
-            href={`https://markethunt.win/?item_id=${itemId}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-medium text-pink-700 underline underline-offset-2 hover:text-pink-900 dark:text-pink-300 dark:hover:text-pink-200"
-          >
-            open it on Markethunt
-          </a>
-          .
+          or <MarkethuntLink itemId={itemId}>open it on Markethunt</MarkethuntLink>.
         </p>
       )}
 
       {state.status === 'ready' && <MarketCard itemId={itemId} series={state.data} />}
     </section>
+  );
+}
+
+/** The item's page on Markethunt, which opens in a new tab. */
+function MarkethuntLink({ itemId, children }: { itemId: number; children: React.ReactNode }) {
+  return (
+    <a
+      href={`https://markethunt.win/?item_id=${itemId}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="font-medium text-pink-700 underline underline-offset-2 hover:text-pink-900 dark:text-pink-300 dark:hover:text-pink-200"
+    >
+      {children}
+      <span className="sr-only"> (opens in a new tab)</span>
+    </a>
   );
 }
 

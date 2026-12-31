@@ -4,6 +4,7 @@ import { SectionHeading } from '@/components/section-heading';
 import { getItemSources, shopLink } from '@/lib/item-sources';
 import { isEventLocation, isOpenNow } from '@/lib/event-locations';
 import { itemPath, type Part, type Recipe } from '@/lib/crafting';
+import type { UnlockPart } from '@/lib/recipe-unlocks';
 import { formatNumber } from '@/utils';
 
 type Sources = ReturnType<typeof getItemSources>;
@@ -26,7 +27,20 @@ function Parts({ parts }: { parts: Part[] }) {
   ));
 }
 
-function RecipeLink({ recipe }: { recipe: Recipe }) {
+/** "Unlocks after you catch Keeper's Assistant Mouse.", with the mouse or item linked. */
+export function UnlockSentence({ parts }: { parts: UnlockPart[] }) {
+  return parts.map((part, index) =>
+    typeof part === 'string' ? (
+      <React.Fragment key={index}>{part}</React.Fragment>
+    ) : (
+      <Link key={index} className="source-link" href={part.href}>
+        {part.text}
+      </Link>
+    ),
+  );
+}
+
+function RecipeLink({ recipe }: { recipe: Pick<Recipe, 'type' | 'name'> }) {
   return (
     <Link className="source-link" href={'/reference/crafting?item=' + recipe.type}>
       {recipe.name}
@@ -149,7 +163,16 @@ function ShopPrice({ row }: { row: ShopRow }) {
   );
 }
 
-export function Obtain({ sources }: { sources: Sources }) {
+export function Obtain({
+  sources,
+  itemName,
+  unlocks,
+}: {
+  sources: Sources;
+  itemName: string;
+  /** Each recipe's unlock sentence, by recipe type, for the recipes that have one. */
+  unlocks: Record<string, UnlockPart[]>;
+}) {
   return (
     <>
       <SourceList
@@ -162,6 +185,11 @@ export function Obtain({ sources }: { sources: Sources }) {
             </span>
             <span>
               <Parts parts={recipe.ingredients} />
+              {unlocks[recipe.type] && (
+                <span className="block text-(--muted)">
+                  <UnlockSentence parts={unlocks[recipe.type]} />
+                </span>
+              )}
             </span>
           </>
         )}
@@ -178,7 +206,9 @@ export function Obtain({ sources }: { sources: Sources }) {
                 {item.name}
               </Link>
             </span>
-            <span>Gives {formatNumber(item.quantity)} and consumes the original item.</span>
+            <span>
+              You get {formatNumber(item.quantity)} × {itemName}. Smashing consumes the {item.name}.
+            </span>
           </>
         )}
       />
@@ -240,8 +270,18 @@ export function Obtain({ sources }: { sources: Sources }) {
   );
 }
 
-export function ItemUses({ sources, type }: { sources: Sources; type: string }) {
+export function ItemUses({
+  sources,
+  type,
+  unlocks = [],
+}: {
+  sources: Sources;
+  type: string;
+  /** Recipes a catch with this item armed helps unlock. */
+  unlocks?: { type: string; name: string; unlock: UnlockPart[] }[];
+}) {
   if (
+    !unlocks.length &&
     !sources.trades.length &&
     !sources.ingredientFor.length &&
     !sources.potionUses.length &&
@@ -283,6 +323,20 @@ export function ItemUses({ sources, type }: { sources: Sources; type: string }) 
             </>
           );
         }}
+      />
+      <SourceList
+        title="Unlocks a recipe"
+        rows={unlocks}
+        render={(recipe) => (
+          <>
+            <span>
+              <RecipeLink recipe={recipe} />
+            </span>
+            <span>
+              <UnlockSentence parts={recipe.unlock} />
+            </span>
+          </>
+        )}
       />
       <SourceList
         title="Shop trades"

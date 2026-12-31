@@ -19,24 +19,15 @@ import { SourceLink } from '@/components/source-link';
 import { formatAttractionRate } from '@/lib/attraction';
 import { huntTools } from '@/lib/hunt-tools';
 import { isRetiredMap } from '@/lib/mouse-maps';
+import { mapName } from '@/lib/map-names';
+
+export { mapName };
 
 // The attraction and drop tables scroll inside themselves past 60% of the screen, so they list every row (up to
 // the limit). Map chips aren't a table: they show this many before "Show all", so they don't bury what's below.
 const ATTRACTION_LIMIT = 50;
 const MAPS_PREVIEW = 10;
 const MAPS_LIMIT = 40;
-
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-/** "Elite Map (-09.2022)" is the version retired in September 2022: say so in words. */
-export function mapName(name: string): string {
-  return name
-    .replace(
-      /\(-(\d{2})\.(\d{4})\)$/,
-      (_, month: string, year: string) => `(until ${MONTHS[Number(month) - 1] ?? month} ${year})`,
-    )
-    .replace(/\(-(\d{4})\)$/, '(until $1)');
-}
 
 /**
  * Reveals the rows past the preview. "Show all" when that's everything; when the list is capped,
@@ -79,18 +70,30 @@ function TopOf({ shown, total }: { shown: number; total: number }) {
   );
 }
 
+/** The catch rate estimator set to one attraction row's hunt, when the estimator has that sample. */
+export type CatchRateLinkFor = (row: AttractionRow) => { href: string; label: string } | undefined;
+
+/** "Chamber of Time" beside its location, and the charm, for a row's link to say which hunt it opens. */
+function huntName(row: AttractionRow) {
+  return `${row.location}${row.stage ? ` (${row.stage})` : ''} with ${row.cheese}${row.charm ? ` and ${row.charm}` : ''}`;
+}
+
 function AttractionTable({
   rows,
   showLocation,
   showCheese,
+  catchRateLink,
 }: {
   rows: AttractionRow[];
   showLocation: boolean;
   showCheese: boolean;
+  catchRateLink?: CatchRateLinkFor;
 }) {
   // Most mice are only attracted in one place, often only with a charm; columns
   // that would repeat on every row, or stay empty on every row, are left out.
   const showCharm = rows.some((row) => row.charm);
+  const links = rows.map((row) => catchRateLink?.(row));
+  const showLinks = links.some(Boolean);
   return (
     <ScrollTable
       label="Where to find it"
@@ -121,6 +124,11 @@ function AttractionTable({
             <th scope="col" className="hidden px-3 py-2 text-right font-medium sm:table-cell sm:px-4">
               Sample
             </th>
+            {showLinks && (
+              <th scope="col" className="px-3 py-2 sm:px-4">
+                <span className="sr-only">Catch rate</span>
+              </th>
+            )}
           </tr>
         </TableHeader>
         <TableBody className="divide-y divide-border">
@@ -163,6 +171,20 @@ function AttractionTable({
               <td className="cell-extra">
                 {row.total_hunts ? formatNumber(row.total_hunts) : <span title="Hunt count unavailable">—</span>}
               </td>
+              {showLinks && (
+                <td className="px-3 py-2 text-right align-top sm:px-4">
+                  {links[index] && (
+                    <Link
+                      href={links[index].href}
+                      title={links[index].label}
+                      aria-label={`Catch rate in ${huntName(row)}`}
+                      className="text-sm source-link whitespace-nowrap"
+                    >
+                      Catch rate
+                    </Link>
+                  )}
+                </td>
+              )}
             </tr>
           ))}
         </TableBody>
@@ -316,12 +338,17 @@ export function MouseData({
   attraction,
   drops,
   maps,
+  catchRateLink,
+  mapPlannerHref,
 }: {
   mouseType: string;
   subgroup?: string;
   attraction: AttractionRow[];
   drops: MouseDrop[];
   maps: MouseMapRow[];
+  catchRateLink?: CatchRateLinkFor;
+  /** The map planner with this mouse filled in, for a mouse it has attraction data for. */
+  mapPlannerHref?: string;
 }) {
   const egg = eggsByMouse.get(mouseType);
   const attractionRows = attraction.slice(0, ATTRACTION_LIMIT);
@@ -370,7 +397,12 @@ export function MouseData({
           ) : (
             <>
               <div className="mt-4">
-                <AttractionTable rows={attractionRows} showLocation={!onlyLocation} showCheese={!onlyCheese} />
+                <AttractionTable
+                  rows={attractionRows}
+                  showLocation={!onlyLocation}
+                  showCheese={!onlyCheese}
+                  catchRateLink={catchRateLink}
+                />
               </div>
               <TopOf shown={attractionRows.length} total={attraction.length} />
             </>
@@ -472,6 +504,13 @@ export function MouseData({
             <ShowAll more={mapRows.length - MAPS_PREVIEW} shown={mapRows.length} total={maps.length}>
               <MapChips rows={mapRows.slice(MAPS_PREVIEW)} />
             </ShowAll>
+          )}
+          {mapPlannerHref && (
+            <p className="mt-3 text-sm">
+              <Link className="source-link" href={mapPlannerHref}>
+                Plan a map with this mouse
+              </Link>
+            </p>
           )}
         </section>
       )}

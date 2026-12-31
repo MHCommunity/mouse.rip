@@ -12,6 +12,8 @@ import { Link } from '@/components/site-link';
 import {
   getAllMice,
   getCatchRateData,
+  getGameItemBySlug,
+  itemSlug,
   getMiceForGroup,
   getMiceGroupBySlug,
   getMouseAttraction,
@@ -36,7 +38,10 @@ import {
 } from '@/lib/power-types';
 import { JsonLd } from '@/components/json-ld';
 import { buildCatalog, type Catalog } from '@/lib/catch-rate/data';
-import { estimatorLinkFor } from '@/lib/catch-rate/options';
+import { bestSetupLinkFor, estimatorLinkFor } from '@/lib/catch-rate/options';
+import { adventure } from '@/lib/adventures';
+import { adventureTypesFor, onSiteGuidesFor, powerRank, recipeUnlocksFor } from '@/lib/mouse-extras';
+import { isRetiredMap } from '@/lib/mouse-maps';
 import { mouseJsonLd, mouseSeo } from '@/lib/entity-seo';
 import { ogCard, pageMetadata, notFoundMetadata } from '@/seo';
 import { mouseImageUrl } from '@/lib/image-urls';
@@ -44,6 +49,8 @@ import { bestAttractionRow, formatAttractionRate } from '@/lib/attraction';
 
 import { eggsByMouse } from '@/lib/spring-eggs';
 import { MouseData } from './mouse-data';
+import { GuideMentions, LocationGuides, MouseAdventures, RecipeUnlocks } from './mouse-extras';
+import { guideMentions } from '@/lib/guide-mentions';
 import { SectionHeading } from '@/components/section-heading';
 import { ColorScaleBadge } from '@/components/color-scale-badge';
 import { CheeseCell, LocationCell } from '@/components/mhct-cells';
@@ -86,6 +93,9 @@ function catchRateCatalog(): Catalog {
   catalog ??= buildCatalog(getCatchRateData());
   return catalog;
 }
+
+/** A stat in the row under the portrait: two columns on phones, so each figure keeps room for its rank. */
+const statCell = 'min-w-0 pr-2 sm:px-4 sm:first:pl-0 sm:last:pr-0';
 
 const accentLink =
   'font-medium text-pink-700 underline decoration-pink-700/30 underline-offset-2 hover:text-pink-900 hover:decoration-current dark:text-pink-300 dark:decoration-pink-300/40 dark:hover:text-pink-200';
@@ -150,7 +160,23 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
   const drops = getMouseDrops(mouse.id);
   const maps = getMouseMaps(mouse.id);
   const bestSpot = bestAttractionRow(attraction);
-  const catchRateLink = bestSpot ? estimatorLinkFor(catchRateCatalog(), mouse.type, bestSpot) : undefined;
+  const rateCatalog = catchRateCatalog();
+  const catchRateLink = bestSpot ? estimatorLinkFor(rateCatalog, mouse.type, bestSpot) : undefined;
+  const bestSetupHref = bestSpot ? bestSetupLinkFor(rateCatalog, mouse.type, bestSpot) : undefined;
+  const power = powerRank(rateCatalog.mice.values(), mouse.type);
+  const mentions = guideMentions('mice', slug);
+  // A guide that links to this mouse is listed under "Mentioned in guides", with its sections, instead.
+  const bestSpotGuides = (bestSpot ? onSiteGuidesFor(bestSpot.location).resources : []).filter(
+    (resource) => !mentions.some(({ guide }) => guide.href === resource.url),
+  );
+  const unlocks = recipeUnlocksFor(mouse.type);
+  // Only the few mice an adventure names load the item catalog, which the adventure's name and areas come from.
+  const adventureTypes = adventureTypesFor(mouse.type);
+  if (adventureTypes.length) await prepareGameData(['game-items.json']);
+  const mouseAdventures = adventureTypes
+    .map((type) => getGameItemBySlug(itemSlug(type)))
+    .map((item) => item && adventure(item))
+    .filter((entry) => entry !== undefined);
   // Without data the attraction section below says so; the card only shows for the Relic Hunter, who has a page.
   const whereCard = Boolean(bestSpot) || mouse.type === 'relic_hunter';
 
@@ -201,7 +227,7 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
           </>
         }
       >
-        <dl className="mt-5 grid max-w-2xl grid-cols-3 border-t border-(--line) pt-4">
+        <dl className="mt-5 grid max-w-2xl grid-cols-2 gap-y-3 border-t border-(--line) pt-4 sm:grid-cols-4">
           {(
             [
               ['points', 'Points', mouse.points_formatted ?? mouse.points.toLocaleString()],
@@ -209,7 +235,7 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
               ['wisdom', 'Wisdom', mouse.wisdom.toLocaleString()],
             ] as const
           ).map(([key, label, value]) => (
-            <div key={key} className="min-w-0 px-1 first:pl-0 last:pr-0 sm:px-4">
+            <div key={key} className={statCell}>
               <dt className="text-xs text-zinc-600 dark:text-zinc-400">{label}</dt>
               <dd className="mt-0.5">
                 <Link
@@ -226,6 +252,19 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
               </dd>
             </div>
           ))}
+          {power && (
+            <div className={statCell}>
+              <dt className="text-xs text-zinc-600 dark:text-zinc-400">Power</dt>
+              <dd className="mt-0.5">
+                <span className="text-sm font-semibold text-zinc-900 tabular-nums sm:text-lg dark:text-white">
+                  {power.power.toLocaleString('en-US')}
+                </span>
+                <span className="block text-xs text-zinc-600 tabular-nums dark:text-zinc-400">
+                  #{power.rank.toLocaleString('en-US')} of {power.total.toLocaleString('en-US')}
+                </span>
+              </dd>
+            </div>
+          )}
         </dl>
       </Profile>
       <SectionLinks
@@ -233,9 +272,15 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
           paragraphs.length > 0 && ['lore', 'Description'],
           Boolean(typeRows.length || whereCard) && ['how-to-catch-heading', 'How to catch it'],
           attraction.length !== 1 && ['attraction', 'Where to find it'],
-          ['drops', 'Drops'],
+          ['drops', 'What it drops'],
           eggsByMouse.has(mouse.type) && ['spring-hunt', 'Spring Egg Hunt'],
-          maps.length > 0 && ['maps', 'Maps'],
+          maps.length > 0 && [
+            'maps',
+            maps.every((row) => isRetiredMap(row.map)) ? 'Found on past maps' : 'Found on maps',
+          ],
+          unlocks.length > 0 && ['unlocks', 'Catching it unlocks'],
+          mouseAdventures.length > 0 && ['adventure', mouseAdventures.length === 1 ? 'Adventure' : 'Adventures'],
+          mentions.length > 0 && ['guides', 'Mentioned in guides'],
         ]}
       />
 
@@ -281,7 +326,15 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
                           {catchRateLink.label}
                         </Link>
                       )}
+                      {bestSetupHref && (
+                        <Link href={bestSetupHref} className={`${accentLink} py-0.5`}>
+                          Best setup for this mouse
+                        </Link>
+                      )}
                     </div>
+                    {bestSpotGuides.length > 0 && (
+                      <LocationGuides location={bestSpot.location} resources={bestSpotGuides} />
+                    )}
                   </>
                 ) : (
                   // Only the Relic Hunter gets this card without data: she moves every day.
@@ -334,7 +387,23 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
         </section>
       )}
 
-      <MouseData subgroup={mouse.subgroup} mouseType={mouse.type} attraction={attraction} drops={drops} maps={maps} />
+      <MouseData
+        subgroup={mouse.subgroup}
+        mouseType={mouse.type}
+        attraction={attraction}
+        drops={drops}
+        maps={maps}
+        catchRateLink={(row) => estimatorLinkFor(rateCatalog, mouse.type, row)}
+        mapPlannerHref={bestSpot ? `/map-planner?mice=${mouse.type}` : undefined}
+      />
+
+      {(unlocks.length > 0 || mouseAdventures.length > 0 || mentions.length > 0) && (
+        <div className="mt-10 space-y-10">
+          {unlocks.length > 0 && <RecipeUnlocks unlocks={unlocks} />}
+          {mouseAdventures.length > 0 && <MouseAdventures entries={mouseAdventures} />}
+          {mentions.length > 0 && <GuideMentions mentions={mentions} />}
+        </div>
+      )}
 
       {relatedMice.length > 0 && (
         <section className="mt-10">

@@ -12,10 +12,10 @@ import { ExternalRefs, wikiUrl } from '@/components/external-refs';
 import { Profile } from '@/components/field-guide/profile';
 import { Link } from '@/components/site-link';
 
-import { getLocationForEnvironment, getTitles } from '@/lib/site-data';
 import {
   estimatorParamFor,
   getAllGameItems,
+  getCatchRateData,
   getConvertibleContents,
   getConvertiblesContaining,
   getGameItemBySlug,
@@ -34,22 +34,38 @@ import { itemJsonLd, itemSeo } from '@/lib/entity-seo';
 import { itemPageIndexable } from '@/lib/item-index';
 import { itemImageUrl } from '@/lib/image-urls';
 import { ogCard, pageMetadata, notFoundMetadata } from '@/seo';
-import { formatNumber, titleCase } from '@/utils';
+import { formatCount, formatNumber, parseItemSet } from '@/utils';
+import { titleName } from '@/lib/title-details';
 import { itemDisplayName, classificationLabel, classificationName } from '@/lib/item-classifications';
 import { baitNotes } from '@/lib/bait-notes';
 import { itemDetails } from '@/lib/item-details';
 import { researchEnvelopes, researchQuests } from '@/lib/research-assignments';
 import { HuntHistory } from './hunt-history';
 import { archiveSightings, pastSources } from '@/lib/past-sources';
-import { springEggs } from '@/lib/spring-eggs';
+import { springEggs, type EggRecord } from '@/lib/spring-eggs';
 import { historicalSources, openingEffects, pastMapSource } from '@/lib/item-records';
 import { getItemSources } from '@/lib/item-sources';
+import { itemEnvironments, rankNote, relatedItems, relatedTitle, skinTarget } from '@/lib/item-relations';
 import { ItemData } from './item-data';
 import { MarketPrice } from './market-price';
 import { SectionHeading } from '@/components/section-heading';
 import { GameImage } from '@/components/game-image';
+import { buildCatalog, type Catalog } from '@/lib/catch-rate/data';
+import { miceAttractedByCharm, miceAttractedByCheese, spotEstimatorLink } from '@/lib/item-attraction';
+import { gearEffects } from '@/lib/gear-effects';
+import { recipeUnlock, recipesUnlockedBy, type UnlockPart } from '@/lib/recipe-unlocks';
+import { GUIDE_BODIES, guideMentions, guideSectionIds } from '@/lib/guide-mentions';
+import { POWER_TYPES } from '@/lib/power-types';
+import { AttractedMice, ATTRACTED_LIMIT } from './attracted-mice';
+import { GearEffects } from './gear-effects';
 
 export const dynamic = 'force-static';
+
+/** Sections named beside a guide that mentions the item; the guide link covers the rest. */
+const GUIDE_SECTIONS = 3;
+
+const ACCENT_LINK =
+  'font-medium text-pink-700 underline decoration-pink-700/30 underline-offset-2 hover:text-pink-800 hover:decoration-current dark:text-pink-300 dark:decoration-pink-300/40 dark:hover:text-pink-200';
 
 export function generateStaticParams() {
   return getAllGameItems()
@@ -113,140 +129,20 @@ function slugsForRelations(relations: MapRelation[]): Record<number, string> {
   return slugs;
 }
 
-let itemsByClassification: Map<string, GameItem[]> | null = null;
-let skinTargets: Map<string, GameItem> | null = null;
-
-/** All items, grouped by classification. Built once per build, not once per page. */
-function itemsWithClassification(classification: string): GameItem[] {
-  if (!itemsByClassification) {
-    itemsByClassification = new Map();
-    for (const item of getAllGameItems()) {
-      const key = item.classification;
-      const group = itemsByClassification.get(key);
-      if (group) group.push(item);
-      else itemsByClassification.set(key, [item]);
-    }
-  }
-  return itemsByClassification.get(classification) ?? [];
+// The catch rate tools' data, for the mice a cheese or charm attracts and the estimator links beside them. Built once
+// per build worker or Worker isolate, and only on the server.
+let rateCatalog: Catalog | undefined;
+function catchRateCatalog(): Catalog {
+  rateCatalog ??= buildCatalog(getCatchRateData());
+  return rateCatalog;
 }
 
-/** How this item's power and luck rank among comparable items (same classification,
- *  and same power type for weapons). */
-function rankNote(item: GameItem, stats: GameItemStats): string | null {
-  if (item.classification !== 'weapon' && item.classification !== 'base') return null;
-
-  const peers = itemsWithClassification(item.classification).filter((peer) => {
-    if (!peer.has_stats || typeof peer.has_stats !== 'object') return false;
-    if (item.classification === 'weapon' && peer.has_stats.power_type !== stats.power_type) return false;
-    return true;
-  });
-
-  const rank = (key: 'power' | 'luck') => {
-    const value = stats[key] ?? 0;
-    if (!value) return null;
-    const higher = peers.filter((peer) => ((peer.has_stats as GameItemStats)[key] ?? 0) > value).length;
-    return higher + 1;
-  };
-
-  const powerRank = rank('power');
-  const luckRank = rank('luck');
-  const parts = [powerRank ? `#${powerRank} by power` : null, luckRank ? `#${luckRank} by luck` : null].filter(Boolean);
-  if (parts.length === 0) return null;
-
-  const peerLabel =
-    item.classification === 'weapon'
-      ? `${stats.power_type ? `${powerTypeLabel(stats.power_type)} ` : ''}weapons`
-      : 'bases';
-  return `${parts.join(' and ')} of ${peers.length} ${peerLabel}`;
-}
-
-/** Locations this item can be used in, linked to their pages when we have one. */
-function itemEnvironments(item: GameItem): { id: string | null; name: string }[] {
-  const environments = item.environment ?? [];
-  if (environments.length === 0) return [];
-
-  return environments
-    .filter((env) => !/^\d+$/.test(env))
-    .map((env) => getLocationForEnvironment(env) ?? { id: null, name: titleCase(env) });
-}
-
-/** For a skin, the weapon it applies to (the item whose skin list contains it). */
-function skinTarget(item: GameItem): GameItem | undefined {
-  if (!item.is_skin) return undefined;
-  if (!skinTargets) {
-    skinTargets = new Map();
-    for (const peer of getAllGameItems()) {
-      if (!peer.has_stats || typeof peer.has_stats !== 'object') continue;
-      for (const skin of peer.has_stats.skins ?? []) {
-        if (!skinTargets.has(skin)) skinTargets.set(skin, peer);
-      }
-    }
-  }
-  return skinTargets.get(item.type);
-}
-
-/** How many items of each classification carry each tag, for weighing a shared tag by how rare it is. */
-const tagCounts = new Map<string, Map<string, number>>();
-function tagCountsFor(classification: string): Map<string, number> {
-  let counts = tagCounts.get(classification);
-  if (!counts) {
-    counts = new Map();
-    for (const peer of itemsWithClassification(classification)) {
-      for (const tag of new Set(peer.tags ?? [])) counts.set(tag, (counts.get(tag) ?? 0) + 1);
-    }
-    tagCounts.set(classification, counts);
-  }
-  return counts;
-}
-
-function statsOf(item: GameItem) {
-  return item.has_stats && typeof item.has_stats === 'object' ? item.has_stats : null;
-}
-
-/** "Other Tactical weapons" for a weapon, "Related bases" for the rest. */
-function relatedTitle(item: GameItem): string {
-  const type = statsOf(item)?.power_type;
-  return item.classification === 'weapon' && type
-    ? `Other ${powerTypeLabel(type)} weapons`
-    : `Related ${classificationLabel(item.classification).toLowerCase()}`;
-}
-
-/**
- * Items of the same classification that share the most telling tags with this one. A tag on more than a quarter of
- * them ("convertibles", "treasure_chests") says nothing; rarer shared tags count for more.
- */
-function relatedItems(item: GameItem): GameItem[] {
-  const peers = itemsWithClassification(item.classification);
-  // A weapon's nearest match is another of its power type at about the same power.
-  const stats = statsOf(item);
-  if (item.classification === 'weapon' && stats?.power_type && stats.power) {
-    const power = stats.power;
-    return peers
-      .filter((peer) => peer.id !== item.id && !peer.is_skin && statsOf(peer)?.power_type === stats.power_type)
-      .map((peer) => ({ peer, gap: Math.abs((statsOf(peer)?.power ?? 0) - power) }))
-      .sort((a, b) => a.gap - b.gap || a.peer.name.localeCompare(b.peer.name))
-      .slice(0, 8)
-      .map(({ peer }) => peer);
-  }
-  const counts = tagCountsFor(item.classification);
-  const weights = new Map<string, number>();
-  for (const tag of new Set(item.tags ?? [])) {
-    const count = counts.get(tag) ?? 0;
-    if (tag === item.classification || count < 2 || count > peers.length / 4) continue;
-    weights.set(tag, Math.log(peers.length / count));
-  }
-  if (weights.size === 0) return [];
-
-  return peers
-    .filter((peer) => peer.id !== item.id)
-    .map((peer) => ({
-      peer,
-      score: [...new Set(peer.tags ?? [])].reduce((sum, tag) => sum + (weights.get(tag) ?? 0), 0),
-    }))
-    .filter(({ score }) => score > 0)
-    .sort((a, b) => b.score - a.score || a.peer.name.localeCompare(b.peer.name))
-    .slice(0, 8)
-    .map(({ peer }) => peer);
+/** The trap progression guide's section for a power type, when it has one: "#arcane". */
+let progressionSections: Set<string> | undefined;
+function progressionSection(powerType: string | undefined): string | undefined {
+  if (!powerType) return undefined;
+  progressionSections ??= guideSectionIds(GUIDE_BODIES['trap-progression'] ?? '');
+  return progressionSections.has(powerType) ? powerType : undefined;
 }
 
 function ItemStat({ label, value, stat }: { stat?: Stat; label: string; value: React.ReactNode }) {
@@ -270,11 +166,21 @@ function ItemStats({ stats }: { stats: GameItemStats }) {
         key="power_type"
         label="Power type"
         value={
-          <span
-            className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${POWER_TYPE_CHIP[stats.power_type] ?? ''}`}
-          >
-            <PowerTypeName type={stats.power_type} />
-          </span>
+          (POWER_TYPES as readonly string[]).includes(stats.power_type) ? (
+            <Link
+              href={`/reference/power-types/${stats.power_type}`}
+              title={`${powerTypeLabel(stats.power_type)} power: mice, hunting spots, and traps`}
+              className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium transition hover:ring-2 hover:ring-pink-400 ${POWER_TYPE_CHIP[stats.power_type] ?? ''}`}
+            >
+              <PowerTypeName type={stats.power_type} />
+            </Link>
+          ) : (
+            <span
+              className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${POWER_TYPE_CHIP[stats.power_type] ?? ''}`}
+            >
+              <PowerTypeName type={stats.power_type} />
+            </span>
+          )
         }
       />,
     );
@@ -330,7 +236,7 @@ function ItemStats({ stats }: { stats: GameItemStats }) {
             className="font-medium text-zinc-900 underline decoration-zinc-300 underline-offset-2 hover:text-pink-700 hover:decoration-pink-400 dark:text-white dark:decoration-zinc-600 dark:hover:text-pink-300"
           >
             {/* The game stores the title's id ("archduke_archduchess"); show its name. */}
-            {getTitles().find((title) => title.id === stats.min_title)?.name ?? titleCase(stats.min_title)}
+            {titleName(stats.min_title)}
           </Link>
         }
       />,
@@ -348,6 +254,48 @@ function ItemStats({ stats }: { stats: GameItemStats }) {
   );
 }
 
+/** Where hunters found a Spring Egg Hunt egg: the mouse that dropped it, the areas, and the year, as far as known. */
+function EggSighting({ egg }: { egg: EggRecord }) {
+  const { mouse, areas, year } = egg;
+  if (!mouse && !areas.length && !year) return null;
+  const places = areas.length > 0 && (
+    <>
+      {' in '}
+      {areas.map((area, i, list) => (
+        <React.Fragment key={area}>
+          {i > 0 && (i < list.length - 1 ? ', ' : list.length > 2 ? ', and ' : ' and ')}
+          <LocationCell location={area} />
+        </React.Fragment>
+      ))}
+    </>
+  );
+  const when = year ? ' during the ' + year + ' event.' : '.';
+  if (!mouse)
+    return (
+      <>
+        Hunters found this egg{places}
+        {when}
+      </>
+    );
+  const mouseLink = (
+    <Link href={'/mice/' + mouseSlug(mouse.type)} className="source-link">
+      {mouse.name}
+    </Link>
+  );
+  return year ? (
+    <>
+      Hunters found this egg while catching the {mouseLink}
+      {places}
+      {when}
+    </>
+  ) : (
+    <>
+      Catch {mouseLink}
+      {places}.
+    </>
+  );
+}
+
 export default async function ItemPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   if (!(await mayHaveSlug('items', slug))) notFound();
@@ -358,7 +306,9 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
 
   const entry = adventure(item);
   const achievement = titleAchievement(item);
-  const paragraphs = achievement ? [] : descriptionToParagraphs(item.description);
+  // A trap set's bonuses get their own section, so the description stops where the game's text does.
+  const { description: ownDescription, set: itemSet } = parseItemSet(item.description ?? '');
+  const paragraphs = achievement ? [] : descriptionToParagraphs(ownDescription);
   const image = item.images ? itemImageUrl(item.type, 'large') : undefined;
   const stats = item.has_stats && typeof item.has_stats === 'object' ? item.has_stats : null;
 
@@ -417,6 +367,37 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
   const skins = (stats?.has_skins && stats.skins ? stats.skins : [])
     .map((skinType) => getGameItemBySlug(itemSlug(skinType)))
     .filter((skin): skin is GameItem => Boolean(skin));
+
+  const isCharm = item.classification === 'trinket';
+  const catalog = item.classification === 'bait' || isCharm ? catchRateCatalog() : undefined;
+  const attracted = !catalog
+    ? []
+    : isCharm
+      ? miceAttractedByCharm(catalog, item.type)
+      : miceAttractedByCheese(catalog, item.type);
+  const attractedRows = catalog
+    ? attracted.slice(0, ATTRACTED_LIMIT).map((mouse) => ({
+        ...mouse,
+        href: spotEstimatorLink(catalog, mouse.type, mouse.spots[0])?.href,
+      }))
+    : [];
+  const effects = ['weapon', 'base', 'trinket'].includes(item.classification) ? gearEffects(item.type) : [];
+  const recipeUnlocks: Record<string, UnlockPart[]> = {};
+  for (const recipe of sources.recipes) {
+    const unlock = recipeUnlock(recipe.type);
+    if (unlock) recipeUnlocks[recipe.type] = unlock;
+  }
+  // A recipe for this item already shows its unlock under "How to get it".
+  const unlocks = recipesUnlockedBy(item.type).filter(
+    (recipe) => !sources.recipes.some((source) => source.type === recipe.type),
+  );
+  const mentions = guideMentions('items', slug);
+  // The trap progression guide is organised by power type. A weapon it names is already linked under "Mentioned in".
+  const progression =
+    item.classification === 'weapon' && !mentions.some(({ guide }) => guide.slug === 'trap-progression')
+      ? progressionSection(stats?.power_type)
+      : undefined;
+  const setupLinks = item.classification === 'weapon' || item.classification === 'base';
 
   return (
     <div>
@@ -503,7 +484,7 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
                 {hunts.length > 4 && (
                   <details className="mt-1">
                     <summary className="cursor-pointer font-semibold text-(--plum)">
-                      Show {hunts.length - 4} more locations
+                      Show {hunts.length - 4} more {hunts.length === 5 ? 'location' : 'locations'}
                     </summary>
                     <div className="mt-2 flex flex-wrap gap-x-4">
                       {hunts.slice(4).map((hunt) => (
@@ -531,18 +512,27 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
           </>
         }
       >
-        {(stats || ranks || estimatorParam) && (
+        {(stats || ranks || estimatorParam || setupLinks) && (
           <div>
             {stats && <ItemStats stats={stats} />}
             {ranks && <p className="mt-2 text-xs text-zinc-600 tabular-nums dark:text-zinc-400">{ranks}</p>}
-            {estimatorParam && (
-              <p className="mt-3 text-sm">
-                <Link
-                  href={`/catch-rate-estimator?${estimatorParam}=${item.type}`}
-                  className="font-medium text-pink-700 underline decoration-pink-700/30 underline-offset-2 hover:text-pink-800 hover:decoration-current dark:text-pink-300 dark:decoration-pink-300/40 dark:hover:text-pink-200"
-                >
-                  Try it in the catch rate estimator
-                </Link>
+            {(estimatorParam || setupLinks) && (
+              <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                {estimatorParam && (
+                  <Link href={`/catch-rate-estimator?${estimatorParam}=${item.type}`} className={ACCENT_LINK}>
+                    Try it in the catch rate estimator
+                  </Link>
+                )}
+                {setupLinks && (
+                  <Link href="/best-setup" className={ACCENT_LINK}>
+                    Compare setups in Best setup
+                  </Link>
+                )}
+                {progression && stats?.power_type && (
+                  <Link href={`/guides/trap-progression#${progression}`} className={ACCENT_LINK}>
+                    {powerTypeLabel(stats.power_type)} traps in the trap progression guide
+                  </Link>
+                )}
               </p>
             )}
           </div>
@@ -552,6 +542,7 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
       <SectionLinks
         sections={[
           paragraphs.length > 0 && ['about-item', entry ? 'From the Adventure Book' : 'Description'],
+          itemSet && ['item-set', itemSet.name],
           entry && ['adventure', 'Hunting locations'],
           achievement && ['rank', 'How to earn this title'],
           egg && ['spring-hunt', 'Spring Egg Hunt'],
@@ -566,13 +557,17 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
             sources.ingredientFor.length ||
             sources.potionUses.length ||
             sources.parts.length ||
-            sources.discards,
+            sources.discards ||
+            unlocks.length,
           ) && ['uses', 'Uses'],
           mapRelations.length > 0 && ['item-maps', opensMap ? 'Maps it opens' : 'Which map awards it'],
+          attracted.length > 0 && ['attracted', 'Mice it attracts'],
           pastHunts && ['past-hunts', 'Past hunts'],
           item.is_tradable && ['marketplace', 'Marketplace price'],
           environments.length > 0 && ['environments', 'Where to use it'],
+          effects.length > 0 && ['trap-effects', 'Trap effects'],
           skins.length > 0 && ['skins', 'Skins'],
+          mentions.length > 0 && ['guides', 'Mentioned in guides'],
         ]}
       />
 
@@ -587,6 +582,27 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
         </section>
       )}
 
+      {itemSet && (
+        <section className="mt-8">
+          <SectionHeading id="item-set">{itemSet.name}</SectionHeading>
+          {itemSet.required && <p className="mt-3 text-sm/6">Pieces: {itemSet.required}.</p>}
+          <dl className="mt-3 grid gap-3 text-sm/6 sm:grid-cols-2 lg:grid-cols-3">
+            {itemSet.bonuses.map(({ pieces, effects }) => (
+              <div key={pieces} className="rounded-xl border border-(--line) bg-(--panel) p-4">
+                <dt className="font-semibold">With {pieces} pieces</dt>
+                <dd>
+                  <ul className="mt-1 list-disc pl-5">
+                    {effects.map((effect) => (
+                      <li key={effect}>{effect}</li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
+
       {entry && <AdventureDetails entry={entry} />}
       {achievement && <RankRequirement {...achievement} />}
       {egg && (
@@ -594,27 +610,8 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
           <SectionHeading id="spring-hunt">Spring Egg Hunt</SectionHeading>
           <p className="mt-3 text-sm/6">
             {egg.instruction}
-            {egg.mouse && (
-              <>
-                {egg.year ? 'Hunters found this egg while catching the ' : 'Catch '}
-                <Link href={'/mice/' + mouseSlug(egg.mouse.type)} className="source-link">
-                  {egg.mouse.name}
-                </Link>
-                {egg.areas.length ? ' in ' : '.'}
-              </>
-            )}
-            {egg.year && (
-              <>
-                {!egg.mouse && 'Hunters found this egg in '}
-                {egg.areas.map((area, i, list) => (
-                  <React.Fragment key={area}>
-                    {i > 0 && (i < list.length - 1 ? ', ' : list.length > 2 ? ', and ' : ' and ')}
-                    <LocationCell location={area} />
-                  </React.Fragment>
-                ))}{' '}
-                during the {egg.year} event.
-              </>
-            )}
+            {egg.instruction && (egg.mouse || egg.year || egg.areas.length > 0) && ' '}
+            <EggSighting egg={egg} />
           </p>
           <p className="mt-1 text-sm text-(--muted)">
             <Link href="/reference/spring-egg-hunt" className="source-link">
@@ -633,7 +630,10 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
         drops={drops}
         foundIn={foundIn}
         itemType={item.type}
+        itemName={item.name}
         sources={sources}
+        recipeUnlocks={recipeUnlocks}
+        unlocks={unlocks}
         canObtain={canObtain}
         mapRelations={mapRelations}
         itemSlugs={slugsForRelations(mapRelations)}
@@ -649,6 +649,9 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
             </a>
           </p>
         </section>
+      )}
+      {attracted.length > 0 && (
+        <AttractedMice itemName={item.name} mice={attractedRows} total={attracted.length} charm={isCharm} />
       )}
       {pastHunts && <HuntHistory type={item.type} />}
 
@@ -680,6 +683,8 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
         </section>
       )}
 
+      {effects.length > 0 && <GearEffects effects={effects} />}
+
       {skins.length > 0 && (
         <section className="mt-8">
           <SectionHeading id="skins">Skins</SectionHeading>
@@ -693,6 +698,37 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
               </Link>
             ))}
           </div>
+        </section>
+      )}
+
+      {mentions.length > 0 && (
+        <section className="mt-8">
+          <SectionHeading id="guides">Mentioned in guides</SectionHeading>
+          <ul className="mt-3 space-y-1 text-sm/6">
+            {mentions.map(({ guide, sections }) => (
+              <li key={guide.slug}>
+                <Link href={guide.href} className="source-link">
+                  {guide.name}
+                </Link>
+                {sections.length > 0 && (
+                  <span className="text-(--muted)">
+                    {' ('}
+                    {sections.slice(0, GUIDE_SECTIONS).map((section, index) => (
+                      <React.Fragment key={section.id}>
+                        {index > 0 && ', '}
+                        <a href={`${guide.href}#${section.id}`} className="link-quiet">
+                          {section.title}
+                        </a>
+                      </React.Fragment>
+                    ))}
+                    {sections.length > GUIDE_SECTIONS &&
+                      `, and ${formatCount(sections.length - GUIDE_SECTIONS, 'more section')}`}
+                    {')'}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 
