@@ -32,7 +32,7 @@ export const references = [
   {
     slug: 'crafting',
     name: 'Crafting recipes',
-    description: 'Find a recipe by item or ingredient and work out how much to gather.',
+    description: 'Find a recipe, plan whole batches and price the ingredients you’re missing.',
     image: itemImageUrl('magic_essence_craft_item', 'large'),
   },
   {

@@ -112,9 +112,8 @@ export function IngredientCosts({ parts }: { parts: Part[] }) {
       {costs && (
         <p role="status">
           <b>{formatGold(total)} gold</b>
-          {sb !== undefined && <> ({formatSb(sb)} SUPER|brie+)</>} for what’s missing, using whole batches at the
-          selected unit rates
-          {market?.date ? ' at Markethunt prices' : ' at shop prices'}.
+          {sb !== undefined && <> ({formatSb(sb)} SUPER|brie+)</>} for what’s missing. Whole batches priced from{' '}
+          {market?.date ? 'shops and Markethunt' : 'shops'}.
           {unpriced > 0 && (
             <>
               {' '}

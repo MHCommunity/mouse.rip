@@ -7,12 +7,14 @@ import shops from '@/data/generated/shops.json';
 import titles from '@/data/generated/titles.json';
 import {
   cheapestCosts,
+  bestRoutes,
   costTree,
   costTotals,
   routeLabel,
   buildEconomyData,
   type EconomyData,
 } from '@/lib/economy-cheese-cost';
+import { formatNumber } from '@/utils';
 import { isOpenNow } from '@/lib/event-locations';
 
 /** Ronza comes and goes, and event shops close with their event: neither should set a price. */
@@ -39,22 +41,36 @@ export function getFullEconomy(): EconomyData {
 }
 
 let baitCosts: ReturnType<typeof cheapestCosts> | undefined;
-
-/** Shop-price example only. Potions use the largest brew and name its title requirement. */
-export function baitBatch(type: string) {
+/** One example per method, with unpriced inputs beside the total. */
+export function baitBatches(type: string) {
   const data = getBaitEconomy();
-  if (!data.routes[type]?.length) return;
-  const tree = costTree(type, 1, (baitCosts ??= cheapestCosts(data)));
-  if (tree.source.kind !== 'route' || !tree.gold) return;
-  const { route } = tree.source;
-  const missing = costTotals(tree).farmed.map(
-    (part) => part.quantity + ' ' + (data.items[part.type]?.name ?? part.type),
-  );
-  return {
-    quantity: tree.quantity,
-    gold: tree.gold,
-    missing,
-    method: routeLabel(route, data),
-    recipe: route.kind === 'recipe' ? route.recipe : undefined,
-  };
+  if (!data.routes[type]?.length) return [];
+  const costs = (baitCosts ??= cheapestCosts(data));
+  const options = bestRoutes(data, type).flatMap((route) => {
+    if (route.parts.some((part) => part.type === type)) return [];
+    const tree = costTree(type, 1, costs, new Set(), route);
+    if (!tree.gold || !Number.isFinite(tree.gold)) return [];
+    const missing = costTotals(tree).farmed.map(
+      (part) => formatNumber(part.quantity) + ' ' + (data.items[part.type]?.name ?? part.type),
+    );
+    const unit = tree.gold / tree.quantity;
+    const price =
+      formatNumber(tree.gold) +
+      ' gold for ' +
+      formatNumber(tree.quantity) +
+      (tree.quantity > 1 ? ' (' + formatNumber(Math.round(unit)) + ' gold per piece)' : '');
+    return [
+      {
+        kind: route.kind,
+        unit,
+        missing: missing.length,
+        method: routeLabel(route, data),
+        price,
+        extra: missing.length ? ', plus ' + missing.join(', ') : '',
+        recipe: route.kind === 'recipe' ? route.recipe : undefined,
+      },
+    ];
+  });
+  options.sort((a, b) => a.missing - b.missing || a.unit - b.unit);
+  return options.filter((option, i) => options.findIndex((other) => other.kind === option.kind) === i);
 }

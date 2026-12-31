@@ -234,7 +234,7 @@ function spotFrom(
     attraction,
     sample: population.sample,
     dropCatches,
-    fewHunts: population.sample > 0 && population.sample < SMALL_SAMPLE,
+    fewHunts: population.sample < SMALL_SAMPLE,
     fewCatches: dropCatches < SMALL_SAMPLE,
     closed: false,
     mice,

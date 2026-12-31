@@ -39,6 +39,9 @@ function lookupDetails(slug: string, kind?: string) {
       (lookup === 'loot'
         ? ' `drop_pct` is the percentage of catches that dropped the item. `total_drops` counts individual items, so it can exceed `total_catches`.'
         : '') +
+      (kind === 'loot'
+        ? ' In the browser, select an item to compare all-time yield per hunt with a trap. Rare bundles make these averages unsuitable for estimating time to a target.'
+        : '') +
       (kind === 'scavenger' ? ' Repeat for each item and compare locations, stages, and cheeses.' : '')
     );
   }

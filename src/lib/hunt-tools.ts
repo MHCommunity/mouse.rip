@@ -13,11 +13,11 @@ export const huntTools = {
   loot: {
     slug: 'loot-drops',
     title: 'Loot drops',
-    description: 'Compare drop rates and average loot per hunt by location.',
+    description: 'Compare drop rates by location and estimate loot per hunt with your trap.',
     metaTitle: 'MouseHunt loot drop rates',
     metaDescription:
       'Compare MouseHunt item drops by location, stage, and cheese. MHCT records show the drop chance per catch and average loot per catch and per hunt.',
-    alias: 'looter drop rates',
+    alias: 'looter drop rates item farming farm yield',
   },
   scavenger: {
     slug: 'scavenger-map-planner',

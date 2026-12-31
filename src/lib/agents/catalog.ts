@@ -38,6 +38,7 @@ import { origin } from './http';
 import { itemPageIndexable } from '../item-index';
 import { historicalSources, pastMapSource } from '../item-records';
 import { itemEnvironments, rankNote, relatedItems, relatedTitle, skinTarget } from '../item-relations';
+import { baitBatches } from '../economy-data';
 import { getItemSources, partText, recipes } from '../item-sources';
 import { mapName } from '../map-names';
 import { adventureTypesFor, onSiteGuidesFor, powerRank, recipeUnlocksFor } from '../mouse-extras';
@@ -492,6 +493,9 @@ function itemPage(item: GameItem): Page {
     (row.title?.name ?? titleName(row.title_required)) +
     ' and up)';
   const obtain = [
+    ...(item.classification === 'bait'
+      ? baitBatches(type).map((batch) => batch.method + '. At shop prices, ' + batch.price + batch.extra + '.')
+      : []),
     ...src.shops.map((row) => area(row.shop) + ': ' + row.price + row.requirement),
     ...src.store.map((row) => 'Paid store listing: ' + row.name + ' × ' + row.quantity),
     ...src.recipes.map((r) => {

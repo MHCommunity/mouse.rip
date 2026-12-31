@@ -340,8 +340,11 @@ export function costTree(
   quantity: number,
   costs: ReadonlyMap<string, Cost>,
   parents: ReadonlySet<string> = new Set(),
+  selectedRoute?: EconomyRoute,
 ): CostNode {
-  const cost = costs.get(type) ?? { gold: 0, source: { kind: 'farmed' as const }, farmed: 1 };
+  const cost: Cost = selectedRoute
+    ? { source: { kind: 'route', route: selectedRoute }, gold: 0, farmed: 0 }
+    : (costs.get(type) ?? { gold: 0, source: { kind: 'farmed' }, farmed: 1 });
   const node: CostNode = { type, quantity, gold: cost.gold * quantity, source: cost.source, children: [] };
   if (cost.source.kind !== 'route' || parents.has(type)) return node;
   const { route } = cost.source;

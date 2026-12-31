@@ -1,4 +1,4 @@
-import { baitBatch } from '@/lib/economy-data';
+import { baitBatches } from '@/lib/economy-data';
 import { HEADLINE_PANEL } from '@/components/panel';
 import React from 'react';
 
@@ -115,7 +115,7 @@ export function ItemData({
 }) {
   const sighting = archiveSightings.get(itemType);
   const pastEvent = past?.event ? getEvent(past.event) : undefined;
-  const batch = bait && baitBatch(itemType);
+  const batches = bait ? baitBatches(itemType) : [];
   const listing = packListings[itemType];
   return (
     <div className="mt-10 space-y-10">
@@ -176,14 +176,10 @@ export function ItemData({
       {canObtain && (
         <section>
           <SectionHeading id="obtain">How to get it</SectionHeading>
-          {batch && (
-            <p className="mt-3 text-sm/6">
-              {batch.method}. At shop prices,{' '}
-              <strong>
-                {formatNumber(batch.gold)} gold for {batch.quantity}
-              </strong>
-              {batch.quantity > 1 && ' (' + formatNumber(Math.round(batch.gold / batch.quantity)) + ' gold per piece)'}
-              {batch.missing.length > 0 && ', plus ' + batch.missing.join(', ')}.
+          {batches.map((batch) => (
+            <p key={batch.kind} className="mt-3 text-sm/6">
+              {batch.method}. At shop prices, <strong>{batch.price}</strong>
+              {batch.extra}.
               {batch.recipe && (
                 <>
                   {' '}
@@ -191,7 +187,7 @@ export function ItemData({
                 </>
               )}
             </p>
-          )}
+          ))}
 
           {obtainHint && (
             <p className="mt-3 max-w-prose rounded-lg bg-(--caution-bg) px-4 py-3 text-sm/6 text-(--caution) ring-1 ring-(--caution)/20">
