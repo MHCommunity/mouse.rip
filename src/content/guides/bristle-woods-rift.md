@@ -4,7 +4,7 @@
 2. Use [Ancient String Cheese Potions](/items/ancient-string-cheese-potion) to make [Ancient String Cheese](/items/ancient-string-cheese), then [Runic String Cheese Potions](/items/runic-string-cheese-potion) to turn that into [Runic String Cheese](/items/runic-string-cheese).
 3. Clear the Guard Barracks so the [Portal Paladin](/mice/rift-gate-guardian) stops showing up for the rest of the run.
 4. Catch the [Chronomaster](/mice/rift-chrono) in the Timewarp Chamber for the [Ancient Hourglass](/items/rift-hourglass-stat-item), then fill it with [Time Sand](/items/rift-hourglass-sand-stat-item).
-5. Find an Acolyte Chamber, charge the Obelisk, drain the [Absolute Acolyte](/mice/rift-acolyte)'s sand, and catch him.
+5. Check your [Time Sand budget](/bristle-woods-sand-calculator) before entering the Acolyte Chamber. Charge the Obelisk, drain the [Absolute Acolyte](/mice/rift-acolyte)'s sand, then catch him.
 6. Repeat. His box gets better the more times you've caught him.
 
 ## Getting in
@@ -15,7 +15,7 @@ For the Rift areas before this one, see the [Rift progression guide](/guides/rif
 
 ## Traps and setup
 
-Arm a Rift trap. The location's highest minlucks with Rift power are the Absolute Acolyte at 124, the [Portal Pursuer](/mice/rift-stalker) at 100, the Portal Paladin at 64, the [Timeless Lich](/mice/rift-lich) at 50, the [Timeslither Pythoness](/mice/rift-gorgon) at 48, and the [Carrion Medium](/mice/rift-wight) at 46. No Rift setup reaches 124 luck, so power matters for the Acolyte. Check your numbers in the [catch rate estimator](/catch-rate-estimator) and on the [minlucks](/minlucks) page.
+Arm a Rift trap. The location's highest minlucks with Rift power are the Absolute Acolyte at 124 once his sand is gone, the [Portal Pursuer](/mice/rift-stalker) at 100, the Portal Paladin at 64, the [Timeless Lich](/mice/rift-lich) at 50, the [Timeslither Pythoness](/mice/rift-gorgon) at 48, and the [Carrion Medium](/mice/rift-wight) at 46. Check your [Acolyte setup](/catch-rate-estimator?location=rift_bristle_woods&stage=Acolyte&cheese=runic_string_cheese&target=rift_acolyte) or compare [Bristle Woods Rift minlucks](/minlucks?location=bristle-woods-rift).
 
 Buy the [Riftstalker Codex](/items/rift-luck-codex-stat-item) from the Bristle Woods Rift shop as soon as you can: 100,000 gold and 1 [Clockwork Cog](/items/rift-clockwork-cog-stat-item). The shop only sells the Codex and its Rift charms once you own the [Null Gauntlet](/items/null-gauntlet-stat-item) from [Burroughs Rift](/locations/burroughs-rift). Owning the Codex doubles the Riftwalker set bonus, from +20% power and +5 luck to +40% power (with two Rift pieces armed) and +10 luck (with three). Arm a Rift trap, a Rift base, and a Rift charm together to get all of it.
 

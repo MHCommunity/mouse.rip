@@ -2,7 +2,7 @@
 
 1. Buy the Fort Rox Battle Summons in Claw Shot City and travel to Fort Rox.
 2. Hunt the day with a Law trap until you have 50 Meteorite Pieces, and build the wall.
-3. Craft Crescent Cheese and defend the fort: a Shadow trap for Twilight and Midnight, Arcane from Pitch on.
+3. Defend with Crescent Cheese. Use Shadow for Twilight and Midnight, then Arcane from Pitch on. On a budget, [ACRONYM](/items/acronym-weapon) works all night.
 4. Come back early, buy the Basic Ballista, and keep buying upgrades, the Ballista and Cannon before the wall.
 5. Once you can survive to Dawn, collect Dawn Dust and spend it on what you need: Queso Canyon access, the Droid Archmagus and Interdimensional Crossbow, or a portal to the Heart of the Meteor.
 6. Catch the Heart of the Meteor for the Meteoric Core Fragments and build the Meteor Prison Core Trap.
@@ -72,7 +72,7 @@ Mana is scarce unless you buy it, so turn the tower on when it's worth the mana:
 
 ## The night
 
-The night is 130 hunts in five phases. Your trap's power type matters: the early night is weremice (weak to Shadow), the late night is cosmic mice (weak to Arcane), and the middle is a mix. Either type can catch either kind, just less well.
+The night lasts 130 hunts. Weremice are weak to Shadow and cosmic mice to Arcane. If you already own a [Clockapult](/items/clockapult-of-time-weapon), try it at Twilight. By Midnight it can be close to ACRONYM. Compare both with your fort upgrades in the [Fort Rox calculator](/fort-rox-calculator).
 
 | Phase | Hunts | Trap | What's there |
 | --- | --- | --- | --- |
@@ -94,7 +94,7 @@ What hurts your wall:
 
 The Nightmancer doesn't hit the wall hard, but missing it adds 3 hunts to the night, and that can return you to an earlier phase. Check your trap when it happens: going from Pitch back to Midnight means you want Shadow again. It's around from Twilight through Utter Darkness, and the level 3 Ballista always catches it.
 
-Pitch is the one phase where the better trap isn't obvious. With a Shadow trap you risk missing the Nightfire (10 damage); with Arcane you risk missing the Nightmancer (3 more hunts). Silvermane switched to Arcane as soon as Pitch started, and that's still the usual choice, but the [Fort Rox calculator](/fort-rox-calculator) works out which of your two traps does less damage per hunt of progress in each phase.
+Pitch is the one phase where the better trap isn't obvious. With a Shadow trap you risk missing the Nightfire (10 damage); with Arcane you risk missing the Nightmancer (3 more hunts). Silvermane switched to Arcane as soon as Pitch started, and that's still the usual choice, but your calculator results may favor Shadow if it costs less wall health per hunt of progress.
 
 Early on, retreat with your Howlite before the wall gets low. You'll spend fewer Meteorite Pieces on repairs and get the Basic Ballista or Small Moat sooner.
 
@@ -139,7 +139,7 @@ Bolts and Birds are tradable, so compare the Marketplace price before you spend 
 
 ## Traps for Fort Rox
 
-Every mouse here is weak to one of three power types: Law by day, Shadow early in the night, Arcane late in the night and at Dawn. Use the [catch rate estimator](/catch-rate-estimator) with Fort Rox and your Ballista and Cannon levels set to check a setup, and [minlucks](/minlucks) to see how much luck guarantees a catch.
+Every mouse here is weak to one of three power types: Law by day, Shadow early in the night, Arcane late in the night and at Dawn. Use the [catch rate estimator](/catch-rate-estimator?location=fort_rox) with your Ballista and Cannon levels to check a setup, or compare [Fort Rox minlucks](/minlucks?location=fort-rox).
 
 These minlucks assume a level 1 Ballista and Cannon.
 

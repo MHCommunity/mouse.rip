@@ -2,7 +2,7 @@ These [Valour Rift](/locations/valour-rift) targets assume no event boosts. For 
 
 ## What is Valour Rift?
 
-Hunt with String Cheese for [Gauntlet Elixir](/items/gauntlet-elixir-stat-item). Craft or trade it for [Gauntlet String Cheese](/items/gauntlet-string-cheese) to climb the tower. Higher floors unlock upgrades and six augmentations you can buy with gold and tower loot before each climb. **Ultimate Umbra** brings out **[The Total Eclipse](/mice/rift-gaunt-final-eclipse)**, who drops Cores of the Eclipse, in place of the [Shade of the Eclipse](/mice/rift-gaunt-eclipse). Check [Valour Rift floors](/valour-rift-floors) for the next floor type and Eclipse.
+Hunt with String Cheese for [Gauntlet Elixir](/items/gauntlet-elixir-stat-item). Craft or trade it for [Gauntlet String Cheese](/items/gauntlet-string-cheese) to climb the tower. Higher floors unlock upgrades and six augmentations you can buy with gold and tower loot before each climb. **Ultimate Umbra (UU)** brings out **[The Total Eclipse](/mice/rift-gaunt-final-eclipse) (TE)**, who drops Cores of the Eclipse, in place of the [Shade of the Eclipse](/mice/rift-gaunt-eclipse). Check [Valour Rift floors](/valour-rift-floors) for the next floor type and Eclipse.
 
 Valour Rift needs the Archduke or Archduchess title and the [Valour Rift Map Piece](/items/rift-valour-map-piece). The [Bristle Woods Rift shop](/guides/bristle-woods-rift#the-way-into-valour-rift) trades it for 2,000 Rift Distortion once you own a [Rift Chronometer](/items/rift-chronometer-stat-item), which the same shop sells for 200,000 gold, a Raw Rift Crystal, a Battery Fragment, and 100 Tiny Sprockets (you need the [Null Gauntlet](/items/null-gauntlet-stat-item) to buy it).
 
@@ -37,7 +37,7 @@ For **every UU run**, you'll need 75 Fragments and four augmentations turned on:
 
 ## UU1: what to have before starting
 
-- Reach 6/4/4, 1,000 secrets, triple aura, and full Champion's Fire (CF). Upgrade to 6/5/4 mid-run if the extra 10 hunts get you one more TE.
+- Reach 6/4/4, 1,000 secrets, triple aura, and full Champion's Fire (CF). Upgrade to 6/5/4 mid-run if the extra 10 hunts get you one more Total Eclipse (TE).
 - You can drop one luck aura for each extra Sync level you have.
 - Mid-run upgrades: Speed 7 after TE2, Speed 8 after TE4.
 - **Goal: TE5** (at least TE4). Run [Rift Ultimate Power Charm](/items/rift-ultimate-power-trinket) the whole way, or Rift 20xx Charm / [Rift Extreme Power Charm](/items/rift-extreme-power-trinket).
@@ -48,7 +48,7 @@ If UU1 ends at TE5 or TE6, do a normal run with SH/SR/SSi and full Rift Extreme 
 
 - Reach 8/6/5, 2.5k secrets, 1.5k sigils, triple aura (use Halloween or Lunar New Year in place of one you're missing), and full CF.
 - Mid-run upgrades: Speed 9 after TE4, Speed 10 after TE8, and [Celestial Dissonance Trap](/items/celestial-dissonance-weapon) (or its Chrome upgrade) after TE9.
-- **Goal: TE10** with [Rift Ultimate Power Charm](/items/rift-ultimate-power-trinket) all the way.
+- **Goal: 10 Total Eclipses (TE10)** with [Rift Ultimate Power Charm](/items/rift-ultimate-power-trinket) all the way.
 
 ## Preparing for a Prestige push
 

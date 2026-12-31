@@ -4,9 +4,9 @@ Compare your Limited Edition traps with the [Trap and base progression guide](/g
 
 ## Baron
 
-- Travel to **[Fort Rox](/locations/fort-rox)**. Use [ACRONYM](/items/acronym-weapon) all the way through, or [Clockapult](/items/clockapult-of-time-weapon) during Twilight only with a Chrome or better charm. Use Crescent or Moon Cheese at night.
+- Travel to **[Fort Rox](/locations/fort-rox)**. Hunt by day with Law. At night use Crescent or Moon Cheese. On a budget, [ACRONYM](/items/acronym-weapon) works all night. If you already have a good Shadow trap, try it for [Twilight and Midnight](/guides/fort-rox#the-night), then switch to Arcane.
 - Keep running Fort Rox until you can build the **[Droid Archmagus Trap](/items/droid-archmagus-weapon)**.
-- Move to **[Fiery Warpath](/locations/fiery-warpath)**, catch the [Warmonger](/mice/desert-boss), and build **[Sphynx Wrath](/items/sphynx-weapon)**.
+- Move to **[Fiery Warpath](/locations/fiery-warpath)**, catch all 12 Theurgy Wardens in Wave 4, then the [Warmonger](/mice/desert-boss), and build **[Sphynx Wrath](/items/sphynx-weapon)**.
 - Next, travel to **[Muridae Market](/locations/muridae-market)** and rebuild the General Store, then the Charm Shoppe, then the Cartographer (or buy Artisan charms with King's Credits to rebuild the Cartographer right away).
 - Return to Fort Rox and finish upgrading until you have the **[Interdimensional Crossbow](/items/wolfsbane-weapon)**.
 - Visit **[Living Garden](/locations/living-garden)** to collect [Dewthief Cheese and Aleth Essence](/guides/sandtail-desert).

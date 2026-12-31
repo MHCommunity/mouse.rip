@@ -81,7 +81,7 @@ The Lumberdroid Sawmill Trap is an alternative between Sleeping Stone and Slumbe
 | Archduke+ | [Dark Magic Mirrors Trap](/items/dark-magic-mirror-weapon) |
 | Viceroy | [Infinite Dark Magic Mirrors Trap](/items/infinite-dark-magic-mirror-weapon) **BiS** |
 
-Bottomless Grave lasts all the way to [Fort Rox](/locations/fort-rox). Arm [Dreaded Charms](/items/dreaded-trinket) if you need help in [Jungle of Dread](/locations/jungle-of-dread). Clockapult doesn't see enough use to justify the gold. In the early part of Fort Rox, use an Arcane trap like [ACRONYM](/items/acronym-weapon) or [Boiling Cauldron Trap](/items/boiling-cauldron-weapon) until you build the Crossbow.
+Bottomless Grave lasts all the way to [Fort Rox](/locations/fort-rox). Arm [Dreaded Charms](/items/dreaded-trinket) if you need help in [Jungle of Dread](/locations/jungle-of-dread). Clockapult doesn't see enough use to justify the gold. For [Fort Rox nights](/guides/fort-rox#the-night), [ACRONYM](/items/acronym-weapon) or [Boiling Cauldron Trap](/items/boiling-cauldron-weapon) can cover every phase until you build the Crossbow.
 
 ### Hydro
 

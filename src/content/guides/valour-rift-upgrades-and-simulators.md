@@ -4,8 +4,8 @@ For your first [Valour Rift](/locations/valour-rift) climb, start with the [Valo
 
 Speed 7 → Prestige Base [1] → Speed 8 → Speed 9 + Siphon 5 (see "Speed 9 or Siphon 5 first?" below) → Speed 10 → Celestial Dissonance Trap [3] → Sync 7
 
-1. If you're doing 4 UU runs, wait to buy Prestige Base until after Speed 8.
-2. During an event boost, recalculate how many TEs you need for your run, though the upgrade order stays mostly the same.
+1. If you're doing 4 Ultimate Umbra (UU) runs, wait to buy Prestige Base until after Speed 8.
+2. During an event boost, recalculate how many Total Eclipses (TEs) you need for your run, though the upgrade order stays mostly the same.
 3. It can be worth rushing a UU run during Lunar New Year since tripled cores save many hunts. If you're short on secrets for an upgrade, but buying Celestial Dissonance Trap (or its Chrome upgrade) gives you an extra TE, buy the trap.
 4. For some upgrades, you won't have enough cores until after your final TE of the run. In that case, collect the secrets for that upgrade after the run finishes, using your new mid-run bonuses.
 
@@ -17,7 +17,7 @@ Enter your current upgrades, power, luck, and augmentations in the [Valour Rift 
 
 ## Simulating mid-run upgrades
 
-Suppose you’ll have enough Cores and Secrets to buy Speed 7 after the first Total Eclipse. Set Speed to 6 and enter **1** in **Buy Speed after Eclipses**. Compare your target’s **At least** percentage with and without the purchase.
+Suppose you’ll have enough Cores and Secrets to buy Speed 7 after the first Total Eclipse. Set Speed to 6, open **Run in progress, upgrades and retreat**, and enter **1** in **Buy Speed after Eclipses**. Compare your target’s **At least** percentage with and without the purchase.
 
 If you’ve already made the purchase, resume from camp instead. For example, with Champion’s Fire, Sync 4, Siphon 4, and Super Siphon, suppose you caught the first Total Eclipse on hunt 23.
 
@@ -58,9 +58,9 @@ If you’ve already made the purchase, resume from camp instead. For example, wi
 
 - You need 123 cores in total to buy everything, including [Prestige Base](/items/valour-rift-prestige-base) and [Celestial Dissonance Trap](/items/celestial-dissonance-weapon).
 - Upgrading Sync mid-run still grants the 10 extra hunts, so you can collect the last 3 cores (Sync 7) during your prestige push. That means you only need **120 cores** going in.
-- Without event boosts, three combinations give 120 or more cores:
+- With Champion’s Fire on every Total Eclipse (TE) and no event boosts, these runs give 120 or more cores:
   - **2 UU runs:** TE5 (30 cores) + TE9 (90) = 120
   - **3 UU runs:** TE4 (20) + TE5 (30) + TE8 (72) = 122
   - **4 UU runs:** TE3 (12) + TE4 (20) + TE6 (42) + TE7 (56) = 128
-- Remember to turn on CF, and use the sims to plan your charms and auras. For 2 or 3 UU runs, expect at least Lightning or Spooky with CF and a Rift 2021 Charm or a newer Rift 20xx Charm.
+- Use the [simulator](/valour-rift-simulator) to plan your charms and auras. For 2 or 3 UU runs, expect at least Lightning or Spooky with Champion’s Fire and a Rift 2021 Charm or a newer Rift 20xx Charm.
 - Almost never start a UU run without enough secrets on hand for every upgrade you plan to buy mid-run.

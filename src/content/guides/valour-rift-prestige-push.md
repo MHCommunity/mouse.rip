@@ -2,13 +2,13 @@ Advanced [Valour Rift](/locations/valour-rift) strategy, first shared on the Mou
 
 ## Comparing climbing performance
 
-To find the odds of reaching `<this floor or step>` in `<this many hunts>` or fewer, use [Re's sim (modified)](https://docs.google.com/spreadsheets/d/13Xim9pWDPAYbq7vZjfchGV_wCF44_pUuivRN1sTonOA/edit#gid=354376783) or the [Valour Rift simulator](/valour-rift-simulator). In the mouse.rip simulator, enter the hunts in "Hunts left", tick "Count only the hunts left", and read the **At least** column.
+To find the odds of reaching `<this floor or step>` in `<this many hunts>` or fewer, use [Re's sim (modified)](https://docs.google.com/spreadsheets/d/13Xim9pWDPAYbq7vZjfchGV_wCF44_pUuivRN1sTonOA/edit#gid=354376783) or the [Valour Rift simulator](/valour-rift-simulator). In the mouse.rip simulator, open **Run in progress, upgrades and retreat**, enter the hunts in "Hunts left", tick **Exclude Siphon hunts from Eclipses**, and read the **At least** column.
 
 ### Checking a run in progress
 
-- At a TE: on the Sim sheet, set Step = 0, Sync = `<hunts you've done>`, and Siphon = 0 (for example, if you reached TE2 in 20 hunts, enter `0 / 20 / 0`), then look at the **At least** column for that TE.
+- At a Total Eclipse (TE), on the Sim sheet, set Step = 0, Sync = `<hunts you've done>`, and Siphon = 0 (for example, if you reached TE2 in 20 hunts, enter `0 / 20 / 0`), then look at the **At least** column for that TE.
 - At the start of any floor: do the same, and check the **At least** column for that specific floor. The [Valour Rift floors](/valour-rift-floors) tool shows where your next Eclipse floor is.
-- In the [Valour Rift simulator](/valour-rift-simulator), leave Steps blank, enter the hunts you've done in "Hunts left", and tick "Count only the hunts left".
+- In the [Valour Rift simulator](/valour-rift-simulator), leave Steps blank, enter the hunts you've done in "Hunts left", and tick **Exclude Siphon hunts from Eclipses**.
 
 ![Climbing performance chart](/images/guides/vrft-climbing-performance.png)
 
