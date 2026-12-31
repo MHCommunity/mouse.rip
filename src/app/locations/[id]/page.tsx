@@ -14,7 +14,9 @@ import { ItemList } from '@/components/item-list';
 import { Link } from '@/components/site-link';
 import { MapPinIcon } from '@heroicons/react/20/solid';
 
-import { getResourcesForLocation, getLocation, getLocations, getTrapEffects } from '@/lib/site-data';
+import { getLocation, getLocations, getTrapEffects } from '@/lib/site-data';
+import { localResourcesFor } from '@/lib/location-details';
+import { essentialsGuideResource, locationRank, travelItems } from '@/lib/location-access';
 import { getAllGameItems, getCatchRateData, getItemsForEnvironment, getLocationLoot, itemSlug } from '@/lib/game-data';
 import { ogCard, pageMetadata, notFoundMetadata } from '@/seo';
 import { cleanDescription, formatCount } from '@/utils';
@@ -37,6 +39,10 @@ import { LocationTimerPanel, TimersProvider } from '@/components/timers';
 import { TIMER_LOCATION_NAMES } from '@/lib/timer-locations';
 import { toolArt } from '@/components/field-guide/tools';
 import { ToolCard } from '@/components/tool-card';
+import { TrapEffectName } from '@/components/trap-effect-name';
+import { GettingHere } from './getting-here';
+import { GuideMentions } from '@/app/mice/[slug]/mouse-extras';
+import { guideMentions } from '@/lib/guide-mentions';
 
 export const dynamicParams = false;
 
@@ -95,9 +101,6 @@ export function generateStaticParams() {
   return paths.flat();
 }
 
-/** A resource tagged to more locations than this is general advice, not about this place. */
-const MAX_LOCAL_LOCATIONS = 10;
-
 const linkClass =
   'underline decoration-zinc-300 underline-offset-2 hover:text-zinc-900 dark:decoration-zinc-600 dark:hover:text-zinc-200';
 
@@ -143,18 +146,16 @@ export default async function Location({ params }: { params: Promise<{ id: strin
     (item) => !localAdventures.some((entry) => entry.item.type === item.type),
   );
 
-  // Only guides and tools written for this location show. Site-wide ones, and broad ones like the
-  // Essentials guide that's tagged to every early location, are on /guides and /tools.
-  const resources = getResourcesForLocation(resolvedParams.id);
-  const isLocal = (resource: (typeof resources)[number]) =>
-    !resource.locations?.includes('all') && (resource.locations?.length ?? 0) <= MAX_LOCAL_LOCATIONS;
+  const { localTool, localResources: writtenHere } = localResourcesFor(resolvedParams.id, Boolean(catchRateLocation));
+  const guideSection = essentialsGuideResource(resolvedParams.id);
+  const localResources = guideSection ? [guideSection, ...writtenHere] : writtenHere;
+  const rank = locationRank(resolvedParams.id);
+  const travel = travelItems(environmentKey, getAllGameItems());
   const loot = location.name ? getLocationLoot(location.name) : [];
-  const localTool = catchRateLocation
-    ? resources.find(
-        (r) => isLocal(r) && r.category === 'tool' && r.url.startsWith('/') && Object.hasOwn(toolArt, r.url.slice(1)),
-      )
-    : undefined;
-  const localResources = resources.filter((resource) => isLocal(resource) && resource !== localTool);
+  // A guide already under "Local guides and tools" isn't listed again.
+  const mentions = guideMentions('locations', resolvedParams.id).filter(
+    ({ guide }) => !localResources.some((resource) => resource.url === guide.href),
+  );
 
   return (
     <WithTimers enabled={rotating}>
@@ -236,6 +237,7 @@ export default async function Location({ params }: { params: Promise<{ id: strin
 
       {rotating && location.name && <LocationTimerPanel locationName={location.name} />}
 
+      <GettingHere rank={rank} items={travel} />
       <HuntOverview mice={cheeseGroups.flatMap((group) => group.mice.map((row) => row.mouse))} />
       <SectionLinks
         sections={[
@@ -248,6 +250,7 @@ export default async function Location({ params }: { params: Promise<{ id: strin
           shopCount(environmentKey) > 0 && ['shop', 'Shop'],
           locationItems.length > 0 && ['local-items', 'Items'],
           trapEffects.length > 0 && ['local-effects', 'Trap effects'],
+          mentions.length > 0 && ['guides', 'Mentioned in guides'],
         ]}
       />
       {catchRateLocation && (
@@ -354,8 +357,15 @@ export default async function Location({ params }: { params: Promise<{ id: strin
               <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
                 {trapEffects.map((effect) => (
                   <tr key={effect.name} className="align-top">
-                    <td className="px-3 py-2 font-medium text-zinc-900 sm:px-4 sm:whitespace-nowrap dark:text-white">
-                      {effect.name}
+                    <td className="px-3 py-2 sm:px-4 sm:whitespace-nowrap">
+                      <TrapEffectName
+                        name={effect.name}
+                        items={effect.items.map((item) => ({
+                          name: item.name,
+                          href: `/items/${itemSlug(item.type)}`,
+                          image: itemImageUrl(item.type),
+                        }))}
+                      />
                     </td>
                     <td className="px-3 py-2 text-zinc-600 sm:px-4 dark:text-zinc-300">{effect.effect}</td>
                   </tr>
@@ -364,6 +374,12 @@ export default async function Location({ params }: { params: Promise<{ id: strin
             </table>
           </div>
         </section>
+      )}
+
+      {mentions.length > 0 && (
+        <div className="mt-10">
+          <GuideMentions mentions={mentions} />
+        </div>
       )}
 
       {location.name && <ExternalRefs name={location.name} kind="locations" />}

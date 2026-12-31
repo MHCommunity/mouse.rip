@@ -1,0 +1,11 @@
+{
+  "calm-clearing": { "chapter": "master" },
+  "catacombs": { "chapter": "hero" },
+  "forbidden-grove": { "chapter": "hero" },
+  "acolyte-realm": { "chapter": "hero" },
+  "ss-huntington-iv": { "anchor": "s-s-huntington-iv" },
+  "lost-city": { "anchor": "living-garden" },
+  "sand-dunes": { "anchor": "living-garden" },
+  "prickly-plains": { "anchor": "queso-canyon-grand-tour" },
+  "cantera-quarry": { "anchor": "queso-canyon-grand-tour" }
+}

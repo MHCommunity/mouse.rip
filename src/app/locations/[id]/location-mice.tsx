@@ -9,77 +9,12 @@ import { Link } from '@/components/site-link';
 import { ColorScaleBadge } from '@/components/color-scale-badge';
 import { GameImage } from '@/components/game-image';
 import { SectionHeading } from '@/components/section-heading';
-import lookup from '@/data/generated/name-lookup.json';
-import { getMiceForRegionName, getMouseAttraction, mouseSlug } from '@/lib/game-data';
 import { itemImageUrl, mouseImageUrl } from '@/lib/image-urls';
-import { minlucksByValue } from '@/lib/power-types';
-import { compareCheeseOrder } from '@/lib/cheese-order';
-import { bestAttractionRow, formatAttractionRate } from '@/lib/attraction';
+import { formatAttractionRate } from '@/lib/attraction';
+import { cheeseSlug, getLocationMiceByCheese, type CheeseGroup, type LocationMouse } from '@/lib/location-details';
 import { LiveStageLabel, LiveStageList, LiveStageNote, LiveStageProvider, LiveStageRow } from './live-stage';
-import type { AttractionRow, Mouse } from '@/types';
 
-const cheeseLookup = lookup.cheese as Record<string, string>;
-
-interface LocationMouse {
-  mouse: Mouse;
-  slug: string;
-  best?: AttractionRow;
-  minluck?: { value: number; types: string[] };
-}
-
-interface CheeseGroup {
-  cheese: string | null;
-  mice: LocationMouse[];
-}
-
-function cheeseSlug(cheese: string): string | undefined {
-  const key = cheese.trim().toLowerCase();
-  return cheeseLookup[key] ?? cheeseLookup[`${key} cheese`];
-}
-
-/** The best charm-free attraction row for a mouse here, skipping tiny samples when possible. */
-function bestRowAt(mouseId: number, locationName: string): AttractionRow | undefined {
-  return bestAttractionRow(
-    getMouseAttraction(mouseId).filter((row) => row.location === locationName && row.charm === null),
-  );
-}
-
-/**
- * Every mouse the game lists for this location, grouped by the cheese that
- * attracts each one best here. Common cheeses come first, then groups by size,
- * then mice with no attraction data.
- */
-export function getLocationMiceByCheese(locationName: string): { groups: CheeseGroup[]; total: number } {
-  const mice = getMiceForRegionName(locationName).map<LocationMouse>((mouse) => ({
-    mouse,
-    slug: mouseSlug(mouse.type),
-    best: bestRowAt(mouse.id, locationName),
-    minluck: minlucksByValue(mouse.minlucks)[0],
-  }));
-
-  const byCheese = new Map<string | null, LocationMouse[]>();
-  for (const entry of mice) {
-    const key = entry.best?.cheese ?? null;
-    byCheese.set(key, [...(byCheese.get(key) ?? []), entry]);
-  }
-
-  const groups = [...byCheese.entries()].map(([cheese, entries]) => ({
-    cheese,
-    mice: entries.sort((a, b) => (b.best?.rate ?? 0) - (a.best?.rate ?? 0) || a.mouse.name.localeCompare(b.mouse.name)),
-  }));
-
-  groups.sort((a, b) => {
-    if (a.cheese === null) return 1;
-    if (b.cheese === null) return -1;
-    return (
-      compareCheeseOrder(a.cheese, b.cheese) ||
-      b.mice.length - a.mice.length ||
-      (b.mice[0].best?.rate ?? 0) - (a.mice[0].best?.rate ?? 0)
-    );
-  });
-
-  return { groups, total: mice.length };
-}
+export { getLocationMiceByCheese };
 
 function CheeseTitle({ cheese }: { cheese: string | null }) {
   if (cheese === null) {

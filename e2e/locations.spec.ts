@@ -39,3 +39,34 @@ test('a link to a region the site does not have shows every region', async ({ pa
   await expect(page.locator(cards)).toHaveCount(region.locations.length);
   await expect(page.getByRole('heading', { name: region.name, exact: true })).toBeVisible();
 });
+
+test('a location page says which rank and travel item it needs', async ({ page }) => {
+  await page.goto('/locations/fort-rox');
+  const panel = page.getByRole('region', { name: 'Getting here' });
+  await expect(panel.getByRole('link', { name: 'Baron/Baroness or higher' })).toHaveAttribute(
+    'href',
+    '/titles#baron_baroness',
+  );
+  await expect(panel.getByRole('link', { name: 'Fort Rox Battle Summons' })).toHaveAttribute(
+    'href',
+    '/items/fort-rox-map-piece',
+  );
+  await expect(page.getByRole('link', { name: /MouseHunt Essentials Guide/ })).toHaveAttribute(
+    'href',
+    'https://guide.mouse.rip/guide/baron-baroness#fort-rox',
+  );
+
+  // No item opens the route to Muridae Market, so only its rank shows.
+  await page.goto('/locations/muridae-market');
+  const market = page.getByRole('region', { name: 'Getting here' });
+  await expect(market.getByRole('link', { name: 'Baron/Baroness or higher' })).toBeVisible();
+  await expect(market.getByText(/Travel item/)).toHaveCount(0);
+});
+
+test('the titles page links each rank to the locations it opens', async ({ page }) => {
+  await page.goto('/titles#baron_baroness');
+  const rank = page.locator('#baron_baroness');
+  await expect(rank.getByText(new RegExp(`^\\d+ of ${total} locations$`))).toBeVisible();
+  await expect(rank.getByRole('link', { name: 'Muridae Market' })).toHaveAttribute('href', '/locations/muridae-market');
+  await expect(page.locator('#viceroy').getByText(`All ${total} locations`)).toBeVisible();
+});
