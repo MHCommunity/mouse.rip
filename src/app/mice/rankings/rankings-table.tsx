@@ -10,7 +10,7 @@ import { ItemPicker } from '@/components/item-picker';
 import { SearchField } from '@/components/field-guide/search-field';
 import { Link } from '@/components/site-link';
 import { mouseImageUrl } from '@/lib/image-urls';
-import { rankMice, unpackMice, type PackedMice, type RankBy } from '@/lib/rankings';
+import { isRankBy, rankMice, unpackMice, type PackedMice, type RankBy } from '@/lib/rankings';
 import { useResultFocus } from '@/lib/use-result-focus';
 import { useRememberedCount } from '@/lib/use-remembered-count';
 import { formatNumber } from '@/utils';
@@ -23,16 +23,13 @@ const COLUMNS: { key: RankBy; label: string }[] = [
   { key: 'points', label: 'Points' },
   { key: 'gold', label: 'Gold' },
   { key: 'wisdom', label: 'Wisdom' },
+  { key: 'power', label: 'Power' },
 ];
 
 /** Rows rendered at a time. All 1,300 at once is a heavy page on a phone, and slow to re-sort. */
 const PAGE_SIZE = 100;
 
 type RankingsData = { mice: PackedMice; groupImages: Record<string, string> };
-
-function isRankBy(value: string | null): value is RankBy {
-  return value === 'points' || value === 'gold' || value === 'wisdom';
-}
 
 export function RankingsTableFromUrl(data: RankingsData) {
   const params = useSearchParams();
@@ -213,8 +210,8 @@ export function RankingsTable({
                   key={key}
                   aria-sort={by === key ? 'descending' : undefined}
                   className={clsx(
-                    'w-24 px-3 py-2 text-right font-medium sm:w-32',
-                    by === key ? 'text-zinc-950 dark:text-white' : 'hidden sm:table-cell',
+                    'w-24 px-3 py-2 text-right font-medium lg:w-28',
+                    by === key ? 'text-zinc-950 dark:text-white' : 'hidden md:table-cell',
                   )}
                 >
                   {label}
@@ -257,7 +254,7 @@ export function RankingsTable({
                       'px-3 py-1.5 text-right tabular-nums',
                       by === key
                         ? 'font-semibold text-zinc-950 dark:text-white'
-                        : 'hidden text-zinc-600 sm:table-cell dark:text-zinc-400',
+                        : 'hidden text-zinc-600 md:table-cell dark:text-zinc-400',
                     )}
                   >
                     {formatNumber(mouse[key])}

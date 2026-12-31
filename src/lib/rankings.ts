@@ -9,9 +9,17 @@ export interface RankedMouse {
   points: number;
   gold: number;
   wisdom: number;
+  /** The mouse's power stat. */
+  power: number;
 }
 
-export type RankBy = 'points' | 'gold' | 'wisdom';
+export const RANK_BY = ['points', 'gold', 'wisdom', 'power'] as const;
+
+export type RankBy = (typeof RANK_BY)[number];
+
+export function isRankBy(value: string | null | undefined): value is RankBy {
+  return (RANK_BY as readonly (string | null | undefined)[]).includes(value);
+}
 
 /** Highest first, ties by name. Mice with the same value share the rank of the first of them. */
 export function rankMice(mice: RankedMouse[], by: RankBy): { mouse: RankedMouse; rank: number }[] {
@@ -30,8 +38,8 @@ export function rankMice(mice: RankedMouse[], by: RankBy): { mouse: RankedMouse;
 export interface PackedMice {
   groups: string[];
   subgroups: string[];
-  /** [slug, name, group index, subgroup index, points, gold, wisdom] */
-  rows: [string, string, number, number, number, number, number][];
+  /** [slug, name, group index, subgroup index, points, gold, wisdom, power] */
+  rows: [string, string, number, number, number, number, number, number][];
 }
 
 export function packMice(mice: RankedMouse[]): PackedMice {
@@ -50,6 +58,7 @@ export function packMice(mice: RankedMouse[]): PackedMice {
       mouse.points,
       mouse.gold,
       mouse.wisdom,
+      mouse.power,
     ]),
     groups,
     subgroups,
@@ -57,7 +66,7 @@ export function packMice(mice: RankedMouse[]): PackedMice {
 }
 
 export function unpackMice({ groups, subgroups, rows }: PackedMice): RankedMouse[] {
-  return rows.map(([slug, name, group, subgroup, points, gold, wisdom]) => ({
+  return rows.map(([slug, name, group, subgroup, points, gold, wisdom, power]) => ({
     slug,
     name,
     group: groups[group],
@@ -65,5 +74,6 @@ export function unpackMice({ groups, subgroups, rows }: PackedMice): RankedMouse
     points,
     gold,
     wisdom,
+    power,
   }));
 }
