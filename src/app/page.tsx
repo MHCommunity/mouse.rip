@@ -80,7 +80,7 @@ export default function Home() {
           <div className={styles.intro}>
             <h1>MouseHunt guides and tools</h1>
             <SearchBar className={styles.search} />
-            <SearchExamples examples={['Glazy', 'CRE', 'minluck']} label="Try" className={styles.examples} />
+            <SearchExamples examples={['Glazy', 'CRE', 'minluck']} className={styles.examples} />
           </div>
         </div>
       </section>
@@ -112,7 +112,7 @@ export default function Home() {
         </div>
         <a href="https://guide.mouse.rip/" target="_blank" rel="noopener noreferrer" className={styles.beginner}>
           <PageIcon {...pageIcons['/guides']} />
-          <strong>New to MouseHunt?</strong> Start with the Essentials guide <ArrowUpRightIcon width={18} />
+          <strong>New to MouseHunt?</strong> Essentials guide <ArrowUpRightIcon width={18} />
         </a>
       </div>
     </>

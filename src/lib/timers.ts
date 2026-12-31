@@ -198,5 +198,7 @@ export function attractionStageName(timerStageName: string): string {
 }
 
 export function stageLabel(stage: TimerStage): string {
-  return stage.note ? `${stage.name} (${stage.note})` : stage.name;
+  // Allow paired Toxic Spill titles to wrap between ranks.
+  const name = stage.name.replace('/', ' / ');
+  return stage.note ? `${name} (${stage.note})` : name;
 }

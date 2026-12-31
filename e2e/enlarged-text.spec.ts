@@ -1,5 +1,41 @@
-import { expect, test } from './fixtures';
+import { expect, test, timers } from './fixtures';
 import { hydrated } from './hydrated';
+
+test('the homepage fits long ranks, large text and the keyboard menu', async ({ page }) => {
+  const data = timers();
+  const spill = {
+    id: 'pollution_outbreak',
+    name: 'Toxic Spill',
+    current: { ...data.locations[0].current, name: 'Archduke/Archduchess', note: 'falling' },
+    upcoming: [],
+  };
+  await page.route('https://api.mouse.rip/timers', (route) =>
+    route.fulfill({ json: { ...data, locations: [...data.locations, spill] } }),
+  );
+  await page.goto('/');
+  const rank = page.getByText('Archduke / Archduchess (falling)');
+  await expect(rank).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  for (const [width, percent] of [
+    [320, 100],
+    [900, 200],
+    [320, 200],
+  ]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.evaluate((size) => {
+      document.documentElement.style.fontSize = size + '%';
+    }, percent);
+    await expect.poll(() => page.evaluate(() => document.body.scrollWidth)).toBeLessThanOrEqual(width);
+    const box = await rank.boundingBox();
+    expect(box!.x + box!.width).toBeLessThanOrEqual(width);
+  }
+  await page.getByRole('button', { name: 'Open navigation' }).press('Enter');
+  const menu = page.getByRole('navigation', { name: 'Mobile' });
+  await menu.getByText('Locations', { exact: true }).press('Enter');
+  await expect(menu.getByRole('link', { name: 'All locations' })).toBeInViewport();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Open navigation' })).toBeFocused();
+});
 
 for (const directory of ['tools', 'locations', 'events']) {
   test(`${directory} cards keep their text inside the link at 320px with double text`, async ({ page }) => {

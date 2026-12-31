@@ -34,6 +34,10 @@
   width: min(88%, var(--wide-width));
   margin-inline: auto;
 }
+.home {
+  container: home / inline-size;
+  overflow-wrap: anywhere;
+}
 .home :is(button, summary) {
   cursor: pointer;
 }
@@ -402,7 +406,8 @@
 }
 .sectionHead {
   justify-content: space-between;
-  gap: 0.85rem;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.85rem;
   margin-bottom: 1rem;
 }
 .home h2 {
@@ -486,22 +491,22 @@
   grid-template-rows: none;
   min-height: 7.9rem;
 }
-@media (max-width: 67rem) {
+@container home (max-width: 67rem) {
   .rotations li.pending {
     min-height: 9.9rem;
   }
 }
-@media (max-width: 42rem) {
+@container home (max-width: 42rem) {
   .rotations li.pending {
     min-height: 8.9rem;
   }
 }
-@media (max-width: 35rem) {
+@container home (max-width: 35rem) {
   .rotations li.pending {
     min-height: 9.2rem;
   }
 }
-@media (max-width: 28rem) {
+@container home (max-width: 28rem) {
   .rotations li.pending {
     min-height: 11.5rem;
   }
@@ -758,7 +763,7 @@
     padding: 0.55rem 0.75rem;
   }
 }
-@media (max-width: 67rem) {
+@container home (max-width: 67rem) {
   .hero .wrap {
     min-height: 17rem;
     padding-block: 1.75rem 2rem;
@@ -796,7 +801,7 @@
     width: 3.375rem;
   }
 }
-@media (max-width: 52rem) {
+@container home (max-width: 52rem) {
   .improved a {
     font-size: var(--size-note);
     line-height: 1.35;
@@ -837,7 +842,7 @@
     margin-block: 2rem;
   }
 }
-@media (max-width: 42rem) {
+@container mast (max-width: 42rem) {
   .header .wrap {
     gap: 0.55rem;
   }
@@ -857,6 +862,8 @@
   .social {
     display: none;
   }
+}
+@container home (max-width: 42rem) {
   .hero {
     /* A strip of the map, so search and the timers under it start higher on a phone. */
     --map-height: min(26vw, 7rem);
@@ -876,7 +883,7 @@
     width: 100%;
   }
   .hero h1 {
-    font-size: 7.75vw;
+    font-size: clamp(1.55rem, 7.75vw, 3rem);
   }
   .intro .examples {
     font-size: var(--size-note);
@@ -891,7 +898,6 @@
   .reset {
     font-size: 0.76rem;
     line-height: 1.4;
-    text-align: right;
     text-wrap: pretty;
   }
   .reset svg {
@@ -965,7 +971,7 @@
   }
 }
 /* Still two timers a row on a phone: the bar goes above the times, which line up on the left. */
-@media (max-width: 35rem) {
+@container home (max-width: 35rem) {
   .rotations li {
     padding: 0.75rem 0.7rem;
   }
@@ -986,22 +992,13 @@
     text-align: left;
   }
 }
-@media (max-width: 23rem) {
-  .header .brand {
-    --mark-size: 1.27rem;
+@container home (width < 25rem) {
+  .tools a {
+    column-gap: 0.45rem;
+    padding-inline: 0.5rem;
   }
-  .header .dice {
-    padding: 0.65rem;
-  }
-  .header .dice svg {
-    width: 1.15rem;
-  }
-  .header .dice span {
-    position: absolute;
-    clip-path: inset(50%);
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
+  .place > img {
+    display: none;
   }
   .rotations li {
     padding: 0.7rem 0.55rem;
@@ -1014,6 +1011,34 @@
   }
 }
 
+@container home (width < 20rem) {
+  .rotations,
+  .tools {
+    grid-template-columns: 1fr;
+  }
+  .rotations li + li {
+    border-top: 1px dashed var(--line);
+  }
+  .improved img,
+  .tracker > span,
+  .directory svg,
+  .beginner > span,
+  .beginner > svg {
+    display: none;
+  }
+  .beginner,
+  .beginner strong {
+    display: block;
+  }
+  .directory a {
+    padding-inline: 0.5rem;
+    gap: 0.5rem;
+  }
+  .itemIcon {
+    width: 2rem;
+    height: 2rem;
+  }
+}
 .header .lookup {
   margin-left: auto;
   background: var(--paper);
@@ -1063,9 +1088,26 @@
     width: 2rem;
     overflow: hidden;
   }
+  .header .dropdown {
+    min-width: 0;
+  }
   .header .dropdown :is(a, summary) {
     overflow-wrap: anywhere;
     white-space: normal;
+    padding-inline: 0.125rem;
+    gap: 0.25rem;
+    line-height: 1.4;
+  }
+  .dropdown a > :is(img, svg),
+  .dropdown summary > :is(small, svg:first-child) {
+    display: none;
+  }
+  .tree > :not(summary),
+  .tree details > a {
+    margin-left: 0;
+  }
+  .community {
+    flex-direction: column;
   }
 }
 .header .lookup:hover {
@@ -1109,7 +1151,7 @@
 }
 .eventName {
   display: grid;
-  min-width: 11rem;
+  min-width: min(100%, 11rem);
 }
 .eventName strong {
   font-size: var(--size-body);
