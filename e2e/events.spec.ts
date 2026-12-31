@@ -3,11 +3,13 @@ import { expect, test } from './fixtures';
 
 const slug = (id: string) => id.replaceAll('_', '-');
 
-test('the events page links every event', async ({ page }) => {
+test('the directory omits retired events and keeps the other event links', async ({ page }) => {
   await page.goto('/events');
   await expect(page.getByRole('heading', { level: 1, name: 'Events' })).toBeVisible();
   for (const event of EVENTS) {
-    await expect(page.locator(`main a.tool-card[href="/events/${slug(event.id)}"]`)).toContainText(event.name);
+    const card = page.locator(`main a.tool-card[href="/events/${slug(event.id)}"]`);
+    if (event.retired) await expect(card).toHaveCount(0);
+    else await expect(card).toContainText(event.name);
   }
 });
 

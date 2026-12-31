@@ -4,7 +4,7 @@ import type { Page } from './agents/documents';
 import { guideMentionsSection, itemLink, join, link, list, mouseLink, section, table } from './agents/markdown';
 import { attractionEvidence, formatAttractionRate } from './attraction';
 import { powerTypeSetLabel } from './power-types';
-import { EVENTS, eventPath, eventStatus, isEventRunning, sortEvents, yearDates, type GameEvent } from './event-records';
+import { EVENTS, eventPath, eventStatus, directoryEvents, yearDates, type GameEvent } from './event-records';
 import {
   eventAdventures,
   eventAreas,
@@ -15,25 +15,13 @@ import {
   eventMiceByPlace,
   eventPastItems,
   eventShops,
-  eventSummary,
 } from './events';
 import { pastSourceLabel } from './past-sources';
 
-function summary(event: GameEvent): string {
-  return link(event.name, eventPath(event)) + ': ' + eventSummary(event);
-}
-
-/** The /events page's Markdown body: running events, then the rest by month, then retired ones. */
 export function eventsIndexMarkdown(): string {
-  const sorted = sortEvents(EVENTS);
-  const running = sorted.filter((event) => isEventRunning(event));
   return join(
-    section('Running now', running.map(summary)),
-    section('Seasonal events', sorted.filter((event) => !running.includes(event) && !event.retired).map(summary)),
-    section('Retired', sorted.filter((event) => event.retired).map(summary)),
-    'Dates are from the [MHWiki Events list](' +
-      wikiUrl('Events') +
-      '). Whether an event area is open comes from the game data, which updates weekly.',
+    list(directoryEvents().map((event) => link(event.name, eventPath(event)) + ': ' + eventStatus(event))),
+    'Dates from the [MHWiki Events list](' + wikiUrl('Events') + '). Area status updates weekly.',
   );
 }
 

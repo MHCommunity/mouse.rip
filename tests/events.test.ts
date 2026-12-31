@@ -14,8 +14,7 @@ import {
   getEventBySlug,
   isEventRunning,
   monthsLabel,
-  runningEvents,
-  sortEvents,
+  directoryEvents,
 } from '@/lib/event-records';
 import {
   eventAreaMice,
@@ -108,14 +107,13 @@ describe('running now', () => {
 
   test('the index puts running events first, then the soonest', () => {
     const now = new Date('2026-12-30T12:00:00Z');
-    const sorted = sortEvents(EVENTS, now, none);
+    const sorted = directoryEvents(now, none);
     expect(sorted.slice(0, 2).map((entry) => entry.id)).toEqual(['great_winter_hunt', 'new_year']);
     expect(sorted[2].id).toBe('lunar_new_year');
-    expect(sorted.at(-1)!.retired).toBe(true);
+    expect(sorted.some((entry) => entry.retired)).toBe(false);
     // Events with no usual month come after every dated one.
     const varies = sorted.findIndex((entry) => !entry.months.length);
-    expect(sorted.slice(varies).every((entry) => !entry.months.length || entry.retired)).toBe(true);
-    expect(runningEvents(now, none).map((entry) => entry.id)).toEqual(['great_winter_hunt', 'new_year']);
+    expect(sorted.slice(varies).every((entry) => !entry.months.length)).toBe(true);
   });
 
   test('months read as a list', () => {
@@ -263,6 +261,9 @@ describe('Markdown versions', () => {
   test('the index and each event page', () => {
     const pages = eventPages();
     expect(pages.map((page) => page.path)).toEqual(['/events', ...EVENTS.map((record) => eventPath(record))]);
+    for (const record of EVENTS.filter((entry) => entry.retired)) {
+      expect(pages[0].body).not.toContain(eventPath(record));
+    }
     const gwh = pages.find((page) => page.path === '/events/great-winter-hunt')!.body;
     expect(gwh).toContain('## Areas');
     expect(gwh).toContain('[Ice Fortress](/locations/ice-fortress)');

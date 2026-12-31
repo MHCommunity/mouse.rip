@@ -5,18 +5,15 @@ import { Breadcrumbs } from '@/components/breadcrumbs';
 import { CollectionJsonLd } from '@/components/json-ld';
 import { PageHeader } from '@/components/page-header';
 import { pageIcons } from '@/components/page-icons';
-import { SectionHeading } from '@/components/section-heading';
 import { ToolCard } from '@/components/tool-card';
 import styles from '@/components/field-guide/directory.module.css';
 import { eventAreaImageUrl } from '@/lib/event-locations';
-import { EVENTS, eventPath, isEventRunning, sortEvents, type GameEvent } from '@/lib/event-records';
-import { eventAreas, eventMice, eventSummary } from '@/lib/events';
+import { directoryEvents, eventPath, eventStatus, type GameEvent } from '@/lib/event-records';
+import { eventMice } from '@/lib/events';
 import { mouseImageUrl } from '@/lib/image-urls';
 import { ogCard, pageMetadata } from '@/seo';
 
-import { PlacePill } from './event-parts';
-
-const description = 'MouseHunt events by the month they usually run, with their areas, mice, items, and past years.';
+const description = 'Current and seasonal MouseHunt events, dates, areas, mice, and items.';
 
 export const metadata = pageMetadata({
   title: 'MouseHunt events',
@@ -33,81 +30,37 @@ function eventImage(event: GameEvent): string | undefined {
   return mouse && mouseImageUrl(mouse.type);
 }
 
-function EventCards({ events }: { events: GameEvent[] }) {
-  return (
-    <ul className={styles.grid}>
-      {events.map((event) => (
-        <li key={event.id}>
-          <ToolCard
-            href={eventPath(event)}
-            title={event.name}
-            image={eventImage(event)}
-            icon={
-              eventImage(event) ? undefined : (
-                <CalendarDaysIcon className="size-13 shrink-0 p-2.5 text-(--muted)" aria-hidden="true" />
-              )
-            }
-            description={eventSummary(event)}
-          />
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 export default function EventsPage() {
-  const sorted = sortEvents(EVENTS);
-  const running = sorted.filter((event) => isEventRunning(event));
-  const later = sorted.filter((event) => !running.includes(event) && !event.retired);
-  const retired = sorted.filter((event) => event.retired);
+  const events = directoryEvents().map((event) => ({
+    name: event.name,
+    path: eventPath(event),
+    image: eventImage(event),
+    status: eventStatus(event),
+  }));
   return (
     <>
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Events' }]} />
-      <CollectionJsonLd
-        name="MouseHunt events"
-        path="/events"
-        description={description}
-        entries={sorted.map((event) => ({ name: event.name, path: eventPath(event), image: eventImage(event) }))}
-      />
+      <CollectionJsonLd name="MouseHunt events" path="/events" description={description} entries={events} />
       <PageHeader title="Events" {...pageIcons['/events']} />
-
-      {running.length > 0 && (
-        <section aria-labelledby="running-heading">
-          <SectionHeading id="running-heading">Running now</SectionHeading>
-          <EventCards events={running} />
-          {running.some((event) => event.areas.length) && (
-            <ul className="mt-4 flex flex-wrap gap-2" aria-label="Event areas open now">
-              {running.flatMap((event) =>
-                eventAreas(event).map((area) => (
-                  <li key={area.id}>
-                    <PlacePill
-                      href={`/locations/${area.id}`}
-                      name={area.name}
-                      image={eventAreaImageUrl(area.environmentId)}
-                    />
-                  </li>
-                )),
-              )}
-            </ul>
-          )}
-        </section>
-      )}
-
-      {later.length > 0 && (
-        <section aria-labelledby="later-heading" className={running.length ? 'mt-10' : undefined}>
-          <SectionHeading id="later-heading">Seasonal events</SectionHeading>
-          <EventCards events={later} />
-        </section>
-      )}
-
-      {retired.length > 0 && (
-        <section aria-labelledby="retired-heading" className="mt-10">
-          <SectionHeading id="retired-heading">Retired</SectionHeading>
-          <EventCards events={retired} />
-        </section>
-      )}
-
-      <p className="mt-10 text-sm text-(--muted)">
+      <ul className={styles.grid}>
+        {events.map(({ name, path, image, status }) => (
+          <li key={path}>
+            <ToolCard
+              href={path}
+              title={name}
+              headingLevel={2}
+              image={image}
+              icon={
+                image ? undefined : (
+                  <CalendarDaysIcon className="size-13 shrink-0 p-2.5 text-(--muted)" aria-hidden="true" />
+                )
+              }
+              description={status}
+            />
+          </li>
+        ))}
+      </ul>
+      <p className="mt-6 text-sm text-(--muted)">
         Dates from the{' '}
         <a
           href="https://mhwiki.hitgrab.com/wiki/index.php/Events"
@@ -118,7 +71,7 @@ export default function EventsPage() {
           MHWiki Events list
           <span className="sr-only"> (opens in a new tab)</span>
         </a>
-        . Area status updates weekly from game data.
+        . Area status updates weekly.
       </p>
     </>
   );

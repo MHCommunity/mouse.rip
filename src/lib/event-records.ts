@@ -108,23 +108,14 @@ export function isEventRunning(event: GameEvent, now = new Date(), openAreas = O
   return !expired && event.areas.some((area) => openAreas.has(area));
 }
 
-/** The events on now, in list order. */
-export function runningEvents(now = new Date(), openAreas = OPEN_AREAS): GameEvent[] {
-  return EVENTS.filter((event) => isEventRunning(event, now, openAreas));
-}
-
-/**
- * Events for the index: those on now first, then by how soon their usual months come round, then ones with no usual
- * month, then retired ones.
- */
-export function sortEvents(events: GameEvent[], now = new Date(), openAreas = OPEN_AREAS): GameEvent[] {
+/** Running events first, then the next usual month, with irregular events last. */
+export function directoryEvents(now = new Date(), openAreas = OPEN_AREAS): GameEvent[] {
   const month = now.getUTCMonth() + 1;
   const wait = (event: GameEvent) => {
-    if (event.retired) return 200;
     if (!event.months.length) return 100;
     return Math.min(...event.months.map((m) => (m - month + 12) % 12));
   };
-  return [...events].sort(
+  return EVENTS.filter((event) => !event.retired).sort(
     (a, b) =>
       Number(isEventRunning(b, now, openAreas)) - Number(isEventRunning(a, now, openAreas)) || wait(a) - wait(b),
   );
