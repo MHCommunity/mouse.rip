@@ -1,3 +1,4 @@
+import mice from '../src/data/generated/mice-search.json';
 import { expect, test } from './fixtures';
 
 test('a single result needs no type picker, but an active type can always be cleared', async ({ page }) => {
@@ -18,23 +19,18 @@ test('a single result needs no type picker, but an active type can always be cle
 });
 
 test('one last mouse stays visible without a Show all button', async ({ page }) => {
-  const mice = Array.from({ length: 401 }, (_, id) => ({ id, name: 'Test Mouse ' + id, type: 'test_' + id }));
-  await page.route('**/data/mice-search.json', (route) => route.fulfill({ json: mice }));
-  await page.goto('/mice?q=test');
+  const matches = mice.filter((mouse) => mouse.name.includes('Mouse')).slice(0, 401);
+  await page.route('**/data/mice-search.json', (route) => route.fulfill({ json: matches }));
+  await page.goto('/mice?q=mouse');
   await expect(page.getByRole('status').filter({ hasText: '401 mice' })).toBeVisible();
   await expect(page.locator('main ul a[href^="/mice/"]')).toHaveCount(401);
   await expect(page.getByRole('button', { name: /^Show all/ })).toHaveCount(0);
 });
 
 test('Minlucks includes the final mouse in the last batch and focuses the first new row', async ({ page }) => {
-  const mice = Array.from({ length: 201 }, (_, id) => ({
-    id,
-    name: 'Test Mouse ' + id,
-    type: 'test_' + id,
-    minlucks: {},
-  }));
-  await page.route('**/data/mice-search.json', (route) => route.fulfill({ json: mice }));
-  await page.goto('/minlucks?q=test');
+  // Keyboard focus prefetches the mouse page, so every row needs a real slug.
+  await page.route('**/data/mice-search.json', (route) => route.fulfill({ json: mice.slice(0, 201) }));
+  await page.goto('/minlucks');
   const rows = page.locator('main ul a[href^="/mice/"]');
   await expect(rows).toHaveCount(100);
   await page.getByRole('button', { name: 'Show 101 more' }).press('Enter');
