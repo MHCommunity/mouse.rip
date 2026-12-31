@@ -24,6 +24,11 @@ import {
 import { pageMetadata, ogCard, notFoundMetadata } from '@/seo';
 import { formatNumber } from '@/utils';
 import { itemImageUrl } from '@/lib/image-urls';
+import { isGearKind } from '@/lib/item-table';
+import { baitRows, gearRows, rankTitles } from '@/lib/item-table-rows';
+
+import { BaitTable } from './bait-table';
+import { GearTable } from './gear-table';
 
 export const dynamicParams = false;
 
@@ -103,6 +108,12 @@ export default async function ItemTypePage({ params }: { params: Promise<{ type:
   }
   const groups =
     byGroup.size > 1 ? subgroupsPresent(type, byGroup.keys()).map((id) => ({ id, items: byGroup.get(id)! })) : null;
+  // Weapons, bases, charms, and bait get a table with their stats, prices, and sources, which has its own search.
+  const table = isGearKind(type) ? (
+    <GearTable kind={type} rows={gearRows(type)} titles={type === 'trinket' ? [] : rankTitles()} />
+  ) : type === 'bait' ? (
+    <BaitTable rows={baitRows()} />
+  ) : null;
 
   return (
     <div>
@@ -134,6 +145,8 @@ export default async function ItemTypePage({ params }: { params: Promise<{ type:
               {book.filter((e) => !e.archived).length} current adventures by rank and{' '}
               {book.filter((e) => e.archived).length} past adventures.
             </>
+          ) : table ? (
+            CLASSIFICATION_DESCRIPTIONS[type]
           ) : (
             <>
               {CLASSIFICATION_DESCRIPTIONS[type]}{' '}
@@ -144,7 +157,9 @@ export default async function ItemTypePage({ params }: { params: Promise<{ type:
           )
         }
       />
-      {book.length > 0 ? (
+      {table ? (
+        table
+      ) : book.length > 0 ? (
         <>
           <AdventureBook entries={book} />
           {others.length > 0 && (
