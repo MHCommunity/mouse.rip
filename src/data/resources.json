@@ -98,7 +98,7 @@
   {
     "id": "minimum-luck-values",
     "name": "Minimum Luck Values List",
-    "description": "Luck needed to catch each mouse once it takes the bait.",
+    "description": "Luck needed to catch each mouse once it is attracted.",
     "url": "https://docs.google.com/spreadsheets/d/13hKjNDFTFR3rTkmQzyi3d4ZDOlQJUvTfWPDQemmFW_Y/edit#gid=824520716",
     "source": "Google Sheets",
     "category": "spreadsheet"
@@ -432,7 +432,7 @@
   {
     "id": "ranks-beyond-mhbasics",
     "name": "Baron to Viceroy Progression Guide",
-    "description": "Which traps, bases, and areas to tackle from Baron through Viceroy (the Shellnut Guide).",
+    "description": "Which traps and bases to get and which areas to hunt from Baron through Viceroy (the Shellnut Guide).",
     "url": "/guides/rank-progression",
     "sourceUrl": "https://pastebin.com/mfXiFLYA",
     "authors": [

@@ -33,9 +33,7 @@ export function PreviewTheme({
   return (
     <Theme.Provider value={style}>
       <div className={styles.toolbar}>
-        <p>
-          <strong>Wild Rose:</strong> Switch all samples together. Your site theme and saved setups stay as they are.
-        </p>
+        <p>Switch every Wild Rose sample at once. Your site theme stays as it is.</p>
         <ChoiceGroup
           label="Component theme"
           options={[

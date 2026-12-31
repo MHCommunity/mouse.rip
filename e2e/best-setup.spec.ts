@@ -124,7 +124,7 @@ test('a link that only names a location keeps the charm, shield and bonuses', as
 
 test('setups that tie at the top say so', async ({ page }) => {
   await page.goto('/best-setup?location=meadow&cheese=cheddar_cheese');
-  await expect(page.getByText(/(All listed setups|The top \d+) tie, so use any of them\./)).toBeVisible();
+  await expect(page.getByText(/(All listed setups|The top \d+) tie\./)).toBeVisible();
   await expect(page.locator('#results ol > li').nth(1).getByText('1', { exact: true })).toBeVisible();
 });
 

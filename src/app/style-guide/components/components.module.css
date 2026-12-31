@@ -32,9 +32,6 @@
 .toolbar p {
   font-size: 0.93rem;
 }
-.toolbar strong {
-  color: var(--plum);
-}
 .status,
 .note,
 .foot,

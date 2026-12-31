@@ -1,4 +1,4 @@
-# MouseHunt Guides, Tools, and Resources - [mouse.rip](https://mouse.rip)
+# [mouse.rip](https://mouse.rip): MouseHunt guides, tools, and resources
 
 [![MIT License](https://img.shields.io/badge/License-MIT-green.svg)](https://choosealicense.com/licenses/mit/)
 [![Build Status](https://github.com/MHCommunity/mouse.rip/actions/workflows/lint.yml/badge.svg)](https://github.com/MHCommunity/mouse.rip/actions/workflows/lint.yml)
@@ -32,7 +32,7 @@ Use [Bun](https://bun.sh/) to install dependencies and start the development ser
 
 The site runs at `http://localhost:3000` and reloads when you make changes.
 
-Run the linters, formatting checks, TypeScript checks, unit tests and catch rate package checks.
+Run the linters, formatting checks, TypeScript checks, unit tests, and catch rate package checks.
 
 ```bash
   bun run check

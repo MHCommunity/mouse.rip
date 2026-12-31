@@ -38,7 +38,7 @@ export function ToolCard({
           <span className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-(--muted)">
             {external}
             <ArrowUpRightIcon className="size-3" aria-hidden="true" />
-            <span className="sr-only">(opens in a new tab)</span>
+            <span className="sr-only"> (opens in a new tab)</span>
           </span>
         )}
       </span>

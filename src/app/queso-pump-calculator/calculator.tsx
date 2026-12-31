@@ -240,7 +240,7 @@ export function QuesoPumpCalculator() {
               <Rate label="Quarry" value={quarry} change={set('quarry')} />
             </div>
             <p className="text-sm text-(--muted)">
-              Use catches per 100 hunts. Allow one piece of cheese per hunt, including misses.
+              Use catches per 100 hunts. The estimate counts one piece of cheese for every hunt, including misses.
             </p>
             <details
               open={ratesOpen || overrides.some((v) => v !== '')}
@@ -351,7 +351,7 @@ export function QuesoPumpCalculator() {
                 )}
                 {useQpc && (
                   <th scope="col" className={thClasses}>
-                    Pump Charms
+                    Pump charms
                   </th>
                 )}
               </tr>
@@ -385,7 +385,7 @@ export function QuesoPumpCalculator() {
                       </td>
                     )}
                     {useQpc && (
-                      <td data-label="Pump Charms" className={tdClasses}>
+                      <td data-label="Pump charms" className={tdClasses}>
                         {formatNumber(s.pumpCharms)}
                       </td>
                     )}

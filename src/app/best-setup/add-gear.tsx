@@ -61,7 +61,7 @@ export function AddGear({
               {preview.unknown.length > 0 &&
                 ' Skipped ' +
                   preview.unknown.slice(0, 3).join(', ') +
-                  (preview.unknown.length > 3 ? ' and ' + (preview.unknown.length - 3) + ' more.' : '.')}
+                  (preview.unknown.length > 3 ? ', and ' + (preview.unknown.length - 3) + ' more.' : '.')}
               {preview.ambiguous.length > 0 &&
                 ' ' +
                   preview.ambiguous.join(', ') +

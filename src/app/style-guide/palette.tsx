@@ -49,7 +49,7 @@ export function Palette({ wild }: { wild: PaletteTokens & { aliases: Record<stri
       await navigator.clipboard.writeText(value);
       setMessage(`Copied ${value}`);
     } catch {
-      setMessage(`Copy this value manually — ${value}`);
+      setMessage(`Copy this value manually: ${value}`);
     }
   }
   return (
