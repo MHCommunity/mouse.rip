@@ -7,6 +7,10 @@ import bristleWoodsRift from '@/content/guides/bristle-woods-rift.md' with {
   type: 'text',
   turbopackModuleType: 'text',
 };
+import folkloreForest from '@/content/guides/folklore-forest.md' with {
+  type: 'text',
+  turbopackModuleType: 'text',
+};
 import fortRox from '@/content/guides/fort-rox.md' with { type: 'text', turbopackModuleType: 'text' };
 import jungleOfDreadPeppers from '@/content/guides/jungle-of-dread-peppers.md' with {
   type: 'text',
@@ -23,6 +27,15 @@ import progressionChecklist from '@/content/guides/progression-checklist.md' wit
   turbopackModuleType: 'text',
 };
 import rankProgression from '@/content/guides/rank-progression.md' with { type: 'text', turbopackModuleType: 'text' };
+import riftProgression from '@/content/guides/rift-progression.md' with {
+  type: 'text',
+  turbopackModuleType: 'text',
+};
+import sandtailDesert from '@/content/guides/sandtail-desert.md' with { type: 'text', turbopackModuleType: 'text' };
+import seasonalGarden from '@/content/guides/seasonal-garden-and-zugzwangs-tower.md' with {
+  type: 'text',
+  turbopackModuleType: 'text',
+};
 import trapProgression from '@/content/guides/trap-progression.md' with { type: 'text', turbopackModuleType: 'text' };
 import valourRiftPrestigePush from '@/content/guides/valour-rift-prestige-push.md' with {
   type: 'text',
@@ -37,6 +50,7 @@ import valourRift from '@/content/guides/valour-rift.md' with { type: 'text', tu
 /** Each on-site guide's Markdown, by slug. */
 export const GUIDE_BODIES: Record<string, string> = {
   'bristle-woods-rift': bristleWoodsRift,
+  'folklore-forest': folkloreForest,
   'fort-rox': fortRox,
   'jungle-of-dread-peppers': jungleOfDreadPeppers,
   'kings-gauntlet': kingsGauntlet,
@@ -44,6 +58,9 @@ export const GUIDE_BODIES: Record<string, string> = {
   'moussu-picchu': moussuPicchu,
   'progression-checklist': progressionChecklist,
   'rank-progression': rankProgression,
+  'rift-progression': riftProgression,
+  'sandtail-desert': sandtailDesert,
+  'seasonal-garden-and-zugzwangs-tower': seasonalGarden,
   'trap-progression': trapProgression,
   'valour-rift-prestige-push': valourRiftPrestigePush,
   'valour-rift-upgrades-and-simulators': valourRiftUpgrades,
