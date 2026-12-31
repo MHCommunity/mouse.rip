@@ -4,7 +4,7 @@ import { GameImage } from '@/components/game-image';
 import { mouseImageUrl } from '@/lib/image-urls';
 import { mouseSlug } from '@/lib/game-data';
 import { pastBaitHunts } from '@/lib/past-sources';
-import { formatNumber } from '@/utils';
+import { formatCount, formatNumber } from '@/utils';
 
 export function HuntHistory({ type }: { type: string }) {
   const sample = pastBaitHunts.get(type);
@@ -13,11 +13,8 @@ export function HuntHistory({ type }: { type: string }) {
     <section className="mt-8">
       <SectionHeading id="past-hunts">Most common mice in past hunts</SectionHeading>
       <p className="mt-3 max-w-prose text-sm/6 text-(--ink)">
-        <b>
-          {sample.area}, {sample.year}.
-        </b>{' '}
-        Hunters attracted mice on {formatNumber(sample.attracted)} of {formatNumber(sample.hunts)} hunts without a
-        charm.
+        Hunters attracted mice on {formatNumber(sample.attracted)} of {formatNumber(sample.hunts)} hunts without a charm
+        ({sample.area}, {sample.year}).
       </p>
       <ul className="mt-3 max-w-lg divide-y divide-(--line)">
         {sample.mice.map((mouse) => (
@@ -29,7 +26,7 @@ export function HuntHistory({ type }: { type: string }) {
               <GameImage src={mouseImageUrl(mouse.type)} width={36} height={36} className="shrink-0" />
               {mouse.name}
             </Link>
-            <b className="tabular-nums">{formatNumber(mouse.seen)}</b>
+            <b className="tabular-nums">{formatCount(mouse.seen, 'attraction')}</b>
           </li>
         ))}
       </ul>

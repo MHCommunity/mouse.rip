@@ -80,3 +80,36 @@ test('blocked session storage leaves the directory usable after Back', async ({ 
   await page.getByRole('button', { name: /^Show all/ }).click();
   await expect(page.locator(results).nth(700)).toBeVisible();
 });
+
+test('a mouse page links its tools, the recipes a catch unlocks, and its power', async ({ page }) => {
+  await page.goto('/mice/keepers-assistant');
+  const card = page.getByRole('region', { name: 'How to catch it' });
+  await expect(card.getByRole('link', { name: 'Best setup for this mouse' })).toHaveAttribute(
+    'href',
+    /^\/best-setup\?location=catacombs&cheese=ancient_cheese&target=keepers_assistant/,
+  );
+  await expect(page.getByRole('link', { name: /^Catch rate in Catacombs with Ancient Cheese/ })).toHaveCount(1);
+  await expect(page.getByRole('link', { name: /Ancient Cheese.*Recipe/ })).toHaveAttribute(
+    'href',
+    '/items/ancient-cheese',
+  );
+  await expect(page.getByRole('link', { name: 'Plan a map with this mouse' })).toHaveAttribute(
+    'href',
+    '/map-planner?mice=keepers_assistant',
+  );
+  await expect(page.locator('dt', { hasText: 'Power' }).locator('+ dd')).toContainText('3,300');
+
+  await page.goto('/mice/dawn-guardian');
+  await expect(card.getByRole('link', { name: 'Fort Rox calculator' })).toHaveAttribute('href', '/fort-rox-calculator');
+  await expect(page.getByRole('heading', { name: 'Mentioned in guides' })).toBeVisible();
+
+  await page.goto('/mice/acolyte');
+  await expect(page.getByRole('link', { name: 'Capture the Acolyte Mouse' })).toHaveAttribute(
+    'href',
+    '/items/catch-acolyte-adv',
+  );
+  await expect(page.locator('section:has(#adventure)').getByRole('link', { name: 'Catacombs' })).toHaveAttribute(
+    'href',
+    '/locations/catacombs',
+  );
+});

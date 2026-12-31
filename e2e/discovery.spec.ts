@@ -58,7 +58,10 @@ test('a shop price links to the exact listing, including on a phone', async ({ p
 
 test('an item links to its own bait selection and crafting quantities', async ({ page }) => {
   await page.goto('/items/ancient-cheese');
-  await page.getByRole('link', { name: 'Catacombs', exact: true }).click();
+  await page
+    .getByRole('link', { name: 'Catacombs', exact: true })
+    .and(page.locator('[href^="/catch-rate-estimator"]'))
+    .click();
   await expect(page.getByRole('combobox', { name: 'Cheese', exact: true })).toHaveValue('Ancient Cheese');
   await page.goBack();
   await page.getByRole('link', { name: 'Ancient Cheese (6 pieces)' }).click();

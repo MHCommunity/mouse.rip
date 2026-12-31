@@ -8,6 +8,7 @@ import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 import { GameImage } from '@/components/game-image';
 import { WideTable } from '@/components/wide-table';
 import { itemImageUrl } from '@/lib/image-urls';
+import { headingSlug } from '@/lib/heading-id';
 
 function guideIcon(src: React.ComponentProps<'img'>['src']) {
   if (typeof src !== 'string') return src;
@@ -23,14 +24,9 @@ function textOf(node: React.ReactNode): string {
   return '';
 }
 
-/** "Treasure chests & the Heart of the Meteor" → "treasure-chests-the-heart-of-the-meteor", for #links within a guide. */
+/** A heading's id from its text, for #links within a guide. */
 export function headingId(children: React.ReactNode): string | undefined {
-  const id = textOf(children)
-    .toLowerCase()
-    .replace(/&amp;/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
-  return id || undefined;
+  return headingSlug(textOf(children));
 }
 
 // react-markdown hands each override the syntax-tree `node` it was made from. Left in the props it reaches the HTML

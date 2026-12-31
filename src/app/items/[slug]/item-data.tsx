@@ -12,6 +12,7 @@ import { formatCount, formatNumber } from '@/utils';
 import { itemImageUrl } from '@/lib/image-urls';
 import { Obtain, ItemUses } from './item-sources';
 import type { getItemSources } from '@/lib/item-sources';
+import type { UnlockPart } from '@/lib/recipe-unlocks';
 import { ConvertibleContents } from './convertible-contents';
 import { SectionHeading } from '@/components/section-heading';
 import { ScrollTable } from '@/components/scroll-table';
@@ -72,7 +73,10 @@ function DropsTable({ rows }: { rows: ItemDropper[] }) {
 export function ItemData({
   itemId,
   itemType,
+  itemName,
   sources,
+  recipeUnlocks,
+  unlocks,
   canObtain,
   obtainHint,
   past,
@@ -86,7 +90,12 @@ export function ItemData({
 }: {
   itemId: number;
   itemType: string;
+  itemName: string;
   sources: ReturnType<typeof getItemSources>;
+  /** Unlock sentences for the recipes that make this item, by recipe type. */
+  recipeUnlocks: Record<string, UnlockPart[]>;
+  /** Recipes a catch with this item armed helps unlock. */
+  unlocks: { type: string; name: string; unlock: UnlockPart[] }[];
   canObtain: boolean;
   obtainHint?: string;
   past?: ReturnType<typeof pastSources.get>;
@@ -197,7 +206,7 @@ export function ItemData({
               .
             </p>
           )}
-          <Obtain sources={sources} />
+          <Obtain sources={sources} itemName={itemName} unlocks={recipeUnlocks} />
           {drops.length > 0 && (
             <div className="mt-5">
               <h3 className="text-sm font-semibold text-zinc-900 dark:text-white">Hunting drops</h3>
@@ -239,7 +248,7 @@ export function ItemData({
         </section>
       )}
 
-      <ItemUses sources={sources} type={itemType} />
+      <ItemUses sources={sources} type={itemType} unlocks={unlocks} />
 
       {mapRelations.length > 0 && <MapRelations itemId={itemId} relations={mapRelations} itemSlugs={itemSlugs} />}
     </div>
