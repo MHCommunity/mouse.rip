@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { archiveId } from '../tests/fixtures/hunt-archive';
 import { expect, test } from './fixtures';
 
@@ -91,4 +92,27 @@ test('an unpublished archive offers a retry instead of zero counts', async ({ pa
   await expect(page.getByText('7,220')).toBeVisible();
   const error = consoleErrors.findIndex((text) => text.startsWith('Failed to load resource:') && text.includes('503'));
   if (error >= 0) consoleErrors.splice(error, 1);
+});
+
+test('archive downloads include just the displayed months and leave missing counts empty', async ({ page }) => {
+  await page.goto('/data');
+  await page.getByRole('combobox', { name: /Year/ }).selectOption('2020');
+  for (const format of ['csv', 'json']) {
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('link', { name: format.toUpperCase(), exact: true }).click(),
+    ]);
+    expect(download.suggestedFilename()).toBe('mhct-hunts-2020-01-to-2020-03.' + format);
+    const contents = await readFile(await download.path(), 'utf8');
+    if (format === 'csv') {
+      expect(contents).toContain(archiveId + ',1,2020-01,missing,0,,\r\n');
+      expect(contents).toContain(archiveId + ',1,2020-02,complete,29,1000,0');
+      expect(contents).not.toContain('2019-12');
+    } else {
+      const rows = JSON.parse(contents);
+      expect(rows).toHaveLength(3);
+      expect(rows[0].catches).toBeNull();
+      expect(rows[1].catches).toEqual(0);
+    }
+  }
 });

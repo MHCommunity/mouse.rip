@@ -97,3 +97,19 @@ export function readArchive(value: unknown, pinned?: string): HuntArchive {
   }
   return archive;
 }
+
+// The manifest uses zero counts for empty calendar slots. Leave them blank for spreadsheets and null for JSON.
+export function exportMonths(archive: HuntArchive, months: ArchiveMonth[], format: 'csv' | 'json') {
+  const rows = months.map(({ month, observed_days, partial, hunts, catches }) => ({
+    snapshot_id: archive.snapshot_id,
+    method_version: archive.method_version,
+    month,
+    coverage: !observed_days ? 'missing' : partial ? 'partial' : 'complete',
+    observed_days,
+    hunts: observed_days ? hunts : null,
+    catches: observed_days ? catches : null,
+  }));
+  if (format === 'json') return JSON.stringify(rows, null, 2) + '\n';
+  // Values are validated IDs, dates, fixed labels and counts.
+  return [Object.keys(rows[0]).join(','), ...rows.map((row) => Object.values(row).join(','))].join('\r\n') + '\r\n';
+}

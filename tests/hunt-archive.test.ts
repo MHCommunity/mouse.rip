@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { archiveSnapshot, readArchive } from '@/lib/hunt-archive';
+import { archiveSnapshot, exportMonths, readArchive } from '@/lib/hunt-archive';
 import { archiveFixture, archiveId } from './fixtures/hunt-archive';
 
 test('a snapshot link never silently falls back to latest', () => {
@@ -60,4 +60,21 @@ test('incomplete or mixed releases cannot supply archive numbers or download lin
     change(archive);
     expect(() => readArchive(archive)).toThrow();
   }
+});
+
+test('monthly downloads pin the snapshot and preserve gaps, actual zeros, and partial coverage', () => {
+  const archive = readArchive(archiveFixture());
+  const months = archive.coverage.months.slice(0, 3);
+  const csv = exportMonths(archive, months, 'csv');
+  expect(csv.split('\r\n')).toEqual([
+    'snapshot_id,method_version,month,coverage,observed_days,hunts,catches',
+    archiveId + ',1,2019-12,partial,2,20,17',
+    archiveId + ',1,2020-01,missing,0,,',
+    archiveId + ',1,2020-02,complete,29,1000,0',
+    '',
+  ]);
+  const json = JSON.parse(exportMonths(archive, months, 'json'));
+  expect(json).toHaveLength(3);
+  expect(json[1]).toMatchObject({ snapshot_id: archiveId, hunts: null, catches: null, coverage: 'missing' });
+  expect(json[2]).toMatchObject({ hunts: 1000, catches: 0, coverage: 'complete' });
 });

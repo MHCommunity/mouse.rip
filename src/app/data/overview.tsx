@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { SectionHeading } from '@/components/section-heading';
 import { HEADLINE_PANEL } from '@/components/panel';
 import { NativeSelect } from '@/components/ui/native-select';
-import type { HuntArchive } from '@/lib/hunt-archive';
+import { exportMonths, type HuntArchive } from '@/lib/hunt-archive';
 
 const monthName = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 const number = new Intl.NumberFormat('en-US');
@@ -99,6 +99,19 @@ export function Overview({ archive }: { archive: HuntArchive }) {
             );
           })}
         </ul>
+      </div>
+      <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-(--line) pt-4 text-sm">
+        <span>Download displayed months</span>
+        {(['csv', 'json'] as const).map((format) => (
+          <a
+            key={format}
+            className="tap-area source-link"
+            download={`mhct-hunts-${rows[0].month}-to-${rows[rows.length - 1].month}.${format}`}
+            href={`data:${format === 'csv' ? 'text/csv' : 'application/json'};charset=utf-8,${encodeURIComponent(exportMonths(archive, rows, format))}`}
+          >
+            {format.toUpperCase()}
+          </a>
+        ))}
       </div>
       {coverage.missing_days.length > 0 && (
         <details className="mt-4 text-sm">
