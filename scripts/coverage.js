@@ -47,32 +47,28 @@ export function coverage() {
   }
   for (const item of items) {
     const { id, type, classification } = item;
-    if (
-      !(
-        item.obtain_hint ||
-        adventure(item) ||
-        titleAchievement(item) ||
-        drops[id]?.length ||
-        found[id]?.length ||
-        shops.has(type) ||
-        recipes.has(type) ||
-        potions.has(type) ||
-        store.has(type) ||
-        packs.sources.has(id) ||
-        historicalSources[type] ||
-        pastSources.has(type) ||
-        archiveSightings.has(type) ||
-        rewards.has(type) ||
-        pastMapSource(item) ||
-        springEggs.has(type) ||
-        researchQuests.has(type) ||
-        researchEnvelopes.get(type)?.points !== undefined ||
-        type === 'library_point_collectible' ||
-        parts.has(type)
-      )
-    ) {
-      gap('No recorded acquisition source', item, classification);
-    }
+    const hasSource =
+      item.obtain_hint ||
+      adventure(item) ||
+      titleAchievement(item) ||
+      drops[id]?.length ||
+      found[id]?.length ||
+      shops.has(type) ||
+      recipes.has(type) ||
+      potions.has(type) ||
+      store.has(type) ||
+      packs.sources.has(id) ||
+      historicalSources[type] ||
+      pastSources.has(type) ||
+      archiveSightings.has(type) ||
+      rewards.has(type) ||
+      pastMapSource(item) ||
+      springEggs.has(type) ||
+      researchQuests.has(type) ||
+      researchEnvelopes.get(type)?.points !== undefined ||
+      type === 'library_point_collectible' ||
+      parts.has(type);
+    if (!hasSource) gap('No recorded acquisition source', item, classification);
     if (
       classification === 'convertible' &&
       !(
