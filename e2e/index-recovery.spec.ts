@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
+import { hydrated } from './hydrated';
 
 // Invalid JSON and error documents exercise failed loads without suppressing console errors.
 async function interrupt(page: Page, index: string) {
@@ -47,8 +48,10 @@ test('map recovery keeps the list pasted while attraction data was unavailable',
 test('search keeps working with one index and recovers the missing one in place', async ({ page }) => {
   const retry = await interrupt(page, 'mice-search');
   await page.goto('/about');
+  await hydrated(page, 'header nav a');
   await page.keyboard.press('ControlOrMeta+k');
-  const box = page.getByRole('combobox');
+  const box = page.getByRole('dialog', { name: 'Search' }).getByRole('combobox');
+  await expect(box).toBeFocused();
   await box.fill('Scrap Metal');
   await expect(page.getByRole('option').first()).toContainText('Scrap Metal');
   await box.fill('glazy');
