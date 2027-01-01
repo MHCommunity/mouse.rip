@@ -107,21 +107,16 @@ const BLOCK_TAG = /<\/?(?:br|div|p|ul|ol|li|h[1-6])\b[^>]*>/gi;
 export function cleanDescription(description: string): string {
   if (!description) return '';
   const { description: text, set } = parseItemSet(description);
-  return (
-    (set ? text.trimEnd() + '\n' + itemSetText(set) : text)
-      .replace(BLOCK_TAG, '\uE000')
-      .replace(/<[^>]*>/g, '')
-      // A line break only where a block tag was the sole thing between two words; the game's own newlines stay.
-      .replace(
-        /([^\s\uE000]?)\uE000+(?=([^\s\uE000]?))/g,
-        (_, before: string, after: string) => before + (before && after ? '\n' : ''),
-      )
-      // The game bakes a live countdown into some descriptions ("Current season:
-      // Winter / Changing to Spring… in 1 day 18 hours"). Captured at data-refresh
-      // time it's wrong by the time anyone reads it, and the page shows a live timer.
-      .replace(/\s*Current season:[\s\S]*$/, '')
-      .trim()
-  );
+  const plainText = (set ? text.trimEnd() + '\n' + itemSetText(set) : text)
+    .replace(BLOCK_TAG, '\uE000')
+    .replace(/<[^>]*>/g, '')
+    // A line break only where a block tag was the sole thing between two words; the game's own newlines stay.
+    .replace(
+      /([^\s\uE000]?)\uE000+(?=([^\s\uE000]?))/g,
+      (_, before: string, after: string) => before + (before && after ? '\n' : ''),
+    );
+  // The season countdown goes stale after the data refresh. The page shows a live timer.
+  return plainText.replace(/\s*Current season:[\s\S]*$/, '').trim();
 }
 
 /**

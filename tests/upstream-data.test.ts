@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, spyOn, test } from 'bun:test';
 
 import gameItems from '@/data/generated/game-items.json';
 import mapIds from '@/data/generated/map-ids.json';
@@ -141,12 +141,17 @@ describe('update-extra-data builders', () => {
   });
 
   test('a failing feed is left out so the previous file stays', async () => {
+    using warn = spyOn(console, 'warn').mockImplementation(() => {});
     const files = await extraDataFiles(sample, async (endpoint: string) => {
       if (endpoint === 'map/groups') throw new Error('down');
       if (endpoint === 'mice-powertype-mastery') return { hydro: ['bark'] };
       return {};
     });
     expect(files).toEqual({ 'powertype-mastery': { hydro: [5] } });
+    expect(warn).toHaveBeenCalledTimes(3);
+    for (const feed of ['map-groups', 'library-assignments', 'm400-locations']) {
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining(`::warning::${feed} not updated`));
+    }
   });
 });
 
