@@ -1,7 +1,8 @@
 import { wikiUrl } from '@/components/external-refs';
 import { cleanDescription, formatCount, formatNumber } from '@/utils';
 import { adventures } from '../adventures';
-import { formatAttractionRate } from '../attraction';
+import { encounterRequirement } from '../encounter';
+import { attractionEvidence, formatAttractionRate } from '../attraction';
 import { compareCheeseOrder } from '../cheese-order';
 import {
   getAllGameItems,
@@ -11,12 +12,18 @@ import {
   getMiceForRegionName,
 } from '../game-data';
 import { listings } from '../item-sources';
-import { essentialsGuideResource, locationRank, rankHref, travelItems } from '../location-access';
-import { cheeseSlug, firstSentence, getLocationMiceByCheese, localResourcesFor } from '../location-details';
+import { essentialsGuideLink, locationRank, rankHref, travelItems } from '../location-access';
+import { cheeseSlug, firstSentence, getLocationMiceByCheese, huntAdvice, localResourcesFor } from '../location-details';
 import { POWER_TYPES, isWeakTo, powerTypeLabel, powerTypeSetLabel } from '../power-types';
 import { libraryResearch } from '../research-assignments';
 import { guideMentions } from '../guide-mentions';
 import { getLocation, getLocations, getTrapEffects } from '../site-data';
+import { EVENT_AREAS, type EventArea } from '../event-locations';
+import { articleFor, eventForArea, eventPath } from '../event-records';
+import { eventAreaMice } from '../events';
+import { cheeseSourcesMarkdown } from '../hunt-helpers-markdown';
+import { locationStageMiceMarkdown } from '../location-stages-markdown';
+import { locationUpstreamMarkdown } from '../upstream-markdown';
 import type { Page } from './documents';
 import { origin } from './http';
 import {
@@ -61,21 +68,69 @@ function shop(environment: string) {
   ];
   return join(
     '## Shop',
-    'Stock and prices can change during events.',
     ...groups.filter(([, items]) => items.length).map(([name, items]) => '### ' + name + '\n\n' + list(items.map(row))),
   );
 }
 
-function locationPage(region: Region, id: string, name: string): Page {
-  const location = getLocation(id);
+/** The mice found at a location, by stage where the HTML page groups them so and by cheese elsewhere. */
+function foundHere(name: string, groups: ReturnType<typeof getLocationMiceByCheese>['groups'], total: number) {
+  if (total === 0) return '';
+  return (
+    locationStageMiceMarkdown(name, total) ??
+    join(
+      '## ' + formatCount(total, 'mouse', 'mice') + ' found here',
+      'Grouped by cheese. Charm-only records name the charm. [Full minluck table](/minlucks)',
+      ...groups.map(
+        (group) =>
+          '### ' +
+          (group.cheese === null ? 'No attraction data' : cheeseLink(group.cheese)) +
+          ' (' +
+          formatCount(group.mice.length, 'mouse', 'mice') +
+          ')\n\n' +
+          list(
+            group.mice.map(({ mouse, best, minluck }) =>
+              [
+                mouseLink(mouse),
+                best && formatAttractionRate(best.rate) + ' of attractions',
+                best?.charm,
+                best?.stage,
+                best && attractionEvidence(best),
+                minluck
+                  ? 'minluck ' + formatNumber(minluck.value) + ' (' + powerTypeSetLabel(minluck.types) + ')'
+                  : 'minluck unknown',
+                encounterRequirement(mouse.type),
+              ]
+                .filter(Boolean)
+                .join(', '),
+            ),
+          ),
+      ),
+    )
+  );
+}
+
+/** Which event an event area opens for, whether it's open, and the event's other areas, as its HTML page says. */
+function eventAreaNote(area: EventArea) {
+  const event = eventForArea(area.environmentId);
+  const others = EVENT_AREAS.filter((other) => other.id !== area.id && event?.areas.includes(other.environmentId));
+  return join(
+    (event ? 'Event area, part of ' + articleFor(event) + link(event.name, eventPath(event)) : 'Event area') +
+      '. ' +
+      (area.open ? 'Open now.' : 'Closed at the last update.'),
+    others.length > 0 &&
+      'Other areas: ' + others.map((other) => link(other.name, '/locations/' + other.id)).join(', ') + '.',
+  );
+}
+
+function locationPage(region: Region | undefined, id: string, name: string, area?: EventArea): Page {
+  const location = area ? { environmentId: area.environmentId, description: area.description } : getLocation(id);
   const environment = location?.environmentId ?? id;
-  const { groups, total } = getLocationMiceByCheese(name);
+  const { groups, total } = area ? eventAreaMice(area) : getLocationMiceByCheese(name);
   const mice = groups.flatMap((group) => group.mice.map((row) => row.mouse));
   const catchRateLocation = getCatchRateData().locations.find((entry) => entry.name === name)?.id;
-  const { localTool, localResources: writtenHere } = localResourcesFor(id, Boolean(catchRateLocation));
-  const guideSection = essentialsGuideResource(id);
-  const localResources = guideSection ? [guideSection, ...writtenHere] : writtenHere;
-  const rank = locationRank(id);
+  const { localTool, localResources } = localResourcesFor(id, Boolean(catchRateLocation));
+  const guideSection = essentialsGuideLink(id);
+  const rank = area ? { id: area.title, name: area.titleName } : locationRank(id);
   const travel = travelItems(environment, getAllGameItems());
   const localAdventures = adventures(getAllGameItems()).filter(
     (entry) => !entry.archived && entry.places.some((area) => area.slug === id),
@@ -91,7 +146,6 @@ function locationPage(region: Region, id: string, name: string): Page {
   }))
     .filter((row) => row.count)
     .sort((a, b) => b.count - a.count);
-  const others = region.locations.filter((other) => other.id !== id);
   // A guide already under "Local guides and tools" isn't listed again, as on the HTML page.
   const mentions = guideMentions('locations', id).filter(
     ({ guide }) => !localResources.some((resource) => resource.url === guide.href),
@@ -100,21 +154,18 @@ function locationPage(region: Region, id: string, name: string): Page {
     path: '/locations/' + id,
     title: name,
     body: join(
-      region.name !== name && link(region.name, '/regions/' + region.id),
+      region && (region.name !== name || region.locations.length > 1) && link(region.name, '/regions/' + region.id),
       cleanDescription(location?.description ?? ''),
-      others.length &&
-        'Also in ' +
-          link(region.name, '/regions/' + region.id) +
-          ': ' +
-          others.map((other) => link(other.name, '/locations/' + other.id)).join(', ') +
-          '.',
-      (rank || travel.length > 0) &&
+      area && eventAreaNote(area),
+      (rank || travel.length > 0 || guideSection) &&
         section('Getting here', [
           ...(rank ? ['Rank: ' + link(rank.name + ' or higher', origin + rankHref(rank.id))] : []),
           ...(travel.length
             ? [(travel.length === 1 ? 'Travel item: ' : 'Travel items: ') + travel.map(itemLink).join(', ')]
             : []),
+          ...(guideSection ? [link('MouseHunt Essentials Guide', guideSection.url)] : []),
         ]),
+      huntAdvice.get(id),
       powerTypes.length &&
         '## Most effective power types\n\n' +
           list(
@@ -138,34 +189,12 @@ function locationPage(region: Region, id: string, name: string): Page {
             '.',
           ...(localTool ? [link(localTool.name, localTool.url) + ': ' + localTool.description] : []),
         ]),
-      total > 0 &&
-        join(
-          '## ' + formatCount(total, 'mouse', 'mice') + ' found here',
-          'Grouped by the cheese that attracts each mouse best here without a charm. [Full minluck table](/minlucks)',
-          ...groups.map(
-            (group) =>
-              '### ' +
-              (group.cheese === null ? 'No attraction data' : cheeseLink(group.cheese)) +
-              ' (' +
-              formatCount(group.mice.length, 'mouse', 'mice') +
-              ')\n\n' +
-              list(
-                group.mice.map(({ mouse, best, minluck }) =>
-                  [
-                    mouseLink(mouse),
-                    best && formatAttractionRate(best.rate) + ' attraction',
-                    best?.stage,
-                    best?.total_hunts && formatCount(best.total_hunts, 'hunt'),
-                    minluck
-                      ? 'minluck ' + formatNumber(minluck.value) + ' (' + powerTypeSetLabel(minluck.types) + ')'
-                      : 'minluck unknown',
-                  ]
-                    .filter(Boolean)
-                    .join(', '),
-                ),
-              ),
-          ),
-        ),
+      foundHere(name, groups, total),
+      cheeseSourcesMarkdown(
+        groups.map((group) => group.cheese),
+        environment,
+      ),
+      locationUpstreamMarkdown(id),
       loot.length > 0 &&
         join(
           '## Loot found here',
@@ -285,5 +314,6 @@ export function locationPages(): Page[] {
     });
     for (const { id, name } of region.locations) pages.push(locationPage(region, id, name));
   }
+  for (const area of EVENT_AREAS) pages.push(locationPage(undefined, area.id, area.name, area));
   return pages;
 }

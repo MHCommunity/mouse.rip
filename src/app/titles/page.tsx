@@ -7,6 +7,7 @@ import { Link } from '@/components/site-link';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { pageIcons } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
+import { PageLink } from '@/components/page-link';
 
 import { getTitles } from '@/lib/site-data';
 import { ogCard, pageMetadata } from '@/seo';
@@ -15,11 +16,20 @@ import { WISDOM_BY_TITLE, WISDOM_ITEM_URL } from '@/lib/titles';
 import { LOCATION_COUNT, rankUnlocks, type RankLocation } from '@/lib/location-access';
 
 export const metadata = pageMetadata({
-  title: 'MouseHunt Titles & Ranks',
+  title: 'MouseHunt titles and ranks',
   description: 'Check how much wisdom each MouseHunt rank requires and what it unlocks, from Novice to Fabled.',
   path: '/titles',
   image: ogCard({ title: 'Titles and ranks', icon: 'trophy', accent: 'amber' }),
 });
+
+const rankSections = new Map([
+  ['baron_baroness', 'baron'],
+  ['count_countess', 'count'],
+  ['duke_dutchess', 'duke'],
+  ['grand_duke', 'grand-duke'],
+  ['archduke_archduchess', 'archduke'],
+  ['viceroy', 'bountiful-beanstalk-viceroy'],
+]);
 
 const linkClass =
   'underline decoration-zinc-300 underline-offset-2 hover:text-zinc-900 dark:decoration-zinc-600 dark:hover:text-zinc-200';
@@ -62,25 +72,10 @@ export default function TitlesPage() {
       <PageHeader
         title="Titles and ranks"
         description={
-          <>
-            Catch mice to earn{' '}
-            <a
-              href={WISDOM_ITEM_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-medium text-pink-700 underline decoration-pink-300 underline-offset-2 transition-colors hover:text-pink-800 hover:decoration-pink-500 dark:text-pink-300 dark:decoration-pink-700 dark:hover:text-pink-200"
-            >
-              wisdom
-            </a>{' '}
-            and rank up. The{' '}
-            <Link
-              href="/rank-up-calculator"
-              className="font-medium text-pink-700 underline decoration-pink-300 underline-offset-2 transition-colors hover:text-pink-800 hover:decoration-pink-500 dark:text-pink-300 dark:decoration-pink-700 dark:hover:text-pink-200"
-            >
-              rank-up calculator
-            </Link>{' '}
-            shows how much more you need.
-          </>
+          <span className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+            <PageLink href={WISDOM_ITEM_URL}>Wisdom</PageLink>
+            <PageLink href="/rank-up-calculator">Rank-up calculator</PageLink>
+          </span>
         }
         {...pageIcons['/titles']}
       />
@@ -89,6 +84,7 @@ export default function TitlesPage() {
         {titles.map((title) => {
           const wisdom = WISDOM_BY_TITLE[title.id];
           const unlock = unlocks.get(title.id);
+          const section = rankSections.get(title.id);
 
           return (
             <li key={title.id} id={title.id} className={`p-5 ${HEADLINE_PANEL}`}>
@@ -112,13 +108,18 @@ export default function TitlesPage() {
                 </div>
               </div>
 
-              {adventureRanks.has(title.id) && (
-                <div className="mt-3 text-sm">
+              <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+                {adventureRanks.has(title.id) && (
                   <Link className="source-link" href={'/items/type/adventure#' + title.id}>
                     {title.name} adventures
                   </Link>
-                </div>
-              )}
+                )}
+                {section && (
+                  <Link className="source-link" href={'/guides/rank-progression#' + section}>
+                    Progression guide<span className="sr-only"> for {title.name}</span>
+                  </Link>
+                )}
+              </div>
               {unlock && (
                 <ul className="mt-4 list-disc space-y-2 pl-4 text-sm text-zinc-600 dark:text-zinc-300">
                   <li>

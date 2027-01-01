@@ -47,7 +47,7 @@ function LootTable({ rows }: { rows: LocationLootRow[] }) {
       rows={rows.length}
       className="bg-white shadow-xs ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800"
     >
-      <table className="w-full text-sm">
+      <table className="w-full min-w-72 text-sm">
         <thead className="border-b border-zinc-200 bg-zinc-50 text-left text-xs text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
           <tr>
             <th scope="col" className="px-3 py-2 font-medium sm:px-4">

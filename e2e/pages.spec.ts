@@ -30,14 +30,17 @@ for (const [path, title, section] of [
 test('an unknown page is a 404 with a way back', async ({ page, consoleErrors }) => {
   const response = await page.goto('/mice/not-a-real-mouse');
   expect(response?.status()).toBe(404);
-  await expect(page.getByRole('link', { name: /home/i }).first()).toBeVisible();
+  const main = page.getByRole('main');
+  await expect(main.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/');
+  await main.getByRole('searchbox').fill('glazy');
+  await expect(page.getByRole('dialog').getByRole('option').first()).toContainText('Glazy Mouse');
   // The browser logs the 404 response itself.
   consoleErrors.splice(0);
 });
 
 test('a mouse address typed from its name offers the mouse', async ({ page, consoleErrors }) => {
   await page.goto('/mice/glazy');
-  const suggestions = page.getByRole('region', { name: 'Were you looking for one of these?' });
+  const suggestions = page.getByRole('region', { name: 'Possible matches' });
   const mouse = suggestions.getByRole('link', { name: /Glazy Mouse/ });
   await expect(mouse).toHaveAttribute('href', '/mice/glazed');
   await expect(mouse.locator('img')).toHaveCSS('border-radius', '0px');
@@ -48,7 +51,7 @@ test('a missing page still suggests a mouse if the item index fails', async ({ p
   await page.route('**/data/game-items-search.json', (route) => route.fulfill({ json: { error: 'Unavailable' } }));
   const response = await page.goto('/glazy.html');
   expect(response?.status()).toBe(404);
-  const suggestions = page.getByRole('region', { name: 'Were you looking for one of these?' });
+  const suggestions = page.getByRole('region', { name: 'Possible matches' });
   await expect(suggestions.getByRole('link').first()).toHaveAttribute('href', '/mice/glazed');
   expect(consoleErrors.splice(0)).toEqual([expect.stringContaining('404')]);
 });
@@ -56,7 +59,7 @@ test('a missing page still suggests a mouse if the item index fails', async ({ p
 test('a missing item address preserves a plus sign in the item name', async ({ page, consoleErrors }) => {
   const response = await page.goto('/items/dlu%2B-gift-box.html');
   expect(response?.status()).toBe(404);
-  const suggestions = page.getByRole('region', { name: 'Were you looking for one of these?' });
+  const suggestions = page.getByRole('region', { name: 'Possible matches' });
   await expect(suggestions.getByRole('link').first()).toHaveAttribute('href', '/items/dlu-plus-box-convertible');
   expect(consoleErrors.splice(0)).toEqual([expect.stringContaining('404')]);
 });
@@ -65,7 +68,8 @@ test('the Jungle of Dread guide keeps each icon beside its name on a phone', asy
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto('/guides/jungle-of-dread-peppers');
   await page.evaluate(() => document.fonts.ready);
-  const links = page.locator('article tbody td a');
+  // The seed table, which has an icon beside every name. The guide's later tables are plain links.
+  const links = page.locator('article table').filter({ hasText: 'Target mouse' }).locator('tbody td a');
   await expect(links).toHaveCount(18);
   const split = await links.evaluateAll((links) =>
     links
@@ -84,6 +88,18 @@ test('the Jungle of Dread guide keeps each icon beside its name on a phone', asy
       .map((link) => link.textContent),
   );
   expect(split).toEqual([]);
+});
+
+test('group lore starts collapsed while hunting advice stays visible', async ({ page }) => {
+  await page.goto('/groups/common');
+  const toggle = page.getByText('Group description', { exact: true });
+  const lore = toggle.locator('..').locator('p');
+  await expect(page.getByRole('heading', { name: 'Where to hunt' })).toBeVisible();
+  await expect(lore).toBeHidden();
+  await toggle.press('Enter');
+  await expect(lore).toBeVisible();
+  await toggle.press('Space');
+  await expect(lore).toBeHidden();
 });
 
 test('the /cre short link goes to the catch rate estimator', async ({ page }) => {
@@ -113,7 +129,7 @@ test('the items and mice pages arrive with their content, not waiting on JavaScr
   await stubOutsideServices(page);
   await page.goto('/items');
   await expect(page.getByRole('heading', { name: 'Browse by type' })).toBeVisible();
-  const weapons = page.getByRole('link', { name: /^Weapon / });
+  const weapons = page.getByRole('link', { name: /^Weapons / });
   await expect(weapons).toBeVisible();
   await expect(weapons).toHaveAttribute('href', '/items/type/weapon');
   await page.goto('/mice');
@@ -128,9 +144,11 @@ test('a trap effects link opens on its location, and the list is in the page wit
   await page.goto('/trap-special-effects?location=meadow');
   await expect(page.getByLabel('Location', { exact: true })).toHaveValue('Meadow');
   await expect(page).toHaveURL(/location=meadow/);
-  await expect(
-    page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Tools' }),
-  ).toHaveAttribute('href', '/tools');
+  await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Tools' })).toHaveAttribute(
+    'href',
+    '/tools',
+  );
   await expect(page.getByRole('heading', { level: 2, name: 'Meadow' })).toBeVisible();
 
   const context = await browser.newContext({ javaScriptEnabled: false });
@@ -144,19 +162,18 @@ test('a trap effects link opens on its location, and the list is in the page wit
   }
 });
 
-test('item and mouse descriptions come first in the page and its jump links', async ({ page }) => {
-  for (const [path, id] of [
-    ['/items/acolyte-relic-125000-bonus-loot', 'about-item'],
-    ['/mice/lovely-sports', 'lore'],
-  ]) {
-    await page.goto(path);
-    const firstLink = page.getByRole('navigation', { name: 'On this page' }).getByRole('link').first();
-    await expect(firstLink).toHaveText('Description');
-    await expect(firstLink).toHaveAttribute('href', '#' + id);
-    await expect(page.locator('main h2').first()).toHaveText('Description');
-  }
+test('item pages lead with the description and mouse pages lead with the hunt', async ({ page }) => {
+  await page.goto('/items/acolyte-relic-125000-bonus-loot');
+  const firstLink = page.getByRole('navigation', { name: 'On this page' }).getByRole('link').first();
+  await expect(firstLink).toHaveAttribute('href', '#about-item');
+  await expect(page.locator('main h2').first()).toHaveText('Description');
+  await page.goto('/mice/lovely-sports');
+  await expect(firstLink).toHaveAttribute('href', '#how-to-catch-heading');
+  await expect(page.locator('main h2').first()).toHaveText('How to catch it');
+  await page.locator('#lore summary').click();
+  await expect(page.locator('#lore p').first()).toBeVisible();
   const catchInfo = page.getByRole('region', { name: 'How to catch it' });
-  await expect(catchInfo).toContainText('17.3% attraction');
+  await expect(catchInfo).toContainText('17.3% of attractions');
   await expect(catchInfo).not.toContainText(/Attraction rate from|Data sources/);
   await expect(catchInfo).toContainText('All power types');
   await expect(catchInfo.getByText('19', { exact: true })).toBeVisible();

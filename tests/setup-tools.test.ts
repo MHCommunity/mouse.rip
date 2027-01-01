@@ -12,10 +12,10 @@ import {
   tiedForBest,
   type RankedSetup,
 } from '@/lib/catch-rate/best-setup';
-import { parseCamp } from '@/lib/catch-rate/camp';
+import { parseCamp } from '@/lib/hunt-setup/camp';
 import { buildCatalog, type RawCatchRateData } from '@/lib/catch-rate/data';
 import { estimate, trapStats, type Setup } from '@/lib/catch-rate/engine';
-import { parseGearList } from '@/lib/catch-rate/gear-list';
+import { parseGearList } from '@/lib/hunt-setup/gear-list';
 import {
   BONUS_LIMITS,
   EMPTY_SETUP,
@@ -24,7 +24,7 @@ import {
   manualTotals,
   setupFromParams,
   setupToParams,
-} from '@/lib/catch-rate/options';
+} from '@/lib/hunt-setup/options';
 import { bonusesWithinRange } from '@/components/field-guide/calculator';
 import { percent, shownPercent } from '@/lib/catch-rate/percent';
 import { GOLEM_GUARDIAN, ISLE_IDOL } from '@/lib/catch-rate/special';

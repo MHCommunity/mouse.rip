@@ -2,7 +2,7 @@
   {
     "id": "minluck-and-cre-tool",
     "name": "Minluck and catch rate tool",
-    "description": "Shows minluck and catch rate at Camp for each mouse at your location.",
+    "description": "Check each mouse’s minluck and catch rate at Camp.",
     "url": "https://greasyfork.org/en/scripts/447193-mh-minluck-cre-tool-v2-0-new",
     "category": "userscript",
     "tags": [
@@ -15,7 +15,7 @@
   {
     "id": "markethunt-userscript",
     "name": "Markethunt",
-    "description": "Adds a price chart and Markethunt integration to the Marketplace.",
+    "description": "See a price chart in the Marketplace.",
     "url": "https://greasyfork.org/en/scripts/441382-markethunt-plugin-for-mousehunt",
     "category": "userscript",
     "tags": [
@@ -53,7 +53,7 @@
   {
     "id": "wisdom-stats",
     "name": "Wisdom Stats",
-    "description": "Displays your wisdom stats in the HUD.",
+    "description": "See your wisdom in the HUD.",
     "url": "https://greasyfork.org/en/scripts/381219-mousehunt-wisdom-stats",
     "category": "userscript",
     "tags": [
@@ -66,7 +66,7 @@
     "id": "rank-up-forecaster",
     "url": "https://greasyfork.org/en/scripts/428461-mh-rank-up-forecaster-v2-0",
     "name": "Rank-up Forecaster",
-    "description": "Records your wisdom over time and predicts when you'll rank up.",
+    "description": "Track your wisdom gains and estimate your next rank date.",
     "category": "userscript",
     "source": "GreasyFork",
     "tags": [
@@ -78,7 +78,7 @@
   {
     "id": "mh-timers-plus",
     "name": "Timers+",
-    "description": "See the timers for all locations in one place.",
+    "description": "Check all location timers together.",
     "url": "https://greasyfork.org/en/scripts/388058-mh-timers",
     "category": "userscript",
     "tags": [
@@ -90,7 +90,7 @@
   {
     "id": "profile-plus",
     "name": "Profile+",
-    "description": "Community-requested features for the tabs on your hunter profile.",
+    "description": "Adds tools to the tabs on your hunter profile.",
     "url": "https://greasyfork.org/en/scripts/381389-mh-profile",
     "category": "userscript",
     "tags": [
@@ -102,7 +102,7 @@
   {
     "id": "marketplace-ui-tweaks",
     "name": "Marketplace UI Tweaks",
-    "description": "Adds Sell All But One, undercut, and overbid buttons to the Marketplace, plus a Value column and pre-tariff gold amounts.",
+    "description": "Undercut, overbid, or sell all but one. Check item values and gold before tariffs.",
     "url": "https://greasyfork.org/en/scripts/378990-mousehunt-marketplace-ui-tweaks",
     "category": "userscript",
     "tags": [
@@ -114,7 +114,7 @@
   {
     "id": "tournament-time-helper",
     "name": "Tournament Time Helper",
-    "description": "Shows tournament starts in local time and adds end times.",
+    "description": "See tournament start and end times in local time.",
     "url": "https://greasyfork.org/en/scripts/37146-mousehunt-tournament-time-helper",
     "category": "userscript",
     "tags": [
@@ -126,7 +126,7 @@
   {
     "id": "qol-utilities",
     "name": "QoL Utilities",
-    "description": "Adds a travel button for the Relic Hunter hint, lock buttons for convertibles, and a hunter ID box on the Friends tab.",
+    "description": "Adds travel to Relic Hunter hints, locks to convertibles, and a hunter ID field to the Friends tab.",
     "url": "https://greasyfork.org/en/scripts/405334-mousehunt-qol-utilities",
     "category": "userscript",
     "tags": [
@@ -138,7 +138,7 @@
   {
     "id": "gifting-buttons",
     "name": "Gifting Buttons",
-    "description": "Adds buttons that ignore, accept, or return all free gifts.",
+    "description": "Ignore, accept, or return all free gifts at once.",
     "url": "https://greasyfork.org/en/scripts/376572-mousehunt-gifting-buttons",
     "category": "userscript",
     "tags": [
@@ -174,7 +174,7 @@
   {
     "id": "tem-catch-stats",
     "name": "TEM Catch Stats",
-    "description": "Adds catch and crown stats next to mouse names in the Trap Effectiveness Meter.",
+    "description": "See catches and crowns beside each mouse in the Trap Effectiveness Meter.",
     "url": "https://greasyfork.org/en/scripts/376770-mousehunt-tem-catch-stats",
     "category": "userscript",
     "tags": [
@@ -186,7 +186,7 @@
   {
     "id": "m400-hunting-helper",
     "name": "M400 Hunting Helper",
-    "description": "Travel to your next M400 assignment location in one click.",
+    "description": "Travel straight to your next M400 assignment.",
     "url": "https://greasyfork.org/en/scripts/429044-mh-m400-hunting-helper",
     "category": "userscript",
     "tags": [
@@ -198,7 +198,7 @@
   {
     "id": "consolidated-map-colour-coder",
     "name": "Consolidated Map Colour Coder",
-    "description": "Colors map mice by group and counts the uncaught mice in each. Use preset groups for common maps or make your own.",
+    "description": "Color-code map mice and see how many you still need in each group. Use presets or your own groups.",
     "url": "https://greasyfork.org/en/scripts/428959-mh-consolidated-map-colour-coder",
     "category": "userscript",
     "tags": [
@@ -222,7 +222,7 @@
   {
     "id": "flrt-tool",
     "name": "FLRT Tool",
-    "description": "Helps you return tradables from a chest.",
+    "description": "Return tradable chest rewards.",
     "url": "https://greasyfork.org/en/scripts/452655-flrt-tool",
     "category": "userscript",
     "tags": [
@@ -235,7 +235,7 @@
   {
     "id": "floating-islands-priority-calculator",
     "name": "Floating Islands Priority Calculator",
-    "description": "Scores each power type's islands on your Floating Islands board and highlights the best one.",
+    "description": "Scores islands by power type and highlights the best one on your board.",
     "url": "https://greasyfork.org/en/scripts/411180-mousehunt-floting-islands-priority-calculator",
     "category": "userscript",
     "tags": [
@@ -283,7 +283,7 @@
   {
     "id": "valour-rift-hud-enhancer",
     "name": "Valour Rift HUD Enhancer",
-    "description": "Adds more detail to the Valour Rift HUD tooltips.",
+    "description": "See more detail in Valour Rift tooltips.",
     "url": "https://greasyfork.org/en/scripts/392742-mh-valour-rift-hud-enhancer",
     "category": "userscript",
     "tags": [
@@ -299,7 +299,7 @@
   {
     "id": "valour-rift-simulator-userscript",
     "name": "Valour Rift Simulator",
-    "description": "Simulates your Valour Rift run when you click the boss icon next to the floor progress bar.",
+    "description": "Click the boss icon beside the floor progress bar to simulate your run.",
     "url": "https://greasyfork.org/en/scripts/393436-mousehunt-valour-rift-simulator",
     "category": "userscript",
     "tags": [
@@ -331,7 +331,7 @@
   {
     "id": "seh-loot-counter-for-hunting-log",
     "name": "Loot Counter for Hunting Log",
-    "description": "Counts the unique loot in your daily hunting log.",
+    "description": "Count distinct loot items in your daily hunting log.",
     "url": "https://greasyfork.org/en/scripts/381058-mousehunt-seh-loot-counter-for-hunting-log",
     "category": "userscript",
     "tags": [
@@ -345,7 +345,7 @@
     "id": "halloween-brew-helper",
     "url": "https://greasyfork.org/en/scripts/434880-mh-halloween-brew-helper",
     "name": "Halloween Brew Helper",
-    "description": "Adds buttons to brew Evil Extract instantly.",
+    "description": "Brew Evil Extract instantly.",
     "category": "userscript",
     "source": "GreasyFork",
     "tags": [
@@ -357,7 +357,7 @@
   {
     "id": "open-all-but-one-kits-spring-eggs",
     "name": "Open \"All but One\" Kits/Spring Eggs",
-    "description": "Adds an \"Open all but one\" button to kits and Spring Eggs.",
+    "description": "Open a stack of kits or Spring Eggs and save one.",
     "url": "https://greasyfork.org/en/scripts/382479-mousehunt-open-all-but-one-kits-spring-eggs",
     "category": "userscript",
     "tags": [
@@ -369,7 +369,7 @@
   {
     "id": "censor-journal-names",
     "name": "Censor Journal Names",
-    "description": "Use the toggle at the top of the journal to blur names before sharing a screenshot.",
+    "description": "Blur hunter names before sharing a journal screenshot.",
     "url": "https://greasyfork.org/en/scripts/445553-mh-censor-journal-names",
     "category": "userscript",
     "tags": [
@@ -382,7 +382,7 @@
   {
     "id": "anytrapanyskin",
     "name": "AnyTrapAnySkin",
-    "description": "Turn any trap or skin you own into a skin for your current setup.",
+    "description": "Give your current trap the look of any trap or skin you own.",
     "url": "https://greasyfork.org/en/scripts/484756-mh-anytrapanyskin",
     "category": "userscript",
     "tags": [
@@ -393,7 +393,7 @@
   {
     "id": "journal-log-tracker",
     "name": "Journal Log Tracker",
-    "description": "Shows when your next journal log is due, with a button to open your last one.",
+    "description": "Open your last journal log and see when the next one is due.",
     "url": "https://greasyfork.org/en/scripts/490675-mh-journal-log-tracker",
     "source": "GreasyFork",
     "category": "userscript",

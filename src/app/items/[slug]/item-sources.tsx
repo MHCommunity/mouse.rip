@@ -1,3 +1,4 @@
+import { ListPreview } from '@/components/list-preview';
 import React from 'react';
 import { Link } from '@/components/site-link';
 import { SectionHeading } from '@/components/section-heading';
@@ -48,7 +49,17 @@ function RecipeLink({ recipe }: { recipe: Pick<Recipe, 'type' | 'name'> }) {
   );
 }
 
-function SourceList<T>({ title, rows, render }: { title: string; rows: T[]; render: (row: T) => React.ReactNode }) {
+function SourceList<T>({
+  title,
+  hint,
+  rows,
+  render,
+}: {
+  title: string;
+  hint?: React.ReactNode;
+  rows: T[];
+  render: (row: T) => React.ReactNode;
+}) {
   if (!rows.length) return null;
   const list = (entries: T[]) => (
     <ul className="divide-y divide-(--line)">
@@ -62,28 +73,24 @@ function SourceList<T>({ title, rows, render }: { title: string; rows: T[]; rend
   return (
     <div className="mt-4 rounded-(--radius-panel) border border-(--line) bg-(--panel) px-4 pt-3 text-sm/6">
       <h3 className="font-semibold">{title}</h3>
-      {list(rows.slice(0, 3))}
-      {rows.length > 3 && (
-        <details className="border-t border-(--line)">
-          <summary className="cursor-pointer py-3 font-semibold text-(--plum)">
-            Show {formatNumber(rows.length - 3)} more
-          </summary>
-          {list(rows.slice(3))}
-        </details>
-      )}
+      {hint && <p className="text-(--muted)">{hint}</p>}
+      <ListPreview rows={rows} limit={3} label={title} render={list} />
     </div>
   );
 }
 
 function PotionRows({ rows, type }: { rows: Sources['potionUses']; type?: string }) {
+  const rank = (row: Sources['potionUses'][number]) => (row.title?.name ?? row.title_required) + ' and up';
+  const sharedRank = rows.length > 1 && rows.every((row) => row.title_required === rows[0].title_required);
   return (
     <SourceList
       title="Potion conversions"
+      hint={sharedRank && rank(rows[0])}
       rows={rows}
       render={(row) => (
         <>
-          <span className="text-(--muted)">{row.title?.name ?? row.title_required} and up</span>
-          <span>
+          {!sharedRank && <span className="text-(--muted)">{rank(row)}</span>}
+          <span className={sharedRank ? 'sm:col-span-full' : undefined}>
             {row.potion.type !== type && (
               <>
                 <Link className="source-link" href={itemPath(row.potion.type)}>
@@ -123,9 +130,7 @@ function shopGroups(rows: ShopRow[]) {
     const key = JSON.stringify([row.gold_cost, row.item_costs, row.requirements]);
     groups.set(key, [...(groups.get(key) ?? []), row]);
   }
-  return [...groups.values()]
-    .map((shops) => ({ shops: shops.toSorted((a, b) => a.shop.localeCompare(b.shop)) }))
-    .sort((a, b) => b.shops.length - a.shops.length || a.shops[0].gold_cost - b.shops[0].gold_cost);
+  return [...groups.values()].sort((a, b) => b.length - a.length || a[0].gold_cost - b[0].gold_cost);
 }
 
 function ShopName({ row }: { row: ShopRow }) {
@@ -165,18 +170,58 @@ function ShopPrice({ row }: { row: ShopRow }) {
 
 export function Obtain({
   sources,
-  itemName,
   unlocks,
 }: {
   sources: Sources;
-  itemName: string;
   /** Each recipe's unlock sentence, by recipe type, for the recipes that have one. */
   unlocks: Record<string, UnlockPart[]>;
 }) {
+  const first = sources.recipes[0];
+  const sharedUnlock =
+    sources.recipes.length > 1 &&
+    unlocks[first.type] &&
+    sources.recipes.every((recipe) => JSON.stringify(unlocks[recipe.type]) === JSON.stringify(unlocks[first.type]));
   return (
     <>
       <SourceList
+        title="Recorded shop prices"
+        rows={shopGroups(sources.shops)}
+        render={(shops) => (
+          <>
+            <div>
+              {(shops.length > 3 ? shops.slice(0, 1) : shops).map((row, i) => (
+                <React.Fragment key={row.shop}>
+                  {i > 0 && ', '}
+                  <ShopName row={row} />
+                </React.Fragment>
+              ))}
+            </div>
+            <span>
+              <ShopPrice row={shops[0]} />
+            </span>
+            {shops.length > 3 && (
+              <details className="sm:col-span-full">
+                <summary className="cursor-pointer font-semibold text-(--plum)">
+                  {formatNumber(shops.length - 1)} more shops
+                </summary>
+                <ul className="mt-1 grid gap-x-4 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
+                  {shops
+                    .slice(1)
+                    .sort((a, b) => a.shop.localeCompare(b.shop))
+                    .map((row) => (
+                      <li key={row.shop}>
+                        <ShopName row={row} />
+                      </li>
+                    ))}
+                </ul>
+              </details>
+            )}
+          </>
+        )}
+      />
+      <SourceList
         title="Crafting recipes"
+        hint={sharedUnlock && <UnlockSentence parts={unlocks[first.type]} />}
         rows={sources.recipes}
         render={(recipe) => (
           <>
@@ -185,7 +230,7 @@ export function Obtain({
             </span>
             <span>
               <Parts parts={recipe.ingredients} />
-              {unlocks[recipe.type] && (
+              {!sharedUnlock && unlocks[recipe.type] && (
                 <span className="block text-(--muted)">
                   <UnlockSentence parts={unlocks[recipe.type]} />
                 </span>
@@ -195,60 +240,6 @@ export function Obtain({
         )}
       />
       <PotionRows rows={sources.madeWithPotion} />
-      <SourceList
-        title="Hunter’s Hammer"
-        rows={sources.smashedFrom}
-        render={(item) => (
-          <>
-            <span>
-              Smash{' '}
-              <Link className="source-link" href={itemPath(item.type) + '#uses'}>
-                {item.name}
-              </Link>
-            </span>
-            <span>
-              You get {formatNumber(item.quantity)} × {itemName}. Smashing consumes the {item.name}.
-            </span>
-          </>
-        )}
-      />
-      <SourceList
-        title="Recorded shop prices"
-        rows={shopGroups(sources.shops)}
-        render={(group) => (
-          <>
-            <span>
-              {group.shops.length <= 3 ? (
-                group.shops.map((row, i) => (
-                  <React.Fragment key={row.shop}>
-                    {i > 0 && ', '}
-                    <ShopName row={row} />
-                  </React.Fragment>
-                ))
-              ) : (
-                <details>
-                  <summary className="cursor-pointer font-semibold text-(--plum)">
-                    {formatNumber(group.shops.length)} shops
-                  </summary>
-                  <ul className="mt-1 space-y-1">
-                    {group.shops.map((row) => (
-                      <li key={row.shop}>
-                        <ShopName row={row} />
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-              )}
-            </span>
-            <span>
-              <ShopPrice row={group.shops[0]} />
-            </span>
-          </>
-        )}
-      />
-      {sources.shops.length > 0 && (
-        <p className="mt-2 text-sm text-(--muted)">Stock and prices can change during events.</p>
-      )}
       {sources.store.length > 0 && (
         <>
           <SourceList
@@ -262,7 +253,7 @@ export function Obtain({
             )}
           />
           <p className="mt-2 text-sm text-(--muted)">
-            These paid offers include past and seasonal listings. Check the in-game store for availability.
+            Paid offers include past and seasonal listings. Check availability in-game.
           </p>
         </>
       )}
@@ -292,9 +283,7 @@ export function ItemUses({
   return (
     <section>
       <SectionHeading id="uses">Uses</SectionHeading>
-      {sources.discards && (
-        <p className="mt-3 text-sm">The Hunter’s Hammer discards this item without giving you any parts.</p>
-      )}
+      {sources.discards && <p className="mt-3 text-sm">The Hunter’s Hammer destroys this item and gives no parts.</p>}
       {sources.parts.length > 0 && (
         <div className="mt-4 rounded-(--radius-panel) border border-(--line) bg-(--panel) p-4 text-sm/6">
           <h3 className="font-semibold">Hunter’s Hammer</h3>
@@ -357,5 +346,27 @@ export function ItemUses({
         )}
       />
     </section>
+  );
+}
+
+export function Salvage({ sources, itemName }: { sources: Sources; itemName: string }) {
+  return (
+    <SourceList
+      title="Hunter’s Hammer"
+      rows={sources.smashedFrom}
+      render={(item) => (
+        <>
+          <span>
+            Smash{' '}
+            <Link className="source-link" href={itemPath(item.type) + '#uses'}>
+              {item.name}
+            </Link>
+          </span>
+          <span>
+            {formatNumber(item.quantity)} × {itemName}
+          </span>
+        </>
+      )}
+    />
   );
 }

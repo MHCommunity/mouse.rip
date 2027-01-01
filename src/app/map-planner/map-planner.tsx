@@ -20,29 +20,37 @@ import { mouseImageUrl } from '@/lib/image-urls';
 import { useResultFocus } from '@/lib/use-result-focus';
 import { useClientIndex } from '@/lib/use-client-index';
 import { useDebouncedValue } from '@/lib/use-debounced-value';
+import { HunterTrapFields, useLazyCatalog } from '@/components/hunter-trap-fields';
+import { isCompleteTrap, trapFromQuery, trapToQuery } from '@/lib/hunter-trap';
+import { percent } from '@/lib/catch-rate/percent';
 import {
   GUARANTEED_RATE,
   MIN_HUNTS,
   fewHunts,
   RATE_FLOOR,
-  SORTS,
+  RATE_CAP,
   buildPlan,
   formatHunts,
   formatRate,
   indexMouseNames,
   initialSetups,
   linkedMouseNames,
+  mapHeadings,
   mouseNameKey,
+  plannerCatchRates,
   parseMice,
   plainName,
   suggestMouse,
   rankSetups,
+  type EstimatorIds,
   type Place,
   type Row,
   type Setup,
   type SortKey,
 } from '@/lib/map-plan';
 import { formatCount, formatNumber } from '@/utils';
+import type { PlannerMapGroups } from '@/lib/upstream-map-match';
+import { PlanMapGroups } from './map-groups';
 
 const INITIAL_SETUPS = 20;
 const OTHER_SETUPS_PER_MOUSE = 3;
@@ -52,17 +60,15 @@ const linkClasses = 'font-medium text-pink-700 hover:text-pink-900 dark:text-pin
 
 const loadMap = () => Promise.all([loadMouseIndex(), loadPlannerData()]);
 
-/** The catch rate estimator's ids for the planner's location, cheese, and charm names. */
-export interface EstimatorIds {
-  locations: Record<string, string>;
-  cheeses: Record<string, string>;
-  charms: Record<string, string>;
-  /** "Location|Stage" for a stage the estimator splits by base: the stage it picks and the base to arm. */
-  stages: Record<string, { stage: string; base: string }>;
-}
+export type { EstimatorIds };
 
 /** A catch rate estimator link with this setup's location, stage, cheese, and charm, or none if it can't pick them. */
-export function estimatorHref(ids: EstimatorIds, setup: Pick<Setup, 'location' | 'stage' | 'cheese' | 'charm'>) {
+export function estimatorHref(
+  ids: EstimatorIds,
+  setup: Pick<Setup, 'location' | 'stage' | 'cheese' | 'charm'>,
+  trapQuery = '',
+  target?: string,
+) {
   const location = ids.locations[setup.location];
   const cheese = ids.cheeses[setup.cheese];
   const charm = setup.charm ? ids.charms[setup.charm] : '';
@@ -71,7 +77,9 @@ export function estimatorHref(ids: EstimatorIds, setup: Pick<Setup, 'location' |
   const split = setup.stage ? ids.stages[setup.location + '|' + setup.stage] : undefined;
   if (setup.stage) params.set('stage', split?.stage ?? setup.stage);
   params.set('cheese', cheese);
+  for (const [key, value] of new URLSearchParams(trapQuery)) params.set(key, value);
   if (charm) params.set('charm', charm);
+  if (target) params.set('target', target);
   if (split) {
     params.set('base', split.base);
     params.set('keep', '1');
@@ -79,7 +87,15 @@ export function estimatorHref(ids: EstimatorIds, setup: Pick<Setup, 'location' |
   return '/catch-rate-estimator?' + params;
 }
 
-export function MapPlannerFromUrl({ places, estimator }: { places: Record<string, Place>; estimator: EstimatorIds }) {
+export function MapPlannerFromUrl({
+  places,
+  estimator,
+  mapGroups,
+}: {
+  places: Record<string, Place>;
+  estimator: EstimatorIds;
+  mapGroups?: PlannerMapGroups;
+}) {
   const searchParams = useSearchParams();
   const sort = searchParams.get('sort');
   const initialMice = (searchParams.get('mice') ?? '')
@@ -96,9 +112,11 @@ export function MapPlannerFromUrl({ places, estimator }: { places: Record<string
     <MapPlanner
       places={places}
       estimator={estimator}
+      mapGroups={mapGroups}
       initialMice={initialMice}
       initialOther={initialOther}
       initialSort={sort === 'mice' || sort === 'hunts' ? sort : 'best'}
+      initialTrap={searchParams.get('trap') ?? ''}
       syncUrl
     />
   );
@@ -107,18 +125,24 @@ export function MapPlannerFromUrl({ places, estimator }: { places: Record<string
 export function MapPlanner({
   places,
   estimator,
+  mapGroups = [],
   initialMice = [],
   initialSort = 'best',
   initialOther = [],
+  initialTrap = '',
   syncUrl,
 }: {
   places: Record<string, Place>;
   estimator: EstimatorIds;
+  /** Treasure map groups, to sort the plan's mice the way map solvers do. */
+  mapGroups?: PlannerMapGroups;
   /** Mice from a shared ?mice= link. */
   initialMice?: string[];
   initialSort?: SortKey;
   /** Unrecognized names from the same link. */
   initialOther?: string[];
+  /** The hunter's trap from the same link, as the catch rate estimator's parameters. */
+  initialTrap?: string;
   /** Off for the prerendered fallback, which mustn't rewrite a link it couldn't read. */
   syncUrl: boolean;
 }) {
@@ -138,7 +162,22 @@ export function MapPlanner({
   const [edited, setText] = useState<string>();
   const text = edited ?? linkedText;
   const names = useMemo(() => mice && indexMouseNames(mice), [mice]);
-  const parsed = useMemo(() => names && parseMice(text, names), [text, names]);
+  // A whole map copied from the game has its location headings between the mice.
+  const headings = useMemo(() => mapHeadings(Object.keys(places)), [places]);
+  const parsed = useMemo(() => names && parseMice(text, names, headings), [text, names, headings]);
+
+  const [trapQuery, setTrapQuery] = useState(initialTrap);
+  const trap = useMemo(() => trapFromQuery(trapQuery), [trapQuery]);
+  const [wantsCatalog, setWantsCatalog] = useState(false);
+  const {
+    data: catalog,
+    failed: catalogFailed,
+    retry: retryCatalog,
+  } = useLazyCatalog(wantsCatalog || Boolean(initialTrap));
+  const catchRateFor = useMemo(
+    () => (catalog && isCompleteTrap(trap) ? plannerCatchRates(catalog, estimator, trap) : undefined),
+    [catalog, trap, estimator],
+  );
 
   // Keep links current even if the hunter shares or leaves before the expensive plan has settled.
   useEffect(() => {
@@ -151,8 +190,10 @@ export function MapPlanner({
     else params.delete('other');
     if (sort !== 'best') params.set('sort', sort);
     else params.delete('sort');
+    if (trapQuery) params.set('trap', trapQuery);
+    else params.delete('trap');
     replaceQuery(params);
-  }, [parsed, syncUrl, sort]);
+  }, [parsed, syncUrl, sort, trapQuery]);
 
   const settled = useDebouncedValue(parsed, 200);
   const { matched, unmatched } = (edited === undefined || !text.trim() ? parsed : settled) ?? {
@@ -180,7 +221,10 @@ export function MapPlanner({
     textRef.current?.focus();
   };
 
-  const plan = useMemo(() => (data && matched.length > 0 ? buildPlan(matched, data) : null), [matched, data]);
+  const plan = useMemo(
+    () => (data && matched.length > 0 ? buildPlan(matched, data, catchRateFor) : null),
+    [matched, data, catchRateFor],
+  );
   const ranked = useMemo(() => (plan ? rankSetups(plan.setups, sort) : []), [plan, sort]);
   // Every mouse appears in the first view, even when its only setups rank low.
   const initial = useMemo(() => initialSetups(ranked, INITIAL_SETUPS), [ranked]);
@@ -210,7 +254,7 @@ export function MapPlanner({
           Mice on your map
         </label>
         <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
-          Separate names with commas or line breaks. You can leave off “Mouse”.
+          Separate names with commas or line breaks. “Mouse” is optional.
         </p>
         <Textarea
           ref={textRef}
@@ -269,9 +313,15 @@ export function MapPlanner({
         {/* Always there, so a screen reader hears what the planner made of the list. */}
         <p role="status" className="sr-only">
           {plan
-            ? `${formatNumber(ranked.length)} ${ranked.length === 1 ? 'hunting spot' : 'hunting spots'} for ${matched.length} ${
-                matched.length === 1 ? 'mouse' : 'mice'
-              }.${unmatched.length > 0 ? ` ${unmatched.length} ${unmatched.length === 1 ? "name wasn't" : "names weren't"} recognized.` : ''}`
+            ? [
+                `${formatCount(ranked.length + plan.guaranteed.length + plan.hard.length, 'hunting spot')} for ${formatCount(matched.length, 'mouse', 'mice')}.`,
+                plan.blocked.length &&
+                  `Your trap can't catch ${formatCount(plan.blocked.length, 'mouse', 'mice')} here.`,
+                unmatched.length &&
+                  `${unmatched.length} ${unmatched.length === 1 ? "name wasn't" : "names weren't"} recognized.`,
+              ]
+                .filter(Boolean)
+                .join(' ')
             : ''}
         </p>
 
@@ -301,13 +351,46 @@ export function MapPlanner({
             . Check the spelling on your map.
           </p>
         )}
+
+        <details
+          className={`mt-5 ${HEADLINE_PANEL}`}
+          open={Boolean(initialTrap) || undefined}
+          onToggle={(event) => event.currentTarget.open && setWantsCatalog(true)}
+        >
+          <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-zinc-900 hover:text-pink-700 dark:text-zinc-100 dark:hover:text-pink-300">
+            Count your catch rates{isCompleteTrap(trap) && catalog ? ' (on)' : ''}
+          </summary>
+          <div className="space-y-3 border-t border-zinc-100 px-4 pt-3 pb-4 dark:border-zinc-800">
+            <p className="text-sm text-zinc-600 dark:text-zinc-400">Rank spots by catch chance per hunt.</p>
+            {catalog ? (
+              <>
+                <HunterTrapFields catalog={catalog} trap={trap} onChange={(next) => setTrapQuery(trapToQuery(next))} />
+                {trapQuery && (
+                  <button type="button" className={clsx(linkClasses, 'text-sm')} onClick={() => setTrapQuery('')}>
+                    Stop counting catch rates
+                  </button>
+                )}
+              </>
+            ) : catalogFailed ? (
+              <LoadFailed className="text-sm text-destructive" retry={retryCatalog}>
+                The catch rate data didn't load.
+              </LoadFailed>
+            ) : (
+              <p role="status" className="text-sm text-muted-foreground">
+                Loading catch rate data…
+              </p>
+            )}
+          </div>
+        </details>
       </section>
 
       {plan && (
         <>
           {plan.guaranteed.length > 0 && (
             <section aria-labelledby="guaranteed-heading">
-              <SectionHeading id="guaranteed-heading">Attracted on {GUARANTEED_RATE}% of hunts or more</SectionHeading>
+              <SectionHeading id="guaranteed-heading">
+                Attracted on {GUARANTEED_RATE}% of hunts or more without bonuses
+              </SectionHeading>
               <ul className={`mt-3 divide-y divide-zinc-100 dark:divide-zinc-800 ${HEADLINE_PANEL}`}>
                 {plan.guaranteed.map((entry) => (
                   <li key={entry.mouse.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 text-sm">
@@ -315,22 +398,37 @@ export function MapPlanner({
                     <span className="text-zinc-600 dark:text-zinc-400">
                       <PlaceName row={entry} places={places} />
                     </span>
+                    <ClueLink entry={entry} estimator={estimator} trapQuery={plan.weighted ? trapToQuery(trap) : ''} />
                   </li>
                 ))}
               </ul>
             </section>
           )}
 
-          <section aria-labelledby="setups-heading">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <SectionHeading id="setups-heading">Where to hunt</SectionHeading>
-                <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-                  {ranked.length > 0
-                    ? `${formatNumber(ranked.length)} ${ranked.length === 1 ? 'hunting spot attracts' : 'hunting spots attract'} at least one of your mice at ${RATE_FLOOR}% or more.`
-                    : `No hunting spots to rank. This list covers mice whose best attraction rate is at least ${RATE_FLOOR}% but below ${GUARANTEED_RATE}%.`}
-                </p>
-                {ranked.length > 0 && (
+          {plan.blocked.length > 0 && (
+            <section aria-labelledby="blocked-heading">
+              <SectionHeading id="blocked-heading">Your trap can’t catch these mice here</SectionHeading>
+              <ul className={`mt-3 divide-y divide-zinc-100 dark:divide-zinc-800 ${HEADLINE_PANEL}`}>
+                {plan.blocked.map(({ mouse, advice }) => (
+                  <li key={mouse.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 text-sm">
+                    <MouseName mouse={mouse} />
+                    <span className="text-(--muted)">{advice}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {ranked.length > 0 && (
+            <section aria-labelledby="setups-heading">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <SectionHeading id="setups-heading">Where to hunt</SectionHeading>
+                  <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+                    {plan.weighted
+                      ? 'Chance to catch any listed mouse per hunt with your trap.'
+                      : `${formatCount(ranked.length, 'hunting spot')} ${ranked.length === 1 ? 'attracts' : 'attract'} at least one of your mice on ${RATE_FLOOR}% of hunts or more without bonuses.`}
+                  </p>
                   <details className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
                     <summary className="cursor-pointer text-sm text-zinc-700 hover:text-pink-700 dark:text-zinc-300 dark:hover:text-pink-300">
                       How to read this
@@ -340,70 +438,85 @@ export function MapPlanner({
                         <span className="rounded border border-pink-300 bg-pink-50 px-1 text-pink-900 dark:border-pink-800 dark:bg-pink-950/40 dark:text-pink-100">
                           only here
                         </span>{' '}
-                        marks the only place in this plan for that mouse.
+                        means no other spot in this plan attracts that mouse.
                       </li>
-                      <li>An asterisk means MHCT recorded fewer than {formatNumber(MIN_HUNTS)} hunts.</li>
-                      <li>“Per hunt” is the chance of attracting any of the mice listed for that setup.</li>
-                      <li>The hunt estimate counts each mouse’s first visit, even if it escapes.</li>
+                      {ranked.length > 1 && (
+                        <li>
+                          Best overall adds up {plan.weighted ? 'catch' : 'attraction'} chances per hunt, counting at
+                          most {RATE_CAP}% per mouse.
+                        </li>
+                      )}
+                      <li>An asterisk marks fewer than {formatNumber(MIN_HUNTS)} attractions.</li>
+                      {plan.weighted ? (
+                        <>
+                          <li>The hunt estimate counts each mouse’s first catch.</li>
+                          <li>Mouse odds show the chance of a visit per hunt, then a catch per visit.</li>
+                          <li>Spots without estimates are hidden.</li>
+                        </>
+                      ) : (
+                        <>
+                          <li>“Per hunt” is your chance to attract any listed mouse.</li>
+                          <li>The hunt estimate counts each mouse’s first visit, even if it escapes.</li>
+                        </>
+                      )}
                     </ul>
                   </details>
+                </div>
+                {ranked.length > 1 && (
+                  <label className="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+                    Sort
+                    <NativeSelect value={sort} onChange={(event) => setSort(event.target.value as SortKey)}>
+                      <option value="best">Best overall</option>
+                      <option value="mice">Most mice</option>
+                      <option value="hunts">Quickest to clear</option>
+                    </NativeSelect>
+                  </label>
                 )}
               </div>
-              {ranked.length > 1 && (
-                <label className="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
-                  Sort
-                  <NativeSelect
-                    value={sort}
-                    title={SORTS[sort].title}
-                    onChange={(event) => setSort(event.target.value as SortKey)}
-                  >
-                    {(Object.keys(SORTS) as SortKey[]).map((key) => (
-                      <option key={key} value={key} title={SORTS[key].title}>
-                        {SORTS[key].label}
-                      </option>
-                    ))}
-                  </NativeSelect>
-                </label>
+
+              <ol ref={listRef} className="mt-4 space-y-3">
+                {visible.map((setup) => (
+                  <SetupCard
+                    key={setup.key}
+                    setup={setup}
+                    places={places}
+                    estimator={estimator}
+                    rowsByMouse={plan.rowsByMouse}
+                    trapQuery={plan.weighted ? trapToQuery(trap) : ''}
+                  />
+                ))}
+              </ol>
+
+              {!showAll && ranked.length > initial.length && (
+                <button
+                  type="button"
+                  onClick={(event) => {
+                    // The first view can include extra rows further down the ranking.
+                    if (event.detail === 0) focusNext(ranked.findIndex((setup, i) => setup !== initial[i]));
+                    setShowAll(true);
+                  }}
+                  className={clsx(linkClasses, 'mt-4 text-sm')}
+                >
+                  Show all {formatNumber(ranked.length)} hunting spots
+                </button>
               )}
-            </div>
+            </section>
+          )}
 
-            <ol ref={listRef} className="mt-4 space-y-3">
-              {visible.map((setup) => (
-                <SetupCard
-                  key={setup.key}
-                  setup={setup}
-                  places={places}
-                  estimator={estimator}
-                  rowsByMouse={plan.rowsByMouse}
-                />
-              ))}
-            </ol>
-
-            {!showAll && ranked.length > initial.length && (
-              <button
-                type="button"
-                onClick={(event) => {
-                  // The first view can include extra rows further down the ranking.
-                  if (event.detail === 0) focusNext(ranked.findIndex((setup, i) => setup !== initial[i]));
-                  setShowAll(true);
-                }}
-                className={clsx(linkClasses, 'mt-4 text-sm')}
-              >
-                Show all {formatNumber(ranked.length)} hunting spots
-              </button>
-            )}
-          </section>
+          <PlanMapGroups mice={matched} groups={mapGroups} />
 
           {(plan.hard.length > 0 || plan.noData.length > 0) && (
             <section aria-labelledby="leftover-heading">
-              <SectionHeading id="leftover-heading">Low attraction or missing data</SectionHeading>
+              <SectionHeading id="leftover-heading">Low attraction or limited data</SectionHeading>
               <ul className={`mt-3 divide-y divide-zinc-100 dark:divide-zinc-800 ${HEADLINE_PANEL}`}>
                 {plan.hard.map((entry) => (
                   <li key={entry.mouse.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 text-sm">
                     <MouseName mouse={entry.mouse} />
                     <span className="text-zinc-600 dark:text-zinc-400">
-                      Best rate is {formatRate(entry.rate)} at <PlaceName row={entry} places={places} />
+                      {entry.rate >= GUARANTEED_RATE ? 'Recorded' : `Attracted on ${formatRate(entry.rate)} of hunts`}{' '}
+                      at <PlaceName row={entry} places={places} />
                     </span>
+                    <ClueLink entry={entry} estimator={estimator} trapQuery={plan.weighted ? trapToQuery(trap) : ''} />
                   </li>
                 ))}
                 {plan.noData.map((mouse) => (
@@ -421,6 +534,23 @@ export function MapPlanner({
   );
 }
 
+function ClueLink({
+  entry,
+  estimator,
+  trapQuery,
+}: {
+  entry: Row & { mouse: { type: string; name: string } };
+  estimator: EstimatorIds;
+  trapQuery: string;
+}) {
+  const href = estimatorHref(estimator, entry, trapQuery, entry.mouse.type);
+  return href ? (
+    <Link className={linkClasses} href={href}>
+      Catch rate<span className="sr-only"> for {entry.mouse.name}</span>
+    </Link>
+  ) : null;
+}
+
 function MouseName({ mouse }: { mouse: { name: string; type: string } }) {
   return (
     <Link
@@ -435,7 +565,8 @@ function MouseName({ mouse }: { mouse: { name: string; type: string } }) {
 
 /** "Location (stage) with Cheese", the location linked when it has a page. */
 function PlaceName({ row, places }: { row: Row; places: Record<string, Place> }) {
-  const href = places[row.location]?.href;
+  const place = places[row.location];
+  const href = place?.href;
   return (
     <>
       {href ? (
@@ -443,16 +574,21 @@ function PlaceName({ row, places }: { row: Row; places: Record<string, Place> })
           href={href}
           className="font-medium text-zinc-800 hover:text-pink-700 hover:underline dark:text-zinc-200 dark:hover:text-pink-300"
         >
-          {row.location}
+          {place.event ? locationWithAvailability(row.location) : row.location}
         </Link>
       ) : (
         <span className="font-medium text-zinc-800 dark:text-zinc-200">{locationWithAvailability(row.location)}</span>
       )}
       {row.stage && <> ({row.stage})</>} with {row.cheese}
       {row.charm && <> and {row.charm}</>}
-      {row.hunts !== null && fewHunts(row.hunts) && <> (only {formatCount(row.hunts, 'recorded hunt')})</>}
+      {sampleNote(row.hunts)}
     </>
   );
+}
+
+function sampleNote(hunts: number | null) {
+  if (!hunts) return ' (sample size unknown)';
+  return fewHunts(hunts) ? ` (only ${formatCount(hunts, 'attraction')})` : '';
 }
 
 function SetupCard({
@@ -460,14 +596,23 @@ function SetupCard({
   places,
   estimator,
   rowsByMouse,
+  trapQuery,
 }: {
   setup: Setup;
   places: Record<string, Place>;
   estimator: EstimatorIds;
   rowsByMouse: Map<number, Row[]>;
+  /** The plan counts the hunter's catch rates. */
+  trapQuery: string;
 }) {
   const place = places[setup.location];
-  const catchRates = estimatorHref(estimator, setup);
+  const weighted = Boolean(trapQuery);
+  const catchRates = estimatorHref(
+    estimator,
+    setup,
+    trapQuery,
+    setup.mice.length === 1 ? setup.mice[0].mouse.type : undefined,
+  );
   // Name the stage and the charm only when they differ from this setup's.
   const alternatives = setup.alternatives.map((alt) => {
     const bait = alt.charm && alt.charm !== setup.charm ? `${alt.cheese} and ${alt.charm}` : alt.cheese;
@@ -487,7 +632,7 @@ function SetupCard({
             <h3 className="text-base font-semibold tracking-tight text-zinc-950 dark:text-white">
               {place?.href ? (
                 <Link href={place.href} className="hover:text-pink-700 hover:underline dark:hover:text-pink-300">
-                  {setup.location}
+                  {place.event ? locationWithAvailability(setup.location) : setup.location}
                 </Link>
               ) : (
                 locationWithAvailability(setup.location)
@@ -497,39 +642,56 @@ function SetupCard({
             <p className="text-sm text-zinc-600 tabular-nums dark:text-zinc-400">
               <span
                 className="font-semibold text-zinc-950 dark:text-white"
-                title="Chance of attracting any of these mice in one hunt"
+                title={
+                  weighted
+                    ? 'Chance of catching any of these mice in one hunt with your trap'
+                    : 'Chance of attracting any of these mice in one hunt'
+                }
               >
                 {formatRate(setup.raw)}
               </span>{' '}
               per hunt, {setup.mice.length} {setup.mice.length === 1 ? 'mouse' : 'mice'},{' '}
-              <span title="Average hunts until each of these mice visits at least once, even if it escapes">
+              <span
+                title={
+                  weighted
+                    ? 'Average hunts until you catch each of these mice at least once'
+                    : 'Average hunts until each of these mice visits at least once, even if it escapes'
+                }
+              >
                 {formatHunts(setup.hunts)}
               </span>
             </p>
           </div>
-          <p className="mt-0.5 text-sm text-zinc-700 dark:text-zinc-300">
-            {setup.cheese}
-            {setup.charm && (
-              <>
-                {' '}
-                and <span className="font-medium text-zinc-950 dark:text-white">{setup.charm}</span>
-              </>
-            )}
-            {alternatives.length > 0 && (
-              <span className="text-zinc-600 dark:text-zinc-400">
-                {' '}
-                (or {alternatives.slice(0, 3).join(', ')}
-                {alternatives.length > 3 && `, and ${alternatives.length - 3} more`})
-              </span>
-            )}
-          </p>
-          {catchRates && (
-            <p className="mt-1 text-sm">
-              <Link className="source-link" href={catchRates}>
-                Check your catch rates here
-              </Link>
+          <div className="mt-0.5 flex flex-wrap items-baseline gap-x-3 text-sm text-zinc-700 dark:text-zinc-300">
+            <p>
+              {setup.cheese}
+              {setup.charm && (
+                <>
+                  {' '}
+                  and <span className="font-medium text-zinc-950 dark:text-white">{setup.charm}</span>
+                </>
+              )}
+              <span className="text-(--muted)">{sampleNote(setup.mice[0].hunts)}</span>
+              {alternatives.length > 0 && (
+                <span className="text-zinc-600 dark:text-zinc-400">
+                  {' '}
+                  (or {alternatives.slice(0, 3).join(', ')}
+                  {alternatives.length > 3 && `, and ${alternatives.length - 3} more`})
+                </span>
+              )}
             </p>
-          )}
+            {catchRates && (
+              <Link className="leading-6 source-link" href={catchRates}>
+                Catch rates
+                <span className="sr-only">
+                  {' '}
+                  in {setup.location}
+                  {setup.stage && ` (${setup.stage})`} with {setup.cheese}
+                  {setup.charm && ` and ${setup.charm}`}
+                </span>
+              </Link>
+            )}
+          </div>
         </div>
       </div>
 
@@ -540,7 +702,7 @@ function SetupCard({
             title={[
               entry.onlyHere ? 'The only location in this plan for this mouse' : '',
               entry.hunts !== null && fewHunts(entry.hunts)
-                ? `Only ${formatCount(entry.hunts, 'hunt')} recorded on MHCT`
+                ? `Only ${formatCount(entry.hunts, 'attraction')} recorded`
                 : '',
             ]
               .filter(Boolean)
@@ -559,10 +721,16 @@ function SetupCard({
               {fewHunts(entry.hunts) && (
                 <>
                   <span aria-hidden="true">*</span>
-                  <span className="sr-only"> (few hunts recorded)</span>
+                  <span className="sr-only"> (few attractions recorded)</span>
                 </>
               )}
             </span>
+            {entry.catchRate !== undefined && (
+              <span className="text-xs text-zinc-600 tabular-nums dark:text-zinc-400">
+                <span className="sr-only">, </span>
+                {percent(entry.catchRate * 100)} catch
+              </span>
+            )}
             {entry.onlyHere && <span className="text-xs font-medium">only here</span>}
           </li>
         ))}
@@ -597,7 +765,7 @@ function SetupCard({
                 ) : (
                   <ul className="mt-0.5 space-y-0.5 text-zinc-600 dark:text-zinc-400">
                     {others.map((row) => (
-                      <li key={`${row.location}|${row.stage}|${row.cheese}`}>
+                      <li key={`${row.location}|${row.stage}|${row.cheese}|${row.charm}`}>
                         <span className="tabular-nums">{formatRate(row.rate)}</span> at{' '}
                         <PlaceName row={row} places={places} />
                       </li>

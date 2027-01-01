@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
 import { itemJsonLd, itemSeo, mouseJsonLd, mouseSeo } from '@/lib/entity-seo';
+import { itemDisplayName } from '@/lib/item-classifications';
 import {
   getAllGameItems,
   getAllMice,
@@ -32,7 +33,16 @@ describe('mouse pages', () => {
     expect(glazy).toBeDefined();
     if (!glazy) return;
     const { description } = mouseSeo(glazy, getMouseAttraction(glazy.id));
-    expect(description).toMatch(/^.+ has a \d+\.\d+% attraction rate in .+ with .+\./);
+    expect(description).toMatch(/^.+ accounts for \d+\.\d+% of attractions in .+ with .+\./);
+  });
+
+  test('encounter gates precede minluck in snippets and survive in structured data', () => {
+    const mouse = mice.find((m) => m.type === 'rift_acolyte')!;
+    const model = mouseJsonLd(mouse, getMouseAttraction(mouse.id), mouseSlug(mouse.type));
+    expect(model.description).toMatch(/Absolute Acolyte.*sand/);
+    expect(model.additionalProperty).toContainEqual(
+      expect.objectContaining({ name: 'Encounter requirement', value: expect.stringContaining('sand') }),
+    );
   });
 
   test('a long description is cut at a word, with an ellipsis', () => {
@@ -53,6 +63,18 @@ describe('mouse pages', () => {
 });
 
 describe('item pages', () => {
+  test('a combined drop rate never reads as a rate for the first location', () => {
+    const brie = getAllGameItems().find((item) => item.type === 'brie_cheese')!;
+    const combined = getItemDrops(brie.id).find((row) => row.mouse_slug === 'burglar')!;
+    expect(combined.pooled).toBe(true);
+    const context = { contents: [], drops: [{ ...combined, locations: ['Meadow'] }] };
+    const data = itemJsonLd(brie, context, 'brie-cheese');
+    expect(data.description).toContain('across locations');
+    expect(data.additionalProperty).toContainEqual(
+      expect.objectContaining({ name: 'Best drop rate', value: expect.stringContaining('across locations') }),
+    );
+  });
+
   test('identically named items have distinct search results', () => {
     const titles = new Set<string>();
     const descriptions = new Set<string>();
@@ -82,5 +104,21 @@ describe('item pages', () => {
       if (BROKEN.test(rest)) problems.push(`${item.name}: structured data`);
     }
     expect(problems.slice(0, 10)).toEqual([]);
+  });
+
+  test('titles add their detail in sentence case', () => {
+    const glazy = getAllMice().find((mouse) => mouse.type === 'glazed');
+    expect(glazy && mouseSeo(glazy, getMouseAttraction(glazy.id)).title).toBe(
+      'Glazy Mouse: minluck and attraction rates',
+    );
+    const shouting = /: (?!MouseHunt )\S*[A-Z]/;
+    const loud = getAllGameItems()
+      .map((item) => ({
+        name: itemDisplayName(item),
+        title: itemSeo(item, { contents: getConvertibleContents(item.id), drops: getItemDrops(item.id) }).title,
+      }))
+      .filter(({ name, title }) => shouting.test(title.slice(name.length)))
+      .map(({ title }) => title);
+    expect(loud.slice(0, 10)).toEqual([]);
   });
 });

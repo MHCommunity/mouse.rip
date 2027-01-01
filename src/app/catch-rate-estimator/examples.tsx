@@ -4,7 +4,7 @@ import { SectionHeading } from '@/components/section-heading';
 import { locationMapImageUrl } from '@/lib/image-urls';
 import type { Catalog } from '@/lib/catch-rate/data';
 import type { Setup } from '@/lib/catch-rate/engine';
-import { applyChanges } from '@/lib/catch-rate/options';
+import { applyChanges } from '@/lib/hunt-setup/options';
 import styles from './setup.module.css';
 
 const examples = [
@@ -48,11 +48,6 @@ export function Examples({
   return (
     <div>
       <SectionHeading>{rank ? 'Pick where you’re hunting' : 'Pick a location, weapon, and base'}</SectionHeading>
-      <p className="mt-1 text-sm text-(--muted)">
-        {rank
-          ? 'Try a location and cheese to see the top setups.'
-          : 'Try an example setup, then swap any of its parts.'}
-      </p>
       <div className={styles.places}>
         {examples.map(({ location, stage, cheese, weapon, base }) => {
           const place = catalog.locations.find((entry) => entry.id === location);

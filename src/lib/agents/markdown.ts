@@ -1,5 +1,4 @@
 import type { Mouse } from '@/types';
-import { formatCount } from '@/utils';
 import { itemSlug, mouseSlug } from '../game-data';
 import type { GuideMention } from '../guide-mentions';
 import { itemDisplayName } from '../item-classifications';
@@ -47,15 +46,11 @@ export const unlockText = (parts: UnlockPart[]) =>
  * The on-site guides that link to a page, with the sections that do, as the HTML page lists them. Section links
  * point at the HTML guide, where the heading anchors are.
  */
-export function guideMentionsSection(mentions: GuideMention[], sectionLimit = Infinity) {
+export function guideMentionsSection(mentions: GuideMention[]) {
   return section(
     'Mentioned in guides',
     mentions.map(({ guide, sections }) => {
-      const shown = sections
-        .slice(0, sectionLimit)
-        .map((entry) => link(entry.title, origin + guide.href + '#' + entry.id));
-      if (sections.length > shown.length)
-        shown.push('and ' + formatCount(sections.length - shown.length, 'more section'));
+      const shown = sections.map((entry) => link(entry.title, origin + guide.href + '#' + entry.id));
       return link(guide.name, guide.href) + (shown.length ? ' (' + shown.join(', ') + ')' : '');
     }),
   );

@@ -2,10 +2,11 @@ import React from 'react';
 
 const sources = {
   mhct: { name: 'MHCT', href: 'https://mhct.win' },
-  'mh-tools': { name: 'MH-Tools', href: 'https://github.com/tsitu/MH-Tools' },
+  markethunt: { name: 'Markethunt', href: 'https://markethunt.win' },
+  'mh-tools': { name: 'MH-Tools', href: 'https://tsitu.github.io/MH-Tools/' },
 };
 
-/** A link crediting where a table's data comes from. */
+/** A data credit in the site footer. */
 export function SourceLink({ source }: { source: keyof typeof sources }) {
   const { name, href } = sources[source];
   return (

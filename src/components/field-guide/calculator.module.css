@@ -98,6 +98,7 @@
 }
 .metrics {
   display: flex;
+  row-gap: 0.75rem;
   flex-wrap: wrap;
   background: var(--wash);
   border: 1px solid var(--line);
@@ -110,7 +111,7 @@
   flex-direction: column-reverse;
   justify-content: flex-end;
   align-items: center;
-  flex: 1 1 0;
+  flex: 1 1 6rem;
   min-width: 0;
   padding-inline: 0.45rem;
   text-align: center;

@@ -33,13 +33,6 @@
   font-size: clamp(2.6rem, 6.4vw, 4.5rem);
   line-height: 1;
 }
-.tagline {
-  margin-top: var(--space-3);
-  color: var(--plum);
-  font: var(--weight-heading) clamp(1.25rem, 2.6vw, 1.75rem) / 1.25 var(--font-sans);
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
 .lede {
   max-width: 40rem;
   margin-top: var(--space-6);
@@ -64,15 +57,6 @@
   font-size: var(--size-note);
   line-height: 1.6;
 }
-.fine a,
-.answer a,
-.more a {
-  color: var(--plum);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
 .shot {
   display: block;
   width: 100%;
@@ -108,65 +92,13 @@
   text-wrap: pretty;
 }
 
-.cards {
+.tips {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.5rem), 1fr));
-  gap: var(--space-4);
-  margin-top: var(--space-8);
-}
-.card {
-  padding: var(--space-6);
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-panel);
-  box-shadow: var(--lift);
-}
-.card h3 {
-  font-size: 1.1rem;
-}
-.card p {
-  margin-top: var(--space-2);
-  color: var(--muted);
-  line-height: 1.5;
-}
-.more {
-  margin-top: var(--space-6);
-  color: var(--muted);
-  line-height: 1.6;
-}
-
-.questions {
+  gap: var(--space-3);
   max-width: 46rem;
-  margin-top: var(--space-6);
-  border-top: 1px solid var(--line);
-}
-.questions details {
-  border-bottom: 1px solid var(--line);
-}
-.questions summary {
-  padding: var(--space-4) 0;
-  font-size: 1.1rem;
-  font-weight: 600;
-}
-.questions summary:hover {
-  color: var(--plum);
-}
-.answer {
-  padding-bottom: var(--space-4);
-  color: var(--muted);
-  line-height: 1.6;
-}
-
-.closing {
-  padding: clamp(2rem, 6vw, 4rem) clamp(1.25rem, 5vw, 3rem);
-  background: var(--blush);
-  border: 1px solid var(--plum);
-  border-radius: var(--radius-panel);
-  text-align: center;
-}
-.closing .actions {
-  justify-content: center;
   margin-top: var(--space-4);
+  padding-left: 1.25em;
+  list-style: disc;
 }
 
 @media (prefers-reduced-motion: reduce) {

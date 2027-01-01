@@ -1,4 +1,10 @@
-import { classificationName, classificationLabel, subgroupLabel, subgroupsPresent } from '@/lib/item-classifications';
+import {
+  classificationName,
+  classificationLabel,
+  subgroupLabel,
+  subgroupsPresent,
+  SUBGROUPS,
+} from '@/lib/item-classifications';
 import { DirectoryFilters } from './directory-filters';
 
 export function ItemFilters({
@@ -19,6 +25,11 @@ export function ItemFilters({
   onSub: (value: string | null) => void;
 }) {
   const types = order.filter((key) => key === active || counts[key] > 0);
+  // Keep a selected filter removable, and a lone type selectable if it opens subgroups.
+  const [first] = types;
+  if (!active && types.length < 2 && (!first || counts[first] === 1 || !SUBGROUPS[first])) return null;
+  const groups =
+    active && subCounts ? subgroupsPresent(active, [...Object.keys(subCounts), ...(sub ? [sub] : [])]) : [];
   return (
     <>
       <DirectoryFilters
@@ -30,7 +41,7 @@ export function ItemFilters({
           ...types.map((key) => ({ value: key, label: classificationName(key), count: counts[key] ?? 0 })),
         ]}
       />
-      {active && subCounts && (
+      {active && subCounts && (sub || groups.length > 1) && (
         <DirectoryFilters
           label={classificationName(active) + ' groups'}
           value={sub}
@@ -41,7 +52,7 @@ export function ItemFilters({
               label: 'All ' + classificationLabel(active).toLowerCase(),
               count: Object.values(subCounts).reduce((a, b) => a + b, 0),
             },
-            ...subgroupsPresent(active, [...Object.keys(subCounts), ...(sub ? [sub] : [])]).map((key) => ({
+            ...groups.map((key) => ({
               value: key,
               label: subgroupLabel(active, key),
               count: subCounts[key] ?? 0,

@@ -41,7 +41,7 @@ function Rotation({ timer, now }: { timer: LocationTimer; now: number }) {
           {art && <Image alt="" src={`/images/locations/${art}.png`} width={54} height={54} />}
           <div>
             <h3>{timer.name}</h3>
-            <p>
+            <p data-paired-rank={current.name.includes('/') || undefined}>
               {stageLabel(current)}
               {current.power_type && (
                 <>
@@ -61,7 +61,11 @@ function Rotation({ timer, now }: { timer: LocationTimer; now: number }) {
             <time dateTime={current.ends_at}>({formatLocalTime(current.ends_at)})</time>
           </div>
         </div>
-        {next[0] && <p className={styles.next}>Next: {stageLabel(next[0])}</p>}
+        {next[0] && (
+          <p className={styles.next} data-paired-rank={next[0].name.includes('/') || undefined}>
+            Next: {stageLabel(next[0])}
+          </p>
+        )}
       </Link>
     </li>
   );
@@ -104,7 +108,7 @@ export function RelicTracker() {
   const { state } = useRelicHunter();
   return (
     <Link href="/relic-hunter" className={styles.tracker}>
-      <PageIcon {...relicHunterIcon} />
+      <PageIcon {...relicHunterIcon} className={styles.cardIcon} />
       <div>
         <strong>Relic Hunter</strong>
         {state.status === 'found' ? (

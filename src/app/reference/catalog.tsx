@@ -2,9 +2,8 @@ import 'server-only';
 import { LOCATION_ALIASES } from '@/lib/map-plan';
 import { classificationName } from '@/lib/item-classifications';
 import { springEggs } from '@/lib/spring-eggs';
-import { SourceLink } from '@/components/source-link';
 import { archiveSightings, pastSources } from '@/lib/past-sources';
-import { historicalSources } from '@/lib/item-records';
+import { areaSources, historicalSources } from '@/lib/item-records';
 import { locations, shopLink, getItemSources, partText } from '@/lib/item-sources';
 import { recipes } from '@/lib/item-sources';
 import { getAllMiceGroups, getAllGameItems, getItemDrops, getConvertiblesContaining, mouseSlug } from '@/lib/game-data';
@@ -43,9 +42,9 @@ export function Hammer() {
     .sort((a, b) => a.name.localeCompare(b.name));
   return (
     <>
-      <Directory entries={entries} label="items or parts" by="categories" inlineLinks />
+      <Directory entries={entries} label="items or parts" by="categories" hideGroups />
       <p>
-        <Link href="/reference/crafting">Check what you can craft with the parts</Link>
+        <Link href="/reference/crafting">Craft with these parts</Link>
       </p>
     </>
   );
@@ -74,10 +73,10 @@ export function SpringEggs() {
     .sort((a, b) => a.name.localeCompare(b.name));
   return (
     <>
-      <Directory entries={entries} label="eggs" by="sources" inlineLinks />
+      <Directory entries={entries} label="eggs" by="sources" hideGroups />
       <p>
-        We list locations where hunters found the egg at least five times in one season. We name a mouse only when every
-        catch in the <SourceLink source="mhct" /> records points to it. Requirements can change each spring.
+        Locations need at least five finds in one season. We list a mouse only when every recorded catch points to it.
+        Requirements can change each spring.
       </p>
     </>
   );
@@ -103,7 +102,11 @@ export function craftingRecipes() {
   }
   return recipes.map((recipe) => ({
     ...recipe,
-    ingredients: recipe.ingredients.map((part) => ({ ...part, source: source(part.type) })),
+    ingredients: recipe.ingredients.map((part) => ({
+      ...part,
+      area: areaSources[part.type]?.hint,
+      source: source(part.type),
+    })),
   }));
 }
 
@@ -148,9 +151,7 @@ export function PowerDetails({ type }: { type: PowerType }) {
     <>
       <section>
         <h2>Where to hunt</h2>
-        <p className="my-3">
-          Locations with the most mice that share this top power type. A tie counts for each matching type.
-        </p>
+        <p className="my-3">Ranked by the number of mice weakest to this type, including ties.</p>
         <div className={styles.grid}>
           {places.slice(0, 6).map((place) => (
             <Link href={place.href!} className={styles.tile} key={place.id}>
@@ -190,9 +191,7 @@ export function Currencies() {
       entries={entries.slice(0, PAGE_SIZE).map((entry) => ({
         ...entry,
         links: undefined,
-        linksAt: entry.href
-          ? { href: entry.href + '#uses', name: `See the trades on the ${entry.name} page` }
-          : undefined,
+        linksAt: entry.href ? { href: entry.href + '#uses', name: `Trades for ${entry.name}` } : undefined,
       }))}
       rest={{ file: 'reference-currencies.json', total: entries.length }}
     />

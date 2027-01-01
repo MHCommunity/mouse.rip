@@ -10,5 +10,6 @@ export const TYPE_ART: Record<string, string> = {
   collectible: 'snow_globe_collectible',
   stat: 'floating_trap_upgrade_stat_item',
   map_piece: 'king_desert_letter_map_piece',
+  adventure: 'catch_acolyte_adv',
   skin: 'horrific_pumpkin_mouse_trap_skin',
 };

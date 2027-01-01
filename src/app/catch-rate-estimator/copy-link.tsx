@@ -2,7 +2,7 @@ import { Input } from '@/components/ui/input';
 import { LinkIcon } from '@heroicons/react/20/solid';
 import { useState } from 'react';
 
-import { ESTIMATOR_SHARE_PATH } from '@/lib/catch-rate/options';
+import { ESTIMATOR_SHARE_PATH } from '@/lib/hunt-setup/options';
 
 export function CopyLink({ query, label = 'Copy setup link' }: { query: string; label?: string }) {
   const [status, setStatus] = useState('');

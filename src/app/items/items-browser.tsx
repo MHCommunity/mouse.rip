@@ -2,7 +2,7 @@
 
 import { replaceQuery } from '@/lib/replace-query';
 
-import { HEADLINE_PANEL } from '@/components/panel';
+import { ChevronRightIcon } from '@heroicons/react/20/solid';
 import { buttonVariants } from '@/components/ui/button';
 import { LoadFailed } from '@/components/load-failed';
 import { useClientIndex } from '@/lib/use-client-index';
@@ -10,13 +10,13 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import { Link } from '@/components/site-link';
 import { useSearchParams } from 'next/navigation';
+import { itemAliases } from '@/lib/item-abbreviations';
 import { compareCheeseOrder } from '@/lib/cheese-order';
 import { compactSearchText, hasSearchWords, searchWords } from '@/lib/normalize-search-text';
 import { ItemFilters } from '@/components/field-guide/item-filters';
 import { SearchField } from '@/components/field-guide/search-field';
 import { loadItemIndex, type IndexedItem } from '@/lib/client-index';
 import {
-  CLASSIFICATION_DESCRIPTIONS,
   OTHER_SUBGROUP,
   SUBGROUPS,
   classificationLabel,
@@ -30,15 +30,11 @@ import { ResultIcon } from './result-icon';
 import { TYPE_ART } from './type-art';
 import { GameImage } from '@/components/game-image';
 import { itemImageUrl } from '@/lib/image-urls';
-import { useResultFocus } from '@/lib/use-result-focus';
-import { useRememberedCount } from '@/lib/use-remembered-count';
+import { useDirectoryResults } from '@/components/field-guide/directory-results';
 import { useDebouncedValue } from '@/lib/use-debounced-value';
-import { formatNumber } from '@/utils';
+import { formatCount, formatNumber } from '@/utils';
 import { SectionHeading } from '@/components/section-heading';
 import { checkboxClasses } from '@/components/ui/checkbox-classes';
-
-/** The mice browser's cap too: past this, rows render on request. */
-const ROW_LIMIT = 400;
 
 const emptyActionClasses =
   'rounded-full bg-white px-3 py-1 text-sm font-medium text-pink-700 ring-1 ring-zinc-200 hover:ring-pink-300 dark:bg-zinc-900 dark:text-pink-300 dark:ring-zinc-700';
@@ -96,16 +92,17 @@ export function ItemsBrowser({
   // A sub-group of the chosen type, for the types the game splits up.
   const [sub, setSub] = useState<string | null>(initial.sub);
   const subgroups = active ? SUBGROUPS[active] : undefined;
+  const searchRef = useRef<HTMLInputElement>(null);
   const chooseType = (key: string | null) => {
     setActive(key);
     setSub(null);
+    if (!key) searchRef.current?.focus();
   };
 
   // Reflect the active filters back into the URL so the view stays shareable.
   // replaceState feeds back into useSearchParams, so remember what we wrote to
   // tell our own edits apart from a real navigation.
   // Save filters before opening a result, so a quick visit and Back restores the same list.
-  const searchRef = useRef<HTMLInputElement>(null);
   const written = useRef(search);
   useEffect(() => {
     if (!syncUrl) return;
@@ -152,70 +149,79 @@ export function ItemsBrowser({
   const sortedItems = useMemo(
     () =>
       items
-        ?.map((item) => ({ item, searchName: compactSearchText(itemDisplayName(item)) }))
+        ?.map((item) => ({
+          item,
+          searchName: compactSearchText(itemDisplayName(item)),
+          aliases: itemAliases(item.type, item.name),
+        }))
         .sort((a, b) => a.item.name.localeCompare(b.item.name)) ?? [],
     [items],
   );
 
   // The list and type counts must agree, including searches for symbols like "+".
+  const exact = compactSearchText(debouncedQuery);
   const matchingItems = useMemo(() => {
     const raw = debouncedQuery.trim();
     const words = searchWords(raw);
-    return sortedItems.filter(({ item, searchName }) => {
+    return sortedItems.filter(({ item, searchName, aliases }) => {
       if (tradableOnly && !item.tradable) return false;
       if (tag && !item.tags?.includes(tag)) return false;
-      return !raw || (words.length ? hasSearchWords(searchName, words) : itemDisplayName(item).includes(raw));
+      return (
+        !raw ||
+        aliases.includes(exact) ||
+        (words.length ? hasSearchWords(searchName, words) : itemDisplayName(item).includes(raw))
+      );
     });
-  }, [sortedItems, debouncedQuery, tradableOnly, tag]);
+  }, [sortedItems, debouncedQuery, exact, tradableOnly, tag]);
 
   // Sections are types, or a split type's sub-groups once that type is chosen.
   const { grouped, subCounts } = useMemo(() => {
     const map = new Map<string, IndexedItem[]>();
     const perSub: Record<string, number> = {};
-    for (const { item } of matchingItems) {
+    const priority = new Map<IndexedItem, number>();
+    for (const { item, searchName, aliases } of matchingItems) {
       if (active && item.classification !== active) continue;
       const group = subgroups ? (itemSubgroup(item) ?? '') : item.classification;
       if (subgroups) perSub[group] = (perSub[group] ?? 0) + 1;
       if (sub && group !== sub) continue;
       const list = map.get(group) ?? [];
+      if (exact && searchName === exact) priority.set(item, 2);
+      else if (aliases.includes(exact)) priority.set(item, 1);
       list.push(item);
       map.set(group, list);
     }
     map.get('bait')?.sort((a, b) => compareCheeseOrder(a.name, b.name));
     const order = active && subgroups ? subgroupsPresent(active, map.keys()) : classificationOrder;
+    const grouped = order.filter((key) => map.has(key)).map((key) => [key, map.get(key)!] as const);
+    if (priority.size) {
+      const first = (a: IndexedItem, b: IndexedItem) => (priority.get(b) ?? 0) - (priority.get(a) ?? 0);
+      for (const [, items] of grouped) items.sort(first);
+      grouped.sort((a, b) => first(a[1][0], b[1][0]));
+    }
     return {
-      grouped: order.filter((key) => map.has(key)).map((key) => [key, map.get(key)!] as const),
+      grouped,
       subCounts: perSub,
     };
-  }, [matchingItems, active, subgroups, sub, classificationOrder]);
+  }, [matchingItems, exact, active, subgroups, sub, classificationOrder]);
   const sectionName = (key: string) => (active && subgroups ? subgroupLabel(active, key) : classificationName(key));
 
   const total = grouped.reduce((sum, [, list]) => sum + list.length, 0);
 
   // What each type chip would show if picked: every filter except the type itself.
   const chipCounts = useMemo(() => {
-    if (!items) return counts;
     const out: Record<string, number> = {};
     for (const { item } of matchingItems) {
       out[item.classification] = (out[item.classification] ?? 0) + 1;
     }
     return out;
-  }, [items, counts, matchingItems]);
+  }, [matchingItems]);
 
-  // Broad filters can match thousands of items. Remember the expanded count for Back,
-  // but start each new filter at ROW_LIMIT.
   const filterKey = [debouncedQuery.trim(), active, sub, tradableOnly, tag].join('|');
-  const [limit, setLimit] = useRememberedCount(
+  const { limit, listRef, showAll } = useDirectoryResults<HTMLDivElement>(
     syncUrl ? `items|${filterKey}` : null,
-    ROW_LIMIT,
+    total,
     !filtering || items !== null,
   );
-  const { listRef, focusNext } = useResultFocus<HTMLDivElement>(limit);
-  const [lastFilterKey, setLastFilterKey] = useState(filterKey);
-  if (filterKey !== lastFilterKey) {
-    setLastFilterKey(filterKey);
-    setLimit(ROW_LIMIT);
-  }
   const visible = useMemo(() => {
     let budget = limit;
     const out = [];
@@ -228,27 +234,56 @@ export function ItemsBrowser({
     return out;
   }, [grouped, limit]);
 
-  // Types with a description get a card; the rest are rare enough for a line of links.
-  const mainTypes = classificationOrder.filter((key) => CLASSIFICATION_DESCRIPTIONS[key]);
-  const otherTypes = classificationOrder.filter((key) => !CLASSIFICATION_DESCRIPTIONS[key]);
+  const itemCount = Object.values(counts).reduce((a, b) => a + b, 0);
+  const featured = ['weapon', 'base', 'bait', 'trinket'];
+  const mainTypes = classificationOrder.filter((key) => TYPE_ART[key] && !featured.includes(key));
+  const otherTypes = classificationOrder.filter((key) => !TYPE_ART[key]);
+
+  const typeLink = (key: string, tile: boolean) => (
+    <Link
+      key={key}
+      href={`/items/type/${key}`}
+      className={
+        tile
+          ? 'flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-xl border border-(--line) bg-(--panel) px-2 py-3 text-center font-semibold text-(--heading) shadow-(--lift) hover:border-(--plum) hover:bg-(--blush) hover:text-(--plum) sm:flex-col sm:p-5'
+          : 'flex items-center gap-3 border-b border-(--line) py-3 font-medium wrap-anywhere text-(--heading) hover:text-(--plum)'
+      }
+    >
+      <GameImage
+        src={itemImageUrl(TYPE_ART[key])}
+        className={tile ? 'size-10 object-contain sm:mb-2 sm:size-16' : 'size-9 object-contain'}
+      />
+      <span className={tile ? 'text-sm wrap-anywhere sm:text-base' : 'contents'}>
+        {classificationLabel(key)}
+        <span className={`text-xs font-normal text-(--muted) tabular-nums ${tile ? 'block' : 'ml-auto'}`}>
+          {formatNumber(counts[key])}
+        </span>
+      </span>
+      {!tile && <ChevronRightIcon className="size-4 text-(--muted)" aria-hidden="true" />}
+    </Link>
+  );
 
   return (
-    <div>
-      <SearchField
-        ref={searchRef}
-        type="text"
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-        placeholder="Search items by name"
-        aria-label="Search items by name"
-      >
-        {/* Always there, so a screen reader hears the count change as the filters do. */}
-        <span role="status" className="shrink-0 text-xs text-zinc-600 tabular-nums dark:text-zinc-400">
-          {filtering && items && `${formatNumber(total)} of ${formatNumber(items.length)} items`}
-        </span>
-      </SearchField>
+    <div className="@container">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <SearchField
+          className="relative grow basis-64 @max-[16rem]:mb-6"
+          ref={searchRef}
+          type="text"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Search items by name"
+          aria-label="Search items by name"
+        >
+          {/* Always there, so a screen reader hears the count change as the filters do. */}
+          <span
+            role="status"
+            className="shrink-0 text-xs text-zinc-600 tabular-nums @max-[16rem]:absolute @max-[16rem]:top-full @max-[16rem]:left-0 @max-[16rem]:mt-1 dark:text-zinc-400"
+          >
+            {filtering ? items && formatCount(total, 'item') : formatCount(itemCount, 'item')}
+          </span>
+        </SearchField>
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
         <label className="flex min-h-9 shrink-0 cursor-pointer items-center gap-2 py-1 text-sm text-zinc-600 dark:text-zinc-300">
           <input
             type="checkbox"
@@ -258,30 +293,29 @@ export function ItemsBrowser({
           />
           Tradable only
         </label>
-        {filtering && (
-          <button
-            type="button"
-            onClick={() => {
-              chooseType(null);
-              setQuery('');
-              setTradableOnly(false);
-              setTag(null);
-              searchRef.current?.focus();
-            }}
-            className="min-h-9 px-1 text-sm font-medium text-(--plum) underline underline-offset-2"
-          >
-            Clear filters
-          </button>
-        )}
       </div>
       {filtering && (
-        <div className="mt-4">
+        <button
+          type="button"
+          onClick={() => {
+            chooseType(null);
+            setQuery('');
+            setTradableOnly(false);
+            setTag(null);
+          }}
+          className="min-h-9 px-1 text-sm font-medium text-(--plum) underline underline-offset-2"
+        >
+          Clear filters
+        </button>
+      )}
+      {filtering && items && (
+        <div className="mt-4 empty:hidden">
           <ItemFilters
             order={classificationOrder}
             counts={chipCounts}
             active={active}
             onType={chooseType}
-            subCounts={subgroups && items ? subCounts : undefined}
+            subCounts={subgroups ? subCounts : undefined}
             sub={sub}
             onSub={setSub}
           />
@@ -303,39 +337,12 @@ export function ItemsBrowser({
       )}
 
       {!filtering ? (
-        <div className="mt-8">
-          <SectionHeading>Browse by type</SectionHeading>
-          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {mainTypes.map((key) => (
-              <Link
-                key={key}
-                href={`/items/type/${key}`}
-                className={`group flex flex-col p-4 text-left transition hover:-translate-y-0.5 hover:shadow-md hover:ring-pink-300 motion-reduce:transform-none dark:hover:ring-pink-800 ${HEADLINE_PANEL}`}
-              >
-                <span className="flex items-start gap-3">
-                  {TYPE_ART[key] && (
-                    <GameImage
-                      src={itemImageUrl(TYPE_ART[key])}
-                      className="size-11 shrink-0 rounded-xl bg-zinc-50 object-contain p-1 ring-1 ring-zinc-100 dark:bg-zinc-800 dark:ring-zinc-700"
-                    />
-                  )}
-                  <span className="min-w-0 flex-1">
-                    <span className="flex w-full items-baseline justify-between gap-2">
-                      <span className="font-semibold tracking-tight text-zinc-900 transition-colors group-hover:text-pink-700 dark:text-white dark:group-hover:text-pink-300">
-                        {classificationName(key)}
-                      </span>
-                      <span className="shrink-0 text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
-                        {formatNumber(counts[key] ?? 0)}
-                      </span>
-                    </span>
-                    <span className="mt-1 line-clamp-2 block text-sm text-pretty text-zinc-500 dark:text-zinc-400">
-                      {CLASSIFICATION_DESCRIPTIONS[key]}
-                    </span>
-                  </span>
-                </span>
-              </Link>
-            ))}
+        <div className="mt-6">
+          <div className="grid grid-cols-1 gap-3 @min-[16rem]:grid-cols-2 @min-[36rem]:grid-cols-4">
+            {featured.map((key) => typeLink(key, true))}
           </div>
+          <SectionHeading className="mt-7">Browse by type</SectionHeading>
+          <div className="mt-2 grid gap-x-8 sm:grid-cols-2">{mainTypes.map((key) => typeLink(key, false))}</div>
           {otherTypes.length > 0 && (
             <div className="mt-6">
               <h3 className="text-sm font-semibold text-zinc-900 dark:text-white">Other types</h3>
@@ -346,7 +353,7 @@ export function ItemsBrowser({
                       href={`/items/type/${key}`}
                       className="text-zinc-700 hover:text-pink-700 hover:underline dark:text-zinc-300 dark:hover:text-pink-300"
                     >
-                      {classificationName(key)}
+                      {classificationLabel(key)}
                     </Link>
                     <span className="ml-1.5 text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
                       {formatNumber(counts[key] ?? 0)}
@@ -383,14 +390,7 @@ export function ItemsBrowser({
 
           {/* The search may match items of another type; offer the way there first. */}
           {active && Object.entries(chipCounts).some(([key, count]) => key !== active && count > 0) && (
-            <button
-              type="button"
-              onClick={() => {
-                chooseType(null);
-                searchRef.current?.focus();
-              }}
-              className={emptyActionClasses + ' mt-3'}
-            >
+            <button type="button" onClick={() => chooseType(null)} className={emptyActionClasses + ' mt-3'}>
               Search every type
             </button>
           )}
@@ -401,9 +401,11 @@ export function ItemsBrowser({
             <section key={key}>
               <h2 className="text-sm font-semibold tracking-tight text-zinc-900 dark:text-white">
                 {sectionName(key)}
-                <span className="ml-2 text-xs font-normal text-zinc-500 tabular-nums dark:text-zinc-400">
-                  {formatNumber(list.length)}
-                </span>
+                {grouped.length > 1 && (
+                  <span className="ml-2 text-xs font-normal text-zinc-500 tabular-nums dark:text-zinc-400">
+                    {formatNumber(list.length)}
+                  </span>
+                )}
               </h2>
               <ul className="mt-3 columns-2 gap-x-6 sm:columns-3 lg:columns-4">
                 {shown.map((item) => {
@@ -425,21 +427,7 @@ export function ItemsBrowser({
               </ul>
             </section>
           ))}
-          {total > limit && (
-            <p className="text-sm text-zinc-500 dark:text-zinc-400">
-              Showing the first {formatNumber(limit)} of {formatNumber(total)}.{' '}
-              <button
-                type="button"
-                onClick={(event) => {
-                  if (event.detail === 0) focusNext();
-                  setLimit(total);
-                }}
-                className="font-medium text-pink-700 hover:text-pink-900 dark:text-pink-300 dark:hover:text-pink-200"
-              >
-                Show all
-              </button>
-            </p>
-          )}
+          {showAll}
         </div>
       )}
     </div>

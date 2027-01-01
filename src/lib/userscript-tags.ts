@@ -6,19 +6,12 @@ const TAG_NAMES: Record<string, string> = {
   event: 'Events',
   calculator: 'Calculators',
   seh: 'Spring Egg Hunt',
-  gwh: 'Great Winter Hunt',
   maps: 'Maps',
-  hunting: 'Hunting',
-  items: 'Items',
-  marketplace: 'Marketplace',
-  wisdom: 'Wisdom',
-  travel: 'Travel',
-  halloween: 'Halloween',
-  journal: 'Journal',
+  gwh: 'Great Winter Hunt',
   fun: 'Just for fun',
 };
 
-/** One line on what a tag's scripts do, shown at the top of its page. */
+/** Search descriptions for tags with a directory page. */
 const TAG_DESCRIPTIONS: Record<string, string> = {
   ui: 'Add shortcuts for travel, gifts, and trading.',
   location: 'Find calculators and display changes for a specific area. Its location page lists them too.',
@@ -26,16 +19,7 @@ const TAG_DESCRIPTIONS: Record<string, string> = {
   event: 'Get help with seasonal puzzles or count your event loot.',
   calculator: 'Compare islands, track Warpath waves, or simulate a Valour Rift run.',
   seh: 'Get help with Eggsweeper and count the loot in your hunting log.',
-  gwh: 'Get help with Snowball Showdown boards.',
   maps: 'Color-code mice by group or return tradable rewards from a chest.',
-  hunting: 'Check minlucks and catch rates from Camp.',
-  items: 'See price charts for items on the Marketplace.',
-  marketplace: 'Check price history before buying or selling.',
-  wisdom: 'Track your wisdom and estimate when you’ll rank up.',
-  travel: 'Jump between hunting locations in the Living Garden.',
-  halloween: 'Brew Evil Extract instantly.',
-  journal: 'Blur names in journal entries before sharing a screenshot.',
-  fun: 'Give your trap the look of another trap or skin you own.',
 };
 
 export function userscriptTagDescription(tag: string): string | undefined {

@@ -6,6 +6,7 @@ import { ScrollTable } from '@/components/scroll-table';
 import { SectionHeading } from '@/components/section-heading';
 import { Table, TableBody, TableHeader } from '@/components/ui/table';
 import { formatAttractionRate } from '@/lib/attraction';
+import { isOpenNow } from '@/lib/event-locations';
 import { mouseSlug } from '@/lib/game-data';
 import type { AttractedMouse, AttractionSpot } from '@/lib/item-attraction';
 import { formatCount, formatNumber } from '@/utils';
@@ -14,7 +15,7 @@ import { formatCount, formatNumber } from '@/utils';
 export const ATTRACTED_LIMIT = 30;
 
 /** A sample's hunt count, or a dash when the source doesn't give one. */
-const sampleText = (spot: AttractionSpot) => (spot.sample ? formatCount(spot.sample, 'hunt') : 'No count');
+const sampleText = (spot: AttractionSpot) => (spot.sample ? formatCount(spot.sample, 'attraction') : 'No count');
 
 /** The rate without the charm: the same setup sampled without it, where it was. */
 function withoutText(spot: AttractionSpot) {
@@ -27,6 +28,7 @@ function SpotPlace({ spot, showCheese }: { spot: AttractionSpot; showCheese: boo
   return (
     <>
       <LocationCell location={spot.locationName} stage={spot.stage} />
+      {!isOpenNow(spot.locationName) && <span className="cell-sub">Event area closed at last update</span>}
       {showCheese ? (
         <span className="cell-sub">
           with <CheeseCell cheese={spot.cheeseName} />
@@ -61,7 +63,7 @@ function OtherSpots({ mouse, spots, showCheese }: { mouse: string; spots: Attrac
         {spots.length > shown.length && (
           <li>
             <Link href={`/mice/${mouseSlug(mouse)}#attraction`} className="text-xs link-dotted">
-              See the rest on the mouse page
+              More hunting spots
             </Link>
           </li>
         )}
@@ -99,62 +101,60 @@ export function AttractedMice({
           <Table>
             <TableHeader className="text-left text-xs text-muted-foreground">
               <tr>
-                <th scope="col" className="px-3 py-2 font-medium sm:px-4">
+                <th scope="col" className="p-2 font-medium sm:px-4">
                   Mouse
                 </th>
-                <th scope="col" className="px-3 py-2 font-medium sm:px-4">
+                <th scope="col" className="p-2 font-medium sm:px-4">
                   Location
                 </th>
-                <th scope="col" className="px-3 py-2 text-right font-medium sm:px-4">
-                  Rate
+                <th scope="col" className="p-2 text-right font-medium sm:px-4">
+                  Share of attractions
                 </th>
                 {charm && (
-                  <th scope="col" className="hidden px-3 py-2 text-right font-medium sm:table-cell sm:px-4">
+                  <th scope="col" className="hidden p-2 text-right font-medium sm:table-cell sm:px-4">
                     Without the charm
                   </th>
                 )}
-                <th scope="col" className="hidden px-3 py-2 text-right font-medium sm:table-cell sm:px-4">
+                <th scope="col" className="hidden p-2 text-right font-medium sm:table-cell sm:px-4">
                   Sample
-                </th>
-                <th scope="col" className="px-3 py-2 font-medium sm:px-4">
-                  Catch rate
                 </th>
               </tr>
             </TableHeader>
             <TableBody className="divide-y divide-border">
               {mice.map(({ type, name, spots: [best, ...others], href }) => (
                 <tr key={type}>
-                  <td className="px-3 py-2 align-top sm:px-4">
-                    <Link href={'/mice/' + mouseSlug(type)} className="row-link">
+                  <td className="min-w-20 p-2 align-top wrap-anywhere sm:px-4">
+                    <Link href={'/mice/' + mouseSlug(type)} className="block min-h-6 w-fit py-0.5 row-link">
                       {name}
                     </Link>
+                    {href && (
+                      <Link href={href} className="block w-fit py-1 text-xs link-dotted">
+                        Catch rate
+                        <span className="sr-only">
+                          {' '}
+                          for {name} with {itemName}
+                        </span>
+                      </Link>
+                    )}
                   </td>
-                  <td className="px-3 py-2 align-top sm:px-4">
+                  <td className="min-w-20 p-2 align-top wrap-anywhere sm:px-4">
                     <SpotPlace spot={best} showCheese={charm} />
                     <OtherSpots mouse={type} spots={others} showCheese={charm} />
                   </td>
-                  <td className="px-3 py-2 cell-figure sm:px-4">
+                  <td className="p-2 cell-figure sm:px-4">
                     {formatAttractionRate(best.rate)}
+                    {best.sampleCharmName && !best.charm && (
+                      <small className="block text-(--muted)">Inferred from charm hunts</small>
+                    )}
                     {/* On phones the Without and Sample columns are hidden, so they ride under the rate. */}
                     {charm && best.withoutCharm !== undefined && (
-                      <span className="cell-note whitespace-nowrap">Without it: {withoutText(best).toLowerCase()}</span>
+                      <span className="cell-note">Without it: {withoutText(best).toLowerCase()}</span>
                     )}
-                    <span className="cell-note whitespace-nowrap">{sampleText(best)}</span>
+                    <span className="cell-note">{sampleText(best)}</span>
                   </td>
                   {charm && <td className="cell-extra">{withoutText(best)}</td>}
                   <td className="cell-extra">
                     {best.sample ? formatNumber(best.sample) : <span title="Hunt count unavailable">—</span>}
-                  </td>
-                  <td className="px-3 py-2 align-top sm:px-4">
-                    {href && (
-                      <Link href={href} className="whitespace-nowrap link-dotted">
-                        Check
-                        <span className="sr-only">
-                          {' '}
-                          your catch rate for {name} with {itemName}
-                        </span>
-                      </Link>
-                    )}
                   </td>
                 </tr>
               ))}
@@ -164,7 +164,7 @@ export function AttractedMice({
       </div>
       {total > mice.length && (
         <p className="mt-2 px-1 text-sm text-zinc-600 dark:text-zinc-400">
-          Showing the top {formatNumber(mice.length)} of {formatNumber(total)} mice.
+          Top {formatNumber(mice.length)} of {formatNumber(total)} mice
         </p>
       )}
     </section>

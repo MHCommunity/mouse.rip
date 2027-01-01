@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useSyncExternalStore } from 'react';
-import { setupFromParams, setupToParams } from './catch-rate/options';
+import { setupFromParams, setupToParams } from './hunt-setup/options';
 import type { Setup } from './catch-rate/engine';
 
 export type Shortcut = { name: string; href: string };

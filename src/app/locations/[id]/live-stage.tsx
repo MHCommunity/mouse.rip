@@ -94,8 +94,19 @@ export function LiveStageNote({ stages }: { stages: string[] }) {
   if (!live || !stages.some((stage) => stage !== live)) return null;
   return (
     <p className="mt-2 text-sm text-zinc-700 dark:text-zinc-300">
-      <span className="font-medium text-zinc-900 dark:text-white">{live}</span> is running now. Grayed-out mice show
-      attraction rates for a different stage.
+      <span className="font-medium text-zinc-900 dark:text-white">{live}</span> is running now. Gray portraits mark
+      rates from other stages.
     </p>
+  );
+}
+
+/** "Running now" beside a stage group's heading, once the timer shows one of its stages is running. */
+export function LiveStageTag({ stages }: { stages: string[] }) {
+  const live = useContext(LiveStageContext);
+  if (!live || !stages.includes(live)) return null;
+  return (
+    <span className="inline-flex rounded-md bg-(--blush) px-1.5 py-0.5 text-xs font-medium text-(--plum)">
+      Running now
+    </span>
   );
 }

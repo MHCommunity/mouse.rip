@@ -6,7 +6,7 @@
 4. Craft [Dragonvine Cheese](/items/dragonvine-cheese) and hunt it with Draconic to raise both sides at once.
 5. At 100% wind and 100% rain, [Ful'Mina the Mountain Queen](/mice/ful-mina-mountain-queen) is the only mouse. Hunt her for [Dragon Scales](/items/dragon-scale-crafting-item).
 
-The [Moussu Picchu calculator](/moussu-picchu-calculator) plans a whole run from your traps: how many hunts, potions, vines, and Dragonvine Cheese it takes to reach the top and collect the scales you want.
+The [Moussu Picchu calculator](/moussu-picchu-calculator) estimates the hunts, potions, vines, and Dragonvine Cheese your traps need to reach your Dragon Scale target.
 
 ## Getting in
 
@@ -16,7 +16,7 @@ To enter [Moussu Picchu](/locations/moussu-picchu), you need the Grand Duke or G
 - [Climbing Boots of Fealty](/items/moussu-picchu-fealty-stat-item), from the [Paladin Weapon Master](/mice/manaforge-weapon-master)
 - [Climbing Vine of Scholars](/items/moussu-picchu-scholar-stat-item), from the [Soul Binder](/mice/soul-binder)
 
-Take all three and 50,000 gold to the [Labyrinth](/locations/labyrinth) or Zokor cartographer for the route. After that you can travel to and from Moussu Picchu whenever you like.
+Take all three and 50,000 gold to the [Labyrinth](/locations/labyrinth) or Zokor cartographer for the route.
 
 ## How the weather works
 
@@ -42,15 +42,13 @@ How intensity moves, per hunt:
 - A miss lowers both sides by 2%. The bosses cost more: missing the [Wind Warrior](/mice/wind-warrior) takes 10% off wind, missing the [Rainmancer](/mice/rainmancer) takes 10% off rain, and missing Ful'Mina takes 15% off both.
 - A hunt that attracts nothing lowers both sides by 3%.
 
-So the side you aren't raising falls 2% or 3% every hunt.
-
 At 3% a catch, Low takes 12 catches, Medium 15 more, and High another 7, so a climb from 0% to 100% with no misses is 34 catches. Every miss lowers the side again, and the mice get harder to catch as you go up, so plan on more.
 
 The Fire Bowl in the middle of the HUD stops intensity from falling while it's lit. It uses one [Fire Bowl Fuel](/items/tiki-fuel-stat-item) per hunt. Fuel drops from the [Homeopathic Apothecary](/mice/homeopathic-apothecary) (every catch), the [Windy Farmer](/mice/wind-harvester), the [Cloud Collector](/mice/cloud-collector), the Wind Warrior, and the Rainmancer, and the General Store sells it for 800 gold and 4 Dragon Scales each. It's also tradable on the Marketplace. Use it to hold one side at 100% while you raise the other, or to protect your climb on Dragonvine.
 
 With Dragonvine armed, the lower of the two weather meters sets the Storm Dragon level. If wind is at 100% and rain is Low, you only see the Low dragons.
 
-> Each meter on the HUD shows its percentage and level, with an arrow for whether a catch on the cheese you have armed will raise or lower it.
+> Each meter shows its percentage and level. The arrow shows how a catch with your current cheese affects it.
 
 ## The mice
 
@@ -139,7 +137,7 @@ For the Storm Dragons (Draconic), Moussu Picchu has its own line of traps, and m
 | [Chrome Dragon Slayer Cannon](/items/chrome-dragon-slayer-cannon-weapon) | 12,500 | 35% | 30 | An upgrade of the Dragon Slayer Cannon |
 | [Dragon Devastator Multi-cannon](/items/dragon-devastator-multicannon-weapon) | 20,000 | 40% | 38 | [Draconic Depths](/locations/draconic-depths), at Viceroy |
 
-The Storm Dragons only take Draconic, so you need a Draconic trap before you can earn a single scale. The [Blazing Ember Spear Trap](/items/queso-canyon-draconic-weapon) from Queso Canyon (5,500 power) or the [Ice Maiden](/items/ice-maiden-weapon) (5,200) is enough to collect the 300 Dragon Scales for the Dragonvine Ballista, the first trap in the line. Each trap after it is built from the one before, and each of those adds an extra Dragon Scale whenever one drops. That makes the Storm Wrought Ballista the first trap to aim for. Ful'Mina's Teeth cost 600 Dragon Scales each in the General Store (1,800 for three), Ful'Mina occasionally drops one, and they're tradable on the Marketplace. The Chrome upgrade kit sells in Ronza's Traveling Shoppe and on the Marketplace. The [trap special effects](/trap-special-effects) page lists what each trap and base does here.
+You need a Draconic trap to catch Storm Dragons for scales. The [Blazing Ember Spear Trap](/items/queso-canyon-draconic-weapon) from Queso Canyon (5,500 power) or the [Ice Maiden](/items/ice-maiden-weapon) (5,200) is enough to collect the 300 Dragon Scales for the Dragonvine Ballista, the first trap in the line. Each trap after it is built from the one before, and each of those adds an extra Dragon Scale whenever one drops. That makes the Storm Wrought Ballista the first trap to aim for. Ful'Mina's Teeth cost 600 Dragon Scales each in the General Store (1,800 for three), Ful'Mina occasionally drops one, and they're tradable on the Marketplace. The Chrome upgrade kit sells in Ronza's Traveling Shoppe and on the Marketplace. The [trap special effects](/trap-special-effects) page lists what each trap and base does here.
 
 ## Bases
 
@@ -161,7 +159,7 @@ The Charm Shoppe also sells the [Nightshade Farming Charm](/items/nightshade-boo
 
 Don't start the climb to Ful'Mina without enough Dragonvine to finish it. If you run out partway, wind and rain both fall while you collect more.
 
-This is the route the [Moussu Picchu calculator](/moussu-picchu-calculator) plans, from chro's community spreadsheet:
+The [Moussu Picchu calculator](/moussu-picchu-calculator) follows chro's spreadsheet.
 
 1. Hunt Glowing Gruyere for all the potions you'll need, and convert them.
 2. Climb the side your traps handle better, collecting its vine.
@@ -173,7 +171,7 @@ This is the route the [Moussu Picchu calculator](/moussu-picchu-calculator) plan
 Silvermane's alternatives:
 
 - Stay at 100% on one side for vines. At 100%, only the Wind Warrior or Rainmancer shows up, and each drops three to four vines. A miss lowers the side by 10%, and four catches bring it back to 100%. This needs no trap changes and no fuel.
-- Keep both sides near 90%. Get both sides to about 90% (using fuel to hold one while you raise the other), then alternate: two hunts of Rainy Cheese with your Shadow trap, then two of Windy Cheese with your Arcane trap. You collect high-level vines on both sides without either falling far, but it means a trap change every two hunts.
+- Use fuel to bring both sides to about 90%. Alternate two hunts on Rainy Cheese with Shadow and two on Windy Cheese with Arcane. This keeps both sides high for vines, but you need to switch traps every two hunts.
 
 Some Storm Dragons only show up in a Low storm. If you want a Silver (or better) crown on the Thunder Strike or Violet Stormchild, catch them before you climb, or hold the level with a Storm Condenser or Chrome Stormcaster Base.
 
@@ -183,7 +181,7 @@ Dragon Scales buy the Ballista line, Ful'Mina's Teeth, Fire Bowl Fuel, Dragonban
 
 ### The way to Floating Islands
 
-The cartographer sells the [Dirigible and Flight License](/items/floating-islands-map-piece), which opens [Floating Islands](/locations/floating-islands) at Archduke or Archduchess. It costs 2,500,000 gold, a [Skyfarer's Oculus](/items/oculus-stat-item), and four Warden Stones: [Wind](/items/wind-warden-stone-stat-item), [Rain](/items/rain-warden-stone-stat-item), [Fog](/items/fog-warden-stone-stat-item), and [Frost](/items/frost-warden-stone-stat-item). Ful'Mina drops the [Damaged Oculus](/items/damaged-oculus-crafting-item), and the recipe to repair it into a Skyfarer's Oculus unlocks after you've caught her three times. The repair takes other crafting items too, some from the Storm Dragons. Once you carry a working Oculus, any Storm Dragon can drop the Warden Stones.
+The cartographer sells the [Dirigible and Flight License](/items/floating-islands-map-piece), which opens [Floating Islands](/guides/floating-islands) at Archduke or Archduchess. It costs 2,500,000 gold, a [Skyfarer's Oculus](/items/oculus-stat-item), and four Warden Stones: [Wind](/items/wind-warden-stone-stat-item), [Rain](/items/rain-warden-stone-stat-item), [Fog](/items/fog-warden-stone-stat-item), and [Frost](/items/frost-warden-stone-stat-item). Ful'Mina drops the [Damaged Oculus](/items/damaged-oculus-crafting-item), and the recipe to repair it into a Skyfarer's Oculus unlocks after you've caught her three times. The repair takes other crafting items too, some from the Storm Dragons. Once you carry a working Oculus, any Storm Dragon can drop the Warden Stones.
 
 ### Journal theme
 

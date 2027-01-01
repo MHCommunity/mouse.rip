@@ -4,14 +4,14 @@ export const calculators = new Map<string, [string, string]>([
     'catch-rate-estimator',
     [
       'location=meadow&cheese=cheddar_cheese&type=physical&power=1000&luck=10',
-      'Enter the game types for location and cheese. Stage is optional. For total stats, enter power type, power, and luck with all bonuses included. For gear, enter weapon and base types and an optional charm. Gear includes the Lucky Golden Shield unless gs=0.',
+      'Enter the game types for location and cheese. Stage is optional. Set target to a mouse type (for example target=white) for that mouse’s odds. For total stats, enter power type, power, and luck with all bonuses included. For gear, enter weapon and base types and an optional charm. Gear includes the Lucky Golden Shield unless gs=0.',
     ],
   ],
   [
     'best-setup',
     [
       'location=meadow&cheese=cheddar_cheese&weapons=acronym_weapon,hot_tub_weapon&bases=rift_base',
-      'Enter location and cheese, then list up to ten weapon types and ten base types, separated by commas. Stage and charm are optional. Results rank your setups by catch rate.',
+      'Enter location and cheese, then list up to ten weapon types and ten base types, separated by commas. Stage and charm are optional. Set target to a mouse type for catches of that mouse per hunt. Otherwise setups rank by catch rate.',
     ],
   ],
   ['minlucks', ['mouse=acolyte', 'Supply the mouse type, page slug, or name. Thresholds apply after attraction.']],
@@ -19,14 +19,14 @@ export const calculators = new Map<string, [string, string]>([
     'map-planner',
     [
       'mice=acolyte,glazed',
-      'Supply up to ten comma-separated mouse types or names. Plans use recorded attraction rates and assume successful catches.',
+      'Supply up to 40 comma-separated mouse types or names. Each rate is the chance of attracting that mouse per hunt with no attraction bonus. Catches depend on your trap.',
     ],
   ],
   [
     'rank-up-calculator',
     [
       'wisdom=4500&perhunt=25',
-      'Enter your exact wisdom. Add your average wisdom per hunt (perhunt) to estimate hunts. Set target to choose a higher title by ID.',
+      'Enter your exact wisdom. Add your average wisdom per hunt (perhunt) to estimate hunts. Set target to choose a higher title by ID. Add a trap as the catch rate estimator takes it (weapon, base, and an optional charm, or type, power, and luck) to list the best places to earn wisdom with it. Stages with only one mouse, such as bosses, are left out unless you add bosses=1.',
     ],
   ],
   [
@@ -77,6 +77,20 @@ export const calculators = new Map<string, [string, string]>([
     [
       'tiles=glass,ore,curd,shrine&catch=85&boss=65&resource=60',
       'Choose four tiles (-, glass, ore, curd, cache, pirates, shrine). Enter catch, boss, and resource rates as percentages. The resource rate cannot exceed the overall catch rate. The simulation runs for 75 hunts at low altitude without Bottled Wind.',
+    ],
+  ],
+  [
+    'valour-rift-simulator',
+    [
+      'speed=10&sync=7&siphon=5&umbra=1&ssi=1&sste=1&fire=all&ultimate=all',
+      'Enter Speed (1–10), Sync (1–7), and Siphon (1–5). Flags umbra, ssi (Super Siphon), and sste (String Stepping) take 1 or 0. Set fire and ultimate to when you use Champion’s Fire (off, eclipse, all) and Ultimate Charms (none, eclipse, all). Give Rift power and luck unless ultimate=all. Optional: step to continue a run, hunts left, and retreat floor.',
+    ],
+  ],
+  [
+    'fiery-warpath-calculator',
+    [
+      'wave=1&catch=80',
+      'Simplified single-wave estimate. The browser uses your trap and charms. Enter a wave (1–3) and a catch rate (1–100) for the mouse you target. Assumes every hunt attracts a mouse, spread evenly over the wave’s groups.',
     ],
   ],
 ]);

@@ -1,3 +1,4 @@
+import { GuideMentions } from '@/components/guide-mentions';
 import { RelatedMouseCard } from '@/components/mouse-grid';
 import { PowerTypeName } from '@/components/power-type';
 import { notFound } from 'next/navigation';
@@ -8,6 +9,7 @@ import { Breadcrumbs } from '@/components/breadcrumbs';
 import { ExternalRefs } from '@/components/external-refs';
 import { Profile } from '@/components/field-guide/profile';
 import { Link } from '@/components/site-link';
+import { PartOfEvent } from '@/app/events/part-of-event';
 
 import {
   getAllMice,
@@ -38,18 +40,22 @@ import {
 } from '@/lib/power-types';
 import { JsonLd } from '@/components/json-ld';
 import { buildCatalog, type Catalog } from '@/lib/catch-rate/data';
-import { bestSetupLinkFor, estimatorLinkFor } from '@/lib/catch-rate/options';
+import { bestSetupLinkFor, estimatorLinkFor } from '@/lib/hunt-setup/options';
 import { adventure } from '@/lib/adventures';
 import { adventureTypesFor, onSiteGuidesFor, powerRank, recipeUnlocksFor } from '@/lib/mouse-extras';
 import { isRetiredMap } from '@/lib/mouse-maps';
 import { mouseJsonLd, mouseSeo } from '@/lib/entity-seo';
 import { ogCard, pageMetadata, notFoundMetadata } from '@/seo';
 import { mouseImageUrl } from '@/lib/image-urls';
-import { bestAttractionRow, formatAttractionRate } from '@/lib/attraction';
+import { encounterRequirement } from '@/lib/encounter';
+import { isOpenNow } from '@/lib/event-locations';
+import { ScrollRegion } from '@/components/wide-table';
+import { attractionNote, bestAttractionRow, formatAttractionRate } from '@/lib/attraction';
 
 import { eggsByMouse } from '@/lib/spring-eggs';
 import { MouseData } from './mouse-data';
-import { GuideMentions, LocationGuides, MouseAdventures, RecipeUnlocks } from './mouse-extras';
+import { MouseUpstreamFacts } from '@/components/upstream-facts';
+import { LocationGuides, MouseAdventures, RecipeUnlocks } from './mouse-extras';
 import { guideMentions } from '@/lib/guide-mentions';
 import { SectionHeading } from '@/components/section-heading';
 import { ColorScaleBadge } from '@/components/color-scale-badge';
@@ -160,6 +166,8 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
   const drops = getMouseDrops(mouse.id);
   const maps = getMouseMaps(mouse.id);
   const bestSpot = bestAttractionRow(attraction);
+  const note = bestSpot && attractionNote(bestSpot.total_hunts, bestSpot.inferredFromCharm);
+  const requirement = encounterRequirement(mouse.type);
   const rateCatalog = catchRateCatalog();
   const catchRateLink = bestSpot ? estimatorLinkFor(rateCatalog, mouse.type, bestSpot) : undefined;
   const bestSetupHref = bestSpot ? bestSetupLinkFor(rateCatalog, mouse.type, bestSpot) : undefined;
@@ -202,6 +210,7 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
               )}
               {mouse.subgroup ? ` (${mouse.subgroup})` : ''}
             </p>
+            <PartOfEvent mouse={mouse} />
             {best.length > 3 ? (
               <Link href="#effective-power-types" className={`${accentLink} mt-2 inline-block text-sm`}>
                 {best.length === POWER_TYPES.length ? 'All power types' : `${best.length} power types`} are equally
@@ -256,9 +265,12 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
             <div className={statCell}>
               <dt className="text-xs text-zinc-600 dark:text-zinc-400">Power</dt>
               <dd className="mt-0.5">
-                <span className="text-sm font-semibold text-zinc-900 tabular-nums sm:text-lg dark:text-white">
+                <Link
+                  href={`/mice/rankings?by=power&mouse=${slug}`}
+                  className="text-sm font-semibold text-zinc-900 tabular-nums underline decoration-zinc-300 underline-offset-2 hover:text-pink-700 hover:decoration-pink-400 sm:text-lg dark:text-white dark:decoration-zinc-600 dark:hover:text-pink-300"
+                >
                   {power.power.toLocaleString('en-US')}
-                </span>
+                </Link>
                 <span className="block text-xs text-zinc-600 tabular-nums dark:text-zinc-400">
                   #{power.rank.toLocaleString('en-US')} of {power.total.toLocaleString('en-US')}
                 </span>
@@ -269,7 +281,6 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
       </Profile>
       <SectionLinks
         sections={[
-          paragraphs.length > 0 && ['lore', 'Description'],
           Boolean(typeRows.length || whereCard) && ['how-to-catch-heading', 'How to catch it'],
           attraction.length !== 1 && ['attraction', 'Where to find it'],
           ['drops', 'What it drops'],
@@ -280,24 +291,13 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
           ],
           unlocks.length > 0 && ['unlocks', 'Catching it unlocks'],
           mouseAdventures.length > 0 && ['adventure', mouseAdventures.length === 1 ? 'Adventure' : 'Adventures'],
-          mentions.length > 0 && ['guides', 'Mentioned in guides'],
         ]}
       />
-
-      {paragraphs.length > 0 && (
-        <section className="mt-10">
-          <SectionHeading id="lore">Description</SectionHeading>
-          <div className="mt-3 max-w-prose space-y-3 text-base/7 text-pretty text-zinc-700 dark:text-zinc-300">
-            {paragraphs.map((paragraph, index) => (
-              <p key={index}>{paragraph}</p>
-            ))}
-          </div>
-        </section>
-      )}
 
       {(typeRows.length > 0 || whereCard) && (
         <section aria-labelledby="how-to-catch-heading" className="mt-10">
           <SectionHeading id="how-to-catch-heading">How to catch it</SectionHeading>
+          {requirement && <p className="mt-2 font-medium">{requirement}</p>}
           <div
             className={`mt-3 grid items-start gap-x-10 gap-y-4 rounded-2xl border border-(--line) bg-(--panel) p-4 sm:px-5 ${whereCard && typeRows.length ? 'md:grid-cols-2' : 'max-w-xl'}`}
           >
@@ -305,7 +305,9 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
               <div className={typeRows.length ? 'border-(--line) max-md:border-b max-md:pb-4' : undefined}>
                 {bestSpot ? (
                   <>
-                    <h3 className="text-sm font-semibold text-(--muted)">Best place to find it</h3>
+                    {!isOpenNow(bestSpot.location) && (
+                      <p className="text-sm font-semibold text-(--caution)">Event area closed at the last update</p>
+                    )}
                     <p className="mt-2 text-base text-pretty">
                       <LocationCell location={bestSpot.location} stage={bestSpot.stage} />
                       <span className="text-zinc-600 dark:text-zinc-400"> with </span>
@@ -319,8 +321,10 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
                     </p>
                     <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm sm:gap-x-5">
                       <p className="rounded-full bg-(--blush) px-3 py-1 text-lg/6 font-semibold text-(--plum) tabular-nums">
-                        {formatAttractionRate(bestSpot.rate)} <span className="text-sm font-medium">attraction</span>
+                        {formatAttractionRate(bestSpot.rate)}{' '}
+                        <span className="text-sm font-medium">of attractions</span>
                       </p>
+                      {note && <span className="text-(--muted)">{note}</span>}
                       {catchRateLink && (
                         <Link href={catchRateLink.href} className={`${accentLink} py-0.5`}>
                           {catchRateLink.label}
@@ -350,41 +354,54 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
             )}
 
             {typeRows.length > 0 && (
-              <table
-                id="effective-power-types"
-                aria-label="Effective power types"
-                className="w-full text-right text-sm lg:text-base"
-              >
-                <thead className="text-xs text-(--muted) sm:text-sm">
-                  <tr>
-                    <th scope="col" className="text-left font-semibold">
-                      Power type
-                    </th>
-                    <th scope="col" className="w-px px-2 font-semibold sm:px-4 lg:px-10">
-                      Effectiveness
-                    </th>
-                    <th scope="col" className="w-px font-semibold lg:w-20">
-                      Minluck
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-(--line)">
-                  {typeRows.map(({ types, effectiveness, minluck }) => (
-                    <tr key={types.join('-')} className="align-top">
-                      <th scope="row" className="py-2 text-left font-medium">
-                        <EffectivePowerTypes types={types} best={best} />
+              <ScrollRegion label="Power types and minlucks" className="min-w-0 overflow-auto">
+                <table
+                  id="effective-power-types"
+                  aria-label="Effective power types"
+                  className="w-full text-right text-sm lg:text-base"
+                >
+                  <thead className="text-xs text-(--muted) sm:text-sm">
+                    <tr>
+                      <th scope="col" className="text-left font-semibold">
+                        Power type
                       </th>
-                      <td className="px-2 py-2 text-base font-semibold sm:px-4 lg:px-10">{effectiveness}%</td>
-                      <td className="py-1.5 text-base font-semibold">
-                        {minluck > 0 ? <ColorScaleBadge value={minluck} /> : '—'}
-                      </td>
+                      <th scope="col" className="w-px px-2 font-semibold sm:px-4 lg:px-10">
+                        Effectiveness
+                      </th>
+                      <th scope="col" className="w-px font-semibold lg:w-20">
+                        Minluck
+                      </th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-(--line)">
+                    {typeRows.map(({ types, effectiveness, minluck }) => (
+                      <tr key={types.join('-')} className="align-top">
+                        <th scope="row" className="py-2 text-left font-medium">
+                          <EffectivePowerTypes types={types} best={best} />
+                        </th>
+                        <td className="px-2 py-2 text-base font-semibold sm:px-4 lg:px-10">{effectiveness}%</td>
+                        <td className="py-1.5 text-base font-semibold">
+                          {minluck > 0 ? <ColorScaleBadge value={minluck} /> : '—'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </ScrollRegion>
             )}
           </div>
         </section>
+      )}
+
+      {paragraphs.length > 0 && (
+        <details id="lore" className="mt-6">
+          <summary className="cursor-pointer font-semibold">Description</summary>
+          <div className="mt-3 max-w-prose space-y-3 text-base/7 text-pretty text-zinc-700 dark:text-zinc-300">
+            {paragraphs.map((paragraph, index) => (
+              <p key={index}>{paragraph}</p>
+            ))}
+          </div>
+        </details>
       )}
 
       <MouseData
@@ -396,12 +413,13 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
         catchRateLink={(row) => estimatorLinkFor(rateCatalog, mouse.type, row)}
         mapPlannerHref={bestSpot ? `/map-planner?mice=${mouse.type}` : undefined}
       />
+      <MouseUpstreamFacts id={mouse.id} type={mouse.type} maps={maps} />
 
       {(unlocks.length > 0 || mouseAdventures.length > 0 || mentions.length > 0) && (
         <div className="mt-10 space-y-10">
           {unlocks.length > 0 && <RecipeUnlocks unlocks={unlocks} />}
           {mouseAdventures.length > 0 && <MouseAdventures entries={mouseAdventures} />}
-          {mentions.length > 0 && <GuideMentions mentions={mentions} />}
+          <GuideMentions mentions={mentions} />
         </div>
       )}
 

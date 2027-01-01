@@ -8,30 +8,35 @@ import {
   bestInSlot,
   bestInSlotInTurns,
   compareCharms,
+  score,
+  type Goal,
   powerTypeCount,
   type RankedSetup,
 } from '@/lib/catch-rate/best-setup';
 import type { Catalog } from '@/lib/catch-rate/data';
 import type { Setup } from '@/lib/catch-rate/engine';
-import { setupToParams } from '@/lib/catch-rate/options';
-import { percent } from '@/lib/catch-rate/share';
+import { setupToParams } from '@/lib/hunt-setup/options';
+import { percent } from '@/lib/hunt-setup/share';
 import { formatCount } from '@/utils';
 
 const list = new Intl.ListFormat('en', { type: 'conjunction' });
 
 type Gear = Pick<Setup, 'weapon' | 'base' | 'charm'>;
-const catchRate = { kind: 'catchRate' } as const;
+
 const SEARCHING = 'Comparing every weapon and base…';
 
 export function BestInSlot({
   setup,
+  target,
   catalog,
   onChange,
 }: {
   setup: Setup;
+  target: string;
   catalog: Catalog;
   onChange: (change: Gear) => void;
 }) {
+  const goal: Goal = target ? { kind: 'mouse', mouse: target } : { kind: 'catchRate' };
   const [open, setOpen] = useState(false);
   const [feedback, setFeedback] = useState<{ gear: Gear; previous?: Gear; message?: string }>();
   // Every weapon with every base is about 35,000 traps: long enough on a phone to freeze the page. The search runs
@@ -49,7 +54,7 @@ export function BestInSlot({
   const current = { weapon, base, charm };
   const matching = feedback?.gear.weapon === weapon && feedback.gear.base === base && feedback.gear.charm === charm;
   const choose = (result?: RankedSetup) => {
-    if (!result) {
+    if (!result || score(result, goal) <= 0) {
       setFeedback({ gear: current, message: 'No matching setup. Try another charm or cheese.' });
       return;
     }
@@ -60,13 +65,17 @@ export function BestInSlot({
     const gear = { weapon: result.weapon, base: result.base, charm: result.charm };
     const changed = (['weapon', 'base', 'charm'] as const).filter((slot) => gear[slot] !== current[slot]);
     const slots = list.format(changed);
-    setFeedback({ gear, previous: current, message: `Changed to the best ${slots} for catch rate.` });
+    setFeedback({
+      gear,
+      previous: current,
+      message: `Changed to the best ${slots} for ${catalog.mice.get(target)?.name ?? 'catch rate'}.`,
+    });
     onChange(gear);
   };
   useEffect(() => {
     if (!searching) return;
     const controller = new AbortController();
-    bestInSlotInTurns(setup, catalog, catchRate, controller.signal).then(
+    bestInSlotInTurns(setup, catalog, goal, controller.signal).then(
       (results) => {
         if (controller.signal.aborted) return;
         setRanked({ inputs, results });
@@ -105,7 +114,11 @@ export function BestInSlot({
                 setPressedFor(inputs);
               }
             }}
-            title="Choose the weapon and base with the highest catch rate for this hunt"
+            title={
+              target
+                ? 'Choose gear for this mouse'
+                : 'Choose the weapon and base with the highest catch rate for this hunt'
+            }
           >
             <TrophyIcon aria-hidden /> Use the best weapon and base
           </Button>
@@ -135,6 +148,7 @@ export function BestInSlot({
             setup={setup}
             catalog={catalog}
             ranked={best}
+            goal={goal}
             onPick={(result) => {
               setOpen(false);
               choose(result);
@@ -173,11 +187,13 @@ export function BestInSlot({
 // Mount only while the menu is open. Editing a regular setup never needs a full gear search.
 function SlotOptions({
   setup,
+  goal,
   catalog,
   ranked,
   onPick,
 }: {
   setup: Setup;
+  goal: Goal;
   catalog: Catalog;
   /** One winner per power type, or undefined while the search runs. */
   ranked: RankedSetup[] | undefined;
@@ -185,7 +201,7 @@ function SlotOptions({
 }) {
   // How many rates there will be, from a search small enough to run at once. The list holds that much room while
   // the full search runs, so the buttons under it stay where they are when the rates arrive.
-  const [expected] = useState(() => ranked?.length ?? powerTypeCount(setup, catalog, catchRate));
+  const [expected] = useState(() => ranked?.length ?? powerTypeCount(setup, catalog, goal));
   const first = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     // The menu took the focus when it opened without its rates. Move on to the first rate, unless the hunter has
@@ -195,11 +211,11 @@ function SlotOptions({
   }, [ranked]);
   const changeSlot = (slot: keyof Gear) => {
     if (slot === 'charm') {
-      onPick(compareCharms(setup, catalog, [...catalog.charms.keys()], catchRate)[0]);
+      onPick(compareCharms(setup, catalog, [...catalog.charms.keys()], goal)[0]);
       return;
     }
     onPick(
-      bestInSlot(setup, catalog, catchRate, {
+      bestInSlot(setup, catalog, goal, {
         weapons: slot === 'weapon' ? [...catalog.weapons.keys()] : [setup.weapon],
         bases: slot === 'base' ? [...catalog.bases.keys()] : [setup.base],
         charms: [],
@@ -209,7 +225,9 @@ function SlotOptions({
   return (
     <>
       {(ranked ? ranked.length : expected) > 0 && (
-        <p className="px-2 py-1.5 text-sm text-muted-foreground">Weapon and base, catch rate</p>
+        <p className="px-2 py-1.5 text-sm text-muted-foreground">
+          {goal.kind === 'mouse' ? 'Target chance per hunt' : 'Weapon and base, catch rate'}
+        </p>
       )}
       {/* Each rate is a button 2.75rem tall. */}
       <div style={{ minHeight: `${expected * 2.75}rem` }}>
@@ -224,7 +242,7 @@ function SlotOptions({
               onClick={() => onPick(result)}
             >
               <PowerTypeName type={result.trap.powerType} />
-              <span>{percent(result.catchRate * 100)}</span>
+              <span>{goal.kind === 'mouse' ? percent(score(result, goal), 2) : percent(result.catchRate * 100)}</span>
             </Button>
           ))
         ) : (

@@ -419,14 +419,12 @@ function Calculator({
 
       <p className="mt-6 text-sm/6 text-zinc-600 dark:text-zinc-400">
         Each hunt costs one <PageLink href={itemPath('rift_hourglass_sand_stat_item')}>Time Sand</PageLink>. A missed{' '}
-        <PageLink href={mousePath(PALADIN)}>Portal Paladin</PageLink> steals one more. The estimate excludes sand you
-        find in the chamber or on your way back. It uses the same average Rift loot per catch for every mouse, from{' '}
-        <PageLink href="https://www.mhct.win/">MHCT</PageLink> hunts with{' '}
+        <PageLink href={mousePath(PALADIN)}>Portal Paladin</PageLink> steals one more. Sand found in the chamber or on
+        the way back is excluded. All mice use the same average Rift loot per catch with{' '}
         <PageLink href={itemPath('runic_string_cheese')}>Runic String Cheese</PageLink>. Once the{' '}
-        <PageLink href={mousePath(ACOLYTE)}>Absolute Acolyte</PageLink> runs out of sand, the estimate assumes a 50%
-        chance to attract him with a{' '}
-        <PageLink href={itemPath('rift_anti_skele_trinket')}>Rift Antiskele Charm</PageLink> and 40% without. The{' '}
-        <PageLink href="/guides/bristle-woods-rift">Bristle Woods Rift guide</PageLink> explains the chamber.
+        <PageLink href={mousePath(ACOLYTE)}>Absolute Acolyte</PageLink> runs out of sand, his estimated attraction is
+        50% with a <PageLink href={itemPath('rift_anti_skele_trinket')}>Rift Antiskele Charm</PageLink> and 40% without.
+        The <PageLink href="/guides/bristle-woods-rift">Bristle Woods Rift guide</PageLink> explains the chamber.
       </p>
     </>
   );

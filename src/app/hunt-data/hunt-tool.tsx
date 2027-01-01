@@ -31,13 +31,13 @@ export function huntMetadata(kind: View) {
   });
 }
 
-const related: Partial<Record<View, { view: View; lead: string }>> = {
-  map: { view: 'mousemaps', lead: 'Looking for one mouse or item? Use' },
-  mousemaps: { view: 'map', lead: 'Have a map already? See its clues in' },
-  convertible: { view: 'itemconvertibles', lead: 'Looking for one item? Use' },
-  itemconvertibles: { view: 'convertible', lead: 'Have a convertible already? See what it holds in' },
-  scavenger: { view: 'loot', lead: 'Looking for one item? Use' },
-  loot: { view: 'scavenger', lead: 'Have several items to find? Use the' },
+const related: Partial<Record<View, View>> = {
+  map: 'mousemaps',
+  mousemaps: 'map',
+  convertible: 'itemconvertibles',
+  itemconvertibles: 'convertible',
+  scavenger: 'loot',
+  loot: 'scavenger',
 };
 
 export function HuntTool({ kind }: { kind: View }) {
@@ -52,9 +52,12 @@ export function HuntTool({ kind }: { kind: View }) {
         {...pageIcons[`/${slug}`]}
         description={
           other && (
-            <>
-              {other.lead} <PageLink href={'/' + huntTools[other.view].slug}>{huntTools[other.view].title}</PageLink>.
-            </>
+            <span className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+              <PageLink href={'/' + huntTools[other].slug}>{huntTools[other].title}</PageLink>
+              {(kind === 'map' || kind === 'mousemaps') && (
+                <PageLink href="/guides/treasure-maps">Treasure maps guide</PageLink>
+              )}
+            </span>
           )
         }
       />
@@ -70,10 +73,6 @@ export function HuntTool({ kind }: { kind: View }) {
           <Records kind={kind} />
         </Suspense>
       </div>
-      <p className="mt-8 text-sm text-zinc-600 dark:text-zinc-300">
-        Data from <PageLink href="https://www.mhct.win/">MHCT</PageLink> (MouseHunt Community Tools), which collects the
-        hunts that players record with its browser extension.
-      </p>
     </div>
   );
 }

@@ -2,7 +2,7 @@ import { itemImageUrl } from '@/lib/image-urls';
 import { ogCard, pageMetadata } from '@/seo';
 
 export const tool = {
-  title: 'MouseHunt Fort Rox Calculator',
+  title: 'MouseHunt Fort Rox calculator',
   description: 'Estimate wall damage, Howlite and Bloodstone drops, and nights to upgrade Fort Rox.',
   path: '/fort-rox-calculator',
 };

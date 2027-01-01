@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
 import raw from '@/data/generated/catch-rate.json';
+import { CODEXES } from '@/lib/catch-rate/bonuses';
 import { buildCatalog, POWER_TYPE_ORDER, type RawCatchRateData } from '@/lib/catch-rate/data';
 import {
   attractionRate,
@@ -15,7 +16,7 @@ import {
   trapStats,
   type Setup,
 } from '@/lib/catch-rate/engine';
-import { percent, sharedEstimate } from '@/lib/catch-rate/share';
+import { percent, sharedEstimate } from '@/lib/hunt-setup/share';
 import miceJson from '@/data/generated/mice.json';
 import {
   EMPTY_SETUP,
@@ -30,9 +31,18 @@ import {
   setupFromParams,
   setupToParams,
   stagesFor,
-} from '@/lib/catch-rate/options';
+} from '@/lib/hunt-setup/options';
 
 const catalog = buildCatalog(raw as unknown as RawCatchRateData);
+
+test('the engine reads cached unversioned catalogs and rejects unknown layouts before decoding rows', () => {
+  const { formatVersion, ...legacy } = raw as unknown as RawCatchRateData;
+  expect(formatVersion).toBe(1);
+  expect(buildCatalog(legacy).populations).toEqual(catalog.populations);
+  expect(() => buildCatalog({ ...legacy, formatVersion: 2, populations: [[]] })).toThrow(
+    'Unsupported catch rate catalog format',
+  );
+});
 
 /** A plain setup to change one thing at a time. */
 const setup = (changes: Partial<Setup> = {}): Setup => ({
@@ -56,6 +66,28 @@ const trap = (changes: Partial<Setup> = {}) => {
 };
 const against = (mouse: string, changes: Partial<Setup> = {}) =>
   mouseCatch(setup(changes), catalog, trap(changes), mouse);
+
+test('a Technic Knight sees the opposing side penalty and the matching side bonus', () => {
+  const hunt = {
+    location: 'zugzwang_tower',
+    stage: 'Technic Knights',
+    cheese: 'super_brie_cheese',
+    charm: 'super_rainbow_spore_trinket',
+    goldenShield: true,
+    base: 'clockwork_base',
+  };
+  for (const [weapon, effectiveLuck] of [
+    ['blackstone_pass_weapon', 58],
+    ['obvious_ambush_weapon', 73],
+  ] as const) {
+    const result = estimate(setup({ ...hunt, weapon }), catalog)!;
+    expect(result.trap.luck).toBe(67);
+    const knight = result.mice.find((m) => m.type === 'tech_knight')!;
+    expect(knight.effectiveLuck).toBe(effectiveLuck);
+    expect(knight.minluck).toBe(66);
+    expect(knight.catchRate === 1).toBe(effectiveLuck >= knight.minluck!);
+  }
+});
 
 describe('the catch formula', () => {
   test('power alone: equal trap and mouse power catches half the time', () => {
@@ -135,6 +167,12 @@ describe('trap totals', () => {
 
   test('the Golden Shield adds 7 luck', () => {
     expect(trap({ goldenShield: true }).luck - trap().luck).toBe(7);
+  });
+
+  test('the saved Lucky Codex bonus adds one luck for 2027 and ignores the expired 2026 codex', () => {
+    const lucky = CODEXES.filter((book) => book.icon.endsWith('_lucky_codex_stat_item'));
+    expect(lucky.map(({ id, icon }) => [id, icon])).toEqual([['lucky', '2027_lucky_codex_stat_item']]);
+    expect(trap({ bonuses: ['lucky'] }).luck).toBe(trap().luck + 1);
   });
 
   test('two Rift pieces add 20% power bonus, three add 5 luck, and the Riftstalker Codex doubles both', () => {
@@ -243,6 +281,19 @@ describe('special cases against particular mice', () => {
     expect(against('dragon').catchRate).toBe(0);
     expect(against('dragon', { charm: 'ultimate_trinket' }).catchRate).toBe(1);
     expect(against('library_boss', { charm: 'ultimate_trinket' }).catchRate).toBe(0);
+  });
+
+  test('sand and guards block even sure catches, only in the corresponding encounter', () => {
+    for (const [type, location, stage, extras] of [
+      ['rift_acolyte', 'rift_bristle_woods', 'Acolyte', { acolyteSand: true }],
+      ['desert_boss', 'desert_warpath', 'Wave 4', { warpathGuards: true }],
+      ['desert_artillery_commander', 'desert_warpath', 'Portal', { warpathGuards: true }],
+    ] as const) {
+      const gear = { location, stage, charm: 'ultimate_trinket' };
+      expect(against(type, { ...gear, extras })).toEqual({ catchRate: 0, minluck: undefined });
+      expect(against(type, gear)).toEqual({ catchRate: 1, minluck: 0 });
+      expect(against('white', { ...gear, extras }).catchRate).toBe(1);
+    }
   });
 
   test('the Anniversary traps add a 10% chance to catch', () => {

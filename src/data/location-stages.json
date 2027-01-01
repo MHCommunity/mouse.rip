@@ -1,0 +1,2141 @@
+{
+  "Afterword Acres": {
+    "stages": [
+      {
+        "stage": "1x",
+        "changes": "progress",
+        "note": "The heaviest blight, where your droids work at 1x. Cleanse blight to move up."
+      },
+      {
+        "stage": "2x",
+        "changes": "progress",
+        "note": "Some blight cleansed, so your droids work at 2x."
+      },
+      {
+        "stage": "4x",
+        "changes": "progress",
+        "note": "Most of the blight cleansed, so your droids work at 4x."
+      },
+      {
+        "stage": "8x",
+        "changes": "progress",
+        "note": "The least blight, where your droids work at 8x."
+      }
+    ]
+  },
+  "Balack's Cove": {
+    "stages": [
+      {
+        "stage": "Low Tide",
+        "changes": "timer",
+        "note": "Tides rise and fall on a fixed timer."
+      },
+      {
+        "stage": "Medium Tide",
+        "changes": "timer",
+        "note": "The tide is between low and high, on its way in or out."
+      },
+      {
+        "stage": "High Tide",
+        "changes": "timer"
+      }
+    ]
+  },
+  "Bountiful Beanstalk": {
+    "stages": [
+      {
+        "stage": "Beanstalk",
+        "changes": "progress",
+        "note": "Climbing the beanstalk, before you plant a vine up to the castle."
+      },
+      {
+        "stage": "Beanstalk Boss",
+        "changes": "progress",
+        "note": "The Vinneus Stalkhome encounter on the beanstalk."
+      },
+      {
+        "stage": "Dungeon",
+        "changes": "choice",
+        "note": "The Dungeon Floor of the castle, reached by planting a vine with Fabled Fertilizer."
+      },
+      {
+        "stage": "Ballroom",
+        "changes": "choice",
+        "note": "The Ballroom Floor of the castle, reached by planting a vine with Fabled Fertilizer."
+      },
+      {
+        "stage": "Great Hall",
+        "changes": "choice",
+        "note": "The Great Hall Floor of the castle, reached by planting a vine with Fabled Fertilizer."
+      },
+      {
+        "stage": "Castle Giants",
+        "changes": "progress",
+        "note": "The giant at the end of a castle floor."
+      },
+      {
+        "stage": "Great Hall Giant - Golden Goose Egg",
+        "changes": "progress",
+        "note": "The Great Hall giant, met in a Golden Goose Egg room."
+      }
+    ]
+  },
+  "Bristle Woods Rift": {
+    "groups": [
+      {
+        "name": "Entrance",
+        "note": "The Rift Acolyte Tower entrance, outside the chambers."
+      },
+      {
+        "name": "Gearworks",
+        "note": "A general chamber, and where every run starts."
+      },
+      {
+        "name": "Ancient Lab",
+        "note": "A general chamber that takes 35 Rift loot to clear."
+      },
+      {
+        "name": "Runic Laboratory",
+        "note": "A general chamber that takes 30 Rift loot to clear."
+      },
+      {
+        "name": "Lucky Tower",
+        "note": "A general chamber that takes 99 Rift loot to clear."
+      },
+      {
+        "name": "Hidden Treasury",
+        "note": "A general chamber that takes 99 Rift loot to clear."
+      },
+      {
+        "name": "Guard Barracks",
+        "note": "Clear it to earn Paladin's Bane, which keeps the Portal Paladin away for the rest of the run."
+      },
+      {
+        "name": "Security",
+        "note": "The Security Chamber, which lifts the Guard Barracks curse."
+      },
+      {
+        "name": "Frozen Alcove",
+        "note": "Collect 35 loot before the temperature reaches -30 degrees."
+      },
+      {
+        "name": "Furnace Room",
+        "note": "Lifts the Frozen Alcove curse."
+      },
+      {
+        "name": "Ingress",
+        "note": "The Ingress Chamber. Catch three Portal Pursuers here, or the Pursuer follows you."
+      },
+      {
+        "name": "Pursuer Mousoleum",
+        "note": "Lifts the Ingress Chamber curse."
+      },
+      {
+        "name": "Timewarp",
+        "note": "The Timewarp Chamber, where the Chronomaster gives the Ancient Hourglass."
+      },
+      {
+        "name": "Acolyte",
+        "note": "Bring the Ancient Hourglass and Time Sand. Charge the Obelisk before draining the Acolyte’s sand."
+      }
+    ],
+    "stages": [
+      {
+        "stage": "Entrance",
+        "group": "Entrance",
+        "changes": "progress",
+        "note": "The Rift Acolyte Tower entrance, outside the chambers."
+      },
+      {
+        "stage": "Gearworks",
+        "group": "Gearworks",
+        "changes": "choice"
+      },
+      {
+        "stage": "Gearworks (Paladin's Bane)",
+        "group": "Gearworks",
+        "changes": "choice",
+        "note": "The Gearworks, with Paladin's Bane from a cleared Guard Barracks."
+      },
+      {
+        "stage": "Gearworks (Paladin's Bane) (Pursued)",
+        "group": "Gearworks",
+        "changes": "choice",
+        "note": "The Gearworks, with Paladin's Bane and the Portal Pursuer following you."
+      },
+      {
+        "stage": "Ancient Lab",
+        "group": "Ancient Lab",
+        "changes": "choice"
+      },
+      {
+        "stage": "Ancient Lab (Pursued)",
+        "group": "Ancient Lab",
+        "changes": "choice",
+        "note": "The Ancient Lab, with the Portal Pursuer following you."
+      },
+      {
+        "stage": "Ancient Lab (Paladin's Bane)",
+        "group": "Ancient Lab",
+        "changes": "choice",
+        "note": "The Ancient Lab, with Paladin's Bane from a cleared Guard Barracks."
+      },
+      {
+        "stage": "Ancient Lab (Paladin's Bane) (Pursued)",
+        "group": "Ancient Lab",
+        "changes": "choice",
+        "note": "The Ancient Lab, with Paladin's Bane and the Portal Pursuer following you."
+      },
+      {
+        "stage": "Runic Laboratory",
+        "group": "Runic Laboratory",
+        "changes": "choice"
+      },
+      {
+        "stage": "Runic Laboratory (Paladin's Bane)",
+        "group": "Runic Laboratory",
+        "changes": "choice",
+        "note": "The Runic Laboratory, with Paladin's Bane from a cleared Guard Barracks."
+      },
+      {
+        "stage": "Lucky Tower",
+        "group": "Lucky Tower",
+        "changes": "choice"
+      },
+      {
+        "stage": "Lucky Tower (Paladin's Bane)",
+        "group": "Lucky Tower",
+        "changes": "choice",
+        "note": "The Lucky Tower, with Paladin's Bane from a cleared Guard Barracks."
+      },
+      {
+        "stage": "Hidden Treasury",
+        "group": "Hidden Treasury",
+        "changes": "choice"
+      },
+      {
+        "stage": "Hidden Treasury (Paladin's Bane)",
+        "group": "Hidden Treasury",
+        "changes": "choice",
+        "note": "The Hidden Treasury, with Paladin's Bane from a cleared Guard Barracks."
+      },
+      {
+        "stage": "Guard Barracks",
+        "group": "Guard Barracks",
+        "changes": "choice",
+        "note": "The Guard Barracks. Collect 40 loot before the alarm reaches six to earn Paladin's Bane."
+      },
+      {
+        "stage": "Security",
+        "group": "Security",
+        "changes": "choice",
+        "note": "The Security Chamber, which lifts the Guard Barracks curse."
+      },
+      {
+        "stage": "Security (Paladin's Bane)",
+        "group": "Security",
+        "changes": "choice",
+        "note": "The Security Chamber, with Paladin's Bane from a cleared Guard Barracks."
+      },
+      {
+        "stage": "Frozen Alcove",
+        "group": "Frozen Alcove",
+        "changes": "choice",
+        "note": "The Frozen Alcove. Each hunt drops the temperature by 2 degrees."
+      },
+      {
+        "stage": "Frozen Alcove (Paladin's Bane)",
+        "group": "Frozen Alcove",
+        "changes": "choice",
+        "note": "The Frozen Alcove, with Paladin's Bane from a cleared Guard Barracks."
+      },
+      {
+        "stage": "Furnace Room",
+        "group": "Furnace Room",
+        "changes": "choice",
+        "note": "The Furnace Room, which lifts the Frozen Alcove curse."
+      },
+      {
+        "stage": "Furnace Room (Paladin's Bane)",
+        "group": "Furnace Room",
+        "changes": "choice",
+        "note": "The Furnace Room, with Paladin's Bane from a cleared Guard Barracks."
+      },
+      {
+        "stage": "Ingress",
+        "group": "Ingress",
+        "changes": "choice",
+        "note": "The Ingress Chamber. Catch three Portal Pursuers to avoid its curse."
+      },
+      {
+        "stage": "Ingress (Paladin's Bane)",
+        "group": "Ingress",
+        "changes": "choice",
+        "note": "The Ingress Chamber, with Paladin's Bane from a cleared Guard Barracks."
+      },
+      {
+        "stage": "Pursuer Mousoleum (Paladin's Bane) (Pursued)",
+        "group": "Pursuer Mousoleum",
+        "changes": "choice",
+        "note": "The Pursuer Mousoleum, with Paladin's Bane and the Portal Pursuer following you."
+      },
+      {
+        "stage": "Timewarp",
+        "group": "Timewarp",
+        "changes": "choice"
+      },
+      {
+        "stage": "Timewarp (Pursued)",
+        "group": "Timewarp",
+        "changes": "choice",
+        "note": "The Timewarp Chamber, with the Portal Pursuer following you."
+      },
+      {
+        "stage": "Timewarp (Paladin's Bane)",
+        "group": "Timewarp",
+        "changes": "choice",
+        "note": "The Timewarp Chamber, with Paladin's Bane from a cleared Guard Barracks."
+      },
+      {
+        "stage": "Timewarp (Paladin's Bane) (Pursued)",
+        "group": "Timewarp",
+        "changes": "choice",
+        "note": "The Timewarp Chamber, with Paladin's Bane and the Portal Pursuer following you."
+      },
+      {
+        "stage": "Acolyte",
+        "group": "Acolyte",
+        "changes": "choice"
+      },
+      {
+        "stage": "Acolyte (Paladin's Bane)",
+        "group": "Acolyte",
+        "changes": "choice",
+        "note": "The Acolyte Chamber, with Paladin's Bane from a cleared Guard Barracks."
+      },
+      {
+        "stage": "Acolyte (Paladin's Bane) (Pursued)",
+        "group": "Acolyte",
+        "changes": "choice",
+        "note": "The Acolyte Chamber, with Paladin's Bane and the Portal Pursuer following you."
+      }
+    ]
+  },
+  "Burroughs Rift": {
+    "stages": [
+      {
+        "stage": "Mist Level 0",
+        "changes": "progress",
+        "note": "No mist. Turn misting on to raise the mist level by 1 each hunt."
+      },
+      {
+        "stage": "Mist Level 1-5",
+        "changes": "progress",
+        "note": "Mist level 1 to 5, the Yellow Zone."
+      },
+      {
+        "stage": "Mist Level 6-18",
+        "changes": "progress",
+        "note": "Mist level 6 to 18, the Green Zone."
+      },
+      {
+        "stage": "Mist Level 19-20",
+        "changes": "progress",
+        "note": "Mist level 19 to 20, the Red Zone. Menace of the Rift needs Polluted Parmesan here."
+      },
+      {
+        "stage": "Undead String Emmental",
+        "changes": "item",
+        "note": "Hunts with Undead String Emmental are grouped separately from mist levels."
+      }
+    ]
+  },
+  "Cerulean Skyport": {
+    "groups": [
+      {
+        "name": "Docked",
+        "note": "At the Skydock, not on a shipment or a raid."
+      },
+      {
+        "name": "Shipping",
+        "note": "Out with a trader's shipment. Each shipment type has its own raiders."
+      },
+      {
+        "name": "Intercepting",
+        "note": "Intercepting Captain Crook's raid on a region, started with 50 of that region's Raid Intel. Each region adds its own mice."
+      }
+    ],
+    "stages": [
+      {
+        "stage": "Docked",
+        "group": "Docked",
+        "changes": "choice",
+        "note": "At the Skydock, not on a shipment or a raid."
+      },
+      {
+        "pattern": "^Shipping - (Atmo|Mining|Spice)$",
+        "order": [
+          [
+            "Atmo",
+            "Mining",
+            "Spice"
+          ]
+        ],
+        "group": "Shipping",
+        "changes": "choice",
+        "note": "Out with a $1 shipment."
+      },
+      {
+        "pattern": "^Intercepting - (.+)$",
+        "group": "Intercepting",
+        "changes": "choice",
+        "note": "Intercepting Captain Crook's raid on $1, started with 50 Raid Intel from there."
+      }
+    ]
+  },
+  "Claw Shot City": {
+    "stages": [
+      {
+        "stage": "No Wanted Poster Open",
+        "changes": "item",
+        "note": "No Wanted Poster is open."
+      },
+      {
+        "stage": "No poster",
+        "changes": "item",
+        "note": "You have no Wanted Poster. Catch the Bounty Hunter Mouse to get one."
+      },
+      {
+        "stage": "Has poster",
+        "changes": "item",
+        "note": "You hold a Wanted Poster but haven't opened it."
+      },
+      {
+        "stage": "Using poster",
+        "changes": "item",
+        "note": "A Wanted Poster is open, and its gang is in the attraction pool."
+      },
+      {
+        "stage": "Crew",
+        "changes": "progress",
+        "note": "A Wanted Poster is open and you're catching the gang's crew."
+      },
+      {
+        "stage": "Ringleaders",
+        "changes": "progress",
+        "note": "You've caught the poster's crew, so its ringleader can show up."
+      }
+    ]
+  },
+  "Conclusion Cliffs": {
+    "stages": [
+      {
+        "stage": "Not Writing",
+        "changes": "choice",
+        "note": "Not writing a story. Start one from the HUD."
+      },
+      {
+        "stage": "Writing Romance",
+        "changes": "choice"
+      },
+      {
+        "stage": "Writing Adventure",
+        "changes": "choice"
+      },
+      {
+        "stage": "Writing Comedy",
+        "changes": "choice"
+      },
+      {
+        "stage": "Writing Tragedy",
+        "changes": "choice"
+      },
+      {
+        "stage": "Writing Suspense",
+        "changes": "choice"
+      },
+      {
+        "stage": "Writing Fantasy",
+        "changes": "choice"
+      },
+      {
+        "stage": "Postscript",
+        "changes": "progress",
+        "note": "The Postscript, after you finish six chapters."
+      },
+      {
+        "stage": "Fantasy Postscript",
+        "changes": "progress",
+        "note": "The Postscript of a story with Fantasy chapters, where Ultimate Mythweaver can show up."
+      }
+    ]
+  },
+  "Cursed City": {
+    "stages": [
+      {
+        "stage": "Cursed",
+        "changes": "item",
+        "note": "At least one of the Fear, Darkness, and Mist curses is active. Lift them with Bravery, Shine, and Clarity Charms."
+      },
+      {
+        "stage": "Curse Lifted",
+        "changes": "item",
+        "note": "All three curses lifted, so the Corrupt Mouse stays away for 3 hunts."
+      }
+    ]
+  },
+  "Draconic Depths": {
+    "groups": [
+      {
+        "name": "Crucible Forge",
+        "note": "Forging dowsing rods at the crucibles, before you enter a cavern."
+      },
+      {
+        "name": "Fire caverns",
+        "note": "A cavern opened with Fire Dowsing Rods. Its range is the loot tier you've reached."
+      },
+      {
+        "name": "Ice caverns",
+        "note": "A cavern opened with Ice Dowsing Rods. Its range is the loot tier you've reached."
+      },
+      {
+        "name": "Poison caverns",
+        "note": "A cavern opened with Poison Dowsing Rods. Its range is the loot tier you've reached."
+      },
+      {
+        "name": "Elemental Dragons' Den",
+        "note": "The cavern for all three elements. Its range is the loot tier you've reached."
+      }
+    ],
+    "stages": [
+      {
+        "stage": "Crucible Forge",
+        "group": "Crucible Forge",
+        "changes": "progress",
+        "note": "Forging dowsing rods at the crucibles, before you enter a cavern."
+      },
+      {
+        "pattern": "^Cavern: (Fire|Ice|Poison) (0-99|100-249|250-749|750\\+)$",
+        "order": [
+          [
+            "Fire",
+            "Ice",
+            "Poison"
+          ],
+          [
+            "0-99",
+            "100-249",
+            "250-749",
+            "750+"
+          ]
+        ],
+        "group": "$1 caverns",
+        "changes": "progress",
+        "note": "A $1 cavern at loot tier $2."
+      },
+      {
+        "pattern": "^Cavern: Elemental (0-99|100-249|250-749|750\\+)$",
+        "order": [
+          [
+            "0-99",
+            "100-249",
+            "250-749",
+            "750+"
+          ]
+        ],
+        "group": "Elemental Dragons' Den",
+        "changes": "progress",
+        "note": "The Elemental Dragons' Den at loot tier $1."
+      }
+    ]
+  },
+  "Epilogue Falls": {
+    "groups": [
+      {
+        "name": "Morsel zones",
+        "note": "Rapids zones whose main loot is Morsels."
+      },
+      {
+        "name": "Halophyte zones",
+        "note": "Rapids zones whose main loot is Halophytes."
+      },
+      {
+        "name": "Algae zones",
+        "note": "Rapids zones whose main loot is Algae."
+      },
+      {
+        "name": "Coral zones",
+        "note": "Rapids zones whose main loot is Coral."
+      },
+      {
+        "name": "Shell zones",
+        "note": "Rapids zones whose main loot is Seashells."
+      },
+      {
+        "name": "Plot Hook zones",
+        "note": "Rapids zones whose main loot is Plot Hooks."
+      },
+      {
+        "name": "Within the Waterfall",
+        "note": "Past the rapids, inside the waterfall."
+      },
+      {
+        "name": "The Hidden Grotto",
+        "note": "Beyond the waterfall. There's no current, so you stay until your barrel breaks."
+      }
+    ],
+    "stages": [
+      {
+        "pattern": "^(Sparse|Common|Abundant) (Morsel|Halophyte|Algae|Coral|Shell|Plot Hook)$",
+        "order": [
+          [
+            "Sparse",
+            "Common",
+            "Abundant"
+          ],
+          [
+            "Morsel",
+            "Halophyte",
+            "Algae",
+            "Coral",
+            "Shell",
+            "Plot Hook"
+          ]
+        ],
+        "group": "$2 zones",
+        "changes": "progress",
+        "note": "A $1 $2 zone in the rapids."
+      },
+      {
+        "stage": "Within the Waterfall",
+        "group": "Within the Waterfall",
+        "changes": "progress",
+        "note": "Past the rapids, inside the waterfall."
+      },
+      {
+        "stage": "The Hidden Grotto",
+        "group": "The Hidden Grotto",
+        "changes": "progress",
+        "note": "Beyond the waterfall. There's no current, so you stay until your barrel breaks."
+      }
+    ]
+  },
+  "Fiery Warpath": {
+    "stages": [
+      {
+        "stage": "Wave 1",
+        "changes": "progress"
+      },
+      {
+        "stage": "Wave 2",
+        "changes": "progress"
+      },
+      {
+        "stage": "Wave 3",
+        "changes": "progress"
+      },
+      {
+        "stage": "Wave 4",
+        "changes": "progress",
+        "note": "The Warmonger is protected until you catch all 12 Theurgy Wardens."
+      },
+      {
+        "stage": "Portal",
+        "changes": "item",
+        "note": "The Artillery Commander's Tent, entered in wave 4 with a Warpath Portal Projector."
+      }
+    ]
+  },
+  "Floating Islands": {
+    "groups": [
+      {
+        "name": "Launch Pad",
+        "note": "The Launch Pad, where you collect Cloud Curd and start each flight."
+      },
+      {
+        "name": "Arcane islands",
+        "note": "Arcane islands at low altitude, at high altitude, and as a Sky Palace vault."
+      },
+      {
+        "name": "Draconic islands",
+        "note": "Draconic islands at low altitude, at high altitude, and as a Sky Palace vault."
+      },
+      {
+        "name": "Forgotten islands",
+        "note": "Forgotten islands at low altitude, at high altitude, and as a Sky Palace vault."
+      },
+      {
+        "name": "Hydro islands",
+        "note": "Hydro islands at low altitude, at high altitude, and as a Sky Palace vault."
+      },
+      {
+        "name": "Law islands",
+        "note": "Law islands at low altitude, at high altitude, and as a Sky Palace vault."
+      },
+      {
+        "name": "Physical islands",
+        "note": "Physical islands at low altitude, at high altitude, and as a Sky Palace vault."
+      },
+      {
+        "name": "Shadow islands",
+        "note": "Shadow islands at low altitude, at high altitude, and as a Sky Palace vault."
+      },
+      {
+        "name": "Tactical islands",
+        "note": "Tactical islands at low altitude, at high altitude, and as a Sky Palace vault."
+      },
+      {
+        "name": "Sky Wardens",
+        "note": "The Warden encounters on low-altitude islands. Defeat 4 different Wardens to unlock a high-altitude island."
+      },
+      {
+        "name": "Sky Paragons",
+        "note": "The Paragon encounters on high-altitude islands."
+      },
+      {
+        "name": "Empress",
+        "note": "The Empyrean Empress encounter in the Sky Palace."
+      },
+      {
+        "name": "Sky Pirates",
+        "note": "Hunts with Sky Pirate Swiss Cheese on an island with Sky Pirate mods."
+      }
+    ],
+    "stages": [
+      {
+        "stage": "Launch Pad",
+        "group": "Launch Pad",
+        "changes": "choice",
+        "note": "The Launch Pad, where you collect Cloud Curd and start each flight."
+      },
+      {
+        "pattern": "^(Arcane|Draconic|Forgotten|Hydro|Law|Physical|Shadow|Tactical) Low$",
+        "order": [
+          [
+            "Arcane",
+            "Draconic",
+            "Forgotten",
+            "Hydro",
+            "Law",
+            "Physical",
+            "Shadow",
+            "Tactical"
+          ]
+        ],
+        "group": "$1 islands",
+        "changes": "choice",
+        "note": "A low-altitude $1 island."
+      },
+      {
+        "pattern": "^(Arcane|Draconic|Forgotten|Hydro|Law|Physical|Shadow|Tactical) High$",
+        "order": [
+          [
+            "Arcane",
+            "Draconic",
+            "Forgotten",
+            "Hydro",
+            "Law",
+            "Physical",
+            "Shadow",
+            "Tactical"
+          ]
+        ],
+        "group": "$1 islands",
+        "changes": "progress",
+        "note": "A high-altitude $1 island, unlocked by defeating 4 different Wardens."
+      },
+      {
+        "pattern": "^(Arcane|Draconic|Forgotten|Hydro|Law|Physical|Shadow|Tactical) Palace$",
+        "order": [
+          [
+            "Arcane",
+            "Draconic",
+            "Forgotten",
+            "Hydro",
+            "Law",
+            "Physical",
+            "Shadow",
+            "Tactical"
+          ]
+        ],
+        "group": "$1 islands",
+        "changes": "item",
+        "note": "The $1 vault of the Empyrean Sky Palace, reached with 50 Storm Cells."
+      },
+      {
+        "pattern": "^(Arcane|Draconic|Forgotten|Hydro|Law|Physical|Shadow|Tactical) (Low|High|Palace) - (\\d)x Loot$",
+        "order": [
+          [
+            "Arcane",
+            "Draconic",
+            "Forgotten",
+            "Hydro",
+            "Law",
+            "Physical",
+            "Shadow",
+            "Tactical"
+          ],
+          [
+            "Low",
+            "High",
+            "Palace"
+          ],
+          [
+            "2",
+            "3",
+            "4"
+          ]
+        ],
+        "group": "$1 islands",
+        "changes": "item",
+        "note": "$1 $2 with Cloud Cheesecake and $3 loot cache mods active."
+      },
+      {
+        "pattern": "^(Arcane|Draconic|Forgotten|Hydro|Law|Physical|Shadow|Tactical) Palace - (\\d)x (Emp Seal|Glass \\+ Ore|Jade|Pirates)$",
+        "order": [
+          [
+            "Arcane",
+            "Draconic",
+            "Forgotten",
+            "Hydro",
+            "Law",
+            "Physical",
+            "Shadow",
+            "Tactical"
+          ],
+          [
+            "3",
+            "4"
+          ],
+          [
+            "Emp Seal",
+            "Glass + Ore",
+            "Jade",
+            "Pirates"
+          ]
+        ],
+        "group": "$1 islands",
+        "changes": "choice",
+        "note": "The $1 vault with $2 $3 mods active."
+      },
+      {
+        "stage": "Sky Wardens",
+        "group": "Sky Wardens",
+        "changes": "progress",
+        "note": "A Warden encounter on a low-altitude island."
+      },
+      {
+        "pattern": "^(Arcane|Draconic|Forgotten|Hydro|Law|Physical|Shadow|Tactical) Paragon$",
+        "order": [
+          [
+            "Arcane",
+            "Draconic",
+            "Forgotten",
+            "Hydro",
+            "Law",
+            "Physical",
+            "Shadow",
+            "Tactical"
+          ]
+        ],
+        "group": "Sky Paragons",
+        "changes": "progress",
+        "note": "The Paragon encounter on a high-altitude $1 island."
+      },
+      {
+        "stage": "Sky Paragons",
+        "group": "Sky Paragons",
+        "changes": "progress",
+        "note": "A Paragon encounter on a high-altitude island."
+      },
+      {
+        "stage": "Empress",
+        "group": "Empress",
+        "changes": "progress",
+        "note": "The Empyrean Empress encounter in the Sky Palace."
+      },
+      {
+        "pattern": "^Low\\|High - (\\d)x Pirates$",
+        "order": [
+          [
+            "1",
+            "2",
+            "3",
+            "4"
+          ]
+        ],
+        "group": "Sky Pirates",
+        "changes": "item",
+        "note": "A low- or high-altitude island with Sky Pirate Swiss Cheese and $1 Sky Pirate mods active."
+      },
+      {
+        "pattern": "^Palace - (\\d)x Pirates$",
+        "order": [
+          [
+            "1",
+            "2",
+            "3",
+            "4"
+          ]
+        ],
+        "group": "Sky Pirates",
+        "changes": "item",
+        "note": "A Sky Palace vault with Sky Pirate Swiss Cheese and $1 Sky Pirate mods active."
+      }
+    ]
+  },
+  "Forbidden Grove": {
+    "stages": [
+      {
+        "stage": "Open",
+        "changes": "timer",
+        "note": "The gates are open, for 16 hours of every 20-hour cycle."
+      },
+      {
+        "stage": "Closed",
+        "changes": "timer",
+        "note": "The gates are closed, for 4 hours of every 20-hour cycle. You can't travel in while they're shut."
+      }
+    ]
+  },
+  "Foreword Farm": {
+    "stages": [
+      {
+        "stage": "No Plants",
+        "changes": "progress",
+        "note": "Nothing growing in your 3 plots."
+      },
+      {
+        "stage": "One Plant",
+        "changes": "progress",
+        "note": "One plant growing. Each plant draws more pest mice."
+      },
+      {
+        "stage": "Two Plants",
+        "changes": "progress",
+        "note": "Two plants growing."
+      },
+      {
+        "stage": "Three Plants",
+        "changes": "progress",
+        "note": "Three plants growing."
+      },
+      {
+        "stage": "Three Papyrus",
+        "changes": "progress",
+        "note": "Three Parable Papyrus Plants growing."
+      },
+      {
+        "stage": "Boss",
+        "changes": "progress",
+        "note": "Three Twisted Parable Papyrus Plants growing, which brings out the farm's boss."
+      }
+    ]
+  },
+  "Fort Rox": {
+    "stages": [
+      {
+        "stage": "Day",
+        "changes": "choice",
+        "note": "Hunt with Law for Meteorite Pieces. Select Defend Fort to start the night."
+      },
+      {
+        "stage": "Twilight",
+        "changes": "progress",
+        "note": "Use Shadow against weremice. Crescent and Moon Cheese keep out the Battering Ram."
+      },
+      {
+        "stage": "Midnight",
+        "changes": "progress",
+        "note": "Mostly weremice. Stay on Shadow if it beats your Arcane trap."
+      },
+      {
+        "stage": "Pitch",
+        "changes": "progress",
+        "note": "A mix of weremice and cosmic mice. Switch to Arcane if Nightfire is costing you wall health."
+      },
+      {
+        "stage": "Utter Darkness",
+        "changes": "progress",
+        "note": "Arcane counters the cosmic mice that now dominate the hunt."
+      },
+      {
+        "stage": "First Light",
+        "changes": "progress",
+        "note": "Use Arcane against Nightfire and the last cosmic mice."
+      },
+      {
+        "stage": "Dawn",
+        "changes": "progress",
+        "note": "Stay on Arcane for Dawn Dust. Each Monster catch makes the next miss more costly."
+      },
+      {
+        "stage": "Heart of the Meteor",
+        "changes": "item",
+        "note": "The Heart of the Meteor, reached through a portal bought with Dawn Dust."
+      }
+    ]
+  },
+  "Fungal Cavern": {
+    "stages": [
+      {
+        "stage": "Not Gemology",
+        "changes": "item",
+        "note": "Any base other than the Gemology Base."
+      },
+      {
+        "stage": "Gemology Base",
+        "changes": "item",
+        "note": "With the Gemology Base armed."
+      }
+    ]
+  },
+  "Furoma Rift": {
+    "stages": [
+      {
+        "stage": "Training Grounds",
+        "changes": "choice",
+        "note": "The Training Grounds, where you collect Enerchi."
+      },
+      {
+        "stage": "Pagoda",
+        "changes": "choice",
+        "note": "The Grand Pagoda, entered with a battery charged with Enerchi."
+      }
+    ]
+  },
+  "Gnawnian Express Station": {
+    "stages": [
+      {
+        "stage": "Waiting",
+        "changes": "choice",
+        "note": "At the station, not on a train. Trains leave every hour."
+      },
+      {
+        "stage": "Supply Depot (No Supply Rush)",
+        "changes": "timer",
+        "note": "The Supply Depot, the first part of a train trip, with no Supply Rush."
+      },
+      {
+        "stage": "Supply Depot (Supply Rush)",
+        "changes": "progress",
+        "note": "A Supply Rush in the Supply Depot, set off by catching Warehouse Manager mice with Supply Schedule Charms."
+      },
+      {
+        "stage": "Raider River",
+        "changes": "timer",
+        "note": "Raider River, the second part of a train trip."
+      },
+      {
+        "stage": "Daredevil Canyon",
+        "changes": "timer",
+        "note": "Daredevil Canyon, the third part of a train trip."
+      }
+    ]
+  },
+  "Harbour": {
+    "stages": [
+      {
+        "stage": "No Bounty",
+        "changes": "choice",
+        "note": "No pirate bounty open. Catch the Pirate Mouse to get one."
+      },
+      {
+        "stage": "On Bounty",
+        "changes": "choice",
+        "note": "Searching for a bounty's crew, so the 5 Pirate Crew mice can show up until you catch the last one on the manifest."
+      }
+    ]
+  },
+  "Ice Fortress": {
+    "stages": [
+      {
+        "stage": "Boss",
+        "changes": "progress",
+        "note": "The fortress shield is broken, and the Frost King can show up."
+      }
+    ]
+  },
+  "Iceberg": {
+    "groups": [
+      {
+        "name": "Treacherous Tunnels",
+        "note": "The first phase, from 0 to 300 feet."
+      },
+      {
+        "name": "Brutal Bulwark",
+        "note": "From 301 to 600 feet."
+      },
+      {
+        "name": "Bombing Run",
+        "note": "From 601 to 1,600 feet."
+      },
+      {
+        "name": "The Mad Depths",
+        "note": "From 1,601 to 1,800 feet."
+      },
+      {
+        "name": "Icewing's Lair",
+        "note": "Icewing's Lair, at 1,800 feet."
+      },
+      {
+        "name": "The Hidden Depths",
+        "note": "From 1,801 to 2,000 feet."
+      },
+      {
+        "name": "The Deep Lair",
+        "note": "The Deep Lair, at 2,000 feet."
+      },
+      {
+        "name": "Generals",
+        "note": "The general encounters on the way down."
+      }
+    ],
+    "stages": [
+      {
+        "stage": "Treacherous Tunnels",
+        "group": "Treacherous Tunnels",
+        "changes": "progress",
+        "note": "The first phase, from 0 to 300 feet."
+      },
+      {
+        "stage": "Brutal Bulwark",
+        "group": "Brutal Bulwark",
+        "changes": "progress",
+        "note": "From 301 to 600 feet."
+      },
+      {
+        "stage": "Bombing Run",
+        "group": "Bombing Run",
+        "changes": "progress",
+        "note": "From 601 to 1,600 feet."
+      },
+      {
+        "stage": "The Mad Depths",
+        "group": "The Mad Depths",
+        "changes": "progress",
+        "note": "From 1,601 to 1,800 feet."
+      },
+      {
+        "stage": "Icewing's Lair",
+        "group": "Icewing's Lair",
+        "changes": "progress",
+        "note": "Icewing's Lair, at 1,800 feet."
+      },
+      {
+        "stage": "The Hidden Depths",
+        "group": "The Hidden Depths",
+        "changes": "progress",
+        "note": "From 1,801 to 2,000 feet."
+      },
+      {
+        "stage": "The Deep Lair",
+        "group": "The Deep Lair",
+        "changes": "progress",
+        "note": "The Deep Lair, at 2,000 feet."
+      },
+      {
+        "stage": "Generals",
+        "group": "Generals",
+        "changes": "progress",
+        "note": "A general encounter on the way down."
+      },
+      {
+        "pattern": "^(Treacherous Tunnels|Bombing Run|The Mad Depths) \\((Magnet|Ultimate Iceberg|Hearthstone)\\)$",
+        "order": [
+          [],
+          [
+            "Magnet",
+            "Ultimate Iceberg",
+            "Hearthstone"
+          ]
+        ],
+        "group": "$1",
+        "changes": "item",
+        "note": "$1 with the $2 Base armed."
+      }
+    ]
+  },
+  "King's Gauntlet": {
+    "stages": [
+      {
+        "stage": "Tier 1",
+        "changes": "item",
+        "note": "Puppet mice, with any cheese other than Gauntlet cheese."
+      },
+      {
+        "stage": "Tier 2",
+        "changes": "item",
+        "note": "Thief mice, with Gauntlet Cheese Tier 2 made from potions found on Tier 1."
+      },
+      {
+        "stage": "Tier 3",
+        "changes": "item",
+        "note": "Melee mice, with Gauntlet Cheese Tier 3 made from potions found on Tier 2."
+      },
+      {
+        "stage": "Tier 4",
+        "changes": "item",
+        "note": "Bard mice, with Gauntlet Cheese Tier 4 made from potions found on Tier 3."
+      },
+      {
+        "stage": "Tier 5",
+        "changes": "item",
+        "note": "Magic mice, with Gauntlet Cheese Tier 5 made from potions found on Tier 4."
+      },
+      {
+        "stage": "Tier 6",
+        "changes": "item",
+        "note": "Noble mice, with Gauntlet Cheese Tier 6 made from potions found on Tier 5."
+      },
+      {
+        "stage": "Tier 7",
+        "changes": "item",
+        "note": "Dust mice, with Gauntlet Cheese Tier 7 made from potions found on Tier 6."
+      },
+      {
+        "stage": "Tier 8",
+        "changes": "item",
+        "note": "Eclipse mice, with Gauntlet Cheese Tier 8 made from potions found on Tier 7."
+      }
+    ]
+  },
+  "Labyrinth": {
+    "groups": [
+      {
+        "name": "Intersection",
+        "note": "Between hallways, where you pick the next door."
+      },
+      {
+        "name": "Fealty hallways",
+        "note": "Fealty hallways. Superior ones show up from 15 Fealty clues, Epic ones from 60."
+      },
+      {
+        "name": "Tech hallways",
+        "note": "Tech hallways. Superior ones show up from 15 Tech clues, Epic ones from 60."
+      },
+      {
+        "name": "Scholar hallways",
+        "note": "Scholar hallways. Superior ones show up from 15 Scholar clues, Epic ones from 60."
+      },
+      {
+        "name": "Farming hallways",
+        "note": "Farming hallways, in Plain and Superior."
+      },
+      {
+        "name": "Treasury hallways",
+        "note": "Treasury hallways, in Plain and Superior."
+      }
+    ],
+    "stages": [
+      {
+        "stage": "Intersection",
+        "group": "Intersection",
+        "changes": "choice",
+        "note": "Between hallways, where you pick the next door."
+      },
+      {
+        "pattern": "^Plain (Fealty|Tech|Scholar|Farming|Treasury)$",
+        "order": [
+          [
+            "Fealty",
+            "Tech",
+            "Scholar",
+            "Farming",
+            "Treasury"
+          ]
+        ],
+        "group": "$1 hallways",
+        "changes": "choice",
+        "note": "A Plain $1 hallway."
+      },
+      {
+        "pattern": "^Superior (Fealty|Tech|Scholar|Farming|Treasury)$",
+        "order": [
+          [
+            "Fealty",
+            "Tech",
+            "Scholar",
+            "Farming",
+            "Treasury"
+          ]
+        ],
+        "group": "$1 hallways",
+        "changes": "choice",
+        "note": "A Superior $1 hallway, which shows up once you have 15 $1 clues."
+      },
+      {
+        "pattern": "^Epic (Fealty|Tech|Scholar)$",
+        "order": [
+          [
+            "Fealty",
+            "Tech",
+            "Scholar"
+          ]
+        ],
+        "group": "$1 hallways",
+        "changes": "choice",
+        "note": "An Epic $1 hallway, which shows up once you have 60 $1 clues."
+      }
+    ]
+  },
+  "Living Garden": {
+    "stages": [
+      {
+        "stage": "Not Poured",
+        "changes": "progress",
+        "note": "The usual state, while you collect Dewdrops."
+      },
+      {
+        "stage": "Poured",
+        "changes": "choice",
+        "note": "After you pour your Dewdrops, for a number of hunts set by how many you poured. Thirsty Mouse can show up."
+      }
+    ]
+  },
+  "Lost City": {
+    "stages": [
+      {
+        "stage": "Cursed",
+        "changes": "item",
+        "note": "The usual state. Catch a mouse with a Searcher Charm to lift the curse."
+      },
+      {
+        "stage": "Curse Lifted",
+        "changes": "item",
+        "note": "The curse is lifted, so the Cursed Mouse stays away for 3 hunts."
+      }
+    ]
+  },
+  "Mousoleum": {
+    "stages": [
+      {
+        "stage": "No Wall",
+        "changes": "progress",
+        "note": "No barricade yet. Catch zombie mice for Cemetery Slats, and build it with 30."
+      },
+      {
+        "stage": "Has Wall",
+        "changes": "progress",
+        "note": "The barricade is up, so the ghostly, ghoulish, and vampiric mice from the tombs show up."
+      }
+    ]
+  },
+  "Moussu Picchu": {
+    "groups": [
+      {
+        "name": "Any weather",
+        "note": "Gouda, SUPER|brie+, and Glowing Gruyere attract these mice whatever the weather."
+      },
+      {
+        "name": "Rain",
+        "note": "Rainy Cheese raises the rain and attracts the Shadow mice. Low is 0% to 34%, medium 35% to 79%, high 80% to 99%, and max 100%."
+      },
+      {
+        "name": "Wind",
+        "note": "Windy Cheese raises the wind and attracts the Arcane mice. Low is 0% to 34%, medium 35% to 79%, high 80% to 99%, and max 100%."
+      },
+      {
+        "name": "Storm",
+        "note": "Dragonvine Cheese raises both sides and attracts the Draconic Storm Dragons."
+      }
+    ],
+    "stages": [
+      {
+        "stage": "-",
+        "group": "Any weather",
+        "changes": "item",
+        "note": "Gouda, SUPER|brie+, and Glowing Gruyere attract these mice whatever the weather."
+      },
+      {
+        "pattern": "^Rain (low|medium|high|max)$",
+        "order": [
+          [
+            "low",
+            "medium",
+            "high",
+            "max"
+          ]
+        ],
+        "group": "Rain",
+        "changes": "progress",
+        "note": "Rain at $1 intensity."
+      },
+      {
+        "pattern": "^Wind (low|medium|high|max)$",
+        "order": [
+          [
+            "low",
+            "medium",
+            "high",
+            "max"
+          ]
+        ],
+        "group": "Wind",
+        "changes": "progress",
+        "note": "Wind at $1 intensity."
+      },
+      {
+        "pattern": "^Storm (low|medium|high|max)$",
+        "order": [
+          [
+            "low",
+            "medium",
+            "high",
+            "max"
+          ]
+        ],
+        "group": "Storm",
+        "changes": "progress",
+        "note": "Wind and rain both at $1 intensity."
+      },
+      {
+        "pattern": "^Rain (low|medium|high|max) \\+ Wind (low|medium|high|max)$",
+        "order": [
+          [
+            "low",
+            "medium",
+            "high",
+            "max"
+          ],
+          [
+            "low",
+            "medium",
+            "high",
+            "max"
+          ]
+        ],
+        "group": "Storm",
+        "changes": "progress",
+        "note": "Rain at $1 intensity and wind at $2."
+      }
+    ]
+  },
+  "Muridae Market": {
+    "stages": [
+      {
+        "stage": "Not Artisan",
+        "changes": "item",
+        "note": "Without the Artisan Charm."
+      },
+      {
+        "stage": "Artisan",
+        "changes": "item",
+        "note": "With the Artisan Charm armed."
+      }
+    ]
+  },
+  "Queso Geyser": {
+    "stages": [
+      {
+        "stage": "Cork Collecting",
+        "changes": "progress",
+        "note": "Collecting Cork Bark to build a cork."
+      },
+      {
+        "stage": "Pressure Building",
+        "changes": "progress",
+        "note": "The geyser is corked and pressure is building."
+      },
+      {
+        "stage": "Tiny Eruption",
+        "changes": "progress",
+        "note": "A tiny eruption, when you run out of hunts before reaching the pressure for a small one."
+      },
+      {
+        "stage": "Small Eruption",
+        "changes": "progress",
+        "note": "A small eruption, the largest a Small Cork can reach."
+      },
+      {
+        "stage": "Medium Eruption",
+        "changes": "progress",
+        "note": "A medium eruption, the largest a Medium Cork can reach."
+      },
+      {
+        "stage": "Large Eruption",
+        "changes": "progress",
+        "note": "A large eruption, the largest a Large Cork can reach."
+      },
+      {
+        "stage": "Epic Eruption",
+        "changes": "progress",
+        "note": "An epic eruption, which only an Epic Cork can reach."
+      }
+    ]
+  },
+  "Sand Dunes": {
+    "stages": [
+      {
+        "stage": "No Stampede",
+        "changes": "chance",
+        "note": "The usual state. Any hunt can start a stampede."
+      },
+      {
+        "stage": "Stampede",
+        "changes": "chance",
+        "note": "A Grubling stampede, which lasts 15 hunts."
+      }
+    ]
+  },
+  "School of Sorcery": {
+    "stages": [
+      {
+        "stage": "Hallway",
+        "changes": "choice",
+        "note": "Not enrolled in a course."
+      },
+      {
+        "stage": "Arcane Arts",
+        "changes": "choice",
+        "note": "Enrolled in the Arcane Arts course, for 30,000 gold."
+      },
+      {
+        "stage": "Arcane Arts - Boss",
+        "changes": "progress",
+        "note": "The Master encounter in the Arcane Arts course."
+      },
+      {
+        "stage": "Shadow Sciences",
+        "changes": "choice",
+        "note": "Enrolled in the Shadow Sciences course, for 30,000 gold."
+      },
+      {
+        "stage": "Shadow Sciences - Boss",
+        "changes": "progress",
+        "note": "The Master encounter in the Shadow Sciences course."
+      },
+      {
+        "stage": "Final Exam - Arcane",
+        "changes": "choice",
+        "note": "The Final Exam while it calls for Arcane. It costs 300 Arcane Sunstone and 300 Shadow Moonstone."
+      },
+      {
+        "stage": "Final Exam - Shadow",
+        "changes": "choice",
+        "note": "The Final Exam while it calls for Shadow."
+      },
+      {
+        "stage": "Final Exam - Boss",
+        "changes": "progress",
+        "note": "The Master encounter in the Final Exam."
+      }
+    ]
+  },
+  "Seasonal Garden": {
+    "stages": [
+      {
+        "stage": "Spring",
+        "changes": "timer",
+        "note": "Spring, when Physical is the strongest power type. Each season lasts 80 hours."
+      },
+      {
+        "stage": "Summer",
+        "changes": "timer",
+        "note": "Summer, when Tactical is the strongest power type."
+      },
+      {
+        "stage": "Fall",
+        "changes": "timer",
+        "note": "Fall, when Shadow is the strongest power type."
+      },
+      {
+        "stage": "Winter",
+        "changes": "timer",
+        "note": "Winter, when Hydro is the strongest power type."
+      }
+    ]
+  },
+  "Slushy Shoreline": {
+    "stages": [
+      {
+        "stage": "Not Softserve",
+        "changes": "item",
+        "note": "Without the Softserve Charm."
+      },
+      {
+        "stage": "Softserve",
+        "changes": "item",
+        "note": "With the Softserve Charm armed."
+      }
+    ]
+  },
+  "Sunken City": {
+    "stages": [
+      {
+        "stage": "Docked",
+        "changes": "choice",
+        "note": "Docked in the city, not diving. The Sunken City Citizens live here."
+      },
+      {
+        "stage": "Shallow Shoals",
+        "changes": "progress",
+        "note": "A default zone, from 0 to 1,990 meters."
+      },
+      {
+        "stage": "Rocky Outcrop",
+        "changes": "progress",
+        "note": "A Barnacle zone, from 0 to 1,990 meters."
+      },
+      {
+        "stage": "School of Mice",
+        "changes": "progress",
+        "note": "A Scale zone, from 0 to 1,990 meters."
+      },
+      {
+        "stage": "Coral Reef",
+        "changes": "progress",
+        "note": "A Coral zone, from 0 to 1,990 meters."
+      },
+      {
+        "stage": "Sand Dollar Sea Bar",
+        "changes": "progress",
+        "note": "A Treasure zone, from 0 to 1,990 meters."
+      },
+      {
+        "stage": "Feeding Grounds",
+        "changes": "progress",
+        "note": "A Danger zone, from 0 to 1,990 meters."
+      },
+      {
+        "stage": "Sea Floor",
+        "changes": "progress",
+        "note": "A default zone, from 2,000 to 9,990 meters."
+      },
+      {
+        "stage": "Shipwreck",
+        "changes": "progress",
+        "note": "A Barnacle zone, from 2,000 to 9,990 meters."
+      },
+      {
+        "stage": "Mermouse Den",
+        "changes": "progress",
+        "note": "A Scale zone, from 2,000 to 9,990 meters."
+      },
+      {
+        "stage": "Coral Garden",
+        "changes": "progress",
+        "note": "A Coral zone, from 2,000 to 9,990 meters."
+      },
+      {
+        "stage": "Pearl Patch",
+        "changes": "progress",
+        "note": "A Treasure zone, from 2,000 to 9,990 meters."
+      },
+      {
+        "stage": "Carnivore Cove",
+        "changes": "progress",
+        "note": "A Danger zone, from 2,000 to 9,990 meters."
+      },
+      {
+        "stage": "Oxygen Stream",
+        "changes": "progress",
+        "note": "A bonus zone that drops Oxygen Canisters, from 2,000 to 14,990 meters."
+      },
+      {
+        "stage": "Murky Depths",
+        "changes": "progress",
+        "note": "A default zone, from 10,000 meters down."
+      },
+      {
+        "stage": "Haunted Shipwreck",
+        "changes": "progress",
+        "note": "A Barnacle zone, from 10,000 meters down."
+      },
+      {
+        "stage": "Lost Ruins",
+        "changes": "progress",
+        "note": "A Scale zone, from 10,000 meters down."
+      },
+      {
+        "stage": "Coral Castle",
+        "changes": "progress",
+        "note": "A Coral zone, from 10,000 meters down."
+      },
+      {
+        "stage": "Sunken Treasure",
+        "changes": "progress",
+        "note": "A Treasure zone, from 10,000 meters down."
+      },
+      {
+        "stage": "Monster Trench",
+        "changes": "progress",
+        "note": "A Danger zone, from 10,000 meters down."
+      },
+      {
+        "stage": "Deep Oxygen Stream",
+        "changes": "progress",
+        "note": "A bonus zone that drops Oxygen Canisters, from 15,000 meters down."
+      },
+      {
+        "stage": "Lair of the Ancients",
+        "changes": "progress",
+        "note": "A bonus zone, from 25,000 meters down."
+      },
+      {
+        "stage": "Magma Flow",
+        "changes": "progress",
+        "note": "A bonus zone, from 25,000 meters down."
+      }
+    ]
+  },
+  "SUPER|brie+ Factory": {
+    "stages": [
+      {
+        "stage": "Any Room",
+        "changes": "item",
+        "note": "Any room, without Coggy Colby armed."
+      },
+      {
+        "stage": "Pump Room",
+        "changes": "progress",
+        "note": "The Pump Room, with Coggy Colby armed."
+      },
+      {
+        "stage": "Mixing Room",
+        "changes": "progress",
+        "note": "The Mixing Room, with Coggy Colby armed."
+      },
+      {
+        "stage": "Break Room",
+        "changes": "progress",
+        "note": "The Break Room, with Coggy Colby armed."
+      },
+      {
+        "stage": "QA Room",
+        "changes": "progress",
+        "note": "The Quality Assurance Room, with Coggy Colby armed."
+      },
+      {
+        "stage": "Boss",
+        "changes": "progress",
+        "note": "While the factory's boss warning is up."
+      }
+    ]
+  },
+  "Table of Contents": {
+    "stages": [
+      {
+        "stage": "Not Writing",
+        "changes": "choice",
+        "note": "Not writing a book. Start one from the HUD."
+      },
+      {
+        "stage": "Pre-Encyclopedia",
+        "changes": "progress",
+        "note": "Writing a book that has fewer than 4,000 words."
+      },
+      {
+        "stage": "Encyclopedia",
+        "changes": "progress",
+        "note": "Writing a book with 4,000 words or more, long enough for an Encyclopedia of Lore."
+      }
+    ]
+  },
+  "Toxic Spill": {
+    "stages": [
+      {
+        "stage": "Hero",
+        "changes": "timer",
+        "note": "Pollution level 1 of 8. The level rises and falls on a timer."
+      },
+      {
+        "stage": "Knight",
+        "changes": "timer",
+        "note": "Pollution level 2 of 8."
+      },
+      {
+        "stage": "Lord/Lady",
+        "changes": "timer",
+        "note": "Pollution level 3 of 8."
+      },
+      {
+        "stage": "Baron/Baroness",
+        "changes": "timer",
+        "note": "Pollution level 4 of 8."
+      },
+      {
+        "stage": "Count/Countess",
+        "changes": "timer",
+        "note": "Pollution level 5 of 8."
+      },
+      {
+        "stage": "Duke/Duchess",
+        "changes": "timer",
+        "note": "Pollution level 6 of 8."
+      },
+      {
+        "stage": "Grand Duke/Grand Duchess",
+        "changes": "timer",
+        "note": "Pollution level 7 of 8."
+      },
+      {
+        "stage": "Archduke/Archduchess",
+        "changes": "timer",
+        "note": "Pollution level 8 of 8, the highest."
+      }
+    ]
+  },
+  "Twisted Garden": {
+    "stages": [
+      {
+        "stage": "Not Poured",
+        "changes": "progress",
+        "note": "The usual state, while you collect Red and Yellow Dewdrops."
+      },
+      {
+        "stage": "Poured",
+        "changes": "choice",
+        "note": "After you pour your Red and Yellow Dewdrops, for a number of hunts set by how many you poured. Dehydrated Mouse can show up with Duskshade Camembert."
+      }
+    ]
+  },
+  "Valour Rift": {
+    "groups": [
+      {
+        "name": "Outside",
+        "note": "Outside the tower, before you start a climb."
+      },
+      {
+        "name": "Puppetry floors",
+        "note": "Floors 1, 9, 17, and every eighth floor after."
+      },
+      {
+        "name": "Thievery floors",
+        "note": "Floors 2, 10, 18, and every eighth floor after."
+      },
+      {
+        "name": "Melee floors",
+        "note": "Floors 3, 11, 19, and every eighth floor after."
+      },
+      {
+        "name": "Bard floors",
+        "note": "Floors 4, 12, 20, and every eighth floor after."
+      },
+      {
+        "name": "Magic floors",
+        "note": "Floors 5, 13, 21, and every eighth floor after."
+      },
+      {
+        "name": "Noble floors",
+        "note": "Floors 6, 14, 22, and every eighth floor after."
+      },
+      {
+        "name": "Dusty floors",
+        "note": "Floors 7, 15, 23, and every eighth floor after."
+      },
+      {
+        "name": "Eclipse floors",
+        "note": "Every eighth floor, where the Shade of the Eclipse waits."
+      }
+    ],
+    "stages": [
+      {
+        "stage": "Outside",
+        "group": "Outside",
+        "changes": "choice",
+        "note": "Outside the tower, before you start a climb."
+      },
+      {
+        "pattern": "^Floors (1-7|9-15|17-23|25-31\\+) - (Puppetry|Thievery|Melee|Bard|Magic|Noble|Dusty)$",
+        "order": [
+          [
+            "1-7",
+            "9-15",
+            "17-23",
+            "25-31+"
+          ],
+          [
+            "Puppetry",
+            "Thievery",
+            "Melee",
+            "Bard",
+            "Magic",
+            "Noble",
+            "Dusty"
+          ]
+        ],
+        "group": "$2 floors",
+        "changes": "progress",
+        "note": "A $2 floor among floors $1."
+      },
+      {
+        "pattern": "^Umbra Floors (1-7|9-15|17-23|25-31\\+) - (Puppetry|Thievery|Melee|Bard|Magic|Noble|Dusty)$",
+        "order": [
+          [
+            "1-7",
+            "9-15",
+            "17-23",
+            "25-31+"
+          ],
+          [
+            "Puppetry",
+            "Thievery",
+            "Melee",
+            "Bard",
+            "Magic",
+            "Noble",
+            "Dusty"
+          ]
+        ],
+        "group": "$2 floors",
+        "changes": "progress",
+        "note": "A $2 floor among floors $1, on an Ultimate Umbra run."
+      },
+      {
+        "stage": "Eclipse",
+        "group": "Eclipse floors",
+        "changes": "progress",
+        "note": "An Eclipse floor, every eighth floor."
+      },
+      {
+        "stage": "Umbra Eclipse",
+        "group": "Eclipse floors",
+        "changes": "progress",
+        "note": "An Eclipse floor on an Ultimate Umbra run."
+      }
+    ]
+  },
+  "Whisker Woods Rift": {
+    "stages": [
+      {
+        "pattern": "^(Low|Medium|High)/(Low|Medium|High)/(Low|Medium|High)$",
+        "order": [
+          [
+            "Low",
+            "Medium",
+            "High"
+          ],
+          [
+            "Low",
+            "Medium",
+            "High"
+          ],
+          [
+            "Low",
+            "Medium",
+            "High"
+          ]
+        ],
+        "changes": "progress",
+        "note": "Rage in the Calm Clearing, Great Gnarled Tree, and Lagoon: $1, $2, and $3. Low is 0 to 24, medium 25 to 49, and high 50."
+      }
+    ]
+  },
+  "Winter Sky Raid": {
+    "stages": [
+      {
+        "stage": "Airship Intact",
+        "changes": "progress",
+        "note": "Before the airship is destroyed."
+      },
+      {
+        "stage": "Airship Destroyed",
+        "changes": "progress",
+        "note": "After the airship is destroyed."
+      }
+    ]
+  },
+  "Zokor": {
+    "stages": [
+      {
+        "stage": "Farming 0+",
+        "changes": "choice",
+        "note": "The Farming Garden, open with any number of Farming clues."
+      },
+      {
+        "stage": "Fealty 15+",
+        "changes": "choice",
+        "note": "The Outer Fealty Shrine, for a Labyrinth run with 15 or more Fealty clues."
+      },
+      {
+        "stage": "Tech 15+",
+        "changes": "choice",
+        "note": "The Tech Foundry Outskirts, for a Labyrinth run with 15 or more Tech clues."
+      },
+      {
+        "stage": "Scholar 15+",
+        "changes": "choice",
+        "note": "The Neophyte Scholar Study, for a Labyrinth run with 15 or more Scholar clues."
+      },
+      {
+        "stage": "Treasure 15+",
+        "changes": "choice",
+        "note": "The Treasure Room, for a Labyrinth run with 15 or more Treasury clues."
+      },
+      {
+        "stage": "Farming 50+",
+        "changes": "choice",
+        "note": "The Overgrown Farmhouse, for a Labyrinth run with 50 or more Farming clues."
+      },
+      {
+        "stage": "Fealty 50+",
+        "changes": "choice",
+        "note": "The Inner Fealty Temple, for a Labyrinth run with 50 or more Fealty clues."
+      },
+      {
+        "stage": "Tech 50+",
+        "changes": "choice",
+        "note": "The Tech Research Centre, for a Labyrinth run with 50 or more Tech clues."
+      },
+      {
+        "stage": "Scholar 50+",
+        "changes": "choice",
+        "note": "The Master Scholar Auditorium, for a Labyrinth run with 50 or more Scholar clues."
+      },
+      {
+        "stage": "Treasure 50+",
+        "changes": "choice",
+        "note": "The Treasure Vault, for a Labyrinth run with 50 or more Treasury clues."
+      },
+      {
+        "stage": "Fealty 80+",
+        "changes": "choice",
+        "note": "Templar's Sanctum, for a Labyrinth run with 80 or more Fealty clues."
+      },
+      {
+        "stage": "Tech 80+",
+        "changes": "choice",
+        "note": "The Manaforge, for a Labyrinth run with 80 or more Tech clues."
+      },
+      {
+        "stage": "Scholar 80+",
+        "changes": "choice",
+        "note": "The Dark Library, for a Labyrinth run with 80 or more Scholar clues."
+      },
+      {
+        "stage": "Lair - Each 30+",
+        "changes": "choice",
+        "note": "The Lair of the Minotaur, for a Labyrinth run with 30 or more clues of each type."
+      }
+    ]
+  },
+  "Zugzwang's Tower": {
+    "groups": [
+      {
+        "name": "Mystic pieces",
+        "note": "The Mystic side. Catch its pieces in order to unlock the next: Pawn, Knight, Bishop, Rook, Queen, and King."
+      },
+      {
+        "name": "Technic pieces",
+        "note": "The Technic side. Catch its pieces in order to unlock the next: Pawn, Knight, Bishop, Rook, Queen, and King."
+      },
+      {
+        "name": "Chess Master",
+        "note": "After you catch a King with Checkmate Cheese or a Stalemate Charm, the Chess Master can show up with Checkmate Cheese."
+      }
+    ],
+    "stages": [
+      {
+        "pattern": "^(Mystic|Technic) Pawn Pincher$",
+        "order": [
+          [
+            "Mystic",
+            "Technic"
+          ]
+        ],
+        "group": "$1 pieces",
+        "changes": "progress",
+        "note": "Catching $1 Pawns, the first step of the $1 side."
+      },
+      {
+        "pattern": "^(Mystic|Technic) Knights$",
+        "order": [
+          [
+            "Mystic",
+            "Technic"
+          ]
+        ],
+        "group": "$1 pieces",
+        "changes": "progress",
+        "note": "$1 Knights unlocked, after catching enough $1 Pawns."
+      },
+      {
+        "pattern": "^(Mystic|Technic) Bishops$",
+        "order": [
+          [
+            "Mystic",
+            "Technic"
+          ]
+        ],
+        "group": "$1 pieces",
+        "changes": "progress",
+        "note": "$1 Bishops unlocked, after catching enough $1 Knights."
+      },
+      {
+        "pattern": "^(Mystic|Technic) Rooks$",
+        "order": [
+          [
+            "Mystic",
+            "Technic"
+          ]
+        ],
+        "group": "$1 pieces",
+        "changes": "progress",
+        "note": "$1 Rooks unlocked, after catching enough $1 Bishops."
+      },
+      {
+        "pattern": "^(Mystic|Technic) Queen$",
+        "order": [
+          [
+            "Mystic",
+            "Technic"
+          ]
+        ],
+        "group": "$1 pieces",
+        "changes": "progress",
+        "note": "The $1 Queen unlocked, after catching enough $1 Rooks."
+      },
+      {
+        "pattern": "^(Mystic|Technic) King$",
+        "order": [
+          [
+            "Mystic",
+            "Technic"
+          ]
+        ],
+        "group": "$1 pieces",
+        "changes": "progress",
+        "note": "The $1 King unlocked, after catching the $1 Queen."
+      },
+      {
+        "pattern": "^(Mystic|Technic) (Pawn Pincher|Knights|Bishops|Rooks|Queen|King) - Double Run$",
+        "order": [
+          [
+            "Mystic",
+            "Technic"
+          ],
+          [
+            "Pawn Pincher",
+            "Knights",
+            "Bishops",
+            "Rooks",
+            "Queen",
+            "King"
+          ]
+        ],
+        "group": "$1 pieces",
+        "changes": "progress",
+        "note": "$1 $2 on a double run, after catching the other side's King."
+      },
+      {
+        "pattern": "^(Mystic|Technic) Chess Master$",
+        "order": [
+          [
+            "Mystic",
+            "Technic"
+          ]
+        ],
+        "group": "Chess Master",
+        "changes": "item",
+        "note": "After catching the $1 King with Checkmate Cheese or a Stalemate Charm. The Chess Master shows up with Checkmate Cheese."
+      },
+      {
+        "stage": "Chess Master - Double Run",
+        "group": "Chess Master",
+        "changes": "item",
+        "note": "After catching both Kings on a double run. The Chess Master shows up with Checkmate Cheese."
+      }
+    ]
+  }
+}

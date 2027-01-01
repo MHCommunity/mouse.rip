@@ -5,13 +5,18 @@ import { getLocations, getTitles } from '@/lib/site-data';
 import { pastSources } from '@/lib/past-sources';
 import records from '@/data/adventures.json';
 import events from '@/data/generated/environments-events.json';
+import { EVENT_AREAS } from '@/lib/event-locations';
 
 const items = getAllGameItems();
 const byType = new Map(items.map((item) => [item.type, item]));
 
 test('the book resolves each adventure to its rank, published areas and target mice', () => {
   const book = adventures(items);
-  const slugs = new Set(getLocations().flatMap((region) => region.locations.map((location) => location.id)));
+  // Location pages, and the event areas' pages beside them.
+  const slugs = new Set([
+    ...getLocations().flatMap((region) => region.locations.map((location) => location.id)),
+    ...EVENT_AREAS.map((area) => area.id),
+  ]);
   const eventAreas = new Map(events.map((area) => [area.id, area.name]));
   const ranks = new Set(getTitles().map((rank) => rank.id));
   expect(book).toHaveLength(items.filter((i) => i.classification === 'adventure').length);

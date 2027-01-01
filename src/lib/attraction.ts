@@ -1,28 +1,50 @@
+import { preferOpen } from './event-locations';
 import type { AttractionRow } from '@/types';
 
-/** Rows from fewer hunts than this are noise; only fall back to them when nothing better exists. */
 export const MIN_SAMPLE = 100;
 
-/**
- * The most useful single place to hunt a mouse, for its page, metadata and structured data.
- *
- * The highest rate without a charm, avoiding known small samples.
- * A missing hunt count is treated as unknown. Keep in step with
- * bestSpot() in scripts/update-data.js, which bakes the same answer into the
- * search index from the same stored rows.
- */
+/** A curated population without a count is usable, but cannot establish a measured lead. */
+export function wellSampled(count: number | null | undefined) {
+  return (count ?? 0) >= MIN_SAMPLE;
+}
+
+export function measuredFirst(a: { sample?: number }, b: { sample?: number }) {
+  return Number(wellSampled(b.sample)) - Number(wellSampled(a.sample));
+}
+
+/** Quick answers only need a note when the rate needs qualification. */
+export function attractionNote(count: number | null | undefined, inferredFromCharm = false) {
+  const sample = !count ? 'Sample size unknown' : wellSampled(count) ? null : 'Small sample';
+  if (!inferredFromCharm) return sample;
+  return sample ? sample + ' · Inferred from charm hunts' : 'Inferred from charm hunts';
+}
+
+type Evidence = Pick<AttractionRow, 'total_hunts' | 'inferredFromCharm' | 'source'>;
+
+export function attractionEvidence({ total_hunts: count, inferredFromCharm, source }: Evidence) {
+  const size = !count
+    ? 'Sample size unknown'
+    : `${count.toLocaleString('en-US')} ${count === 1 ? 'attraction' : 'attractions'}${wellSampled(count) ? '' : ' (small sample)'}`;
+  const provider = source === 'mhct' ? 'MHCT' : source === 'mh-tools' ? 'MH-Tools' : '';
+  return size + (provider ? ' (' + provider + ')' : '') + (inferredFromCharm ? ', inferred from charm hunts' : '');
+}
+
+/** Prefer a directly measured setup. A charm-derived sample can stand in for a missing row. */
+export function attractionQuality(row: Evidence) {
+  return (wellSampled(row.total_hunts) ? 2 : 0) + (row.inferredFromCharm ? 0 : 1);
+}
+
 export function bestAttractionRow(rows: AttractionRow[]): AttractionRow | undefined {
   const plain = rows.filter((row) => !row.charm);
-  const pool = plain.length > 0 ? plain : rows;
-  const trusted = pool.filter((row) => row.total_hunts === null || row.total_hunts >= MIN_SAMPLE);
-  // A charm-only sample can stand in for a missing row in the table, but the
-  // estimator can't reproduce it without the charm. Prefer a measured setup.
-  const measured = trusted.filter((row) => !row.inferredFromCharm);
-  const candidates = measured.length ? measured : trusted.length ? trusted : pool;
-  return candidates.reduce<AttractionRow | undefined>(
-    (best, row) => (!best || row.rate > best.rate ? row : best),
-    undefined,
-  );
+  return (plain.length ? plain : rows).toSorted(
+    (a, b) =>
+      attractionQuality(b) - attractionQuality(a) || b.rate - a.rate || (b.total_hunts ?? 0) - (a.total_hunts ?? 0),
+  )[0];
+}
+
+/** Both search generation and mouse pages start with the same saved raw observations. */
+export function attractionRows(rows: AttractionRow[]) {
+  return preferOpen(withoutIrrelevantCharms(rows), (row) => row.location);
 }
 
 /** An attraction rate in hundredths of a percent, as MHCT reports it: "29.8%", or "0.45%" below one percent. */
@@ -33,6 +55,8 @@ export function formatAttractionRate(rate: number): string {
 
 /** Charms that change which mice a trap attracts. Power, luck, loot and event charms don't. */
 const ATTRACTION_CHARMS = new Set([
+  'Antiskele Charm',
+  'Artisan Charm',
   'Black Powder Charm',
   'Cherry Charm',
   'Door Guard Charm',
@@ -47,12 +71,15 @@ const ATTRACTION_CHARMS = new Set([
   'Mining Charm',
   "Prospector's Charm",
   'Realm Ripper Charm',
+  'Rift Antiskele Charm',
   'Roof Rack Charm',
+  'Rotten Charm',
   'Scholar Charm',
   'Shattering Charm',
   "Sheriff's Badge Charm",
   'Softserve Charm',
   'Stagnant Charm',
+  'Super Rotten Charm',
   'Super Warpath Archer Charm',
   'Super Warpath Cavalry Charm',
   "Super Warpath Commander's Charm",

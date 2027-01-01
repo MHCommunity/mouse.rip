@@ -6,7 +6,7 @@ import { furomaRiftData } from '@/app/furoma-rift-calculator/data';
 import { moussuPicchuData } from '@/app/moussu-picchu-calculator/data';
 import raw from '@/data/generated/catch-rate.json';
 import { buildCatalog, type Population, type RawCatchRateData } from '@/lib/catch-rate/data';
-import { sliceCatchRateData } from '@/lib/catch-rate/slice';
+import { sliceCatchRateData } from '@/lib/hunt-setup/slice';
 
 const data = raw as unknown as RawCatchRateData;
 const full = buildCatalog(data);
@@ -53,6 +53,7 @@ function expectedSlice(
   const charms = firstUse(rows.map((row) => row[3]));
   const mice = firstUse(rows.flatMap((row) => row.slice(6).filter((_, i) => i % 2 === 0)));
   return {
+    formatVersion: source.formatVersion,
     locations: source.locations.filter((entry) => entry.id === location),
     stages: stages.map((i) => source.stages[i]),
     cheeses: cheeses.map((i) => source.cheeses[i]),

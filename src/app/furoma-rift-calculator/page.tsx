@@ -23,6 +23,8 @@ export default function FuromaRiftCalculatorPage() {
       <PageHeader {...pageIcons['/furoma-rift-calculator']} title="Furoma Rift calculator" />
       <FuromaRiftCalculator data={data} loot={loot} enerchi={enerchi} />
       <footer className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-(--muted)">
+        <PageLink href="/guides/furoma-rift">Furoma Rift guide</PageLink>
+        <PageLink href="/guides/rift-progression#furoma-rift">Rift progression guide</PageLink>
         <PageLink href="/locations/furoma-rift">Mice and loot</PageLink>
         <span>
           Based on Toast’s <PageLink href={TOAST_SHEET}>Furoma Rift Battery Calculator</PageLink> and Ulver’s{' '}

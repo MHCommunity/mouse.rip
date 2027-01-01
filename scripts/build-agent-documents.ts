@@ -44,12 +44,12 @@ const records = [
   ...(mice as IndexedMouse[]).map(toMouseRecord),
 ].filter(({ href, external }) => (external ? href.startsWith('https://') : paths.has(new URL(href, origin).pathname)));
 // Ranking only needs the text, weights, and grouping. Keep display assets and inline facts in the browser index.
-const index = records.map(({ id, group, kind, title, subtitle, href, external, keywords, weighting }) => ({
+const index = records.map(({ id, group, kind, title, description, subtitle, href, external, keywords, weighting }) => ({
   id,
   group,
   kind,
   title,
-  subtitle,
+  subtitle: description ?? subtitle,
   href,
   external,
   keywords,

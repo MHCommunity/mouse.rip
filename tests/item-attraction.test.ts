@@ -92,6 +92,17 @@ describe('miceAttractedByCheese', () => {
     });
   });
 
+  test('a closed event remains in the history but never displaces a current hunting spot', () => {
+    const data = catalog([
+      population('-', 'brie_cheese', '-', 5000, { white: 90, grey: 10 }, 'closed'),
+      population('-', 'brie_cheese', '-', 500, { white: 25, glazed: 75 }),
+    ]);
+    data.locationName.set('closed', 'Retired event area');
+    const rows = miceAttractedByCheese(data, 'brie_cheese');
+    expect(rows.find((row) => row.type === 'white')?.spots.map((s) => s.location)).toEqual(['meadow', 'closed']);
+    expect(rows.at(-1)?.type).toBe('grey');
+  });
+
   test('puts a small sample after a trusted one, whatever its rate', () => {
     const data = catalog([
       population('-', 'gouda_cheese', '-', 12, { white: 100 }),
@@ -159,5 +170,17 @@ describe('the real catch rate data', () => {
     const sprite = miceAttractedByCharm(real, 'cherry_trinket').find((mouse) => mouse.type === 'rift_cherry');
     expect(sprite?.spots[0].locationName).toBe('Whisker Woods Rift');
     expect(spotEstimatorLink(real, 'rift_cherry', sprite!.spots[0])?.href).toContain('charm=cherry_trinket');
+  });
+
+  test('the Rotten Charms bring in the Lab Technician and Hazmat Mice at Toxic Spill', () => {
+    const technician = miceAttractedByCharm(real, 'staling_trinket').find((mouse) => mouse.type === 'lab_technician');
+    expect(technician?.spots[0].locationName).toBe('Toxic Spill');
+    const hazmat = miceAttractedByCharm(real, 'super_staling_trinket').find((mouse) => mouse.type === 'hazmat');
+    expect(hazmat?.spots[0].locationName).toBe('Toxic Spill');
+  });
+
+  test('the Artisan Charm brings in the Blacksmith in Muridae Market', () => {
+    const blacksmith = miceAttractedByCharm(real, 'artisan_trinket').find((mouse) => mouse.type === 'blacksmith');
+    expect(blacksmith?.spots[0].locationName).toBe('Muridae Market');
   });
 });

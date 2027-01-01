@@ -24,7 +24,7 @@ import type {
 } from '@/types';
 import type { PlannerData } from './map-plan';
 import type { RawCatchRateData } from '@/lib/catch-rate/data';
-import { withoutIrrelevantCharms } from '@/lib/attraction';
+import { attractionRows } from '@/lib/attraction';
 import { currentMapRows } from '@/lib/mouse-maps';
 import { SLUG_INDEX, WORKER_GAME_DATA_PATH, typeSlug, type EntityDataFile } from '@/lib/game-data-files';
 
@@ -246,11 +246,14 @@ export function getConvertibleContents(itemId: number): ConvertibleRow[] {
 
 const getDrops = lazy(() => readJson<Record<string, ItemDropper[]>>('item-drops.json'));
 
-/** The mice that drop a given item (from MHCT), one row each, best first. */
+function withOpenLocations<T extends { locations: string[] }>(row: T) {
+  return { ...row, pooled: row.locations.length > 1, locations: preferOpen(row.locations, (name) => name) };
+}
+
 /** The mice that drop an item, leaving out closed event areas when it drops anywhere else. */
 export function getItemDrops(itemId: number): ItemDropper[] {
   const rows = preferOpen(getDrops()[String(itemId)] ?? [], (row) => row.locations);
-  return rows.map((row) => ({ ...row, locations: preferOpen(row.locations, (name) => name) }));
+  return rows.map(withOpenLocations);
 }
 
 const getSetupLootFile = lazy(() =>
@@ -285,10 +288,13 @@ export function getItemsForEnvironment(environmentId: string): GameItem[] {
 
 const getAttraction = lazy(() => readJson<Record<string, AttractionRow[]>>('mice-attraction.json'));
 
-/** Where a mouse is attracted and how often, best rate first (from MHCT and MH-Tools), naming a charm only where it changes attraction. */
-/** Where a mouse is attracted, leaving out closed event areas when it lives anywhere else. */
-export function getMouseAttraction(mouseId: number): AttractionRow[] {
-  return preferOpen(withoutIrrelevantCharms(getAttraction()[String(mouseId)] ?? []), (row) => row.location);
+/**
+ * A general lookup prefers open areas. On a specific area's page, scope the records
+ * first so the archive keeps its own hunts even when the mouse lives elsewhere too.
+ */
+export function getMouseAttraction(mouseId: number, location?: string): AttractionRow[] {
+  const rows = getAttraction()[String(mouseId)] ?? [];
+  return attractionRows(location ? rows.filter((row) => row.location === location) : rows);
 }
 
 const getMouseMapRows = lazy(() => readJson<Record<string, MouseMapRow[]>>('mouse-maps.json'));
@@ -300,13 +306,9 @@ export function getMouseMaps(mouseId: number): MouseMapRow[] {
 
 const getMouseDropRows = lazy(() => readJson<Record<string, MouseDrop[]>>('mouse-drops.json'));
 
-/** What a mouse drops (from MHCT), one row per item, most likely first. */
 /** What a mouse drops, each with its open locations when it has any. */
 export function getMouseDrops(mouseId: number): MouseDrop[] {
-  return (getMouseDropRows()[String(mouseId)] ?? []).map((row) => ({
-    ...row,
-    locations: preferOpen(row.locations, (name) => name),
-  }));
+  return (getMouseDropRows()[String(mouseId)] ?? []).map(withOpenLocations);
 }
 
 export const getMapPlannerData = lazy(() => readJson<PlannerData>('map-planner.json'));

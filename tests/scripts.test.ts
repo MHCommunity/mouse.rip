@@ -1,12 +1,12 @@
-import { preferOpen } from '@/lib/event-locations';
 import { describe, expect, test } from 'bun:test';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
+import catalog from '@/data/generated/catch-rate.json';
 import attractionJson from '@/data/generated/mice-attraction.json';
 import trapArt from '@/data/generated/item-trap-art.json';
-import { getAllGameItems } from '@/lib/game-data';
+import { getAllGameItems, getMouseAttraction } from '@/lib/game-data';
 import { itemImageUrl } from '@/lib/image-urls';
 import { trapArtChecker } from '@/lib/trap-art';
 import miceSearch from '@/data/generated/mice-search.json';
@@ -21,6 +21,7 @@ import {
   fetchPerEntity,
   isLocationLoot,
   requireArray,
+  requireCatchRateData,
   requireRecipeIngredients,
   requireTrapEffects,
   selectPreferredItemsByName,
@@ -54,6 +55,37 @@ test('the offline generator covers every item icon the site requests', () => {
 });
 
 describe('update-data guards', () => {
+  test('only a complete API catalog in the current format can replace the snapshot', () => {
+    expect(requireCatchRateData(catalog, {})).toBe(catalog);
+    for (const formatVersion of [undefined, 2]) {
+      expect(() => requireCatchRateData({ ...catalog, formatVersion }, catalog)).toThrow(
+        'Unsupported catch rate catalog format',
+      );
+    }
+    expect(() => requireCatchRateData({ ...catalog, groups: null }, catalog)).toThrow('groups');
+    expect(() => requireCatchRateData({ ...catalog, populations: catalog.populations.slice(0, 10) }, catalog)).toThrow(
+      'refusing to replace',
+    );
+  });
+
+  test('a catalog with broken population references or incomplete rows cannot replace the snapshot', () => {
+    const row = catalog.populations[0];
+    for (const invalid of [
+      row.with(0, catalog.locations.length),
+      row.with(1, catalog.stages.length),
+      row.with(2, catalog.cheeses.length),
+      row.with(3, catalog.populationCharms.length),
+      row.with(6, catalog.mice.length),
+      row.with(7, 10_001),
+      row.slice(0, -1),
+    ]) {
+      const populations = catalog.populations.with(0, invalid);
+      expect(() => requireCatchRateData({ ...catalog, populations }, catalog)).toThrow('populations[0]');
+    }
+    const weapons = catalog.weapons.with(0, catalog.weapons[0].slice(0, -1));
+    expect(() => requireCatchRateData({ ...catalog, weapons }, catalog)).toThrow('weapons[0]');
+  });
+
   test('recipes can have unknown formulas but must include the ingredient data', () => {
     const known = { type: 'bait', ingredients: [{ type: 'salt', quantity: 1 }], ingredient_source: 'game' };
     const unknown = { type: 'trap', ingredients: null, ingredient_source: null };
@@ -183,9 +215,20 @@ describe('best spot', () => {
   test('the search index and the mouse page pick the same place for every mouse', () => {
     const differ: string[] = [];
     for (const [id, rows] of Object.entries(attraction)) {
-      const page = bestAttractionRow(preferOpen(rows, (row) => row.location));
+      const page = bestAttractionRow(getMouseAttraction(Number(id)));
       const index = bestSpot(rows);
-      if (page?.rate !== index?.rate || page?.location !== index?.location || page?.cheese !== index?.cheese) {
+      if (
+        page && index
+          ? page.rate !== index.rate ||
+            page.location !== index.location ||
+            page.cheese !== index.cheese ||
+            page.inferredFromCharm !== index.inferredFromCharm ||
+            page.stage !== (index.stage ?? null) ||
+            page.charm !== (index.charm ?? null) ||
+            page.source !== index.source ||
+            page.total_hunts !== index.hunts
+          : Boolean(page) !== Boolean(index)
+      ) {
         differ.push(id);
       }
     }
@@ -196,7 +239,7 @@ describe('best spot', () => {
     const stale = (miceSearch as { id: number; name: string; best?: { location: string; rate: number } }[]).filter(
       (mouse) => {
         const expected = bestSpot(attraction[mouse.id] ?? []);
-        return expected?.location !== mouse.best?.location || expected?.rate !== mouse.best?.rate;
+        return JSON.stringify(expected) !== JSON.stringify(mouse.best);
       },
     );
     expect(stale.map((mouse) => mouse.name)).toEqual([]);
@@ -219,7 +262,7 @@ describe('buildMapPlanner', () => {
       ...extra,
     }) as AttractionRow;
 
-  test('keeps the best row per setup, without charms, and drops rates under 1%', () => {
+  test('keeps the largest sample per setup, a charm fallback and rare observations', () => {
     const planner = buildMapPlannerTyped({
       1: [
         row({ rate: 1000 }),
@@ -233,7 +276,13 @@ describe('buildMapPlanner', () => {
       ([location, stage, cheese, rate, hunts]) =>
         `${planner.locations[location]}|${planner.stages[stage]}|${planner.cheeses[cheese]}|${rate}|${hunts}`,
     );
-    expect(rows).toEqual(['Meadow||Cheddar|2000|50', 'Harbour|Pirates|Cheddar|1500|500']);
+    expect(rows).toEqual([
+      'Meadow||Cheddar|9000|500',
+      'Harbour|Pirates|Cheddar|1500|500',
+      'Meadow||Cheddar|1000|500',
+      'Meadow||Brie|99|500',
+    ]);
+    expect(planner.charms[planner.mice[1][0][5]!]).toBe('Lucky Charm');
   });
 
   test('a mouse that needs a charm everywhere keeps its charm rows', () => {
@@ -242,7 +291,7 @@ describe('buildMapPlanner', () => {
   });
 
   test('a mouse with nothing usable is left out', () => {
-    expect(buildMapPlannerTyped({ 3: [row({ rate: 50 })] }).mice).toEqual({});
+    expect(buildMapPlannerTyped({ 3: [row({ rate: 0 })] }).mice).toEqual({});
   });
 });
 

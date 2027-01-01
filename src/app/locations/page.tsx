@@ -5,30 +5,50 @@ import { Breadcrumbs } from '@/components/breadcrumbs';
 import { CollectionJsonLd } from '@/components/json-ld';
 import { getLocationLoot, getMiceForRegionName } from '@/lib/game-data';
 import { getLocations } from '@/lib/site-data';
+import { locationRank } from '@/lib/location-access';
 import { locationImageUrl } from '@/lib/image-urls';
+import { EVENT_AREAS, eventAreaImageUrl } from '@/lib/event-locations';
+import { eventAreaMice } from '@/lib/events';
 import { ogCard, pageMetadata } from '@/seo';
 import { LocationDirectory, LocationDirectoryFromUrl } from './location-directory';
 
 const description =
   'Find MouseHunt locations by region, mouse, or loot. Check which cheese to use and compare minlucks.';
 export const metadata = pageMetadata({
-  title: 'MouseHunt Locations by Region',
+  title: 'MouseHunt locations by region',
   path: '/locations',
   description,
   image: ogCard({ title: 'Locations by region', icon: 'map-pin', accent: 'green' }),
 });
 
 export default function Locations() {
-  const regions = getLocations().map(({ id, name, locations }) => ({
-    id,
-    name,
-    locations: locations.map((area) => ({
-      id: area.id,
-      name: area.name,
-      mice: getMiceForRegionName(area.name).map((mouse) => mouse.name),
-      drops: [...new Set(getLocationLoot(area.name).map((item) => item.name))],
+  const regions = [
+    ...getLocations().map(({ id, name, locations }) => ({
+      id,
+      name,
+      locations: locations.map((area) => ({
+        id: area.id,
+        name: area.name,
+        rank: locationRank(area.id),
+        mice: getMiceForRegionName(area.name).map((mouse) => mouse.name),
+        drops: [...new Set(getLocationLoot(area.name).map((item) => item.name))],
+      })),
     })),
-  }));
+    // Event areas open only while their event runs, so they come last, under their events.
+    {
+      id: 'events',
+      name: 'Event areas',
+      href: '/events',
+      locations: EVENT_AREAS.map((area) => ({
+        id: area.id,
+        name: area.name,
+        rank: { id: area.title, name: area.titleName },
+        image: eventAreaImageUrl(area.environmentId),
+        mice: eventAreaMice(area).groups.flatMap((group) => group.mice.map(({ mouse }) => mouse.name)),
+        drops: [...new Set(getLocationLoot(area.name).map((item) => item.name))],
+      })),
+    },
+  ];
   return (
     <>
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Locations' }]} />
@@ -40,7 +60,7 @@ export default function Locations() {
           region.locations.map((area) => ({
             name: area.name,
             path: '/locations/' + area.id,
-            image: locationImageUrl(area.id),
+            image: 'image' in area ? area.image : locationImageUrl(area.id),
           })),
         )}
       />

@@ -1,7 +1,7 @@
 import { ogCard, pageMetadata } from '@/seo';
 
 export const tool = {
-  title: 'MouseHunt Floating Islands Calculator',
+  title: 'MouseHunt Floating Islands calculator',
   description:
     'Estimate hunts to catch the warden or Paragon in the Floating Islands. Compare Sky Glass, Sky Ore, and curd drops depending on when you retreat.',
   path: '/floating-islands-calculator',

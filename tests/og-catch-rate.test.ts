@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, mock, test } from 'bun:test';
 
-import type { EstimateCard } from '@/lib/catch-rate/share';
+import type { EstimateCard } from '@/lib/hunt-setup/share';
 import { signOgCard } from '@/lib/og-signature';
 
 // These tests read the card's headers. The real ImageResponse loads the image libraries to draw the picture, which

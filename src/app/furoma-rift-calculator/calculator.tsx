@@ -35,7 +35,7 @@ import {
 import styles from '@/components/field-guide/calculator.module.css';
 import { buildCatalog, type Catalog, type RawCatchRateData } from '@/lib/catch-rate/data';
 import { estimate, type Setup } from '@/lib/catch-rate/engine';
-import { EMPTY_SETUP, cheesesFor } from '@/lib/catch-rate/options';
+import { EMPTY_SETUP, cheesesFor } from '@/lib/hunt-setup/options';
 import { itemPath } from '@/lib/crafting';
 import { itemImageUrl } from '@/lib/image-urls';
 import { decimalInput } from '@/lib/decimal-input';
@@ -1014,9 +1014,6 @@ function Notes() {
         <PageLink href={itemPath('furoma_rift_energy_base')}>Enerchi Induction Base</PageLink> adds 2 when a mouse drops
         Enerchi. <PageLink href={itemPath('unstable_broom_convertible')}>Unstable Brooms</PageLink> hold 25 to 300
         Enerchi, so they aren't counted.
-      </p>
-      <p className={noteClasses}>
-        Attraction and drop rates come from <PageLink href="https://www.mhct.win/">MHCT</PageLink>.
       </p>
     </section>
   );

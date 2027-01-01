@@ -11,6 +11,7 @@ import { itemImageUrl } from '@/lib/image-urls';
 import { findRecipes, materials, itemPath, type Branch, type Recipe } from '@/lib/crafting';
 import { formatCount, formatNumber } from '@/utils';
 import styles from './reference.module.css';
+import { IngredientCosts } from './crafting-costs';
 
 type Choose = (type: string, recipe: string) => void;
 
@@ -52,7 +53,7 @@ function Ingredients({ tree, choose, depth = 0 }: { tree: Branch[]; choose: Choo
               <small>
                 {batches
                   ? `${formatCount(batches, 'batch', 'batches')}, ${formatNumber(batches * recipe.quantity)} made`
-                  : 'Use the extra from an earlier batch.'}
+                  : 'Use leftovers from an earlier batch.'}
               </small>
             )}
           </div>
@@ -131,6 +132,7 @@ export function Crafting({
   const selected = recipes.find((r) => r.type === item);
   const [query, setQuery] = useState(initialQuery ?? selected?.name ?? '');
   const [amount, setAmount] = useState(quantity);
+  const [have, setHave] = useState<Record<string, string>>({});
   const [choices, setChoices] = useState(initialChoices);
   const shown = useMemo(() => findRecipes(recipes, query), [recipes, query]);
   const [limit, setLimit] = useState(() => {
@@ -276,28 +278,10 @@ export function Crafting({
                   {result.output > Number(amount) && <> {formatNumber(result.output - Number(amount))} left over.</>}
                 </p>
                 <h3>Ingredients needed</h3>
-                <ul className={styles.materials}>
-                  {result.parts.map((part) => (
-                    <li key={part.type}>
-                      <GameImage src={itemImageUrl(part.type)} width={34} height={34} />
-                      <div>
-                        <Link href={itemPath(part.type)}>{part.name}</Link>
-                        {part.source && (
-                          <Link className={styles.route} href={itemPath(part.type) + '#obtain'}>
-                            {part.source}
-                          </Link>
-                        )}
-                      </div>
-                      <b>× {formatNumber(part.quantity)}</b>
-                    </li>
-                  ))}
-                </ul>
+                <IngredientCosts parts={result.parts} choices={choices} have={have} setHave={setHave} />
                 {result.tree.some((branch) => branch.choices.length > 0) && (
                   <div>
                     <h3>Crafting tree</h3>
-                    <p className="text-sm text-(--muted)">
-                      Already have an ingredient? Choose “Use as is” to skip crafting it.
-                    </p>
                     <Ingredients tree={result.tree} choose={choose} />
                   </div>
                 )}

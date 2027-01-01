@@ -19,10 +19,11 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import { PageIcon } from '@/components/page-header';
 import { pageIconFor, pageIcons } from '@/components/page-icons';
-import { fieldTools } from '@/components/field-guide/tools';
+import { searchToolPaths } from '@/components/field-guide/tools';
 import styles from './search-dialog.module.css';
 import { ColorScaleBadge } from '@/components/color-scale-badge';
-import { formatAttractionRate } from '@/lib/attraction';
+import { locationWithAvailability } from '@/lib/event-locations';
+import { attractionNote, formatAttractionRate } from '@/lib/attraction';
 import { compactSearchText } from '@/lib/normalize-search-text';
 import { useClientIndex } from '@/lib/use-client-index';
 import { useDebouncedValue } from '@/lib/use-debounced-value';
@@ -109,12 +110,6 @@ function exactMatch(records: SearchRecord[], query: string): SearchRecord | unde
   return title === wanted || (top.kind === 'mouse' && title === `${wanted}mouse`) ? top : undefined;
 }
 
-/** The search index stores hunt counts but not the source of each row. */
-function rateSource(hunts?: number | null): string {
-  if (!hunts) return 'Hunt count unavailable';
-  return `From ${new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(hunts)} hunts`;
-}
-
 export function SearchDialog({
   panelRef,
   open,
@@ -139,23 +134,7 @@ export function SearchDialog({
   // under an empty field as the palette closed.
   const debouncedQuery = query.trim() === '' ? '' : pausedQuery;
 
-  // Opened from the phone menu, the menu closes in the same moment and hands focus back to its own button, taking
-  // it from this field. Claim it back once that has happened, unless the visitor has already moved on inside.
   const inputRef = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const claim = () => {
-      const input = inputRef.current;
-      if (input && !input.closest('[role="dialog"]')?.contains(document.activeElement)) input.focus();
-    };
-    const frame = requestAnimationFrame(claim);
-    const timer = setTimeout(claim, 350);
-    return () => {
-      cancelAnimationFrame(frame);
-      clearTimeout(timer);
-    };
-  }, [open]);
-
   const notes = useNotes();
   const pathname = usePathname();
   const shortcuts = useMemo(() => {
@@ -185,6 +164,8 @@ export function SearchDialog({
 
   // When the best match is a mouse, answer in place: minluck, where to hunt, weaknesses.
   const answer = results[0]?.mouse ? results[0] : null;
+  const best = answer?.mouse?.best;
+  const note = best && attractionNote(best.hunts, best.inferredFromCharm);
 
   // Groups appear in the order of their best match, so "beginner guide" leads with guides.
   const grouped = useMemo(() => {
@@ -201,9 +182,9 @@ export function SearchDialog({
 
   const quickLinks = useMemo(() => {
     const pages = getStaticSearchRecords();
-    return fieldTools.flatMap((tool) => {
-      const record = pages.find((entry) => entry.href === tool.href);
-      return record ? [{ ...record, title: tool.name, subtitle: tool.detail }] : [];
+    return searchToolPaths.flatMap((href) => {
+      const record = pages.find((entry) => entry.href === href);
+      return record ? [record] : [];
     });
   }, []);
 
@@ -228,7 +209,21 @@ export function SearchDialog({
   const trimmed = debouncedQuery.trim();
 
   return (
-    <Dialog open={open} onClose={dismiss} aria-label="Search" className="relative z-50">
+    <Dialog
+      initialFocus={inputRef}
+      open={open}
+      onClose={dismiss}
+      aria-label="Search"
+      className="relative z-50"
+      onFocus={(event) => {
+        // On touch devices Headless UI focuses the dialog itself instead of the search field.
+        const dialog = event.currentTarget;
+        if (event.target === dialog)
+          requestAnimationFrame(() => {
+            if (document.activeElement === dialog) inputRef.current?.focus();
+          });
+      }}
+    >
       <DialogBackdrop
         transition
         className="fixed inset-0 bg-(--overlay-scrim) backdrop-blur-xs transition-opacity data-closed:opacity-0 data-enter:duration-200 data-enter:ease-out data-leave:duration-150 data-leave:ease-in"
@@ -246,7 +241,6 @@ export function SearchDialog({
               <MagnifyingGlassIcon className="size-5 shrink-0 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />
               <ComboboxInput
                 ref={inputRef}
-                autoFocus
                 aria-label="Search mice, items, locations, guides, and tools"
                 className="min-w-0 flex-1 bg-transparent text-base outline-none"
                 placeholder="Search mice, items, guides…"
@@ -387,6 +381,7 @@ export function SearchDialog({
                       </div>
                     </div>
 
+                    {answer.mouse.requirement && <p className="mt-2 text-sm font-medium">{answer.mouse.requirement}</p>}
                     <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
                       <div>
                         <dt className="text-xs text-zinc-600 dark:text-zinc-400">Minluck</dt>
@@ -405,22 +400,20 @@ export function SearchDialog({
                           )}
                         </dd>
                       </div>
-                      {answer.mouse.best && (
+                      {best && (
                         <div>
-                          <dt className="text-xs text-zinc-600 dark:text-zinc-400">Best attraction</dt>
+                          <dt className="text-xs text-zinc-600 dark:text-zinc-400">Share of attractions</dt>
                           <dd className="mt-1 text-zinc-800 dark:text-zinc-200">
                             <span className="font-semibold text-zinc-900 tabular-nums dark:text-white">
-                              {formatAttractionRate(answer.mouse.best.rate)}
+                              {formatAttractionRate(best.rate)}
                             </span>{' '}
-                            with {answer.mouse.best.cheese}
-                            {answer.mouse.best.charm && ` and ${answer.mouse.best.charm}`}
+                            with {best.cheese}
+                            {best.charm && ` and ${best.charm}`}
                             <span className="block text-zinc-600 dark:text-zinc-400">
-                              {answer.mouse.best.location}
-                              {answer.mouse.best.stage ? ` (${answer.mouse.best.stage})` : ''}
+                              {locationWithAvailability(best.location)}
+                              {best.stage ? ` (${best.stage})` : ''}
                             </span>
-                            <span className="mt-0.5 block text-xs text-zinc-600 tabular-nums dark:text-zinc-400">
-                              {rateSource(answer.mouse.best.hunts)}
-                            </span>
+                            {note && <span className="mt-0.5 block text-xs text-(--muted)">{note}</span>}
                           </dd>
                         </div>
                       )}
@@ -509,10 +502,7 @@ export function SearchDialog({
                 {quickLinks.map((record) => (
                   <ComboboxOption key={record.id} value={record} className={styles.row}>
                     <ResultIcon record={record} />
-                    <span className="flex-1 text-sm">
-                      <strong className="font-semibold">{record.title}</strong>
-                      <span className="block text-[var(--muted)]">{record.subtitle}</span>
-                    </span>
+                    <strong className="flex-1 text-sm font-semibold">{record.title}</strong>
                     <ArrowRightIcon width={18} />
                   </ComboboxOption>
                 ))}

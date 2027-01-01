@@ -1,5 +1,19 @@
 Plant two seeds in a [Plant Pot](/items/plant-pot-craft-item) to grow peppers for the [Jungle of Dread](/locations/jungle-of-dread). Each Havarti cheese targets one mouse, so start with the mice you still need.
 
+## Where the seeds come from
+
+In MHCT records, these mice drop their seed on every catch:
+
+| Seed | Where | Mice |
+| --- | --- | --- |
+| [Red Pepper Seed](/items/red-pepper-seed-craft-item) | [Derr Dunes](/locations/derr-dunes) | [Guardian](/mice/guardian), [Gladiator](/mice/gladiator), and [Derr Chieftain](/mice/derr-chieftain) |
+| [Yellow Pepper Seed](/items/yellow-pepper-seed-craft-item) | [Nerg Plains](/locations/nerg-plains) | [Defender](/mice/defender), [Slayer](/mice/slayer), and [Nerg Chieftain](/mice/nerg-chieftain) |
+| [Blue Pepper Seed](/items/blue-pepper-seed-craft-item) | [Elub Shore](/locations/elub-shore) | [Protector](/mice/protector), [Champion](/mice/champion), and [Elub Chieftain](/mice/elub-chieftain) |
+
+[Balack the Banished](/mice/balack-the-banished) in [Balack's Cove](/locations/balacks-cove) drops each color about a quarter of the time. Plant Pots cost 900 gold in every Tribal Isles shop, the Jungle of Dread's included.
+
+Catching the Guardian, Defender, and Protector also unlocks the Havarti recipes.
+
 ## Seed combinations and target mice
 
 <div class="[&_td_a]:inline-flex [&_td_a]:w-max [&_td_a]:items-center [&_td_a]:whitespace-nowrap">
@@ -15,9 +29,22 @@ Plant two seeds in a [Plant Pot](/items/plant-pot-craft-item) to grow peppers fo
 
 </div>
 
-Every one of these mice drops [Fire Salt](/items/fire-salt-craft-item), and each also has a chance to drop one of the six parts of the [Ancient Box Trap](/items/ancient-box-trap-weapon). The Trapsmith here sells the trap for those six parts, three Ancient Blueprint Pieces, and 158,175 gold.
+All six mice drop [Fire Salt](/items/fire-salt-craft-item) and can drop a part of the [Ancient Box Trap](/items/ancient-box-trap-weapon). The Trapsmith here sells the trap for all six parts, three Ancient Blueprint Pieces, and 158,175 gold.
 
-Check your setup in the [catch rate estimator](/catch-rate-estimator) or compare power types on the [minlucks](/minlucks) page.
+## Shadow setup
+
+The Havarti mice have 12,000 to 14,300 power, and Shadow is 200% effective against all six. You need the Hero title to travel here. The [Dreaded Charm](/items/dreaded-trinket) adds a 300% power bonus in the Jungle of Dread. Catch rates against the six target mice, from the [catch rate estimator](/catch-rate-estimator?location=jungle_of_dread&cheese=spicy_havarti_cheese):
+
+| Weapon | Base | Charm | Power | Luck | Catch rate |
+| --- | --- | --- | ---: | ---: | ---: |
+| [Clockapult of Time](/items/clockapult-of-time-weapon) | [Aqua Base](/items/aqua-base) | None | 3,224 | 18 | 37–41% |
+| [Bottomless Grave](/items/bottomless-grave-weapon) | Aqua Base | Dreaded Charm | 6,920 | 13 | 52–55% |
+| [Interdimensional Crossbow](/items/wolfsbane-weapon) | [Overgrown Ember Stone Base](/items/queso-canyon-base) | None | 6,188 | 30 | 60–64% |
+| Clockapult of Time | Aqua Base | Dreaded Charm | 12,013 | 18 | 66–70% |
+
+Dreaded Charms come from Tribal Isles Treasure Chests, the Jungle of Dread Champion Kit, and rare drops elsewhere. The limited-edition [Dreaded Totem Trap](/items/dreaded-totem-weapon) gets 8,500 more power here, so use it if you have one.
+
+Minlucks here are around 60, beyond these traps alone. Prioritize power. Check your setup in the [catch rate estimator](/catch-rate-estimator?location=jungle_of_dread) or compare power types on the [minlucks](/minlucks) page.
 
 ## Inferno Havarti and Dracano
 

@@ -11,8 +11,8 @@ import {
 } from '@/lib/catch-rate/best-setup';
 import { buildCatalog, type RawCatchRateData } from '@/lib/catch-rate/data';
 import { estimate, type Setup } from '@/lib/catch-rate/engine';
-import { parseGearList } from '@/lib/catch-rate/gear-list';
-import { EMPTY_SETUP, pickerStage, resolveStage } from '@/lib/catch-rate/options';
+import { parseGearList } from '@/lib/hunt-setup/gear-list';
+import { EMPTY_SETUP, pickerStage, resolveStage } from '@/lib/hunt-setup/options';
 
 const catalog = buildCatalog(raw as unknown as RawCatchRateData);
 const everything = { weapons: [...catalog.weapons.keys()], bases: [...catalog.bases.keys()], charms: [] };
@@ -20,6 +20,31 @@ const where = (changes: Partial<Setup>): Setup => ({ ...EMPTY_SETUP, ...changes 
 const meadow = where({ location: 'meadow', cheese: 'cheddar_cheese' });
 
 describe('bestSetups', () => {
+  test('DeathBot cannot win for Acolyte, but a charm may rescue a zero-score pair', () => {
+    const hunt = where({ location: 'acolyte_realm', cheese: 'runic_cheese' });
+    const pair = { weapons: ['mouse_deathbot_weapon'], bases: ['stone_base'], charms: [] };
+    const goal = { kind: 'mouse', mouse: 'acolyte' } as const;
+    for (const limit of [10, 'perType'] as const) {
+      expect(bestSetups(hunt, catalog, pair, goal, limit)).toEqual([]);
+      const ranked = bestSetups(hunt, catalog, { ...pair, charms: ['ultimate_trinket'] }, goal, limit);
+      expect(ranked[0]?.target?.catches).toBeCloseTo(8.3);
+      expect(ranked[0]?.target?.attraction).toBeCloseTo(8.3);
+      expect(ranked[0]?.charm).toBe('ultimate_trinket');
+    }
+  });
+  test('owned equipment wins a displayed tie without an extra charm', () => {
+    const preferred = { weapons: new Set(['mouse_deathbot_weapon']), bases: new Set(['stone_base']) };
+    const rows = bestSetups(
+      { ...meadow, charm: 'ultimate_trinket' },
+      catalog,
+      { ...everything, preferred },
+      { kind: 'catchRate' },
+      1,
+    );
+    expect(rows[0]?.weapon).toBe('mouse_deathbot_weapon');
+    expect(rows[0]?.base).toBe('stone_base');
+  });
+
   test('ranks every weapon and base pair, best first, and stops at the limit', () => {
     const goal = { kind: 'catches' } as const;
     const results = bestSetups(meadow, catalog, everything, goal, 25);
@@ -107,11 +132,16 @@ describe('bestSetups', () => {
   test("on Iceberg each base is scored against its own stage's mice", () => {
     const iceberg = where({ location: 'iceberg', stage: 'Bombing Run', cheese: 'gouda_cheese' });
     const owned = { weapons: ['acronym_weapon'], bases: ['magnet_base', 'rift_base'], charms: [] };
+    for (const kind of ['catchRate', 'catches', 'gold', 'points'] as const) {
+      expect(bestSetups(iceberg, catalog, owned, { kind })).toEqual([]);
+      expect(bestInSlot(iceberg, catalog, { kind }, owned)).toEqual([]);
+    }
+    owned.weapons = ['oasis_water_node_weapon'];
     const results = bestSetups(iceberg, catalog, owned, { kind: 'catches' });
     expect(results).toHaveLength(2);
     const magnet = results.find((result) => result.base === 'magnet_base');
     const check = estimate(
-      { ...iceberg, stage: 'Bombing Run (Magnet)', weapon: 'acronym_weapon', base: 'magnet_base' },
+      { ...iceberg, stage: 'Bombing Run (Magnet)', weapon: 'oasis_water_node_weapon', base: 'magnet_base' },
       catalog,
     );
     expect(magnet?.catches).toBeCloseTo(check?.overall.catches ?? -1, 10);

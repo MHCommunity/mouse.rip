@@ -49,6 +49,24 @@ test('library envelopes lead to the actual assignment and its points', async ({ 
   );
 });
 
+test('trap cards link directly to a source and estimator and accept gear initials', async ({ page }) => {
+  await page.goto('/reference/trap-progression');
+  await hydrated(page);
+  const guide = page.getByRole('region', { name: 'weapons and bases' });
+  const base = guide.locator('li').filter({ has: page.getByRole('link', { name: 'Wooden Base', exact: true }) });
+  await expect(base.getByRole('link', { name: 'Town of Gnawnia: 300 gold' })).toHaveAttribute(
+    'href',
+    '/locations/town-of-gnawnia',
+  );
+  await expect(base.locator('details')).toHaveCount(0);
+  await expect(base.getByRole('link', { name: 'Try in the estimator (Wooden Base)' })).toHaveAttribute(
+    'href',
+    '/catch-rate-estimator?base=wooden_base',
+  );
+  await guide.getByRole('searchbox').fill('SSDB');
+  await expect(guide.getByRole('link', { name: 'Signature Series Denture Base', exact: true })).toBeVisible();
+});
+
 test('trap progression finds a trap when its apostrophe or periods are left out', async ({ page }) => {
   await page.goto('/reference/trap-progression');
   await hydrated(page);
@@ -85,6 +103,12 @@ test('currencies load their trades when opened and list each currency once', asy
   await expect(entries).toHaveCount(48);
   const names = await entries.locator('strong').allInnerTexts();
   expect(new Set(names).size).toBe(names.length);
+
+  await guide.getByRole('searchbox').fill('Packet of Flour');
+  await expect(
+    guide.getByRole('link', { name: 'Windmill: 5-Pack of Grilled Cheese for 60 × Packet of Flour' }),
+  ).toBeVisible();
+  await expect(guide.locator('details')).toHaveCount(0);
 });
 
 test('an egg found in three places lists them with a comma before "and"', async ({ page }) => {
@@ -94,4 +118,98 @@ test('an egg found in three places lists them with a comma before "and"', async 
   await page.goto('/items/' + type.replaceAll('_', '-'));
   const section = page.locator('section').filter({ has: page.locator('#spring-hunt') });
   await expect(section).toContainText(`in ${areas[0]}, ${areas[1]}, and ${areas[2]} during the ${year} event.`);
+});
+
+test('Bland Queso leads with pumping and keeps destructive recovery secondary', async ({ page }) => {
+  await page.goto('/items/bland-queso-cheese');
+  const section = page.locator('#obtain').locator('..');
+  await expect(page.locator('main h2').first()).toHaveText('How to get it');
+  await expect(section.getByRole('link').first()).toHaveAttribute('href', '/locations/queso-river');
+  await expect(section).toContainText('Each catch pumps Bland Queso');
+  await expect(section).toContainText('Queso Dowsing Rod');
+  const hammer = section.getByRole('heading', { name: 'Hunter’s Hammer' }).locator('..');
+  await expect(hammer).not.toContainText('Smashing consumes the original item.');
+  await expect(hammer.getByRole('link', { name: "Flamin' Queso" })).toBeVisible();
+  await expect(hammer.getByRole('link', { name: 'Mild Queso' })).toBeVisible();
+  const more = section.locator('summary').filter({ hasText: 'in Containers' });
+  await more.press('Enter');
+  await expect(more).toHaveAccessibleName('Show fewer in Containers');
+  await more.press('Space');
+  await expect(more).toHaveAccessibleName(/Show \d+ more in Containers/);
+  await section.getByRole('link', { name: 'Queso pump calculator' }).click();
+  await expect(page).toHaveURL(/queso-pump-calculator/);
+});
+
+test('tradable potion bait gives hunters without a potion a route to price history', async ({ page }) => {
+  await page.goto('/items/super-brie-cheese');
+  const obtain = page
+    .locator('section')
+    .filter({ has: page.locator('#obtain') })
+    .last();
+  await expect(obtain.locator('p').first()).toContainText('Check the Marketplace');
+  await expect(obtain).toContainText(/Use 1 Epic Cheese Potion.*150 gold for 15 \(10 gold per piece\)/);
+  await obtain.getByRole('link', { name: 'Price history' }).click();
+  await expect(page.locator('#marketplace')).toBeInViewport();
+  await page.goto('/items/gouda-cheese');
+  await expect(page.getByText(/No potion\?/)).toHaveCount(0);
+});
+
+test('equipment offers a setup link that selects the item', async ({ page }) => {
+  await page.goto('/items/stone-base');
+  const gear = page.locator('main header');
+  await expect(gear.locator('a[href="/best-setup"]')).toHaveCount(0);
+  await gear.getByRole('link', { name: 'Try it in the catch rate estimator' }).click();
+  await expect(page.getByRole('combobox', { name: 'Base', exact: true })).toHaveValue('Stone Base');
+});
+
+test('shared recipe and brew requirements appear once and different ranks stay beside their rows', async ({ page }) => {
+  await page.goto('/items/ancient-cheese');
+  const recipes = page.getByRole('heading', { name: 'Crafting recipes' }).locator('..');
+  await expect(recipes.getByRole('link', { name: "Keeper's Assistant Mouse" })).toHaveCount(1);
+  const conversions = page.getByRole('heading', { name: 'Potion conversions' }).first().locator('..');
+  await expect(conversions.getByText('Hero and up').first()).toBeVisible();
+  await page.goto('/items/brie-cheese');
+  await conversions.locator('summary').click();
+  await expect(conversions.getByText('Novice and up')).toHaveCount(1);
+  await expect(conversions.getByRole('listitem')).toHaveCount(6);
+});
+
+test('common bait keeps every hunting location behind one keyboard toggle', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto('/items/brie-cheese');
+  const locations = page.locator('main header details');
+  const links = locations.locator('a');
+  const summary = locations.locator('summary');
+  await expect(summary).toHaveText(`Catch rates in ${await links.count()} locations`);
+  await expect(links.first()).toBeHidden();
+  await summary.press('Enter');
+  await locations.getByRole('link', { name: 'Town of Gnawnia', exact: true }).click();
+  await expect(page.getByRole('combobox', { name: 'Location', exact: true })).toHaveValue('Town of Gnawnia');
+  await expect(page.getByRole('combobox', { name: 'Cheese', exact: true })).toHaveValue('Brie Cheese');
+});
+
+test('a phone shows the attraction share and target link together', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  for (const item of ['brie-cheese', 'cherry-trinket']) {
+    await page.goto('/items/' + item);
+    const table = page.locator('#attracted').locator('..').getByRole('table');
+    await expect(table.getByRole('columnheader', { name: 'Share of attractions' })).toBeVisible();
+    expect(await table.evaluate((el) => el.scrollWidth <= el.parentElement!.clientWidth)).toBe(true);
+    await expect(table.getByRole('link', { name: /^Catch rate for / }).first()).toHaveAttribute(
+      'href',
+      /[?&]target=.+/,
+    );
+  }
+});
+
+test('guide links are visible on short lists and longer lists link every relevant section', async ({ page }) => {
+  await page.goto('/items/bland-queso-cheese');
+  const guides = page.locator('section:has(> #guides)');
+  await expect(guides.locator('summary')).toHaveCount(0);
+  await expect(guides.locator('a[href="/guides/queso-canyon"]')).toBeVisible();
+
+  await page.goto('/items/clockwork-base');
+  await expect(guides.locator('a[href="/guides/trap-progression"]')).toBeVisible();
+  await guides.locator('summary').click();
+  await expect(guides.locator('a[href="/guides/rift-progression#bases"]')).toBeVisible();
 });

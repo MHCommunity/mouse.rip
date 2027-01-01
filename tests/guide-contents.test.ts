@@ -7,7 +7,7 @@ describe('guide contents', () => {
   test('a long guide lists its sections, with the ids its headings get', () => {
     const sections = guideSections(getGuideBody('kings-gauntlet')!, headingId);
     expect(sections[0]).toEqual({ id: 'how-to-read-this', title: 'How to read this' });
-    expect(sections).toHaveLength(9);
+    expect(sections).toHaveLength(10);
   });
 
   test('a guide that writes its own contents, or a short one, gets none', () => {

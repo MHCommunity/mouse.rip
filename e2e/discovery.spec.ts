@@ -1,18 +1,22 @@
 import { expect, picked, test } from './fixtures';
 
-test('the Guides filters lead to Mouse rankings from Game reference', async ({ page }) => {
+test('the Guides filters fit on a phone and lead to Mouse rankings from Reference', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
   await page.goto('/guides');
   const filters = page.getByRole('group', { name: 'Filter guides' });
-  const hunters = page.getByRole('region', { name: 'Guides from hunters' });
-  const rankings = page.getByRole('region', { name: 'Game reference' }).getByRole('link', { name: /Mouse rankings/ });
+  const hunters = page.getByRole('region', { name: 'Player guides' });
+  const rankings = page.getByRole('region', { name: 'Reference' }).getByRole('link', { name: /Mouse rankings/ });
+  await page.evaluate(() => document.fonts.ready);
+  const tops = await filters.getByRole('button').evaluateAll((els) => els.map((b) => b.getBoundingClientRect().top));
+  expect(new Set(tops).size).toBe(1);
   await expect(hunters).toBeVisible();
   await expect(rankings).toHaveAttribute('href', '/mice/rankings');
-  await filters.getByRole('button', { name: 'Game reference' }).click();
+  await filters.getByRole('button', { name: 'Reference' }).click();
   await expect(hunters).toBeHidden();
   await expect(rankings).toBeVisible();
-  await filters.getByRole('button', { name: 'Guides from hunters' }).click();
+  await filters.getByRole('button', { name: 'Player guides' }).click();
   await expect(rankings).toBeHidden();
-  await filters.getByRole('button', { name: 'All guides' }).click();
+  await filters.getByRole('button', { name: 'All' }).click();
   await expect(hunters).toBeVisible();
   await expect(rankings).toBeVisible();
 });
@@ -24,6 +28,7 @@ test('find a hunting area by mouse or drop and go straight to its records', asyn
   await page.getByRole('option', { name: 'Varmint Valley', exact: true }).click();
   await picked(page);
   await search.fill('Nightmancer');
+  await expect(page.getByRole('status').filter({ hasText: 'location' })).toHaveText('1 location');
   const area = page.getByRole('link', { name: /Fort Rox/ });
   await expect(area).toHaveAttribute('href', '/locations/fort-rox#local-mice');
   await search.fill('Howlite');
@@ -31,12 +36,15 @@ test('find a hunting area by mouse or drop and go straight to its records', asyn
   await area.click();
   await expect(page.locator('#local-loot')).toContainText('Howlite');
   await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Locations' }).click();
-  await search.fill('glazy');
-  await expect(page.getByText('No locations match "glazy".')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Search mice for “glazy”' })).toHaveAttribute('href', '/mice?q=glazy');
-  await expect(page).toHaveURL(/\/locations\?q=glazy$/);
+  await search.fill('leprechaun');
+  await expect(page.getByText('No locations match "leprechaun".')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Search mice for “leprechaun”' })).toHaveAttribute(
+    'href',
+    '/mice?q=leprechaun',
+  );
+  await expect(page).toHaveURL(/\/locations\?q=leprechaun$/);
   await page.reload();
-  await expect(search).toHaveValue('glazy');
+  await expect(search).toHaveValue('leprechaun');
   await page.getByRole('button', { name: 'Clear filters' }).click();
   await expect(search).toHaveValue('');
   await expect(page).toHaveURL(/\/locations$/);
@@ -47,7 +55,10 @@ test('a shop price links to the exact listing, including on a phone', async ({ p
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto('/items/aqua-base');
   // Sixteen shops sell it for the same price, so they share one row.
-  await page.getByText('16 shops', { exact: true }).click();
+  const more = page.getByText('15 more shops', { exact: true });
+  await more.click();
+  const price = page.getByText('115,000 gold', { exact: true });
+  await expect(price).toBeInViewport();
   await page.getByRole('link', { name: "King's Gauntlet", exact: true }).click();
   const row = page.locator('#shop-aqua_base');
   await expect(row).toBeInViewport();
@@ -244,4 +255,64 @@ test('a shared recipe found past the first page stays visible in its search', as
   await expect(search).toHaveValue('cheese');
   await expect(selection).toHaveAttribute('aria-pressed', 'true');
   await expect(selection).toHaveText(recipe, { useInnerText: true });
+});
+
+test('exact item aliases win over partial names in the directory and stat tables', async ({ page }) => {
+  for (const [query, slug, kind] of [
+    ['sb', 'super-brie-cheese', 'bait'],
+    ['sb+', 'super-brie-cheese', 'bait'],
+    ['ssdb', 'upgraded-denture-base', 'base'],
+  ]) {
+    const q = encodeURIComponent(query);
+    await page.goto('/items?q=' + q);
+    await expect(page.locator('main a[href^="/items/"]:not([href^="/items/type/"])').first()).toHaveAttribute(
+      'href',
+      '/items/' + slug,
+    );
+    await page.goto('/items/type/' + kind + '?q=' + q);
+    await expect(page.locator('main tbody th a').first()).toHaveAttribute('href', '/items/' + slug);
+  }
+  await page.goto('/items?type=weapon&q=sb');
+  await expect(page.getByRole('link', { name: 'Goldfrost Crossbow Trap', exact: true })).toBeVisible();
+  await expect(page.locator('main a[href="/items/super-brie-cheese"]')).toHaveCount(0);
+});
+
+test('tool abbreviations and category survive a visit and Back', async ({ page }) => {
+  await page.goto('/tools?category=by-region&from=home');
+  const search = page.getByRole('searchbox', { name: 'Search tools by name or abbreviation' });
+  await expect(page.getByRole('button', { name: 'By region' })).toHaveAttribute('aria-pressed', 'true');
+  await search.pressSequentially('FI');
+  const cards = page.locator('main .tool-card');
+  await expect(cards).toHaveCount(1);
+  await cards.first().click();
+  await expect(page).toHaveURL(/floating-islands-calculator/);
+  await page.goBack();
+  await expect(search).toHaveValue('FI');
+  await expect(page.getByRole('button', { name: 'By region' })).toHaveAttribute('aria-pressed', 'true');
+  await search.fill('VR');
+  await expect(cards).toHaveCount(2);
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await expect(page).toHaveURL(/\/tools\?from=home$/);
+  await expect(search).toBeFocused();
+  await page.goto('/tools?category=gone&q=map+planner');
+  await expect(cards).toHaveCount(1);
+  await expect(cards).toHaveAttribute('href', '/map-planner');
+  await expect(page).toHaveURL(/\/tools\?q=map\+planner$/);
+});
+
+test('userscripts keep working tag links and installation help beside the download', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/userscripts');
+  const main = page.locator('main');
+  await main.getByRole('link', { name: /Minluck and catch rate tool/ }).click();
+  await expect(main.getByRole('link', { name: /Install on Greasy Fork/ })).toHaveAttribute(
+    'href',
+    /^https:\/\/greasyfork\.org\/en\/scripts\/447193-/,
+  );
+  await expect(main).not.toContainText('includes this feature');
+  await main.getByText('Userscript managers by browser').press('Enter');
+  await expect(main.getByText(/Allow User Scripts/)).toBeVisible();
+  await main.getByRole('link', { name: 'Stats', exact: true }).click();
+  await expect(page).toHaveURL(/userscripts\/tags\/stats$/);
+  await expect(main.getByRole('link', { name: /Minluck and catch rate tool/ })).toBeVisible();
 });

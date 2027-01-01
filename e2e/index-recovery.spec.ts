@@ -3,7 +3,7 @@ import { expect, test } from './fixtures';
 
 // Invalid JSON and error documents exercise failed loads without suppressing console errors.
 async function interrupt(page: Page, index: string) {
-  const pattern = '**/data/' + index + '.json';
+  const pattern = '**/data/' + index + '.json*';
   await page.route(pattern, (route) =>
     route.fulfill(index === 'game-items-search' ? { body: '{' } : { json: { error: 'Unavailable' } }),
   );
@@ -15,6 +15,22 @@ async function interrupt(page: Page, index: string) {
     await expect(button).toHaveCount(0);
   };
 }
+
+test('returning hunters bypass the old mouse and map indexes', async ({ page }) => {
+  // The unversioned indexes lack environment IDs and cheese types.
+  await page.route('**/data/mice-search.json', (route) =>
+    route.fulfill({ json: [{ id: 217, type: 'white', name: 'White Mouse' }] }),
+  );
+  await page.route('**/data/map-planner.json', (route) =>
+    route.fulfill({ json: { mice: {}, locations: [], stages: [], cheeses: [], charms: [] } }),
+  );
+  for (const path of ['/mice', '/minlucks']) {
+    await page.goto(path + '?location=meadow');
+    await expect(page.locator('main a[href="/mice/white"]').first()).toBeVisible();
+  }
+  await page.goto('/map-planner?mice=2');
+  await expect(page.getByRole('heading', { name: 'Acolyte Realm' })).toBeVisible();
+});
 
 test('map recovery keeps the list pasted while attraction data was unavailable', async ({ page }) => {
   const retry = await interrupt(page, 'map-planner');
@@ -58,6 +74,21 @@ for (const [path, label, query, index, href] of [
     await expect(page.locator('main a[href="' + href + '"]').first()).toBeVisible();
   });
 }
+
+test('an unknown catalog format can be retried without losing the linked setup', async ({ page }) => {
+  await page.route(
+    '**/data/catch-rate.json*',
+    async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({ json: { ...(await response.json()), formatVersion: 2 } });
+    },
+    { times: 1 },
+  );
+  await page.goto('/catch-rate-estimator?location=fort_rox&stage=Midnight&cheese=crescent_cheese');
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByRole('combobox', { name: 'Location' })).toHaveValue('Fort Rox');
+  await expect(page).toHaveURL(/stage=Midnight/);
+});
 
 for (const path of ['/best-setup', '/catch-rate-estimator']) {
   test(path + ' restores the linked setup after a catalog failure', async ({ page }) => {

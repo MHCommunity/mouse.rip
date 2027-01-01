@@ -4,7 +4,7 @@ import raw from '@/data/generated/catch-rate.json';
 import itemDrops from '@/data/generated/item-drops.json';
 import { buildCatalog, type RawCatchRateData } from '@/lib/catch-rate/data';
 import { estimate, type Estimate } from '@/lib/catch-rate/engine';
-import { EMPTY_SETUP } from '@/lib/catch-rate/options';
+import { EMPTY_SETUP } from '@/lib/hunt-setup/options';
 import {
   NIGHT_LENGTH,
   STAGES,

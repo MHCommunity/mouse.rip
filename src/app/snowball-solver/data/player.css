@@ -1,0 +1,246 @@
+@keyframes snowball-land {
+  from {
+    transform: scale(0.8);
+  }
+}
+
+.snowball-data {
+  /* Watch a real game: the board, a strip with one mark per throw, and the solvers' table beside it. */
+  #records {
+    margin: var(--s-2) 0 var(--s-6);
+  }
+  #records .link {
+    font-size: inherit;
+  }
+  .gameRow {
+    display: grid;
+    grid-template-columns: minmax(0, 620px) minmax(0, 1fr);
+    gap: var(--s-6) clamp(32px, 5vw, 64px);
+    align-items: start;
+  }
+  .gameHead {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: var(--s-3) var(--s-5);
+    margin-bottom: var(--s-4);
+  }
+  .gameHead h3,
+  .gameHead p {
+    margin: 0;
+  }
+  .gameHead .solverIcon {
+    margin-right: 4px;
+  }
+  .joined {
+    display: flex;
+  }
+  .joined .btn {
+    position: relative;
+    border-radius: 0;
+  }
+  .joined .btn + .btn {
+    margin-left: -1px;
+  }
+  .joined .btn:first-child {
+    border-radius: 4px 0 0 4px;
+  }
+  .joined .btn:last-child {
+    border-radius: 0 4px 4px 0;
+  }
+  .joined .btn[aria-pressed='true'] {
+    background: var(--cell);
+    font-weight: 650;
+  }
+  .joined .btn:hover,
+  .joined .btn:focus-visible {
+    z-index: 1;
+  }
+
+  .game {
+    display: grid;
+    grid-template-columns: 16px repeat(11, 1fr);
+    gap: 3px;
+  }
+  /* viewer.js sets --c to the shape's color on every tile that has one. */
+  .game i {
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: 3px;
+    background: var(--cell);
+    transition: background-color 0.2s ease-out;
+  }
+  .game i.peek {
+    background: color-mix(in oklab, var(--c) 30%, var(--cell));
+  }
+  .game i.hit {
+    background: color-mix(in oklab, var(--c) 68%, var(--cell));
+  }
+  .game i.done {
+    background: var(--c);
+  }
+  .game i.miss {
+    background: color-mix(in oklab, var(--miss) 55%, var(--cell));
+  }
+  .game i.miss::before {
+    content: '×';
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--soft);
+    font: 500 17px var(--body);
+  }
+  .game i.last {
+    z-index: 1;
+    outline: 2px solid var(--ink);
+    outline-offset: 1px;
+    animation: snowball-land 0.24s ease-out;
+  }
+  /* Hits are tall marks in the shape's color and misses are short grey ones. */
+  #gStrip {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: 44px;
+    margin: var(--s-1) 0 0 19px;
+    border-radius: 3px;
+    cursor: pointer;
+    touch-action: pan-y;
+  }
+  #gStrip i {
+    flex: 1;
+    height: 20px;
+    border-radius: 2px;
+    background: var(--c, var(--soft));
+    opacity: 0.28;
+    transition: opacity 0.2s ease-out;
+  }
+  #gStrip i.miss {
+    height: 8px;
+  }
+  #gStrip i.on {
+    opacity: 1;
+  }
+  #gStep:focus-visible + #gStrip {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+  }
+  .steps {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-3);
+    margin: var(--s-3) 0 0 19px;
+  }
+  #gPlay {
+    min-width: 78px;
+  }
+  #gStepInfo {
+    margin: 0 0 0 19px;
+  }
+  .check {
+    display: flex;
+    margin-left: auto;
+    gap: 6px;
+    align-items: center;
+    font-size: var(--fs-note);
+  }
+  .check input {
+    width: 18px;
+    height: 18px;
+  }
+  #gTally {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3) var(--s-5);
+    margin: var(--s-5) 0 0 19px;
+    padding: 0;
+    list-style: none;
+  }
+  #gTally li {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    font-size: 14px;
+    line-height: 1.3;
+  }
+  #gTally .footprint {
+    width: auto;
+    opacity: 0.45;
+    transition: opacity 0.2s ease-out;
+  }
+  #gTally .done .footprint {
+    opacity: 1;
+  }
+  #gTally b,
+  #gTally small {
+    display: block;
+  }
+  #gTally b {
+    font-weight: 600;
+  }
+  #gTally small {
+    font-size: var(--fs-small);
+    color: var(--soft);
+  }
+
+  #scores h3 {
+    margin: 0 0 var(--s-2);
+  }
+  #gScore th[scope='row'] {
+    white-space: nowrap;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+    border-bottom: 1px solid var(--line);
+  }
+  #gScore .solverIcon,
+  #gScore .noIcon {
+    display: inline-block;
+    margin-right: 7px;
+  }
+  #gScore .noIcon {
+    width: 12px;
+  }
+  #gChecked {
+    min-height: 1.5em;
+    margin: var(--s-2) 0 0;
+  }
+  @media (max-width: 930px) {
+    .gameRow {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 680px) {
+    .check {
+      margin-left: 0;
+    }
+    .game {
+      grid-template-columns: 12px repeat(11, 1fr);
+      gap: 2px;
+    }
+    #gStrip {
+      gap: 1px;
+    }
+    #gStrip,
+    #gStepInfo,
+    .steps,
+    #gTally {
+      margin-left: 14px;
+    }
+    #gTally {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    #gScore th[scope='row'] {
+      font-size: 14px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .game i.last {
+      animation: none;
+    }
+  }
+}

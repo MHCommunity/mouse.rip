@@ -1,30 +1,27 @@
+import { ListPreview } from '@/components/list-preview';
+import type { baitSources } from '@/lib/economy-data';
 import { HEADLINE_PANEL } from '@/components/panel';
 import React from 'react';
 
 import { Link } from '@/components/site-link';
 
-import { packListings, openingEffects } from '@/lib/item-records';
+import { areaSources, packListings, openingEffects } from '@/lib/item-records';
 import { researchEnvelopes } from '@/lib/research-assignments';
 import { AssignmentOptions, ResearchSource } from '@/components/research-assignments';
-import { DropFigureHeadings, DropFigures, DropLocations } from '@/components/mhct-cells';
+import { DropCaption, DropFigureHeadings, DropFigures, DropLocations } from '@/components/mhct-cells';
 import type { ConvertibleRow, FoundInConvertible, ItemDropper, MapRelation } from '@/types';
 import { formatCount, formatNumber } from '@/utils';
 import { itemImageUrl } from '@/lib/image-urls';
-import { Obtain, ItemUses } from './item-sources';
+import { Obtain, ItemUses, Salvage } from './item-sources';
 import type { getItemSources } from '@/lib/item-sources';
 import type { UnlockPart } from '@/lib/recipe-unlocks';
 import { ConvertibleContents } from './convertible-contents';
 import { SectionHeading } from '@/components/section-heading';
 import { ScrollTable } from '@/components/scroll-table';
 import { getGameItemBySlug, itemSlug } from '@/lib/game-data';
-import { archiveSightings, type pastSources } from '@/lib/past-sources';
-import { SourceLink } from '@/components/source-link';
+import { archiveSightings, pastSourceLabel, type pastSources } from '@/lib/past-sources';
+import { eventPath, getEvent } from '@/lib/event-records';
 import { GameImage } from '@/components/game-image';
-
-// Common items (Gold, SB+) come from hundreds of openables; listing them all
-// makes the page several hundred KB.
-// Shown before the "Show all" disclosure, so the ranked drop table isn't pushed down.
-const FOUND_IN_PREVIEW = 8;
 
 function DropsTable({ rows }: { rows: ItemDropper[] }) {
   return (
@@ -34,6 +31,7 @@ function DropsTable({ rows }: { rows: ItemDropper[] }) {
       className="bg-white shadow-xs ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800"
     >
       <table className="w-full text-sm">
+        <DropCaption rows={rows} />
         <thead className="bg-zinc-50 text-left text-xs text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400">
           <tr>
             <th scope="col" className="px-3 py-2 font-medium sm:px-4">
@@ -72,6 +70,7 @@ function DropsTable({ rows }: { rows: ItemDropper[] }) {
  */
 export function ItemData({
   itemId,
+  bait: { batches, checkMarket },
   itemType,
   itemName,
   sources,
@@ -83,12 +82,14 @@ export function ItemData({
   contents,
   packRewards,
   isConvertible = false,
+  dropTools,
   drops,
   foundIn,
   mapRelations,
   itemSlugs,
 }: {
   itemId: number;
+  bait: ReturnType<typeof baitSources>;
   itemType: string;
   itemName: string;
   sources: ReturnType<typeof getItemSources>;
@@ -103,13 +104,16 @@ export function ItemData({
   packRewards: (FoundInConvertible & { quantity?: number })[];
   /** A convertible with no contents on record still says so, rather than leaving out the section. */
   isConvertible?: boolean;
+  dropTools: React.ReactNode;
   drops: ItemDropper[];
   foundIn: FoundInConvertible[];
   mapRelations: MapRelation[];
   /** Slugs for the ids named in `mapRelations`. */
   itemSlugs: Record<number, string>;
 }) {
+  const area = areaSources[itemType];
   const sighting = archiveSightings.get(itemType);
+  const pastEvent = past?.event ? getEvent(past.event) : undefined;
   const listing = packListings[itemType];
   return (
     <div className="mt-10 space-y-10">
@@ -134,18 +138,13 @@ export function ItemData({
               {listing?.note && <p className="mt-3 max-w-prose text-sm/6">{listing.note}</p>}
               {listing?.months && (
                 <p className="mt-2 text-sm/6">
-                  You also get the Lucky Golden Shield for {formatCount(listing.months, 'month')}.
+                  Includes the Lucky Golden Shield for {formatCount(listing.months, 'month')}.
                 </p>
               )}
               <p className="mt-2 text-sm text-(--muted)">
-                {packRewards[0].quantity ? (
-                  'Quantities from the in-game listing.'
-                ) : (
-                  <>
-                    <SourceLink source="mhct" /> recorded these rewards in bulk openings. Individual drop rates are
-                    unknown.
-                  </>
-                )}
+                {packRewards[0].quantity
+                  ? 'Quantities from the in-game listing.'
+                  : 'Rewards recorded in bulk openings. Individual drop rates are unknown.'}
               </p>
             </>
           ) : past?.rewards?.length && past.source ? (
@@ -160,9 +159,7 @@ export function ItemData({
               </p>
             </>
           ) : (
-            <p className="mt-2 text-sm text-(--muted)">
-              <SourceLink source="mhct" /> has no record of the contents yet.
-            </p>
+            <p className="mt-2 text-sm text-(--muted)">No contents recorded yet.</p>
           )}
         </section>
       )}
@@ -170,8 +167,44 @@ export function ItemData({
       {canObtain && (
         <section>
           <SectionHeading id="obtain">How to get it</SectionHeading>
+          {area && (
+            <p className="mt-3 max-w-prose text-base/7">
+              <Link className="source-link" href={area.href}>
+                {area.place}
+              </Link>
+              . {area.method}
+              {area.tool && (
+                <>
+                  {' '}
+                  <Link className="source-link" href={area.tool}>
+                    Queso pump calculator
+                  </Link>
+                </>
+              )}
+            </p>
+          )}
+          {checkMarket && (
+            <p className="mt-3 text-sm/6">
+              No potion? Check the Marketplace for listings.{' '}
+              <a href="#marketplace" className="source-link">
+                Price history
+              </a>
+            </p>
+          )}
+          {batches.map((batch) => (
+            <p key={batch.kind} className="mt-3 text-sm/6">
+              {batch.recipe ? (
+                <Link className="source-link" href={'/reference/crafting?item=' + batch.recipe}>
+                  Plan crafting batches
+                </Link>
+              ) : (
+                batch.method
+              )}
+              . <strong>{batch.price}</strong> at shop prices{batch.extra}.
+            </p>
+          ))}
 
-          {obtainHint && (
+          {obtainHint && !area && (
             <p className="mt-3 max-w-prose rounded-lg bg-(--caution-bg) px-4 py-3 text-sm/6 text-(--caution) ring-1 ring-(--caution)/20">
               {obtainHint}
             </p>
@@ -185,12 +218,16 @@ export function ItemData({
                 <>
                   {' '}
                   <a className="source-link" href={past.source}>
-                    {past.source.startsWith('https://www.mousehuntgame.com/')
-                      ? 'Game announcement'
-                      : past.source.includes('dbgames.info')
-                        ? 'Shop listing'
-                        : 'Hunter’s guide'}
+                    {pastSourceLabel(past.source)}
                   </a>
+                </>
+              )}
+              {pastEvent && (
+                <>
+                  {' '}
+                  <Link className="source-link" href={eventPath(pastEvent) + '#past-items'}>
+                    More {pastEvent.name} items by year
+                  </Link>
                 </>
               )}
             </p>
@@ -198,18 +235,20 @@ export function ItemData({
           {past?.related?.length && <PastItems types={past.related} />}
           {sighting && (
             <p className="mt-3 max-w-prose text-sm/6 text-(--ink)">
-              In {sighting.year}, <SourceLink source="mhct" /> recorded this item on{' '}
-              {sighting.catches.toLocaleString('en-US')} catches of{' '}
+              In {sighting.year}, hunters found this item on {sighting.catches.toLocaleString('en-US')} catches of{' '}
               <Link className="source-link" href={'/mice/' + sighting.mouse.replaceAll('_', '-')}>
                 {sighting.name}
               </Link>
               .
             </p>
           )}
-          <Obtain sources={sources} itemName={itemName} unlocks={recipeUnlocks} />
+          <Obtain sources={sources} unlocks={recipeUnlocks} />
           {drops.length > 0 && (
             <div className="mt-5">
-              <h3 className="text-sm font-semibold text-zinc-900 dark:text-white">Hunting drops</h3>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+                <h3 className="text-sm font-semibold">{area ? 'Recorded drops' : 'Hunting drops'}</h3>
+                {dropTools}
+              </div>
               <div className="mt-4">
                 <DropsTable rows={drops} />
               </div>
@@ -218,33 +257,26 @@ export function ItemData({
           {foundIn.length > 0 && (
             <div className={drops.length > 0 ? 'mt-8' : 'mt-5'}>
               <h3 className="text-sm font-semibold text-zinc-900 dark:text-white">
-                Found inside{' '}
+                Possible rewards from containers you own{' '}
                 <span className="font-normal text-zinc-600 dark:text-zinc-400">({formatNumber(foundIn.length)})</span>
               </h3>
-              <ul className="mt-3 flex flex-wrap gap-2">
-                {foundIn.slice(0, FOUND_IN_PREVIEW).map((source) => (
-                  <li key={source.id ?? source.name}>
-                    <SourceChip source={source} />
-                  </li>
-                ))}
-              </ul>
-              {foundIn.length > FOUND_IN_PREVIEW && (
-                <details className="group mt-2">
-                  <summary className="inline-flex min-h-9 cursor-pointer items-center rounded-md px-1 text-sm font-medium text-pink-700 hover:text-pink-900 dark:text-pink-300 dark:hover:text-pink-200">
-                    <span className="group-open:hidden">Show all {formatNumber(foundIn.length)}</span>
-                    <span className="hidden group-open:inline">Show fewer</span>
-                  </summary>
-                  <ul className="mt-2 flex flex-wrap gap-2">
-                    {foundIn.slice(FOUND_IN_PREVIEW).map((source) => (
+              <ListPreview
+                rows={foundIn}
+                label="Containers"
+                limit={8}
+                render={(entries) => (
+                  <ul className="mt-3 flex flex-wrap gap-2">
+                    {entries.map((source) => (
                       <li key={source.id ?? source.name}>
                         <SourceChip source={source} />
                       </li>
                     ))}
                   </ul>
-                </details>
-              )}
+                )}
+              />
             </div>
           )}
+          <Salvage sources={sources} itemName={itemName} />
         </section>
       )}
 
@@ -273,6 +305,13 @@ function MapRelations({
   return (
     <section>
       <SectionHeading id="item-maps">{isScrollCase ? 'Maps it opens' : 'Which map awards it'}</SectionHeading>
+      {!isScrollCase && (
+        <p className="mt-2 text-sm">
+          <Link className="source-link" href="/guides/treasure-maps#chests-and-auras">
+            How map chests and auras work
+          </Link>
+        </p>
+      )}
       <div className="mt-4 space-y-3">
         {relations.map((relation) => (
           <div key={`${relation.map.mhctId}-${relation.scrollCase.id}`} className={`p-4 ${HEADLINE_PANEL}`}>

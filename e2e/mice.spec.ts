@@ -88,7 +88,9 @@ test('a mouse page links its tools, the recipes a catch unlocks, and its power',
     'href',
     /^\/best-setup\?location=catacombs&cheese=ancient_cheese&target=keepers_assistant/,
   );
-  await expect(page.getByRole('link', { name: /^Catch rate in Catacombs with Ancient Cheese/ })).toHaveCount(1);
+  await expect(
+    page.getByRole('link', { name: 'Catch rate in Catacombs with Ancient Cheese', exact: true }),
+  ).toHaveCount(1);
   await expect(page.getByRole('link', { name: /Ancient Cheese.*Recipe/ })).toHaveAttribute(
     'href',
     '/items/ancient-cheese',
@@ -112,4 +114,37 @@ test('a mouse page links its tools, the recipes a catch unlocks, and its power',
     'href',
     '/locations/catacombs',
   );
+});
+
+test('phone filters stay compact until opened and show an active sort on reload', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/mice');
+  await page.getByRole('button', { name: 'Filters and sort' }).click();
+  const sort = page.getByRole('combobox', { name: 'Sort by' });
+  await sort.selectOption('power');
+  await expect(page).toHaveURL(/sort=power/);
+  await page.reload();
+  await expect(sort).toHaveValue('power');
+  const search = page.getByLabel('Search mice by name');
+  await search.fill('zzz-no-such-mouse');
+  await expect(page.getByText(/No matches for/)).toBeVisible();
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await expect(search).toBeFocused();
+  await expect(page).toHaveURL(/\/mice$/);
+});
+
+test('drop tables share one catch count only for matching samples and keep quantities on phones', async ({ page }) => {
+  const drops = page.locator('section:has(> #drops)');
+  await page.goto('/mice/acolyte');
+  await expect(drops).toContainText(/\d+ catches in Acolyte Realm/);
+  await expect(drops.getByRole('columnheader', { name: 'Sample' })).toHaveCount(0);
+  await expect(drops.locator('tbody')).not.toContainText('catches');
+
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/mice/white');
+  await expect(drops.locator('caption')).toContainText('across locations');
+  const flour = drops.getByRole('row').filter({ hasText: 'Packet of Flour' });
+  await expect(flour.getByText('Qty 2–5')).toBeVisible();
+  await expect(flour.locator('.cell-note').filter({ hasText: /catches/ })).toBeVisible();
 });

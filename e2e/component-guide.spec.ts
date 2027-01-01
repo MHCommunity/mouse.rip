@@ -63,6 +63,8 @@ test('the component guide filters, sorts and recovers without losing the setup',
   await filter.fill('zzz');
   await choices.getByRole('button', { name: 'Clear search' }).click();
   await expect(filter).toHaveValue('');
+  // At full desktop height all 12 rows fit. Make the table scroll before checking the keyboard region.
+  await page.setViewportSize({ width: 1280, height: 480 });
   const tables = page.locator('#tables');
   await tables.getByRole('button', { name: 'Loot drops' }).click();
   await expect(tables.getByRole('region', { name: 'Glazy loot drops' })).toBeVisible();
@@ -70,6 +72,8 @@ test('the component guide filters, sorts and recovers without losing the setup',
   await expect(tables.locator('th[aria-sort]')).toHaveAttribute('aria-sort', 'ascending');
   await tables.getByRole('button', { name: 'Show all 12 rows' }).click();
   await expect(tables.getByRole('button', { name: 'Show fewer rows' })).toBeVisible();
+  await expect(tables.getByRole('region', { name: 'Glazy loot drops' })).toHaveCount(0);
+  await page.setViewportSize({ width: 1280, height: 900 });
   await tables.getByLabel('Example state').selectOption('error');
   await tables.getByRole('button', { name: 'Try again' }).click();
   await expect(tables.getByRole('table', { name: 'Glazy loot drops' })).toBeVisible();

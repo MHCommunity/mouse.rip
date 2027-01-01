@@ -38,11 +38,15 @@ test('read-only tools follow navigation and use public data', async ({ page }) =
   ).toBe(true);
   await page.locator('main a[href="/agents"]').first().click();
   await expect(page.getByRole('heading', { name: 'Data and agents', level: 1 })).toBeVisible();
+  const example = page.getByRole('link', { name: 'Acolyte Mouse (Markdown) (opens in a new tab)' });
+  await expect(example).toHaveAttribute('href', '/mice/acolyte.md');
+  await expect(example).toHaveAttribute('target', '_blank');
+  await expect(example).toHaveAttribute('rel', /noopener/);
   const read = async (name: string, input: Record<string, string> = {}) =>
     page.evaluate(({ name, input }) => window.registeredTools[name].execute(input), { name, input });
   expect(await read('get_page_markdown')).toContain('# Data and agents');
   expect(await read('search_site', { query: 'sb' })).toContain('super-brie-cheese.md');
-  expect(await read('get_mouse', { mouse: 'acolyte' })).toContain('Best place to find it');
+  expect(await read('get_mouse', { mouse: 'acolyte' })).toContain('Hunting spot:');
   expect(await read('get_item', { item: 'magic_essence_craft_item' })).toContain('# Magic Essence');
   await page.route('https://api.mouse.rip/items/211/sources', (route) =>
     route.fulfill({ json: { id: 211 }, headers: { 'Access-Control-Allow-Origin': '*' } }),

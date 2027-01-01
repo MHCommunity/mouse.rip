@@ -1,4 +1,4 @@
-import { HEADLINE_PANEL } from '@/components/panel';
+import { GuideContents } from './guide-contents';
 import { notFound } from 'next/navigation';
 
 import { Breadcrumbs } from '@/components/breadcrumbs';
@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     ? guide.name.startsWith('MouseHunt')
       ? guide.name
       : `MouseHunt ${guide.name}`
-    : `${guide.name}: MouseHunt Guide`;
+    : `${guide.name}: MouseHunt guide`;
 
   return pageMetadata({
     title: seoTitle,
@@ -89,26 +89,23 @@ export default async function Guide({ params }: { params: Promise<{ slug: string
         }}
       />
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Guides', href: '/guides' }, { name: guide.name }]} />
-      <PageHeader title={guide.name} description={guide.description} icon={AcademicCapIcon} />
+      <PageHeader title={guide.name} icon={AcademicCapIcon} />
 
       {sections.length > 0 && (
-        <nav aria-labelledby="contents-heading" className={`mb-8 p-4 ${HEADLINE_PANEL}`}>
-          <h2 id="contents-heading" className="text-sm font-semibold text-zinc-900 dark:text-white">
-            Contents
-          </h2>
-          <ol className="mt-2 space-y-1 gap-x-6 text-sm sm:columns-2">
+        <GuideContents>
+          <ol className="space-y-2 gap-x-6 px-4 pb-4 text-sm sm:columns-2 sm:space-y-1">
             {sections.map((section) => (
               <li key={section.id} className="break-inside-avoid">
                 <a
                   href={`#${section.id}`}
-                  className="text-pink-700 underline decoration-pink-700/30 underline-offset-2 hover:text-pink-900 hover:decoration-current dark:text-pink-300 dark:decoration-pink-300/40 dark:hover:text-pink-200"
+                  className="block min-h-6 w-fit text-pink-700 underline decoration-pink-700/30 underline-offset-2 hover:text-pink-900 hover:decoration-current dark:text-pink-300 dark:decoration-pink-300/40 dark:hover:text-pink-200"
                 >
                   {section.title}
                 </a>
               </li>
             ))}
           </ol>
-        </nav>
+        </GuideContents>
       )}
 
       <article>

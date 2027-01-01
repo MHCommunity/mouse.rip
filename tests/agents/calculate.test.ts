@@ -3,8 +3,8 @@ import { calculate, InvalidInput } from '@/lib/agents/calculate';
 import { isOpenNow } from '@/lib/event-locations';
 import { buildCatalog } from '@/lib/catch-rate/data';
 import { estimate } from '@/lib/catch-rate/engine';
-import { setupFromParams } from '@/lib/catch-rate/options';
-import { percent } from '@/lib/catch-rate/share';
+import { setupFromParams } from '@/lib/hunt-setup/options';
+import { percent } from '@/lib/hunt-setup/share';
 import { getCatchRateData } from '@/lib/game-data';
 import { calculators } from '@/lib/agents/tools';
 import { formatCount } from '@/utils';
@@ -29,6 +29,8 @@ const expected: Record<string, string[]> = {
   'bristle-woods-sand-calculator': ['53.75 expected hunts'],
   'fort-rox-calculator': ['Howlite Wall', '24 Howlite', '5 Bloodstone', '105,000 gold'],
   'floating-islands-calculator': ['Hunts to treasure: 43', 'Sky Glass: 87.60', "Corsair's Curd: 0.00"],
+  'valour-rift-simulator': ['over 2,000 runs', 'Cores of the Eclipse', 'Ends past Eclipse'],
+  'fiery-warpath-calculator': ['hunts to clear wave 1', 'pieces of cheese'],
 };
 for (const [tool, [query]] of calculators) {
   test('published example for ' + tool, async () => {
@@ -61,6 +63,17 @@ test('reject impossible or unbounded setups', async () => {
     ['valour-rift-floors', 'floor=1e20'],
     ['fort-rox-calculator', 'order=wall,wall,wall,wall'],
     ['catch-rate-estimator', 'location=meadow&cheese=invalid&type=physical&luck=10&power=1000'],
+    ['rank-up-calculator', 'wisdom=4500&weapon=no_such_weapon&base=wooden_base'],
+    ['rank-up-calculator', 'wisdom=4500&weapon=tacky_glue_trap_weapon'],
+    ['valour-rift-simulator', 'speed=11&sync=7&siphon=5&ultimate=all'],
+    ['valour-rift-simulator', 'speed=10&sync=7&siphon=5&ultimate=none'],
+    ['fiery-warpath-calculator', 'wave=4&catch=80'],
+    ['sunken-city-calculator', 'canisters=5&catch=80'],
+    ['sunken-city-calculator', 'canisters=200&catch=80&charm=power_trinket'],
+    [
+      'bountiful-beanstalk-calculator',
+      'area=attic&room=egg&quality=ultimate&cheese=royal_beanster_cheese&catch=45&boss=30&cc=1&feather=quill',
+    ],
   ]) {
     await expect(calculate(tool, new URLSearchParams(q))).rejects.toThrow(InvalidInput);
   }
@@ -81,6 +94,34 @@ test('a fractional wisdom average rounds the number of hunts up', async () => {
   const result = await calculate('rank-up-calculator', new URLSearchParams('wisdom=4500&perhunt=25.5'));
   const needed = Number(result[0].match(/([\d,]+) wisdom remaining/)![1].replaceAll(',', ''));
   expect(result[1]).toBe(formatCount(Math.ceil(needed / 25.5), 'hunt'));
+});
+
+test('a trap lists the best places to earn wisdom', async () => {
+  const rows = await calculate(
+    'rank-up-calculator',
+    new URLSearchParams('wisdom=4500&weapon=tacky_glue_trap_weapon&base=wooden_base'),
+  );
+  expect(rows[0]).toBe('Recruit → Apprentice: 500 wisdom remaining');
+  expect(rows.slice(1).length).toBeGreaterThan(0);
+  for (const row of rows.slice(1)) expect(row).toMatch(/wisdom per hunt/);
+  expect(rows.join(' ')).not.toContain('](/');
+});
+
+test('including bosses never bypasses a Novice’s rank restriction', async () => {
+  const trap = 'wisdom=0&weapon=500_pound_spiked_crusher_weapon&base=wooden_base_with_target';
+  const rows = await calculate('rank-up-calculator', new URLSearchParams(trap));
+  expect(rows.join(' ')).not.toContain('Ice Fortress (Boss)');
+  const bosses = await calculate('rank-up-calculator', new URLSearchParams(trap + '&bosses=1'));
+  expect(bosses.join(' ')).not.toContain('Ice Fortress');
+  expect(bosses[1]).toContain('Meadow');
+  await expect(calculate('rank-up-calculator', new URLSearchParams(trap + '&bosses=0'))).rejects.toThrow(InvalidInput);
+  await expect(calculate('rank-up-calculator', new URLSearchParams('wisdom=0&bosses=1'))).rejects.toThrow(InvalidInput);
+});
+
+test('a whole map of 40 mice plans in one calculation', async () => {
+  const mice = Array.from({ length: 40 }, (_, i) => ['white', 'grey', 'brown', 'acolyte', 'glazed'][i % 5]).join(',');
+  expect((await calculate('map-planner', new URLSearchParams('mice=' + mice))).join(' ')).toContain('Glazy Mouse');
+  await expect(calculate('map-planner', new URLSearchParams('mice=' + mice + ',white'))).rejects.toThrow(InvalidInput);
 });
 
 test('ranked alternatives never crowd out a clue and unavailable areas are flagged', async () => {

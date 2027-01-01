@@ -1,7 +1,7 @@
 {
   // AGENTS.md is written by `next dev`.
   "globs": ["*.md", "src/lib/catch-rate/README.md"],
-  "ignores": ["LICENSE.md", "AGENTS.md", "node_modules"],
+  "ignores": ["AGENTS.md", "node_modules"],
   "config": {
     "default": true,
     "MD013": false,

@@ -1,3 +1,4 @@
+import observations from '@/data/generated/mice-attraction.json';
 import { expect, test } from 'bun:test';
 import events from '@/data/generated/environments-events.json';
 import { isEventLocation, isOpenNow, isOpenWith, preferOpen } from '@/lib/event-locations';
@@ -51,4 +52,15 @@ test('cheese sold year-round leaves out closed event shops', () => {
 test('Glazy keeps Ice Fortress, the only place it lives', () => {
   const glazy = getAllMice().find((mouse) => mouse.type === 'glazed')!;
   expect(getMouseAttraction(glazy.id).map((row) => row.location)).toContain('Ice Fortress');
+});
+
+test('a closed event area keeps its own observations without displacing open recommendations', () => {
+  for (const [id, rows] of Object.entries(observations)) {
+    const archived = rows.find((row) => closed.includes(row.location));
+    if (!archived || !rows.some((row) => isOpenNow(row.location))) continue;
+    expect(getMouseAttraction(Number(id)).some((row) => row.location === archived.location)).toBe(false);
+    const local = getMouseAttraction(Number(id), archived.location);
+    expect(local.length).toBeGreaterThan(0);
+    expect(local.every((row) => row.location === archived.location)).toBe(true);
+  }
 });

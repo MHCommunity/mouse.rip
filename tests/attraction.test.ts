@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { bestAttractionRow, withoutIrrelevantCharms } from '@/lib/attraction';
+import { attractionEvidence, attractionNote, bestAttractionRow, withoutIrrelevantCharms } from '@/lib/attraction';
 import type { AttractionRow } from '@/types';
 
 const row = (
@@ -55,4 +55,22 @@ describe('withoutIrrelevantCharms', () => {
       { ...row(null, 600, 500, 'Gouda Cheese'), inferredFromCharm: true },
     ]);
   });
+});
+
+test('quick answers flag uncertain rates without repeating sample counts or credits', () => {
+  expect(attractionNote(178823)).toBeNull();
+  expect(attractionNote(100)).toBeNull();
+  expect(attractionNote(99)).toBe('Small sample');
+  expect(attractionNote(null)).toBe('Sample size unknown');
+  expect(attractionNote(0)).toBe('Sample size unknown');
+  expect(attractionNote(500, true)).toBe('Inferred from charm hunts');
+  expect(attractionNote(15, true)).toBe('Small sample · Inferred from charm hunts');
+});
+
+test('a source without a count is unknown, distinct from a measured small sample', () => {
+  expect(attractionEvidence({ total_hunts: 0, source: 'mh-tools' })).toBe('Sample size unknown (MH-Tools)');
+  expect(attractionEvidence({ total_hunts: 15, source: 'mhct', inferredFromCharm: true })).toMatch(
+    /15 attractions.*small sample.*MHCT.*inferred/,
+  );
+  expect(attractionEvidence({ total_hunts: 6249, source: 'mh-tools' })).toBe('6,249 attractions (MH-Tools)');
 });

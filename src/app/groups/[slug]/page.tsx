@@ -14,7 +14,8 @@ import { Link } from '@/components/site-link';
 import { getAllMiceGroups, getMiceForGroup, getMiceGroupBySlug, mouseSlug } from '@/lib/game-data';
 import { ogCard, pageMetadata, notFoundMetadata } from '@/seo';
 import { cleanDescription, formatCount, truncateAtWord } from '@/utils';
-import { locationWithAvailability } from '@/lib/event-locations';
+import { locationWithAvailability, eventAreaImageUrl } from '@/lib/event-locations';
+import { eventPath, eventsForMouse, type GameEvent } from '@/lib/event-records';
 import { locationImageUrl, mouseGroupImageUrl, mouseImageUrl } from '@/lib/image-urls';
 import { POWER_TYPE_CHIP, powerTypeLabel } from '@/lib/power-types';
 import { SectionHeading } from '@/components/section-heading';
@@ -32,7 +33,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!group) return notFoundMetadata();
 
   return pageMetadata({
-    title: `${group.name}: MouseHunt Mouse Group`,
+    title: `${group.name}: MouseHunt mouse group`,
     description:
       truncateAtWord(cleanDescription(group.description), 158) ||
       `Every mouse in the ${group.name} group in MouseHunt.`,
@@ -53,20 +54,71 @@ export default async function GroupPage({ params }: { params: Promise<{ slug: st
 
   const mice = getMiceForGroup(group);
   // Groups like the Gauntlet or the seasons split into subgroups; show each under its own heading, in game order.
-  const sections: { name: string; mice: typeof mice }[] = [];
+  const sections: { name: string; mice: typeof mice; event?: GameEvent }[] = [];
   for (const mouse of mice) {
     const name = mouse.subgroup || group.name;
     const section = sections.find((entry) => entry.name === name);
     if (section) section.mice.push(mouse);
-    else sections.push({ name, mice: [mouse] });
+    // The Event Mice subgroups each have an event page.
+    else
+      sections.push({
+        name,
+        mice: [mouse],
+        event: eventsForMouse(mouse)[0],
+      });
   }
   const { locations, unlisted } = groupLocations(mice);
   const weaknesses = groupWeaknesses(mice);
   const even = evenlyHitMice(mice);
   // The minlucks list finds a group's mice by its name, and Mouse rankings filters to it by name.
   const minlucksFor = (power?: string) =>
-    `/minlucks?${new URLSearchParams({ q: group.name, ...(power && { power }) }).toString()}`;
+    `/minlucks?${new URLSearchParams({ group: group.name, ...(power && { power }) }).toString()}`;
 
+  const locationList = (places: typeof locations) => (
+    <ul className="mt-2 flex flex-wrap gap-2">
+      {places.map((location) => {
+        const count = (
+          <span className="text-xs text-zinc-600 tabular-nums dark:text-zinc-400">
+            {formatCount(location.mice, 'mouse', 'mice')}
+          </span>
+        );
+        return (
+          <li key={location.name}>
+            {location.id ? (
+              <Link href={`/locations/${location.id}`} className="pill-link">
+                <GameImage
+                  src={locationImageUrl(location.id)}
+                  width={20}
+                  height={20}
+                  className="size-5 shrink-0 rounded-sm object-cover"
+                  fallback={<MapPinIcon className="size-5 shrink-0 text-(--muted)" aria-hidden="true" />}
+                />
+                {location.name}
+                {count}
+              </Link>
+            ) : location.eventArea ? (
+              <Link href={`/locations/${location.eventArea.id}`} className="pill-link">
+                <GameImage
+                  src={eventAreaImageUrl(location.eventArea.environmentId)}
+                  width={20}
+                  height={20}
+                  className="size-5 shrink-0 rounded-sm object-cover"
+                  fallback={<MapPinIcon className="size-5 shrink-0 text-(--muted)" aria-hidden="true" />}
+                />
+                {locationWithAvailability(location.name)}
+                {count}
+              </Link>
+            ) : (
+              <span className="pill text-zinc-700 dark:text-zinc-300">
+                {locationWithAvailability(location.name)}
+                {count}
+              </span>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
   return (
     <div>
       <CollectionJsonLd
@@ -97,9 +149,10 @@ export default async function GroupPage({ params }: { params: Promise<{ slug: st
 
       <Heading>{group.name}</Heading>
       {group.description && (
-        <p className="mt-4 max-w-2xl text-base/7 text-pretty text-zinc-600 dark:text-zinc-300">
-          {cleanDescription(group.description)}
-        </p>
+        <details className="mt-4 max-w-prose">
+          <summary className="cursor-pointer py-1 text-sm font-semibold text-(--plum)">Group description</summary>
+          <p className="mt-2 text-base/7 text-(--muted)">{cleanDescription(group.description)}</p>
+        </details>
       )}
 
       {(locations.length > 0 || weaknesses.length > 0 || even > 0) && (
@@ -108,38 +161,15 @@ export default async function GroupPage({ params }: { params: Promise<{ slug: st
           <div className="mt-3 space-y-5 rounded-2xl border border-(--line) bg-(--panel) p-4 sm:px-5">
             {locations.length > 0 && (
               <div>
-                <h3 className="text-sm font-semibold text-(--muted)">Locations</h3>
-                <ul className="mt-2 flex flex-wrap gap-2">
-                  {locations.map((location) => {
-                    const count = (
-                      <span className="text-xs text-zinc-600 tabular-nums dark:text-zinc-400">
-                        {formatCount(location.mice, 'mouse', 'mice')}
-                      </span>
-                    );
-                    return (
-                      <li key={location.name}>
-                        {location.id ? (
-                          <Link href={`/locations/${location.id}`} className="pill-link">
-                            <GameImage
-                              src={locationImageUrl(location.id)}
-                              width={20}
-                              height={20}
-                              className="size-5 shrink-0 rounded-sm object-cover"
-                              fallback={<MapPinIcon className="size-5 shrink-0 text-(--muted)" aria-hidden="true" />}
-                            />
-                            {location.name}
-                            {count}
-                          </Link>
-                        ) : (
-                          <span className="pill text-zinc-700 dark:text-zinc-300">
-                            {locationWithAvailability(location.name)}
-                            {count}
-                          </span>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
+                {locationList(locations.slice(0, 6))}
+                {locations.length > 6 && (
+                  <details className="mt-3">
+                    <summary className="cursor-pointer text-sm font-medium">
+                      {locations.length - 6} more locations
+                    </summary>
+                    {locationList(locations.slice(6))}
+                  </details>
+                )}
                 {unlisted > 0 && (
                   <p className="mt-2 text-sm text-(--muted)">
                     {unlisted === 1
@@ -171,7 +201,7 @@ export default async function GroupPage({ params }: { params: Promise<{ slug: st
                 )}
                 {even > 0 && (
                   <p className="mt-2 text-sm text-(--muted)">
-                    Every power type works the same on {formatCount(even, 'mouse', 'mice')}.
+                    All power types tie for {formatCount(even, 'mouse', 'mice')}.
                   </p>
                 )}
               </div>
@@ -184,7 +214,7 @@ export default async function GroupPage({ params }: { params: Promise<{ slug: st
                 href={`/mice/rankings?${new URLSearchParams({ group: group.name }).toString()}`}
                 className="source-link"
               >
-                Rank them by points, gold, or wisdom
+                Mouse rankings
               </Link>
             </p>
           </div>
@@ -198,7 +228,14 @@ export default async function GroupPage({ params }: { params: Promise<{ slug: st
         sections.map((section) => (
           <section key={section.name} className="mt-6">
             <h3 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
-              {section.name} <span className="font-normal text-zinc-500 dark:text-zinc-400">{section.mice.length}</span>
+              {section.event ? (
+                <Link href={eventPath(section.event)} className="source-link">
+                  {section.name}
+                </Link>
+              ) : (
+                section.name
+              )}{' '}
+              <span className="font-normal text-zinc-500 dark:text-zinc-400">{section.mice.length}</span>
             </h3>
             <div className="mt-3">
               <MouseGrid mice={section.mice} showSubgroup={false} />

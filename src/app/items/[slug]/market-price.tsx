@@ -198,8 +198,7 @@ export function MarketPrice({ itemId }: { itemId: number }) {
 
       {state.status === 'empty' && (
         <p className="mt-4 rounded-2xl px-4 py-3 text-sm text-zinc-700 ring-1 ring-zinc-200 dark:text-zinc-300 dark:ring-zinc-800">
-          Markethunt has no price history for this item.{' '}
-          <MarkethuntLink itemId={itemId}>Check it on Markethunt</MarkethuntLink>.
+          No price history for this item. <MarkethuntLink itemId={itemId}>Check it on Markethunt</MarkethuntLink>.
         </p>
       )}
 

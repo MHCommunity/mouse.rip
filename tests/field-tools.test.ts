@@ -1,10 +1,10 @@
 import { getItemSources, listings } from '@/lib/item-sources';
 import { cheeseHunts } from '@/lib/cheese-hunts';
-import { setupFromParams, pickerStage } from '@/lib/catch-rate/options';
+import { setupFromParams, pickerStage } from '@/lib/hunt-setup/options';
 import { test, expect } from 'bun:test';
 import raw from '@/data/generated/catch-rate.json';
 import { buildCatalog, type RawCatchRateData } from '@/lib/catch-rate/data';
-import { parseCamp } from '@/lib/catch-rate/camp';
+import { parseCamp } from '@/lib/hunt-setup/camp';
 import { planFromLink } from '@/lib/result-export';
 import { findRecipes, materials, type Recipe } from '@/lib/crafting';
 import recipes from '@/data/generated/recipes.json';

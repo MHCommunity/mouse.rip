@@ -34,6 +34,10 @@
   width: min(88%, var(--wide-width));
   margin-inline: auto;
 }
+.home {
+  container: home / inline-size;
+  overflow-wrap: anywhere;
+}
 .home :is(button, summary) {
   cursor: pointer;
 }
@@ -49,6 +53,7 @@
   color: var(--plum);
 }
 .header {
+  container: mast / inline-size;
   position: sticky;
   top: 0;
   z-index: 30;
@@ -69,8 +74,7 @@
 .place,
 .timing,
 .tracker,
-.beginner,
-.directory a {
+.beginner {
   display: flex;
   align-items: center;
 }
@@ -294,10 +298,10 @@
   height: 100%;
   object-fit: cover;
   object-position: center 49%;
-  mask-image: linear-gradient(to right, transparent, black 43%);
+  mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / 18%) 20%, black 49%);
 }
 .hero .wrap {
-  min-height: clamp(18rem, 22.5vw, 23.5rem);
+  min-height: clamp(16rem, 20vw, 21rem);
   display: flex;
   align-items: center;
   padding-block: 2rem 2.25rem;
@@ -306,16 +310,15 @@
   width: min(48%, 36rem);
 }
 .hero h1 {
-  font-size: clamp(2rem, 3.55vw, 3.375rem);
-  /* Long enough to take two lines beside the map; balanced so neither line is one word. */
+  font-size: clamp(2rem, 3.85vw, 3.55rem);
   text-wrap: balance;
 }
-.intro > p:first-of-type {
-  font-size: clamp(0.98rem, 1.22vw, 1.115rem);
-  line-height: 1.5;
-  margin-top: 0.5rem;
-  font-weight: 500;
-  text-wrap: pretty;
+@container home (width > 52rem) {
+  /* Let the heading reach into the map's fade without widening the search field. */
+  .hero h1 {
+    width: max-content;
+    max-width: 59vw;
+  }
 }
 .intro .search {
   margin-top: 1.65rem;
@@ -355,60 +358,16 @@
 .examples button:hover {
   text-decoration-thickness: 2px;
 }
-.improved {
-  display: flex;
-  align-items: center;
-  background: var(--blush);
-  border-bottom: 1px solid var(--line);
-  color: var(--plum);
-  transition: background-color var(--speed);
-}
-/* Dismissed on an earlier visit: theme-script.tsx marks <html> before the first paint, so the banner never shows. */
-:global(:root[data-improved-banner='dismissed']) .improved {
-  display: none;
-}
-.improved a {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.4rem 0.75rem 0.4rem 4rem;
-  font-size: 0.92rem;
-  outline-offset: -3px;
-}
-.improved button {
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  margin-right: 0.5rem;
-  border-radius: var(--radius-control);
-  outline-offset: -3px;
-}
-.improved img {
-  transform: rotate(-20deg);
-  margin-right: 0.25rem;
-}
-.improved strong {
-  color: var(--ink);
-  font-size: var(--size-body);
-  margin-right: 0.4rem;
-}
-.improved:has(> a:is(:hover, :focus-visible)),
-.improved button:is(:hover, :focus-visible) {
-  background: color-mix(in srgb, var(--blush), var(--plum) 8%);
-}
-.improved a:is(:hover, :focus-visible) strong {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.shortcuts {
+  margin-top: 1.75rem;
 }
 .timers {
   margin-block: 2rem 2.3rem;
 }
 .sectionHead {
   justify-content: space-between;
-  gap: 0.85rem;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.85rem;
   margin-bottom: 1rem;
 }
 .home h2 {
@@ -445,8 +404,7 @@
 }
 .rotations,
 .tools a,
-.beginner,
-.directory {
+.beginner {
   border: 1px solid var(--line);
   background: var(--panel);
   border-radius: var(--radius-panel);
@@ -492,22 +450,22 @@
   grid-template-rows: none;
   min-height: 7.9rem;
 }
-@media (max-width: 67rem) {
+@container home (max-width: 67rem) {
   .rotations li.pending {
     min-height: 9.9rem;
   }
 }
-@media (max-width: 42rem) {
+@container home (max-width: 42rem) {
   .rotations li.pending {
     min-height: 8.9rem;
   }
 }
-@media (max-width: 35rem) {
+@container home (max-width: 35rem) {
   .rotations li.pending {
     min-height: 9.2rem;
   }
 }
-@media (max-width: 28rem) {
+@container home (max-width: 28rem) {
   .rotations li.pending {
     min-height: 11.5rem;
   }
@@ -516,17 +474,12 @@
   gap: 0.75rem;
 }
 .place > img {
+  flex: none;
   border-radius: var(--radius-control);
   box-shadow: 0 0 0 1px var(--brass);
 }
-.place > img,
-.toolIcon {
-  transition: transform 0.2s;
-  flex: none;
-}
-.rotations a:hover .place > img,
-.tools a:hover .toolIcon {
-  transform: translateY(-3px) rotate(-4deg);
+.home a:is(:hover, :focus-visible) .cardIcon {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 45%, transparent);
 }
 .place h3,
 .tools strong {
@@ -580,15 +533,19 @@
 .next {
   margin-top: 0.15rem;
 }
-.columns {
-  display: grid;
-  grid-template-columns: minmax(0, 1.75fr) minmax(22rem, 1fr);
-  gap: clamp(2rem, 3.6vw, 4rem);
+@container home (width > 67rem) {
+  .rotations [data-location='pollution_outbreak'] [data-paired-rank] {
+    font-size: 0.8rem;
+    letter-spacing: -0.01em;
+  }
 }
 .tools {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   gap: 1rem;
+}
+.tools li {
+  flex: 1;
 }
 .tools a {
   display: flex;
@@ -598,14 +555,8 @@
   height: 100%;
   padding: 1.1rem 0.5rem;
 }
-.toolIcon {
+.tools .cardIcon {
   margin-bottom: 0.7rem;
-}
-.tools strong + span,
-.directory p {
-  color: var(--muted);
-  font-size: var(--size-note);
-  margin-top: 0.25rem;
 }
 .tools a:hover,
 .beginner:hover {
@@ -646,7 +597,7 @@
 }
 .beginner {
   padding: 0.75rem 1.5rem;
-  margin: 2.5rem 0;
+  margin: 1.5rem 0;
   background: var(--wash);
 }
 .beginner strong {
@@ -654,45 +605,6 @@
   font-weight: var(--weight-heading);
   margin-left: 0.6rem;
 }
-.directory {
-  margin-top: 1rem;
-  overflow: clip;
-}
-.directory a {
-  padding: 0.65rem 1rem;
-  gap: 0.75rem;
-  font-weight: 600;
-  outline-offset: -3px;
-}
-.directory a:is(:hover, :focus-visible) {
-  background-color: var(--wash);
-}
-.directory li + li {
-  border-top: 1px solid var(--line);
-}
-.itemIcon {
-  flex: none;
-  width: 3.25rem;
-  height: 3.25rem;
-  object-fit: contain;
-}
-.directory a > div {
-  flex: 1;
-  line-height: 1.25;
-  overflow-wrap: anywhere;
-}
-.directory svg {
-  flex: none;
-}
-.directory p {
-  font-weight: 400;
-}
-.count {
-  margin-left: auto;
-  color: var(--muted);
-  font-weight: 400;
-}
-
 .hero .map {
   opacity: var(--hero-map-opacity, 1);
 }
@@ -734,14 +646,11 @@
   .rotations li {
     padding: 0 1rem;
   }
-  .columns {
-    gap: 1.8rem;
-  }
   .tools {
     gap: 0.7rem;
   }
 }
-@media (max-width: 67rem) {
+@container mast (max-width: 67rem) {
   .desktop {
     display: none;
   }
@@ -769,24 +678,22 @@
   .locations a {
     padding: 0.55rem 0.75rem;
   }
+}
+@container home (max-width: 67rem) {
   .hero .wrap {
-    min-height: 17rem;
     padding-block: 1.75rem 2rem;
   }
   .intro .search {
     margin-top: 1rem;
     padding: 0.75rem;
   }
-  .columns {
-    grid-template-columns: minmax(0, 1fr) 21rem;
-  }
-  .tools {
-    grid-template-columns: repeat(2, 1fr);
+  .tools li {
+    flex-basis: 30%;
   }
   .tools a {
     padding-block: 0.7rem;
   }
-  .toolIcon {
+  .tools .cardIcon {
     margin-bottom: 0.4rem;
   }
   .rotations {
@@ -806,36 +713,15 @@
     width: 3.375rem;
   }
 }
-@media (max-width: 52rem) {
-  .improved a {
-    font-size: var(--size-note);
-    line-height: 1.35;
-    padding: 0.65rem 0 0.65rem 4.5vw;
-    text-wrap: pretty;
-  }
-  .improved strong {
-    display: block;
-  }
-  .improved img {
-    flex: none;
-  }
-  .improved a > svg {
-    display: none;
-  }
-  .columns {
-    grid-template-columns: 1fr;
-  }
-  .tools {
-    grid-template-columns: repeat(3, 1fr);
+@container home (max-width: 52rem) {
+  .hero .wrap {
+    min-height: 17rem;
   }
   .intro {
     width: 52%;
   }
   .hero h1 {
     font-size: 4.05vw;
-  }
-  .intro > p:first-of-type {
-    max-width: 19rem;
   }
   .intro .search input {
     font-size: var(--size-body);
@@ -846,11 +732,8 @@
   .tracker {
     margin-top: 1rem;
   }
-  .beginner {
-    margin-block: 2rem;
-  }
 }
-@media (max-width: 42rem) {
+@container mast (max-width: 42rem) {
   .header .wrap {
     gap: 0.55rem;
   }
@@ -870,8 +753,10 @@
   .social {
     display: none;
   }
+}
+@container home (max-width: 42rem) {
   .hero {
-    /* A strip of the map, so search and the timers under it start higher on a phone. */
+    /* A strip of the map, so search and the tools under it start higher on a phone. */
     --map-height: min(26vw, 7rem);
   }
   .hero .map {
@@ -888,13 +773,8 @@
   .intro {
     width: 100%;
   }
-  .intro > p:first-of-type {
-    max-width: none;
-    margin-top: 0.3rem;
-    font-size: 0.9rem;
-  }
   .hero h1 {
-    font-size: 7.75vw;
+    font-size: clamp(1.55rem, 7.75vw, 3rem);
   }
   .intro .examples {
     font-size: var(--size-note);
@@ -909,7 +789,6 @@
   .reset {
     font-size: 0.76rem;
     line-height: 1.4;
-    text-align: right;
     text-wrap: pretty;
   }
   .reset svg {
@@ -935,25 +814,10 @@
     font-size: 0.78rem;
   }
   .tools {
-    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
   }
-  /* A row a tool, picture on the left, so two columns of them stay short. */
   .tools a {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-content: center;
-    column-gap: 0.65rem;
-    text-align: left;
-    padding: 0.6rem 0.65rem;
-  }
-  .tools .toolIcon {
-    grid-row: span 2;
-    align-self: center;
-    margin: 0;
-  }
-  .tools strong + span {
-    font-size: 0.79rem;
-    margin-top: 0.1rem;
+    padding-inline: 0.25rem;
   }
   .tools strong {
     font-size: 0.9rem;
@@ -988,7 +852,7 @@
   }
 }
 /* Still two timers a row on a phone: the bar goes above the times, which line up on the left. */
-@media (max-width: 35rem) {
+@container home (max-width: 35rem) {
   .rotations li {
     padding: 0.75rem 0.7rem;
   }
@@ -1009,22 +873,9 @@
     text-align: left;
   }
 }
-@media (max-width: 23rem) {
-  .header .brand {
-    --mark-size: 1.27rem;
-  }
-  .header .dice {
-    padding: 0.65rem;
-  }
-  .header .dice svg {
-    width: 1.15rem;
-  }
-  .header .dice span {
-    position: absolute;
-    clip-path: inset(50%);
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
+@container home (width < 25rem) {
+  .place > img {
+    display: none;
   }
   .rotations li {
     padding: 0.7rem 0.55rem;
@@ -1037,6 +888,33 @@
   }
 }
 
+@container home (width < 22rem) {
+  .tools li {
+    flex-basis: 45%;
+  }
+}
+@container home (width < 20rem) {
+  .rotations {
+    grid-template-columns: 1fr;
+  }
+  .rotations li + li {
+    border-top: 1px dashed var(--line);
+  }
+  .tracker > span,
+  .beginner > span,
+  .beginner > svg {
+    display: none;
+  }
+  .beginner,
+  .beginner strong {
+    display: block;
+  }
+}
+@container home (width < 15rem) {
+  .tools li {
+    flex-basis: 100%;
+  }
+}
 .header .lookup {
   margin-left: auto;
   background: var(--paper);
@@ -1049,6 +927,65 @@
   border-color: var(--line);
   background: var(--panel);
 }
+/* Container queries follow enlarged root text even when the viewport hasn't changed. */
+@container mast (width < 26rem) {
+  .header .lookup kbd,
+  .header .social {
+    display: none;
+  }
+  .header .wrap {
+    gap: 0.5rem;
+  }
+  .header .brand {
+    --mark-size: 1.25rem;
+    margin-right: auto;
+  }
+}
+@container mast (width < 22.5rem) {
+  .header .lookup span,
+  .header .dice span {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .header .lookup,
+  .header .dice {
+    min-width: 0;
+    width: min(2.75rem, 23vw);
+    padding-inline: 0;
+    justify-content: center;
+  }
+}
+@container mast (width < 15rem) {
+  .header .brand {
+    --mark-size: 1.6rem;
+    width: 2rem;
+    overflow: hidden;
+  }
+  .header .dropdown {
+    min-width: 0;
+  }
+  .header .dropdown :is(a, summary) {
+    overflow-wrap: anywhere;
+    white-space: normal;
+    padding-inline: 0.125rem;
+    gap: 0.25rem;
+    line-height: 1.4;
+  }
+  .dropdown a > :is(img, svg),
+  .dropdown summary > :is(small, svg:first-child) {
+    display: none;
+  }
+  .tree > :not(summary),
+  .tree details > a {
+    margin-left: 0;
+  }
+  .community {
+    flex-direction: column;
+  }
+}
 .header .lookup:hover {
   border-color: var(--plum);
 }
@@ -1058,8 +995,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rotations a:hover .place > img,
-  .tools a:hover .toolIcon,
   .header .dice:hover,
   .header .dice:active {
     transform: none;

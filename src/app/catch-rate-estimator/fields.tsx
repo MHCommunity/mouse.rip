@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import events from '@/data/generated/environments-events.json';
 import regions from '@/data/locations.json';
-import { LOCATION_ALIASES } from '@/lib/event-locations';
+import { LOCATION_ALIASES, eventAreaPath } from '@/lib/event-locations';
 import { Link } from '@/components/site-link';
 import { PowerTypeName } from '@/components/power-type';
 import clsx from 'clsx';
@@ -29,13 +29,14 @@ import {
   pickerStage,
   specialCharmsFor,
   stagesFor,
-} from '@/lib/catch-rate/options';
+} from '@/lib/hunt-setup/options';
 import { GOLEM_GUARDIAN, ISLE_IDOL, PRESTIGE_BASES } from '@/lib/catch-rate/special';
 import { GameImage } from '@/components/game-image';
 import { StatIcon, type Stat } from '@/components/trap-stat';
 import { itemImageUrl, locationImageUrl, mouseImageUrl } from '@/lib/image-urls';
 import { hintClasses, labelClasses } from '@/components/field-guide/calculator';
 import { powerTypeLabel } from '@/lib/power-types';
+import { sortStages } from '@/lib/location-stages';
 import { checkboxClasses } from '@/components/ui/checkbox-classes';
 
 export const cardClasses =
@@ -75,7 +76,7 @@ export function useItemOptions(catalog: Catalog, setup: Setup) {
         value: item.type,
         name: item.name,
         image: itemImageUrl(item.type),
-        aliases: itemAbbreviations(item.type, item.name).terms.join(' '),
+        aliases: itemAbbreviations(item.type, item.name).terms,
         hint: item.powerType ? <PowerTypeName type={item.powerType} size={16} /> : undefined,
       })),
     [catalog],
@@ -86,7 +87,7 @@ export function useItemOptions(catalog: Catalog, setup: Setup) {
         value: item.type,
         name: item.name,
         image: itemImageUrl(item.type),
-        aliases: itemAbbreviations(item.type, item.name).terms.join(' '),
+        aliases: itemAbbreviations(item.type, item.name).terms,
       })),
     [catalog],
   );
@@ -96,7 +97,7 @@ export function useItemOptions(catalog: Catalog, setup: Setup) {
         value: item.type,
         name: item.name,
         image: itemImageUrl(item.type),
-        aliases: itemAbbreviations(item.type, item.name).terms.join(' '),
+        aliases: itemAbbreviations(item.type, item.name).terms,
         hint: specialCharms.has(item.type) ? 'Own attraction data' : undefined,
       })),
     [catalog, specialCharms],
@@ -125,7 +126,9 @@ function stageOptions(catalog: Catalog, location: string) {
     if (pop.sample > (samples.get(key)?.sample ?? -1)) samples.set(key, pop);
   }
   const used = new Set<string>();
-  return stagesFor(catalog, location).map((value) => {
+  // Game order rather than the data order.
+  const ordered = sortStages(catalog.locationName.get(location) ?? location, stagesFor(catalog, location));
+  return ordered.map((value) => {
     const mice = samples.get(value)?.mice.toSorted((a, b) => b.rate - a.rate) ?? [];
     const mouse = mice.find((m) => !used.has(m.type)) ?? mice[0];
     if (mouse) used.add(mouse.type);
@@ -150,6 +153,7 @@ export function WhereFields({
   const selected = catalog.locationName.get(setup.location);
   const parent = selected && LOCATION_ALIASES[selected];
   const event = events.find((area) => area.id === setup.location);
+  const eventPage = event && eventAreaPath(event.name);
   const locations = useMemo(
     () =>
       catalog.locations
@@ -202,7 +206,18 @@ export function WhereFields({
           .
         </p>
       )}
-      {event && <p className={hintClasses}>{event.name} is an event location. Records include past events.</p>}
+      {event && (
+        <p className={hintClasses}>
+          {eventPage ? (
+            <Link className="source-link" href={eventPage}>
+              {event.name}
+            </Link>
+          ) : (
+            event.name
+          )}{' '}
+          is an event location. Records include past events.
+        </p>
+      )}
 
       {stages.length > 1 && (
         <ItemPicker
@@ -547,8 +562,8 @@ export function EditSetup({ catalog, setup }: { catalog: Catalog; setup: Setup }
   const place = catalog.locations.find((entry) => entry.id === setup.location);
   if (!place) return null;
   return (
-    <div className="mb-4 flex items-center justify-between gap-3 text-sm lg:hidden">
-      <span className="flex items-center gap-2 font-semibold">
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-3 text-sm lg:hidden">
+      <span className="flex min-w-0 items-center gap-2 font-semibold wrap-anywhere">
         <GameImage key={place.id} src={placeImage(place)} width={32} height={32} className="rounded-md" />
         {place.name}
         {setup.stage && setup.stage !== '-' ? ', ' + setup.stage : ''}

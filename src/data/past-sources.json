@@ -126,6 +126,8 @@
     "items": [
       "gingerbread_base_blueprints_craft_item"
     ],
+    "event": "great_winter_hunt",
+    "year": 2010,
     "hint": "Ornament and Christmas Tree mice dropped these blueprints during the 2010 Great Winter Hunt.",
     "source": "https://www.mousehuntguide.com/mh-christmas10.php",
     "seasonal": true
@@ -134,6 +136,8 @@
     "items": [
       "gingerbread_house_plans_craft_item"
     ],
+    "event": "great_winter_hunt",
+    "year": 2010,
     "hint": "The Elf Mouse dropped this during the 2010 Great Winter Hunt.",
     "source": "https://www.mousehuntguide.com/mh-christmas10.php",
     "seasonal": true
@@ -142,6 +146,8 @@
     "items": [
       "ski_sign_crafting_item"
     ],
+    "event": "great_winter_hunt",
+    "year": 2010,
     "hint": "The Gladiator Mouse dropped this during the 2010 Great Winter Hunt.",
     "source": "https://www.mousehuntguide.com/mh-christmas10.php",
     "seasonal": true
@@ -150,6 +156,8 @@
     "items": [
       "climbing_pitons_crafting_item"
     ],
+    "event": "great_winter_hunt",
+    "year": 2010,
     "hint": "The Stealth Mouse dropped this during the 2010 Great Winter Hunt.",
     "source": "https://www.mousehuntguide.com/mh-christmas10.php",
     "seasonal": true
@@ -158,6 +166,8 @@
     "items": [
       "lava_bucket_crafting_item"
     ],
+    "event": "great_winter_hunt",
+    "year": 2010,
     "hint": "Hunters found this on the Mouse of Winter Past during the 2010 Great Winter Hunt.",
     "source": "https://www.mousehuntguide.com/mh-christmas10.php",
     "seasonal": true
@@ -166,6 +176,8 @@
     "items": [
       "mine_crafting_item"
     ],
+    "event": "great_winter_hunt",
+    "year": 2010,
     "hint": "Hunters found this on the Mouse of Winter Present during the 2010 Great Winter Hunt.",
     "source": "https://www.mousehuntguide.com/mh-christmas10.php",
     "seasonal": true
@@ -174,6 +186,8 @@
     "items": [
       "misplaced_missile_crafting_item"
     ],
+    "event": "great_winter_hunt",
+    "year": 2010,
     "hint": "Hunters found this on the Mouse of Winter Future during the 2010 Great Winter Hunt.",
     "source": "https://www.mousehuntguide.com/mh-christmas10.php",
     "seasonal": true
@@ -300,6 +314,8 @@
       "hailstone_singularity_base",
       "polar_vortex_weapon"
     ],
+    "event": "great_winter_hunt",
+    "year": 2025,
     "hint": "Hunters claimed this reward on the 2025 Great Winter Hunt reward track.",
     "source": "https://www.mousehuntgame.com/newspost.php?news_post_id=980",
     "seasonal": true
@@ -308,6 +324,8 @@
     "items": [
       "queso_cannonstorm_base"
     ],
+    "event": "great_winter_hunt",
+    "year": 2022,
     "hint": "Hunters traded three Frost Globes for this base during the 2022 Great Winter Hunt.",
     "source": "https://www.mousehuntgame.com/newspost.php?news_post_id=705",
     "seasonal": true
@@ -453,35 +471,40 @@
   },
   {
     "items": [
-      "acolyte_realm_souvenir_collectible"
+      "acolyte_realm_souvenir_collectible",
+      "acolyte_realm_miniature_collectible"
     ],
     "hint": "Hunters could buy this aboard the ship or find it on mice during the Acolyte Realm leg of the cruise.",
     "seasonal": true
   },
   {
     "items": [
-      "digby_lab_souvenir_collectible"
+      "digby_lab_souvenir_collectible",
+      "digby_lab_miniature_collectible"
     ],
     "hint": "Hunters could buy this aboard the ship or find it on mice during the Digby & Lab leg of the cruise.",
     "seasonal": true
   },
   {
     "items": [
-      "gnawnian_shoreline_souvenir_collectible"
+      "gnawnian_shoreline_souvenir_collectible",
+      "gnawnian_shoreline_miniature_collectible"
     ],
     "hint": "Hunters could buy this aboard the ship or find it on mice during the Gnawnian Shoreline leg of the cruise.",
     "seasonal": true
   },
   {
     "items": [
-      "harbour_souvenir_collectible"
+      "harbour_souvenir_collectible",
+      "harbour_miniature_collectible"
     ],
     "hint": "Hunters could buy this aboard the ship or find it on mice during the Harbour leg of the cruise.",
     "seasonal": true
   },
   {
     "items": [
-      "iceberg_souvenir_collectible"
+      "iceberg_souvenir_collectible",
+      "iceberg_miniature_collectible"
     ],
     "hint": "Hunters could buy this aboard the ship or find it on mice during the Iceberg leg of the cruise.",
     "seasonal": true
@@ -495,30 +518,18 @@
   },
   {
     "items": [
-      "tribal_isles_souvenir_collectible"
+      "tribal_isles_souvenir_collectible",
+      "tribal_isles_miniature_collectible"
     ],
     "hint": "Hunters could buy this aboard the ship or find it on mice during the Tribal Isles leg of the cruise.",
     "seasonal": true
   },
   {
     "items": [
-      "zugzwang_island_souvenir_collectible"
+      "zugzwang_island_souvenir_collectible",
+      "zugzwang_island_miniature_collectible"
     ],
     "hint": "Hunters could buy this aboard the ship or find it on mice during the Zugzwang Island leg of the cruise.",
-    "seasonal": true
-  },
-  {
-    "items": [
-      "acolyte_realm_miniature_collectible"
-    ],
-    "hint": "Hunters could buy this aboard the ship or find it on mice during the Acolyte Realm leg of the cruise.",
-    "seasonal": true
-  },
-  {
-    "items": [
-      "digby_lab_miniature_collectible"
-    ],
-    "hint": "Hunters could buy this aboard the ship or find it on mice during the Digby & Lab leg of the cruise.",
     "seasonal": true
   },
   {
@@ -530,44 +541,9 @@
   },
   {
     "items": [
-      "gnawnian_shoreline_miniature_collectible"
-    ],
-    "hint": "Hunters could buy this aboard the ship or find it on mice during the Gnawnian Shoreline leg of the cruise.",
-    "seasonal": true
-  },
-  {
-    "items": [
-      "harbour_miniature_collectible"
-    ],
-    "hint": "Hunters could buy this aboard the ship or find it on mice during the Harbour leg of the cruise.",
-    "seasonal": true
-  },
-  {
-    "items": [
-      "iceberg_miniature_collectible"
-    ],
-    "hint": "Hunters could buy this aboard the ship or find it on mice during the Iceberg leg of the cruise.",
-    "seasonal": true
-  },
-  {
-    "items": [
       "ss_huntington_iii_miniature_collectible"
     ],
     "hint": "Hunters could buy this aboard the ship or find it on mice during the S.S. Huntington III leg of the cruise.",
-    "seasonal": true
-  },
-  {
-    "items": [
-      "tribal_isles_miniature_collectible"
-    ],
-    "hint": "Hunters could buy this aboard the ship or find it on mice during the Tribal Isles leg of the cruise.",
-    "seasonal": true
-  },
-  {
-    "items": [
-      "zugzwang_island_miniature_collectible"
-    ],
-    "hint": "Hunters could buy this aboard the ship or find it on mice during the Zugzwang Island leg of the cruise.",
     "seasonal": true
   },
   {
@@ -620,6 +596,8 @@
       "pillowcase_theme_scrap_2_crafting_item",
       "pillowcase_theme_scrap_3_crafting_item"
     ],
+    "event": "halloween",
+    "year": 2016,
     "hint": "During Halloween 2016, hunters could find this scrap on mice while the Sugar Rush Aura was active.",
     "seasonal": true
   },
@@ -627,6 +605,8 @@
     "items": [
       "winter_hunt_2016_journal_theme_collectible"
     ],
+    "event": "great_winter_hunt",
+    "year": 2016,
     "hint": "Hunters earned this theme by spreading joy during the 2016 Great Winter Hunt.",
     "seasonal": true
   },
@@ -635,6 +615,8 @@
       "wh2016_decoration_tier_one_stat_item",
       "wh2016_decoration_tier_two_stat_item"
     ],
+    "event": "great_winter_hunt",
+    "year": 2016,
     "hint": "Hunters found these gifts in the Decorative Oasis and Tinsel Forest during the 2016 Great Winter Hunt.",
     "seasonal": true
   },
@@ -643,6 +625,8 @@
       "wh2016_ski_slope_tier_one_stat_item",
       "wh2016_ski_slope_tier_two_stat_item"
     ],
+    "event": "great_winter_hunt",
+    "year": 2016,
     "hint": "Hunters found these gifts in the Bunny Hills and Frosty Mountains during the 2016 Great Winter Hunt.",
     "seasonal": true
   },
@@ -651,6 +635,8 @@
       "wh2016_toy_factory_tier_one_stat_item",
       "wh2016_toy_factory_tier_two_stat_item"
     ],
+    "event": "great_winter_hunt",
+    "year": 2016,
     "hint": "Hunters found these gifts in the Toy Lot and Toy Emporium during the 2016 Great Winter Hunt.",
     "seasonal": true
   },
@@ -672,6 +658,8 @@
     "items": [
       "halloween_2026_journal_theme_collectible"
     ],
+    "event": "halloween",
+    "year": 2026,
     "hint": "Hunters earned this journal theme by brewing Evil Extract during Halloween 2026.",
     "seasonal": true
   },
@@ -762,6 +750,8 @@
     "items": [
       "festive_gauntlet_crusher_weapon"
     ],
+    "event": "great_winter_hunt",
+    "year": 2014,
     "hint": "Hunters earned this trap by completing the 2014 Great Winter Hunt.",
     "source": "https://mousehuntfaq.wordpress.com/trap-analysis-physical-traps/",
     "seasonal": true
@@ -835,6 +825,8 @@
       "icing_sugar_craft_item",
       "plank_of_gingerbread_craft_item"
     ],
+    "event": "great_winter_hunt",
+    "year": 2009,
     "hint": "During the 2009 Great Winter Hunt, a friend could send you this ingredient from the Festive Gift Shoppe.",
     "source": "https://mousehuntguide.blogspot.com/2009/",
     "seasonal": true
@@ -857,6 +849,8 @@
     "items": [
       "winter_hunt_2011_blueprints_crafting_item"
     ],
+    "event": "great_winter_hunt",
+    "year": 2011,
     "hint": "Hunters earned the Nutcracker plans by collecting 500 Toy Receipts during the 2011 Great Winter Hunt.",
     "source": "https://www.mousehuntguide.com/mh-christmas11.php",
     "seasonal": true
@@ -865,6 +859,8 @@
     "items": [
       "winter_hunt_2011_boss_loot_crafting_item"
     ],
+    "event": "great_winter_hunt",
+    "year": 2011,
     "hint": "The Squeaker Claws Mouse dropped this shard during the 2011 Great Winter Hunt.",
     "source": "https://www.mousehuntguide.com/mh-christmas11.php",
     "seasonal": true
@@ -882,6 +878,8 @@
       "halloween_theme_scrap_1_crafting_item",
       "terrifying_spider_weapon"
     ],
+    "event": "halloween",
+    "year": 2012,
     "hint": "Hunters found this on the Swamp Thang Mouse during Halloween 2012.",
     "source": "https://amhuguide.wordpress.com/2012/10/19/2012-halloween-event/",
     "seasonal": true
@@ -890,6 +888,8 @@
     "items": [
       "halloween_theme_scrap_3_crafting_item"
     ],
+    "event": "halloween",
+    "year": 2012,
     "hint": "Hunters could trade five Cobwebs for this scrap at the General Store during Halloween 2012.",
     "source": "https://amhuguide.wordpress.com/2012/10/19/2012-halloween-event/",
     "seasonal": true
@@ -898,6 +898,8 @@
     "items": [
       "halloween_undead_theme_scrap_1_crafting_item"
     ],
+    "event": "halloween",
+    "year": 2013,
     "hint": "The Titanic Brain-Taker dropped this scrap during Halloween 2013.",
     "source": "https://amhuguide.wordpress.com/2013/10/21/2013-mousehunt-halloween-event-guide/",
     "seasonal": true
@@ -906,6 +908,8 @@
     "items": [
       "halloween_undead_theme_scrap_3_crafting_item"
     ],
+    "event": "halloween",
+    "year": 2013,
     "hint": "The Haunted Terrortories General Store sold this scrap during Halloween 2013.",
     "source": "https://amhuguide.wordpress.com/2013/10/21/2013-mousehunt-halloween-event-guide/",
     "seasonal": true
@@ -922,6 +926,8 @@
     "items": [
       "snow_golem_base"
     ],
+    "event": "great_winter_hunt",
+    "year": 2018,
     "hint": "Hunters collected cookie ingredients to buy this base during the 2018 Great Winter Hunt.",
     "source": "https://dbgames.info/mousehunt/guide/great-winter-hunt-2018-event-guide",
     "seasonal": true
@@ -1038,6 +1044,8 @@
       "egg_paint_8_stat_item",
       "egg_paint_9_stat_item"
     ],
+    "event": "spring_egg_hunt",
+    "year": 2012,
     "hint": "During the 2012 Spring Egg Hunt, hunters used Marshmallow Monterey to catch mice carrying paint at the Chocolate Factory.",
     "source": "https://www.mousehuntguide.com/mh-easter2012.php",
     "seasonal": true,
@@ -1049,6 +1057,8 @@
     "items": [
       "egg_paint_10_stat_item"
     ],
+    "event": "spring_egg_hunt",
+    "year": 2012,
     "hint": "In the 2012 Spring Egg Hunt, mice at the Chocolate Factory only dropped Golden Paint after you’d painted the other nine eggs.",
     "source": "https://www.mousehuntguide.com/mh-easter2012.php",
     "seasonal": true
@@ -1057,6 +1067,8 @@
     "items": [
       "winter_hunt_2012_letter_1_stat_item"
     ],
+    "event": "great_winter_hunt",
+    "year": 2012,
     "hint": "The Confused Courier Mouse dropped this letter in the 2012 Great Winter Hunt. It opened the route to MegaBuy Mart.",
     "source": "https://amhuguide.wordpress.com/2012/12/11/2012-great-winter-hunt-guide/",
     "seasonal": true,
@@ -1068,6 +1080,8 @@
     "items": [
       "winter_hunt_2012_letter_8_stat_item"
     ],
+    "event": "great_winter_hunt",
+    "year": 2012,
     "hint": "Hunters caught Greedy Al with the Wrapped Gift Trap to get this letter in the 2012 Great Winter Hunt.",
     "source": "https://amhuguide.wordpress.com/2012/12/11/2012-great-winter-hunt-guide/",
     "seasonal": true,
@@ -1079,6 +1093,8 @@
     "items": [
       "winter_hunt_2012_weapon"
     ],
+    "event": "great_winter_hunt",
+    "year": 2012,
     "hint": "The MegaBuy Mart Trapsmith sold this trap during the 2012 Great Winter Hunt. It cost 150,000 gold, 100 Ice Coins, and all six toys.",
     "source": "https://amhuguide.wordpress.com/2012/12/11/2012-great-winter-hunt-guide/",
     "seasonal": true,
@@ -1095,6 +1111,8 @@
     "items": [
       "winter_hunt_2012_letter_2_stat_item"
     ],
+    "event": "great_winter_hunt",
+    "year": 2012,
     "hint": "The Confused Courier Mouse dropped this letter during the 2012 Great Winter Hunt. It unlocked the hunt for Moon Mobile Parts.",
     "source": "https://amhuguide.wordpress.com/2012/12/11/2012-great-winter-hunt-guide/",
     "seasonal": true,
@@ -1107,6 +1125,8 @@
     "items": [
       "wh2012_part_1_moon_stat_item"
     ],
+    "event": "great_winter_hunt",
+    "year": 2012,
     "hint": "In the 2012 Great Winter Hunt, hunters needed Albert’s letter from age 6 before they could collect these parts from the Triple Lutz Mouse.",
     "source": "https://amhuguide.wordpress.com/2012/12/11/2012-great-winter-hunt-guide/",
     "seasonal": true,
@@ -1119,6 +1139,8 @@
     "items": [
       "wh2012_toy_1_stat_item"
     ],
+    "event": "great_winter_hunt",
+    "year": 2012,
     "hint": "Hunters built this toy with 10 Moon Mobile Parts from the Triple Lutz Mouse during the 2012 Great Winter Hunt.",
     "source": "https://amhuguide.wordpress.com/2012/12/11/2012-great-winter-hunt-guide/",
     "seasonal": true,
@@ -1131,6 +1153,8 @@
     "items": [
       "winter_hunt_2012_letter_3_stat_item"
     ],
+    "event": "great_winter_hunt",
+    "year": 2012,
     "hint": "The Confused Courier Mouse dropped this letter during the 2012 Great Winter Hunt. It unlocked the hunt for Raygun Parts.",
     "source": "https://amhuguide.wordpress.com/2012/12/11/2012-great-winter-hunt-guide/",
     "seasonal": true,
@@ -1143,6 +1167,8 @@
     "items": [
       "wh2012_part_2_raygun_stat_item"
     ],
+    "event": "great_winter_hunt",
+    "year": 2012,
     "hint": "In the 2012 Great Winter Hunt, hunters needed Albert’s letter from age 7 before they could collect these parts from the Ribbon Mouse.",
     "source": "https://amhuguide.wordpress.com/2012/12/11/2012-great-winter-hunt-guide/",
     "seasonal": true,
@@ -1155,6 +1181,8 @@
     "items": [
       "wh2012_toy_2_stat_item"
     ],
+    "event": "great_winter_hunt",
+    "year": 2012,
     "hint": "Hunters built this toy with 10 Raygun Parts from the Ribbon Mouse during the 2012 Great Winter Hunt.",
     "source": "https://amhuguide.wordpress.com/2012/12/11/2012-great-winter-hunt-guide/",
     "seasonal": true,
@@ -1167,6 +1195,8 @@
     "items": [
       "winter_hunt_2012_letter_4_stat_item"
     ],
+    "event": "great_winter_hunt",
+    "year": 2012,
     "hint": "The Confused Courier Mouse dropped this letter during the 2012 Great Winter Hunt. It unlocked the hunt for Robot Parts.",
     "source": "https://amhuguide.wordpress.com/2012/12/11/2012-great-winter-hunt-guide/",
     "seasonal": true,
@@ -1179,6 +1209,8 @@
     "items": [
       "wh2012_part_3_robot_stat_item"
     ],
+    "event": "great_winter_hunt",
+    "year": 2012,
     "hint": "In the 2012 Great Winter Hunt, hunters needed Albert’s letter from age 8 before they could collect these parts from the Snowglobe Mouse.",
     "source": "https://amhuguide.wordpress.com/2012/12/11/2012-great-winter-hunt-guide/",
     "seasonal": true,
@@ -1191,6 +1223,8 @@
     "items": [
       "wh2012_toy_3_stat_item"
     ],
+    "event": "great_winter_hunt",
+    "year": 2012,
     "hint": "Hunters built this toy with 10 Robot Parts from the Snowglobe Mouse during the 2012 Great Winter Hunt.",
     "source": "https://amhuguide.wordpress.com/2012/12/11/2012-great-winter-hunt-guide/",
     "seasonal": true,
@@ -1203,6 +1237,8 @@
     "items": [
       "winter_hunt_2012_letter_5_stat_item"
     ],
+    "event": "great_winter_hunt",
+    "year": 2012,
     "hint": "The Confused Courier Mouse dropped this letter during the 2012 Great Winter Hunt. It unlocked the hunt for Toy Dragon Parts.",
     "source": "https://amhuguide.wordpress.com/2012/12/11/2012-great-winter-hunt-guide/",
     "seasonal": true,
@@ -1215,6 +1251,8 @@
     "items": [
       "wh2012_part_4_dragon_stat_item"
     ],
+    "event": "great_winter_hunt",
+    "year": 2012,
     "hint": "In the 2012 Great Winter Hunt, hunters needed Albert’s letter from age 9 before they could collect these parts from the Gingerbread Mouse.",
     "source": "https://amhuguide.wordpress.com/2012/12/11/2012-great-winter-hunt-guide/",
     "seasonal": true,
@@ -1227,6 +1265,8 @@
     "items": [
       "wh2012_toy_4_stat_item"
     ],
+    "event": "great_winter_hunt",
+    "year": 2012,
     "hint": "Hunters built this toy with 10 Toy Dragon Parts from the Gingerbread Mouse during the 2012 Great Winter Hunt.",
     "source": "https://amhuguide.wordpress.com/2012/12/11/2012-great-winter-hunt-guide/",
     "seasonal": true,
@@ -1239,6 +1279,8 @@
     "items": [
       "winter_hunt_2012_letter_6_stat_item"
     ],
+    "event": "great_winter_hunt",
+    "year": 2012,
     "hint": "The Confused Courier Mouse dropped this letter during the 2012 Great Winter Hunt. It unlocked the hunt for Ball and Cup Parts.",
     "source": "https://amhuguide.wordpress.com/2012/12/11/2012-great-winter-hunt-guide/",
     "seasonal": true,
@@ -1251,6 +1293,8 @@
     "items": [
       "wh2012_part_5_bnc_stat_item"
     ],
+    "event": "great_winter_hunt",
+    "year": 2012,
     "hint": "In the 2012 Great Winter Hunt, hunters needed Albert’s letter from age 10 before they could collect these parts from the Ridiculous Sweater Mouse.",
     "source": "https://amhuguide.wordpress.com/2012/12/11/2012-great-winter-hunt-guide/",
     "seasonal": true,
@@ -1263,6 +1307,8 @@
     "items": [
       "wh2012_toy_5_stat_item"
     ],
+    "event": "great_winter_hunt",
+    "year": 2012,
     "hint": "Hunters built this toy with 10 Ball and Cup Parts from the Ridiculous Sweater Mouse during the 2012 Great Winter Hunt.",
     "source": "https://amhuguide.wordpress.com/2012/12/11/2012-great-winter-hunt-guide/",
     "seasonal": true,
@@ -1275,6 +1321,8 @@
     "items": [
       "winter_hunt_2012_letter_7_stat_item"
     ],
+    "event": "great_winter_hunt",
+    "year": 2012,
     "hint": "The Confused Courier Mouse dropped this letter during the 2012 Great Winter Hunt. It unlocked the hunt for Scarf Parts.",
     "source": "https://amhuguide.wordpress.com/2012/12/11/2012-great-winter-hunt-guide/",
     "seasonal": true,
@@ -1287,6 +1335,8 @@
     "items": [
       "wh2012_part_6_scarf_stat_item"
     ],
+    "event": "great_winter_hunt",
+    "year": 2012,
     "hint": "In the 2012 Great Winter Hunt, hunters needed Albert’s letter from age 11 before they could collect these parts from the Snowblower Mouse.",
     "source": "https://amhuguide.wordpress.com/2012/12/11/2012-great-winter-hunt-guide/",
     "seasonal": true,
@@ -1299,6 +1349,8 @@
     "items": [
       "wh2012_toy_6_stat_item"
     ],
+    "event": "great_winter_hunt",
+    "year": 2012,
     "hint": "Hunters built this toy with 10 Scarf Parts from the Snowblower Mouse during the 2012 Great Winter Hunt.",
     "source": "https://amhuguide.wordpress.com/2012/12/11/2012-great-winter-hunt-guide/",
     "seasonal": true,
@@ -1339,6 +1391,8 @@
     "items": [
       "halloween_undead_scroll_case_convertible"
     ],
+    "event": "halloween",
+    "year": 2013,
     "hint": "This scroll case dropped during Halloween 2013. It opened an Undead treasure map.",
     "seasonal": true
   },
@@ -1347,6 +1401,8 @@
       "snowball_theme_collectible",
       "snowfort_snowglobe_collectible"
     ],
+    "event": "great_winter_hunt",
+    "year": 2013,
     "hint": "Hunters had to finish the entire Snow Fort during the 2013 Great Winter Snowball Fight, including its expansions and upgrades.",
     "seasonal": true,
     "related": [
@@ -1357,6 +1413,8 @@
     "items": [
       "snow_block_stat_item"
     ],
+    "event": "great_winter_hunt",
+    "year": 2013,
     "hint": "Mice dropped these blocks when hunters used Snowball Bocconcini during the 2013 Great Winter Snowball Fight.",
     "seasonal": true,
     "related": [
@@ -1375,6 +1433,8 @@
     "items": [
       "borean_commander_caught_stat_item"
     ],
+    "event": "great_winter_hunt",
+    "year": 2014,
     "hint": "Catching the Borean Commander during the 2014 Great Winter Hunt unlocked items in the event shop.",
     "seasonal": true,
     "related": [
@@ -1385,6 +1445,8 @@
     "items": [
       "ice_fortress_completed_stat_item"
     ],
+    "event": "great_winter_hunt",
+    "year": 2014,
     "hint": "Hunters unlocked more shop items by finishing the Ice Fortress during the 2014 Great Winter Hunt.",
     "seasonal": true,
     "related": [
@@ -1434,6 +1496,8 @@
     "items": [
       "2015_toboggan_trophy_collectible"
     ],
+    "event": "great_winter_hunt",
+    "year": 2015,
     "hint": "Hunters won this trophy by finishing the Extreme Toboggan Challenge during the 2015 Great Winter Hunt.",
     "seasonal": true,
     "related": [
@@ -1444,6 +1508,8 @@
     "items": [
       "winter_hunt_2015_journal_theme_collectible"
     ],
+    "event": "great_winter_hunt",
+    "year": 2015,
     "hint": "Hunters earned this theme by fully upgrading their toboggan in the 2015 Great Winter Hunt.",
     "seasonal": true,
     "related": [
@@ -1454,6 +1520,8 @@
     "items": [
       "new_years_2015_victory_stat_item"
     ],
+    "event": "new_year",
+    "year": 2016,
     "hint": "Hunters earned this by beating their rival on the New Year’s Toboggan course at the start of 2016.",
     "seasonal": true
   },
@@ -1468,6 +1536,8 @@
     "items": [
       "new_years_voucher_stat_item"
     ],
+    "event": "new_year",
+    "year": 2019,
     "hint": "Hunters received this voucher during the New Year’s celebration at the end of the 2018 Great Winter Hunt. The Festive Comet General Store accepted it for a decoration.",
     "seasonal": true
   },
@@ -1488,6 +1558,8 @@
     "items": [
       "duke_grandduke_eggsweeper_convertible"
     ],
+    "event": "spring_egg_hunt",
+    "year": 2019,
     "hint": "Hunters found this egg while playing Eggsweeper in the 2019 Spring Egg Hunt.",
     "seasonal": true
   },
@@ -1495,6 +1567,8 @@
     "items": [
       "dusted_duke_grandduke_eggsweeper_convertible"
     ],
+    "event": "spring_egg_hunt",
+    "year": 2019,
     "hint": "Hunters found this egg while playing the deluxe version of Eggsweeper in the 2019 Spring Egg Hunt.",
     "seasonal": true
   },
@@ -1539,5 +1613,2368 @@
     ],
     "hint": "The Spring Egg Hunt offered this scroll case for purchase at the rank of Count or Countess or higher.",
     "seasonal": true
+  },
+  {
+    "items": [
+      "christmas_cracker_trap_weapon"
+    ],
+    "event": "great_winter_hunt",
+    "year": 2009,
+    "hint": "Hunters traded the twelve items from the 12 Days ’til Christmas hunt for this trap during the 2009 Great Winter Hunt.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Christmas_Cracker_Trap"
+  },
+  {
+    "items": [
+      "arcane_blast_weapon"
+    ],
+    "event": "ronza",
+    "year": 2011,
+    "hint": "Ronza’s Traveling Shoppe sold this trap for 1,470,000 gold during her January 2011 visit.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Arcane_Blast_Trap"
+  },
+  {
+    "items": [
+      "bday_candle_kaboom_weapon"
+    ],
+    "event": "birthday",
+    "year": 2011,
+    "hint": "During MouseHunt’s 2011 birthday event, the Birthday Party Trapsmith sold this trap for 289,000 gold to hunters who had found the Birthday Explosives, Fuse, and Red Wax.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Birthday_Candle_Kaboom"
+  },
+  {
+    "items": [
+      "chrome_rhinobot_weapon"
+    ],
+    "event": "ronza",
+    "year": 2012,
+    "hint": "Ronza’s Traveling Shoppe sold this trap for 3,200,000 gold during her visit from 31 January 2012.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Chrome_RhinoBot"
+  },
+  {
+    "items": [
+      "ancient_gauntlet_weapon"
+    ],
+    "hint": "This trap came only from Season 1 treasure chests, which maps stopped giving on 14 January 2014. Unopened Season 1 chests can still contain it.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Ancient_Gauntlet"
+  },
+  {
+    "items": [
+      "cheslas_revenge_weapon"
+    ],
+    "hint": "This trap comes only from Season 2 treasure chests: the Easy, Medium, Hard, Elaborate, Arduous, and Living Garden chests and their rare versions.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Chesla%27s_Revenge_Trap"
+  },
+  {
+    "items": [
+      "sam_fed_weapon"
+    ],
+    "event": "lunar_new_year",
+    "year": 2013,
+    "hint": "During the 2013 Year of the Snake Festival, Calamity Carl’s Cozy Cruise Trapsmith sold this trap for 375,000 gold and 750 Cruise Bux to hunters who had the Captain’s Hat.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/S.A.M._F.E.D._DN-5"
+  },
+  {
+    "items": [
+      "tarannosaurus_rex_weapon"
+    ],
+    "event": "ronza",
+    "year": 2013,
+    "hint": "Ronza’s Traveling Shoppe sold this trap for 4,000,000 gold during her March 2013 visit.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Tarannosaurus_Rex_Trap"
+  },
+  {
+    "items": [
+      "cupcake_bot_weapon"
+    ],
+    "event": "birthday",
+    "year": 2015,
+    "hint": "During MouseHunt’s seventh birthday in 2015, hunters earned this trap by completing at least one Cupcake Order for each year in the Birthday Party Zone.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Stale_Cupcake_Golem_Trap"
+  },
+  {
+    "items": [
+      "dreaded_totem_weapon"
+    ],
+    "event": "ronza",
+    "year": 2015,
+    "hint": "Ronza’s Traveling Shoppe sold this trap for 2,400,000 gold during her summer 2015 visit.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Dreaded_Totem_Trap"
+  },
+  {
+    "items": [
+      "candy_crusher_weapon"
+    ],
+    "event": "halloween",
+    "year": 2015,
+    "hint": "The Bonbon Gummy Globlin Mouse dropped this trap during the 2015 Halloween event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Candy_Crusher_Trap"
+  },
+  {
+    "items": [
+      "bubbles_party_crasher_weapon"
+    ],
+    "event": "birthday",
+    "year": 2016,
+    "hint": "During MouseHunt’s eighth birthday in 2016, hunters earned this trap by completing part of the Supply the 8th Birthday Party with Cupcakes adventure.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Bubbles%3A_The_Party_Crasher_Trap"
+  },
+  {
+    "items": [
+      "sandcastle_shard_weapon"
+    ],
+    "event": "halloween",
+    "year": 2016,
+    "hint": "Hunters earned this trap by completing the Capture the Sandmouse adventure during the 2016 Halloween event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Sandcastle_Shard_Trap"
+  },
+  {
+    "items": [
+      "xmas_2016_forgotten_weapon"
+    ],
+    "event": "great_winter_hunt",
+    "year": 2016,
+    "hint": "Hunters who traveled 130,000 meters during the 2016 Great Winter Hunt claimed this trap from the event’s HUD.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Festive_Forgotten_Fir_Trap"
+  },
+  {
+    "items": [
+      "xmas_2016_hydro_weapon"
+    ],
+    "event": "great_winter_hunt",
+    "year": 2016,
+    "hint": "Hunters who traveled 40,000 meters during the 2016 Great Winter Hunt claimed this trap from the event’s HUD.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Holiday_Hydro_Hailstone_Trap"
+  },
+  {
+    "items": [
+      "new_years_2017_weapon"
+    ],
+    "event": "new_year",
+    "year": 2017,
+    "hint": "During the 2016 Great Winter Hunt, the event Trapsmith sold this trap for 600,000 gold to hunters who had collected 100 Deployed Festive New Year’s Fireworks, which the purchase did not use up.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/New_Year%27s_Fireworks_Trap"
+  },
+  {
+    "items": [
+      "sprinkley_cupcake_surprise_weapon"
+    ],
+    "event": "birthday",
+    "year": 2017,
+    "hint": "During MouseHunt’s ninth birthday in 2017, hunters earned this trap by completing steps in the Supply the 9th Birthday Party with Cupcakes adventure.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Sprinkly_Cupcake_Surprise_Trap"
+  },
+  {
+    "items": [
+      "halloween_haunted_shipwreck_weapon"
+    ],
+    "event": "halloween",
+    "year": 2017,
+    "hint": "Hunters earned this trap by completing the Capture Captain Cannonball adventure, released for the 2017 Halloween event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Haunted_Shipwreck_Trap"
+  },
+  {
+    "items": [
+      "christmas_cactus_weapon",
+      "christmas_crystalabra_weapon",
+      "harrowing_holiday_harp_weapon"
+    ],
+    "event": "great_winter_hunt",
+    "year": 2017,
+    "hint": "The 2017 Great Winter Hunt Trapsmith sold this trap for 150,000 gold and 1 Nugget of Nougat.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Great_Winter_Hunt_2017"
+  },
+  {
+    "items": [
+      "anniversary_acronym_weapon",
+      "anniversary_ancient_box_trap_weapon",
+      "anniversary_mouse_deathbot_weapon",
+      "anniversary_reaper_perch_weapon"
+    ],
+    "event": "birthday",
+    "year": 2018,
+    "hint": "During MouseHunt’s tenth birthday in 2018, hunters who completed the Restore Gnawnia’s 10-Year Timeline adventure bought this trap with gold, Time Threads, Pausing Pins, Spacetime Spools, Paradox Patterns, and Fabrics of Time.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/MouseHunt%27s_Tenth_Birthday"
+  },
+  {
+    "items": [
+      "admirals_galleon_weapon"
+    ],
+    "event": "halloween",
+    "year": 2018,
+    "hint": "Hunters earned this trap by defeating one Ghostship during the 2018 Halloween event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Admiral%27s_Galleon_Trap"
+  },
+  {
+    "items": [
+      "snow_golem_trap_weapon"
+    ],
+    "event": "great_winter_hunt",
+    "year": 2018,
+    "hint": "Hunters earned this trap, with its Hydro module, from the Defeat the Iceberg Sculptor Mouse adventure during the 2018 Great Winter Hunt.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Golem_Guardian_Trap"
+  },
+  {
+    "items": [
+      "cemetery_gate_grappler_weapon"
+    ],
+    "event": "halloween",
+    "year": 2019,
+    "hint": "Hunters earned this trap by collecting 800 Spooky Ship Parts during the 2019 Halloween event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Cemetery_Gate_Grappler"
+  },
+  {
+    "items": [
+      "chrono_gwh_weapon"
+    ],
+    "event": "great_winter_hunt",
+    "year": 2019,
+    "hint": "The 2019 Great Winter Hunt Trapsmith sold this trap for 25,000 gold, 40 Snowflake Sugar Cookies, and 10 Ornament Sugar Cookies.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Father_Winter%27s_Timepiece_Trap"
+  },
+  {
+    "items": [
+      "rift_glacier_gatler_weapon"
+    ],
+    "event": "great_winter_hunt",
+    "year": 2019,
+    "hint": "The 2019 Great Winter Hunt Trapsmith sold this trap for 25,000 gold, 40 Toboggan Sugar Cookies, 30 Snowflake Sugar Cookies, 10 Nutcracker Sugar Cookies, and 10 Ornament Sugar Cookies.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Rift_Glacier_Gatler"
+  },
+  {
+    "items": [
+      "haunting_house_weapon"
+    ],
+    "event": "halloween",
+    "year": 2020,
+    "hint": "Hunters earned this trap by collecting 800 Spooky Ship Parts during the 2020 Halloween event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/The_Haunted_Manor_Trap"
+  },
+  {
+    "items": [
+      "pirate_sleigh_weapon"
+    ],
+    "event": "great_winter_hunt",
+    "year": 2020,
+    "hint": "The 2020 Great Winter Hunt Trapsmith sold this trap for 64,000 gold, 40 Snowflake Sugar Cookies, and 10 Nutcracker Sugar Cookies.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/S.S._Scoundrel_Sleigher_Trap"
+  },
+  {
+    "items": [
+      "dark_chocolate_bunny_weapon"
+    ],
+    "event": "spring_egg_hunt",
+    "year": 2021,
+    "hint": "Hunters received this trap during the 2021 Spring Egg Hunt by unlocking the fourth shelf of Lady Laura’s Chocolate Shop for 400 Chocolatonium.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Darkest_Chocolate_Bunny_Trap"
+  },
+  {
+    "items": [
+      "holiday_express_weapon"
+    ],
+    "event": "great_winter_hunt",
+    "year": 2021,
+    "hint": "The 2021 Great Winter Hunt Trapsmith sold this trap for 90,000 gold, 40 Nutcracker Sugar Cookies, 10 Ornament Sugar Cookies, and 10 Snowflake Sugar Cookies.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/The_Holiday_Express_Trap"
+  },
+  {
+    "items": [
+      "tulip_turret_weapon"
+    ],
+    "event": "spring_egg_hunt",
+    "year": 2022,
+    "hint": "Hunters received this trap during the 2022 Spring Egg Hunt by unlocking the fourth shelf of Lady Laura’s Chocolate Shop for 400 Chocolatonium.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Tulip_Turret"
+  },
+  {
+    "items": [
+      "ronzas_flock_of_golden_anti_dragonbots_weapon"
+    ],
+    "event": "ronza",
+    "year": 2024,
+    "hint": "Ronza’s Shoppe sold this trap for 50 Dragonhide Slivers during her 2024 visit.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Ronza%27s_Flock_of_Golden_Anti-Dragonbots"
+  },
+  {
+    "items": [
+      "winter_hunt_iceberg_weapon"
+    ],
+    "event": "great_winter_hunt",
+    "year": 2024,
+    "hint": "Hunters claimed this trap from the 2024 Great Winter Hunt reward track after sending 50 Golems.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Steam_AugerBot_3000"
+  },
+  {
+    "items": [
+      "storm_wrought_rod_weapon"
+    ],
+    "event": "ronza",
+    "year": 2025,
+    "hint": "Ronza’s Shoppe sold this trap for 6,800,000 gold during her 2025 visit.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Arcane_Storm_Summoner_Lightning_Rod_Trap"
+  },
+  {
+    "items": [
+      "arcane_cinnamon_tree_weapon"
+    ],
+    "event": "great_winter_hunt",
+    "year": 2026,
+    "hint": "Hunters claim this trap from the 2026 Great Winter Hunt reward track after sending 15 Golems.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Queso_Quenched_Cinnamon_Tree_Trap"
+  },
+  {
+    "items": [
+      "gift_of_the_dragons_weapon"
+    ],
+    "event": "great_winter_hunt",
+    "year": 2026,
+    "hint": "Hunters claim this trap from the 2026 Great Winter Hunt reward track after sending 50 Golems.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_of_the_Dragons_Trap"
+  },
+  {
+    "items": [
+      "skelloton_base"
+    ],
+    "event": "halloween",
+    "year": 2014,
+    "hint": "The Haunted Terrortories Trapsmith sold this base for 435,000 gold, 1 Mousataur Skull, and 8 Cobwebs during the 2014 Halloween event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Skello-ton_Base"
+  },
+  {
+    "items": [
+      "hothouse_base"
+    ],
+    "event": "great_winter_hunt",
+    "year": 2014,
+    "hint": "During the 2014 Great Winter Iceball Brawl, hunters who had defeated the Borean Commander at the Festive Ice Fortress bought this base for 300 Ice Coins.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Hothouse_Base"
+  },
+  {
+    "items": [
+      "tribal_kaboom_base"
+    ],
+    "event": "great_winter_hunt",
+    "year": 2015,
+    "hint": "The Extreme Toboggan Challenge Trapsmith sold this base for 172,000 gold during the 2015 Great Winter Hunt.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Tribal_Kaboom_Base"
+  },
+  {
+    "items": [
+      "depth_charge_base"
+    ],
+    "event": "great_winter_hunt",
+    "year": 2015,
+    "hint": "The Extreme Toboggan Challenge Trapsmith sold this base for 200,000 gold during the 2015 Great Winter Hunt.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Depth_Charge_Base"
+  },
+  {
+    "items": [
+      "new_years_2017_base"
+    ],
+    "event": "new_year",
+    "year": 2017,
+    "hint": "During the 2016 Great Winter Hunt, the event General Store sold this base for 200,000 gold to hunters who had collected 50 Deployed Festive New Year’s Fireworks, which the purchase did not use up.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/2017_New_Year%27s_Base"
+  },
+  {
+    "items": [
+      "new_years_2018_base"
+    ],
+    "event": "new_year",
+    "year": 2018,
+    "hint": "From 28 December 2017, during the Great Winter Hunt, the Trapsmith sold this base for 200,000 gold and 1 New Year’s Nougat.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/2018_New_Year%27s_Base"
+  },
+  {
+    "items": [
+      "deadwood_plank_base"
+    ],
+    "event": "halloween",
+    "year": 2018,
+    "hint": "Hunters earned this base by defeating two Ghostships during the 2018 Halloween event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Deadwood_Plank_Base"
+  },
+  {
+    "items": [
+      "hallowed_ground_base"
+    ],
+    "event": "halloween",
+    "year": 2019,
+    "hint": "Hunters earned this base by collecting 400 Spooky Ship Parts during the 2019 Halloween event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Hallowed_Ground_Base"
+  },
+  {
+    "items": [
+      "treasure_gwh_base"
+    ],
+    "event": "great_winter_hunt",
+    "year": 2019,
+    "hint": "The 2019 Great Winter Hunt Trapsmith sold this base for 25,000 gold, 40 Nutcracker Sugar Cookies, 15 Snowflake Sugar Cookies, and 10 Ornament Sugar Cookies.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Treasure_Seeker_Base"
+  },
+  {
+    "items": [
+      "desert_heater_base"
+    ],
+    "event": "great_winter_hunt",
+    "year": 2019,
+    "hint": "The 2019 Great Winter Hunt Trapsmith sold this base for 25,000 gold, 40 Ornament Sugar Cookies, and 20 Snowflake Sugar Cookies.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Desert_Heater_Base"
+  },
+  {
+    "items": [
+      "new_years_2020_base"
+    ],
+    "event": "new_year",
+    "year": 2020,
+    "hint": "From 27 December 2019, during the Great Winter Hunt, hunters bought this base for 200,000 gold and 30 Firework Sugar Cookies.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/2020_New_Year%27s_Base"
+  },
+  {
+    "items": [
+      "condemned_base"
+    ],
+    "event": "halloween",
+    "year": 2020,
+    "hint": "Hunters earned this base by collecting 400 Spooky Ship Parts during the 2020 Halloween event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Condemned_Base"
+  },
+  {
+    "items": [
+      "gift_of_the_day_base"
+    ],
+    "event": "great_winter_hunt",
+    "year": 2020,
+    "hint": "The 2020 Great Winter Hunt Trapsmith sold this base for 20,000 gold, 40 Ornament Sugar Cookies, and 20 Snowflake Sugar Cookies.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_of_the_Day_Base"
+  },
+  {
+    "items": [
+      "elixir_exchanger_base"
+    ],
+    "event": "great_winter_hunt",
+    "year": 2020,
+    "hint": "The 2020 Great Winter Hunt Trapsmith sold this base for 50,000 gold, 40 Toboggan Sugar Cookies, 30 Snowflake Sugar Cookies, 10 Ornament Sugar Cookies, and 10 Nutcracker Sugar Cookies.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Elixir_Exchanger_Base"
+  },
+  {
+    "items": [
+      "new_years_2021_base"
+    ],
+    "event": "new_year",
+    "year": 2021,
+    "hint": "From 28 December 2020, during the Great Winter Hunt, hunters bought this base for 200,000 gold and 30 Firework Sugar Cookies.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/2021_New_Year%27s_Base"
+  },
+  {
+    "items": [
+      "icy_melty_base"
+    ],
+    "event": "great_winter_hunt",
+    "year": 2021,
+    "hint": "The 2021 Great Winter Hunt Trapsmith sold this base for 50,000 gold, 20 Ornament Sugar Cookies, 20 Snowflake Sugar Cookies, and 20 Toboggan Sugar Cookies.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/All_Season_Express_Track_Base"
+  },
+  {
+    "items": [
+      "rift_mist_diffuser_base"
+    ],
+    "event": "great_winter_hunt",
+    "year": 2021,
+    "hint": "The 2021 Great Winter Hunt Trapsmith sold this base for 90,000 gold, 40 Toboggan Sugar Cookies, 30 Snowflake Sugar Cookies, 10 Ornament Sugar Cookies, and 10 Nutcracker Sugar Cookies.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Rift_Mist_Diffuser_Base"
+  },
+  {
+    "items": [
+      "new_years_2022_base"
+    ],
+    "event": "new_year",
+    "year": 2022,
+    "hint": "From 28 December 2021, during the Great Winter Hunt, the Trapsmith sold this base for 202,022 gold and 30 Firework Sugar Cookies.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/2022_New_Year%27s_Base"
+  },
+  {
+    "items": [
+      "new_years_2023_base"
+    ],
+    "event": "new_year",
+    "year": 2023,
+    "hint": "From 28 December 2022, during the Great Winter Hunt, the Trapsmiths in Cinnamon Hill, Golem Workshop, and Ice Fortress sold this base for 30 Firework Sugar Cookies.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/2023_New_Year%27s_Base"
+  },
+  {
+    "items": [
+      "naughty_list_printing_press_base"
+    ],
+    "event": "great_winter_hunt",
+    "year": 2023,
+    "hint": "Hunters claimed this base from the 2023 Great Winter Hunt reward track after sending 45 Golems.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Naughty_List_Printing_Press_Base"
+  },
+  {
+    "items": [
+      "new_years_2024_base"
+    ],
+    "event": "new_year",
+    "year": 2024,
+    "hint": "From 28 December 2023, during the Great Winter Hunt, the Trapsmiths in Cinnamon Hill, Golem Workshop, and Ice Fortress sold this base for 30 Firework Sugar Cookies.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/2024_New_Year%27s_Base"
+  },
+  {
+    "items": [
+      "picchu_freeze_base"
+    ],
+    "event": "great_winter_hunt",
+    "year": 2024,
+    "hint": "Hunters claimed this base from the 2024 Great Winter Hunt reward track after sending 25 Golems.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Storm_Condenser_Base"
+  },
+  {
+    "items": [
+      "new_years_2025_base"
+    ],
+    "event": "new_year",
+    "year": 2025,
+    "hint": "From 30 December 2024, during the Great Winter Hunt, the Trapsmiths in Cinnamon Hill, Golem Workshop, and Ice Fortress sold this base for 25 Firework Sugar Cookies.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/2025_New_Year%27s_Base"
+  },
+  {
+    "items": [
+      "new_years_2027_base"
+    ],
+    "event": "new_year",
+    "year": 2027,
+    "hint": "From 29 December 2026, during the Great Winter Hunt, the Trapsmith in the Great Winter Taiga sells this base for 25 Firework Sugar Cookies.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/2027_New_Year%27s_Base"
+  },
+  {
+    "items": [
+      "first_ever_trinket"
+    ],
+    "event": "ronza",
+    "year": 2011,
+    "hint": "The Charm Shoppe in the Mountains sold this charm for 50 gold during Ronza’s visit from 12 January 2011.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/First_Ever_Charm"
+  },
+  {
+    "items": [
+      "winter_screw_trinket",
+      "winter_spring_trinket",
+      "winter_wood_trinket"
+    ],
+    "event": "great_winter_hunt",
+    "hint": "This charm first came out in the 2011 Great Winter Hunt. How to get it changes each Great Winter Hunt.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Winter_Screw_Charm"
+  },
+  {
+    "items": [
+      "glowing_gourd_trinket"
+    ],
+    "event": "halloween",
+    "year": 2015,
+    "hint": "The Haunted Terrortories Charm Shoppe sold this charm for 1 Halloween Candy and 2 Rift Candy during the 2015 Halloween event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Glowing_Gourd_Charm"
+  },
+  {
+    "items": [
+      "rift_gold_bonus_trinket"
+    ],
+    "hint": "Mice in the Bristle Woods Rift drop this charm, and so does the Shade of the Eclipse in the Valour Rift.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Rift_Wealth_Charm"
+  },
+  {
+    "items": [
+      "rewind_trinket"
+    ],
+    "event": "birthday",
+    "hint": "Each MouseHunt birthday adventure from 2018 to 2024 gave this charm: 100 for Restore Gnawnia’s 10-Year Timeline in 2018 and 10 for each SUPER|brie+ Factory adventure after that.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Hunter%27s_Horn_Rewind_Charm"
+  },
+  {
+    "items": [
+      "rift_super_snowball_trinket"
+    ],
+    "event": "great_winter_hunt",
+    "year": 2019,
+    "hint": "Catching a mouse with a Rift Snowball Charm armed has a chance to turn the used charm into this one.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Rift_Super_Snowball_Charm"
+  },
+  {
+    "items": [
+      "rift_extreme_snowball_trinket"
+    ],
+    "event": "great_winter_hunt",
+    "year": 2019,
+    "hint": "Catching a mouse with a Rift Super Snowball Charm armed has a chance to turn the used charm into this one.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Rift_Extreme_Snowball_Charm"
+  },
+  {
+    "items": [
+      "2027_trinket",
+      "rift_2027_trinket"
+    ],
+    "event": "new_year",
+    "year": 2027,
+    "hint": "From 29 December 2026, the Great Winter Taiga Charm Shoppe, the Premium Shop, and New Year’s Party treasure chests offer this charm. Until 1 January 2028, mice also drop it for hunters with the 2027 New Year’s Base armed.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Rift_2027_Charm"
+  },
+  {
+    "items": [
+      "seasoned_gouda_potion"
+    ],
+    "event": "great_winter_hunt",
+    "year": 2010,
+    "hint": "Steel Mice and Zombie Mice at the Festive Comet dropped this potion during the 2010 Great Winter Hunt.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Potion#Seasoned_Gouda_Potion"
+  },
+  {
+    "items": [
+      "cupcake_colby_potion"
+    ],
+    "event": "birthday",
+    "hint": "Mice dropped this potion during MouseHunt’s birthday events from 2011 to 2017.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Potion#Cupcake_Colby_Potion"
+  },
+  {
+    "items": [
+      "extra_sweet_cupcake_colby_potion"
+    ],
+    "event": "birthday",
+    "hint": "Mice dropped this potion during MouseHunt’s birthday events in 2016 and 2017.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Potion#Extra_Sweet_Cupcake_Colby_Potion"
+  },
+  {
+    "items": [
+      "cny_dragon_breath_potion"
+    ],
+    "event": "lunar_new_year",
+    "year": 2012,
+    "hint": "The Calligraphy Mouse, Costumed Rabbit Mouse, and Red Envelope Mouse dropped this potion during the 2012 Year of the Dragon Festival.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Potion#Dragonbreath_Potion"
+  },
+  {
+    "items": [
+      "snakebite_potion"
+    ],
+    "event": "lunar_new_year",
+    "year": 2013,
+    "hint": "The Costumed Dragon Mouse and Glitchpaw Mouse dropped this potion during the 2013 Year of the Snake Festival.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Potion#Snakebite_Potion"
+  },
+  {
+    "items": [
+      "horse_power_potion"
+    ],
+    "event": "lunar_new_year",
+    "year": 2014,
+    "hint": "The Costumed Snake Mouse dropped this potion during the 2014 Year of the Horse Festival.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Potion#Horsepower_Potion"
+  },
+  {
+    "items": [
+      "ramming_speed_potion"
+    ],
+    "event": "lunar_new_year",
+    "year": 2015,
+    "hint": "The Costumed Horse Mouse dropped this potion during the 2015 Year of the Sheep Festival.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Potion#Ramming_Speed_Potion"
+  },
+  {
+    "items": [
+      "monkey_fling_potion"
+    ],
+    "event": "lunar_new_year",
+    "year": 2016,
+    "hint": "The Costumed Sheep Mouse dropped this potion during the 2016 Year of the Monkey Festival.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Potion#Monkey_Fling_Potion"
+  },
+  {
+    "items": [
+      "treasure_hunting_gift_set_convertible"
+    ],
+    "year": 2020,
+    "hint": "Hunters bought this with real money from 3 November 2020.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Multiple_Regions"
+  },
+  {
+    "items": [
+      "super_sudsy_cleanup_kit_convertible"
+    ],
+    "year": 2015,
+    "hint": "Hunters bought this with real money from 28 October 2015.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Burroughs"
+  },
+  {
+    "items": [
+      "mega_tribal_kit_convertible"
+    ],
+    "year": 2011,
+    "hint": "Hunters bought this with real money from 28 July 2011.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Tribal_Isles"
+  },
+  {
+    "items": [
+      "library_supply_kit_convertible"
+    ],
+    "year": 2011,
+    "hint": "Hunters bought this with real money from 9 August 2011.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Rodentia"
+  },
+  {
+    "items": [
+      "trawler_gift_basket_convertible"
+    ],
+    "year": 2015,
+    "hint": "Hunters bought this with real money from 20 July 2015.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Rodentia"
+  },
+  {
+    "items": [
+      "muridae_gift_basket_convertible"
+    ],
+    "year": 2011,
+    "hint": "Hunters bought this with real money from 2 June 2011.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Sandtail_Desert"
+  },
+  {
+    "items": [
+      "nightshade_farming_kit_convertible"
+    ],
+    "year": 2015,
+    "hint": "Hunters bought this with real money from 12 June 2015.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Hollow_Heights"
+  },
+  {
+    "items": [
+      "lost_chest_recovery_kit_convertible"
+    ],
+    "year": 2016,
+    "hint": "Hunters bought this with real money from 16 February 2016.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Hollow_Heights"
+  },
+  {
+    "items": [
+      "oil_showers_kit_convertible",
+      "poison_flowers_kit_convertible"
+    ],
+    "year": 2016,
+    "hint": "Hunters bought this with real money from 9 May 2016.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Hollow_Heights"
+  },
+  {
+    "items": [
+      "wishing_well_basket_convertible"
+    ],
+    "year": 2010,
+    "hint": "Hunters bought this with real money from 11 November 2010.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Misc"
+  },
+  {
+    "items": [
+      "cornucopia_gift_basket_convertible"
+    ],
+    "year": 2010,
+    "hint": "Hunters bought this with real money from 24 November 2010.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Misc"
+  },
+  {
+    "items": [
+      "zombie_invasion_kit_convertible"
+    ],
+    "year": 2011,
+    "hint": "Hunters bought this with real money from 27 May 2011.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Misc"
+  },
+  {
+    "items": [
+      "lucky_hunting_kit_convertible"
+    ],
+    "year": 2011,
+    "hint": "Hunters bought this with real money from 17 June 2011.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Misc"
+  },
+  {
+    "items": [
+      "novice_starter_kit_convertible"
+    ],
+    "year": 2011,
+    "hint": "Hunters bought this with real money from 21 June 2011.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Misc"
+  },
+  {
+    "items": [
+      "athlete_kit_convertible",
+      "training_gift_basket_convertible"
+    ],
+    "year": 2012,
+    "hint": "Hunters bought this with real money from 31 July 2012.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Misc"
+  },
+  {
+    "items": [
+      "regal_gift_basket_convertible"
+    ],
+    "year": 2013,
+    "hint": "Hunters bought this with real money from 25 November 2013.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Misc"
+  },
+  {
+    "items": [
+      "mega_tournament_supply_kit_convertible"
+    ],
+    "year": 2014,
+    "hint": "Hunters bought this with real money from 18 August 2014.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Misc"
+  },
+  {
+    "items": [
+      "tactical_zombie_gear_convertible"
+    ],
+    "year": 2015,
+    "hint": "Hunters bought this with real money from 13 January 2015.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Misc"
+  },
+  {
+    "items": [
+      "lucky_clover_kit_convertible"
+    ],
+    "year": 2015,
+    "hint": "Hunters bought this with real money from 17 March 2015.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Misc"
+  },
+  {
+    "items": [
+      "adventure_gift_basket_convertible",
+      "grand_adventure_gift_basket_convertible"
+    ],
+    "year": 2015,
+    "hint": "Hunters bought this with real money from 29 July 2015.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Misc"
+  },
+  {
+    "items": [
+      "jumbo_regal_gift_basket_convertible"
+    ],
+    "year": 2016,
+    "hint": "Hunters bought this with real money from 11 January 2016.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Misc"
+  },
+  {
+    "items": [
+      "lucky_rainbow_kit_convertible"
+    ],
+    "year": 2016,
+    "hint": "Hunters bought this with real money from 17 March 2016.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Misc"
+  },
+  {
+    "items": [
+      "gnawnian_games_competitors_kit_convertible",
+      "gnawnian_games_gift_basket_convertible"
+    ],
+    "year": 2016,
+    "hint": "Hunters bought this with real money from 9 August 2016.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Misc"
+  },
+  {
+    "items": [
+      "september_challenge_first_convertible"
+    ],
+    "year": 2016,
+    "hint": "Hunters bought this with real money from 30 August 2016.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Misc"
+  },
+  {
+    "items": [
+      "september_challenge_second_convertible"
+    ],
+    "year": 2016,
+    "hint": "Hunters bought this with real money from 6 September 2016.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Misc"
+  },
+  {
+    "items": [
+      "september_challenge_third_convertible"
+    ],
+    "year": 2016,
+    "hint": "Hunters bought this with real money from 13 September 2016.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Misc"
+  },
+  {
+    "items": [
+      "september_challenge_fourth_convertible"
+    ],
+    "year": 2016,
+    "hint": "Hunters bought this with real money from 20 September 2016.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Misc"
+  },
+  {
+    "items": [
+      "september_challenge_fifth_convertible"
+    ],
+    "year": 2016,
+    "hint": "Hunters bought this with real money from 27 September 2016.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Misc"
+  },
+  {
+    "items": [
+      "extreme_regal_supply_kit_convertible"
+    ],
+    "year": 2018,
+    "hint": "Hunters bought this with real money from 23 January 2018.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Misc"
+  },
+  {
+    "items": [
+      "rare_map_dust_crafter_kit_convertible"
+    ],
+    "year": 2018,
+    "hint": "Hunters bought this with real money from 28 August 2018.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Misc"
+  },
+  {
+    "items": [
+      "super_regal_gift_basket_convertible"
+    ],
+    "year": 2023,
+    "hint": "Hunters bought this with real money from 12 September 2023.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Misc"
+  },
+  {
+    "items": [
+      "heart_of_rabbit_gift_basket_convertible"
+    ],
+    "event": "lunar_new_year",
+    "year": 2011,
+    "hint": "Hunters bought this with real money from 10 February 2011, during the Lunar New Year festival.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Lunar_New_Year"
+  },
+  {
+    "items": [
+      "dragon_festival_celebration_kit_convertible",
+      "year_of_the_dragon_gift_basket_convertible"
+    ],
+    "event": "lunar_new_year",
+    "year": 2012,
+    "hint": "Hunters bought this with real money from 23 January 2012, during the Lunar New Year festival.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Lunar_New_Year"
+  },
+  {
+    "items": [
+      "cozy_cruise_gift_basket_convertible",
+      "cruise_commander_crate_convertible"
+    ],
+    "event": "lunar_new_year",
+    "year": 2013,
+    "hint": "Hunters bought this with real money from 11 February 2013, during the Lunar New Year festival.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Lunar_New_Year"
+  },
+  {
+    "items": [
+      "horse_festival_celebration_kit_convertible",
+      "lunar_athletic_pack_convertible",
+      "year_of_the_horse_gift_basket_convertible"
+    ],
+    "event": "lunar_new_year",
+    "year": 2014,
+    "hint": "Hunters bought this with real money from 30 January 2014, during the Lunar New Year festival.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Lunar_New_Year"
+  },
+  {
+    "items": [
+      "sheep_festival_jumbo_kit_convertible",
+      "year_of_the_sheep_gift_basket_convertible"
+    ],
+    "event": "lunar_new_year",
+    "year": 2015,
+    "hint": "Hunters bought this with real money from 17 February 2015, during the Lunar New Year festival.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Lunar_New_Year"
+  },
+  {
+    "items": [
+      "monkey_festival_jumbo_kit_convertible",
+      "year_of_the_monkey_gift_basket_convertible"
+    ],
+    "event": "lunar_new_year",
+    "year": 2016,
+    "hint": "Hunters bought this with real money from 2 February 2016, during the Lunar New Year festival.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Lunar_New_Year"
+  },
+  {
+    "items": [
+      "year_of_the_rooster_gift_basket_convertible",
+      "year_of_the_rooster_supply_kit_convertible"
+    ],
+    "event": "lunar_new_year",
+    "year": 2017,
+    "hint": "Hunters bought this with real money from 26 January 2017, during the Lunar New Year festival.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Lunar_New_Year"
+  },
+  {
+    "items": [
+      "year_of_the_dog_gift_basket_convertible",
+      "year_of_the_dog_large_supply_kit_convertible",
+      "year_of_the_dog_supply_kit_convertible"
+    ],
+    "event": "lunar_new_year",
+    "year": 2018,
+    "hint": "Hunters bought this with real money from 6 February 2018, during the Lunar New Year festival.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Lunar_New_Year"
+  },
+  {
+    "items": [
+      "year_of_the_pig_gift_basket_convertible",
+      "year_of_the_pig_large_supply_kit_convertible",
+      "year_of_the_pig_supply_kit_convertible"
+    ],
+    "event": "lunar_new_year",
+    "year": 2019,
+    "hint": "Hunters bought this with real money from 5 February 2019, during the Lunar New Year festival.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Lunar_New_Year"
+  },
+  {
+    "items": [
+      "year_of_the_rat_gift_basket_convertible",
+      "year_of_the_rat_large_supply_kit_convertible",
+      "year_of_the_rat_supply_kit_convertible"
+    ],
+    "event": "lunar_new_year",
+    "year": 2020,
+    "hint": "Hunters bought this with real money from 14 January 2020, during the Lunar New Year festival.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Lunar_New_Year"
+  },
+  {
+    "items": [
+      "year_of_the_ox_gift_basket_convertible",
+      "year_of_the_ox_large_supply_kit_convertible",
+      "year_of_the_ox_supply_kit_convertible"
+    ],
+    "event": "lunar_new_year",
+    "year": 2021,
+    "hint": "Hunters bought this with real money from 9 February 2021, during the Lunar New Year festival.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Lunar_New_Year"
+  },
+  {
+    "items": [
+      "10_pack_of_lunar_lantern_candles_convertible",
+      "10_pack_of_red_lunar_lantern_candles_convertible",
+      "30_pack_of_lunar_lantern_candles_convertible",
+      "30_pack_of_red_lunar_lantern_candles_convertible",
+      "100_pack_of_lunar_lantern_candles_convertible",
+      "100_pack_of_red_lunar_lantern_candles_convertible",
+      "year_of_the_tiger_gift_basket_convertible",
+      "year_of_the_tiger_supply_box_convertible",
+      "year_of_the_tiger_supply_kit_convertible"
+    ],
+    "event": "lunar_new_year",
+    "year": 2022,
+    "hint": "Hunters bought this with real money from 31 January 2022, during the Lunar New Year festival.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Lunar_New_Year"
+  },
+  {
+    "items": [
+      "year_of_the_rabbit_gift_basket_convertible",
+      "year_of_the_rabbit_supply_box_convertible",
+      "year_of_the_rabbit_supply_kit_convertible"
+    ],
+    "event": "lunar_new_year",
+    "year": 2023,
+    "hint": "Hunters bought this with real money from 17 January 2023, during the Lunar New Year festival.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Lunar_New_Year"
+  },
+  {
+    "items": [
+      "year_of_the_dragon_2024_gift_basket_convertible",
+      "year_of_the_dragon_2024_supply_box_convertible"
+    ],
+    "event": "lunar_new_year",
+    "year": 2024,
+    "hint": "Hunters bought this with real money from 6 February 2024, during the Lunar New Year festival.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Lunar_New_Year"
+  },
+  {
+    "items": [
+      "year_of_the_snake_2025_gift_basket_convertible",
+      "year_of_the_snake_2025_supply_kit_convertible",
+      "year_of_the_snake_2025_supply_box_convertible"
+    ],
+    "event": "lunar_new_year",
+    "year": 2025,
+    "hint": "Hunters bought this with real money from 29 January 2025, during the Lunar New Year festival.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Lunar_New_Year"
+  },
+  {
+    "items": [
+      "year_of_the_horse_2026_gift_basket_convertible",
+      "year_of_the_horse_2026_supply_kit_convertible",
+      "year_horse_2026_large_supply_kit_convertible"
+    ],
+    "event": "lunar_new_year",
+    "year": 2026,
+    "hint": "Hunters bought this with real money from 11 February 2026, during the Lunar New Year festival.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Lunar_New_Year"
+  },
+  {
+    "items": [
+      "valentines_2012_gift_basket_convertible"
+    ],
+    "event": "valentines",
+    "year": 2012,
+    "hint": "Hunters bought this with real money from 13 February 2012, for Valentine’s Day.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Valentine%27s_Day"
+  },
+  {
+    "items": [
+      "be_mine_big_box_convertible"
+    ],
+    "event": "valentines",
+    "year": 2015,
+    "hint": "Hunters bought this with real money from 12 February 2015, for Valentine’s Day.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Valentine%27s_Day"
+  },
+  {
+    "items": [
+      "get_lucky_love_box_convertible"
+    ],
+    "event": "valentines",
+    "year": 2017,
+    "hint": "Hunters bought this with real money from 13 February 2017, for Valentine’s Day.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Valentine%27s_Day"
+  },
+  {
+    "items": [
+      "be_mine_bouquet_convertible"
+    ],
+    "event": "valentines",
+    "year": 2021,
+    "hint": "Hunters bought this with real money from 11 February 2021, for Valentine’s Day.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Valentine%27s_Day"
+  },
+  {
+    "items": [
+      "mh_birthday_gift_basket_convertible"
+    ],
+    "event": "birthday",
+    "year": 2011,
+    "hint": "Hunters bought this with real money from 4 March 2011, during MouseHunt’s birthday event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#MouseHunt_Birthday"
+  },
+  {
+    "items": [
+      "2012_bday_gift_basket_convertible",
+      "2012_bday_jumbo_gift_basket_convertible"
+    ],
+    "event": "birthday",
+    "year": 2012,
+    "hint": "Hunters bought this with real money from 29 February 2012, during MouseHunt’s birthday event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#MouseHunt_Birthday"
+  },
+  {
+    "items": [
+      "2013_bday_party_pack_convertible",
+      "2013_bday_super_mechaparty_box_convertible"
+    ],
+    "event": "birthday",
+    "year": 2013,
+    "hint": "Hunters bought this with real money from 7 March 2013, during MouseHunt’s birthday event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#MouseHunt_Birthday"
+  },
+  {
+    "items": [
+      "art_of_dance_skin_pack_convertible",
+      "cupcake_party_tower_convertible",
+      "cupcake_party_tray_convertible",
+      "sugar_rush_in_a_box_convertible"
+    ],
+    "event": "birthday",
+    "year": 2014,
+    "hint": "Hunters bought this with real money from 4 March 2014, during MouseHunt’s birthday event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#MouseHunt_Birthday"
+  },
+  {
+    "items": [
+      "cupcake_combo_kit_convertible"
+    ],
+    "event": "birthday",
+    "year": 2015,
+    "hint": "Hunters bought this with real money from 5 March 2015, during MouseHunt’s birthday event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#MouseHunt_Birthday"
+  },
+  {
+    "items": [
+      "extra_sweet_basket_convertible",
+      "extra_sweet_combo_kit_convertible",
+      "sprinkling_kit_convertible"
+    ],
+    "event": "birthday",
+    "year": 2016,
+    "hint": "Hunters bought this with real money from 3 March 2016, during MouseHunt’s birthday event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#MouseHunt_Birthday"
+  },
+  {
+    "items": [
+      "sprinkley_sprinkling_kit_convertible",
+      "sprinkley_sweet_basket_convertible",
+      "sprinkley_sweet_combo_kit_convertible"
+    ],
+    "event": "birthday",
+    "year": 2017,
+    "hint": "Hunters bought this with real money from 1 March 2017, during MouseHunt’s birthday event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#MouseHunt_Birthday"
+  },
+  {
+    "items": [
+      "tenth_birthday_gift_basket_convertible",
+      "tenth_birthday_supply_kit_convertible"
+    ],
+    "event": "birthday",
+    "year": 2018,
+    "hint": "Hunters bought this with real money from 5 March 2018, during MouseHunt’s birthday event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#MouseHunt_Birthday"
+  },
+  {
+    "items": [
+      "2019_birthday_gift_basket_convertible",
+      "2019_birthday_supply_kit_convertible"
+    ],
+    "event": "birthday",
+    "year": 2019,
+    "hint": "Hunters bought this with real money from 5 March 2019, during MouseHunt’s birthday event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#MouseHunt_Birthday"
+  },
+  {
+    "items": [
+      "super_brie_factory_gift_basket_convertible",
+      "super_brie_factory_supply_kit_convertible"
+    ],
+    "event": "birthday",
+    "year": 2020,
+    "hint": "Hunters bought this with real money from 3 March 2020, during MouseHunt’s birthday event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#MouseHunt_Birthday"
+  },
+  {
+    "items": [
+      "speedy_repair_gift_basket_convertible",
+      "speedy_repair_supply_kit_convertible"
+    ],
+    "event": "birthday",
+    "year": 2021,
+    "hint": "Hunters bought this with real money from 2 March 2021, during MouseHunt’s birthday event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#MouseHunt_Birthday"
+  },
+  {
+    "items": [
+      "large_speedy_repair_kit_convertible"
+    ],
+    "event": "birthday",
+    "year": 2022,
+    "hint": "Hunters bought this with real money from 2 March 2022, during MouseHunt’s birthday event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#MouseHunt_Birthday"
+  },
+  {
+    "items": [
+      "speedy_plumbing_gift_basket_convertible",
+      "speedy_plumbing_kit_convertible",
+      "large_speedy_plumbing_kit_convertible"
+    ],
+    "event": "birthday",
+    "year": 2025,
+    "hint": "Hunters bought this with real money from 4 March 2025, during MouseHunt’s birthday event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#MouseHunt_Birthday"
+  },
+  {
+    "items": [
+      "spring_gift_basket_convertible"
+    ],
+    "event": "spring_egg_hunt",
+    "year": 2011,
+    "hint": "Hunters bought this with real money during the 2011 Spring Egg Hunt.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Spring_Egg_Hunt"
+  },
+  {
+    "items": [
+      "easter_2012_gift_basket_convertible",
+      "easter_2012_supply_kit_convertible",
+      "easter_2012_marshmallow_gift_basket_convertible"
+    ],
+    "event": "spring_egg_hunt",
+    "year": 2012,
+    "hint": "Hunters bought this with real money during the 2012 Spring Egg Hunt.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Spring_Egg_Hunt"
+  },
+  {
+    "items": [
+      "easter_2013_gift_basket_convertible"
+    ],
+    "event": "spring_egg_hunt",
+    "year": 2013,
+    "hint": "Hunters bought this with real money during the 2013 Spring Egg Hunt.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Spring_Egg_Hunt"
+  },
+  {
+    "items": [
+      "bonus_egg_hunting_kit_convertible"
+    ],
+    "event": "spring_egg_hunt",
+    "year": 2014,
+    "hint": "Hunters bought this with real money during the 2014 Spring Egg Hunt.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Spring_Egg_Hunt"
+  },
+  {
+    "items": [
+      "eggstra_charge_kit_convertible"
+    ],
+    "event": "spring_egg_hunt",
+    "year": 2015,
+    "hint": "Hunters bought this with real money during the 2015 Spring Egg Hunt.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Spring_Egg_Hunt"
+  },
+  {
+    "items": [
+      "egg_hunter_supply_kit_convertible"
+    ],
+    "event": "spring_egg_hunt",
+    "year": 2018,
+    "hint": "Hunters bought this with real money during the 2018 Spring Egg Hunt.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Spring_Egg_Hunt"
+  },
+  {
+    "items": [
+      "spring_hunt_2019_supply_kit_convertible",
+      "spring_hunt_2019_gift_basket_convertible"
+    ],
+    "event": "spring_egg_hunt",
+    "year": 2019,
+    "hint": "Hunters bought this with real money during the 2019 Spring Egg Hunt.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Spring_Egg_Hunt"
+  },
+  {
+    "items": [
+      "eggscellent_gift_basket_2024_convertible",
+      "eggsweeper_starter_kit_2024_convertible",
+      "eggstravagant_supply_kit_2024_convertible"
+    ],
+    "event": "spring_egg_hunt",
+    "year": 2024,
+    "hint": "Hunters bought this with real money during the 2024 Spring Egg Hunt.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Spring_Egg_Hunt"
+  },
+  {
+    "items": [
+      "eggstravagant_supply_kit_2025_convertible"
+    ],
+    "event": "spring_egg_hunt",
+    "year": 2025,
+    "hint": "Hunters bought this with real money during the 2025 Spring Egg Hunt.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Spring_Egg_Hunt"
+  },
+  {
+    "items": [
+      "halloween_gift_basket_convertible"
+    ],
+    "event": "halloween",
+    "year": 2010,
+    "hint": "Hunters bought this with real money from 20 October 2010, during the Halloween event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Halloween"
+  },
+  {
+    "items": [
+      "halloween_goodie_bag_convertible",
+      "spooky_supply_kit_convertible"
+    ],
+    "event": "halloween",
+    "year": 2011,
+    "hint": "Hunters bought this with real money from 19 October 2011, during the Halloween event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Halloween"
+  },
+  {
+    "items": [
+      "halloween_spooky_treasure_hunting_kit_convertible",
+      "halloween_ult_spooky_supply_bundle_convertible",
+      "spooky_skin_pack_convertible"
+    ],
+    "event": "halloween",
+    "year": 2013,
+    "hint": "Hunters bought this with real money from 17 October 2013, during the Halloween event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Halloween"
+  },
+  {
+    "items": [
+      "halloween_charm_bag_convertible",
+      "halloween_pillowcase_convertible",
+      "spooky_shuffle_pack_convertible",
+      "spooky_skin_pack_2_convertible"
+    ],
+    "event": "halloween",
+    "year": 2014,
+    "hint": "Hunters bought this with real money from 14 October 2014, during the Halloween event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Halloween"
+  },
+  {
+    "items": [
+      "2015_halloween_skin_pack_convertible",
+      "bigger_shuffle_pack_convertible"
+    ],
+    "event": "halloween",
+    "year": 2015,
+    "hint": "Hunters bought this with real money from 21 October 2015, during the Halloween event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Halloween"
+  },
+  {
+    "items": [
+      "2016_halloween_skin_pack_convertible",
+      "battery_gift_box_convertible",
+      "flashlight_treasure_kit_convertible",
+      "spooky_shuffle_ticket_box_convertible"
+    ],
+    "event": "halloween",
+    "year": 2016,
+    "hint": "Hunters bought this with real money from 13 October 2016, during the Halloween event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Halloween"
+  },
+  {
+    "items": [
+      "2017_halloween_skin_pack_convertible",
+      "hween_gift_basket_2017_convertible",
+      "hween_supply_kit_2017_convertible"
+    ],
+    "event": "halloween",
+    "year": 2017,
+    "hint": "Hunters bought this with real money from 17 October 2017, during the Halloween event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Halloween"
+  },
+  {
+    "items": [
+      "ethereal_treasure_hunting_kit_convertible",
+      "large_spooky_convertible"
+    ],
+    "event": "halloween",
+    "year": 2018,
+    "hint": "Hunters bought this with real money from 17 October 2018, during the Halloween event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Halloween"
+  },
+  {
+    "items": [
+      "spooky_reward_box_convertible"
+    ],
+    "event": "halloween",
+    "year": 2019,
+    "hint": "Hunters bought this with real money from 22 October 2019, during the Halloween event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Halloween"
+  },
+  {
+    "items": [
+      "gloomy_gift_basket_convertible",
+      "brewers_apprentice_kit_convertible"
+    ],
+    "event": "halloween",
+    "year": 2021,
+    "hint": "Hunters bought this with real money from 13 October 2021, during the Halloween event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Halloween"
+  },
+  {
+    "items": [
+      "alchemist_supply_box_convertible",
+      "apothecary_supply_kit_convertible",
+      "insidious_gift_basket_convertible"
+    ],
+    "event": "halloween",
+    "year": 2022,
+    "hint": "Hunters bought this with real money from 13 October 2022, during the Halloween event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Halloween"
+  },
+  {
+    "items": [
+      "festive_gfit_basket",
+      "massive_festive_basket_convertible"
+    ],
+    "event": "great_winter_hunt",
+    "year": 2010,
+    "hint": "Hunters bought this with real money from 24 November 2010, during the Great Winter Hunt.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Great_Winter_Hunt"
+  },
+  {
+    "items": [
+      "festive_feta_gift_basket_convertible",
+      "winter_survival_kit_convertible"
+    ],
+    "event": "great_winter_hunt",
+    "year": 2011,
+    "hint": "Hunters bought this with real money from 7 December 2011, during the Great Winter Hunt.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Great_Winter_Hunt"
+  },
+  {
+    "items": [
+      "festive_tournament_kit_convertible"
+    ],
+    "event": "great_winter_hunt",
+    "year": 2011,
+    "hint": "Hunters bought this with real money from 28 December 2011, during the Great Winter Hunt.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Great_Winter_Hunt"
+  },
+  {
+    "items": [
+      "new_years_party_ball_convertible"
+    ],
+    "event": "new_year",
+    "year": 2013,
+    "hint": "Hunters bought this with real money from 28 December 2012, for the 2013 New Year’s celebration.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Great_Winter_Hunt"
+  },
+  {
+    "items": [
+      "bucket_of_bocconini_convertible",
+      "festive_bundle_convertible",
+      "fort_builder_lunchbox_convertible",
+      "fort_construction_kit_convertible",
+      "super_festive_bundle_convertible",
+      "ultimate_festive_bundle_convertible"
+    ],
+    "event": "great_winter_hunt",
+    "year": 2013,
+    "hint": "Hunters bought this with real money from 10 December 2013, during the Great Winter Hunt.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Great_Winter_Hunt"
+  },
+  {
+    "items": [
+      "2014_party_pack_convertible"
+    ],
+    "event": "new_year",
+    "year": 2014,
+    "hint": "Hunters bought this with real money from 30 December 2013, for the 2014 New Year’s celebration.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Great_Winter_Hunt"
+  },
+  {
+    "items": [
+      "festive_skin_pack_2_convertible",
+      "ice_fortress_hobbyist_case_convertible",
+      "ice_fortress_journeyman_crate_convertible",
+      "ice_fortress_starter_kit_convertible",
+      "ice_fortress_pro_pack_convertible",
+      "winter_hoarder_charm_kit_convertible"
+    ],
+    "event": "great_winter_hunt",
+    "year": 2014,
+    "hint": "Hunters bought this with real money from 9 December 2014, during the Great Winter Hunt.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Great_Winter_Hunt"
+  },
+  {
+    "items": [
+      "winter_builder_charm_kit_convertible"
+    ],
+    "event": "great_winter_hunt",
+    "year": 2014,
+    "hint": "Hunters bought this with real money from 15 December 2014, during the Great Winter Hunt.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Great_Winter_Hunt"
+  },
+  {
+    "items": [
+      "winter_miser_charm_kit_convertible"
+    ],
+    "event": "great_winter_hunt",
+    "year": 2014,
+    "hint": "Hunters bought this with real money from 22 December 2014, during the Great Winter Hunt.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Great_Winter_Hunt"
+  },
+  {
+    "items": [
+      "2015_party_pack_convertible"
+    ],
+    "event": "new_year",
+    "year": 2015,
+    "hint": "Hunters bought this with real money from 30 December 2014, for the 2015 New Year’s celebration.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Great_Winter_Hunt"
+  },
+  {
+    "items": [
+      "asiago_gift_basket_convertible",
+      "festive_skin_pack_2015_convertible",
+      "tobogganer_big_box_convertible",
+      "ultimate_festive_kit_convertible"
+    ],
+    "event": "great_winter_hunt",
+    "year": 2015,
+    "hint": "Hunters bought this with real money from 15 December 2015, during the Great Winter Hunt.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Great_Winter_Hunt"
+  },
+  {
+    "items": [
+      "2016_party_pack_convertible"
+    ],
+    "event": "new_year",
+    "year": 2016,
+    "hint": "Hunters bought this with real money from 29 December 2015, for the 2016 New Year’s celebration.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Great_Winter_Hunt"
+  },
+  {
+    "items": [
+      "festive_sb_supply_pack",
+      "festive_skin_pack_2016_convertible",
+      "gwh_gift_basket_convertible",
+      "gwh_supply_kit_convertible",
+      "large_gwh_supply_kit_convertible"
+    ],
+    "event": "great_winter_hunt",
+    "year": 2016,
+    "hint": "Hunters bought this with real money from 13 December 2016, during the Great Winter Hunt.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Great_Winter_Hunt"
+  },
+  {
+    "items": [
+      "2017_party_pack_convertible"
+    ],
+    "event": "new_year",
+    "year": 2017,
+    "hint": "Hunters bought this with real money from 29 December 2016, for the 2017 New Year’s celebration.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Great_Winter_Hunt"
+  },
+  {
+    "items": [
+      "festive_skin_pack_2017_convertible",
+      "snow_golem_gift_basket_convertible",
+      "snow_golem_supply_box_convertible",
+      "snow_golem_supply_kit_convertible",
+      "snow_golem_treasure_hunting_kit_convertible"
+    ],
+    "event": "great_winter_hunt",
+    "year": 2017,
+    "hint": "Hunters bought this with real money from 12 December 2017, during the Great Winter Hunt.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Great_Winter_Hunt"
+  },
+  {
+    "items": [
+      "2018_party_pack_convertible",
+      "golem_builder_party_pack_convertible"
+    ],
+    "event": "new_year",
+    "year": 2018,
+    "hint": "Hunters bought this with real money from 28 December 2017, for the 2018 New Year’s celebration.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Great_Winter_Hunt"
+  },
+  {
+    "items": [
+      "gwh_2018_gift_basket_convertible",
+      "gwh_2018_large_supply_kit_convertible",
+      "gwh_2018_supply_kit_convertible",
+      "gwh_2018_treasure_hunting_kit_convertible"
+    ],
+    "event": "great_winter_hunt",
+    "year": 2018,
+    "hint": "Hunters bought this with real money from 11 December 2018, during the Great Winter Hunt.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Great_Winter_Hunt"
+  },
+  {
+    "items": [
+      "large_winter_supply_kit_convertible"
+    ],
+    "event": "great_winter_hunt",
+    "year": 2019,
+    "hint": "Hunters bought this with real money from 10 December 2019, during the Great Winter Hunt.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Great_Winter_Hunt"
+  },
+  {
+    "items": [
+      "glazed_gift_basket_convertible",
+      "glazed_snow_golem_supply_box_convertible",
+      "glazed_snow_golem_supply_kit_convertible"
+    ],
+    "event": "great_winter_hunt",
+    "year": 2020,
+    "hint": "Hunters bought this with real money from 8 December 2020, during the Great Winter Hunt.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Great_Winter_Hunt"
+  },
+  {
+    "items": [
+      "airship_supply_kit_convertible",
+      "dirigible_kit_convertible"
+    ],
+    "event": "ronza",
+    "year": 2014,
+    "hint": "Hunters bought this with real money from 13 May 2014, during Ronza’s visit.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Ronza"
+  },
+  {
+    "items": [
+      "ronza_rift_supply_crate_convertible",
+      "ronza_diving_supply_crate_convertible",
+      "ronza_fungal_supply_crate_convertible",
+      "ronza_gauntlet_supply_crate_convertible",
+      "ronza_labyrinth_supply_crate_convertible",
+      "ronza_living_garden_supply_crate_convertible",
+      "ronza_tribal_supply_crate_convertible"
+    ],
+    "event": "ronza",
+    "year": 2016,
+    "hint": "Hunters bought this with real money from 28 June 2016, during Ronza’s visit.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Ronza"
+  },
+  {
+    "items": [
+      "ronza_rift_supply_crate_2017_convertible"
+    ],
+    "event": "ronza",
+    "year": 2017,
+    "hint": "Hunters bought this with real money from 25 July 2017, during Ronza’s visit.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Ronza"
+  },
+  {
+    "items": [
+      "ronza_fort_rox_supply_crate_convertible",
+      "ronza_moussu_picchu_supply_crate_convertible",
+      "ronza_queso_canyon_supply_crate_convertible"
+    ],
+    "event": "ronza",
+    "year": 2018,
+    "hint": "Hunters bought this with real money from 24 July 2018, during Ronza’s visit.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Ronza"
+  },
+  {
+    "items": [
+      "ronza_rift_supply_crate_2020_convertible"
+    ],
+    "event": "ronza",
+    "year": 2020,
+    "hint": "Hunters bought this with real money from 18 August 2020, during Ronza’s visit.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Ronza"
+  },
+  {
+    "items": [
+      "ronza_floating_islands_supply_ship_convertible",
+      "rift_dirigible_kit_convertible"
+    ],
+    "event": "ronza",
+    "year": 2021,
+    "hint": "Hunters bought this with real money from 27 July 2021, during Ronza’s visit.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Ronza"
+  },
+  {
+    "items": [
+      "ronza_beanstalk_supply_ship_convertible"
+    ],
+    "event": "ronza",
+    "year": 2023,
+    "hint": "Hunters bought this with real money from 4 July 2023, during Ronza’s visit.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Ronza"
+  },
+  {
+    "items": [
+      "ronza_school_of_sorcery_supply_ship_convertible"
+    ],
+    "event": "ronza",
+    "year": 2024,
+    "hint": "Hunters bought this with real money from 24 July 2024, during Ronza’s visit.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Ronza"
+  },
+  {
+    "items": [
+      "ronza_draconic_depths_supply_ship_convertible"
+    ],
+    "event": "ronza",
+    "year": 2025,
+    "hint": "Hunters bought this with real money from 2 July 2025, during Ronza’s visit.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Ronza"
+  },
+  {
+    "items": [
+      "ronza_folklore_finale_supply_ship_convertible"
+    ],
+    "event": "ronza",
+    "year": 2026,
+    "hint": "Hunters bought this with real money from 16 June 2026, during Ronza’s visit.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Gift_Baskets#Ronza"
+  },
+  {
+    "items": [
+      "pumpkin_basket_convertible"
+    ],
+    "event": "halloween",
+    "year": 2010,
+    "hint": "Hunters sent this basket to friends as a gift during the 2010 Halloween event, and the Zombot Unipire Mouse in the Haunted Terrortories dropped it.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Pumpkin_Treat_Basket"
+  },
+  {
+    "items": [
+      "2011_pumpkin_treat_basket_convertible"
+    ],
+    "event": "halloween",
+    "year": 2011,
+    "hint": "Hunters sent this basket to friends as a gift during the 2011 Halloween event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Pumpkin_Treat_Basket"
+  },
+  {
+    "items": [
+      "2012_pumpkin_treat_basket_convertible"
+    ],
+    "event": "halloween",
+    "year": 2012,
+    "hint": "Hunters sent this basket to friends as a gift during the 2012 Halloween event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Pumpkin_Treat_Basket"
+  },
+  {
+    "items": [
+      "2013_pumpkin_treat_basket_convertible"
+    ],
+    "event": "halloween",
+    "year": 2013,
+    "hint": "Hunters sent this basket to friends as a gift during the 2013 Halloween event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Pumpkin_Treat_Basket"
+  },
+  {
+    "items": [
+      "2014_pumpkin_treat_basket_convertible"
+    ],
+    "event": "halloween",
+    "year": 2014,
+    "hint": "Hunters sent this basket to friends as a gift during the 2014 Halloween event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Pumpkin_Treat_Basket"
+  },
+  {
+    "items": [
+      "pumpkin_treat_basket_convertible"
+    ],
+    "event": "halloween",
+    "year": 2015,
+    "hint": "Hunters sent this basket to friends as a gift during the 2015 Halloween event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Pumpkin_Treat_Basket"
+  },
+  {
+    "items": [
+      "2016_pumpkin_treat_basket_convertible"
+    ],
+    "event": "halloween",
+    "year": 2016,
+    "hint": "Hunters sent this basket to friends as a gift during the 2016 Halloween event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Pumpkin_Treat_Basket"
+  },
+  {
+    "items": [
+      "deco_multicannon_trap_skin",
+      "chrome_disco_boulder_skin",
+      "chrome_circulet_countdown_celebration_skin"
+    ],
+    "event": "new_year",
+    "year": 2027,
+    "hint": "This skin came out on 29 December 2026, with the New Year’s update to the Great Winter Hunt.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Great_Winter_Hunt_2026"
+  },
+  {
+    "items": [
+      "gilded_legendary_jewelbot_skin",
+      "gilded_dragon_devastator_cannon_skin",
+      "gilded_claw_machine_skin",
+      "gilded_chrome_slumbering_boulder_skin"
+    ],
+    "year": 2026,
+    "hint": "This skin came out on 17 November 2026, during the Treasure Map Mega Party.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Treasure_Map_Mega_Party"
+  },
+  {
+    "items": [
+      "totally_normal_pumpkin_patch_skin",
+      "infinite_dark_hunger_skin",
+      "clawing_bones_skin",
+      "chrome_legendary_headless_horsebot_skin",
+      "boiling_cauldron_2026_trap_skin"
+    ],
+    "event": "halloween",
+    "year": 2026,
+    "hint": "Hunters bought this skin with real money when it came out on 13 October 2026, during the Halloween event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Halloween_2026"
+  },
+  {
+    "items": [
+      "regal_claw_machine_skin",
+      "regal_chrome_kingbot_skin",
+      "regal_ball_and_chain_skin"
+    ],
+    "event": "kings_giveaway",
+    "year": 2026,
+    "hint": "Hunters bought this skin with real money when it came out on 18 August 2026, during the King’s Giveaway.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/King%27s_Giveaway_%282026%29"
+  },
+  {
+    "items": [
+      "rainbow_diamond_dice_set_skin",
+      "howl_floating_fortress_skin",
+      "colossal_cosmic_space_turtle_skin",
+      "chrome_legendary_captainbot_skin"
+    ],
+    "event": "ronza",
+    "year": 2026,
+    "hint": "This skin came out on 16 June 2026, during Ronza’s visit.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Ronza%27s_Traveling_Shoppe_2026"
+  },
+  {
+    "items": [
+      "egg_hunt_devastator_picnic_skin",
+      "chrome_slumbering_bunny_skin",
+      "chrome_circlet_of_spring_skin",
+      "bird_cage_skin"
+    ],
+    "event": "spring_egg_hunt",
+    "year": 2026,
+    "hint": "This skin came out on 24 March 2026, during the Spring Egg Hunt.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Spring_Egg_Hunt_2026"
+  },
+  {
+    "items": [
+      "rainbow_balloon_bouquet_skin",
+      "massive_mecha_birthday_bash_trap_skin",
+      "birthday_stinger_trap_skin",
+      "birthday_chrome_squeaky_boulder_skin"
+    ],
+    "event": "birthday",
+    "year": 2026,
+    "hint": "This skin came out on 3 March 2026, during MouseHunt’s birthday event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/The_SUPER_brie%2B_Factory_2026"
+  },
+  {
+    "items": [
+      "massive_mystic_dragon_turtle_skin",
+      "legendary_kingbot_lny_horse_skin",
+      "gift_horse_stinger_skin"
+    ],
+    "event": "lunar_new_year",
+    "year": 2026,
+    "hint": "Hunters bought this skin with real money when it came out on 11 February 2026, during the Lunar New Year festival.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Lunar_New_Year_2026"
+  },
+  {
+    "items": [
+      "massive_mecha_snapping_pumpkin_trap_skin",
+      "haunted_carriage_ride_trap_skin",
+      "chrome_slumbering_plague_doctor_trap_skin",
+      "boneyard_blaster_multicannon_trap_skin",
+      "bionic_bat_cave_trap_skin"
+    ],
+    "event": "halloween",
+    "year": 2025,
+    "hint": "This skin came out on 14 October 2025, during the Halloween event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Halloween_2025"
+  },
+  {
+    "items": [
+      "polygon_chrome_shark_skin"
+    ],
+    "event": "ronza",
+    "year": 2025,
+    "hint": "This skin came out on 2 July 2025, during Ronza’s visit.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Chrome_Polygon_School_of_Sharks_Trap_Skin"
+  },
+  {
+    "items": [
+      "forged_alloy_devastator_dragon_cannon_skin"
+    ],
+    "event": "ronza",
+    "year": 2025,
+    "hint": "This skin came out on 2 July 2025, during Ronza’s visit.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Forged_Alloy_Devastator_Dragon_Cannon_Trap_Skin"
+  },
+  {
+    "items": [
+      "chrome_jungle_cannon_trap_skin"
+    ],
+    "event": "ronza",
+    "year": 2025,
+    "hint": "This skin came out on 2 July 2025, during Ronza’s visit.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Chrome_Jungle_Cannon_Trap_Skin"
+  },
+  {
+    "items": [
+      "black_knight_boulder_trap_skin"
+    ],
+    "event": "ronza",
+    "year": 2025,
+    "hint": "This skin came out on 2 July 2025, during Ronza’s visit.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Chrome_Black_Knight_Boulder_Skin"
+  },
+  {
+    "items": [
+      "regal_vault_procession_trap_skin",
+      "regal_slumbering_boulder_trap_skin",
+      "regal_princebot_trap_skin",
+      "chrome_regal_thinking_tree_trap_skin"
+    ],
+    "event": "kings_giveaway",
+    "year": 2025,
+    "hint": "This skin came out on 6 May 2025, during the King’s Giveaway.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/King%27s_Giveaway_%282025%29"
+  },
+  {
+    "items": [
+      "slumbering_bunny_skin",
+      "fount_of_fluff_skin",
+      "eggstravagant_kingbot_skin",
+      "chrome_floral_dragon_cannon_skin"
+    ],
+    "event": "spring_egg_hunt",
+    "year": 2025,
+    "hint": "This skin came out on 1 April 2025, during the Spring Egg Hunt.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Spring_Egg_Hunt_2025"
+  },
+  {
+    "items": [
+      "snake_firework_launcher_skin"
+    ],
+    "event": "lunar_new_year",
+    "year": 2025,
+    "hint": "This skin came out on 29 January 2025, during the Lunar New Year festival.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Lunar_New_Year_2025"
+  },
+  {
+    "items": [
+      "antique_chrome_kraken_skin"
+    ],
+    "year": 2024,
+    "hint": "Hunters bought this skin with real money when it came out on 22 November 2024.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Treasure_Map_Mega_Party"
+  },
+  {
+    "items": [
+      "reaper_droid_archmagus_skin",
+      "dragonsnare_gourd_launcher_skin",
+      "chrome_unchained_obliterator_skin",
+      "chrome_pursuing_ghost_skin",
+      "chrome_ghastly_scrap_cannon_skin"
+    ],
+    "event": "halloween",
+    "year": 2024,
+    "hint": "This skin came out on 17 October 2024, during the Halloween event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Halloween_2024"
+  },
+  {
+    "items": [
+      "timesplit_sand_castle_skin",
+      "surfboard_infinite_dark_magic_mirror_skin",
+      "chrome_playful_narwhal_skin",
+      "chrome_driftwood_sports_cannon_skin",
+      "chrome_circlet_of_the_seas_skin"
+    ],
+    "event": "ronza",
+    "year": 2024,
+    "hint": "This skin came out on 24 July 2024, during Ronza’s visit.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Ronza%27s_Traveling_Shoppe_2024"
+  },
+  {
+    "items": [
+      "regal_legendary_kingbot_skin",
+      "regal_infinite_dark_magic_mirror_skin",
+      "regal_chrome_floating_arcane_upgraded_skin"
+    ],
+    "event": "kings_giveaway",
+    "year": 2024,
+    "hint": "This skin came out on 18 June 2024, during the King’s Giveaway.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/King%27s_Giveaway_%282024%29"
+  },
+  {
+    "items": [
+      "slumbering_flower_skin",
+      "infinite_dark_magic_chocolate_skin",
+      "egg_tome_of_the_minds_eye_skin"
+    ],
+    "event": "spring_egg_hunt",
+    "year": 2024,
+    "hint": "This skin came out on 19 March 2024, during the Spring Egg Hunt.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Spring_Egg_Hunt_2024"
+  },
+  {
+    "items": [
+      "lny_dragon_slayer_cannon_skin"
+    ],
+    "event": "lunar_new_year",
+    "year": 2024,
+    "hint": "This skin came out on 6 February 2024, during the Lunar New Year festival.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Lunar_New_Year_2024"
+  },
+  {
+    "items": [
+      "halloween_king_bot_skin",
+      "halloween_chrome_thought_obliterator_skin",
+      "draculoid_dark_magic_mirror_skin",
+      "chrome_celestial_creator_skin"
+    ],
+    "event": "halloween",
+    "year": 2023,
+    "hint": "This skin came out on 11 October 2023, during the Halloween event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Halloween_2023"
+  },
+  {
+    "items": [
+      "princessbot_princebot_skin",
+      "dnd_dark_magic_mirror_skin",
+      "cosmic_kingbot_trap_skin",
+      "cloud_covered_floating_law_upgraded_skin",
+      "chrome_bee_floating_arcane_upgraded_skin"
+    ],
+    "event": "ronza",
+    "year": 2023,
+    "hint": "This skin came out on 4 July 2023, during Ronza’s visit.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Ronza%27s_Traveling_Shoppe_2023"
+  },
+  {
+    "items": [
+      "chrome_gold_foil_thought_obliterator_skin",
+      "chrome_fluffle_of_bunnies_skin"
+    ],
+    "event": "spring_egg_hunt",
+    "year": 2023,
+    "hint": "This skin came out on 28 March 2023, during the Spring Egg Hunt.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Spring_Egg_Hunt_2023"
+  },
+  {
+    "items": [
+      "spectral_floating_tactical_upgraded_skin",
+      "spectral_floating_tactical_skin",
+      "horrifying_charming_princebot_skin"
+    ],
+    "event": "halloween",
+    "year": 2022,
+    "hint": "This skin came out on 12 October 2022, during the Halloween event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Halloween_2022"
+  },
+  {
+    "items": [
+      "thoughtfully_enraged_rhinobot_skin",
+      "super_safe_drencher_steam_laser_mk_iii_skin",
+      "slumbering_baker_trap_skin",
+      "peony_ember_prison_core_trap_skin",
+      "chrome_celestial_dissonance_tree_skin"
+    ],
+    "event": "ronza",
+    "year": 2022,
+    "hint": "This skin came out on 25 May 2022, during Ronza’s visit.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Ronza%27s_Traveling_Shoppe_2022"
+  },
+  {
+    "items": [
+      "spring_hunt_stinger_skin",
+      "spring_hunt_draconic_cannon_skin"
+    ],
+    "event": "spring_egg_hunt",
+    "year": 2022,
+    "hint": "This skin came out on 29 March 2022, during the Spring Egg Hunt.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Spring_Egg_Hunt_2022"
+  },
+  {
+    "items": [
+      "jade_tiger_chrome_sphynx_skin"
+    ],
+    "event": "lunar_new_year",
+    "year": 2022,
+    "hint": "This skin came out on 31 January 2022, during the Lunar New Year festival.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Lunar_New_Year_2022"
+  },
+  {
+    "items": [
+      "soul_piercer_skin"
+    ],
+    "event": "halloween",
+    "year": 2021,
+    "hint": "This skin came out on 13 October 2021, during the Halloween event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Soul_Piercer_Trap_Skin"
+  },
+  {
+    "items": [
+      "explosive_pumpkin_core_skin"
+    ],
+    "event": "halloween",
+    "year": 2021,
+    "hint": "This skin came out on 13 October 2021, during the Halloween event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Explosive_Pumpkin_Core_Trap_Skin"
+  },
+  {
+    "items": [
+      "costume_party_of_sharks_skin"
+    ],
+    "event": "halloween",
+    "year": 2021,
+    "hint": "This skin came out on 13 October 2021, during the Halloween event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Costume_Party_of_Sharks_Trap_Skin"
+  },
+  {
+    "items": [
+      "spring_bunny_geyser_physical_skin",
+      "chrome_spring_hunt_celestial_dissonance_skin",
+      "chocolate_geyser_hydro_trap_skin"
+    ],
+    "event": "spring_egg_hunt",
+    "year": 2021,
+    "hint": "This skin came out on 30 March 2021, during the Spring Egg Hunt.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Spring_Egg_Hunt_2021"
+  },
+  {
+    "items": [
+      "raging_ox_slumbering_boulder_skin"
+    ],
+    "event": "lunar_new_year",
+    "year": 2021,
+    "hint": "This skin came out on 9 February 2021, during the Lunar New Year festival.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Lunar_New_Year_2021"
+  },
+  {
+    "items": [
+      "pumpkin_patch_thrasher_smoldering_sentinel_skin",
+      "bat_cave_geyser_hydro_skin"
+    ],
+    "event": "halloween",
+    "year": 2020,
+    "hint": "This skin came out on 14 October 2020, during the Halloween event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/The_Grand_Ghostship_Returns%21"
+  },
+  {
+    "items": [
+      "spring_hunt_chrome_monstrobot_skin"
+    ],
+    "event": "spring_egg_hunt",
+    "year": 2020,
+    "hint": "This skin came out on 8 April 2020, during the Spring Egg Hunt.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Spring_Egg_Hunt_2020"
+  },
+  {
+    "items": [
+      "lny_rat_geyser_physical_skin"
+    ],
+    "event": "lunar_new_year",
+    "year": 2020,
+    "hint": "This skin came out on 14 January 2020, during the Lunar New Year festival.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Lunar_New_Year_2020"
+  },
+  {
+    "items": [
+      "terrifying_timesplit_dissonance_skin"
+    ],
+    "event": "halloween",
+    "year": 2019,
+    "hint": "This skin came out on 22 October 2019, during the Halloween event.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Spooky_Schnooner%27s_Revenge"
+  },
+  {
+    "items": [
+      "spring_sentinel_skin",
+      "spring_mynorca_skin",
+      "spring_chrome_storm_wrought_ballista_skin"
+    ],
+    "event": "spring_egg_hunt",
+    "year": 2019,
+    "hint": "This skin came out on 9 April 2019, during the Spring Egg Hunt.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Spring_Egg_Hunt_2019"
+  },
+  {
+    "items": [
+      "valentine_school_of_sharks_skin"
+    ],
+    "event": "valentines",
+    "year": 2019,
+    "hint": "This skin came out on 13 February 2019, for Valentine’s Day.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Lunar_New_Year_2019"
+  },
+  {
+    "items": [
+      "lny_pig_chrome_temporal_turbine_skin"
+    ],
+    "event": "lunar_new_year",
+    "year": 2019,
+    "hint": "This skin came out on 5 February 2019, during the Lunar New Year festival.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Lunar_New_Year_2019"
+  },
+  {
+    "items": [
+      "spring_hunt_temporal_dissonance_skin"
+    ],
+    "event": "spring_egg_hunt",
+    "year": 2018,
+    "hint": "This skin came out on 27 March 2018, during the Spring Egg Hunt.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Spring_Egg_Hunt"
+  },
+  {
+    "items": [
+      "valentine_prison_core_skin"
+    ],
+    "event": "lunar_new_year",
+    "year": 2018,
+    "hint": "This skin came out on 14 February 2018, during the Lunar New Year festival.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Lunar_New_Year_2018"
+  },
+  {
+    "items": [
+      "mandarin_infinite_labyrinth_skin"
+    ],
+    "event": "lunar_new_year",
+    "year": 2018,
+    "hint": "This skin came out on 6 February 2018, during the Lunar New Year festival.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Lunar_New_Year_2018"
+  },
+  {
+    "items": [
+      "rooster_droid_archmagus_skin"
+    ],
+    "event": "lunar_new_year",
+    "year": 2017,
+    "hint": "This skin came out on 26 January 2017, during the Lunar New Year festival.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Year_of_the_Rooster"
+  },
+  {
+    "items": [
+      "puzzlebox_infinite_labyrinth_skin"
+    ],
+    "year": 2016,
+    "hint": "District leaders in Zokor dropped this skin while the A-MAZE-ing Aura was active, during the Labyrinth Puzzle Box Event from 16 February 2016.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Labyrinth_Puzzle_Box_Event"
+  },
+  {
+    "items": [
+      "monkey_multi_crystal_laser_skin",
+      "monkey_endless_labyrinth_skin"
+    ],
+    "event": "lunar_new_year",
+    "year": 2016,
+    "hint": "This skin came out on 2 February 2016, during the Lunar New Year festival.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Calamity_Carl%27s_Cozy_Cruise_%282016%29"
+  },
+  {
+    "items": [
+      "ram_shrine_crystal_laser_skin",
+      "focused_ram_eye_laser_skin"
+    ],
+    "event": "lunar_new_year",
+    "year": 2015,
+    "hint": "This skin came out on 17 February 2015, during the Lunar New Year festival.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Year_of_the_Sheep_Festival"
+  },
+  {
+    "items": [
+      "spring_arcanum_skin",
+      "egg_basket_dimensional_chest_skin"
+    ],
+    "event": "spring_egg_hunt",
+    "year": 2014,
+    "hint": "This skin came out on 15 April 2014, during the Spring Egg Hunt.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Spring_Egg_Hunt_2014"
+  },
+  {
+    "items": [
+      "horsehead_acronym_skin"
+    ],
+    "event": "lunar_new_year",
+    "year": 2014,
+    "hint": "This skin came out on 30 January 2014, during the Lunar New Year festival.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Year_of_the_Horse_Festival"
+  },
+  {
+    "items": [
+      "haunted_arcanum_skin"
+    ],
+    "event": "halloween",
+    "year": 2013,
+    "hint": "Mice in the Haunted Terrortories dropped this skin during the Halloween event from 17 October 2013.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Halloween_2013"
+  },
+  {
+    "items": [
+      "dragonbreath_acronym_skin"
+    ],
+    "event": "lunar_new_year",
+    "year": 2012,
+    "hint": "This skin came out on 23 January 2012, during the Lunar New Year festival.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Year_of_the_Dragon_Festival"
   }
 ]

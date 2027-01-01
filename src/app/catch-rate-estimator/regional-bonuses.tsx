@@ -1,7 +1,7 @@
 import { PRESTIGE_BASES } from '@/lib/catch-rate/special';
 import { BONUSES } from '@/lib/catch-rate/bonuses';
 import type { Setup } from '@/lib/catch-rate/engine';
-import { BONUS_LIMITS, EMPTY_SETUP, EXTRA_LIMITS } from '@/lib/catch-rate/options';
+import { BONUS_LIMITS, EMPTY_SETUP, EXTRA_LIMITS } from '@/lib/hunt-setup/options';
 import { Bonuses } from './bonuses';
 import { NumberField } from './fields';
 

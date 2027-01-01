@@ -1,21 +1,24 @@
 'use client';
 
-import { replaceQuery } from '@/lib/replace-query';
+import { useDirectoryFilters } from '@/lib/use-directory-filters';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ItemPicker } from '@/components/item-picker';
 import { SearchField } from '@/components/field-guide/search-field';
 import { SectionHeading } from '@/components/section-heading';
-import { ToolCard } from '@/components/tool-card';
+import { LocationCard } from '@/components/location-card';
+import type { Rank } from '@/lib/location-access';
 import { Link } from '@/components/site-link';
 import { locationImageUrl } from '@/lib/image-urls';
 import { compactSearchText, hasSearchWords, searchWords } from '@/lib/normalize-search-text';
 import { formatCount } from '@/utils';
 import styles from '@/components/field-guide/directory.module.css';
 
-type Area = { id: string; name: string; mice: string[]; drops: string[] };
-type Region = { id: string; name: string; locations: Area[] };
+/** `image` is for event areas, whose pictures are kept apart from the regular locations'. */
+type Area = { id: string; name: string; mice: string[]; drops: string[]; image?: string; rank?: Rank };
+/** `href` is for a group that isn't a region, such as the event areas. */
+type Region = { id: string; name: string; locations: Area[]; href?: string };
 
 /** The region a link asks for, or all regions when the link names one that isn't here. */
 export function knownRegion(regions: { id: string }[], id: string | null): string {
@@ -49,42 +52,13 @@ export function locationResult(area: Area, region: string, words: string[]) {
  */
 export function LocationDirectoryFromUrl({ regions }: { regions: Region[] }) {
   const params = useSearchParams();
-  return <LocationDirectory regions={regions} search={params.toString()} syncUrl />;
+  return <LocationDirectory regions={regions} search={params.toString()} />;
 }
 
-export function LocationDirectory({
-  regions,
-  search = '',
-  syncUrl = false,
-}: {
-  regions: Region[];
-  /** The address's query string. Empty for the prerendered view. */
-  search?: string;
-  /** Off for the prerendered view, which mustn't rewrite an address it couldn't read. */
-  syncUrl?: boolean;
-}) {
+export function LocationDirectory({ regions, search }: { regions: Region[]; search?: string }) {
   const searchRef = useRef<HTMLInputElement>(null);
-  const initial = new URLSearchParams(search);
-  const [text, setText] = useState(initial.get('q') ?? '');
-  const [region, setRegion] = useState(() => knownRegion(regions, initial.get('region')));
-  // replaceState feeds back into useSearchParams, so remember what was written to tell it apart from a navigation.
-  const written = useRef(search);
-  useEffect(() => {
-    if (!syncUrl) return;
-    const params = new URLSearchParams(window.location.search);
-    if (text.trim()) params.set('q', text.trim());
-    else params.delete('q');
-    if (region) params.set('region', region);
-    else params.delete('region');
-    written.current = params.toString();
-    replaceQuery(written.current);
-  }, [text, region, syncUrl]);
-  useEffect(() => {
-    if (search === written.current) return;
-    const next = new URLSearchParams(search);
-    setText(next.get('q') ?? '');
-    setRegion(knownRegion(regions, next.get('region')));
-  }, [search, regions]);
+  const selected = knownRegion(regions, new URLSearchParams(search).get('region'));
+  const { query: text, filter: region, change } = useDirectoryFilters(search, 'region', selected);
   const words = searchWords(text);
   const filtering = Boolean(words.length || region);
   const found = regions
@@ -92,15 +66,14 @@ export function LocationDirectory({
       ...r,
       locations: r.locations.flatMap((area) => {
         const match = locationResult(area, r.name, words);
-        return match ? [{ id: area.id, name: area.name, ...match }] : [];
+        return match ? [{ ...area, ...match }] : [];
       }),
     }))
     .filter((r) => r.locations.length);
   const groups = region ? found.filter((r) => region === r.id) : found;
   const count = groups.reduce((total, r) => total + r.locations.length, 0);
   function clear() {
-    setText('');
-    setRegion('');
+    change('', '');
     searchRef.current?.focus();
   }
   return (
@@ -112,7 +85,7 @@ export function LocationDirectory({
           aria-label="Find a location, mouse, or drop"
           placeholder="Location, mouse, or drop…"
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => change(e.target.value, region)}
         />
 
         <div className={styles.region}>
@@ -120,32 +93,30 @@ export function LocationDirectory({
             label="Filter by region"
             hideLabel
             value={region}
-            onChange={setRegion}
+            onChange={(value) => change(text, value)}
             placeholder="All regions"
             clearable
             clearLabel="All regions"
             options={regions.map(({ id, name, locations }) => ({
               value: id,
               name,
-              image: locations.length ? locationImageUrl(locations[0].id) : undefined,
+              image: locations.length ? (locations[0].image ?? locationImageUrl(locations[0].id)) : undefined,
             }))}
           />
         </div>
       </div>
-      {/* The header already counts every location, so this only speaks up once a filter is on. */}
       <div className={filtering ? styles.summary + ' border-b border-(--line) pb-3' : undefined}>
         <p role="status">
           {!filtering
             ? ''
             : count
-              ? formatCount(count, 'location') + ' in ' + formatCount(groups.length, 'region')
+              ? formatCount(count, 'location')
               : found.length
                 ? 'No locations in this region match' + (text.trim() ? ` "${text.trim()}".` : '.')
                 : 'No locations match' + (text.trim() ? ` "${text.trim()}".` : '.')}
         </p>
         {filtering && !count && !found.length && text.trim() && (
           <p className="text-sm text-(--muted)">
-            Event areas aren’t listed here.{' '}
             <Link className="underline underline-offset-2" href={'/mice?q=' + encodeURIComponent(text.trim())}>
               Search mice for “{text.trim()}”
             </Link>
@@ -155,7 +126,7 @@ export function LocationDirectory({
           <button
             type="button"
             onClick={() => {
-              setRegion('');
+              change(text, '');
               searchRef.current?.focus();
             }}
           >
@@ -171,17 +142,18 @@ export function LocationDirectory({
       {groups.map((r) => (
         <section key={r.id} aria-labelledby={'region-' + r.id}>
           <SectionHeading id={'region-' + r.id}>
-            <Link className="hover:underline" href={`/regions/${r.id}`}>
+            <Link className="hover:underline" href={r.href ?? `/regions/${r.id}`}>
               {r.name}
             </Link>
           </SectionHeading>
           <ul className={styles.grid}>
             {r.locations.map((area) => (
               <li key={area.id}>
-                <ToolCard
+                <LocationCard
                   href={area.href}
-                  title={area.name}
-                  image={locationImageUrl(area.id)}
+                  name={area.name}
+                  rank={area.rank}
+                  image={area.image ?? locationImageUrl(area.id)}
                   description={area.description}
                 />
               </li>

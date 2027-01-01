@@ -7,7 +7,8 @@ import { getItemSources } from '@/lib/item-sources';
 import { POWER_TYPES, powerTypeLabel } from '@/lib/power-types';
 import { cleanDescription, formatNumber } from '@/utils';
 import { mouseImageUrl } from '@/lib/image-urls';
-import { bestAttractionRow, formatAttractionRate } from '@/lib/attraction';
+import { encounterRequirement } from './encounter';
+import { attractionEvidence, bestAttractionRow, formatAttractionRate } from '@/lib/attraction';
 
 /**
  * Titles and descriptions for the mouse and item pages.
@@ -29,12 +30,6 @@ function pageTitle(name: string, detail: string, short?: string) {
     if (suffix && (name + ': ' + suffix).length <= 48) return name + ': ' + suffix;
   }
   return name;
-}
-
-/** "a" or "an" for a number as it's read aloud: an 8%, an 11.3%, an 18%, a 1.8%. */
-function article(number: string): string {
-  const whole = number.replace(/[^\d.]/g, '').split('.')[0];
-  return whole.startsWith('8') || whole === '11' || whole === '18' ? 'an' : 'a';
 }
 
 function trim(text: string): string {
@@ -68,8 +63,9 @@ export function mouseSeo(mouse: Mouse, attraction: AttractionRow[]) {
   const best = bestAttractionRow(attraction);
   const minluck = bestMinluck(mouse);
 
+  const requirement = encounterRequirement(mouse.type);
   const where = best
-    ? `${mouse.name} has ${article(formatAttractionRate(best.rate))} ${formatAttractionRate(best.rate)} attraction rate in ${best.location}${best.stage ? ` (${best.stage})` : ''} with ${best.cheese}${best.charm ? ` and ${best.charm}` : ''}.`
+    ? `${requirement ? 'It' : mouse.name} accounts for ${formatAttractionRate(best.rate)} of attractions in ${best.location}${best.stage ? ` (${best.stage})` : ''} with ${best.cheese}${best.charm ? ` and ${best.charm}` : ''}.`
     : null;
 
   const luck = minluck ? `${powerTypeLabel(minluck.type)} minluck: ${formatNumber(minluck.value)}.` : null;
@@ -83,9 +79,14 @@ export function mouseSeo(mouse: Mouse, attraction: AttractionRow[]) {
   const fallback = cleanDescription(mouse.description ?? '');
 
   return {
-    title: pageTitle(mouse.name, best ? 'Minluck & Attraction Rates' : 'Minluck & Stats', 'Minluck'),
+    title: pageTitle(mouse.name, best ? 'minluck and attraction rates' : 'minluck and stats', 'minluck'),
     description:
-      sentences(where ?? (luck || worth ? mouse.name + '.' : null), luck, worth) ||
+      sentences(
+        requirement && mouse.name + '. ' + requirement,
+        where ?? (!requirement && (luck || worth) ? mouse.name + '.' : null),
+        luck,
+        worth,
+      ) ||
       trim(fallback) ||
       `${mouse.name} in MouseHunt.`,
   };
@@ -118,14 +119,14 @@ export function itemSeo(item: GameItem, { contents, drops }: { contents: Convert
       ? `Past ${entry.rank.name} adventure${entry.year ? ' from ' + entry.year : ''}.`
       : `Requires the rank of ${entry.rank.name} or higher.`;
     return {
-      title: pageTitle(name, 'Adventure'),
+      title: pageTitle(name, 'adventure'),
       description: trim(`${name}. ${text} Hunting locations include ${areas}.`),
     };
   }
   const achievement = titleAchievement(item);
   if (achievement)
     return {
-      title: pageTitle(name, 'Wisdom Required'),
+      title: pageTitle(name, 'wisdom required'),
       description: `Reach ${formatNumber(achievement.wisdom)} wisdom to earn the ${achievement.rank.name} title. Calculate how many hunts you need and see what this rank unlocks.`,
     };
   const fallback = cleanDescription(item.obtain_hint || item.description || '');
@@ -139,7 +140,7 @@ export function itemSeo(item: GameItem, { contents, drops }: { contents: Convert
   if (!source && !contents.length && !drops.length && !stats && smashedFrom.length) {
     const parent = smashedFrom[0];
     return {
-      title: pageTitle(name, 'How to Get It'),
+      title: pageTitle(name, 'how to get it'),
       description: sentences(
         `Use the Hunter’s Hammer on ${parent.name} to get ${formatNumber(parent.quantity)} × ${name}. Smashing consumes the original item.`,
       ),
@@ -159,7 +160,7 @@ export function itemSeo(item: GameItem, { contents, drops }: { contents: Convert
         : `${name} can contain ${top}.`;
 
     return {
-      title: pageTitle(name, "What's Inside & Drop Odds", 'Contents'),
+      title: pageTitle(name, "what's inside and drop odds", 'contents'),
       description: sentences(yields, source),
     };
   }
@@ -175,7 +176,7 @@ export function itemSeo(item: GameItem, { contents, drops }: { contents: Convert
     ].filter(Boolean);
 
     return {
-      title: pageTitle(name, stats.has_luck && stats.luck ? 'Power, Luck & Stats' : 'Power & Stats', 'Stats'),
+      title: pageTitle(name, stats.has_luck && stats.luck ? 'power, luck, and stats' : 'power and stats', 'stats'),
       description: sentences(
         `${name}: ${parts.join(', ')}.`,
         stats.has_cheese_effect && stats.cheese_effect ? `Cheese effect: ${stats.cheese_effect}.` : null,
@@ -188,9 +189,9 @@ export function itemSeo(item: GameItem, { contents, drops }: { contents: Convert
   const bestDrop = drops[0];
   if (bestDrop) {
     return {
-      title: pageTitle(name, 'Drop Rates & Locations', 'Drop Rates'),
+      title: pageTitle(name, 'drop rates and locations', 'drop rates'),
       description: sentences(
-        `${name} drops from ${bestDrop.mouse_name} in ${bestDrop.locations[0]}, at ${article(String(bestDrop.drop_likelihood))} ${bestDrop.drop_likelihood}% drop rate.`,
+        `${name} drops on ${bestDrop.drop_likelihood}% of recorded ${bestDrop.mouse_name} catches ${bestDrop.pooled ? 'across locations' : 'in ' + bestDrop.locations[0]}.`,
         drops.length > 1 ? `Dropped by ${formatNumber(drops.length)} mice.` : null,
       ),
     };
@@ -200,11 +201,11 @@ export function itemSeo(item: GameItem, { contents, drops }: { contents: Convert
     title: pageTitle(
       name,
       recipes.length
-        ? 'Crafting Recipes'
+        ? 'crafting recipes'
         : shops.length
-          ? 'Shop Prices'
-          : 'MouseHunt ' + classificationName(item.classification),
-      classificationName(item.classification),
+          ? 'shop prices'
+          : 'MouseHunt ' + classificationName(item.classification).toLowerCase(),
+      classificationName(item.classification).toLowerCase(),
     ),
     description: sentences(`${name} in MouseHunt.`, source ?? fallback),
   };
@@ -229,15 +230,19 @@ export function mouseJsonLd(mouse: Mouse, attraction: AttractionRow[], slug: str
   const minluck = bestMinluck(mouse);
   const best = bestAttractionRow(attraction);
 
+  const requirement = encounterRequirement(mouse.type);
   const properties = [
     property('Points', mouse.points),
+    requirement ? property('Encounter requirement', requirement) : null,
+    best?.stage ? property('Stage', best.stage) : null,
+    best ? property('Attraction sample', attractionEvidence(best)) : null,
     property('Gold', mouse.gold),
     mouse.group ? property('Group', mouse.group) : null,
     minluck ? property(`Minluck (${powerTypeLabel(minluck.type)})`, minluck.value) : null,
     best ? property('Cheese for attraction rate', best.cheese) : null,
     best?.charm ? property('Charm for attraction rate', best.charm) : null,
     best ? property('Location for attraction rate', best.location) : null,
-    best ? property('Attraction rate', `${(best.rate / 100).toFixed(2)}%`) : null,
+    best ? property('Share of attractions', `${(best.rate / 100).toFixed(2)}%`) : null,
   ].filter(Boolean);
 
   return {
@@ -270,7 +275,10 @@ export function itemJsonLd(
     item.is_tradable ? property('Tradable', 'Yes') : null,
     context.contents.length > 0 ? property('Possible rewards', context.contents.length) : null,
     bestDrop
-      ? property('Best drop rate', `${bestDrop.drop_likelihood}% (${bestDrop.mouse_name}, ${bestDrop.locations[0]})`)
+      ? property(
+          'Best drop rate',
+          `${bestDrop.drop_likelihood}% (${bestDrop.mouse_name}, ${bestDrop.pooled ? 'across locations' : bestDrop.locations[0]})`,
+        )
       : null,
   ].filter(Boolean);
 

@@ -41,13 +41,7 @@ export default async function Reference({ params }: Props) {
       <PageHeader
         title={page.name}
         description={
-          page.slug === 'power-types' ? (
-            <>
-              {page.description} <PageLink href="/reference/mechanics">See how power affects a catch</PageLink>
-            </>
-          ) : (
-            page.description
-          )
+          page.slug === 'power-types' && <PageLink href="/reference/mechanics">How power affects a catch</PageLink>
         }
         {...(isTool ? pageIcons['/tools'] : pageIcons['/guides'])}
       />
@@ -63,7 +57,7 @@ export default async function Reference({ params }: Props) {
         )}
         {page.slug === 'crafting' && (
           <p>
-            Looking for parts? <Link href="/reference/hunters-hammer">Check what the Hunter’s Hammer gives you</Link>.
+            <Link href="/reference/hunters-hammer">Find parts with the Hunter’s Hammer</Link>
           </p>
         )}
         {page.slug === 'hunters-hammer' && <Hammer />}
@@ -71,6 +65,9 @@ export default async function Reference({ params }: Props) {
         {page.slug === 'spring-egg-hunt' && <SpringEggs />}
         <div className="flex flex-wrap gap-5 border-t border-(--line) pt-4 text-sm">
           {page.slug === 'trap-progression' && <Link href="/best-setup">Compare setups</Link>}
+          {page.slug === 'spring-egg-hunt' && (
+            <Link href="/events/spring-egg-hunt">Spring Egg Hunt dates and mice</Link>
+          )}
           <Link href={section.href}>All {section.name.toLowerCase()}</Link>
         </div>
       </div>

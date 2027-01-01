@@ -145,23 +145,3 @@ export function essentialsGuideLink(locationId: string): { url: string; chapter:
   if (!chapter) return undefined;
   return { url: `${ESSENTIALS_GUIDE}${slugify(chapter.name)}#${exception?.anchor ?? locationId}`, chapter };
 }
-
-/**
- * The Essentials guide's section on a location as an entry for the location's guide list. The guide's own entry in
- * resources.json is tagged to 40 locations, so the location pages leave it out as general advice; this links
- * straight to the part about the one place.
- */
-export function essentialsGuideResource(locationId: string): Resource | undefined {
-  const link = essentialsGuideLink(locationId);
-  const location = siteLocations.find((entry) => entry.id === locationId);
-  if (!link || !location) return undefined;
-  const article = environmentByName.get(location.name)?.article ?? location.name;
-  return {
-    id: 'mousehunt-essentials-guide-' + locationId,
-    name: 'MouseHunt Essentials Guide',
-    description: `Read about ${article} in the ${link.chapter.name} chapter.`,
-    url: link.url,
-    source: 'guide.mouse.rip',
-    category: 'guide',
-  };
-}

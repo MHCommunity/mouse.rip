@@ -8,7 +8,7 @@
  * instead of every page inlining its own copy into the HTML it ships.
  */
 
-import type { RawCatchRateData } from '@/lib/catch-rate/data';
+import { supportsCatalogFormat, type RawCatchRateData } from '@/lib/catch-rate/data';
 import type { PlannerData } from '@/lib/map-plan';
 import type { SlimMouse } from '@/types';
 
@@ -24,12 +24,27 @@ export interface IndexedItem {
 
 /** The search index's mouse, plus what the /mice browser filters on. */
 export type IndexedMouse = SlimMouse & {
-  /** Wisdom per catch, for the rank-up calculator. */
+  /** Wisdom per catch, for the rank-up calculator and the /mice browser's sort. */
   wisdom?: number;
+  points?: number;
+  gold?: number;
+  /** The mouse's power stat. */
+  power?: number;
+  /** The game's ids for the areas it lives in; see mousePlaces(). */
+  env?: string[];
   /** Non-zero power-type effectivenesses; feed to bestPowerTypes(). */
   eff?: Record<string, number>;
   /** The best place to hunt it (no charm if possible, trusted sample), for search's quick answer. */
-  best?: { location: string; stage?: string; cheese: string; charm?: string; rate: number; hunts?: number | null };
+  best?: {
+    location: string;
+    stage?: string;
+    cheese: string;
+    charm?: string;
+    rate: number;
+    hunts?: number | null;
+    source?: 'mhct' | 'mh-tools';
+    inferredFromCharm?: boolean;
+  };
 };
 
 /**
@@ -56,12 +71,15 @@ function loader<T>(file: string, valid: (data: T) => boolean): () => Promise<T> 
 
 export const loadItemIndex = loader<IndexedItem[]>('game-items-search.json', Array.isArray);
 
-export const loadMouseIndex = loader<IndexedMouse[]>('mice-search.json', Array.isArray);
+// Bump only when older cached data would break a reader. Weekly refreshes keep the same URLs.
+export const loadMouseIndex = loader<IndexedMouse[]>('mice-search.json?v=2', Array.isArray);
 
 /** The map planner's attraction table; only the planner asks for it. */
 export const loadPlannerData = loader<PlannerData>(
-  'map-planner.json',
-  (data) => Boolean(data?.mice) && [data.locations, data.stages, data.cheeses, data.charms].every(Array.isArray),
+  'map-planner.json?v=2',
+  (data) =>
+    Boolean(data?.mice) &&
+    [data.locations, data.stages, data.cheeses, data.cheeseTypes, data.charms].every(Array.isArray),
 );
 
 /** The catch rate estimator's populations and stats; only the estimator and Best Setup ask for it. */
@@ -69,6 +87,7 @@ export const loadCatchRateData = loader<RawCatchRateData>(
   'catch-rate.json',
   (data) =>
     Boolean(data?.groups) &&
+    supportsCatalogFormat(data.formatVersion) &&
     [
       data.locations,
       data.stages,

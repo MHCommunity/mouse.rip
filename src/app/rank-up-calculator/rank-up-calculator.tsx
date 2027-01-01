@@ -24,6 +24,8 @@ import { hintClasses, labelClasses } from '@/components/field-guide/calculator';
 import styles from '@/components/field-guide/calculator.module.css';
 import { ItemPicker } from '@/components/item-picker';
 import { mouseImageUrl } from '@/lib/image-urls';
+import type { WisdomPlace } from '@/lib/wisdom-spots';
+import { WisdomPlaces } from './wisdom-places';
 
 export type { RankTitle } from '@/lib/rank-up';
 
@@ -37,9 +39,13 @@ interface Entries {
   mouse: string;
   /** Wisdom a hunt earns on average, as the catch rate estimator shows it. */
   perhunt: string;
+  /** The hunter's trap, as the catch rate estimator's parameters, for ranking places by wisdom. */
+  trap: string;
+  /** '1' to rank stages with only one mouse, such as bosses, too. */
+  bosses: string;
 }
 
-const KEYS = ['title', 'target', 'progress', 'wisdom', 'mouse', 'perhunt'] as const;
+const KEYS = ['title', 'target', 'progress', 'wisdom', 'mouse', 'perhunt', 'trap', 'bosses'] as const;
 const STORAGE_KEY = 'mouse.rip:rank-up-calculator';
 
 function writeAddress(entries: Entries) {
@@ -85,7 +91,7 @@ function saveEntries(entries: Entries) {
 }
 
 /** A shared link's entries win; without one, pick up where this device left off. */
-export function RankUpCalculatorFromUrl({ titles }: { titles: RankTitle[] }) {
+export function RankUpCalculatorFromUrl({ titles, places }: { titles: RankTitle[]; places: WisdomPlace[] }) {
   const params = useSearchParams();
   // Read after hydration, so the first client render matches the server's.
   const stored = useSyncExternalStore<string | null>(noSubscribe, readStorage, () => null);
@@ -102,6 +108,7 @@ export function RankUpCalculatorFromUrl({ titles }: { titles: RankTitle[] }) {
     <RankUpCalculator
       key={ready ? 'ready' : 'server'}
       titles={titles}
+      places={places}
       initial={initial}
       restored={!linked && ready && Object.keys(initial).length > 0}
       syncUrl
@@ -111,11 +118,14 @@ export function RankUpCalculatorFromUrl({ titles }: { titles: RankTitle[] }) {
 
 export function RankUpCalculator({
   titles,
+  places,
   initial = {},
   restored = false,
   syncUrl,
 }: {
   titles: RankTitle[];
+  /** Locations to rank by wisdom per hunt. */
+  places: WisdomPlace[];
   initial?: Partial<Entries>;
   /** The entries came from the last visit, not from a link, so the address doesn't have them yet. */
   restored?: boolean;
@@ -129,6 +139,8 @@ export function RankUpCalculator({
     wisdom: '',
     mouse: '',
     perhunt: '',
+    trap: '',
+    bosses: '',
     ...initial,
   }));
   const titleIndex = (id: string) => titles.findIndex((title) => title.id === id);
@@ -178,7 +190,16 @@ export function RankUpCalculator({
   }, [syncUrl, restored, entries]);
 
   const startOver = () => {
-    setEntries({ title: titles[0].id, target: titles[1]?.id ?? '', progress: '', wisdom: '', mouse: '', perhunt: '' });
+    setEntries({
+      title: titles[0].id,
+      target: titles[1]?.id ?? '',
+      progress: '',
+      wisdom: '',
+      mouse: '',
+      perhunt: '',
+      trap: '',
+      bosses: '',
+    });
     try {
       window.localStorage.removeItem(STORAGE_KEY);
     } catch {
@@ -188,7 +209,7 @@ export function RankUpCalculator({
   };
   const started =
     entries.title !== titles[0].id ||
-    Boolean(entries.progress || entries.wisdom || entries.mouse || entries.perhunt) ||
+    Boolean(entries.progress || entries.wisdom || entries.mouse || entries.perhunt || entries.trap) ||
     targetIndex > 1;
 
   const change = (patch: Partial<Entries>) => {
@@ -343,7 +364,7 @@ export function RankUpCalculator({
                       : ''
                   }${showHunts ? ` About ${formatCount(hunts, 'hunt')}.` : ''}`}
         </Announce>
-        <section aria-label="Result" id="results" className={styles.panel}>
+        <section aria-label="Result" id="results" tabIndex={-1} className={`@container wrap-anywhere ${styles.panel}`}>
           {entryError ? (
             <p>{entryError}</p>
           ) : !target ? (
@@ -356,10 +377,10 @@ export function RankUpCalculator({
           ) : (
             <>
               <div className="flex items-center gap-3">
-                <GameImage src={target.image} width={54} height={54} className="shrink-0" />
+                <GameImage src={target.image} width={54} height={54} className="shrink-0 @max-[16rem]:hidden" />
                 <div>
                   <h2 className={styles.subheading}>Wisdom needed for {target.name}</h2>
-                  <p className="mt-1 text-3xl font-semibold tracking-tight text-(--plum) tabular-nums">
+                  <p className="mt-1 text-3xl font-semibold tracking-tight text-(--plum) tabular-nums @max-[16rem]:text-xl @max-[11rem]:text-base">
                     {formatNumber(needed)}
                   </p>
                 </div>
@@ -438,14 +459,14 @@ export function RankUpCalculator({
                   </p>
                 ) : (
                   <p className="mt-2 text-xs text-zinc-600 dark:text-zinc-400">
-                    Open a setup in the{' '}
+                    In the{' '}
                     <Link
                       href="/catch-rate-estimator"
                       className="font-medium text-pink-700 underline decoration-pink-700/30 underline-offset-2 hover:text-pink-900 dark:text-pink-300 dark:decoration-pink-300/40 dark:hover:text-pink-200"
                     >
                       catch rate estimator
-                    </Link>{' '}
-                    and choose “Hunts to your next title with this setup” to use its estimate.
+                    </Link>
+                    , choose “Hunts to your next title with this setup” to import the estimate.
                   </p>
                 )}
               </div>
@@ -459,10 +480,13 @@ export function RankUpCalculator({
           <h2 id="rank-steps-heading" className="text-base/7 font-semibold text-zinc-900 dark:text-white">
             Titles on the way
           </h2>
-          <ol className={`mt-3 divide-y divide-zinc-100 dark:divide-zinc-800 ${HEADLINE_PANEL}`}>
+          <ol className={`@container mt-3 divide-y divide-zinc-100 dark:divide-zinc-800 ${HEADLINE_PANEL}`}>
             {steps.map((title) => (
-              <li key={title.id} className="flex items-center gap-3 px-4 py-2.5">
-                <GameImage src={title.image} width={28} height={28} className="size-7 shrink-0" />
+              <li
+                key={title.id}
+                className="flex items-center gap-3 px-4 py-2.5 wrap-anywhere @max-[23rem]:flex-col @max-[23rem]:items-start @max-[23rem]:gap-1 @max-[23rem]:px-2"
+              >
+                <GameImage src={title.image} width={28} height={28} className="size-7 shrink-0 @max-[23rem]:hidden" />
                 <span className="flex-1 text-sm font-medium text-zinc-900 dark:text-zinc-100">{title.name}</span>
                 <span className="text-right text-sm text-zinc-600 tabular-nums dark:text-zinc-400">
                   {formatNumber(Math.ceil(title.wisdom - wisdom))} more
@@ -471,6 +495,26 @@ export function RankUpCalculator({
             ))}
           </ol>
         </section>
+      )}
+
+      {!entryError && (
+        <WisdomPlaces
+          places={places}
+          titles={titles.map((title) => title.id)}
+          title={current.id}
+          needed={target ? needed : 0}
+          targetName={target?.name}
+          trap={entries.trap}
+          onTrap={(trap) => change({ trap })}
+          bosses={entries.bosses === '1'}
+          onBosses={(bosses) => change({ bosses: bosses ? '1' : '' })}
+          onUse={(perHunt) => {
+            change({ perhunt: String(perHunt) });
+            const result = document.getElementById('results');
+            result?.focus({ preventScroll: true });
+            result?.scrollIntoView({ block: 'end' });
+          }}
+        />
       )}
     </div>
   );

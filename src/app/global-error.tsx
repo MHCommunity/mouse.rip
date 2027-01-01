@@ -19,8 +19,7 @@ const STYLES = `
     color: #5c4b43;
     font: 1rem/1.6 system-ui, sans-serif;
   }
-  h1 { margin: 0 0 0.5rem; color: #2a1f1b; font-size: 1.55rem; font-weight: 600; line-height: 1.25; }
-  p { margin: 0 0 1.5rem; }
+  h1 { margin: 0 0 1.5rem; color: #2a1f1b; font-size: 1.55rem; font-weight: 600; line-height: 1.25; }
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; }
   button {
     min-height: 2.75rem;
@@ -52,11 +51,10 @@ export default function GlobalError({ error }: { error: unknown }) {
   return (
     <html lang="en">
       <body>
-        <title>Something went wrong | mouse.rip</title>
+        <title>Page couldn’t load | mouse.rip</title>
         <style>{STYLES}</style>
         <main>
-          <h1>Something went wrong</h1>
-          <p>mouse.rip couldn’t load this page. Reloading usually fixes it.</p>
+          <h1>mouse.rip couldn’t load this page</h1>
           <div className="actions">
             <button type="button" onClick={() => window.location.reload()}>
               Reload the page

@@ -7,7 +7,8 @@ import { SearchField } from '@/components/field-guide/search-field';
 import { Link } from '@/components/site-link';
 import { Place } from './place';
 import { SectionHeading } from '@/components/section-heading';
-import { SMALL_SAMPLE, type Cell, type DataSet } from '@/lib/hunt-data';
+import { wellSampled } from '@/lib/attraction';
+import type { Cell, DataSet } from '@/lib/hunt-data';
 import { useResultFocus } from '@/lib/use-result-focus';
 
 /** A text button or link inside a sentence, with a full-size touch area. */
@@ -37,7 +38,7 @@ function RateList({ title, rows, loot }: { title: string; rows: Cell[][]; loot: 
     >
       {rows.map(([location, stage, cheese, rate, margin, ...sample], i) => {
         const [quantity, perCatch, perHunt, catches, hunts] = loot ? sample : [null, null, null, null, sample[0]];
-        const small = typeof hunts === 'number' && hunts < SMALL_SAMPLE;
+        const small = !wellSampled(Number(loot ? catches : hunts));
         return (
           <li
             key={i}
@@ -95,7 +96,7 @@ export function Results({
   const { listRef, focusNext } = useResultFocus<HTMLElement>(limit, 'ul > li, tbody > tr');
   const [sort, setSort] = useState({ column: data.sort ?? -1, direction: -1 });
   const { title, note, summary, columns, rows } = data;
-  const hunts = columns.indexOf('Hunts');
+  const sample = columns.indexOf(rates === 'loot' ? 'Catches' : 'Hunts');
   const stacked = columns.length >= 4;
   const name = (cell: Cell) => {
     const href = typeof cell === 'string' ? linkFor?.(cell) : undefined;
@@ -115,14 +116,13 @@ export function Results({
   const words = searchWords(filter);
   const matches = rows.filter((row) => hasSearchWords(compactSearchParts(row), words));
   // Ranked by rate, "2 catches in 5 hunts, 100%" would come first, so small samples go after the rest.
-  const small = (row: Cell[]) =>
-    rates && sort.column === data.sort && hunts >= 0 && Number(row[hunts]) < SMALL_SAMPLE ? 1 : 0;
+  const small = (row: Cell[]) => (rates && sort.column === data.sort && !wellSampled(Number(row[sample])) ? 1 : 0);
   if (sort.column >= 0)
     matches.sort((a, b) => {
       const x = a[sort.column],
         y = b[sort.column];
       if (small(a) !== small(b)) return small(a) - small(b);
-      if (x === y) return 0;
+      if (x === y) return rates && sort.column === data.sort ? Number(b[sample]) - Number(a[sample]) : 0;
       if (x === null || y === null) return x === null ? 1 : -1;
       if (columns[sort.column] === 'Cheese') {
         const order = compareCheeseOrder(String(x), String(y));
@@ -137,7 +137,7 @@ export function Results({
       <SectionHeading>{title}</SectionHeading>
       {!rows.length ? (
         <div>
-          <p role="status">MHCT has no records for this selection.</p>
+          <p role="status">No records for this selection.</p>
           {showAllTime && (
             <button type="button" className={action + ' min-h-10'} onClick={showAllTime}>
               Search all time
@@ -164,11 +164,15 @@ export function Results({
                 />
               </label>
             )}
-            {stacked && (
-              <div className={(rates ? '' : 'lg:hidden ') + 'flex min-w-0 flex-1 items-end gap-3'}>
-                <label className="min-w-0 grow text-sm font-medium">
+            {stacked && rows.length > 1 && (
+              <div className={(rates ? '' : 'lg:hidden ') + 'flex min-w-0 flex-wrap items-end gap-2'}>
+                <label className="min-w-0 grow basis-44 text-sm font-medium">
                   Sort by
-                  <NativeSelect value={sort.column} onChange={(e) => orderBy(Number(e.target.value))}>
+                  <NativeSelect
+                    className="px-[10px] pr-[40px]"
+                    value={sort.column}
+                    onChange={(e) => orderBy(Number(e.target.value))}
+                  >
                     <option value="-1">Original order</option>
                     {columns.map((label, i) => (
                       <option value={i} key={label}>
@@ -236,6 +240,12 @@ export function Results({
                   <thead className="bg-(--wash)">
                     <tr>
                       {columns.map((label, i) => {
+                        if (rows.length === 1)
+                          return (
+                            <th key={label} scope="col" className="px-3 py-3 font-semibold whitespace-nowrap">
+                              {label}
+                            </th>
+                          );
                         const active = sort.column === i;
                         return (
                           <th

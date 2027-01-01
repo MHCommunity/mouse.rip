@@ -3,6 +3,11 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { previousVisit, saveVisit, startVisit } from './list-history';
 
+/** A Show more button takes up as much space as one last result. */
+export function resultLimit(total: number, limit: number) {
+  return total <= limit + 1 ? total : limit;
+}
+
 /**
  * A trip through another list mustn't replace the first one's depth. Remember each history entry
  * separately, including when two visits have identical filters. The prerendered list passes null.

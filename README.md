@@ -1,16 +1,12 @@
 # [mouse.rip](https://mouse.rip): MouseHunt guides, tools, and resources
 
-[![MIT License](https://img.shields.io/badge/License-MIT-green.svg)](https://choosealicense.com/licenses/mit/)
+[![MIT License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Build Status](https://github.com/MHCommunity/mouse.rip/actions/workflows/lint.yml/badge.svg)](https://github.com/MHCommunity/mouse.rip/actions/workflows/lint.yml)
 [![Discord](https://img.shields.io/badge/mousehunt-discord-blue)](https://discord.gg/mousehunt)
 
-## About
-
-Hunters use [mouse.rip](https://mouse.rip) to look up mice and items, compare traps, and plan hunts.
+Look up mice and items, compare traps, and plan hunts on [mouse.rip](https://mouse.rip).
 
 ## Getting started
-
-Clone the project and open its directory.
 
 ```bash
   git clone https://github.com/MHCommunity/mouse.rip.git mouse-rip
@@ -20,7 +16,7 @@ Clone the project and open its directory.
   cd mouse-rip
 ```
 
-Use [Bun](https://bun.sh/) to install dependencies and start the development server.
+Start the development server with [Bun](https://bun.sh/).
 
 ```bash
   bun install
@@ -30,27 +26,39 @@ Use [Bun](https://bun.sh/) to install dependencies and start the development ser
   bun run dev
 ```
 
-The site runs at `http://localhost:3000` and reloads when you make changes.
+Open `http://localhost:3000`.
 
-Run the linters, formatting checks, TypeScript checks, unit tests, and catch rate package checks.
+Check lint, formatting, types, unit tests, and the catch rate package.
 
 ```bash
   bun run check
 ```
 
-Use `bun run format` to apply formatting and `bun run build` to verify production page generation.
+Run `bun run format` to apply formatting and `bun run build` to generate production pages.
 
-For custom social cards on mouse, item, group, location, and tool pages, set `OG_CARD_SECRET` to the same long random string at build time and in the deployed Worker. If you deploy from your own machine, `.env.local` covers both. The `/og/card` route only draws cards for signed links. Without a secret, production pages use the site-wide card and `bun run dev` signs links with a development key.
+For custom social cards, set `OG_CARD_SECRET` to the same long random string for the build and the deployed Worker. For local deploys, `.env.local` covers both. The `/og/card` route accepts only signed links. Without a secret, production uses the site-wide card and `bun run dev` signs links with a development key.
 
 ## Shared catch rate package
 
-The site imports the [catch rate engine](src/lib/catch-rate/README.md) directly from source. MouseHunt Improved bundles the same engine from the `mousehunt-catch-rate` package. Both use their own game data.
+mouse.rip imports the [catch rate engine](src/lib/catch-rate/README.md) from source. MouseHunt Improved and the API install `mousehunt-catch-rate` from npm. Saved setups, links, and calculator inputs belong in [src/lib/hunt-setup](src/lib/hunt-setup).
 
-Run `bun run pack:catch-rate` from the repo root with Node.js 22.12 or newer and npm installed. It compiles the engine, packs the JavaScript and declarations, then installs the archive offline in a temporary directory. It type-checks a consumer and runs it with Node and Bun. The verified archive lands in `build/catch-rate/`. This check also runs as part of `bun run check`.
+The API builds the [catalog](https://api.mouse.rip/catch-rate-data). `bun run update:data` checks the format, table sizes, and references before replacing `src/data/generated/catch-rate.json`. If the format changes, deploy the API before the next site update.
 
-For the first release, run `bun run check` on the release commit and review the archive contents. Sign in to npm with two-factor authentication and publish the verified archive using `npm publish ./build/catch-rate/mousehunt-catch-rate-<version>.tgz --access public`, substituting the package version. Configure [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) for `MHCommunity/mouse.rip` and `publish-catch-rate.yml` with permission to publish directly.
+### Test and publish
 
-For subsequent releases, bump the version in [the package manifest](src/lib/catch-rate/package.json) and merge the tested change. Pushing a matching Git tag such as `catch-rate-v0.2.1` **publishes to npm**. The [release workflow](.github/workflows/publish-catch-rate.yml) checks the version and publishes the exact archive that passed verification. Update MouseHunt Improved's pinned dependency after each release.
+With Node.js 22.12 or newer and npm installed, run `bun run pack:catch-rate` to test the package with TypeScript, Node, and Bun. The verified archive goes in `build/catch-rate/`.
+
+1. Update the [package version](src/lib/catch-rate/package.json) and run `bun run check`, which includes the package tests.
+2. Tag the merged commit `catch-rate-v<version>`, for example `catch-rate-v0.2.3`. **Pushing the tag publishes the tested archive to npm.**
+3. Update the pinned version in MouseHunt Improved and the API.
+
+### Check npm access
+
+Run [Publish mousehunt-catch-rate](https://github.com/MHCommunity/mouse.rip/actions/workflows/publish-catch-rate.yml) manually on `main` to test authentication without publishing.
+
+If npm rejects the request, run [`npm trust list mousehunt-catch-rate`](https://docs.npmjs.com/cli/v11/commands/npm-trust/) as a package maintainer. Check for `MHCommunity/mouse.rip`, workflow `publish-catch-rate.yml`, permission `publish`, and no environment.
+
+If npm still returns 404, save the settings, recreate that publisher with the same permissions, and rerun the check before tagging a release.
 
 ## Markdown and agent tools
 
@@ -84,7 +92,7 @@ In Cloudflare Workers Logs, filter by `$workers.scriptVersion.id` and group by `
 
 ## Design
 
-With the development server running, open the [style guide](http://localhost:3000/style-guide) for the Wild Rose palette, type, and writing rules, or [try the component guide](http://localhost:3000/style-guide/components) for working examples and copyable imports. Both pages are public. We omit them from the sitemap, search, and navigation and ask search engines to skip them.
+The [style guide](http://localhost:3000/style-guide) covers the Wild Rose palette, type, and writing rules. The [component guide](http://localhost:3000/style-guide/components) has live examples and imports. Both are public, marked noindex, and omitted from the sitemap, search, and navigation.
 
 `src/components/ui` holds the five shadcn/ui components the pages use: button, input, native select, popover, and table. Add another only when a page needs it.
 
@@ -92,7 +100,7 @@ With the development server running, open the [style guide](http://localhost:300
 
 The site's data comes from the [`src/data`](https://github.com/MHCommunity/mouse.rip/tree/main/src/data) directory.
 
-Run `bun run update:data` to refresh the generated game data. The updater validates the responses before replacing the existing snapshots. The generated pages include item contents, drop rates, mouse attraction rates, and map data. The browser fetches live Marketplace prices.
+Run `bun run update:data` to refresh the generated game data. The updater validates the responses before replacing the existing snapshots. The unpublished Sunken City and Bountiful Beanstalk calculators use separate loot snapshots. Refresh those manually with `bun run update:deferred-loot` when working on those models. The generated pages include item contents, drop rates, mouse attraction rates, and map data. The browser fetches live Marketplace prices.
 
 ### Catalog coverage
 
@@ -118,8 +126,8 @@ The weekly **Update Data** workflow tests the refreshed data, uploads missing ar
 
 ## Discussion and feedback
 
-To suggest a change, open an issue or a pull request. For questions or suggestions, you can also use the `#community-tools` channel on the [MouseHunt Community Discord](https://discord.gg/Z9sxnD5reB/) server.
+Open an issue or pull request, or ask in `#community-tools` on the [MouseHunt Community Discord](https://discord.gg/Z9sxnD5reB/).
 
 ## License
 
-This project is licensed under the [MIT License](https://choosealicense.com/licenses/mit/).
+This project is licensed under the [MIT License](LICENSE).

@@ -11,14 +11,14 @@ import { baseForStage, pickerStage } from '@/lib/catch-rate/stages';
 import { getCatchRateData } from '@/lib/game-data';
 import { plannerPlaces } from '@/lib/map-plan';
 import { getLocations } from '@/lib/site-data';
+import { plannerMapGroups } from '@/lib/upstream-data';
 import { ToolJsonLd } from '@/components/json-ld';
 import { ogCard, pageMetadata } from '@/seo';
 import { MapPlanner, MapPlannerFromUrl, type EstimatorIds } from './map-planner';
 
 const tool = {
-  title: 'MouseHunt Treasure Map Planner',
-  description:
-    'Compare MHCT attraction rates by location, cheese, and charm for the mice on your MouseHunt treasure map.',
+  title: 'MouseHunt treasure map planner',
+  description: 'Compare attraction rates by location, cheese, and charm for the mice on your MouseHunt treasure map.',
   path: '/map-planner',
 };
 
@@ -55,25 +55,20 @@ function estimatorIds(): EstimatorIds {
 export default function MapPlannerPage() {
   const places = plannerPlaces(planner.locations, getLocations());
   const estimator = estimatorIds();
+  const mapGroups = plannerMapGroups();
 
   return (
     <div>
       <ToolJsonLd name={tool.title} description={tool.description} path={tool.path} />
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Tools', href: '/tools' }, { name: 'Map planner' }]} />
-      <PageHeader
-        title="Map planner"
-        description={
-          <>
-            Paste the names left on your map to see which mice you can hunt together. Attraction rates come from{' '}
-            <PageLink href="https://www.mhct.win/">MHCT</PageLink>.
-          </>
-        }
-        {...pageIcons['/map-planner']}
-      />
+      <PageHeader title="Map planner" {...pageIcons['/map-planner']} />
       {/* The planner reads ?mice= with useSearchParams, which needs a Suspense boundary to prerender. */}
-      <Suspense fallback={<MapPlanner places={places} estimator={estimator} syncUrl={false} />}>
-        <MapPlannerFromUrl places={places} estimator={estimator} />
+      <Suspense fallback={<MapPlanner places={places} estimator={estimator} mapGroups={mapGroups} syncUrl={false} />}>
+        <MapPlannerFromUrl places={places} estimator={estimator} mapGroups={mapGroups} />
       </Suspense>
+      <footer className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-(--muted)">
+        <PageLink href="/guides/treasure-maps">Treasure maps guide</PageLink>
+      </footer>
     </div>
   );
 }

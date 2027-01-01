@@ -1,6 +1,7 @@
-import { MIN_SAMPLE, charmAffectsAttraction } from './attraction';
+import { attractionQuality, charmAffectsAttraction } from './attraction';
 import type { Catalog, Population } from './catch-rate/data';
-import { estimatorLinkFor } from './catch-rate/options';
+import { isOpenNow } from './event-locations';
+import { estimatorLinkFor } from './hunt-setup/options';
 
 /** Where a cheese or charm brings a mouse in, in the units the attraction tables use. */
 export interface AttractionSpot {
@@ -34,8 +35,8 @@ export interface AttractedMouse {
 /** Hundredths of a percent, from the catalog's percent. */
 const hundredths = (percent: number) => Math.round(percent * 100);
 
-/** A sample too small to trust, as the attraction tables treat one. A missing count is unknown, not small. */
-const trusted = (sample: number) => sample === 0 || sample >= MIN_SAMPLE;
+const quality = (spot: AttractionSpot) =>
+  attractionQuality({ total_hunts: spot.sample, inferredFromCharm: Boolean(spot.sampleCharmName && !spot.charm) });
 
 const setupKey = (population: Population) => `${population.location}|${population.stage}|${population.cheese}`;
 
@@ -60,7 +61,10 @@ function spotFor(catalog: Catalog, population: Population, rate: number, charm: 
  */
 function byMouse(catalog: Catalog, entries: { mouse: string; spot: AttractionSpot }[]): AttractedMouse[] {
   const order = (a: AttractionSpot, b: AttractionSpot) =>
-    Number(trusted(b.sample)) - Number(trusted(a.sample)) || b.rate - a.rate || b.sample - a.sample;
+    Number(isOpenNow(b.locationName)) - Number(isOpenNow(a.locationName)) ||
+    quality(b) - quality(a) ||
+    b.rate - a.rate ||
+    b.sample - a.sample;
   const spots = new Map<string, AttractionSpot[]>();
   for (const { mouse, spot } of entries) {
     const list = spots.get(mouse);

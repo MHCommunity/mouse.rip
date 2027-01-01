@@ -3,6 +3,7 @@
 import { LoadFailed } from '@/components/load-failed';
 import React, { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { LootYield } from './loot-yield';
 import { ItemPicker } from '@/components/item-picker';
 import { type View, indexChoices, lookups, lootTable, type Choice, type Lookup } from '@/lib/hunt-data';
 import { choicesUrl, periodsUrl, recordsUrl, results, toChoices, toDrops, toPeriods } from '@/lib/mhct';
@@ -172,7 +173,8 @@ function LookupForm({ kind, timed = false }: { kind: Lookup; timed?: boolean }) 
   const options = choices.loaded?.data;
   // Without the list of periods, all time still works.
   const periods = periodChoices.loaded?.data ?? (periodChoices.failed ? ALL_TIME : undefined);
-  const id = params.get('id') ?? '';
+  const linked = kind === 'loot' ? params.get('item') : null;
+  const id = params.get('id') ?? (linked ? options?.find((choice) => choice.type === linked)?.value : undefined) ?? '';
   const time = params.get('time') ?? 'all_time';
   const validTime = !timed || time === 'all_time' || periods?.some((p) => p.value === time);
   const valid = options?.some((o) => o.value === id);
@@ -191,6 +193,11 @@ function LookupForm({ kind, timed = false }: { kind: Lookup; timed?: boolean }) 
     picked.current = true;
     setSpoken('');
     const url = new URL(window.location.href);
+    if (name === 'id') {
+      url.searchParams.delete('item');
+      if (kind === 'loot' && (!value || options?.find((o) => o.value === value)?.type === 'bland_queso_cheese'))
+        url.searchParams.delete('trap');
+    }
     if (value) url.searchParams.set(name, value);
     else url.searchParams.delete(name);
     window.history.replaceState(null, '', url);
@@ -199,7 +206,7 @@ function LookupForm({ kind, timed = false }: { kind: Lookup; timed?: boolean }) 
   const showAllTime =
     timed && time !== 'all_time'
       ? () => {
-          focusPicker(1);
+          focusPicker(periodChoices.failed ? 0 : 1);
           update('time', '');
         }
       : undefined;
@@ -221,7 +228,7 @@ function LookupForm({ kind, timed = false }: { kind: Lookup; timed?: boolean }) 
           clearable
           clearLabel="Clear selection"
         />
-        {timed && (
+        {timed && !periodChoices.failed && (
           <ItemPicker
             label="Time period"
             options={periods ?? ALL_TIME}
@@ -243,15 +250,28 @@ function LookupForm({ kind, timed = false }: { kind: Lookup; timed?: boolean }) 
           Couldn’t load records from MHCT.
         </LoadFailed>
       )}
-      {periodChoices.failed && (
-        <LoadFailed
-          retry={() => {
-            focusPicker(1);
-            periodChoices.retry();
-          }}
-        >
-          Couldn’t load time periods. Only all-time results are available.
-        </LoadFailed>
+      {(periodChoices.failed || validTime === false) && (
+        <div>
+          {periodChoices.failed ? (
+            <LoadFailed
+              retry={() => {
+                focusPicker();
+                periodChoices.retry();
+              }}
+            >
+              {time !== 'all_time' ? 'Couldn’t load time periods.' : 'Only all-time results are available.'}
+            </LoadFailed>
+          ) : (
+            <p role="alert" className="text-sm text-destructive">
+              Choose an available time period to see records.
+            </p>
+          )}
+          {time !== 'all_time' && (
+            <button type="button" className={action + ' min-h-10'} onClick={showAllTime}>
+              Search all time
+            </button>
+          )}
+        </div>
       )}
       {page && (
         <p className="text-sm">
@@ -279,20 +299,14 @@ function LookupForm({ kind, timed = false }: { kind: Lookup; timed?: boolean }) 
           Loading records…
         </p>
       )}
+      {linked && options && !id && <p role="alert">No records for this item.</p>}
+      {kind === 'loot' && (
+        <LootYield slug={page?.href.slice('/items/'.length)} initialTrap={params.get('trap') ?? ''} />
+      )}
       {id && valid === false && (
         <p role="alert" className="text-sm text-destructive">
-          MHCT has no match for this link. Choose another {lookups[kind].toLowerCase()}.
+          No match for this link. Choose another {lookups[kind].toLowerCase()}.
         </p>
-      )}
-      {validTime === false && (
-        <div>
-          <p role="alert" className="text-sm text-destructive">
-            Choose an available time period to see records.
-          </p>
-          <button type="button" className={action + ' min-h-10'} onClick={showAllTime}>
-            Search all time
-          </button>
-        </div>
       )}
       {valid &&
         validTime &&

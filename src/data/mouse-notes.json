@@ -1,0 +1,110 @@
+{
+  "carefree_cook": {
+    "event": "spring_egg_hunt",
+    "where": "Only during the Spring Egg Hunt, which first brought this mouse in 2014. Each year’s MHWiki event page lists the locations, cheese, and charms it needs.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Carefree_Cook_Mouse"
+  },
+  "chcolate_overload": {
+    "event": "spring_egg_hunt",
+    "where": "Only during the Spring Egg Hunt, which first brought this mouse in 2013. Each year’s MHWiki event page lists the locations, cheese, and charms it needs.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Chocolate_Overload_Mouse"
+  },
+  "chocolate_gold_foil": {
+    "event": "spring_egg_hunt",
+    "where": "Only during the Spring Egg Hunt, which first brought this mouse in 2015. Each year’s MHWiki event page lists the locations, cheese, and charms it needs.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Chocolate_Gold_Foil_Mouse"
+  },
+  "eggscavator": {
+    "event": "spring_egg_hunt",
+    "where": "Only during the Spring Egg Hunt, which first brought this mouse in 2012. Each year’s MHWiki event page lists the locations, cheese, and charms it needs.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Eggscavator_Mouse"
+  },
+  "eggscrambler": {
+    "event": "spring_egg_hunt",
+    "where": "Only during the Spring Egg Hunt, which first brought this mouse in 2013. Each year’s MHWiki event page lists the locations, cheese, and charms it needs.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Egg_Scrambler_Mouse"
+  },
+  "eggsquisite_entertainer": {
+    "event": "spring_egg_hunt",
+    "where": "Only during the Spring Egg Hunt, which first brought this mouse in 2017. Each year’s MHWiki event page lists the locations, cheese, and charms it needs.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Eggsquisite_Entertainer_Mouse"
+  },
+  "hardboiled": {
+    "event": "spring_egg_hunt",
+    "where": "Only during the Spring Egg Hunt, which first brought this mouse in 2013. Each year’s MHWiki event page lists the locations, cheese, and charms it needs.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Hardboiled_Mouse"
+  },
+  "high_roller": {
+    "event": "prize",
+    "where": "At Recruit or higher, a catch or miss anywhere can trigger a bonus prize hunt. It uses no cheese or charm. The High Roller is rarer than the Snooty Mouse and has no cooldown.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Prize_Mice"
+  },
+  "leprechaun": {
+    "event": "prize",
+    "where": "At Recruit or higher, a catch or miss anywhere can trigger a bonus prize hunt. It uses no cheese or charm. The Leprechaun is the rarest prize mouse. After you catch one, you can’t meet another for 180 days. After anyone catches one, nobody can meet one for 1 to 3 minutes during the King’s Giveaway, or about 16 hours outside it.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Prize_Mice"
+  },
+  "m400": {
+    "where": "It appears only at the location your M400 Hunting Research Assignment reveals.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/M400"
+  },
+  "mobster": {
+    "event": "prize",
+    "where": "At Recruit or higher, a catch or miss anywhere can trigger a bonus prize hunt. It uses no cheese or charm. After you catch a Mobster, you can’t meet another for 120 days. After anyone catches one, nobody can meet one for 1 to 3 minutes during the King’s Giveaway, or about 1 hour and 8 minutes outside it.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Prize_Mice"
+  },
+  "onion_chopper": {
+    "event": "spring_egg_hunt",
+    "where": "Only during the Spring Egg Hunt, which first brought this mouse in 2014. Each year’s MHWiki event page lists the locations, cheese, and charms it needs.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Onion_Chopper"
+  },
+  "pan_slammer": {
+    "event": "spring_egg_hunt",
+    "where": "Only during the Spring Egg Hunt, which first brought this mouse in 2014. Each year’s MHWiki event page lists the locations, cheese, and charms it needs.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Pan_Slammer_Mouse"
+  },
+  "relic_hunter": {
+    "where": "Moves to a new location every 24 hours. Any hunt there can bring a bonus hunt for the Relic Hunter, whatever cheese or charm you use. When it is in the Living Garden, it is also in the Twisted Garden.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Relic_Hunter_Mouse"
+  },
+  "sinister_egg_painter": {
+    "event": "spring_egg_hunt",
+    "where": "Only during the Spring Egg Hunt, which first brought this mouse in 2012. Each year’s MHWiki event page lists the locations, cheese, and charms it needs.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Sinister_Egg_Painter"
+  },
+  "snooty": {
+    "event": "prize",
+    "where": "At Recruit or higher, a catch or miss anywhere can trigger a bonus prize hunt. It uses no cheese or charm. The Snooty Mouse is the second most common prize mouse and has no cooldown.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Prize_Mice"
+  },
+  "spring_mouse_1": {
+    "event": "spring_egg_hunt",
+    "where": "Only during the Spring Egg Hunt, which first brought this mouse in 2011. Each year’s MHWiki event page lists the locations, cheese, and charms it needs.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Coco_Commander_Mouse"
+  },
+  "spring_mouse_2": {
+    "event": "spring_egg_hunt",
+    "where": "Only during the Spring Egg Hunt, which first brought this mouse in 2011. Each year’s MHWiki event page lists the locations, cheese, and charms it needs.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Egg_Painter_Mouse"
+  },
+  "spring_mouse_3": {
+    "event": "spring_egg_hunt",
+    "where": "Only during the Spring Egg Hunt, which first brought this mouse in 2011. Each year’s MHWiki event page lists the locations, cheese, and charms it needs.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Eggsplosive_Scientist_Mouse"
+  },
+  "spring_mouse_4": {
+    "event": "spring_egg_hunt",
+    "where": "Only during the Spring Egg Hunt, which first brought this mouse in 2011. Each year’s MHWiki event page lists the locations, cheese, and charms it needs.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Hare_Razer_Mouse"
+  },
+  "spring_sprig": {
+    "event": "spring_egg_hunt",
+    "where": "Only during the Spring Egg Hunt, which first brought this mouse in 2018. Each year’s MHWiki event page lists the locations, cheese, and charms it needs.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Spring_Sprig_Mouse"
+  },
+  "treasurer": {
+    "event": "prize",
+    "where": "At Recruit or higher, a catch or miss anywhere can trigger a bonus prize hunt. It uses no cheese or charm. The Treasurer is the most common prize mouse and has no cooldown.",
+    "source": "https://mhwiki.hitgrab.com/wiki/index.php/Prize_Mice"
+  }
+}

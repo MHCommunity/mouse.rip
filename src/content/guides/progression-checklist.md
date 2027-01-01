@@ -1,4 +1,4 @@
-For details on each step, see the [Baron to Viceroy Progression Guide](/guides/rank-progression).
+Use the [rank guide](/guides/rank-progression) for the route and the [trap guide](/guides/trap-progression) for gear choices.
 
 ## Baron
 
@@ -24,9 +24,9 @@ For details on each step, see the [Baron to Viceroy Progression Guide](/guides/r
 
 ## Duke
 
-- [ ] *(optional)* Finish the [Whisker Woods Rift](/locations/whisker-woods-rift) adventure and get [Fracture Base](/items/fracture-base)
+- [ ] *(optional)* Finish the [Whisker Woods Rift](/guides/rift-progression#whisker-woods-rift) adventure and get [Fracture Base](/items/fracture-base)
 - [ ] *(optional)* Get [Fissure Base](/items/fissure-base) (you need it to buy the [Clockwork Base](/items/clockwork-base) in Bristle Woods Rift)
-- [ ] Finish the [Burroughs Rift](/locations/burroughs-rift) adventure and get [Null Gauntlet](/items/null-gauntlet-stat-item)
+- [ ] Finish the [Burroughs Rift](/guides/rift-progression#burroughs-rift) adventure and get [Null Gauntlet](/items/null-gauntlet-stat-item)
 - [ ] Finish the [Fungal Cavern](/locations/fungal-cavern) adventure
 - [ ] Get the [Labyrinth Key](/items/labyrinth-map-piece) (the [Labyrinth](/locations/labyrinth) map piece)
 - [ ] Get [Labyrinth Base](/items/labyrinth-base)
@@ -39,13 +39,13 @@ For details on each step, see the [Baron to Viceroy Progression Guide](/guides/r
 
 ## Grand Duke
 
-- [ ] *(optional)* Unlock [Ancient String Cheese](/items/ancient-string-cheese) in the King's Calibrator (the sooner the better)
+- [ ] *(optional)* Unlock [Ancient String Cheese](/items/ancient-string-cheese) in the King's Calibrator early
 - [ ] Finish the [Ful'Mina](/mice/ful-mina-mountain-queen) adventure
 - [ ] Get the [Chrome Storm Wrought Ballista Trap](/items/chrome-storm-wrought-ballista-weapon)
 - [ ] Finish the Kalor adventure
 - [ ] Finish the [Bristle Woods Rift](/locations/bristle-woods-rift) adventure
 - [ ] Get the [Riftstalker Codex](/items/rift-luck-codex-stat-item)
-- [ ] Finish the [Furoma Rift](/locations/furoma-rift) adventure
+- [ ] Finish the [Furoma Rift](/guides/furoma-rift) adventure
 - [ ] Get [Attuned Enerchi Induction Base](/items/furoma-rift-energy-upgraded-base)
 - [ ] *(optional)* Get [MYNORCA](/items/rift-mynorca-weapon) (if you don't have Laser)
 
@@ -62,21 +62,17 @@ For details on each step, see the [Baron to Viceroy Progression Guide](/guides/r
 - [ ] *(optional)* Get [Adorned Empyrean Refractor Base](/items/empyrean-jewel-base)
 - [ ] Get [Chrome Celestial Dissonance](/items/chrome-celestial-dissonance-weapon)
 - [ ] Get [Prestige Base](/items/valour-rift-prestige-base) (at least TE10)
-- [ ] Get [Ember Prison Core](/items/ember-prison-core-weapon)
-- [ ] Get [Smoldering Stone Sentinel](/items/geyser-physical-weapon) or [Sandstorm MonstroBot](/items/sandstormbot-weapon) (or its Chrome upgrade, [Chrome MonstroBot](/items/chrome-monstrobot-weapon))
-- [ ] *(optional)* Get [Chrome Sphynx Wrath](/items/chrome-sphynx-weapon) (or go directly to the [Sleeping Stone Trap](/items/floating-tactical-weapon))
-- [ ] *(optional)* Get [Chrome School of Sharks](/items/chrome-school-of-sharks-weapon)
-- [ ] *(optional)* Get [Dragon Slayer Cannon](/items/geyser-draconic-weapon)
+- [ ] Check [trap upgrades by power type](/guides/trap-progression) before entering Floating Islands
 - [ ] Get the [High Altitude Flight License](/items/high-altitude-license-stat-item)
-- [ ] Get [Sleeping Stone Trap](/items/floating-tactical-weapon)
-- [ ] Get [Circlet of Seeking](/items/floating-arcane-weapon)
-- [ ] Finish the [Floating Islands](/locations/floating-islands) adventure
-- [ ] Get [Slumbering Boulder](/items/floating-tactical-upgraded-weapon)
-- [ ] Finish the Sky Palace adventure
-- [ ] Get [Thought Manipulator](/items/floating-forgotten-weapon) and [Chrome Thought Obliterator](/items/chrome-floating-forgotten-upgraded-weapon)
-- [ ] Get [Circlet of Pursuing](/items/floating-arcane-upgraded-weapon)
-- [ ] Get [S.T.I.N.G. Trap](/items/floating-law-weapon) and [S.T.I.N.G.E.R. Trap](/items/floating-law-upgraded-weapon)
+- [ ] Finish the [Floating Islands](/guides/floating-islands) and Sky Palace adventures
+- [ ] Get [Chrome Thought Obliterator](/items/chrome-floating-forgotten-upgraded-weapon)
 - [ ] Reach Oculus 9
-- [ ] Finish the Folklore Forest adventure
+- [ ] Finish the [Folklore Forest](/guides/folklore-forest) adventure
 - [ ] Get the [Dark Magic Mirrors Trap](/items/dark-magic-mirror-weapon)
 - [ ] Get [Charming PrinceBot](/items/charming-princebot-weapon)
+
+## Viceroy
+
+- [ ] Buy the [Tale of the Bountiful Beanstalk](/items/bountiful-beanstalk-map-piece)
+- [ ] Upgrade to the Golden Quill in the [Table of Contents](/locations/table-of-contents)
+- [ ] Plant a Tall Vine in the [Bountiful Beanstalk](/guides/bountiful-beanstalk)

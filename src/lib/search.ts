@@ -1,3 +1,5 @@
+import { encounterRequirement } from './encounter';
+import { goldComparison } from './hunting-search';
 import { references, powerPages } from './reference';
 import { huntToolList } from './hunt-tools';
 import { compactSearchText, normalizeSearchText } from './normalize-search-text';
@@ -10,7 +12,8 @@ import { loadItemIndex, loadMouseIndex, type IndexedItem, type IndexedMouse } fr
 import { bestPowerTypes, minlucksByValue, powerTypeSetLabel } from '@/lib/power-types';
 import { itemImageUrl, locationImageUrl, mouseGroupImageUrl, mouseImageUrl, titleImageUrl } from '@/lib/image-urls';
 import { TIMER_LOCATION_NAMES } from '@/lib/timer-locations';
-import { formatCount } from '@/utils';
+import { EVENTS, eventForArea, eventPath } from '@/lib/event-records';
+import { EVENT_AREAS, eventAreaImageUrl } from '@/lib/event-locations';
 
 export type SearchGroup = 'Pages' | 'Mice' | 'Groups' | 'Locations' | 'Items' | 'Guides' | 'Resources' | 'Titles';
 
@@ -33,6 +36,7 @@ export interface MouseAnswer {
   /** Lowest minlucks first, each with the power types that share it. */
   minlucks: { value: number; label: string; types: string[] }[];
   weakTo: string[];
+  requirement?: string;
   best?: IndexedMouse['best'];
 }
 
@@ -56,6 +60,8 @@ export interface SearchRecord {
   kind: SearchKind;
   mouse?: MouseAnswer;
   title: string;
+  /** Full page copy for search matching and Markdown, separate from the short label in a result. */
+  description?: string;
   subtitle?: string;
   /** A short, highlighted fact shown on the right of the row (e.g. a mouse's minluck). */
   badge?: string;
@@ -70,29 +76,50 @@ export interface SearchRecord {
   weighting?: Weighting;
 }
 
+// These share a name with an event or an external resource.
+const PAGE_SUBTITLES: Record<string, string> = {
+  '/reference/spring-egg-hunt': 'Egg lookup',
+  '/mousehunt-improved': 'Features and installation',
+};
+
 const PAGE_RECORDS: SearchRecord[] = [
-  ...[...references, ...powerPages].map((item) => [
+  ...references.map((item) => [item.href, item.name, item.description, item.slug.replaceAll('-', ' ')]),
+  // Each power type page lists the mice that count toward its mastery on King's Crowns.
+  ...powerPages.map((item) => [
     item.href,
     item.name,
     item.description,
-    item.slug.replaceAll('-', ' '),
+    item.slug.replaceAll('-', ' ') + " power type mastery king's crowns mastery kings crowns",
   ]),
   ['/', 'Home', 'Guides, tools, and resources', 'home start overview'],
   [
     '/mice',
     'Mice and groups',
     'Browse mice by group or power type',
-    'mice mouse bestiary stats minluck groups clan tribe',
+    'mice mouse bestiary stats minluck groups clan tribe mice by location mice by region event mice',
   ],
   [
     '/mice/rankings',
     'Mouse rankings',
-    'Rank every mouse by the points, gold, or wisdom it gives.',
-    'mice rankings ranked most points gold wisdom best highest',
+    'Rank every mouse by the points, gold, or wisdom it gives, or by its power.',
+    'mice rankings ranked most points gold wisdom best highest power mouse power strongest mice',
   ],
   ['/items', 'Items', 'Stats, drop rates, and contents', 'items weapons bases charms cheese collectibles'],
   // Hunters say "cheese" for what the game calls bait. This is the page that lists every one.
-  ['/items/type/bait', 'Cheese', 'Every cheese and other bait, common cheeses first', 'cheese cheeses bait baits list'],
+  [
+    '/items/type/bait',
+    'Cheese',
+    'Every cheese and other bait, common cheeses first',
+    'cheese cheeses bait baits list bait list cheese prices cheese recipes',
+  ],
+  [
+    '/items/type/weapon',
+    'Weapons',
+    'Every weapon with its power, luck, and power type',
+    'weapons traps weapon stats trap power power type traps by power trap luck',
+  ],
+  ['/items/type/base', 'Bases', 'Every base with its power and luck', 'bases base stats base luck'],
+  ['/items/type/trinket', 'Charms', 'Every charm with its power, luck, and effects', 'charms trinkets charm stats'],
   [
     '/locations',
     'Locations',
@@ -114,7 +141,7 @@ const PAGE_RECORDS: SearchRecord[] = [
     '/minlucks',
     'Minlucks',
     'Minimum luck to guarantee a catch once a mouse is attracted',
-    'minluck minlucks luck catch rate power type mouse',
+    'minluck minlucks luck catch rate power type mouse mouse power minluck by location',
   ],
   [
     '/titles',
@@ -130,6 +157,12 @@ const PAGE_RECORDS: SearchRecord[] = [
     'trap base special effects bonus location',
   ],
   ['/valour-rift-floors', 'Valour Rift floors', 'Which floor comes next', 'valour rift floors tower eclipse'],
+  [
+    '/valour-rift-simulator',
+    'Valour Rift simulator',
+    'Simulate a Valour Rift run: floor reached, chance at each Eclipse, and Cores or Fragments',
+    "valour rift simulator vr sim vrift sim vr simulator uu run ultimate umbra te simulator eclipse prestige push simulator re's sim aaron's sim",
+  ],
   [
     '/essence-calculator',
     'Essence calculator',
@@ -148,18 +181,24 @@ const PAGE_RECORDS: SearchRecord[] = [
     'Rank traps by catches, points, or gold',
     'best setup trap weapon base charm optimal which trap most gold points profit',
   ],
+  [
+    '/crown-planner',
+    'Crown planner',
+    'Mice closest to a King’s Crown and where to hunt them',
+    'crown planner solver kings crowns king’s crown bronze silver gold platinum diamond catches catch count collector mhi crown tracker tsitu',
+  ],
   ...huntToolList.map((tool) => ['/' + tool.slug, tool.title, tool.description, `mhct ${tool.alias}`]),
   [
     '/map-planner',
     'Map planner',
     'Find hunting spots for the mice on your map.',
-    'treasure map planner plan mice solver route mhct map helper',
+    'treasure map planner plan mice solver route mhct map helper whole map catch rate map map with my trap',
   ],
   [
     '/rank-up-calculator',
     'Rank-up calculator',
     'Wisdom to your next title',
-    'rank up title wisdom calculator next rank',
+    'rank up title wisdom calculator next rank where to hunt for wisdom best wisdom per hunt wisdom farming rank up fast',
   ],
   [
     '/queso-pump-calculator',
@@ -197,6 +236,24 @@ const PAGE_RECORDS: SearchRecord[] = [
     'Pagoda cycle, battery, and Enerchi planning',
     'furoma rift calculator pagoda battery enerchi battery fragments cycle droid repair',
   ],
+  [
+    '/fiery-warpath-calculator',
+    'Fiery Warpath calculator',
+    'Wave, streak, and Warpath charm planning',
+    'fiery warpath fw calculator wave streak warmonger theurgy warden warpath charm super warpath commander gargantua caravan guard crimson commander marching flame warpath victory',
+  ],
+  [
+    '/golem-planner',
+    'Golem planner',
+    'Snow Golem rewards by location and level',
+    'golem golems snow golem gwh great winter hunt hailstone reinforced ice shard magical holiday hat scarf reward track',
+  ],
+  [
+    '/events',
+    'Events',
+    'Each MouseHunt event: when it runs, its areas, mice, items, shops, and past years',
+    "events event seasonal gwh great winter hunt halloween birthday seh spring egg hunt lny lunar new year ronza king's giveaway valentine's new year's tmmp treasure map mega party big jaq farm to table",
+  ],
   // The home page's "Location timers" strip is the one place every rotating location's timer is together.
   [
     '/#timers-heading',
@@ -206,14 +263,15 @@ const PAGE_RECORDS: SearchRecord[] = [
   ],
   ['/agents', 'Data and agents', 'Markdown pages and game data', 'api agent markdown openapi mcp webmcp developers'],
   ['/about', 'About', "What's on the site and how to get involved", 'about contact info'],
-].map(([href, title, subtitle, keywords]) => ({
+].map(([href, title, description, keywords]) => ({
   id: `page-${href}`,
   group: 'Pages' as const,
   kind: 'page' as const,
   title,
-  subtitle,
+  description,
+  subtitle: PAGE_SUBTITLES[href],
   href,
-  keywords: `${title} ${subtitle} ${keywords}`.toLowerCase(),
+  keywords: `${title} ${description} ${keywords} ${PAGE_SUBTITLES[href] ?? ''}`.trim().toLowerCase(),
 }));
 
 /** What hunters call locations and regions for short, by name, each written as they write it ("BWR", "MoPi"). */
@@ -245,7 +303,12 @@ function mouseAnswer(mouse: IndexedMouse): MouseAnswer {
     label: powerTypeSetLabel(types),
     types,
   }));
-  return { minlucks, weakTo: bestPowerTypes(mouse.eff), best: mouse.best };
+  return {
+    minlucks,
+    weakTo: bestPowerTypes(mouse.eff),
+    best: mouse.best,
+    requirement: encounterRequirement(mouse.type),
+  };
 }
 
 export function toMouseRecord(mouse: IndexedMouse): SearchRecord {
@@ -259,7 +322,7 @@ export function toMouseRecord(mouse: IndexedMouse): SearchRecord {
     kind: 'mouse',
     title: mouse.name,
     subtitle,
-    badge: lowest ? `Minluck ${lowest.value} (${lowest.label})` : undefined,
+    badge: lowest && !answer.requirement ? `Minluck ${lowest.value} (${lowest.label})` : undefined,
     mouse: answer,
     href: `/mice/${mouse.type.replaceAll('_', '-')}`,
     image: mouseImageUrl(mouse.type),
@@ -271,6 +334,57 @@ export function toMouseRecord(mouse: IndexedMouse): SearchRecord {
 function capitalize(value: string) {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
+
+/** What hunters call the events for short. */
+const EVENT_ABBREVIATIONS: Record<string, string> = {
+  great_winter_hunt: 'gwh',
+  spring_egg_hunt: 'seh',
+  lunar_new_year: 'lny',
+  treasure_map_mega_party: 'tmmp',
+  birthday: 'mh birthday sb+ factory',
+  kings_giveaway: 'kg',
+  halloween: 'gloomy greenwood',
+};
+
+/**
+ * Event areas and event pages are open a few weeks a year, so on a tie they come after the items and locations
+ * hunters use all year ("brei" is Brie Cheese before the SUPER|brie+ Factory). An area comes before its event page
+ * when they share a name, as Ronza's does.
+ */
+const EVENT_AREA_WEIGHT = -30;
+const EVENT_WEIGHT = -40;
+
+/** Other names for the event areas. */
+const EVENT_AREA_NAMES: Record<string, string> = {
+  'super-brie-factory': 'sb factory super brie factory',
+  'ronzas-traveling-shoppe': "ronza's shoppe",
+};
+
+/** Words hunters search the site's own guides by, beyond their names and descriptions, by resource id. */
+const GUIDE_KEYWORDS: Record<string, string> = {
+  'floating-islands-guide': 'fi sky palace oculus paragon warden',
+  'queso-canyon-guide': 'qc queso nachore geyser kalor inferna pump',
+  'furoma-rift-guide': 'frift f-rift pagoda enerchi battery mynorca',
+  'sunken-city-guide': 'sc dive oxygen tritus fishy fromage',
+  'folklore-forest-guide':
+    'ff folklore foreword farm prologue pond toc table of contents mythweaver gnawbel papyrus ink draft derby',
+  'rift-progression-guide':
+    'rift route riftwalker riftstalker rift set gnawnia rift burroughs rift whisker woods rift wwr furoma rift null gauntlet rift detector',
+  'seasonal-garden-and-zugzwangs-tower-guide':
+    'sg seasonal garden zt zugzwang zzt crystal library cl amplifier checkmate chess master zurreal',
+  'sandtail-desert-guide':
+    'lg living garden twisted garden tg lost city lc cursed city cc sand dunes sd sand crypts twisted carmine essence pouring salt',
+  'bountiful-beanstalk-guide': 'bb beanstalk castle in the clouds giant beanster magic bean tall vine kingbot',
+  'treasure-maps-guide':
+    'treasure map maps scroll case map dust rare map dust dusting leech snipe relic hunter map chest slayer map chrome map rainbow map',
+};
+
+/** Extra words for pages whose records are built from other lists. */
+const PAGE_KEYWORDS: Record<string, string> = {
+  '/reference/hunters-hammer': 'smashing consumes original item',
+  '/reference/mechanics':
+    'power bonus rift set bonus riftstalker aura codex lucky golden shield lgs attraction bonus freshness cheese effect minluck formula catch rate formula',
+};
 
 let staticRecords: SearchRecord[] | null = null;
 
@@ -291,15 +405,12 @@ export function getStaticSearchRecords(): SearchRecord[] {
     id: string;
     name: string;
     description_short?: string;
-    banner?: string;
-    mouse_ids: number[];
   }[]) {
     records.push({
       id: `group-${group.id}`,
       group: 'Groups',
       kind: 'group',
       title: group.name,
-      subtitle: formatCount(group.mouse_ids.length, 'mouse', 'mice'),
       href: `/groups/${group.id}`,
       image: mouseGroupImageUrl(group.id),
       keywords: `${group.name} ${group.description_short ?? ''} group mice clan tribe`.toLowerCase(),
@@ -342,12 +453,42 @@ export function getStaticSearchRecords(): SearchRecord[] {
     }
   }
 
+  for (const event of EVENTS) {
+    records.push({
+      id: `page-${eventPath(event)}`,
+      group: 'Pages',
+      kind: 'page',
+      title: event.name,
+      subtitle: 'Event',
+      href: eventPath(event),
+      keywords: `${event.name} ${EVENT_ABBREVIATIONS[event.id] ?? ''} event`.toLowerCase(),
+      weighting: { always: EVENT_WEIGHT },
+    });
+  }
+
+  for (const area of EVENT_AREAS) {
+    const event = eventForArea(area.environmentId);
+    records.push({
+      id: `location-${area.id}`,
+      group: 'Locations',
+      kind: 'location',
+      title: area.name,
+      subtitle: event ? `${event.name} area` : 'Event area',
+      href: `/locations/${area.id}`,
+      image: eventAreaImageUrl(area.environmentId),
+      environment: area.environmentId,
+      keywords:
+        `${area.name} ${area.miceRegion} ${EVENT_AREA_NAMES[area.id] ?? ''} ${event?.name ?? ''} event area location`.toLowerCase(),
+      weighting: { always: EVENT_AREA_WEIGHT },
+    });
+  }
+
   for (const item of getResources()) {
     const isGuide = item.category === 'guide';
     // Userscripts always resolve to their on-site detail page, like the Item card.
     const href = item.category === 'userscript' ? `/userscripts/${item.id}` : item.url;
     const keywords =
-      `${item.name} ${item.description} ${item.category} ${item.source ?? ''} ${(item.tags ?? []).join(' ')}`.toLowerCase();
+      `${item.name} ${item.description} ${item.category} ${item.source ?? ''} ${(item.tags ?? []).join(' ')} ${GUIDE_KEYWORDS[item.id] ?? ''}`.toLowerCase();
     // The site's own tools are listed as resources too. One result per page: the listing's words go on the page's.
     const page = pageByHref.get(href);
     if (page) {
@@ -359,7 +500,7 @@ export function getStaticSearchRecords(): SearchRecord[] {
       group: isGuide ? 'Guides' : 'Resources',
       kind: item.category as SearchKind,
       title: item.name,
-      subtitle: isGuide ? 'Guide' : capitalize(item.category),
+      subtitle: isGuide ? undefined : capitalize(item.category),
       href,
       external: /^https?:/i.test(href),
       keywords,
@@ -372,12 +513,16 @@ export function getStaticSearchRecords(): SearchRecord[] {
       group: 'Titles',
       kind: 'title',
       title: title.name,
-      subtitle: 'Rank',
       // Each rank has its own entry on the Titles page.
       href: `/titles#${title.id}`,
       image: titleImageUrl(title.id),
       keywords: `${title.name} title rank wisdom`.toLowerCase(),
     });
+  }
+
+  for (const record of records) {
+    const more = Object.hasOwn(PAGE_KEYWORDS, record.href) ? PAGE_KEYWORDS[record.href] : undefined;
+    if (more) record.keywords = `${record.keywords} ${more}`.toLowerCase();
   }
 
   staticRecords = records;
@@ -606,6 +751,8 @@ const PHRASES: [RegExp, string][] = [
   // Only strip question openings. "Catch" still matters in "catch rate estimator".
   [/^(?:where|how) (?:to |(?:do|can|should) i )?catch (?!rates?\b)(?:an? )?/, 'mouse '],
   [/^(?:where|how) (?:to |(?:do|can|should) i )?(?:find|get|obtain) (?:(?:a|an|to) )?/, ''],
+  [/^where (?:to |(?:do|can|should) i )?hunt (?!for wisdom$)(?:for )?(?:an? )?(.+?)(?: mouse)?$/, '$1 mouse'],
+  [/^how much does (.+) cost$/, '$1'],
   // Fort Rox as it sounds.
   [/\bfort rocks?\b/g, 'fort rox'],
 ];
@@ -768,6 +915,14 @@ const COMPACT_PREFIX_LENGTH = 6;
  * only make it a question.
  */
 export function searchRecords(records: SearchRecord[], query: string, limit = 40): SearchRecord[] {
+  const gold = goldComparison(query);
+  if (gold) {
+    const tool = records.find((record) => record.href === '/best-setup');
+    if (tool) return [{ ...tool, href: gold.href, subtitle: gold.description }].slice(0, limit);
+  }
+  if (/^where (?:to |(?:do|can|should) i )?hunt$/.test(normalizeSearchText(query))) {
+    return records.filter((record) => record.href === '/mice' || record.href === '/locations').slice(0, limit);
+  }
   const found = rankRecords(records, query, limit);
   return found.length > 0 ? found : withoutFillerWords(records, query, limit);
 }
@@ -875,7 +1030,7 @@ function rankRecords(records: SearchRecord[], query: string, limit: number): Sea
   );
   const wantedKinds = new Set(nameWords.length > 0 ? kindWords.flatMap((word) => kindsFor(word) ?? []) : []);
   const nameQuery = nameWords.length > 0 ? nameWords.join(' ') : q;
-  // Remove hints like "minluck" but keep words that belong to the name ("The Menace Mouse").
+  // “The” is part of “The Menace Mouse”, even though it’s usually a stop word.
   const mouseName =
     (wantedKinds.has('mouse') ? words.filter((word) => !kindsFor(word)).join('') : compactQuery) + 'mouse';
 

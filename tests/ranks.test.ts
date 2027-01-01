@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 
 import { getAllMice, getMouseRanks, mouseSlug } from '@/lib/game-data';
 import { findMouseByName, rankUp, type RankTitle } from '@/lib/rank-up';
-import { rankMice, type RankBy, type RankedMouse } from '@/lib/rankings';
+import { rankMice, type RankedMouse } from '@/lib/rankings';
 import { getTitles } from '@/lib/site-data';
 import { WISDOM_BY_TITLE } from '@/lib/titles';
 
@@ -127,6 +127,7 @@ describe('rankMice', () => {
     points,
     gold: 0,
     wisdom: 0,
+    power: 0,
   });
 
   test('highest first, ties share a rank and are ordered by name', () => {
@@ -150,9 +151,10 @@ describe('rankMice', () => {
       points: m.points,
       gold: m.gold,
       wisdom: m.wisdom,
+      power: m.effectivenesses?.power ?? 0,
     }));
     const disagreements: string[] = [];
-    for (const by of ['points', 'gold', 'wisdom'] as RankBy[]) {
+    for (const by of ['points', 'gold', 'wisdom'] as const) {
       const rankBySlug = new Map(rankMice(rows, by).map(({ mouse: m, rank }) => [m.slug, rank]));
       for (const m of mice) {
         const pageRank = getMouseRanks(m.id)?.[by];

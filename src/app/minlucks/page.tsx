@@ -1,216 +1,47 @@
-'use client';
+import React, { Suspense } from 'react';
 
-import { replaceQuery } from '@/lib/replace-query';
-
-import { MinluckRow } from '@/components/minluck-row';
-import { PowerFilter } from '@/components/field-guide/power-filter';
-import { useSearchParams } from 'next/navigation';
-import { LoadFailed } from '@/components/load-failed';
-import { useClientIndex } from '@/lib/use-client-index';
-import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
-
-import { MinluckLegend } from '@/components/color-scale-badge';
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import type { FilterGroup } from '@/components/mouse-filter-fields';
 import { luckIcon } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
-import { useResultFocus } from '@/lib/use-result-focus';
-import { useRememberedCount } from '@/lib/use-remembered-count';
-import { useDebouncedValue } from '@/lib/use-debounced-value';
-import { formatNumber } from '@/utils';
-import { SearchField } from '@/components/field-guide/search-field';
+import { PageLink } from '@/components/page-link';
+import { getAllMice, getAllMiceGroups } from '@/lib/game-data';
+import { mouseGroupImageUrl } from '@/lib/image-urls';
+import { subgroupsOf } from '@/lib/mice-filters';
+import { mousePlaces, mouseRegions } from '@/lib/mice-filters-places';
 
-import { compactSearchParts, hasSearchWords, searchWords } from '@/lib/normalize-search-text';
-import { loadMouseIndex } from '@/lib/client-index';
-import { POWER_TYPES, miceForPower, powerTypeLabel } from '@/lib/power-types';
-
-/** Rows rendered at first and per "Show more"; the full list is over 1,300 mice. */
-const PAGE_SIZE = 100;
+import { MinLucks, MinLucksFromUrl, type MinluckOptions } from './minlucks';
 
 export default function MinLucksPage() {
-  // MinLucks reads ?q= and ?power= with useSearchParams, which needs a Suspense
-  // boundary so the header can still be prerendered.
+  const mice = getAllMice();
+  const groups: FilterGroup[] = getAllMiceGroups()
+    .map((group) => ({
+      name: group.name,
+      image: mouseGroupImageUrl(group.id),
+      subgroups: subgroupsOf(mice, group.name),
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const options: MinluckOptions = { places: mousePlaces(), regions: mouseRegions(), groups };
+
+  // MinLucks reads its filters with useSearchParams, which needs a Suspense boundary so the header can still be
+  // prerendered.
   return (
     <div>
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Tools', href: '/tools' }, { name: 'Minlucks' }]} />
       <PageHeader
         title="Minlucks"
-        description="Minluck is the least luck you need to guarantee a catch if you attract the mouse. It varies by power type."
+        description={
+          <>
+            Minluck guarantees a catch once a mouse is attracted and catchable.{' '}
+            <PageLink href="/reference/mechanics">How power and luck add up</PageLink>
+          </>
+        }
         {...luckIcon}
       />
       {/* Until the link's filters are readable, show the page unfiltered rather than nothing. */}
-      <Suspense fallback={<MinLucks initialQuery="" initialPower={null} syncUrl={false} />}>
-        <MinLucksFromUrl />
+      <Suspense fallback={<MinLucks {...options} syncUrl={false} />}>
+        <MinLucksFromUrl {...options} />
       </Suspense>
-    </div>
-  );
-}
-
-function MinLucksFromUrl() {
-  const searchParams = useSearchParams();
-  const param = searchParams.get('power');
-  return (
-    <MinLucks
-      initialQuery={searchParams.get('q') ?? ''}
-      initialPower={param && (POWER_TYPES as readonly string[]).includes(param) ? param : null}
-      syncUrl
-    />
-  );
-}
-
-function MinLucks({
-  initialQuery,
-  initialPower,
-  syncUrl,
-}: {
-  initialQuery: string;
-  initialPower: string | null;
-  /** Off for the prerendered fallback, which mustn't rewrite a link it couldn't read. */
-  syncUrl: boolean;
-}) {
-  const { data: mice, failed: loadFailed, retry } = useClientIndex(loadMouseIndex);
-  const [filter, setFilter] = useState(initialQuery);
-  const [power, setPower] = useState<string | null>(initialPower);
-  // Kept across a visit to a mouse's page and Back, so the list is still long enough to return to the same row.
-  const [shown, setShown] = useRememberedCount(
-    syncUrl ? `minlucks|${filter.trim().toLowerCase()}|${power ?? ''}` : null,
-    PAGE_SIZE,
-    mice !== null,
-  );
-  const { listRef, focusNext } = useResultFocus<HTMLUListElement>(shown);
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  // The page opens at the top (skip link first, screen readers at the heading),
-  // so the filter isn't focused on load; Escape still steps out of it.
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && document.activeElement === inputRef.current) {
-        inputRef.current?.blur();
-      }
-    };
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, []);
-
-  const debouncedFilter = useDebouncedValue(filter, 200);
-
-  // A new filter starts from the top of its results again.
-  const filterKey = `${filter.trim().toLowerCase()}|${power}`;
-  const [lastFilterKey, setLastFilterKey] = useState(filterKey);
-  if (filterKey !== lastFilterKey) {
-    setLastFilterKey(filterKey);
-    setShown(PAGE_SIZE);
-  }
-
-  // Keep the URL shareable without adding history entries per keystroke.
-  useEffect(() => {
-    if (!syncUrl) return;
-    const params = new URLSearchParams();
-    if (filter.trim()) params.set('q', filter.trim());
-    if (power) params.set('power', power);
-    replaceQuery(params);
-  }, [filter, power, syncUrl]);
-
-  const searchable = useMemo(
-    () =>
-      mice?.map((mouse) => ({
-        mouse,
-        text: compactSearchParts([mouse.name, mouse.abbreviated_name, mouse.group, mouse.subgroup]),
-      })) ?? [],
-    [mice],
-  );
-  const filteredMice = useMemo(() => {
-    const words = searchWords(debouncedFilter);
-    const matching = searchable.filter(({ text }) => hasSearchWords(text, words)).map(({ mouse }) => mouse);
-    return miceForPower(matching, power);
-  }, [searchable, debouncedFilter, power]);
-
-  return (
-    <div>
-      <div className="space-y-4">
-        <SearchField
-          id="minluck-search"
-          type="search"
-          placeholder="Search mice or groups"
-          ref={inputRef}
-          onChange={(e) => setFilter(e.target.value)}
-          value={filter}
-          aria-label="Search mice or groups"
-        />
-
-        <PowerFilter label="Show minlucks for one power type" allLabel="All types" value={power} onChange={setPower} />
-
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <MinluckLegend />
-          {mice && (
-            <p className="text-sm text-zinc-600 tabular-nums dark:text-zinc-400" aria-live="polite">
-              {formatNumber(filteredMice.length)} {filteredMice.length === 1 ? 'mouse' : 'mice'}
-            </p>
-          )}
-        </div>
-      </div>
-
-      {/* Tall enough for the footer to start off screen, so the list arriving doesn't push it down. */}
-      <div className="mt-4 min-h-svh">
-        {loadFailed ? (
-          <LoadFailed
-            retry={() => {
-              retry();
-              inputRef.current?.focus();
-            }}
-            className="text-sm text-zinc-600 dark:text-zinc-400"
-          >
-            Couldn't load the mouse list.
-          </LoadFailed>
-        ) : !mice ? (
-          <div className="space-y-2" aria-busy="true">
-            {[0, 1, 2, 3].map((row) => (
-              <div key={row} className="h-16 animate-pulse rounded-lg bg-zinc-100 dark:bg-zinc-800" />
-            ))}
-          </div>
-        ) : filteredMice.length === 0 ? (
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">
-            No mice match
-            {debouncedFilter.trim() && <> "{debouncedFilter.trim()}"</>}
-            {power && <> with {powerTypeLabel(power)} minluck</>}.{' '}
-            <button
-              type="button"
-              className="font-medium text-pink-700 underline underline-offset-2 hover:text-pink-900 dark:text-pink-300"
-              onClick={() => {
-                setFilter('');
-                setPower(null);
-                inputRef.current?.focus();
-              }}
-            >
-              Clear filters
-            </button>
-          </p>
-        ) : (
-          <>
-            <ul ref={listRef}>
-              {filteredMice.slice(0, shown).map((mouse) => (
-                <MinluckRow key={mouse.id} mouse={mouse} power={power} />
-              ))}
-            </ul>
-            {filteredMice.length > shown && (
-              <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-zinc-600 tabular-nums dark:text-zinc-400">
-                <button
-                  type="button"
-                  onClick={() => {
-                    focusNext();
-                    setShown(shown + PAGE_SIZE);
-                  }}
-                  className="min-h-9 rounded-md bg-zinc-100 px-3 font-medium text-zinc-800 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
-                >
-                  Show {Math.min(PAGE_SIZE, filteredMice.length - shown)} more
-                </button>
-                <span>
-                  Showing {formatNumber(shown)} of {formatNumber(filteredMice.length)}
-                </span>
-              </div>
-            )}
-          </>
-        )}
-      </div>
     </div>
   );
 }

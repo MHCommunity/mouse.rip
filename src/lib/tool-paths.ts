@@ -8,6 +8,7 @@ import { huntToolList } from './hunt-tools';
 export const TOOL_PATHS = [
   '/catch-rate-estimator',
   '/best-setup',
+  '/crown-planner',
   '/trap-special-effects',
   '/reference/trap-progression',
   '/reference/crafting',
@@ -18,7 +19,9 @@ export const TOOL_PATHS = [
   '/rank-up-calculator',
   '/minlucks',
   '/relic-hunter',
+  '/golem-planner',
   '/valour-rift-floors',
+  '/valour-rift-simulator',
   '/essence-calculator',
   '/queso-pump-calculator',
   '/moussu-picchu-calculator',
@@ -26,4 +29,5 @@ export const TOOL_PATHS = [
   '/bristle-woods-sand-calculator',
   '/fort-rox-calculator',
   '/furoma-rift-calculator',
+  '/fiery-warpath-calculator',
 ];

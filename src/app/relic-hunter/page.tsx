@@ -3,6 +3,7 @@ import React from 'react';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { relicHunterIcon } from '@/components/page-icons';
 import { PageHeader } from '@/components/page-header';
+import { PageLink } from '@/components/page-link';
 
 import { getEnvironments, getLocationForEnvironment, getRelicHunterHints } from '@/lib/site-data';
 import { RelicHunterLive } from './relic-hunter-live';
@@ -11,7 +12,7 @@ import { ogCard, pageMetadata } from '@/seo';
 import { SectionHeading } from '@/components/section-heading';
 
 export const metadata = pageMetadata({
-  title: 'Relic Hunter Location & Riddles',
+  title: 'Relic Hunter location and riddles',
   description: 'Check the latest Relic Hunter sighting in MouseHunt or look up her hiding place by riddle.',
   path: '/relic-hunter',
   image: ogCard({ title: 'Relic Hunter', icon: 'map-pin', accent: 'rose' }),
@@ -38,7 +39,7 @@ export default function RelicHunterPage() {
   return (
     <div>
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Tools', href: '/tools' }, { name: 'Relic Hunter' }]} />
-      <PageHeader title="Relic Hunter" description="The Relic Hunter moves each day." {...relicHunterIcon} />
+      <PageHeader title="Relic Hunter" {...relicHunterIcon} />
 
       <RelicHunterLive locationIds={locationIds} />
 
@@ -55,6 +56,9 @@ export default function RelicHunterPage() {
           };
         })}
       />
+      <footer className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-(--muted)">
+        <PageLink href="/guides/treasure-maps#ancient-relics-and-the-relic-hunter">Treasure maps guide</PageLink>
+      </footer>
     </div>
   );
 }

@@ -32,6 +32,31 @@
 .directory section {
   margin-top: 2rem;
 }
+.directory section.selected {
+  margin-top: 0;
+}
+.pair {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+}
+.pair > a {
+  padding-block: 0.35rem;
+  min-height: 44px;
+}
+.pair > a:first-child {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.pair > a:last-child {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  margin-top: -1px;
+}
+.pair img {
+  width: 2rem;
+  height: 2rem;
+  margin-inline: 0.625rem;
+}
 .grid {
   display: grid;
   gap: 0.9rem;

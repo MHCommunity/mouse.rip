@@ -1,0 +1,251 @@
+.snowball-data {
+  /* The Stats and Solvers pages: one long column, so each chart gets the full width and room around it.
+   Each part opens with a title and a line about it, then its charts, each with a title, a note if
+   it needs one and a table. */
+  #stats,
+  #solvers {
+    --surface: var(--snow);
+    max-width: 860px;
+    margin-inline: auto;
+  }
+  #stats .grid2 {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  /* A new part is a chapter break: a rule halfway through the space above it. */
+  .part + .part {
+    margin-top: var(--s-8);
+    padding-top: var(--s-8);
+    border-top: 1px solid var(--line);
+  }
+  .partHead .heading {
+    gap: var(--s-3) var(--s-5);
+  }
+  .partHead .note,
+  .partHead .cohort {
+    margin: var(--s-2) 0 0;
+    font-size: var(--fs-lead);
+  }
+  .sc {
+    margin: var(--s-7) 0 0;
+  }
+  .partHead + * > .sc:first-child,
+  .partHead + .sc {
+    margin-top: var(--s-6);
+  }
+  .sc figcaption {
+    margin: 0;
+    font-size: 16px;
+    color: var(--ink);
+  }
+  .sc figcaption h3 {
+    margin: 0;
+  }
+  .sc figcaption .note {
+    margin: var(--s-1) 0 0;
+  }
+  .sc figcaption.heading {
+    gap: var(--s-2) var(--s-4);
+  }
+  .sc .row select {
+    width: auto;
+    max-width: 100%;
+  }
+  .sc .row {
+    margin-top: var(--s-3);
+  }
+  .sc .note.quiet {
+    margin: var(--s-2) 0 0;
+    font-size: var(--fs-small);
+    color: var(--soft);
+  }
+
+  /* Chart text and marks. */
+  #stats svg text.lbl {
+    fill: var(--ink);
+    font-weight: 600;
+    font-size: 14px;
+  }
+  #stats svg text.val {
+    fill: var(--ink);
+  }
+  #stats svg .grid {
+    stroke: var(--line);
+    stroke-width: 1;
+  }
+  #stats svg .ref {
+    stroke: var(--soft);
+    stroke-width: 1.5;
+    stroke-dasharray: 6 4;
+  }
+  /* Solver marks (see solver-identity.js). The ring in the surface color is painted under the fill, so
+   thin shapes keep their full size and stay legible where they cross a line or each other. */
+  #stats svg .dot {
+    stroke: var(--surface);
+    stroke-width: 4;
+    stroke-linejoin: round;
+    paint-order: stroke;
+  }
+  /* Regular in the dumbbell: the same shape in outline. */
+  #stats svg .ring {
+    fill: var(--surface);
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+  #stats svg polyline,
+  #stats svg .err {
+    pointer-events: none;
+  }
+  /* Error bars stay light so the mean mark is the strong one. */
+  #stats svg .err {
+    fill: none;
+    stroke-width: 1.5;
+    stroke-opacity: 0.6;
+    stroke-linecap: round;
+  }
+  /* Many near-identical lines: thin by default, one picked out from the legend with its shapes. */
+  #stats svg polyline.s {
+    fill: none;
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    transition: opacity 0.12s;
+  }
+  #stats svg.dim polyline.s:not(.on) {
+    opacity: 0.15;
+  }
+  #stats svg polyline.s.on {
+    stroke-width: 2.5;
+  }
+  #stats svg g.pts {
+    opacity: 0;
+    transition: opacity 0.12s;
+  }
+  #stats svg.dim g.pts.on {
+    opacity: 1;
+  }
+  #stats svg [data-tip] {
+    pointer-events: auto;
+  }
+  #stats svg rect.col:focus-visible {
+    outline: none;
+    stroke: var(--gold);
+    stroke-width: 2;
+  }
+
+  /* Legends, table rows and captions name a solver with its icon: the same shape and color as its marks. */
+  /* Undo the page's full-width chart svg rule, so the icon keeps its own size. */
+  #stats svg.solverIcon {
+    flex: none;
+    display: inline-block;
+    width: auto;
+    height: auto;
+    margin: 0;
+    vertical-align: -1px;
+  }
+  .lg {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1) 18px;
+    margin: var(--s-3) 0 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .lg span,
+  .lg button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .lg button {
+    font-weight: inherit;
+    padding: 3px 0;
+  }
+  /* Eight solvers fit on one line at full width. */
+  .lg.pick {
+    gap: 4px 14px;
+    font-size: 13px;
+  }
+  .lg.pick span,
+  .lg.pick button {
+    gap: 5px;
+  }
+  .lg.dim button:not(.on) {
+    color: var(--soft);
+  }
+  .lg.dim button:not(.on) .solverIcon {
+    opacity: 0.4;
+  }
+  .lg button[aria-pressed='true'] {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  #sdH2H p {
+    margin: var(--s-3) 0 var(--s-4);
+  }
+  #stats #sdH2H .solverIcon {
+    margin-right: 5px;
+  }
+  #stats .who {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  /* In a column heading the icon sits above the name, so the column is no wider than before. */
+  #stats .tv thead .who {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+  }
+  /* A head-to-head picker with its solver's icon, kept together when the row wraps. */
+  .pickWrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+  }
+  .pickWrap > span {
+    display: inline-flex;
+  }
+  .pickWrap select {
+    min-width: 0;
+  }
+
+  /* Table views, the plain twin of each chart: a quiet link-sized toggle under the chart. */
+  .tv {
+    margin-top: var(--s-2);
+    font-size: 14px;
+  }
+  .tv summary {
+    min-height: 40px;
+    width: fit-content;
+    color: var(--blue);
+    font-weight: 600;
+  }
+  .tv summary:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .tv table {
+    margin-top: var(--s-2);
+    font-size: 14px;
+  }
+  .tv th,
+  .tv td {
+    padding: 6px var(--s-2);
+  }
+  .tv tbody th {
+    color: var(--ink);
+    font-size: 14px;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  @media (max-width: 680px) {
+    .part + .part {
+      margin-top: var(--s-7);
+      padding-top: var(--s-7);
+    }
+  }
+}

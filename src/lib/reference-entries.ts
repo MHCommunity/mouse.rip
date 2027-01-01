@@ -1,8 +1,9 @@
 import 'server-only';
 import { historicalSources } from './item-records';
-import { shopLink } from './item-sources';
+import { locations as locationPages } from './item-sources';
 import { getAllGameItems, getAllMice, getCatchRateData, getMiceForRegionName, mouseSlug } from './game-data';
 import { getTitles } from './site-data';
+import { itemAliases } from './item-abbreviations';
 import { itemPath } from './crafting';
 import { itemImageUrl, mouseImageUrl } from './image-urls';
 import { isWeakTo, type PowerType } from './power-types';
@@ -19,25 +20,18 @@ export function trapEntries(power?: string): (Entry & { rank: number })[] {
       if (!stats || !['weapon', 'base'].includes(item.classification) || (power && stats.power_type !== power))
         return [];
       const title = byTitle.get(stats.min_title ?? '');
-      const shops = sellers(item.type);
-      const craft = recipeLinks(item.type);
+      const [first, ...others] = [...sellers(item.type), ...recipeLinks(item.type)];
       const powerBonus =
         stats.power_bonus && stats.power_bonus_formatted ? '+' + stats.power_bonus_formatted : undefined;
       const text = stats.min_points ? 'Requires ' + formatNumber(stats.min_points) + ' points' : undefined;
       const detail =
-        shops[0]?.name ??
-        craft[0]?.name ??
+        first?.name ??
         (item.is_limited_edition
           ? 'Limited edition'
           : item.obtain_hint
             ? cleanDescription(item.obtain_hint)
             : historicalSources[item.type]);
-      const links = [
-        { name: 'Try in the estimator', href: '/catch-rate-estimator?' + item.classification + '=' + item.type },
-        ...shops,
-        ...craft,
-        ...sources(item.id),
-      ];
+      const links = [...others, ...sources(item.id)];
       return [
         {
           name: item.name,
@@ -50,8 +44,11 @@ export function trapEntries(power?: string): (Entry & { rank: number })[] {
           search: [stats.power_formatted, 'power', stats.luck ?? 0, 'luck', powerBonus].join(' '),
           text,
           detail,
-          more: 'Sources and catch rates',
-          links,
+          detailHref: first?.href,
+          estimator: '/catch-rate-estimator?' + item.classification + '=' + item.type,
+          aliases: itemAliases(item.type, item.name),
+          more: links.length ? `${first ? 'Other sources' : 'Sources'} (${links.length})` : undefined,
+          links: links.length ? links : undefined,
           rank: title?.order ?? 100,
         },
       ];
@@ -87,7 +84,9 @@ export function powerTypePlaces(type: PowerType) {
   return getCatchRateData()
     .locations.map((location) => {
       const count = getMiceForRegionName(location.name).filter((m) => matching.has(m.id)).length;
-      return { ...location, count, href: shopLink(location.name) };
+      // Year-round locations only: an event area is open a few weeks a year.
+      const page = locationPages.get(location.name);
+      return { ...location, count, href: page && '/locations/' + page };
     })
     .filter((place) => place.count && place.href)
     .sort((a, b) => b.count - a.count);

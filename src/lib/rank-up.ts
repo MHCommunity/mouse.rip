@@ -1,4 +1,13 @@
-/** The rank-up calculator's arithmetic, kept apart from its form so it can be tested. */
+import { formatNumber } from '@/utils';
+
+/** Keep the same precision when a hunt estimate moves between tools. Rounding to tenths can cost hundreds of hunts. */
+export function rankUpRate(wisdom: number) {
+  return Number(wisdom.toFixed(6));
+}
+
+export function wisdomRateLabel(rate: number) {
+  return rate < 0.05 ? '<0.1' : formatNumber(Math.round(rate * 10) / 10);
+}
 
 export interface RankTitle {
   id: string;

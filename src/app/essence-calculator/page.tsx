@@ -23,15 +23,18 @@ export default function EssenceCalculatorPage() {
         title="Essence calculator"
         description={
           <>
-            Enter your essence counts or copy them from the{' '}
+            Paste your counts from the{' '}
             <PageLink href="https://www.mousehuntgame.com/inventory.php?tab=crafting&sub_tab=crafting_table">
               Crafting Table
-            </PageLink>{' '}
-            and paste them anywhere on this page.
+            </PageLink>
+            .
           </>
         }
       />
       <EssenceCalculator />
+      <footer className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-(--muted)">
+        <PageLink href="/guides/sandtail-desert">Living Garden, Lost City, and Sand Dunes guide</PageLink>
+      </footer>
     </>
   );
 }

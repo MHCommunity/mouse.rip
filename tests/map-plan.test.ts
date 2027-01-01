@@ -38,6 +38,7 @@ function data(mice: PlannerData['mice']): PlannerData {
     locations: ['Meadow', 'Town of Gnawnia', CLOSED_EVENT],
     stages: ['', 'Night'],
     cheeses: ['Cheddar', 'Brie', 'Gouda'],
+    cheeseTypes: ['Cheddar', 'Brie', 'Gouda'],
     charms: ['', 'Lucky Charm'],
     mice,
   };
@@ -184,6 +185,33 @@ describe('rowsForMouse', () => {
 });
 
 describe('buildPlan', () => {
+  test('weighted plans separate missing data and impossible catches before ranking', () => {
+    const table = data({
+      1: [[0, 0, 0, 10000, 500]],
+      2: [[0, 0, 0, 10000, 500]],
+      3: [
+        [0, 0, 0, 10000, 500],
+        [1, 0, 0, 200, 20],
+      ],
+      4: [[0, 0, 0, 1500, 500]],
+    });
+    const plan = buildPlan(
+      [1, 2, 3, 4].map((id) => mouse(id)),
+      table,
+      (m, row) => (m.id === 2 ? undefined : { ...row, catchRate: m.id === 4 || row.location !== 'Meadow' ? 1 : 0 }),
+    );
+    expect(plan.blocked.map(({ mouse }) => mouse.id)).toEqual([1]);
+    expect(plan.noData).toEqual([mouse(2)]);
+    expect(plan.hard.map(({ mouse }) => mouse.id)).toEqual([3]);
+    expect(plan.rowsByMouse.has(1)).toBe(false);
+    for (const sort of ['best', 'hunts', 'mice'] as const) {
+      const spots = rankSetups(plan.setups, sort);
+      expect(spots).toHaveLength(1);
+      expect(spots[0].mice.map(({ mouse }) => mouse.id)).toEqual([4]);
+      expect(spots[0].hunts).toBeCloseTo(100 / 15);
+    }
+  });
+
   test('groups mice that share a setup and scores it', () => {
     const table = data({
       1: [[0, 0, 0, 3000, 1000]],
@@ -239,6 +267,36 @@ describe('buildPlan', () => {
     }
   });
 
+  test.each([1, 0, null])('an apparent certainty with %s observations stays out of rankings', (hunts) => {
+    const only = data({ 1: [[0, 0, 0, 10000, hunts]] });
+    const plan = buildPlan([mouse(1)], only);
+    expect(plan.guaranteed).toEqual([]);
+    expect(plan.setups).toEqual([]);
+    expect(plan.hard[0].hunts).toBe(hunts);
+    expect(buildPlan([mouse(1)], only, (_, row) => ({ ...row, catchRate: 1 })).setups).toEqual([]);
+  });
+
+  test('a measured charm can rescue a clue but does not replace reliable plain setups', () => {
+    const table = data({
+      1: [
+        [0, 0, 0, 10000, 1],
+        [0, 0, 0, 10000, 350, 1],
+      ],
+      2: [
+        [1, 0, 0, 2000, 500],
+        [1, 0, 0, 6000, 500, 1],
+      ],
+      3: [
+        [1, 0, 0, 10000, 1],
+        [0, 0, 0, 48, 500],
+      ],
+    });
+    const plan = buildPlan([mouse(1), mouse(2), mouse(3)], table);
+    expect(plan.guaranteed[0]).toMatchObject({ charm: 'Lucky Charm', hunts: 350 });
+    expect(plan.setups.map((s) => s.charm)).toEqual(['']);
+    expect(plan.hard[0]).toMatchObject({ rate: 0.48, hunts: 500 });
+  });
+
   test('a mouse attracted every hunt somewhere is guaranteed, not planned', () => {
     const plan = buildPlan([mouse(1)], data({ 1: [[0, 0, 0, 9950, 1000]] }));
     expect(plan.guaranteed.map((g) => g.mouse.id)).toEqual([1]);
@@ -291,14 +349,14 @@ describe('buildPlan', () => {
     expect(buildPlan([mouse(1)], thin).setups.map((s) => s.location)).toEqual(['Meadow']);
   });
 
-  test("a rate with no hunt count isn't treated as a small sample", () => {
+  test('a rate with no hunt count is a fallback when a measured alternative exists', () => {
     const uncounted = data({
       1: [
         [0, 0, 0, 4000, null],
         [1, 0, 0, 1000, MIN_HUNTS],
       ],
     });
-    expect(buildPlan([mouse(1)], uncounted).setups[0].location).toBe('Meadow');
+    expect(buildPlan([mouse(1)], uncounted).setups[0].location).toBe('Town of Gnawnia');
   });
 });
 
@@ -345,13 +403,17 @@ describe('formatting', () => {
   test('rates', () => {
     expect(formatRate(12.345)).toBe('12.3%');
     expect(formatRate(5)).toBe('5.0%');
+    expect(formatRate(0.48)).toBe('0.48%');
+    expect(formatRate(0.007)).toBe('<0.01%');
+    expect(formatRate(99.99)).toBe('99.9%');
   });
 
   test('hunts round to fives past ten, never say zero, and say one hunt', () => {
     expect(formatHunts(0.2)).toBe('~1 hunt');
     expect(formatHunts(1.6)).toBe('~2 hunts');
     expect(formatHunts(7.4)).toBe('~7 hunts');
-    expect(formatHunts(23)).toBe('~25 hunts');
+    expect(formatHunts(11.68)).toBe('~12 hunts');
+    expect(formatHunts(23)).toBe('~23 hunts');
     expect(formatHunts(1234)).toBe('~1,235 hunts');
   });
 });
@@ -365,7 +427,7 @@ describe('the real planner data', () => {
           bad.push(id);
         }
         if (charm !== undefined && !planner.charms[charm]) bad.push(id);
-        if (!(rate >= 100 && rate <= 10_000) || (hunts ?? 0) < 0) bad.push(id);
+        if (!(rate > 0 && rate <= 10_000) || (hunts ?? 0) < 0) bad.push(id);
       }
     }
     expect([...new Set(bad)]).toEqual([]);

@@ -2,8 +2,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import chestAliases from '../src/data/chest-aliases.json' with { type: 'json' };
-import { buildCatchRateData } from './catch-rate-data.js';
-import { preferOpen } from '../src/lib/event-locations.ts';
+import { CATALOG_FORMAT_VERSION, POWER_TYPE_ORDER } from '../src/lib/catch-rate/data.ts';
+import { extraDataFiles } from './update-extra-data.js';
+import { attractionRows, bestAttractionRow } from '../src/lib/attraction.ts';
 import { minluck } from '../src/lib/catch-rate/engine.ts';
 import { TRAP_ART_RULE } from '../src/lib/trap-art.ts';
 
@@ -30,6 +31,40 @@ const setMinlucks = (mice) => {
       mouse.minlucks[type] = minluck(mouse.effectivenesses[type] / 100, power) ?? 0;
     }
   }
+};
+
+/**
+ * A mouse as the client-side mouse index has it: what site search, the /mice browser, the minlucks table, and the
+ * rank-up calculator need, without the descriptions and images that make the full file ~3MB.
+ */
+export const slimMouse = (mouse) => {
+  // Non-zero power-type effectivenesses, so the browser can work out what a mouse is weak to with bestPowerTypes()
+  // rather than this script re-implementing the rule. `power` is the mouse's power stat, not a power type, so it
+  // doesn't belong here.
+  const eff = {};
+  for (const [type, value] of Object.entries(mouse.effectivenesses ?? {})) {
+    if ('power' !== type && value > 0) eff[type] = value;
+  }
+  const power = mouse.effectivenesses?.power;
+
+  return {
+    id: mouse.id,
+    type: mouse.type,
+    name: mouse.name,
+    abbreviated_name: mouse.abbreviated_name,
+    group: mouse.group,
+    subgroup: mouse.subgroup,
+    minlucks: mouse.minlucks,
+    // For the rank-up calculator's "in catches of" answer, and the /mice browser's sort.
+    wisdom: mouse.wisdom,
+    points: mouse.points,
+    gold: mouse.gold,
+    // The mouse's power stat, for the minlucks table and the /mice browser's sort.
+    power: power > 0 ? power : undefined,
+    eff: Object.keys(eff).length > 0 ? eff : undefined,
+    // The game's ids for the areas it lives in, for the location, region, and event filters.
+    env: mouse.environments?.length ? mouse.environments : undefined,
+  };
 };
 
 const slugify = (value) => String(value).replaceAll('_', '-');
@@ -133,6 +168,53 @@ const requireRecord = (value, label) => {
   }
   return value;
 };
+
+export function requireCatchRateData(data, previous) {
+  requireRecord(data, 'catch-rate-data');
+  if (data.formatVersion !== CATALOG_FORMAT_VERSION) {
+    throw new Error(`Unsupported catch rate catalog format: ${data.formatVersion}`);
+  }
+  const lookups = ['locations', 'stages', 'cheeses', 'populationCharms'];
+  const widths = { mice: 6 + POWER_TYPE_ORDER.length, weapons: 8, bases: 8, charms: 8 };
+  for (const key of [...lookups, 'populations', ...Object.keys(widths)]) {
+    const rows = requireArray(data[key], `catch-rate-data.${key}`);
+    validateMinimumCoverage(`catch-rate.${key}`, rows.length, previous[key]?.length ?? 0);
+  }
+  const groups = requireRecord(data.groups, 'catch-rate-data.groups');
+  validateMinimumCoverage('catch-rate.groups', Object.keys(groups).length, Object.keys(previous.groups ?? {}).length);
+
+  // A single missing mouse can pass the size check and leave many populations pointing past the table.
+  for (const [key, width] of Object.entries(widths)) {
+    const strings = key === 'mice' ? 2 : 3;
+    const invalid = data[key].findIndex(
+      (row) =>
+        !Array.isArray(row) ||
+        row.length !== width ||
+        row.some((value, i) => (i < strings ? typeof value !== 'string' : !Number.isFinite(value))),
+    );
+    if (invalid !== -1) throw new Error(`Invalid catch-rate-data.${key}[${invalid}]`);
+  }
+  for (const [index, row] of data.populations.entries()) {
+    const label = `catch-rate-data.populations[${index}]`;
+    if (
+      !Array.isArray(row) ||
+      row.length < 8 ||
+      row.length % 2 ||
+      row.some((n) => !Number.isSafeInteger(n) || n < 0) ||
+      row[4] > 1
+    ) {
+      throw new Error(`Invalid ${label}`);
+    }
+    for (const [column, key] of lookups.entries()) {
+      if (data[key][row[column]] == null) throw new Error(`${label} references missing ${key}[${row[column]}]`);
+    }
+    for (let i = 6; i < row.length; i += 2) {
+      if (row[i] >= data.mice.length || row[i + 1] > 10_000)
+        throw new Error(`Invalid mouse or rate in ${label} at column ${i}`);
+    }
+  }
+  return data;
+}
 
 // The page maps every effect's items, so a record missing a field would break the build, not just one row.
 export const requireTrapEffects = (locations, label) => {
@@ -357,37 +439,12 @@ const updateDataFiles = async () => {
 
     if ('mice' === file) {
       mice = json;
-      // The client-side mouse index, shared by site search, the /mice browser
-      // and the minlucks table (the full file is ~3MB and would otherwise ship
-      // to the client).
-      const slim = json.map((mouse) => {
-        // Non-zero power-type effectivenesses, so the browser can work out what
-        // a mouse is weak to with bestPowerTypes() rather than this script
-        // re-implementing the rule. `power` is the mouse's power stat, not a
-        // power type, so it doesn't belong here.
-        const eff = {};
-        for (const [type, value] of Object.entries(mouse.effectivenesses ?? {})) {
-          if ('power' !== type && value > 0) eff[type] = value;
-        }
-
-        return {
-          id: mouse.id,
-          type: mouse.type,
-          name: mouse.name,
-          abbreviated_name: mouse.abbreviated_name,
-          group: mouse.group,
-          subgroup: mouse.subgroup,
-          minlucks: mouse.minlucks,
-          // For the rank-up calculator's "in catches of" answer.
-          wisdom: mouse.wisdom,
-          eff: Object.keys(eff).length > 0 ? eff : undefined,
-        };
-      });
-      stage('mice-search', slim);
+      stage('mice-search', json.map(slimMouse));
     }
   }
 
   await updateRelationalData(gameItems, mice);
+  for (const [file, data] of Object.entries(await extraDataFiles(mice, fetchJson))) stage(file, data);
   flushPendingFiles();
 };
 
@@ -763,21 +820,8 @@ export const withoutGlobalLoot = (lootByLocation) => {
   );
 };
 
-/**
- * The most useful single place to hunt a mouse, for the search index.
- *
- * The highest rate without a charm, preferring rows with a real sample (MH-Tools
- * rows have none and count as fine). When every row needs a charm, the charm is
- * part of the answer, so it's kept. Keep in step with bestAttractionRow() in
- * src/lib/attraction.ts.
- */
 export const bestSpot = (all) => {
-  // As on the mouse page: a closed event area only when the mouse lives nowhere else.
-  const rows = preferOpen(all, (row) => row.location);
-  const plain = rows.filter((row) => !row.charm);
-  const pool = plain.length > 0 ? plain : rows;
-  const trusted = pool.filter((row) => null === row.total_hunts || row.total_hunts >= 100);
-  const pick = [...(trusted.length > 0 ? trusted : pool)].sort((a, b) => b.rate - a.rate)[0];
+  const pick = bestAttractionRow(attractionRows(all));
   if (!pick) return undefined;
   return {
     location: pick.location,
@@ -787,6 +831,8 @@ export const bestSpot = (all) => {
     rate: pick.rate,
     // Null for MH-Tools rates, which publish no sample size.
     hunts: pick.total_hunts ?? null,
+    source: pick.source,
+    ...(pick.inferredFromCharm && { inferredFromCharm: true }),
   };
 };
 
@@ -997,6 +1043,7 @@ const updateRelationalData = async (items, mice) => {
         // In hundredths of a percent, as MHCT reports it.
         rate: Math.round(mouse.rate * 100),
         total_hunts: population.sample_size ?? null,
+        source: population.source,
       });
     }
   }
@@ -1009,12 +1056,11 @@ const updateRelationalData = async (items, mice) => {
     Object.entries(attraction).map(([id, rows]) => [id, best(rows, 'rate', 50)]),
   );
   stage('mice-attraction', storedAttraction);
-  stage('map-planner', buildMapPlanner(attraction));
+  stage('map-planner', buildMapPlanner(attraction, new Map(populations.map((row) => [row.cheese_name, row.cheese]))));
 
   // The catch rate estimator and Best Setup: every population, with mouse and item stats to work catch rates out.
   console.log('Updating catch-rate...');
-  const creGroups = requireRecord(await fetchJson('cre-mice-groups'), 'cre-mice-groups');
-  stage('catch-rate', buildCatchRateData({ attraction: populations, mice, items, groups: creGroups }));
+  stage('catch-rate', requireCatchRateData(await fetchJson('catch-rate-data'), readGenerated('catch-rate', {})));
 
   // Fold each mouse's best place to hunt into the client search index, so search
   // can answer "where do I catch it" without shipping the full attraction table.
@@ -1056,17 +1102,12 @@ const updateRelationalData = async (items, mice) => {
   stage('map-ids', mapIds);
 };
 
-/** Below this, a setup can't help plan a map, so the planner never sees it. In hundredths of a percent. */
-const PLANNER_MIN_RATE = 100;
-
 /**
- * The attraction rows the map planner needs, small enough to send to the browser.
- *
- * One row per mouse and setup (location, stage, cheese), without a charm where MHCT
- * has that, since a charm is a choice the planner shouldn't make for you. Names are
- * stored once in lookup tables and rows point into them by index.
+ * Keep the best sampled plain and charm observations for each location, stage and cheese.
+ * The planner can then prefer a plain setup after checking the hunter's trap and sample sizes.
+ * Even a very low rate may be a mouse's only known spot.
  */
-export function buildMapPlanner(attraction) {
+export function buildMapPlanner(attraction, cheeseTypes = new Map()) {
   const tables = { locations: [], stages: [''], cheeses: [], charms: [''] };
   const indexes = Object.fromEntries(
     Object.keys(tables).map((key) => [key, new Map(tables[key].map((v, i) => [v, i]))]),
@@ -1082,13 +1123,13 @@ export function buildMapPlanner(attraction) {
 
   const mice = {};
   for (const [id, rows] of Object.entries(attraction)) {
-    const plain = rows.filter((row) => !row.charm);
     const bySetup = new Map();
-    for (const row of plain.length > 0 ? plain : rows) {
-      if (row.rate < PLANNER_MIN_RATE || !row.location || !row.cheese) continue;
-      const key = `${row.location}|${row.stage ?? ''}|${row.cheese}`;
+    for (const row of rows) {
+      if (!(row.rate > 0) || !row.location || !row.cheese) continue;
+      const key = `${row.location}|${row.stage ?? ''}|${row.cheese}|${Boolean(row.charm)}`;
       const current = bySetup.get(key);
-      if (!current || row.rate > current.rate) bySetup.set(key, row);
+      const samples = (row.total_hunts ?? 0) - (current?.total_hunts ?? 0);
+      if (!current || samples > 0 || (samples === 0 && row.rate > current.rate)) bySetup.set(key, row);
     }
     if (bySetup.size === 0) continue;
     mice[id] = [...bySetup.values()]
@@ -1106,7 +1147,7 @@ export function buildMapPlanner(attraction) {
       });
   }
 
-  return { ...tables, mice };
+  return { ...tables, cheeseTypes: tables.cheeses.map((name) => cheeseTypes.get(name) ?? name), mice };
 }
 
 if (import.meta.main) {

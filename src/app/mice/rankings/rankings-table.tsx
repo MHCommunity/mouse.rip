@@ -10,9 +10,9 @@ import { ItemPicker } from '@/components/item-picker';
 import { SearchField } from '@/components/field-guide/search-field';
 import { Link } from '@/components/site-link';
 import { mouseImageUrl } from '@/lib/image-urls';
-import { rankMice, unpackMice, type PackedMice, type RankBy } from '@/lib/rankings';
+import { isRankBy, rankMice, unpackMice, type PackedMice, type RankBy } from '@/lib/rankings';
 import { useResultFocus } from '@/lib/use-result-focus';
-import { useRememberedCount } from '@/lib/use-remembered-count';
+import { resultLimit, useRememberedCount } from '@/lib/use-remembered-count';
 import { formatNumber } from '@/utils';
 
 import { filterRanked, knownGroup } from './filter';
@@ -23,16 +23,13 @@ const COLUMNS: { key: RankBy; label: string }[] = [
   { key: 'points', label: 'Points' },
   { key: 'gold', label: 'Gold' },
   { key: 'wisdom', label: 'Wisdom' },
+  { key: 'power', label: 'Power' },
 ];
 
 /** Rows rendered at a time. All 1,300 at once is a heavy page on a phone, and slow to re-sort. */
 const PAGE_SIZE = 100;
 
 type RankingsData = { mice: PackedMice; groupImages: Record<string, string> };
-
-function isRankBy(value: string | null): value is RankBy {
-  return value === 'points' || value === 'gold' || value === 'wisdom';
-}
 
 export function RankingsTableFromUrl(data: RankingsData) {
   const params = useSearchParams();
@@ -95,24 +92,24 @@ export function RankingsTable({
 
   // Extra rows below the linked mouse let the browser center it in the viewport.
   const focusIndex = focus ? rows.findIndex(({ mouse }) => mouse.slug === focus) : -1;
-  const shown = rows.slice(0, Math.max(limit, focusIndex + 1 + PAGE_SIZE / 4));
-  const remaining = rows.length - shown.length;
+  const shown = rows.slice(0, resultLimit(rows.length, Math.max(limit, focusIndex + 1 + PAGE_SIZE / 4)));
+  const next = resultLimit(rows.length, shown.length + PAGE_SIZE);
   const { listRef, focusNext } = useResultFocus<HTMLTableSectionElement>(shown.length);
 
   // Load the next page as the end of the list comes near. The observer is made again after each page, so a
   // tall screen that can still see the end keeps loading until it can't.
   useEffect(() => {
     const button = moreRef.current;
-    if (!button || remaining === 0) return;
+    if (!button) return;
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) setLimit(shown.length + PAGE_SIZE);
+        if (entries.some((entry) => entry.isIntersecting)) setLimit(next);
       },
       { rootMargin: '800px 0px' },
     );
     observer.observe(button);
     return () => observer.disconnect();
-  }, [shown.length, remaining, setLimit]);
+  }, [shown.length, next, setLimit]);
 
   // A mouse page links here with ?mouse=. Highlight that row, and bring it into view once the order is
   // right and the router has finished its own scrolling for the navigation.
@@ -213,8 +210,8 @@ export function RankingsTable({
                   key={key}
                   aria-sort={by === key ? 'descending' : undefined}
                   className={clsx(
-                    'w-24 px-3 py-2 text-right font-medium sm:w-32',
-                    by === key ? 'text-zinc-950 dark:text-white' : 'hidden sm:table-cell',
+                    'w-24 px-3 py-2 text-right font-medium lg:w-28',
+                    by === key ? 'text-zinc-950 dark:text-white' : 'hidden md:table-cell',
                   )}
                 >
                   {label}
@@ -257,7 +254,7 @@ export function RankingsTable({
                       'px-3 py-1.5 text-right tabular-nums',
                       by === key
                         ? 'font-semibold text-zinc-950 dark:text-white'
-                        : 'hidden text-zinc-600 sm:table-cell dark:text-zinc-400',
+                        : 'hidden text-zinc-600 md:table-cell dark:text-zinc-400',
                     )}
                   >
                     {formatNumber(mouse[key])}
@@ -288,17 +285,17 @@ export function RankingsTable({
       <p role="status" className="sr-only">
         {query.trim() || group ? `${formatNumber(rows.length)} ${rows.length === 1 ? 'mouse' : 'mice'}` : ''}
       </p>
-      {remaining > 0 && (
+      {next > shown.length && (
         <button
           ref={moreRef}
           type="button"
           onClick={(event) => {
             if (event.detail === 0) focusNext();
-            setLimit(shown.length + PAGE_SIZE);
+            setLimit(next);
           }}
           className="mt-3 w-full rounded-2xl px-3 py-2 text-sm font-medium text-zinc-700 ring-1 ring-zinc-200 hover:text-zinc-950 hover:ring-zinc-300 dark:text-zinc-300 dark:ring-zinc-800 dark:hover:text-white dark:hover:ring-zinc-700"
         >
-          Show {formatNumber(Math.min(PAGE_SIZE, remaining))} more of {formatNumber(remaining)}
+          Show {next - shown.length} more
         </button>
       )}
     </div>

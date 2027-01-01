@@ -14,7 +14,8 @@ const RUNNING = new Set(events.filter((event) => event.status === 'active').map(
 
 /**
  * Whether an area is only open during an event: the Great Winter Hunt areas, Gloomy Greenwood, the SUPER|brie+
- * Factory, Ronza's Traveling Shoppe and MHCT's catch-all "Event Area". These are the areas with no location page.
+ * Factory, Ronza's Traveling Shoppe and MHCT's catch-all "Event Area". None is in the regions list; the named ones
+ * have pages of their own (`EVENT_AREAS`).
  */
 export function isEventLocation(name: string): boolean {
   return !PAGES.has(LOCATION_ALIASES[name] ?? name);
@@ -48,4 +49,59 @@ export function locationWithAvailability(name: string): string {
 export function preferOpen<T>(rows: T[], locations: (row: T) => string | string[]): T[] {
   const open = (row: T) => [locations(row)].flat().some(isOpenNow);
   return rows.some(open) ? rows.filter(open) : rows;
+}
+
+/** An event area's page, built from the location template. */
+export interface EventArea {
+  /** The page's route id, made from the name like the regions list's ("Ice Fortress" is `ice-fortress`). */
+  id: string;
+  environmentId: string;
+  name: string;
+  /** Its event's key in the game data, like `gwh`. */
+  event: string;
+  open: boolean;
+  /** The rank it opens at. */
+  title: string;
+  titleName: string;
+  description: string;
+  /** The game's list of mice for an area goes by another name for Ronza's. */
+  miceRegion: string;
+}
+
+const MICE_REGIONS: Record<string, string> = { ronzas_traveling_shoppe: "Ronza's Shoppe" };
+
+/** "Ronza's Traveling Shoppe" is `ronzas-traveling-shoppe`, "SUPER|brie+ Factory" is `super-brie-factory`. */
+export function eventAreaSlug(name: string): string {
+  return name
+    .toLowerCase()
+    .replaceAll(/['’]/g, '')
+    .replaceAll(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+export const EVENT_AREAS: EventArea[] = events.map((area) => ({
+  id: eventAreaSlug(area.name),
+  environmentId: area.id,
+  name: area.name,
+  event: area.event,
+  open: area.status === 'active',
+  title: area.title,
+  titleName: area.title_formatted,
+  description: area.description,
+  miceRegion: MICE_REGIONS[area.id] ?? area.name,
+}));
+
+export function getEventArea(id: string): EventArea | undefined {
+  return EVENT_AREAS.find((area) => area.id === id);
+}
+
+/** The event area page for a name MHCT or the game uses, if it has one. */
+export function eventAreaPath(name: string): string | undefined {
+  const area = EVENT_AREAS.find((entry) => entry.name === name || entry.miceRegion === name);
+  return area && '/locations/' + area.id;
+}
+
+/** The game's square picture of an event area, kept in this repo (i.mouse.rip has none). */
+export function eventAreaImageUrl(environmentId: string): string {
+  return '/images/locations/events/' + environmentId + '.jpg';
 }

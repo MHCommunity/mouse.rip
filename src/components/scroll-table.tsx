@@ -2,6 +2,7 @@
 
 import clsx from 'clsx';
 import React, { useId, useState } from 'react';
+import { ScrollRegion } from '@/components/wide-table';
 import { Button } from '@/components/ui/button';
 
 /** Tables with more rows than this can reach the 60% height and scroll. */
@@ -11,9 +12,7 @@ const SCROLL_ROWS = 10;
  * The frame for a long table: it stops at 60% of the screen's height and scrolls inside itself, keeping the header
  * row in view. The rows scroll under the header, so give the table's <thead> a solid background.
  *
- * A table with more than SCROLL_ROWS rows also gets a "Skip past" link for keyboard users, and its frame takes
- * keyboard focus so it can be scrolled with the arrow keys; `label` names both. Shorter tables get neither, so they
- * don't add tab stops that do nothing.
+ * Long tables get a skip link. Any table that still scrolls, even after expansion, needs a keyboard stop.
  *
  * The frame ends on a row and a phone shows no scrollbar, so a long table looks like a short one. The button under
  * it says how many rows there are and opens the frame to its full height.
@@ -43,13 +42,9 @@ export function ScrollTable({
           Skip past the table: {label}
         </a>
       )}
-      <div
+      <ScrollRegion
         id={long ? id : undefined}
-        role={long && !open ? 'region' : undefined}
-        aria-label={long && !open ? label : undefined}
-        // A box that scrolls has to take focus to be scrolled from the keyboard; the lint rule doesn't know that case.
-        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-        tabIndex={long && !open ? 0 : undefined}
+        label={label}
         className={clsx(
           // scroll-pt keeps a focused row from landing under the sticky header row (32px tall).
           !open && 'max-h-[60vh]',
@@ -58,7 +53,7 @@ export function ScrollTable({
         )}
       >
         {children}
-      </div>
+      </ScrollRegion>
       {long && (
         <Button
           variant="link"

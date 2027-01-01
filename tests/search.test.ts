@@ -50,6 +50,21 @@ describe('the record set', () => {
     }
   });
 
+  test('generic descriptions stay searchable without repeating labels under results', () => {
+    const [extensions] = top('browser add-ons');
+    expect(extensions.href).toBe('/extensions');
+    expect(extensions.subtitle).toBeUndefined();
+    for (const record of records) {
+      if (['guide', 'group', 'title'].includes(record.kind)) expect(record.subtitle).toBeUndefined();
+    }
+  });
+
+  test('same-name destinations retain distinct labels', () => {
+    const eggs = top('spring egg hunt', 10).filter((record) => record.title === 'Spring Egg Hunt');
+    expect(eggs.map((record) => record.subtitle).sort()).toEqual(['Egg lookup', 'Event']);
+    expect(top('egg lookup')[0].href).toBe('/reference/spring-egg-hunt');
+  });
+
   test('ids are unique', () => {
     const seen = new Set<string>();
     const duplicates = records.filter((record) => seen.size === seen.add(record.id).size).map((record) => record.id);
@@ -108,6 +123,8 @@ describe('searchRecords', () => {
     ['where to catch acolyte mouse', 'Acolyte Mouse'],
     ['where can I catch a Lycan?', 'Lycan Mouse'],
     ['how do I catch zombie', 'Zombie Mouse'],
+    ['where to hunt White Mouse', 'White Mouse'],
+    ['how much does gouda cost', 'Gouda Cheese'],
     ['where to catch glazy', 'Glazy Mouse'],
     ['where to catch The Menace Mouse', 'The Menace Mouse'],
     ['The Menace minluck', 'The Menace Mouse'],
@@ -173,7 +190,7 @@ describe('searchRecords', () => {
     ['getting started', 'MouseHunt Essentials Guide'],
     ['coming back', 'Returning Players'],
     // Asking for a kind of thing steers towards it.
-    ['vr guide', 'Valour Rift Guide'],
+    ['vr guide', 'Valour Rift guide'],
     ['fabled', 'Fabled'],
   ])('%p finds %p first', (query, expected) => {
     // Titles are compared with plain apostrophes, as the data has both kinds.
@@ -256,8 +273,8 @@ describe('more shorthand', () => {
   });
 
   test('"mopi guide" finds the guide first, not only the calculator', () => {
-    expect(titles('mopi guide', 1)).toEqual(['Moussu Picchu Guide']);
-    expect(titles('mopi', 6)).toContain('Moussu Picchu Guide');
+    expect(titles('mopi guide', 1)).toEqual(['Moussu Picchu guide']);
+    expect(titles('mopi', 6)).toContain('Moussu Picchu guide');
   });
 });
 
@@ -359,7 +376,7 @@ describe('location abbreviations', () => {
 
   test('an abbreviation also finds the guides and tools for the location', () => {
     expect(titles('bwr', 6)).toEqual(
-      expect.arrayContaining(['Bristle Woods Rift', 'Bristle Woods Rift Guide', 'Bristle Woods Rift sand calculator']),
+      expect.arrayContaining(['Bristle Woods Rift', 'Bristle Woods Rift guide', 'Bristle Woods Rift sand calculator']),
     );
   });
 
@@ -422,4 +439,18 @@ describe('questions', () => {
   test('a question with a word nothing has still finds nothing', () => {
     expect(searchRecords(records, 'zzzzqqq for the best trap')).toEqual([]);
   });
+});
+
+test('hunting questions lead with the named mouse or a choice of directories', () => {
+  for (const question of ['how to catch Acolyte', 'where to hunt Acolyte', 'where can I hunt for an Acolyte Mouse?']) {
+    expect(top(question)[0]?.href).toBe('/mice/acolyte');
+  }
+  expect(top('where to hunt', 2).map((row) => row.href)).toEqual(['/mice', '/locations']);
+  expect(top('map route')[0]?.href).toBe('/map-planner');
+  expect(top('trap upgrade')[0]?.href).toBe('/guides/trap-progression');
+  for (const question of ['gold farming', 'farm gold', 'where to farm gold', 'gold per hunt', 'gph']) {
+    const match = top(question)[0];
+    expect(match.href).toBe('/best-setup?aim=gold');
+    expect(match.subtitle).toContain('before bait and charm costs');
+  }
 });

@@ -3,11 +3,18 @@ import { getOnSiteGuides } from './site-data';
 
 // Bundled as text rather than read from disk, so pages rendered on the Worker (which has no file system) get them
 // too. Bun reads `type`, Turbopack reads `turbopackModuleType`. A test checks every on-site guide is listed here.
+import bountifulBeanstalk from '@/content/guides/bountiful-beanstalk.md' with {
+  type: 'text',
+  turbopackModuleType: 'text',
+};
 import bristleWoodsRift from '@/content/guides/bristle-woods-rift.md' with {
   type: 'text',
   turbopackModuleType: 'text',
 };
+import floatingIslands from '@/content/guides/floating-islands.md' with { type: 'text', turbopackModuleType: 'text' };
+import folkloreForest from '@/content/guides/folklore-forest.md' with { type: 'text', turbopackModuleType: 'text' };
 import fortRox from '@/content/guides/fort-rox.md' with { type: 'text', turbopackModuleType: 'text' };
+import furomaRift from '@/content/guides/furoma-rift.md' with { type: 'text', turbopackModuleType: 'text' };
 import jungleOfDreadPeppers from '@/content/guides/jungle-of-dread-peppers.md' with {
   type: 'text',
   turbopackModuleType: 'text',
@@ -22,8 +29,18 @@ import progressionChecklist from '@/content/guides/progression-checklist.md' wit
   type: 'text',
   turbopackModuleType: 'text',
 };
+import quesoCanyon from '@/content/guides/queso-canyon.md' with { type: 'text', turbopackModuleType: 'text' };
 import rankProgression from '@/content/guides/rank-progression.md' with { type: 'text', turbopackModuleType: 'text' };
+import riftProgression from '@/content/guides/rift-progression.md' with { type: 'text', turbopackModuleType: 'text' };
+import sandtailDesert from '@/content/guides/sandtail-desert.md' with { type: 'text', turbopackModuleType: 'text' };
+import seasonalGarden from '@/content/guides/seasonal-garden-and-zugzwangs-tower.md' with {
+  type: 'text',
+  turbopackModuleType: 'text',
+};
+import sunkenCity from '@/content/guides/sunken-city.md' with { type: 'text', turbopackModuleType: 'text' };
 import trapProgression from '@/content/guides/trap-progression.md' with { type: 'text', turbopackModuleType: 'text' };
+import treasureMaps from '@/content/guides/treasure-maps.md' with { type: 'text', turbopackModuleType: 'text' };
+import valourRift from '@/content/guides/valour-rift.md' with { type: 'text', turbopackModuleType: 'text' };
 import valourRiftPrestigePush from '@/content/guides/valour-rift-prestige-push.md' with {
   type: 'text',
   turbopackModuleType: 'text',
@@ -32,22 +49,31 @@ import valourRiftUpgrades from '@/content/guides/valour-rift-upgrades-and-simula
   type: 'text',
   turbopackModuleType: 'text',
 };
-import valourRift from '@/content/guides/valour-rift.md' with { type: 'text', turbopackModuleType: 'text' };
 
 /** Each on-site guide's Markdown, by slug. */
 export const GUIDE_BODIES: Record<string, string> = {
+  'bountiful-beanstalk': bountifulBeanstalk,
   'bristle-woods-rift': bristleWoodsRift,
+  'floating-islands': floatingIslands,
+  'folklore-forest': folkloreForest,
   'fort-rox': fortRox,
+  'furoma-rift': furomaRift,
   'jungle-of-dread-peppers': jungleOfDreadPeppers,
   'kings-gauntlet': kingsGauntlet,
   'labyrinth-and-zokor': labyrinthAndZokor,
   'moussu-picchu': moussuPicchu,
   'progression-checklist': progressionChecklist,
+  'queso-canyon': quesoCanyon,
   'rank-progression': rankProgression,
+  'rift-progression': riftProgression,
+  'sandtail-desert': sandtailDesert,
+  'seasonal-garden-and-zugzwangs-tower': seasonalGarden,
+  'sunken-city': sunkenCity,
   'trap-progression': trapProgression,
+  'treasure-maps': treasureMaps,
+  'valour-rift': valourRift,
   'valour-rift-prestige-push': valourRiftPrestigePush,
   'valour-rift-upgrades-and-simulators': valourRiftUpgrades,
-  'valour-rift': valourRift,
 };
 
 /** The pages a guide can mention, by the first part of their path. */
@@ -142,5 +168,8 @@ export function guideMentions(kind: MentionKind, slug: string): GuideMention[] {
       return body === undefined ? [] : [{ slug: guideSlug, name, href: url, body }];
     }),
   );
-  return mentions.get(`${kind}/${slug}`) ?? [];
+  // Generic currency and example map clues do not make a guide useful for this item or mouse.
+  if (kind === 'items' && slug === 'super-brie-cheese') return [];
+  const matches = mentions.get(kind + '/' + slug) ?? [];
+  return kind === 'mice' ? matches.filter(({ guide }) => guide.slug !== 'treasure-maps') : matches;
 }

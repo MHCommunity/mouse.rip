@@ -1,4 +1,5 @@
-import { expect, marketHistory, test } from './fixtures';
+import { hydrated } from './hydrated';
+import { expect, marketHistory, stubOutsideServices, test } from './fixtures';
 
 for (const viewport of [
   { name: 'desktop', width: 1280, height: 900 },
@@ -29,10 +30,108 @@ test("Special items split into the game's own groups", async ({ page }) => {
   await expect(page).toHaveURL(/sub=currency/);
 });
 
-test('a type page links to each of its groups', async ({ page }) => {
+test('a shared category search keeps its group and layout', async ({ page }) => {
   await page.goto('/items/type/stat');
-  const nav = page.getByRole('navigation', { name: /by group/ });
-  await expect(nav.getByRole('link')).not.toHaveCount(0);
+  await hydrated(page);
+  const groups = page.getByRole('group', { name: /by group/ });
+  const currency = groups.getByRole('button', { name: /Currency/ });
+  await currency.click();
+  await expect(page).toHaveURL(/sub=currency/);
+  await page.getByRole('button', { name: 'List', exact: true }).click();
+  const search = page.getByRole('searchbox', { name: 'Search special items' });
+  await search.fill('zzzzzz');
+  await expect(page.getByText('No matching items')).toBeVisible();
+  await page.reload();
+  await expect(currency).toHaveAttribute('aria-pressed', 'true');
+  await expect(search).toHaveValue('zzzzzz');
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await expect(page).toHaveURL('/items/type/stat?view=list');
+  await expect(page.locator('#currency')).toBeVisible();
+});
+
+test('category links and group anchors work without scripts', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    const page = await context.newPage();
+    await stubOutsideServices(page);
+    await page.goto('/items/type/stat');
+    await page
+      .getByRole('navigation', { name: /by group/ })
+      .getByRole('link', { name: /Currency/ })
+      .click();
+    await expect(page.locator('#currency')).toBeInViewport();
+    await expect(page.locator('#currency a[href^="/items/"]').first()).toBeVisible();
+  } finally {
+    await context.close();
+  }
+});
+
+test('potions can be found by what they make', async ({ page }) => {
+  await page.goto('/items/type/potion');
+  await hydrated(page);
+  await page.getByRole('searchbox', { name: 'Search potions' }).fill('Runic Cheese');
+  await expect(page.locator('main a[href="/items/runic-cheese-potion"]')).toContainText('Makes Runic Cheese');
+});
+
+test('adventure search keeps the rank across screen sizes and links to the hunt', async ({ page }) => {
+  await page.goto('/items/type/adventure');
+  await hydrated(page);
+  await page
+    .getByRole('group', { name: 'Adventures by rank' })
+    .getByRole('button', { name: /Legendary/ })
+    .click();
+  const search = page.getByRole('searchbox', { name: /Search adventures/ });
+  await search.fill('Acolyte Mouse');
+  await expect(page.locator('main a[href="/locations/acolyte-realm"]')).toHaveText('Acolyte Realm');
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.reload();
+  const select = page.getByRole('combobox', { name: 'Adventure rank' });
+  await expect(select).toHaveValue('legendary');
+  await expect(search).toHaveValue('Acolyte Mouse');
+  await expect(page.locator('main a[href="/items/catch-acolyte-adv"]')).toBeVisible();
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await search.fill('Forbidden Grove');
+  await expect(page.locator('main a[href="/items/catch-acolyte-adv"]')).toBeVisible();
+  await search.clear();
+  await select.selectOption('past-adventures');
+  await expect(page.locator('#past-adventures')).toBeVisible();
+  await expect(page.locator('#legendary')).toHaveCount(0);
+});
+
+test('equipment cards and search fit a narrow phone at double text size', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/items');
+  await hydrated(page);
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = '200%';
+  });
+  const input = page.getByRole('textbox', { name: 'Search items by name' });
+  expect(await input.evaluate((el) => el.clientWidth)).toBeGreaterThan(150);
+  const weapons = page.locator('main a[href="/items/type/weapon"]');
+  const bases = page.locator('main a[href="/items/type/base"]');
+  await expect(weapons).toBeVisible();
+  expect((await bases.boundingBox())!.y).toBeGreaterThan((await weapons.boundingBox())!.y);
+  expect(await page.evaluate(() => document.body.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
+test('large text leaves room for category names and filters on narrow phones', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/items/type/convertible');
+  await hydrated(page);
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = '200%';
+  });
+  const groups = page.getByRole('combobox', { name: /by group/ });
+  await groups.selectOption('treasure_chests');
+  await expect(page).toHaveURL(/sub=treasure_chests/);
+  const heading = page.getByRole('heading', { level: 1 });
+  await expect
+    .poll(() => heading.evaluate((el) => el.clientHeight <= parseFloat(getComputedStyle(el).lineHeight) + 1))
+    .toBe(true);
+  await expect(page.locator('main li a[href="/items/catacombs-treasure-chest-convertible"]')).toContainText(
+    'listed rewards',
+  );
+  expect(await page.evaluate(() => document.body.scrollWidth)).toBeLessThanOrEqual(320);
 });
 
 test('a price shows its trend while the item is trading', async ({ page }) => {
@@ -60,7 +159,7 @@ test('a price response that has changed shape leaves the page standing', async (
   );
   await page.goto('/items/super-brie-cheese', { waitUntil: 'networkidle' });
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/SUPER/);
-  await expect(page.getByText('Markethunt has no price history for this item.')).toBeVisible();
+  await expect(page.getByText('No price history for this item.')).toBeVisible();
 });
 
 test('the price chart can be read as a table', async ({ page }) => {

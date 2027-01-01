@@ -4,11 +4,9 @@ import { Badge } from '@/components/badge';
 import { isOurUrl, isInternalPath } from '@/utils';
 
 import { Resource } from '@/types';
-import { userscriptTagName } from '@/lib/userscript-tags';
 
 interface ItemProps {
   item: Resource;
-  showtags?: boolean;
   /** Heading level for the row's title; use 3 when the list sits under a section h2. */
   headingLevel?: 2 | 3;
   /** The category badge only helps in mixed lists; a page of one category hides it. */
@@ -27,12 +25,12 @@ function hostnameOf(url: string): string | null {
  * One resource as a row in a list: the name and what it does on the left, and
  * where it leads on the right when that's another site. The whole row is the link.
  */
-export function Item({ item, showtags = false, headingLevel = 2, showCategory = true }: ItemProps) {
+export function Item({ item, headingLevel = 2, showCategory = true }: ItemProps) {
   const Title = `h${headingLevel}` as const;
   // Userscripts always resolve to their on-site detail page.
   const href = item.category === 'userscript' ? `/userscripts/${item.id}` : item.url;
 
-  const internal = isInternalPath(href); // client-routable within this app
+  const internal = isInternalPath(href);
   // guide.mouse.rip and the like still leave this app, so they say where they go.
   const opensNewTab = !internal && !isOurUrl(href);
   const destination = internal ? null : (item.source ?? hostnameOf(href));
@@ -43,7 +41,7 @@ export function Item({ item, showtags = false, headingLevel = 2, showCategory = 
 
   const body = (
     <>
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 wrap-anywhere">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <Title className="text-base/6 font-semibold text-zinc-900 dark:text-zinc-100">{item.name}</Title>
           {item.category && showCategory && <Badge color={`${item.category}Badge`}>{item.category}</Badge>}
@@ -51,15 +49,6 @@ export function Item({ item, showtags = false, headingLevel = 2, showCategory = 
           {item.category === 'userscript' && !item.mhImproved && <Badge color="tag">Not in MouseHunt Improved</Badge>}
         </div>
         <p className="mt-0.5 text-sm/6 text-pretty text-zinc-600 dark:text-zinc-400">{item.description}</p>
-        {item.tags && showtags && (
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {[...new Set(item.tags)].map((tag) => (
-              <Badge key={tag} color="tag">
-                {userscriptTagName(tag)}
-              </Badge>
-            ))}
-          </div>
-        )}
       </div>
       {destination && (
         <span className="flex shrink-0 items-center gap-1 text-sm/6 text-zinc-500 group-hover:text-zinc-800 sm:pt-px dark:text-zinc-400 dark:group-hover:text-zinc-100">

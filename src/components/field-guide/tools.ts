@@ -5,6 +5,7 @@ export const guideBook = '/images/field-guide/tome-of-wisdom-convertible.png';
 export const toolArt = {
   'catch-rates': '/images/field-guide/wooden-base-with-target.png',
   'best-setup': '/images/field-guide/clockwork-base.png',
+  'crown-planner': mouseImageUrl('crown_collector_mouse'),
   minlucks: '/images/stats/luck.png',
   'mouse-attraction': itemImageUrl('gouda-cheese', 'large'),
   'loot-drops': itemImageUrl('mystery-satchel-of-gold-convertible', 'large'),
@@ -18,7 +19,9 @@ export const toolArt = {
   'rank-up-calculator': titleImageUrl('knight'),
   'trap-special-effects': '/images/power-types/arcane.png',
   'relic-hunter': mouseImageUrl('relic_hunter'),
+  'golem-planner': itemImageUrl('golem_part_head_stat_item', 'large'),
   'valour-rift-floors': locationImageUrl('valour-rift'),
+  'valour-rift-simulator': itemImageUrl('rift_gauntlet_fuel_stat_item', 'large'),
   'essence-calculator': '/images/essence/icuri.png',
   'queso-pump-calculator': itemImageUrl('queso_pump_egg_convertible', 'large'),
   'moussu-picchu-calculator': itemImageUrl('dragonvine_cheese', 'large'),
@@ -26,26 +29,26 @@ export const toolArt = {
   'bristle-woods-sand-calculator': itemImageUrl('rift_hourglass_sand_stat_item', 'large'),
   'fort-rox-calculator': itemImageUrl('howlite_stat_item', 'large'),
   'furoma-rift-calculator': itemImageUrl('rift_battery_piece_crafting_item', 'large'),
+  'fiery-warpath-calculator': itemImageUrl('super_flame_march_warrior_trinket', 'large'),
   titles: titleImageUrl('fabled'),
 };
 
-export const fieldTools = [
-  {
-    href: '/catch-rate-estimator',
-    name: 'Catch rate estimator',
-    detail: 'Odds by mouse and setup',
-  },
-  { href: '/best-setup', name: 'Best setup', detail: 'Compare your traps' },
-  { href: '/minlucks', name: 'Minlucks', detail: 'Luck needed per mouse' },
-  { href: '/map-planner', name: 'Map planner', detail: 'Where to hunt the mice on a map' },
-  {
-    href: '/rank-up-calculator',
-    name: 'Rank-up calculator',
-    detail: 'Wisdom to your next title',
-  },
-  {
-    href: '/trap-special-effects',
-    name: 'Trap effects',
-    detail: 'Find location bonuses',
-  },
+const huntingTools = [
+  { href: '/catch-rate-estimator', name: 'Catch rate estimator' },
+  { href: '/best-setup', name: 'Best setup' },
+  { href: '/minlucks', name: 'Minlucks' },
 ] as const;
+const lootDrops = { href: '/loot-drops', name: 'Loot drops' } as const;
+
+export const fieldTools = [
+  ...huntingTools,
+  { href: '/trap-special-effects', name: 'Trap effects' },
+  lootDrops,
+] as const;
+
+export const searchToolPaths = [
+  ...huntingTools.map(({ href }) => href),
+  '/map-planner',
+  '/rank-up-calculator',
+  lootDrops.href,
+];

@@ -97,7 +97,7 @@ test('lookups read api.mouse.rip by MHCT ID, with a time period only when it nar
       { mhct_id: 146, name: 'Nice List', kind: 'map', id: null, type: null },
     ]),
   ).toEqual([
-    { value: '384', name: 'Glazy', type: 'glazed', kind: 'mouse' },
+    { value: '384', name: 'Glazy', type: 'glazed', kind: 'mouse', aliases: ['Glazy Mouse'] },
     { value: '146', name: 'Nice List' },
   ]);
   expect(() => toChoices({ error: 'down' })).toThrow();
@@ -258,4 +258,16 @@ test('an X starting the item name survives a pasted count', () => {
     items: [options[0]],
     unknown: [],
   });
+});
+
+test('scavenger aliases preserve punctuation and never decide between ambiguous items', () => {
+  const cheese = { mhct_id: 114, name: 'SUPER|brie+', type: 'super_brie_cheese', kind: 'item' };
+  const items = toChoices([cheese]);
+  expect(matchItems('SB+\nSB\nSUPER|brie+', items)).toEqual({ items, unknown: [] });
+  const conflict = toChoices([
+    cheese,
+    { mhct_id: 500, name: 'Other', type: 'other', kind: 'item' },
+    { mhct_id: 500, name: 'SB' },
+  ]);
+  expect(matchItems('SB\nSB+', conflict)).toEqual({ items: [conflict[0]], unknown: ['SB'] });
 });

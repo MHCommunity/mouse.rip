@@ -28,7 +28,7 @@
 
 import type { Catalog } from '@/lib/catch-rate/data';
 import { estimate, mouseCatch, trapStats, type Estimate, type Setup } from '@/lib/catch-rate/engine';
-import { EMPTY_SETUP } from '@/lib/catch-rate/options';
+import { EMPTY_SETUP } from '@/lib/hunt-setup/options';
 
 import { CHEESE, LOCATION } from './data';
 

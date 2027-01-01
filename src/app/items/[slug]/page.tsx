@@ -1,3 +1,4 @@
+import { GuideMentions } from '@/components/guide-mentions';
 import { StatIcon, type Stat } from '@/components/trap-stat';
 import { LocationCell } from '@/components/mhct-cells';
 import { adventure, titleAchievement } from '@/lib/adventures';
@@ -11,6 +12,7 @@ import { Breadcrumbs } from '@/components/breadcrumbs';
 import { ExternalRefs, wikiUrl } from '@/components/external-refs';
 import { Profile } from '@/components/field-guide/profile';
 import { Link } from '@/components/site-link';
+import { PartOfEvent } from '@/app/events/part-of-event';
 
 import {
   estimatorParamFor,
@@ -43,7 +45,10 @@ import { researchEnvelopes, researchQuests } from '@/lib/research-assignments';
 import { HuntHistory } from './hunt-history';
 import { archiveSightings, pastSources } from '@/lib/past-sources';
 import { springEggs, type EggRecord } from '@/lib/spring-eggs';
-import { historicalSources, openingEffects, pastMapSource } from '@/lib/item-records';
+import { baitSources } from '@/lib/economy-data';
+import { areaSources, historicalSources, openingEffects, pastMapSource } from '@/lib/item-records';
+import { ChestPastMaps } from '@/components/upstream-facts';
+import { pastMapsForChest } from '@/lib/upstream-data';
 import { getItemSources } from '@/lib/item-sources';
 import { itemEnvironments, rankNote, relatedItems, relatedTitle, skinTarget } from '@/lib/item-relations';
 import { ItemData } from './item-data';
@@ -57,12 +62,10 @@ import { recipeUnlock, recipesUnlockedBy, type UnlockPart } from '@/lib/recipe-u
 import { GUIDE_BODIES, guideMentions, guideSectionIds } from '@/lib/guide-mentions';
 import { POWER_TYPES } from '@/lib/power-types';
 import { AttractedMice, ATTRACTED_LIMIT } from './attracted-mice';
+import { itemTools } from '@/lib/item-tools';
 import { GearEffects } from './gear-effects';
 
 export const dynamic = 'force-static';
-
-/** Sections named beside a guide that mentions the item; the guide link covers the rest. */
-const GUIDE_SECTIONS = 3;
 
 const ACCENT_LINK =
   'font-medium text-pink-700 underline decoration-pink-700/30 underline-offset-2 hover:text-pink-800 hover:decoration-current dark:text-pink-300 dark:decoration-pink-300/40 dark:hover:text-pink-200';
@@ -337,6 +340,7 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
     ? estimatorParamFor(item.type)
     : undefined;
   const environments = entry ? [] : itemEnvironments(item);
+  const tools = itemTools(item);
   const drops = getItemDrops(item.id);
   const foundIn = getConvertiblesContaining(item.id);
   const sources = getItemSources(item.type);
@@ -345,6 +349,7 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
     item.obtain_hint || historicalSources[item.type] || (!mapRelations.length ? pastMapSource(item) : undefined);
   const egg = springEggs.get(item.type);
   const canObtain = Boolean(
+    areaSources[item.type] ||
     past ||
     archiveSightings.has(item.type) ||
     obtainHint ||
@@ -360,8 +365,23 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
     sources.smashedFrom.length,
   );
   // Bait without a source already says so beside its picture; adventure, title and egg items explain themselves.
+  const pastMaps = pastMapsForChest(item.type);
+  const description = paragraphs.length > 0 && (
+    <div className="mt-3 max-w-3xl space-y-3 text-base/7 text-pretty text-zinc-600 dark:text-zinc-300">
+      {paragraphs.map((paragraph, index) => (
+        <p key={index}>{paragraph}</p>
+      ))}
+    </div>
+  );
+  const foldDescription = item.classification === 'bait' && canObtain;
   const noSource =
-    !canObtain && !mapRelations.length && !entry && !achievement && !egg && item.classification !== 'bait';
+    !canObtain &&
+    !mapRelations.length &&
+    !pastMaps.length &&
+    !entry &&
+    !achievement &&
+    !egg &&
+    item.classification !== 'bait';
   const related = relatedItems(item);
   const skinFor = skinTarget(item);
   const skins = (stats?.has_skins && stats.skins ? stats.skins : [])
@@ -397,7 +417,24 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
     item.classification === 'weapon' && !mentions.some(({ guide }) => guide.slug === 'trap-progression')
       ? progressionSection(stats?.power_type)
       : undefined;
-  const setupLinks = item.classification === 'weapon' || item.classification === 'base';
+  const huntLinks = (
+    <div className="mt-1 flex flex-wrap gap-x-4">
+      {hunts.map((hunt) => (
+        <Link key={hunt.href} className="py-1 source-link" href={hunt.href}>
+          {hunt.name}
+        </Link>
+      ))}
+    </div>
+  );
+  const toolLinks = tools.length > 0 && (
+    <div id="tools" className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+      {tools.map((tool) => (
+        <Link href={tool.href} key={tool.href} className="py-1 source-link">
+          {tool.name}
+        </Link>
+      ))}
+    </div>
+  );
 
   return (
     <div>
@@ -435,6 +472,7 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
                 </span>
               ))}
             </div>
+            <PartOfEvent item={item} />
             {entry && (
               <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
                 <Link className="source-link" href={'/titles#' + entry.rank.id}>
@@ -465,38 +503,28 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
                   </>
                 ) : (
                   <>
-                    {!canObtain && !item.is_tradable && 'No verified source for this cheese. '}The catch rate estimator
-                    has no hunting records for it.
+                    {!canObtain && !item.is_tradable && 'No verified source for this cheese. '}No hunts recorded in the
+                    catch rate estimator.
                   </>
                 )}
               </p>
             )}
-            {hunts.length > 0 && (
-              <div className="mt-3 text-sm">
-                <p className="font-semibold">Check catch rates with {item.name}</p>
-                <div className="mt-1 flex flex-wrap gap-x-4">
-                  {hunts.slice(0, 4).map((hunt) => (
-                    <Link key={hunt.href} className="py-1 source-link" href={hunt.href}>
-                      {hunt.name}
-                    </Link>
-                  ))}
+            {hunts.length > 4 ? (
+              <details className="mt-3 text-sm">
+                <summary className="cursor-pointer py-1 font-semibold text-(--plum)">
+                  Catch rates in {formatCount(hunts.length, 'location')}
+                </summary>
+                {huntLinks}
+              </details>
+            ) : (
+              hunts.length > 0 && (
+                <div className="mt-3 text-sm">
+                  <p className="font-semibold">Catch rates by location</p>
+                  {huntLinks}
                 </div>
-                {hunts.length > 4 && (
-                  <details className="mt-1">
-                    <summary className="cursor-pointer font-semibold text-(--plum)">
-                      Show {hunts.length - 4} more {hunts.length === 5 ? 'location' : 'locations'}
-                    </summary>
-                    <div className="mt-2 flex flex-wrap gap-x-4">
-                      {hunts.slice(4).map((hunt) => (
-                        <Link key={hunt.href} className="py-1 source-link" href={hunt.href}>
-                          {hunt.name}
-                        </Link>
-                      ))}
-                    </div>
-                  </details>
-                )}
-              </div>
+              )
             )}
+            {!drops.length && toolLinks}
             {skinFor && (
               <p className="mt-3 text-sm text-zinc-600 dark:text-zinc-400">
                 A skin for the{' '}
@@ -512,25 +540,20 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
           </>
         }
       >
-        {(stats || ranks || estimatorParam || setupLinks) && (
+        {(stats || ranks || estimatorParam || progression) && (
           <div>
             {stats && <ItemStats stats={stats} />}
             {ranks && <p className="mt-2 text-xs text-zinc-600 tabular-nums dark:text-zinc-400">{ranks}</p>}
-            {(estimatorParam || setupLinks) && (
+            {(estimatorParam || progression) && (
               <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
                 {estimatorParam && (
                   <Link href={`/catch-rate-estimator?${estimatorParam}=${item.type}`} className={ACCENT_LINK}>
                     Try it in the catch rate estimator
                   </Link>
                 )}
-                {setupLinks && (
-                  <Link href="/best-setup" className={ACCENT_LINK}>
-                    Compare setups in Best setup
-                  </Link>
-                )}
                 {progression && stats?.power_type && (
                   <Link href={`/guides/trap-progression#${progression}`} className={ACCENT_LINK}>
-                    {powerTypeLabel(stats.power_type)} traps in the trap progression guide
+                    {powerTypeLabel(stats.power_type)} trap progression
                   </Link>
                 )}
               </p>
@@ -541,7 +564,8 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
 
       <SectionLinks
         sections={[
-          paragraphs.length > 0 && ['about-item', entry ? 'From the Adventure Book' : 'Description'],
+          paragraphs.length > 0 &&
+            !foldDescription && ['about-item', entry ? 'From the Adventure Book' : 'Description'],
           itemSet && ['item-set', itemSet.name],
           entry && ['adventure', 'Hunting locations'],
           achievement && ['rank', 'How to earn this title'],
@@ -561,6 +585,7 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
             unlocks.length,
           ) && ['uses', 'Uses'],
           mapRelations.length > 0 && ['item-maps', opensMap ? 'Maps it opens' : 'Which map awards it'],
+          pastMaps.length > 0 && ['past-maps', 'Maps that award it'],
           attracted.length > 0 && ['attracted', 'Mice it attracts'],
           pastHunts && ['past-hunts', 'Past hunts'],
           item.is_tradable && ['marketplace', 'Marketplace price'],
@@ -571,16 +596,18 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
         ]}
       />
 
-      {paragraphs.length > 0 && (
-        <section className="mt-10">
-          <SectionHeading id="about-item">{entry ? 'From the Adventure Book' : 'Description'}</SectionHeading>
-          <div className="mt-3 max-w-3xl space-y-3 text-base/7 text-pretty text-zinc-600 dark:text-zinc-300">
-            {paragraphs.map((paragraph, index) => (
-              <p key={index}>{paragraph}</p>
-            ))}
-          </div>
-        </section>
-      )}
+      {description &&
+        (foldDescription ? (
+          <details id="about-item" className="mt-4">
+            <summary className="cursor-pointer font-semibold text-(--plum)">Description</summary>
+            {description}
+          </details>
+        ) : (
+          <section className="mt-10">
+            <SectionHeading id="about-item">{entry ? 'From the Adventure Book' : 'Description'}</SectionHeading>
+            {description}
+          </section>
+        ))}
 
       {itemSet && (
         <section className="mt-8">
@@ -621,12 +648,14 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
         </section>
       )}
       <ItemData
+        bait={baitSources(item)}
         itemId={item.id}
         obtainHint={obtainHint}
         past={past}
         packRewards={packRewards}
         contents={contents}
         isConvertible={isConvertible}
+        dropTools={toolLinks}
         drops={drops}
         foundIn={foundIn}
         itemType={item.type}
@@ -638,11 +667,12 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
         mapRelations={mapRelations}
         itemSlugs={slugsForRelations(mapRelations)}
       />
+      <ChestPastMaps type={item.type} />
       {noSource && (
         <section className="mt-8">
           <SectionHeading id="obtain">How to get it</SectionHeading>
           <p className="mt-3 text-sm/6">
-            No source recorded.{' '}
+            {item.is_tradable ? 'Original source unknown. Check the Marketplace for listings.' : 'No source recorded.'}{' '}
             <a className="source-link" href={wikiUrl(item.name)} target="_blank" rel="noopener noreferrer">
               Check MHWiki
               <span className="sr-only"> (opens in a new tab)</span>
@@ -701,36 +731,7 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
         </section>
       )}
 
-      {mentions.length > 0 && (
-        <section className="mt-8">
-          <SectionHeading id="guides">Mentioned in guides</SectionHeading>
-          <ul className="mt-3 space-y-1 text-sm/6">
-            {mentions.map(({ guide, sections }) => (
-              <li key={guide.slug}>
-                <Link href={guide.href} className="source-link">
-                  {guide.name}
-                </Link>
-                {sections.length > 0 && (
-                  <span className="text-(--muted)">
-                    {' ('}
-                    {sections.slice(0, GUIDE_SECTIONS).map((section, index) => (
-                      <React.Fragment key={section.id}>
-                        {index > 0 && ', '}
-                        <a href={`${guide.href}#${section.id}`} className="link-quiet">
-                          {section.title}
-                        </a>
-                      </React.Fragment>
-                    ))}
-                    {sections.length > GUIDE_SECTIONS &&
-                      `, and ${formatCount(sections.length - GUIDE_SECTIONS, 'more section')}`}
-                    {')'}
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <GuideMentions mentions={mentions} className="mt-8" />
 
       {related.length > 0 && (
         <section className="mt-10">

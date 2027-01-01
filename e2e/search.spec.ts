@@ -14,6 +14,36 @@ test('the search box finds a mouse and opens its page', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Glazy/);
 });
 
+test('search keeps labels for pages that share a name', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/');
+  await hydrated(page);
+  await page.keyboard.press('ControlOrMeta+k');
+  const dialog = page.getByRole('dialog', { name: 'Search' });
+  const options = dialog.getByRole('option');
+  const box = dialog.getByRole('combobox');
+  await box.fill('browser add-ons');
+  await expect(options.first()).toHaveText('Extensions');
+  await box.fill('spring egg hunt');
+  await expect(dialog.getByRole('option', { name: 'Spring Egg Hunt Egg lookup', exact: true })).toBeVisible();
+  await expect(dialog.getByRole('option', { name: 'Spring Egg Hunt Event', exact: true })).toBeVisible();
+});
+
+test.describe('touch search', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test('tapping search focuses the open list without a second tap', async ({ page }) => {
+    await page.goto('/');
+    await hydrated(page);
+    await page.getByRole('searchbox').tap();
+    const box = page.getByRole('combobox');
+    await expect(box).toBeFocused();
+    await expect(box).toHaveAttribute('aria-expanded', 'true');
+    await page.keyboard.type('glazy');
+    await expect(page.getByRole('option').first()).toContainText('Glazy Mouse');
+  });
+});
+
 test('search copes with typos and everyday words', async ({ page }) => {
   await page.goto('/');
   await hydrated(page);
@@ -172,4 +202,44 @@ test('Enter immediately after replacing a query opens only the newly typed name'
   await box.fill('floatingislands');
   await box.press('Enter');
   await expect(page).toHaveURL(/\/locations\/floating-islands$/);
+});
+
+test('tool and site search take gold questions to catch rewards with the right goal', async ({ page }) => {
+  await page.goto('/tools');
+  const tools = page.getByRole('searchbox', { name: 'Search tools by name or abbreviation' });
+  for (const [query, path] of [
+    ['map route', '/map-planner'],
+    ['trap upgrade', '/best-setup'],
+    ['best trap', '/best-setup'],
+    ['farm gold', '/best-setup?aim=gold'],
+  ]) {
+    await tools.fill(query);
+    await expect(page.locator(`main a[href="${path}"]`).first()).toBeVisible();
+  }
+  await page.keyboard.press('ControlOrMeta+k');
+  await page.getByRole('dialog', { name: 'Search' }).getByRole('combobox').fill('gold farming');
+  await expect(page.getByRole('option').first()).toContainText('before bait and charm costs');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('radio', { name: 'Most gold' })).toHaveAttribute('aria-checked', 'true');
+});
+
+test('search and profiles keep hunting requirements without repeating attraction counts', async ({ page }) => {
+  await page.goto('/');
+  await hydrated(page);
+  await page.keyboard.press('ControlOrMeta+k');
+  const box = page.getByRole('dialog', { name: 'Search' }).getByRole('combobox');
+  await box.fill('where to hunt Acolyte');
+  const answer = page.getByRole('option').first();
+  await expect(answer).toContainText('Runic Cheese');
+  await expect(answer).toContainText('Share of attractions');
+  await expect(answer).toContainText('Acolyte Realm');
+  await expect(answer).not.toContainText(/[\d,]+ attractions|MHCT|MH-Tools/);
+  await box.fill('Absolute Acolyte');
+  const gate = 'Drain the Absolute Acolyte’s sand first.';
+  await expect(answer).toContainText(gate);
+  await page.keyboard.press('Enter');
+  const hunt = page.getByRole('region', { name: 'How to catch it' });
+  await expect(hunt).toContainText(gate);
+  await expect(hunt).not.toContainText(/[\d,]+ attractions|MHCT|MH-Tools/);
+  await expect(hunt).toContainText('124');
 });

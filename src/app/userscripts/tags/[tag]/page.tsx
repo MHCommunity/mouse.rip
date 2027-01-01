@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ tag: stri
   const decoded = decodeURIComponent(tag);
 
   return pageMetadata({
-    title: `MouseHunt ${userscriptTagName(decoded)} userscripts`,
+    title: `${userscriptTagName(decoded)} userscripts for MouseHunt`,
     description:
       userscriptTagDescription(decoded) ?? `MouseHunt userscripts for ${userscriptTagName(decoded).toLowerCase()}.`,
     path: `/userscripts/tags/${tag}`,
@@ -56,14 +56,10 @@ export default async function UserscriptTagPage({ params }: { params: Promise<{ 
         ]}
       />
 
-      <PageHeader
-        icon={SwatchIcon}
-        title={`${userscriptTagName(decoded)} userscripts`}
-        description={userscriptTagDescription(decoded)}
-      />
+      <PageHeader icon={SwatchIcon} title={`${userscriptTagName(decoded)} userscripts`} />
 
       <UserscriptTagBar scripts={getResourcesByCategory('userscript')} current={decoded} />
-      <ItemList items={items} showCategory={false} showtags />
+      <ItemList items={items} showCategory={false} />
     </>
   );
 }

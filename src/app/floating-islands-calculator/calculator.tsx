@@ -602,9 +602,8 @@ export function FloatingIslandsCalculator({ islands }: { islands: Island[] }) {
       <section aria-labelledby="fi-rerolls-heading" className="mt-10">
         <SectionHeading id="fi-rerolls-heading">Board reroll odds</SectionHeading>
         <p className="mt-1 text-sm/6 text-zinc-600 dark:text-zinc-400">
-          Choose your <PageLink href="/items/oculus-stat-item">Skyfarer's Oculus</PageLink> level. “Boards needed”
-          includes the first board, so subtract one for rerolls. The Floating Islands Sim generated 15,000 boards per
-          setup to estimate these odds.
+          Choose your <PageLink href="/items/oculus-stat-item">Skyfarer's Oculus</PageLink> level. For rerolls, subtract
+          one from “Boards needed”. Odds come from 15,000 boards per setup in the Floating Islands Sim.
         </p>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <label className={labelClasses}>
