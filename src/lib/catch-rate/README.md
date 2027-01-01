@@ -23,13 +23,13 @@ console.log(minluck(1, 1900)); // 31
 
 ## Compare two traps in the Meadow
 
-For a location estimate, supply the mice, attraction rates, and equipment stats. The package makes no network requests. Download the [mouse.rip catalog](https://api.mouse.rip/catch-rate-data) once and reuse it across calculations.
+Download the [mouse.rip catalog](https://api.mouse.rip/catch-rate-data) once for mouse stats, attraction rates, and equipment. The engine makes no network requests.
 
 ```sh
 curl -fsS https://api.mouse.rip/catch-rate-data -o catch-rate.json
 ```
 
-`formatVersion` identifies the table layout. `buildCatalog` accepts version 1 and older unversioned copies with the same layout. It throws on an unknown version. The API’s [file hashes](https://api.mouse.rip/versions) tell you when the data changes.
+Refresh your copy when the `catch-rate-data` hash in [`/versions`](https://api.mouse.rip/versions) changes. `formatVersion` describes the table layout. `buildCatalog` accepts version 1 and earlier unversioned copies with the same layout. It throws on unknown versions.
 
 Save this example as `meadow.mjs` beside the downloaded file and run `node meadow.mjs` with Node.js 22.12 or newer.
 
