@@ -107,3 +107,29 @@ test('trend SQL includes only validated dates, snapshot and MHCT IDs', () => {
   expect(() => trendSql({ ...archive, snapshot_id: "a' OR TRUE" }, trendSelection, '2019-12', '2020-03')).toThrow();
   expect(() => trendSql(archive, { ...trendSelection, item: 1.5 }, '2019-12', '2020-03')).toThrow();
 });
+
+test('mouse setups match the exact cheese, stage set and pooled charms in results, SQL and downloads', () => {
+  const setup = { cheese: 1424, stages: [49, 59], charm: 'any' as const };
+  const query = { ...trendSelection, setup };
+  const fixture = trendFixture();
+  const input = { ...fixture, meta: { ...fixture.meta, setup } };
+  const rows = readTrend(input, archive, query);
+  expect(() => readTrend(fixture, archive, query)).toThrow();
+  expect(() => readTrend(input, archive, trendSelection)).toThrow();
+  for (const bad of [
+    { ...setup, stages: [49] },
+    { ...setup, cheese: 2080 },
+    { ...setup, charm: 0 },
+  ]) {
+    expect(() => readTrend({ ...input, meta: { ...input.meta, setup: bad } }, archive, query)).toThrow();
+  }
+  const json = JSON.parse(exportTrend(archive, query, rows, 'json'));
+  expect(json[0]).toMatchObject({ mhct_cheese_id: 1424, mhct_stage_ids: '49|59', charm: 'any' });
+  expect(exportTrend(archive, query, rows, 'csv')).toContain(',1424,49|59,any,');
+  const sql = (stages: number[]) => trendSql(archive, { ...query, setup: { ...setup, stages } }, '2019-12', '2020-03');
+  expect(sql([49, 59])).toContain('cheese_id = 1424');
+  expect(sql([49, 59])).toContain('list_sort(list_distinct(list(stage_id))) = [49, 59]');
+  expect(sql([])).toContain('list_sort(list_distinct(list(stage_id))) = []');
+  for (const bad of [[49, 49], [59, 49], [-1], [1.5], Array.from({ length: 17 }, (_, i) => i)])
+    expect(() => sql(bad)).toThrow();
+});
