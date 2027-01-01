@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
-import { summarizeTrend, type LootMonth, type LootSelection } from '@/lib/archive-trend';
+import { exportTrend, trendSql, summarizeTrend, type LootMonth, type LootSelection } from '@/lib/archive-trend';
 import { MIN_SAMPLE } from '@/lib/attraction';
 import type { HuntArchive } from '@/lib/hunt-archive';
 
@@ -15,14 +15,62 @@ const units = (n: number, unit: string, plural = unit + 's') => number.format(n)
 const sample = (n: number) => n > 0 && n < MIN_SAMPLE;
 const slice = (rows: LootMonth[], period: Period) => rows.slice(period.start, period.end + 1);
 
+type Trend = { rows: LootMonth[]; query: LootSelection; archive: HuntArchive };
+
+function TrendDownloads({ archive, query, rows }: Trend) {
+  const first = rows[0].month;
+  const last = rows[rows.length - 1].month;
+  const filename = `mhct-drops-${query.mouse}-${query.location}-${query.item}-${first}-to-${last}`;
+  const sql = trendSql(archive, query, first, last);
+  return (
+    <div className="space-y-3 text-sm">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <span>Download all months in this period</span>
+        {(['csv', 'json'] as const).map((format) => (
+          <a
+            key={format}
+            className="tap-area source-link"
+            download={filename + '.' + format}
+            href={`data:${format === 'csv' ? 'text/csv' : 'application/json'};charset=utf-8,${encodeURIComponent(exportTrend(archive, query, rows, format))}`}
+          >
+            {format.toUpperCase()}
+          </a>
+        ))}
+      </div>
+      <details>
+        <summary className="cursor-pointer font-medium text-(--link)">DuckDB SQL for this period</summary>
+        <p className="my-2 text-(--muted)">
+          This chart uses monthly totals. To run this query locally, you’ll need the hunts and loot views from the same
+          snapshot. Individual hunt downloads aren’t available here yet.
+        </p>
+        <a
+          className="source-link"
+          download={filename + '.sql'}
+          href={'data:text/plain;charset=utf-8,' + encodeURIComponent(sql)}
+        >
+          Download SQL
+        </a>
+        <textarea
+          aria-label="DuckDB SQL"
+          className="mt-3 block h-72 w-full rounded-lg bg-(--wash) p-3 font-mono text-xs"
+          readOnly
+          wrap="off"
+          value={sql}
+        />
+      </details>
+    </div>
+  );
+}
+
 function Summary({
   title,
+  archive,
+  query,
   rows,
   period,
   onChange,
-}: {
+}: Trend & {
   title: string;
-  rows: LootMonth[];
   period: Period;
   onChange: (value: Period) => void;
 }) {
@@ -79,6 +127,7 @@ function Summary({
           {missing > 0 && ', ' + units(missing, 'missing month')}
         </p>
       </div>
+      <TrendDownloads rows={selected} archive={archive} query={query} />
     </fieldset>
   );
 }
@@ -146,15 +195,31 @@ function MonthlyRows({ rows }: { rows: LootMonth[] }) {
   );
 }
 
-export function TrendResults({ rows }: { rows: LootMonth[]; query: LootSelection; archive: HuntArchive }) {
+export function TrendResults({ rows, archive, query }: Trend) {
   const [period, setPeriod] = useState({ start: 0, end: rows.length - 1 });
   const [compare, setCompare] = useState<Period>();
   const selected = slice(rows, period);
   return (
     <div className="space-y-5 border-t border-(--line) pt-5">
       <div className={'grid gap-4 ' + (compare ? 'lg:grid-cols-2' : '')}>
-        <Summary title="Selected period" period={period} rows={rows} onChange={setPeriod} />
-        {compare && <Summary title="Comparison period" period={compare} rows={rows} onChange={setCompare} />}
+        <Summary
+          archive={archive}
+          query={query}
+          title="Selected period"
+          period={period}
+          rows={rows}
+          onChange={setPeriod}
+        />
+        {compare && (
+          <Summary
+            archive={archive}
+            query={query}
+            title="Comparison period"
+            period={compare}
+            rows={rows}
+            onChange={setCompare}
+          />
+        )}
       </div>
       {rows.length > 1 && (
         <Button

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { archiveEndpoint, type HuntArchive } from './hunt-archive';
+import { archiveEndpoint, exportArchiveRows, snapshotId, type HuntArchive } from './hunt-archive';
 
 const count = z.int().nonnegative();
 const selection = z.object({ mouse: count, location: count, item: count });
@@ -150,4 +150,74 @@ export function summarizeTrend(rows: LootMonth[]) {
     likelihood: catches ? (100 * drops) / catches : null,
     perCatch: catches ? quantity / catches : null,
   };
+}
+
+type TrendSource = Pick<HuntArchive, 'snapshot_id' | 'method_version'>;
+
+function trendKeys(archive: TrendSource, query: LootSelection) {
+  const { mouse, location, item } = selection.parse(query);
+  return {
+    snapshot_id: snapshotId.parse(archive.snapshot_id),
+    method_version: z.literal(1).parse(archive.method_version),
+    mhct_mouse_id: mouse,
+    mhct_location_id: location,
+    mhct_loot_id: item,
+  };
+}
+
+export function exportTrend(archive: TrendSource, query: LootSelection, rows: LootMonth[], format: 'csv' | 'json') {
+  const keys = trendKeys(archive, query);
+  return exportArchiveRows(
+    rows.map((row) => {
+      const { likelihood, perCatch } = summarizeTrend([row]);
+      return { ...keys, ...row, drop_likelihood: likelihood, drops_per_catch: perCatch };
+    }),
+    format,
+  );
+}
+
+export function trendSql(archive: TrendSource, query: LootSelection, first: string, last: string) {
+  const keys = trendKeys(archive, query);
+  const start = z.iso.date().parse(first + '-01');
+  const end = z.iso.date().parse(last + '-01');
+  if (end < start) throw new Error('Reversed trend period');
+  const dates = `hunt_date >= DATE '${start}' AND hunt_date < DATE '${end}' + INTERVAL '1 month'`;
+  return `-- Load tables.sql and views.sql from MHCT snapshot ${keys.snapshot_id}.
+WITH calendar AS (
+  SELECT d::DATE AS m
+  FROM generate_series(DATE '${start}', DATE '${end}', INTERVAL '1 month') AS months(d)
+), observed AS (
+  SELECT date_trunc('month', hunt_date)::DATE AS m, count(DISTINCT hunt_date) AS days
+  FROM hunts
+  WHERE ${dates}
+  GROUP BY 1
+), monthly AS (
+  SELECT date_trunc('month', hunt_date)::DATE AS m,
+         count(*) AS catches, count(quantity) AS drop_hunts, sum(quantity)::BIGINT AS total_quantity
+  FROM (
+    SELECT hunt_id, hunt_date FROM hunts
+    WHERE caught AND mouse_id = ${keys.mhct_mouse_id} AND location_id = ${keys.mhct_location_id}
+      AND ${dates}
+  ) h
+  LEFT JOIN (
+    SELECT hunt_id, hunt_date, quantity FROM loot_per_hunt_item
+    WHERE loot_id = ${keys.mhct_loot_id} AND ${dates}
+  ) l USING (hunt_id, hunt_date)
+  GROUP BY 1
+), counts AS (
+  SELECT strftime(m, '%Y-%m') AS month,
+         CASE WHEN days IS NULL THEN 'missing'
+              WHEN days < day(last_day(m)) THEN 'partial' ELSE 'complete' END AS coverage,
+         coalesce(days, 0) AS observed_days,
+         CASE WHEN days IS NOT NULL THEN coalesce(catches, 0) END AS catches,
+         CASE WHEN days IS NOT NULL THEN coalesce(drop_hunts, 0) END AS drop_hunts,
+         CASE WHEN days IS NOT NULL THEN coalesce(total_quantity, 0) END AS total_quantity
+  FROM calendar LEFT JOIN observed USING (m) LEFT JOIN monthly USING (m)
+)
+SELECT '${keys.snapshot_id}' AS snapshot_id, ${keys.method_version} AS method_version,
+       ${keys.mhct_mouse_id} AS mhct_mouse_id, ${keys.mhct_location_id} AS mhct_location_id, ${keys.mhct_loot_id} AS mhct_loot_id,
+       counts.*, 100.0 * drop_hunts / nullif(catches, 0) AS drop_likelihood,
+       total_quantity / nullif(catches, 0) AS drops_per_catch
+FROM counts ORDER BY month;
+`;
 }

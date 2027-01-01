@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { readArchive } from '@/lib/hunt-archive';
-import { readTrend, summarizeTrend } from '@/lib/archive-trend';
+import { exportTrend, readTrend, summarizeTrend, trendSql } from '@/lib/archive-trend';
 import { archiveFixture, trendFixture, trendSelection } from './fixtures/hunt-archive';
 
 const archive = readArchive(archiveFixture());
@@ -68,4 +68,42 @@ test('monthly loot must match the selected IDs and every month of the pinned arc
     change(fixture);
     expect(() => readTrend(fixture, archive, trendSelection)).toThrow();
   }
+});
+
+test('monthly exports keep rates unrounded, IDs explicit and empty cells distinct from zeros', () => {
+  const rows = readTrend(trendFixture(), archive, trendSelection);
+  rows[3].catches = 201;
+  const json = JSON.parse(exportTrend(archive, trendSelection, rows, 'json'));
+  expect(json.map((row: { drop_likelihood: number | null }) => row.drop_likelihood)).toEqual([
+    0,
+    null,
+    null,
+    2100 / 201,
+  ]);
+  expect(json[3]).toMatchObject({
+    snapshot_id: archive.snapshot_id,
+    method_version: 1,
+    mhct_mouse_id: 377,
+    mhct_location_id: 53,
+    mhct_loot_id: 2092,
+    total_quantity: 42,
+    drops_per_catch: 42 / 201,
+  });
+  const csv = exportTrend(archive, trendSelection, rows, 'csv');
+  expect(csv).toContain(',2019-12,partial,2,10,0,0,0,0\r\n');
+  expect(csv).toContain(',2020-01,missing,0,,,,,\r\n');
+  expect(csv).toContain(',2020-02,complete,29,0,0,0,,\r\n');
+});
+
+test('trend SQL includes only validated dates, snapshot and MHCT IDs', () => {
+  const sql = trendSql(archive, trendSelection, '2019-12', '2020-03');
+  expect(sql).toContain(archive.snapshot_id);
+  expect(sql).toContain('caught AND mouse_id = 377 AND location_id = 53');
+  expect(sql).toContain('WHERE loot_id = 2092');
+  expect(sql).toContain("hunt_date < DATE '2020-03-01' + INTERVAL '1 month'");
+  for (const date of ["2020-03' OR 1=1 --", '2020-13', '2019-11']) {
+    expect(() => trendSql(archive, trendSelection, '2019-12', date)).toThrow();
+  }
+  expect(() => trendSql({ ...archive, snapshot_id: "a' OR TRUE" }, trendSelection, '2019-12', '2020-03')).toThrow();
+  expect(() => trendSql(archive, { ...trendSelection, item: 1.5 }, '2019-12', '2020-03')).toThrow();
 });

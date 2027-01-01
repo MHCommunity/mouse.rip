@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const archiveEndpoint = 'https://api.mouse.rip/history/manifest';
-const snapshot = z.string().regex(/^[a-f0-9]{16}-[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/);
+export const snapshotId = z.string().regex(/^[a-f0-9]{16}-[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/);
 const count = z.int().nonnegative();
 const file = z.object({ url: z.string(), bytes: z.int().positive(), sha256: z.string().regex(/^[a-f0-9]{64}$/) });
 const dataset = z.enum(['mouse-loot', 'item-droppers', 'item-drop-rates']);
@@ -9,7 +9,7 @@ const fields = z.array(z.string().min(1)).nonempty();
 const manifest = z.object({
   schema_version: z.literal(1),
   method_version: z.literal(1),
-  snapshot_id: snapshot,
+  snapshot_id: snapshotId,
   review_required: z.literal(false),
   coverage: z.object({
     first_hunt: z.iso.datetime(),
@@ -48,7 +48,7 @@ export type ArchiveMonth = HuntArchive['coverage']['months'][number];
 export function archiveSnapshot(hash: string) {
   const ids = new URLSearchParams(hash.replace(/^#/, '')).getAll('snapshot');
   if (ids.length === 0) return undefined;
-  return ids.length === 1 && snapshot.safeParse(ids[0]).success ? ids[0] : null;
+  return ids.length === 1 && snapshotId.safeParse(ids[0]).success ? ids[0] : null;
 }
 
 export function readArchive(value: unknown, pinned?: string): HuntArchive {
@@ -109,6 +109,10 @@ export function exportMonths(archive: HuntArchive, months: ArchiveMonth[], forma
     hunts: observed_days ? hunts : null,
     catches: observed_days ? catches : null,
   }));
+  return exportArchiveRows(rows, format);
+}
+
+export function exportArchiveRows(rows: Record<string, string | number | null>[], format: 'csv' | 'json') {
   if (format === 'json') return JSON.stringify(rows, null, 2) + '\n';
   // Values are validated IDs, dates, fixed labels and counts.
   return [Object.keys(rows[0]).join(','), ...rows.map((row) => Object.values(row).join(','))].join('\r\n') + '\r\n';

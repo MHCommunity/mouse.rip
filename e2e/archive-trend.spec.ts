@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
 import { archiveId, trendFixture } from '../tests/fixtures/hunt-archive';
 import { expect, picked, test } from './fixtures';
@@ -120,4 +121,40 @@ test('cancel a slow request, reject another snapshot and retry on a narrow scree
   await main.getByRole('button', { name: 'Compare periods' }).click();
   await expect(main.getByText('10.5% drop rate')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
+test('each period exports its own monthly rows and matching local SQL', async ({ page }) => {
+  await page.route(trend, (route) => route.fulfill({ json: trendFixture() }));
+  const { main, show } = await openTrend(page);
+  await show.click();
+  await main.getByRole('button', { name: 'Compare periods' }).click();
+  for (const [name, first, last] of [
+    ['Selected period', '2019-12', '2020-01'],
+    ['Comparison period', '2020-02', '2020-03'],
+  ]) {
+    const period = main.getByRole('group', { name });
+    await period.getByText('DuckDB SQL for this period').press('Enter');
+    for (const format of ['csv', 'json', 'sql']) {
+      const [download] = await Promise.all([
+        page.waitForEvent('download'),
+        period
+          .getByRole('link', { name: format === 'sql' ? 'Download SQL' : format.toUpperCase(), exact: true })
+          .click(),
+      ]);
+      expect(download.suggestedFilename()).toBe('mhct-drops-377-53-2092-' + first + '-to-' + last + '.' + format);
+      const contents = await readFile(await download.path(), 'utf8');
+      expect(contents).toContain(archiveId);
+      if (format === 'sql') {
+        expect(contents).toBe(await period.getByRole('textbox', { name: 'DuckDB SQL' }).inputValue());
+        expect(contents).toContain("generate_series(DATE '" + first + "-01', DATE '" + last + "-01'");
+      } else if (format === 'json') {
+        expect(JSON.parse(contents).map((row: { month: string }) => row.month)).toEqual([first, last]);
+      } else {
+        const lines = contents.trimEnd().split('\r\n');
+        expect(lines).toHaveLength(3);
+        expect(lines[1]).toContain(first);
+        expect(lines[2]).toContain(last);
+      }
+    }
+  }
 });

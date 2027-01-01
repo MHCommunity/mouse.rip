@@ -55,7 +55,7 @@ function lookupDetails(slug: string, kind?: string) {
   if (slug === 'data')
     return (
       'The [MHCT archive](https://mhct.win/) contains contributed hunts. Gaps in submissions and changes to the game can affect historical rates. Download the displayed months as CSV or JSON. Missing months have blank counts in CSV and null counts in JSON.\n\n' +
-      'In Explore, select a mouse, location and loot item to compare monthly drop rates across periods. The rate counts catches with a positive drop divided by all catches of that mouse at that location, including catches with no drops. All setups are pooled. A month without catches has no rate.\\n\\n' +
+      'In Explore, select a mouse, location and loot item to compare monthly drop rates across periods. The rate counts catches with a positive drop divided by all catches of that mouse at that location, including catches with no drops. All setups are pooled. A month without catches has no rate. Download each period as CSV or JSON, or save the equivalent DuckDB SQL. Running the SQL requires the matching hunt and loot data.\\n\\n' +
       'Read the [snapshot manifest](https://api.mouse.rip/history/manifest) for UTC coverage, the MHCT ID index, and links to compressed JSON. Use the snapshot ID to keep downloads together. Loot totals include positive quantities from successful catches with a recorded mouse.'
     );
   if (slug === 'relic-hunter') {
