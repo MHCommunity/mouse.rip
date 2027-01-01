@@ -33,7 +33,8 @@ import { highestPowerMarkdown, mouseFilterLinksMarkdown } from '@/lib/mice-filte
 import { mousePlaces, mouseRegions } from '@/lib/mice-filters-places';
 import { powerRank } from '@/lib/mouse-extras';
 import { rankMice, type RankedMouse } from '@/lib/rankings';
-import { slimMouse } from '../scripts/update-data.js';
+import { MouseSchema } from '@/types';
+import { setMinlucks, slimMouse } from '../scripts/catalog';
 
 const mice = miceSearch as IndexedMouse[];
 const places = mousePlaces();
@@ -62,6 +63,13 @@ describe('the mouse index', () => {
     const catalog = buildCatalog(raw as unknown as RawCatchRateData);
     const differ = mice.filter((mouse) => catalog.mice.get(mouse.type)?.power !== mouse.power).map((m) => m.name);
     expect(differ).toEqual([]);
+  });
+
+  test('a mouse missing from the minimum luck sheet has no known values on refresh or offline rebuild', () => {
+    const { minlucks: _missing, ...glazy } = getAllMice().find((mouse) => mouse.type === 'glazed')!;
+    expect(slimMouse(glazy).minlucks).toEqual({});
+    setMinlucks([glazy]);
+    expect(MouseSchema.parse(glazy).minlucks).toEqual({});
   });
 
   test('is what the update script writes from mice.json', () => {

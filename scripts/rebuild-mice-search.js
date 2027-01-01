@@ -7,7 +7,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { bestSpot, slimMouse } from './update-data.js';
+import { bestSpot } from './update-data.js';
+import { slimMouse } from './catalog.ts';
 
 const DATA_DIR = path.join(import.meta.dirname, '../src/data/generated');
 const read = (file) => JSON.parse(fs.readFileSync(path.join(DATA_DIR, file), 'utf-8'));

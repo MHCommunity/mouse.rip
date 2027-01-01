@@ -5,7 +5,7 @@ import chestAliases from '../src/data/chest-aliases.json' with { type: 'json' };
 import { CATALOG_FORMAT_VERSION, POWER_TYPE_ORDER } from '../src/lib/catch-rate/data.ts';
 import { extraDataFiles } from './update-extra-data.js';
 import { attractionRows, bestAttractionRow } from '../src/lib/attraction.ts';
-import { minluck } from '../src/lib/catch-rate/engine.ts';
+import { setMinlucks, slimItem, slimMouse } from './catalog.ts';
 import { TRAP_ART_RULE } from '../src/lib/trap-art.ts';
 
 const DATA_DIR = path.join(__dirname, '../src/data/generated');
@@ -16,55 +16,6 @@ const pendingFiles = new Map();
 // Written compact: only the build reads these, and it keeps the weekly diffs small.
 const stage = (file, data) => {
   pendingFiles.set(file, `${JSON.stringify(data)}\n`);
-};
-
-/**
- * Works out each mouse's minlucks with the site's own formula. The upstream figures are one too high in a few cells,
- * and this way the mouse pages, the minlucks table and the estimator all show the same number.
- */
-const setMinlucks = (mice) => {
-  for (const mouse of mice) {
-    const power = mouse.effectivenesses?.power;
-    if (!mouse.minlucks || !(power > 0)) continue;
-    for (const type of Object.keys(mouse.minlucks)) {
-      if (!(type in mouse.effectivenesses)) continue;
-      mouse.minlucks[type] = minluck(mouse.effectivenesses[type] / 100, power) ?? 0;
-    }
-  }
-};
-
-/**
- * A mouse as the client-side mouse index has it: what site search, the /mice browser, the minlucks table, and the
- * rank-up calculator need, without the descriptions and images that make the full file ~3MB.
- */
-export const slimMouse = (mouse) => {
-  // Non-zero power-type effectivenesses, so the browser can work out what a mouse is weak to with bestPowerTypes()
-  // rather than this script re-implementing the rule. `power` is the mouse's power stat, not a power type, so it
-  // doesn't belong here.
-  const eff = {};
-  for (const [type, value] of Object.entries(mouse.effectivenesses ?? {})) {
-    if ('power' !== type && value > 0) eff[type] = value;
-  }
-  const power = mouse.effectivenesses?.power;
-
-  return {
-    id: mouse.id,
-    type: mouse.type,
-    name: mouse.name,
-    abbreviated_name: mouse.abbreviated_name,
-    group: mouse.group,
-    subgroup: mouse.subgroup,
-    minlucks: mouse.minlucks,
-    // For the rank-up calculator's "in catches of" answer, and the /mice browser's sort.
-    wisdom: mouse.wisdom,
-    points: mouse.points,
-    gold: mouse.gold,
-    // The mouse's power stat, for the minlucks table and the /mice browser's sort.
-    power: power > 0 ? power : undefined,
-    eff: Object.keys(eff).length > 0 ? eff : undefined,
-    // The game's ids for the areas it lives in, for the location, region, and event filters.
-    env: mouse.environments?.length ? mouse.environments : undefined,
-  };
 };
 
 const slugify = (value) => String(value).replaceAll('_', '-');
@@ -400,18 +351,7 @@ const updateDataFiles = async () => {
       stage(file, json);
       stage('item-trap-art', trapArtExceptions(json));
 
-      // The client-side item index: the only item data that ever reaches the
-      // browser. Shared by site search and the /items browser, so
-      // it downloads once and stays cached — carry every field they filter on.
-      const slim = json.map((item) => ({
-        id: item.id,
-        name: item.name,
-        type: item.type,
-        classification: item.classification,
-        tradable: item.is_tradable || undefined,
-        tags: item.tags?.length ? item.tags : undefined,
-      }));
-      stage('game-items-search', slim);
+      stage('game-items-search', json.map(slimItem));
 
       // Small cheese (bait) + location name → slug lookup, used to cross-link
       // MHCT attraction/drop tables to item and location pages.

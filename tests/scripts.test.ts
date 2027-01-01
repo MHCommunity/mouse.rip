@@ -13,6 +13,8 @@ import miceSearch from '@/data/generated/mice-search.json';
 import { bestAttractionRow } from '@/lib/attraction';
 import type { PlannerData } from '@/lib/map-plan';
 import type { AttractionRow, MouseDrop } from '@/types';
+import itemSearch from '@/data/generated/game-items-search.json';
+import { slimItem } from '../scripts/catalog';
 import { fileImageType, imageType } from '../scripts/image-signature.js';
 import {
   bestSpot,
@@ -33,6 +35,10 @@ import {
 } from '../scripts/update-data.js';
 
 const attraction = attractionJson as unknown as Record<string, AttractionRow[]>;
+
+test('the item catalog projects to the cached search index without extra fields', () => {
+  expect(JSON.stringify(getAllGameItems().map(slimItem))).toBe(JSON.stringify(itemSearch));
+});
 
 test('the equipment artwork exceptions match the current item data', () => {
   expect(trapArtExceptions(getAllGameItems())).toEqual(trapArt);
