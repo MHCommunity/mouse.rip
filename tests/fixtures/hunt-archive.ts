@@ -35,3 +35,18 @@ export function archiveFixture() {
     },
   };
 }
+
+export const trendSelection = { mouse: 377, location: 53, item: 2092 };
+export function trendFixture() {
+  return {
+    meta: { snapshot_id: archiveId, count: 4, ...trendSelection },
+    data: archiveFixture().coverage.months.map(({ month, observed_days, partial }, i) => ({
+      month,
+      observed_days,
+      coverage: observed_days ? (partial ? 'partial' : 'complete') : 'missing',
+      catches: [10, null, 0, 200][i],
+      drop_hunts: [0, null, 0, 21][i],
+      total_quantity: [0, null, 0, 42][i],
+    })),
+  };
+}
