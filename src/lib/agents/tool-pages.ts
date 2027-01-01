@@ -52,6 +52,11 @@ function lookupDetails(slug: string, kind?: string) {
       )
       .join('\n\n');
   if (Object.hasOwn(TOOL_MARKDOWN, slug)) return TOOL_MARKDOWN[slug]();
+  if (slug === 'data')
+    return (
+      'The [MHCT archive](https://mhct.win/) contains contributed hunts. Gaps in submissions and changes to the game can affect historical rates. Months without records have no rate.\n\n' +
+      'Read the [snapshot manifest](https://api.mouse.rip/history/manifest) for UTC coverage, the MHCT ID index, and links to compressed JSON. Use the snapshot ID to keep downloads together. Loot totals include positive quantities from successful catches with a recorded mouse.'
+    );
   if (slug === 'relic-hunter') {
     const names = new Map(getEnvironments().map((e) => [e.id, e.name]));
     return (

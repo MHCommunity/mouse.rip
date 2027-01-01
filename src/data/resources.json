@@ -437,6 +437,18 @@
     ]
   },
   {
+    "id": "hunt-archive",
+    "name": "Hunt archive",
+    "description": "Monthly hunt counts and historical loot downloads from MHCT.",
+    "url": "/data",
+    "category": "tool",
+    "tags": [
+      "MHCT",
+      "history",
+      "data"
+    ]
+  },
+  {
     "id": "relic-hunter",
     "name": "Relic Hunter",
     "description": "Last sighting and location riddles.",

@@ -8,6 +8,7 @@ export const toolArt = {
   'crown-planner': mouseImageUrl('crown_collector_mouse'),
   minlucks: '/images/stats/luck.png',
   'mouse-attraction': itemImageUrl('gouda-cheese', 'large'),
+  'hunt-archive': guideBook,
   'loot-drops': itemImageUrl('mystery-satchel-of-gold-convertible', 'large'),
   'scavenger-map-planner': itemImageUrl('gilded-scavenger-hunt-convertible', 'large'),
   'map-clues': itemImageUrl('treasure-map-scroll-case-convertible', 'large'),

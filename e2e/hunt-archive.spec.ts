@@ -1,0 +1,94 @@
+import { archiveId } from '../tests/fixtures/hunt-archive';
+import { expect, test } from './fixtures';
+
+const endpoint = 'https://api.mouse.rip/history/manifest';
+
+test('archive totals, missing months and partial coverage stay distinct across views', async ({ page }) => {
+  const requests: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().startsWith(endpoint) || request.url().startsWith('https://data.mouse.rip/'))
+      requests.push(request.url());
+  });
+  await page.goto('/data#snapshot=' + archiveId);
+  const main = page.getByRole('main');
+  await expect(main.getByText('7,220')).toBeVisible();
+  await expect(main.getByText('5,117')).toBeVisible();
+  await expect(main.getByText('No records')).toBeVisible();
+  const feb = main.getByRole('listitem').filter({ hasText: 'Feb' });
+  await expect(feb).toContainText('Catches 0');
+  await expect(feb).toContainText('29/29');
+  await main.getByText('Dates without records (31)').press('Enter');
+  await expect(main.getByText(/2020-01-01, 2020-01-02/)).toBeVisible();
+  const year = main.getByRole('combobox', { name: 'Year' });
+  await year.selectOption('2019');
+  await expect(main.getByText('Partial, 2/31')).toBeVisible();
+  await main.getByRole('button', { name: 'Downloads' }).press('Enter');
+  await main.getByText('Loot by mouse', { exact: false }).first().click();
+  await expect(main.getByRole('link', { name: /Loot by mouse, Part 16/ })).toHaveAttribute(
+    'href',
+    'https://data.mouse.rip/mhct/snapshots/' + archiveId + '/mouse-loot/part-16.json.gz',
+  );
+  await expect(main.getByRole('link', { name: /Manifest and SHA/ })).toHaveAttribute(
+    'href',
+    endpoint + '?snapshot=' + archiveId,
+  );
+  await main.getByRole('button', { name: 'Overview' }).click();
+  await expect(year).toHaveValue('2019');
+  expect(requests).toEqual([endpoint + '?snapshot=' + archiveId]);
+});
+
+test('a malformed snapshot link waits for a choice and a failed manifest can be retried', async ({ page }) => {
+  let calls = 0;
+  await page.route(endpoint, (route) => {
+    calls++;
+    return calls === 1 ? route.fulfill({ json: {} }) : route.fallback();
+  });
+  await page.goto('/data#snapshot=bad');
+  await expect(page.getByText(/invalid snapshot ID/)).toBeVisible();
+  expect(calls).toBe(0);
+  await page.getByRole('button', { name: 'Open latest snapshot' }).click();
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByText('7,220')).toBeVisible();
+  expect(calls).toBe(2);
+});
+
+test('archive counts and downloads fit a narrow screen', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 690 });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/data');
+  await expect(page.getByText('No records')).toBeVisible();
+  const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+  expect(await fits()).toBe(true);
+  await page.getByRole('button', { name: 'Downloads' }).click();
+  await page.getByText('Column order').click();
+  await page.getByText('Drop rates by setup', { exact: false }).first().click();
+  await expect(page.getByRole('link', { name: /Drop rates by setup, Part 16/ })).toBeVisible();
+  expect(await fits()).toBe(true);
+});
+
+test('an expired pin cannot silently switch to a new snapshot', async ({ page, consoleErrors }) => {
+  await page.route(endpoint + '?snapshot=' + archiveId, (route) =>
+    route.fulfill({ status: 404, json: { error: { code: 'not_found' } } }),
+  );
+  await page.goto('/data#snapshot=' + archiveId);
+  await expect(page.getByRole('main').getByRole('alert')).toContainText('expired');
+  await expect(page.getByText('7,220')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Open latest snapshot' }).click();
+  await expect(page.getByText('7,220')).toBeVisible();
+  // Chromium reports the intentional 404 as a resource error.
+  const error = consoleErrors.findIndex((text) => text.startsWith('Failed to load resource:') && text.includes('404'));
+  if (error >= 0) consoleErrors.splice(error, 1);
+});
+
+test('an unpublished archive offers a retry instead of zero counts', async ({ page, consoleErrors }) => {
+  await page.route(endpoint, (route) => route.fulfill({ status: 503, json: { error: { code: 'unavailable' } } }), {
+    times: 1,
+  });
+  await page.goto('/data');
+  await expect(page.getByRole('main').getByRole('alert')).toContainText('unavailable');
+  await expect(page.getByText('Contributed hunts')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByText('7,220')).toBeVisible();
+  const error = consoleErrors.findIndex((text) => text.startsWith('Failed to load resource:') && text.includes('503'));
+  if (error >= 0) consoleErrors.splice(error, 1);
+});

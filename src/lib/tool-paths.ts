@@ -18,6 +18,7 @@ export const TOOL_PATHS = [
   ...huntToolList.map((tool) => '/' + tool.slug),
   '/rank-up-calculator',
   '/minlucks',
+  '/data',
   '/relic-hunter',
   '/valour-rift-floors',
   '/valour-rift-simulator',

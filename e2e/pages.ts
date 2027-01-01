@@ -45,6 +45,7 @@ export const PAGES = [
   '/best-setup',
   '/map-planner',
   '/mouse-attraction',
+  '/data',
   '/loot-drops',
   '/scavenger-map-planner',
   '/map-clues',

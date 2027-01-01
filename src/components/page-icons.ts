@@ -57,6 +57,7 @@ export const pageIcons = {
   '/map-planner': { icon: MapIcon },
   '/rank-up-calculator': { icon: ArrowTrendingUpIcon },
   '/trap-special-effects': { icon: Cog6ToothIcon },
+  '/data': { icon: ChartBarIcon },
   '/relic-hunter': relicHunterIcon,
   '/events': { icon: CalendarDaysIcon },
   '/agents': { icon: CodeBracketIcon },

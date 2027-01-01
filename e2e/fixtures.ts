@@ -1,3 +1,4 @@
+import { archiveFixture } from '../tests/fixtures/hunt-archive';
 import { expect, test as base, type Page } from '@playwright/test';
 
 /** A 1×1 transparent PNG, served for every game image so the tests don't wait on i.mouse.rip. */
@@ -104,6 +105,7 @@ export async function stubMhct(page: Page, stub: MhctStub = {}) {
 /** Serve the site's outside requests from here, so a slow or changed service can't fail a test. */
 export async function stubOutsideServices(page: Page) {
   await stubMhct(page);
+  await page.route('https://api.mouse.rip/history/manifest*', (route) => route.fulfill({ json: archiveFixture() }));
   await page.route('https://i.mouse.rip/**', (route) =>
     route.fulfill({ status: 200, contentType: 'image/png', body: PIXEL }),
   );

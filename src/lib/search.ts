@@ -149,6 +149,12 @@ const PAGE_RECORDS: SearchRecord[] = [
     'See what each title unlocks and how much wisdom it takes.',
     'titles ranks wisdom novice fabled',
   ],
+  [
+    '/data',
+    'Hunt archive',
+    'Monthly hunt counts and historical loot downloads from MHCT.',
+    'mhct history historical hunt data explorer download',
+  ],
   ['/relic-hunter', 'Relic Hunter', "Where she's hiding and her riddles", 'relic hunter riddle hint'],
   [
     '/trap-special-effects',

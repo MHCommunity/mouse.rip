@@ -37,7 +37,7 @@ const groups = [
   },
   {
     name: 'Trackers',
-    ids: ['relic-hunter', 'location-timers', 'titles'],
+    ids: ['hunt-archive', 'relic-hunter', 'location-timers', 'titles'],
   },
 ];
 
