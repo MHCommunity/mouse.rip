@@ -1,6 +1,6 @@
 # [mouse.rip](https://mouse.rip): MouseHunt guides, tools, and resources
 
-[![MIT License](https://img.shields.io/badge/License-MIT-green.svg)](https://choosealicense.com/licenses/mit/)
+[![MIT License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Build Status](https://github.com/MHCommunity/mouse.rip/actions/workflows/lint.yml/badge.svg)](https://github.com/MHCommunity/mouse.rip/actions/workflows/lint.yml)
 [![Discord](https://img.shields.io/badge/mousehunt-discord-blue)](https://discord.gg/mousehunt)
 
@@ -120,4 +120,4 @@ Open an issue or pull request, or ask in `#community-tools` on the [MouseHunt Co
 
 ## License
 
-This project is licensed under the [MIT License](https://choosealicense.com/licenses/mit/).
+This project is licensed under the [MIT License](LICENSE).
