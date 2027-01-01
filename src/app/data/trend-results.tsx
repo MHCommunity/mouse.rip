@@ -2,13 +2,20 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
 import { trendHash, type Period, type TrendSelection } from '@/lib/archive-link';
-import { exportTrend, trendSql, summarizeTrend, type LootMonth, type LootSelection } from '@/lib/archive-trend';
+import {
+  exportTrend,
+  trendSql,
+  summarizeTrend,
+  type LootMonth,
+  type LootSelection,
+  type MouseSetup,
+} from '@/lib/archive-trend';
 import { MIN_SAMPLE } from '@/lib/attraction';
 import type { HuntArchive } from '@/lib/hunt-archive';
 
 const number = new Intl.NumberFormat('en-US');
 const month = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', timeZone: 'UTC' });
-const label = (row: LootMonth) => month.format(new Date(row.month + '-01T00:00:00Z'));
+const monthLabel = (row: LootMonth) => month.format(new Date(row.month + '-01T00:00:00Z'));
 const formatRate = (n: number) =>
   n > 0 && n < 0.01 ? '<0.01%' : n > 99.99 && n < 100 ? '>99.99%' : Number(n.toFixed(2)) + '%';
 const units = (n: number, unit: string, plural = unit + 's') => number.format(n) + ' ' + (n === 1 ? unit : plural);
@@ -20,7 +27,8 @@ type Trend = { rows: LootMonth[]; query: LootSelection; archive: HuntArchive };
 function TrendDownloads({ archive, query, rows }: Trend) {
   const first = rows[0].month;
   const last = rows[rows.length - 1].month;
-  const filename = `mhct-drops-${query.mouse}-${query.location}-${query.item}-${first}-to-${last}`;
+  const suffix = query.setup ? '-' + query.setup.cheese + '-' + (query.setup.stages.join('_') || 'none') : '';
+  const filename = `mhct-drops-${query.mouse}-${query.location}-${query.item}${suffix}-${first}-to-${last}`;
   const sql = trendSql(archive, query, first, last);
   return (
     <div className="space-y-3 text-sm">
@@ -64,6 +72,7 @@ function TrendDownloads({ archive, query, rows }: Trend) {
 
 function Summary({
   title,
+  label,
   archive,
   query,
   rows,
@@ -71,6 +80,7 @@ function Summary({
   onChange,
 }: Trend & {
   title: string;
+  label?: string;
   period: Period;
   onChange: (value: Period) => void;
 }) {
@@ -82,6 +92,7 @@ function Summary({
     <fieldset className="min-w-0 space-y-3 rounded-xl bg-(--soft) p-4">
       <legend className="sr-only">{title}</legend>
       <h3 className="font-semibold text-(--heading)">{title}</h3>
+      {label && <p className="text-sm font-medium wrap-anywhere">{label}</p>}
       <div className="grid gap-2 min-[460px]:grid-cols-2">
         {(['start', 'end'] as const).map((key) => (
           <label className="min-w-0 space-y-1 text-sm" key={key}>
@@ -99,7 +110,7 @@ function Summary({
             >
               {rows.map((m, i) => (
                 <option value={i} key={m.month}>
-                  {label(m)}
+                  {monthLabel(m)}
                 </option>
               ))}
             </NativeSelect>
@@ -151,7 +162,7 @@ function MonthlyRows({ rows }: { rows: LootMonth[] }) {
           return (
             <li key={row.month} className="grid items-center gap-x-4 gap-y-1 py-3 sm:grid-cols-[8rem_1fr_13rem]">
               <div className="font-medium">
-                {label(row)}
+                {monthLabel(row)}
                 {row.coverage === 'partial' && (
                   <span className="block text-xs text-(--link)">Partial, {units(row.observed_days, 'day')}</span>
                 )}
@@ -201,14 +212,22 @@ export function TrendResults({
   query,
   initial,
   active,
-}: Trend & { initial?: TrendSelection; active: boolean }) {
+  label,
+  alternative,
+}: Trend & {
+  initial?: TrendSelection;
+  active: boolean;
+  label?: string;
+  alternative?: { setup: MouseSetup; rows: LootMonth[]; label: string };
+}) {
   const [period, setPeriod] = useState(initial?.period ?? { start: 0, end: rows.length - 1 });
-  const [compare, setCompare] = useState<Period | undefined>(initial?.compare);
+  const [compare, setCompare] = useState<Period | undefined>(initial?.compare ?? (alternative ? period : undefined));
+  const compareSetup = alternative?.setup;
   useEffect(() => {
     if (!active) return;
-    const hash = trendHash(archive, { query, period, compare });
+    const hash = trendHash(archive, { query, period, compare, compareSetup });
     if (hash !== window.location.hash) window.history.replaceState(null, '', hash);
-  }, [active, archive, query, period, compare]);
+  }, [active, archive, query, period, compare, compareSetup]);
   const selected = slice(rows, period);
   return (
     <div className="space-y-5 border-t border-(--line) pt-5">
@@ -220,6 +239,7 @@ export function TrendResults({
           archive={archive}
           query={query}
           title="Selected period"
+          label={label}
           period={period}
           rows={rows}
           onChange={setPeriod}
@@ -227,15 +247,16 @@ export function TrendResults({
         {compare && (
           <Summary
             archive={archive}
-            query={query}
+            query={alternative ? { ...query, setup: alternative.setup } : query}
             title="Comparison period"
+            label={alternative?.label ?? label}
             period={compare}
-            rows={rows}
+            rows={alternative?.rows ?? rows}
             onChange={setCompare}
           />
         )}
       </div>
-      {rows.length > 1 && (
+      {!alternative && rows.length > 1 && (
         <Button
           variant="outline"
           aria-expanded={!!compare}
@@ -255,7 +276,11 @@ export function TrendResults({
           {compare ? 'Remove comparison' : 'Compare periods'}
         </Button>
       )}
-      {compare && <p className="text-sm text-(--muted)">Monthly drops below show the selected period.</p>}
+      {compare && (
+        <p className="text-sm text-(--muted)">
+          Monthly drops below show the selected period{alternative ? ' for the first setup' : ''}.
+        </p>
+      )}
       <MonthlyRows key={period.start + '-' + period.end} rows={selected} />
     </div>
   );

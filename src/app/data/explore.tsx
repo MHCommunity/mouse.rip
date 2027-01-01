@@ -3,10 +3,12 @@ import { ItemPicker, type PickerOption } from '@/components/item-picker';
 import { LoadFailed } from '@/components/load-failed';
 import { HEADLINE_PANEL } from '@/components/panel';
 import { SectionHeading } from '@/components/section-heading';
+import { checkboxClasses } from '@/components/ui/checkbox-classes';
 import { Button } from '@/components/ui/button';
 import { clearTrendLink, type TrendSelection } from '@/lib/archive-link';
-import { archiveChoices, fetchTrend, type LootMonth, type LootSelection } from '@/lib/archive-trend';
+import { archiveChoices, fetchTrend, type LootMonth, type LootSelection, type MouseSetup } from '@/lib/archive-trend';
 import type { HuntArchive } from '@/lib/hunt-archive';
+import { SetupFields, useSetupChoices, selectedSetup, type Draft } from './trend-setups';
 import { TrendResults } from './trend-results';
 
 const labels = { mouse: 'Mouse', location: 'Location', item: 'Loot item' };
@@ -41,8 +43,7 @@ export function Explore({ archive, initial, active }: ExploreProps) {
       <div className={HEADLINE_PANEL + ' space-y-4 p-4 sm:p-6'}>
         <SectionHeading>Item drops over time</SectionHeading>
         <p className="text-sm text-(--muted)">
-          Compare drops from successful catches of one mouse at one location, across all stages and equipment. Search by
-          name or MHCT ID.
+          Compare drops from successful catches of one mouse at one location. Search by name or MHCT ID.
         </p>
         {indexes === 'failed' ? (
           <LoadFailed
@@ -77,29 +78,54 @@ function TrendForm({ archive, indexes, initial, active }: ExploreProps & { index
     location: String(initial?.query.location ?? ''),
     item: String(initial?.query.item ?? ''),
   });
-  const [request, setRequest] = useState<LootSelection | undefined>(initial?.query);
-  const [result, setResult] = useState<LootMonth[] | 'failed'>();
+  const [drafts, setDrafts] = useState<Draft[]>(() =>
+    initial?.query.setup ? [initial.query.setup, ...(initial.compareSetup ? [initial.compareSetup] : [])] : [],
+  );
+  const exact = drafts.length > 0;
+  const { options, retry } = useSetupChoices(archive.snapshot_id, exact);
+  const [first, second] = options && options !== 'failed' ? drafts.map((draft) => selectedSetup(options, draft)) : [];
+  const ready = !exact || (!!first && (drafts.length === 1 || !!second));
+  const [request, setRequest] = useState<{ query: LootSelection; compareSetup?: MouseSetup } | undefined>(initial);
+  const [result, setResult] = useState<LootMonth[][] | 'failed'>();
   const [periods, setPeriods] = useState(initial);
   useEffect(() => {
-    if (!request) return;
+    if (!request || !ready) return;
     const controller = new AbortController();
-    fetchTrend(archive, request, controller.signal)
+    const { query, compareSetup } = request;
+    const queries = compareSetup ? [query, { ...query, setup: compareSetup }] : [query];
+    Promise.all(queries.map((q) => fetchTrend(archive, q, controller.signal)))
       .then((rows) => {
         if (!controller.signal.aborted) setResult(rows);
       })
       .catch(() => {
-        if (!controller.signal.aborted) setResult('failed');
+        if (!controller.signal.aborted) {
+          controller.abort();
+          setResult('failed');
+        }
       });
     return () => controller.abort();
-  }, [archive, request]);
+  }, [archive, request, ready]);
   function clear() {
     setRequest(undefined);
     setResult(undefined);
     clearTrendLink();
   }
+  function changeSetups(next: Draft[]) {
+    clear();
+    setPeriods(undefined);
+    setDrafts(next);
+  }
   function run() {
     setResult(undefined);
-    setRequest({ mouse: Number(values.mouse), location: Number(values.location), item: Number(values.item) });
+    setRequest({
+      query: {
+        mouse: Number(values.mouse),
+        location: Number(values.location),
+        item: Number(values.item),
+        setup: first?.setup,
+      },
+      compareSetup: second?.setup,
+    });
   }
   return (
     <>
@@ -119,11 +145,30 @@ function TrendForm({ archive, indexes, initial, active }: ExploreProps & { index
           />
         ))}
       </div>
+      <label className="flex items-center gap-2 text-sm">
+        <input
+          className={checkboxClasses}
+          type="checkbox"
+          checked={exact}
+          onChange={(e) => changeSetups(e.target.checked ? [{ stages: [] }] : [])}
+        />
+        Filter by cheese and stage
+      </label>
+      {exact &&
+        (options === 'failed' ? (
+          <LoadFailed retry={retry}>Couldn’t load cheese and stages.</LoadFailed>
+        ) : !options ? (
+          <p role="status">Loading cheese and stages…</p>
+        ) : request && !ready ? (
+          <p role="alert">This snapshot has no matching cheese or stage. Clear the setup filter to choose another.</p>
+        ) : (
+          <SetupFields options={options} drafts={drafts} onChange={changeSetups} />
+        ))}
       {!request ? (
-        <Button disabled={fields.some((field) => !values[field])} onClick={run}>
+        <Button disabled={!ready || fields.some((field) => !values[field])} onClick={run}>
           Show trend
         </Button>
-      ) : !result ? (
+      ) : !ready ? null : !result ? (
         <div className="flex items-center gap-3">
           <Button variant="outline" onClick={clear}>
             Cancel
@@ -133,7 +178,19 @@ function TrendForm({ archive, indexes, initial, active }: ExploreProps & { index
       ) : result === 'failed' ? (
         <LoadFailed retry={run}>Couldn’t load monthly drops for this snapshot.</LoadFailed>
       ) : (
-        <TrendResults rows={result} query={request} archive={archive} initial={periods} active={active} />
+        <TrendResults
+          rows={result[0]}
+          query={request.query}
+          label={first?.label}
+          alternative={
+            request.compareSetup && second
+              ? { rows: result[1], setup: request.compareSetup, label: second.label }
+              : undefined
+          }
+          archive={archive}
+          initial={periods}
+          active={active}
+        />
       )}
     </>
   );

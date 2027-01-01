@@ -60,3 +60,25 @@ test('never clamp either shared period to the snapshot calendar', () => {
     expect(restoreTrend(archive, link.trend)).toBeNull();
   }
 });
+
+test('links keep untagged and concurrent setups distinct and require complete pairs', () => {
+  const setup = { cheese: 1424, stages: [], charm: 'any' as const };
+  const value = {
+    ...selection,
+    query: { ...trendSelection, setup },
+    compareSetup: { ...setup, cheese: 2080, stages: [49, 59] },
+  };
+  const shared = trendHash(archive, value);
+  const link = readArchiveLink(shared);
+  if (typeof link === 'string' || !link.trend) throw new Error('Expected setup link');
+  expect(restoreTrend(archive, link.trend)).toEqual(value);
+  for (const bad of [
+    shared.replace('&stages=-', ''),
+    shared.replace('&compareCheese=2080', ''),
+    shared.replace('49%2C59', '59%2C49'),
+    shared.replace('49%2C59', '49%2C49'),
+    shared.replace('&compareFrom=2020-02&compareThrough=2020-03', ''),
+    shared.replace('&cheese=1424&stages=-', ''),
+  ])
+    expect(readArchiveLink(bad)).toBe('invalidTrend');
+});

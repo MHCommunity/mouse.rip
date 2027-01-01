@@ -12,6 +12,14 @@ async function mockIndexes(page: Page) {
       ...Array.from({ length: 999 }, (_, i) => ({ id: 5000 + i, name: 'Mouse ' + i })),
       { id: 377, name: 'Student of the Chi Belt' },
     ],
+    cheese: [
+      { id: 1424, name: 'Brie String' },
+      { id: 2080, name: 'Maki String' },
+    ],
+    stages: [
+      { id: 49, name: 'Battery 5' },
+      { id: 59, name: 'Battery 6' },
+    ],
     locations: [{ id: 53, name: 'Furoma Rift' }],
     loot: [{ id: 2092, name: 'Enerchi' }],
   };
@@ -250,4 +258,79 @@ test('unknown IDs stay on their snapshot and navigation between links replaces t
   await page.goto('/data' + comparison);
   await expect(main.getByRole('group', { name: 'Comparison period' })).toContainText('10.5% drop rate');
   expect(requests).toBe(2);
+});
+
+test('compare exact stage sets and restore both cheese selections and exports', async ({ page }) => {
+  const requests: string[] = [];
+  await page.route(trend, (route) => {
+    const params = new URL(route.request().url()).searchParams;
+    const cheese = Number(params.get('cheese'));
+    const tags = params.getAll('stage');
+    requests.push([cheese, params.get('charm'), ...tags].join('/'));
+    const setup = { cheese, stages: tags[0] === '-' ? [] : tags.map(Number), charm: params.get('charm') };
+    const { meta, data } = trendFixture();
+    if (cheese === 2080) data[3].drop_hunts = 42;
+    return route.fulfill({ json: { meta: { ...meta, setup }, data } });
+  });
+  const { main, show, reads } = await openTrend(page);
+  await main.getByLabel('Filter by cheese and stage').check();
+  const primary = main.getByRole('group', { name: 'Selected setup' });
+  const other = main.getByRole('group', { name: 'Comparison setup' });
+  await expect(primary).toBeVisible();
+  expect(reads).toHaveLength(6);
+  await expect(show).toBeDisabled();
+  async function choose(group: typeof primary, name: string, value: string) {
+    const control = group.getByRole('combobox', { name, exact: true });
+    await control.fill(value);
+    await page.getByRole('option', { name: value, exact: true }).click();
+    await picked(page);
+  }
+  await choose(primary, 'Cheese', 'Brie String');
+  await choose(primary, 'Add stage', 'Battery 6');
+  await choose(primary, 'Add stage', 'Battery 5');
+  await main.getByLabel('Compare another setup').check();
+  await choose(other, 'Cheese', 'Maki String');
+  await other.getByRole('button', { name: 'Remove Battery 5' }).click();
+  await other.getByRole('button', { name: 'Remove Battery 6' }).click();
+  await expect(other.getByText('No stage tags')).toBeVisible();
+  await show.click();
+  const selected = main.getByRole('group', { name: 'Selected period' });
+  const compared = main.getByRole('group', { name: 'Comparison period' });
+  await expect(selected).toContainText('10% drop rate');
+  await expect(compared).toContainText('20% drop rate');
+  expect(requests.sort()).toEqual(['1424/any/49/59', '2080/any/-']);
+  await compared.getByLabel('From').selectOption({ label: 'Mar 2020' });
+  await expect(compared).toContainText('21% drop rate');
+  await expect.poll(() => new URL(page.url()).hash).toContain('compareFrom=2020-03');
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.reload();
+  await expect(selected).toContainText('Brie String · Battery 5, Battery 6');
+  await expect(compared).toContainText('Maki String · No stage tags');
+  await expect(compared).toContainText('21% drop rate');
+  await compared.getByText('DuckDB SQL for this period').click();
+  await expect(compared.getByRole('textbox')).toHaveValue(/cheese_id = 2080[^]*stage_id\)\)\) = \[\]/);
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    compared.getByRole('link', { name: 'JSON' }).click(),
+  ]);
+  const rows = JSON.parse(await readFile(await download.path(), 'utf8'));
+  expect(rows).toHaveLength(1);
+  expect(rows[0]).toMatchObject({ month: '2020-03', mhct_cheese_id: 2080, mhct_stage_ids: 'none', drop_hunts: 42 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
+test('an unknown setup ID cannot fall back to a pooled result', async ({ page }) => {
+  await mockIndexes(page);
+  const calls: string[] = [];
+  await page.route(trend, (route) => {
+    calls.push(route.request().url());
+    return route.fulfill({ json: trendFixture() });
+  });
+  await page.goto('/data' + single + '&cheese=1424&stages=99999');
+  const main = page.getByRole('main');
+  await expect(main.getByRole('alert')).toContainText('no matching cheese or stage');
+  await main.getByLabel('Filter by cheese and stage').uncheck();
+  await expect(main.getByRole('button', { name: 'Show trend' })).toBeEnabled();
+  expect(calls).toEqual([]);
 });
