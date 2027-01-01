@@ -447,23 +447,6 @@
     ]
   },
   {
-    "id": "golem-planner",
-    "name": "Golem planner",
-    "description": "Find rewards by level or destination and count the parts and shards you need.",
-    "url": "/golem-planner",
-    "category": "tool",
-    "tags": [
-      "event",
-      "calculator"
-    ],
-    "locations": [
-      "cinnamon-hill",
-      "golem-workshop",
-      "ice-fortress",
-      "winter-sky-raid"
-    ]
-  },
-  {
     "id": "trap-progression-guide",
     "name": "Trap and base progression guide",
     "description": "Weapon and base upgrades by power type, from Novice to Viceroy.",

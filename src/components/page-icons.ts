@@ -58,7 +58,6 @@ export const pageIcons = {
   '/rank-up-calculator': { icon: ArrowTrendingUpIcon },
   '/trap-special-effects': { icon: Cog6ToothIcon },
   '/relic-hunter': relicHunterIcon,
-  '/golem-planner': { icon: GiftIcon },
   '/events': { icon: CalendarDaysIcon },
   '/agents': { icon: CodeBracketIcon },
   '/about': { icon: InformationCircleIcon },

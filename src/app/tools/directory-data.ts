@@ -1,4 +1,3 @@
-import { getEvent, isEventRunning } from '@/lib/event-records';
 import { getLocations, getResourcesByCategory } from '@/lib/site-data';
 import { isInternalPath } from '@/utils';
 import { interactiveReferences } from '@/lib/reference';
@@ -16,7 +15,6 @@ const aliases: Record<string, string[]> = {
   'fort-rox-calculator': ['frox'],
   'fiery-warpath-calculator': ['fw', 'warpath', 'charms', 'streaks'],
   'valour-rift-simulator': ['vr', 'vrift', 'vr sim', 'vrift sim', 'cores', 'fragments'],
-  'golem-planner': ['gwh', 'golem', 'golems', 'snow golem', 'reinforced ice shards'],
 };
 const groups = [
   {
@@ -41,14 +39,11 @@ const groups = [
     name: 'Trackers',
     ids: ['relic-hunter', 'location-timers', 'titles'],
   },
-  { name: 'Events', ids: ['golem-planner'] },
 ];
 
 export function getToolDirectory() {
   const regions = getLocations();
-  const winter = isEventRunning(getEvent('great_winter_hunt')!);
   const items = getResourcesByCategory('tool')
-    .filter((item) => item.id !== 'golem-planner' || winter)
     .concat(
       interactiveReferences.map(({ name, description, href, slug }) => ({
         name,
@@ -59,10 +54,7 @@ export function getToolDirectory() {
       })),
     )
     .map((item) => {
-      const region =
-        item.id === 'golem-planner'
-          ? undefined
-          : regions.find((r) => r.locations.some((l) => l.id === item.locations?.[0]));
+      const region = regions.find((r) => r.locations.some((l) => l.id === item.locations?.[0]));
       const external = isInternalPath(item.url) ? undefined : (item.source ?? new URL(item.url).hostname);
       const group = groups.find((g) => g.ids.includes(item.id));
       return {
@@ -81,10 +73,6 @@ export function getToolDirectory() {
     .sort((a, b) => a.order - b.order);
   return {
     items,
-    groups: [
-      ...groups.filter((group) => group.name !== 'Events' || winter).map((group) => group.name),
-      'By region',
-      'Other sites',
-    ],
+    groups: [...groups.map((group) => group.name), 'By region', 'Other sites'],
   };
 }

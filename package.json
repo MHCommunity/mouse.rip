@@ -30,8 +30,7 @@
     "update:data": "bun ./scripts/update-data.js && bun run report:coverage",
     "update:deferred-loot": "bun scripts/sunken-city-loot.ts && bun scripts/beanstalk-loot.ts",
     "report:coverage": "bun ./scripts/coverage.js",
-    "update:images": "bun ./scripts/update-images.js",
-    "update:golem-rewards": "bun scripts/golem-rewards.ts"
+    "update:images": "bun ./scripts/update-images.js"
   },
   "dependencies": {
     "@headlessui/react": "^2.2.10",

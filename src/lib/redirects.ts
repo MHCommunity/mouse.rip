@@ -13,6 +13,7 @@ export const redirects = [
   // What hunters call the crown tools on other sites.
   { source: '/crowns', destination: '/crown-planner', permanent: true },
   { source: '/crown-solver', destination: '/crown-planner', permanent: true },
+  { source: '/golem-planner', destination: '/events/great-winter-hunt', permanent: true },
   { source: '/event-countdown', destination: '/events', permanent: true },
   { source: '/reference/events', destination: '/events', permanent: true },
   { source: '/mhct-stats', destination: '/tools', permanent: true },

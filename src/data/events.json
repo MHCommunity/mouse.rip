@@ -11,7 +11,6 @@
     "shops": ["winter_hunt_grove", "winter_hunt_workshop", "winter_hunt_fortress", "winter_hunt_sky_raid"],
     "maps": ["Naughty", "Nice "],
     "guideTerms": ["Great Winter Hunt"],
-    "links": [{"name": "Golem planner", "href": "/golem-planner"}],
     "description": "Send Snow Golems for loot. Use Hailstone to break the Ice Fortress shield, then fire the Frost King’s Cerulean Frost Globe Cannonball at Captain Crook’s ship in Winter Sky Raid.",
     "wiki": "Great Winter Hunt",
     "years": [

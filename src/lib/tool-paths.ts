@@ -19,7 +19,6 @@ export const TOOL_PATHS = [
   '/rank-up-calculator',
   '/minlucks',
   '/relic-hunter',
-  '/golem-planner',
   '/valour-rift-floors',
   '/valour-rift-simulator',
   '/essence-calculator',

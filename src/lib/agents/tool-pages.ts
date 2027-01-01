@@ -8,7 +8,6 @@ import { origin } from './http';
 import { list } from './markdown';
 import type { Page } from './documents';
 import { crownPlannerMarkdown } from '../crown-planner-markdown';
-import { golemPlannerMarkdown } from '../golem-planner-markdown';
 import { mouseFilterLinksMarkdown } from '../mice-filters-markdown';
 import { valourRiftFloorsMarkdown, valourRiftSimulatorMarkdown } from '../valour-rift-markdown';
 import { fieryWarpathMarkdown } from '../warpath-sunken-markdown';
@@ -17,7 +16,6 @@ import { fieryWarpathMarkdown } from '../warpath-sunken-markdown';
 const TOOL_MARKDOWN: Record<string, () => string> = {
   'crown-planner': crownPlannerMarkdown,
   'fiery-warpath-calculator': fieryWarpathMarkdown,
-  'golem-planner': golemPlannerMarkdown,
   minlucks: () => mouseFilterLinksMarkdown('/minlucks'),
   'valour-rift-floors': valourRiftFloorsMarkdown,
   'valour-rift-simulator': () => valourRiftSimulatorMarkdown(),

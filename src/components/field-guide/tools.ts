@@ -19,7 +19,6 @@ export const toolArt = {
   'rank-up-calculator': titleImageUrl('knight'),
   'trap-special-effects': '/images/power-types/arcane.png',
   'relic-hunter': mouseImageUrl('relic_hunter'),
-  'golem-planner': itemImageUrl('golem_part_head_stat_item', 'large'),
   'valour-rift-floors': locationImageUrl('valour-rift'),
   'valour-rift-simulator': itemImageUrl('rift_gauntlet_fuel_stat_item', 'large'),
   'essence-calculator': '/images/essence/icuri.png',

@@ -22,21 +22,6 @@ const AREA_TOOLS: { name: string; href: string; items: (type: string) => boolean
     href: '/valour-rift-simulator',
     items: (type) => ['rift_gauntlet_fuel_stat_item', 'ultimate_trinket', 'valour_rift_prestige_base'].includes(type),
   },
-  {
-    name: 'Golem planner',
-    href: '/golem-planner',
-    items: (type) =>
-      [
-        'golem_part_head_stat_item',
-        'golem_part_torso_stat_item',
-        'golem_part_limb_stat_item',
-        'hailstone_stat_item',
-        'golem_upgrade_stat_item',
-        'golem_magical_hat_stat_item',
-        'golden_scarf_stat_item',
-        'jingle_bell_stat_item',
-      ].includes(type),
-  },
 ];
 
 let attracted: { locations: Map<string, string>; mice: Set<string> } | undefined;

@@ -243,12 +243,6 @@ const PAGE_RECORDS: SearchRecord[] = [
     'fiery warpath fw calculator wave streak warmonger theurgy warden warpath charm super warpath commander gargantua caravan guard crimson commander marching flame warpath victory',
   ],
   [
-    '/golem-planner',
-    'Golem planner',
-    'Snow Golem rewards by location and level',
-    'golem golems snow golem gwh great winter hunt hailstone reinforced ice shard magical holiday hat scarf reward track',
-  ],
-  [
     '/events',
     'Events',
     'Each MouseHunt event: when it runs, its areas, mice, items, shops, and past years',
