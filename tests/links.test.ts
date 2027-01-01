@@ -12,6 +12,7 @@ import { pageIconFor, pageIcons } from '@/components/page-icons';
 import { fieldTools, guideBook, toolArt } from '@/components/field-guide/tools';
 import { markdownPath } from '@/lib/agents/http';
 import { indexes } from '@/lib/agents/discovery';
+import manifest from '@/app/manifest';
 import sitemap from '@/app/sitemap';
 import miceGroups from '@/data/generated/mice-groups.json';
 import itemIndex from '@/data/generated/game-items-search.json';
@@ -291,6 +292,18 @@ describe('links', () => {
   test('homepage tools each have a distinct icon', () => {
     const icons = fieldTools.map(({ href }) => pageIcons[href]);
     expect(new Set(icons.map(({ icon }) => icon)).size).toBe(fieldTools.length);
+  });
+
+  test('installed app shortcuts open searchable destinations and have local icons', () => {
+    const { id, shortcuts = [] } = manifest();
+    expect(id).toBe('/');
+    expect(shortcuts.map(({ name }) => name)).toEqual(['Catch rate', 'Minlucks', 'Timers']);
+    const destinations = new Set(getStaticSearchRecords().map(({ href }) => href));
+    for (const { url, icons = [] } of shortcuts) {
+      expect(destinations.has(url)).toBe(true);
+      expect(icons.length).toBeGreaterThan(0);
+      expect(broken(icons.map(({ src }) => src))).toEqual([]);
+    }
   });
 
   test('every page in the sitemap', () => {
