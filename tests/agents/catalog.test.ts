@@ -1,14 +1,20 @@
-import { test, expect } from 'bun:test';
+import { beforeAll, test, expect } from 'bun:test';
 import sitemap from '@/app/sitemap';
 import { catalogPages } from '@/lib/agents/catalog';
 import { getConvertibleContents } from '@/lib/game-data';
 import { formatChance, formatQuantity } from '@/lib/reward-values';
-import { render } from '@/lib/agents/documents';
+import { type Page, render } from '@/lib/agents/documents';
 import { ATTRACTED_LIMIT as DOC_ATTRACTED_LIMIT } from '@/lib/agents/catalog';
 import { ATTRACTED_LIMIT } from '@/app/items/[slug]/attracted-mice';
 import locationAbbreviations from '@/data/location-abbreviations.json';
+
+let pages: Page[];
+
+beforeAll(() => {
+  pages = catalogPages();
+}, 60_000);
+
 test('catalog coverage matches public routes and preserves rate units', () => {
-  const pages = catalogPages();
   const paths = new Set(pages.map((p) => p.path));
   const publicPaths = sitemap().map((p) => new URL(p.url).pathname);
   expect([...paths].filter((p) => !publicPaths.includes(p))).toEqual([]);
@@ -60,7 +66,6 @@ test('catalog coverage matches public routes and preserves rate units', () => {
 });
 
 test('item rows carry no markup and name titles the way the item pages do', () => {
-  const pages = catalogPages();
   expect(pages.filter((p) => /<br/i.test(p.body)).map((p) => p.path)).toEqual([]);
   const sb = pages.find((p) => p.path === '/items/super-brie-cheese')!.body;
   expect(sb).toMatch(
@@ -89,7 +94,6 @@ const sectionOf = (doc: string, heading: string) => {
 };
 
 test('documents carry the sections their HTML pages show', () => {
-  const pages = catalogPages();
   const body = (path: string) => pages.find((p) => p.path === path)!.body;
 
   const mechanics = body('/reference/mechanics');
@@ -151,7 +155,6 @@ test('documents carry the sections their HTML pages show', () => {
 });
 
 test('item and mouse documents carry the sections the newer HTML pages added', () => {
-  const pages = catalogPages();
   const body = (path: string) => pages.find((p) => p.path === path)!.body;
   // The Markdown can't load the HTML table's module, so the two caps are checked here.
   expect(DOC_ATTRACTED_LIMIT).toBe(ATTRACTED_LIMIT);
@@ -224,7 +227,6 @@ test('item and mouse documents carry the sections the newer HTML pages added', (
 });
 
 test('documents carry the map groups, mastery, past maps, and past sources the HTML pages show', () => {
-  const pages = catalogPages();
   const body = (path: string) => pages.find((p) => p.path === path)!.body;
   expect(body('/mice/m400')).toContain('## Where an M400 assignment can send you');
   expect(body('/mice/elf')).toContain('## About its past maps');
