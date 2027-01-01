@@ -1,0 +1,183 @@
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { NativeSelect } from '@/components/ui/native-select';
+import { summarizeTrend, type LootMonth, type LootSelection } from '@/lib/archive-trend';
+import { MIN_SAMPLE } from '@/lib/attraction';
+import type { HuntArchive } from '@/lib/hunt-archive';
+
+type Period = { start: number; end: number };
+const number = new Intl.NumberFormat('en-US');
+const month = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', timeZone: 'UTC' });
+const label = (row: LootMonth) => month.format(new Date(row.month + '-01T00:00:00Z'));
+const formatRate = (n: number) =>
+  n > 0 && n < 0.01 ? '<0.01%' : n > 99.99 && n < 100 ? '>99.99%' : Number(n.toFixed(2)) + '%';
+const units = (n: number, unit: string, plural = unit + 's') => number.format(n) + ' ' + (n === 1 ? unit : plural);
+const sample = (n: number) => n > 0 && n < MIN_SAMPLE;
+const slice = (rows: LootMonth[], period: Period) => rows.slice(period.start, period.end + 1);
+
+function Summary({
+  title,
+  rows,
+  period,
+  onChange,
+}: {
+  title: string;
+  rows: LootMonth[];
+  period: Period;
+  onChange: (value: Period) => void;
+}) {
+  const selected = slice(rows, period);
+  const { catches, drops, quantity, likelihood, perCatch, observed } = summarizeTrend(selected);
+  const missing = selected.filter((m) => m.coverage === 'missing').length;
+  const partial = selected.filter((m) => m.coverage === 'partial').length;
+  return (
+    <fieldset className="min-w-0 space-y-3 rounded-xl bg-(--soft) p-4">
+      <legend className="sr-only">{title}</legend>
+      <h3 className="font-semibold text-(--heading)">{title}</h3>
+      <div className="grid gap-2 min-[460px]:grid-cols-2">
+        {(['start', 'end'] as const).map((key) => (
+          <label className="min-w-0 space-y-1 text-sm" key={key}>
+            <span>{key === 'start' ? 'From' : 'Through'}</span>
+            <NativeSelect
+              value={period[key]}
+              onChange={(e) => {
+                const i = Number(e.target.value);
+                onChange(
+                  key === 'start'
+                    ? { start: i, end: Math.max(i, period.end) }
+                    : { start: Math.min(i, period.start), end: i },
+                );
+              }}
+            >
+              {rows.map((m, i) => (
+                <option value={i} key={m.month}>
+                  {label(m)}
+                </option>
+              ))}
+            </NativeSelect>
+          </label>
+        ))}
+      </div>
+      <div aria-live="polite" className="space-y-1 text-sm tabular-nums">
+        <p className="text-xl font-semibold text-(--heading)">
+          {likelihood === null ? (observed ? 'No catches' : 'No records') : formatRate(likelihood) + ' drop rate'}
+        </p>
+        {catches !== null && drops !== null && quantity !== null && perCatch !== null && (
+          <>
+            <p>
+              {units(drops, 'catch', 'catches')} with drops out of {number.format(catches)}
+              {sample(catches) && ', small sample'}
+            </p>
+            <p>
+              {units(quantity, 'item')}, {Number(perCatch.toPrecision(4))} per catch
+            </p>
+          </>
+        )}
+        <p className="text-(--muted)">
+          {units(observed, 'day')} with records
+          {partial > 0 && ', ' + partial + ' partial ' + (partial === 1 ? 'month' : 'months')}
+          {missing > 0 && ', ' + units(missing, 'missing month')}
+        </p>
+      </div>
+    </fieldset>
+  );
+}
+
+const pageSize = 12;
+
+function MonthlyRows({ rows }: { rows: LootMonth[] }) {
+  const [page, setPage] = useState(0);
+  const first = page * pageSize;
+  const visible = rows.slice(first, first + pageSize);
+  return (
+    <section className="space-y-3">
+      <h3 className="font-semibold text-(--heading)">Monthly drops</h3>
+      <p className="text-sm text-(--muted)">
+        Each bar shows the percentage of catches with at least one drop. Counts below {MIN_SAMPLE} catches are small
+        samples.
+      </p>
+      <ul className="divide-y divide-(--line) text-sm tabular-nums">
+        {visible.map((row) => {
+          const { likelihood, catches, drops, quantity } = summarizeTrend([row]);
+          return (
+            <li key={row.month} className="grid items-center gap-x-4 gap-y-1 py-3 sm:grid-cols-[8rem_1fr_13rem]">
+              <div className="font-medium">
+                {label(row)}
+                {row.coverage === 'partial' && (
+                  <span className="block text-xs text-(--link)">Partial, {units(row.observed_days, 'day')}</span>
+                )}
+              </div>
+              {likelihood === null || catches === null || drops === null || quantity === null ? (
+                <span className="text-(--muted) sm:col-span-2">
+                  {row.coverage === 'missing' ? 'No records' : 'No catches'}
+                </span>
+              ) : (
+                <>
+                  <div className="flex items-center gap-2">
+                    <div aria-hidden="true" className="h-3 flex-1 overflow-hidden rounded-full bg-(--wash)">
+                      <div className="h-full rounded-full bg-(--primary)" style={{ width: likelihood + '%' }} />
+                    </div>
+                    <span className="w-20 text-right font-semibold">{formatRate(likelihood)}</span>
+                  </div>
+                  <div className="text-xs text-(--muted) sm:text-right">
+                    {number.format(drops)} of {units(catches, 'catch', 'catches')}, {units(quantity, 'item')}
+                    {sample(catches) && <span className="block text-(--link)">Small sample</span>}
+                  </div>
+                </>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {rows.length > pageSize && (
+        <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+          <Button variant="outline" disabled={!page} onClick={() => setPage(page - 1)}>
+            Previous
+          </Button>
+          <span role="status">
+            {first + 1}–{first + visible.length} of {rows.length}
+          </span>
+          <Button variant="outline" disabled={first + pageSize >= rows.length} onClick={() => setPage(page + 1)}>
+            Next
+          </Button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+export function TrendResults({ rows }: { rows: LootMonth[]; query: LootSelection; archive: HuntArchive }) {
+  const [period, setPeriod] = useState({ start: 0, end: rows.length - 1 });
+  const [compare, setCompare] = useState<Period>();
+  const selected = slice(rows, period);
+  return (
+    <div className="space-y-5 border-t border-(--line) pt-5">
+      <div className={'grid gap-4 ' + (compare ? 'lg:grid-cols-2' : '')}>
+        <Summary title="Selected period" period={period} rows={rows} onChange={setPeriod} />
+        {compare && <Summary title="Comparison period" period={compare} rows={rows} onChange={setCompare} />}
+      </div>
+      {rows.length > 1 && (
+        <Button
+          variant="outline"
+          aria-expanded={!!compare}
+          onClick={() => {
+            if (compare) setCompare(undefined);
+            else if (period.start > 0)
+              setCompare({ start: Math.max(0, period.start - (period.end - period.start + 1)), end: period.start - 1 });
+            else if (period.end < rows.length - 1)
+              setCompare({ start: period.end + 1, end: Math.min(rows.length - 1, 2 * period.end + 1) });
+            else {
+              const split = Math.floor(rows.length / 2);
+              setPeriod({ start: 0, end: split - 1 });
+              setCompare({ start: split, end: rows.length - 1 });
+            }
+          }}
+        >
+          {compare ? 'Remove comparison' : 'Compare periods'}
+        </Button>
+      )}
+      {compare && <p className="text-sm text-(--muted)">Monthly drops below show the selected period.</p>}
+      <MonthlyRows key={period.start + '-' + period.end} rows={selected} />
+    </div>
+  );
+}

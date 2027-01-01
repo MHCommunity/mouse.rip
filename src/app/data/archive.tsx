@@ -7,6 +7,7 @@ import { HEADLINE_PANEL } from '@/components/panel';
 import { Button } from '@/components/ui/button';
 import { archiveEndpoint, archiveSnapshot, readArchive, type HuntArchive } from '@/lib/hunt-archive';
 import { Overview } from './overview';
+import { Explore } from './explore';
 import { Downloads } from './downloads';
 
 type State = HuntArchive | 'loading' | 'invalid' | 'expired' | 'unavailable' | 'failed';
@@ -26,7 +27,8 @@ async function load(hash: string, signal: AbortSignal): Promise<State> {
 export function Archive() {
   const [state, setState] = useState<State>('loading');
   const [attempt, setAttempt] = useState(0);
-  const [downloads, setDownloads] = useState(false);
+  const [view, setView] = useState('overview');
+  const [explored, setExplored] = useState(false);
   useEffect(() => {
     let controller: AbortController;
     function refresh() {
@@ -82,21 +84,30 @@ export function Archive() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <DirectoryFilters
           label="Archive view"
-          value={downloads ? 'downloads' : 'overview'}
+          value={view}
           options={[
             { value: 'overview', label: 'Overview' },
+            { value: 'explore', label: 'Explore' },
             { value: 'downloads', label: 'Downloads' },
           ]}
-          onChange={(view) => setDownloads(view === 'downloads')}
+          onChange={(next) => {
+            if (next === 'explore') setExplored(true);
+            setView(next ?? 'overview');
+          }}
         />
         <p className="text-sm text-(--muted)">
           {state.coverage.first_hunt.slice(0, 10)} to {state.coverage.last_hunt.slice(0, 10)} UTC
         </p>
       </div>
-      <div hidden={downloads}>
+      <div hidden={view !== 'overview'}>
         <Overview archive={state} />
       </div>
-      {downloads && <Downloads archive={state} />}
+      {explored && (
+        <div hidden={view !== 'explore'}>
+          <Explore key={state.snapshot_id} archive={state} />
+        </div>
+      )}
+      {view === 'downloads' && <Downloads archive={state} />}
       <p className="text-sm text-(--muted)">
         Snapshot{' '}
         <a className="font-mono text-xs source-link wrap-anywhere" href={'#snapshot=' + state.snapshot_id}>
