@@ -60,7 +60,12 @@ test('category links and group anchors work without scripts', async ({ browser }
       .getByRole('link', { name: /Currency/ })
       .click();
     await expect(page.locator('#currency')).toBeInViewport();
-    await expect(page.locator('#currency a[href^="/items/"]').first()).toBeVisible();
+    const list = page.locator('#currency > ul');
+    await expect(list).toHaveClass(/\S/);
+    await expect(list).toHaveCSS('display', 'grid');
+    const item = list.locator('li > a[href^="/items/"]').first();
+    await expect(item).toBeVisible();
+    await expect(item).toHaveCSS('display', 'flex');
   } finally {
     await context.close();
   }

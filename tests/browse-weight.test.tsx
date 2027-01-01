@@ -21,7 +21,6 @@ describe('item type lists', () => {
       /<li><a href="\/items\/[a-z0-9-]+"><img loading="lazy" alt="" src="[^"]+"\/><span>[^<]+<\/span><\/a><\/li>/g,
     );
     expect(rows).toHaveLength(count);
-    expect(html).toMatch(/<ul class="[^"]+"><li><a href="\/items\//);
   });
 });
 
