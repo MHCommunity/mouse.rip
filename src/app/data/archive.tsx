@@ -5,23 +5,41 @@ import { DirectoryFilters } from '@/components/field-guide/directory-filters';
 import { LoadFailed } from '@/components/load-failed';
 import { HEADLINE_PANEL } from '@/components/panel';
 import { Button } from '@/components/ui/button';
-import { archiveEndpoint, archiveSnapshot, readArchive, type HuntArchive } from '@/lib/hunt-archive';
+import { clearTrendLink, readArchiveLink, restoreTrend, type LinkError, type TrendSelection } from '@/lib/archive-link';
+import { archiveEndpoint, readArchive, type HuntArchive } from '@/lib/hunt-archive';
 import { Overview } from './overview';
 import { Explore } from './explore';
 import { Downloads } from './downloads';
 
-type State = HuntArchive | 'loading' | 'invalid' | 'expired' | 'unavailable' | 'failed';
+const linkErrors = {
+  invalid: 'This link has an invalid snapshot ID.',
+  invalidTrend: 'This trend link has invalid filters or dates.',
+  incompatible: 'This link uses an unsupported archive view or method version.',
+  expired: 'This snapshot has expired or is unavailable.',
+};
+
+type State =
+  | { archive: HuntArchive; trend?: TrendSelection }
+  | 'loading'
+  | LinkError
+  | 'expired'
+  | 'unavailable'
+  | 'failed';
 
 async function load(hash: string, signal: AbortSignal): Promise<State> {
-  const pin = archiveSnapshot(hash);
-  if (pin === null) return 'invalid';
+  const link = readArchiveLink(hash);
+  if (typeof link === 'string') return link;
+  const pin = link.snapshot;
   const url = new URL(archiveEndpoint);
   if (pin) url.searchParams.set('snapshot', pin);
   const response = await fetch(url, { signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]) });
   if (pin && response.status === 404) return 'expired';
   if (response.status === 503) return 'unavailable';
   if (!response.ok) return 'failed';
-  return readArchive(await response.json(), pin);
+  const archive = readArchive(await response.json(), pin);
+  if (!link.trend) return { archive };
+  const trend = restoreTrend(archive, link.trend);
+  return trend ? { archive, trend } : 'invalidTrend';
 }
 
 export function Archive() {
@@ -39,7 +57,11 @@ export function Archive() {
       load(window.location.hash, signal)
         .catch(() => 'failed' as const)
         .then((next) => {
-          if (!signal.aborted) setState(next);
+          if (signal.aborted) return;
+          const explore = typeof next !== 'string' && !!next.trend;
+          setExplored(explore);
+          setView(explore ? 'explore' : 'overview');
+          setState(next);
         });
     }
     refresh();
@@ -55,13 +77,9 @@ export function Archive() {
       <div className={HEADLINE_PANEL + ' p-5'}>
         {state === 'loading' ? (
           <p role="status">Loading the hunt archive…</p>
-        ) : state === 'expired' || state === 'invalid' ? (
+        ) : state !== 'unavailable' && state !== 'failed' ? (
           <div role="alert">
-            <p>
-              {state === 'expired'
-                ? 'This snapshot has expired or is unavailable.'
-                : 'This link has an invalid snapshot ID.'}
-            </p>
+            <p>{linkErrors[state]}</p>
             <Button
               className="mt-3"
               onClick={() => {
@@ -79,6 +97,7 @@ export function Archive() {
       </div>
     );
   }
+  const { archive, trend } = state;
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -92,26 +111,27 @@ export function Archive() {
           ]}
           onChange={(next) => {
             if (next === 'explore') setExplored(true);
+            else clearTrendLink();
             setView(next ?? 'overview');
           }}
         />
         <p className="text-sm text-(--muted)">
-          {state.coverage.first_hunt.slice(0, 10)} to {state.coverage.last_hunt.slice(0, 10)} UTC
+          {archive.coverage.first_hunt.slice(0, 10)} to {archive.coverage.last_hunt.slice(0, 10)} UTC
         </p>
       </div>
       <div hidden={view !== 'overview'}>
-        <Overview archive={state} />
+        <Overview archive={archive} />
       </div>
       {explored && (
         <div hidden={view !== 'explore'}>
-          <Explore key={state.snapshot_id} archive={state} />
+          <Explore key={archive.snapshot_id} archive={archive} initial={trend} active={view === 'explore'} />
         </div>
       )}
-      {view === 'downloads' && <Downloads archive={state} />}
+      {view === 'downloads' && <Downloads archive={archive} />}
       <p className="text-sm text-(--muted)">
         Snapshot{' '}
-        <a className="font-mono text-xs source-link wrap-anywhere" href={'#snapshot=' + state.snapshot_id}>
-          {state.snapshot_id}
+        <a className="font-mono text-xs source-link wrap-anywhere" href={'#snapshot=' + archive.snapshot_id}>
+          {archive.snapshot_id}
         </a>
       </p>
     </div>

@@ -1,11 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
+import { trendHash, type Period, type TrendSelection } from '@/lib/archive-link';
 import { exportTrend, trendSql, summarizeTrend, type LootMonth, type LootSelection } from '@/lib/archive-trend';
 import { MIN_SAMPLE } from '@/lib/attraction';
 import type { HuntArchive } from '@/lib/hunt-archive';
 
-type Period = { start: number; end: number };
 const number = new Intl.NumberFormat('en-US');
 const month = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', timeZone: 'UTC' });
 const label = (row: LootMonth) => month.format(new Date(row.month + '-01T00:00:00Z'));
@@ -195,12 +195,26 @@ function MonthlyRows({ rows }: { rows: LootMonth[] }) {
   );
 }
 
-export function TrendResults({ rows, archive, query }: Trend) {
-  const [period, setPeriod] = useState({ start: 0, end: rows.length - 1 });
-  const [compare, setCompare] = useState<Period>();
+export function TrendResults({
+  rows,
+  archive,
+  query,
+  initial,
+  active,
+}: Trend & { initial?: TrendSelection; active: boolean }) {
+  const [period, setPeriod] = useState(initial?.period ?? { start: 0, end: rows.length - 1 });
+  const [compare, setCompare] = useState<Period | undefined>(initial?.compare);
+  useEffect(() => {
+    if (!active) return;
+    const hash = trendHash(archive, { query, period, compare });
+    if (hash !== window.location.hash) window.history.replaceState(null, '', hash);
+  }, [active, archive, query, period, compare]);
   const selected = slice(rows, period);
   return (
     <div className="space-y-5 border-t border-(--line) pt-5">
+      <p className="text-sm text-(--muted)">
+        Copy the page URL to reopen these dates and filters while this snapshot is available.
+      </p>
       <div className={'grid gap-4 ' + (compare ? 'lg:grid-cols-2' : '')}>
         <Summary
           archive={archive}

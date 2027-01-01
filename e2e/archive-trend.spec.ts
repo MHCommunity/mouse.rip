@@ -5,7 +5,7 @@ import { expect, picked, test } from './fixtures';
 
 const trend = 'https://api.mouse.rip/history/trend*';
 
-async function openTrend(page: Page) {
+async function mockIndexes(page: Page) {
   const indexes = {
     mice: [
       { id: 1452, name: 'Glazy' },
@@ -35,6 +35,11 @@ async function openTrend(page: Page) {
     };
     return route.fulfill({ json: { meta, data } });
   });
+  return reads;
+}
+
+async function openTrend(page: Page) {
+  const reads = await mockIndexes(page);
   await page.goto('/data');
   const main = page.getByRole('main');
   const explore = main.getByRole('button', { name: 'Explore' });
@@ -157,4 +162,92 @@ test('each period exports its own monthly rows and matching local SQL', async ({
       }
     }
   }
+});
+
+const pin = '#snapshot=' + archiveId;
+const single = pin + '&view=drops&v=1&method=1&mouse=377&location=53&item=2092&from=2019-12&through=2020-01';
+const comparison = single + '&compareFrom=2020-02&compareThrough=2020-03';
+
+test('the page URL restores both periods and replaces stale dates and IDs without refetching on edits', async ({
+  page,
+}) => {
+  const manifests: string[] = [];
+  page.on('request', (request) => {
+    const url = new URL(request.url());
+    if (url.pathname === '/history/manifest') manifests.push(url.search);
+  });
+  let requests = 0;
+  await page.route(trend, (route) => {
+    requests++;
+    return route.fulfill({ json: trendFixture() });
+  });
+  const { main, show, explore } = await openTrend(page);
+  await show.click();
+  await main.getByRole('button', { name: 'Compare periods' }).click();
+  await expect.poll(() => new URL(page.url()).hash).toBe(comparison);
+  await main.getByRole('button', { name: 'Downloads' }).click();
+  expect(new URL(page.url()).hash).toBe(pin);
+  await explore.click();
+  await expect.poll(() => new URL(page.url()).hash).toBe(comparison);
+  const selected = main.getByRole('group', { name: 'Selected period' });
+  const other = main.getByRole('group', { name: 'Comparison period' });
+  await selected.getByLabel('From').selectOption({ label: 'Jan 2020' });
+  await other.getByLabel('From').selectOption({ label: 'Mar 2020' });
+  const saved = comparison.replace('2019-12', '2020-01').replace('2020-02', '2020-03');
+  await expect.poll(() => new URL(page.url()).hash).toBe(saved);
+  expect(requests).toBe(1);
+  await page.reload();
+  await expect(selected).toContainText('No records');
+  await expect(other).toContainText('21 catches with drops out of 200');
+  await expect(other.getByLabel('From')).toHaveValue('3');
+  await expect(main.getByRole('combobox', { name: 'Mouse', exact: true })).toHaveValue('Student of the Chi Belt');
+  expect(manifests).toEqual(['', '?snapshot=' + archiveId]);
+  await main.getByRole('button', { name: 'Remove comparison' }).click();
+  await expect.poll(() => new URL(page.url()).hash).toBe(single.replace('2019-12', '2020-01'));
+  await main.getByRole('combobox', { name: 'Mouse', exact: true }).fill('Glazy');
+  await page.getByRole('option', { name: 'Glazy' }).click();
+  await expect(show).toBeEnabled();
+  expect(new URL(page.url()).hash).toBe(pin);
+  expect(requests).toBe(2);
+});
+
+test('reject unsupported, incomplete and out-of-coverage links before requesting any trend', async ({ page }) => {
+  const requests: string[] = [];
+  page.on('request', (request) => {
+    const url = new URL(request.url());
+    if (url.pathname.startsWith('/history/')) requests.push(url.pathname + url.search);
+  });
+  const main = page.getByRole('main');
+  await page.goto('/data' + single.replace('method=1', 'method=2'));
+  await expect(main.getByRole('alert')).toContainText('unsupported');
+  await page.goto('/data' + single + '&sql=SELECT+1');
+  await expect(main.getByRole('alert')).toContainText('invalid filters or dates');
+  expect(requests).toEqual([]);
+  await page.goto('/data' + single.replace('2019-12', '2019-11'));
+  await expect.poll(() => requests.length).toBe(1);
+  await expect(main.getByRole('alert')).toContainText('invalid filters or dates');
+  expect(requests).toEqual(['/history/manifest?snapshot=' + archiveId]);
+  await main.getByRole('button', { name: 'Open latest snapshot' }).click();
+  await expect(main.getByText('7,220')).toBeVisible();
+});
+
+test('unknown IDs stay on their snapshot and navigation between links replaces the old selection', async ({ page }) => {
+  await mockIndexes(page);
+  let requests = 0;
+  await page.route(trend, (route) => {
+    requests++;
+    return route.fulfill({ json: trendFixture() });
+  });
+  const main = page.getByRole('main');
+  await page.goto('/data' + single.replace('mouse=377', 'mouse=811'));
+  await expect(main.getByRole('alert')).toContainText('unknown mouse');
+  expect(requests).toBe(0);
+  await main.getByRole('link', { name: 'Open this snapshot' }).click();
+  await expect(main.getByText('7,220')).toBeVisible();
+  expect(new URL(page.url()).hash).toBe(pin);
+  await page.goto('/data' + single);
+  await expect(main.getByRole('group', { name: 'Selected period' })).toContainText('0% drop rate');
+  await page.goto('/data' + comparison);
+  await expect(main.getByRole('group', { name: 'Comparison period' })).toContainText('10.5% drop rate');
+  expect(requests).toBe(2);
 });

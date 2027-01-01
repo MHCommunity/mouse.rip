@@ -76,3 +76,8 @@ export function trendHash(archive: HuntArchive, { query, period, compare }: Tren
   }
   return '#' + params.toString();
 }
+
+export function clearTrendLink() {
+  const link = readArchiveLink(window.location.hash);
+  if (typeof link !== 'string' && link.trend) window.history.replaceState(null, '', '#snapshot=' + link.snapshot);
+}

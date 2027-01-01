@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ItemPicker, type PickerOption } from '@/components/item-picker';
 import { LoadFailed } from '@/components/load-failed';
 import { HEADLINE_PANEL } from '@/components/panel';
 import { SectionHeading } from '@/components/section-heading';
 import { Button } from '@/components/ui/button';
+import { clearTrendLink, type TrendSelection } from '@/lib/archive-link';
 import { archiveChoices, fetchTrend, type LootMonth, type LootSelection } from '@/lib/archive-trend';
 import type { HuntArchive } from '@/lib/hunt-archive';
 import { TrendResults } from './trend-results';
@@ -13,7 +14,9 @@ type Field = keyof typeof labels;
 type Choices = Record<Field, PickerOption[]>;
 const fields = Object.keys(labels) as Field[];
 
-export function Explore({ archive }: { archive: HuntArchive }) {
+type ExploreProps = { archive: HuntArchive; initial?: TrendSelection; active: boolean };
+
+export function Explore({ archive, initial, active }: ExploreProps) {
   const [attempt, retry] = useState(0);
   const [indexes, setIndexes] = useState<Choices | 'failed'>();
   useEffect(() => {
@@ -52,35 +55,51 @@ export function Explore({ archive }: { archive: HuntArchive }) {
           </LoadFailed>
         ) : !indexes ? (
           <p role="status">Loading archive names…</p>
+        ) : initial &&
+          fields.some((field) => !indexes[field].some((option) => option.value === String(initial.query[field]))) ? (
+          <p role="alert">
+            This trend uses an unknown mouse, location, or item for this snapshot.{' '}
+            <a className="source-link" href={'#snapshot=' + archive.snapshot_id}>
+              Open this snapshot
+            </a>
+          </p>
         ) : (
-          <TrendForm archive={archive} indexes={indexes} />
+          <TrendForm archive={archive} indexes={indexes} initial={initial} active={active} />
         )}
       </div>
     </div>
   );
 }
 
-function TrendForm({ archive, indexes }: { archive: HuntArchive; indexes: Choices }) {
-  const [values, setValues] = useState({ mouse: '', location: '', item: '' });
-  const [result, setResult] = useState<{ rows: LootMonth[]; query: LootSelection } | 'loading' | 'failed'>();
-  const current = useRef<AbortController | null>(null);
-  useEffect(() => () => current.current?.abort(), []);
-  function clear() {
-    current.current?.abort();
-    setResult(undefined);
-  }
-  async function run() {
-    current.current?.abort();
+function TrendForm({ archive, indexes, initial, active }: ExploreProps & { indexes: Choices }) {
+  const [values, setValues] = useState({
+    mouse: String(initial?.query.mouse ?? ''),
+    location: String(initial?.query.location ?? ''),
+    item: String(initial?.query.item ?? ''),
+  });
+  const [request, setRequest] = useState<LootSelection | undefined>(initial?.query);
+  const [result, setResult] = useState<LootMonth[] | 'failed'>();
+  const [periods, setPeriods] = useState(initial);
+  useEffect(() => {
+    if (!request) return;
     const controller = new AbortController();
-    current.current = controller;
-    setResult('loading');
-    const query = { mouse: Number(values.mouse), location: Number(values.location), item: Number(values.item) };
-    try {
-      const rows = await fetchTrend(archive, query, controller.signal);
-      if (!controller.signal.aborted) setResult({ rows, query });
-    } catch {
-      if (!controller.signal.aborted) setResult('failed');
-    }
+    fetchTrend(archive, request, controller.signal)
+      .then((rows) => {
+        if (!controller.signal.aborted) setResult(rows);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setResult('failed');
+      });
+    return () => controller.abort();
+  }, [archive, request]);
+  function clear() {
+    setRequest(undefined);
+    setResult(undefined);
+    clearTrendLink();
+  }
+  function run() {
+    setResult(undefined);
+    setRequest({ mouse: Number(values.mouse), location: Number(values.location), item: Number(values.item) });
   }
   return (
     <>
@@ -93,13 +112,18 @@ function TrendForm({ archive, indexes }: { archive: HuntArchive; indexes: Choice
             value={values[field]}
             onChange={(value) => {
               clear();
+              setPeriods(undefined);
               setValues({ ...values, [field]: value });
             }}
             required
           />
         ))}
       </div>
-      {result === 'loading' ? (
+      {!request ? (
+        <Button disabled={fields.some((field) => !values[field])} onClick={run}>
+          Show trend
+        </Button>
+      ) : !result ? (
         <div className="flex items-center gap-3">
           <Button variant="outline" onClick={clear}>
             Cancel
@@ -108,12 +132,8 @@ function TrendForm({ archive, indexes }: { archive: HuntArchive; indexes: Choice
         </div>
       ) : result === 'failed' ? (
         <LoadFailed retry={run}>Couldn’t load monthly drops for this snapshot.</LoadFailed>
-      ) : !result ? (
-        <Button disabled={fields.some((field) => !values[field])} onClick={run}>
-          Show trend
-        </Button>
       ) : (
-        <TrendResults rows={result.rows} query={result.query} archive={archive} />
+        <TrendResults rows={result} query={request} archive={archive} initial={periods} active={active} />
       )}
     </>
   );
