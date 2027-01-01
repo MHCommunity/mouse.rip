@@ -1,0 +1,62 @@
+import { expect, test } from 'bun:test';
+import { readArchiveLink, restoreTrend, trendHash } from '@/lib/archive-link';
+import { readArchive } from '@/lib/hunt-archive';
+import { archiveFixture, archiveId, trendSelection } from './fixtures/hunt-archive';
+
+const archive = readArchive(archiveFixture());
+const pin = '#snapshot=' + archiveId;
+const selection = { query: trendSelection, period: { start: 0, end: 1 }, compare: { start: 2, end: 3 } };
+const hash = trendHash(archive, selection);
+
+test('snapshot-only links and page anchors still work', () => {
+  expect(readArchiveLink('')).toEqual({ snapshot: undefined });
+  expect(readArchiveLink('#coverage')).toEqual({ snapshot: undefined });
+  expect(readArchiveLink(pin)).toEqual({ snapshot: archiveId });
+  expect(readArchiveLink(pin + '&snapshot=' + archiveId)).toBe('invalid');
+});
+
+test('share exact MHCT IDs and inclusive month ranges independently of array offsets', () => {
+  expect(hash).toBe(
+    pin +
+      '&view=drops&v=1&method=1&mouse=377&location=53&item=2092&from=2019-12&through=2020-01&compareFrom=2020-02&compareThrough=2020-03',
+  );
+  for (const value of [selection, { ...selection, query: { ...trendSelection, mouse: 0 }, compare: undefined }]) {
+    const link = readArchiveLink(trendHash(archive, value));
+    if (typeof link === 'string' || !link.trend) throw new Error('Expected a trend link');
+    expect(link.snapshot).toBe(archiveId);
+    expect(restoreTrend(archive, link.trend)).toEqual(value);
+  }
+});
+
+test('reject incomplete or ambiguous links, unsupported versions and unexpected SQL', () => {
+  for (const bad of [
+    hash.slice(pin.length + 1),
+    hash + '&mouse=377',
+    hash + '&sql=select+1',
+    hash + '&%76=1',
+    hash.replace('377', '-1'),
+    hash.replace('377', '1e3'),
+    hash.replace('377', '9007199254740992'),
+    hash.replace('2020-01', '2019-11'),
+    hash.replace('2020-02', '2020-04'),
+    hash.replace('2019-12', '2019-13'),
+    hash.replace('&compareFrom=2020-02', ''),
+    hash.replace('&compareThrough=2020-03', ''),
+    hash.replace('&v=1', ''),
+  ])
+    expect(readArchiveLink(bad)).toBe('invalidTrend');
+  for (const bad of [
+    hash.replace('method=1', 'method=2'),
+    hash.replace('v=1', 'v=2'),
+    hash.replace('view=drops', 'view=sql'),
+  ])
+    expect(readArchiveLink(bad)).toBe('incompatible');
+});
+
+test('never clamp either shared period to the snapshot calendar', () => {
+  for (const bad of [hash.replace('2019-12', '2019-11'), hash.replace('2020-03', '2020-04')]) {
+    const link = readArchiveLink(bad);
+    if (typeof link === 'string' || !link.trend) throw new Error('Expected valid date syntax');
+    expect(restoreTrend(archive, link.trend)).toBeNull();
+  }
+});
