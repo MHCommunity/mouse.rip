@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { LootMonth } from '@/lib/archive-trend';
+import type { HuntArchive } from '@/lib/hunt-archive';
 import { MIN_SAMPLE } from '@/lib/attraction';
 import { formatRate, monthLabel } from './month-format';
 
@@ -7,7 +8,7 @@ type Series = { label: string; rows: LootMonth[] };
 const rate = (row: LootMonth) => (row.catches ? (100 * row.drop_hunts!) / row.catches : null);
 const counts = new Intl.NumberFormat('en-US');
 
-function axis(rates: number[]) {
+function rateAxis(rates: number[]) {
   if (!rates.length) return { bottom: 0, top: 100, ticks: [0, 25, 50, 75, 100] };
   const min = Math.min(...rates),
     max = Math.max(...rates);
@@ -38,26 +39,61 @@ function details(row: LootMonth) {
 }
 
 export function HistoryChart({ first, second }: { first: Series; second?: Series }) {
-  const series = second ? [first, second] : [first];
-  const { rows } = first;
+  const series = (second ? [first, second] : [first]).map(({ label, rows }) => ({
+    label,
+    values: rows.map(rate),
+    describe: (index: number) => details(rows[index]),
+  }));
+  return <Timeline rows={first.rows} series={series} metric="rates" />;
+}
+
+const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumSignificantDigits: 3 });
+
+function countAxis(values: number[]) {
+  const max = Math.max(1, ...values);
+  const base = 10 ** Math.floor(Math.log10(max / 5));
+  const step = Math.max(1, [1, 2, 2.5, 5, 10].map((n) => n * base).find((n) => n * 5 >= max) ?? max);
+  const steps = Math.ceil(max / step);
+  return { bottom: 0, top: steps * step, ticks: Array.from({ length: steps + 1 }, (_, i) => i * step) };
+}
+
+export function HuntChart({ months }: { months: HuntArchive['coverage']['months'] }) {
+  const series = (['hunts', 'catches'] as const).map((field) => ({
+    label: field === 'hunts' ? 'Contributed hunts' : 'Successful catches',
+    values: months.map((row) => (row.observed_days ? row[field] : null)),
+    describe: (index: number) =>
+      months[index].observed_days ? counts.format(months[index][field]) : 'No archive records',
+  }));
+  return <Timeline rows={months} series={series} metric="counts" />;
+}
+
+type Line = { label: string; values: (number | null)[]; describe: (index: number) => string };
+type Month = { month: string; observed_days: number; partial?: boolean; coverage?: LootMonth['coverage'] };
+
+function Timeline({ rows, series, metric }: { rows: Month[]; series: Line[]; metric: 'rates' | 'counts' }) {
+  const rates = metric === 'rates';
   const last = rows.length - 1;
-  const latest = rows.findLastIndex((row, i) => row.catches || second?.rows[i].catches);
+  const latest = rows.findLastIndex((_, i) => series.some((line) => line.values[i] !== null));
   const [cursor, setCursor] = useState<number>();
   const index = cursor ?? (latest < 0 ? last : latest);
   const active = rows[index];
-  const { bottom, top, ticks } = axis(series.flatMap((s) => s.rows.map(rate).filter((n) => n !== null)));
+  const { bottom, top, ticks } = (rates ? rateAxis : countAxis)(
+    series.flatMap((s) => s.values.filter((n) => n !== null)),
+  );
   const x = (i: number) => (last ? i / last : 0.5);
   const y = (v: number) => (top - v) / (top - bottom);
-  const readout = series.map((s) => s.label + ' ' + details(s.rows[index])).join('. ');
+  const readout = series.map((s) => s.label + ' ' + s.describe(index)).join('. ');
   const date =
     monthLabel(active) +
-    (active.coverage === 'partial'
+    (active.coverage === 'partial' || (active.partial && active.observed_days > 0)
       ? ' · ' + active.observed_days + (active.observed_days === 1 ? ' day recorded' : ' days recorded')
       : '');
   return (
-    <section aria-label="Full drop history" className="space-y-3">
+    <section aria-label={rates ? 'Full drop history' : 'Full hunt history'} className="space-y-3">
       <div className="flex flex-wrap items-baseline justify-between gap-1">
-        <h3 className="font-semibold text-(--heading)">Monthly drop rate</h3>
+        <h3 className="font-semibold text-(--heading)">
+          {rates ? 'Monthly drop rate' : 'Hunts and catches over time'}
+        </h3>
         <span className="text-sm text-(--muted)">
           {monthLabel(rows[0])}
           {last > 0 && ' – ' + monthLabel(rows[last])} · {rows.length} {last ? 'months' : 'month'}
@@ -72,7 +108,7 @@ export function HistoryChart({ first, second }: { first: Series; second?: Series
               <span className="font-medium text-(--heading) tabular-nums">{date}</span>
               <span className="text-xs text-(--muted)">Hover, tap, or use the arrow keys to inspect a month.</span>
             </div>
-            <div className={'grid gap-3 ' + (second ? 'sm:grid-cols-2' : '')}>
+            <div className={'grid gap-3 ' + (series.length > 1 ? 'sm:grid-cols-2' : '')}>
               {series.map((s, i) => (
                 <div key={i} className="min-w-0 text-sm">
                   <div className="flex items-center gap-2 font-medium">
@@ -85,14 +121,16 @@ export function HistoryChart({ first, second }: { first: Series; second?: Series
                     />
                     <span className="wrap-anywhere">{s.label}</span>
                   </div>
-                  <div className="mt-0.5 text-(--muted) tabular-nums">{details(s.rows[index])}</div>
+                  <div className="mt-0.5 text-(--muted) tabular-nums">{s.describe(index)}</div>
                 </div>
               ))}
             </div>
             <div className="relative mt-7 mr-2 mb-8 ml-14 h-48 text-xs tabular-nums focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-(--link) sm:h-60">
               {ticks.map((t) => (
                 <div key={t} className="absolute inset-x-0 border-t border-(--line)" style={{ top: y(t) * 100 + '%' }}>
-                  <span className="absolute right-full -translate-y-1/2 pr-2 text-(--muted)">{t}%</span>
+                  <span className="absolute right-full -translate-y-1/2 pr-2 text-(--muted)">
+                    {rates ? t + '%' : compact.format(t)}
+                  </span>
                 </div>
               ))}
               {rows.map((r, i) => {
@@ -138,16 +176,17 @@ export function HistoryChart({ first, second }: { first: Series; second?: Series
                 {series.map((s, j) => {
                   // A gap must start a new line. A zero-length segment keeps an isolated observation visible.
                   let pen = false;
-                  const path = s.rows
-                    .map((row, i) => {
-                      const v = rate(row);
+                  const path = s.values
+                    .map((v, i) => {
                       if (v === null) {
                         pen = false;
                         return '';
                       }
                       const point = (1000 * x(i)).toFixed(2) + ' ' + (240 * y(v)).toFixed(2);
-                      const cmd = pen ? 'L' + point : 'M' + point + 'L' + point;
-                      pen = true;
+                      // Partial totals would imply a decline at the edges of the archive.
+                      const partial = !rates && rows[i].partial;
+                      const cmd = pen && !partial ? 'L' + point : 'M' + point + 'L' + point;
+                      pen = !partial;
                       return cmd;
                     })
                     .join(' ');
@@ -171,29 +210,31 @@ export function HistoryChart({ first, second }: { first: Series; second?: Series
                 className="absolute inset-y-0 w-px bg-(--muted)"
                 style={{ left: 100 * x(index) + '%' }}
               />
-              {series.map((s, j) => {
-                const v = rate(s.rows[index]);
-                return (
-                  v !== null && (
+              {series.map((s, j) =>
+                s.values.map((v, i) => {
+                  const selected = i === index;
+                  if (v === null || (!selected && (rates || !rows[i].partial))) return null;
+                  return (
                     <span
-                      key={j}
+                      key={i}
                       aria-hidden="true"
                       className={
-                        'absolute size-3 -translate-1/2 rounded-full border-2 border-(--panel) ' +
+                        'absolute -translate-1/2 rounded-full border-(--panel) ' +
+                        (selected ? 'size-3 border-2 ' : 'size-1.5 border ') +
                         (j ? 'bg-(--positive)' : 'bg-(--primary)')
                       }
-                      style={{ left: 100 * x(index) + '%', top: 100 * y(v) + '%' }}
+                      style={{ left: 100 * x(i) + '%', top: 100 * y(v) + '%' }}
                     />
-                  )
-                );
-              })}
+                  );
+                }),
+              )}
               <input
                 type="range"
                 min={0}
                 max={last}
                 step={1}
                 value={index}
-                aria-label="Inspect monthly drop rates"
+                aria-label={rates ? 'Inspect monthly drop rates' : 'Inspect monthly hunts and catches'}
                 aria-valuetext={date + '. ' + readout}
                 className="absolute inset-0 size-full cursor-crosshair touch-pan-y appearance-none opacity-0 [&::-webkit-slider-thumb]:w-px [&::-webkit-slider-thumb]:appearance-none"
                 onChange={(e) => setCursor(Number(e.target.value))}
@@ -206,8 +247,14 @@ export function HistoryChart({ first, second }: { first: Series; second?: Series
             </div>
           </div>
           <p className="text-xs text-(--muted)">
-            Each line shows the share of successful catches with a drop. Gaps mean no records or no matching catches.
-            Months with fewer than {MIN_SAMPLE} catches have small samples.
+            {rates ? (
+              <>
+                Each line shows the share of successful catches with a drop. Gaps mean no records or no matching
+                catches. Months with fewer than {MIN_SAMPLE} catches have small samples.
+              </>
+            ) : (
+              'Gaps mean no hunts were recorded. Dots off the lines show totals for partial months.'
+            )}
           </p>
         </>
       )}

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { ItemPicker, type PickerOption } from '@/components/item-picker';
 import { LoadFailed } from '@/components/load-failed';
 import { Button } from '@/components/ui/button';
@@ -126,7 +126,8 @@ function Results({
   const page = Math.min(selection.page ?? 1, pages);
   const start = (page - 1) * pageSize;
   const visible = matches.slice(start, start + pageSize);
-  useEffect(() => {
+  // Publish the visible selection before a following link can change the hash.
+  useLayoutEffect(() => {
     if (!active) return;
     const hash = locationsHash(archive, { ...selection, page });
     if (hash !== window.location.hash) window.history.replaceState(null, '', hash);

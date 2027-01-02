@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { HuntChart } from './history-chart';
 import { SectionHeading } from '@/components/section-heading';
 import { HEADLINE_PANEL } from '@/components/panel';
 import { NativeSelect } from '@/components/ui/native-select';
@@ -34,6 +35,9 @@ export function Overview({ archive }: { archive: HuntArchive }) {
           </div>
         ))}
       </dl>
+      <div className="mt-5 border-b border-(--line) pb-5">
+        <HuntChart months={coverage.months} />
+      </div>
       <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
         <SectionHeading>Monthly hunts</SectionHeading>
         <NativeSelect aria-label="Year or recent months" value={year} onChange={(e) => setYear(e.target.value)}>

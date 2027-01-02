@@ -116,3 +116,20 @@ test('archive downloads include just the displayed months and leave missing coun
     }
   }
 });
+
+test('the overview plots all months independently of the table year', async ({ page }) => {
+  await page.goto('/data');
+  const graph = page.getByRole('region', { name: 'Full hunt history' });
+  await expect(graph).toContainText('Dec 2019 – Mar 2020 · 4 months');
+  await expect(graph.locator('svg path')).toHaveCount(2);
+  const slider = graph.getByRole('slider');
+  await expect(slider).toHaveAttribute('aria-valuetext', /Mar 2020.*Contributed hunts 6,200.*Successful catches 5,100/);
+  await page.getByRole('combobox', { name: 'Year' }).selectOption('2019');
+  await expect(slider).toHaveAttribute('max', '3');
+  await slider.press('Home');
+  await expect(slider).toHaveAttribute('aria-valuetext', /Dec 2019 · 2 days recorded.*hunts 20.*catches 17/);
+  await slider.press('ArrowRight');
+  await expect(slider).toHaveAttribute('aria-valuetext', /Jan 2020.*No archive records/);
+  await slider.press('ArrowRight');
+  await expect(slider).toHaveAttribute('aria-valuetext', /Feb 2020.*hunts 1,000.*catches 0/);
+});

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { DirectoryFilters } from '@/components/field-guide/directory-filters';
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
@@ -228,7 +228,8 @@ export function TrendResults({
   const chartPeriod = showComparison ? compare : period;
   const chartRows = showComparison && alternative ? alternative.rows : rows;
   const chartLabel = showComparison && alternative ? alternative.label : label;
-  useEffect(() => {
+  // Publish the visible selection before a following link can change the hash.
+  useLayoutEffect(() => {
     if (!active) return;
     const hash = trendHash(archive, { query, period, compare, compareSetup, chart });
     if (hash !== window.location.hash) window.history.replaceState(null, '', hash);
