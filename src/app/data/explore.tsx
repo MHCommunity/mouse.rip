@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react';
 import { ItemPicker, type PickerOption } from '@/components/item-picker';
 import { LoadFailed } from '@/components/load-failed';
 import { HEADLINE_PANEL } from '@/components/panel';
-import { SectionHeading } from '@/components/section-heading';
+import { DirectoryFilters } from '@/components/field-guide/directory-filters';
+import { LocationLoot } from './location-loot';
 import { checkboxClasses } from '@/components/ui/checkbox-classes';
 import { Button } from '@/components/ui/button';
-import { clearTrendLink, type TrendSelection } from '@/lib/archive-link';
+import { clearExploreLink, type PlaceSelection, type TrendSelection } from '@/lib/archive-link';
 import { archiveChoices, fetchTrend, type LootMonth, type LootSelection, type MouseSetup } from '@/lib/archive-trend';
 import type { HuntArchive } from '@/lib/hunt-archive';
 import { SetupFields, useSetupChoices, selectedSetup, type Draft } from './trend-setups';
@@ -13,12 +14,19 @@ import { TrendResults } from './trend-results';
 
 const labels = { mouse: 'Mouse', location: 'Location', item: 'Loot item' };
 type Field = keyof typeof labels;
-type Choices = Record<Field, PickerOption[]>;
+export type Choices = Record<Field, PickerOption[]>;
 const fields = Object.keys(labels) as Field[];
 
 type ExploreProps = { archive: HuntArchive; initial?: TrendSelection; active: boolean };
 
-export function Explore({ archive, initial, active }: ExploreProps) {
+export function Explore({
+  archive,
+  initial,
+  initialPlaces,
+  active,
+}: ExploreProps & { initialPlaces?: PlaceSelection }) {
+  const [locations, setLocations] = useState(!!initialPlaces);
+  const chosen = initial?.query ?? initialPlaces;
   const [attempt, retry] = useState(0);
   const [indexes, setIndexes] = useState<Choices | 'failed'>();
   useEffect(() => {
@@ -42,10 +50,6 @@ export function Explore({ archive, initial, active }: ExploreProps) {
   return (
     <div className="space-y-5">
       <div className={HEADLINE_PANEL + ' space-y-4 p-4 sm:p-6'}>
-        <SectionHeading>Item drops over time</SectionHeading>
-        <p className="text-sm text-(--muted)">
-          Select one mouse or choose All mice to compare charms at a location. Search by name or MHCT ID.
-        </p>
         {indexes === 'failed' ? (
           <LoadFailed
             retry={() => {
@@ -57,16 +61,39 @@ export function Explore({ archive, initial, active }: ExploreProps) {
           </LoadFailed>
         ) : !indexes ? (
           <p role="status">Loading archive names…</p>
-        ) : initial &&
-          fields.some((field) => !indexes[field].some((option) => option.value === String(initial.query[field]))) ? (
+        ) : chosen &&
+          fields.some(
+            (field) =>
+              chosen[field] !== undefined && !indexes[field].some((option) => option.value === String(chosen[field])),
+          ) ? (
           <p role="alert">
-            This trend uses an unknown mouse, location, or item for this snapshot.{' '}
+            This link uses an unknown mouse, location, or item for this snapshot.{' '}
             <a className="source-link" href={'#snapshot=' + archive.snapshot_id}>
               Open this snapshot
             </a>
           </p>
         ) : (
-          <TrendForm archive={archive} indexes={indexes} initial={initial} active={active} />
+          <>
+            <DirectoryFilters
+              label="Explore preset"
+              value={locations ? 'locations' : 'drops'}
+              options={[
+                { value: 'drops', label: 'Item drops over time' },
+                { value: 'locations', label: 'Mouse loot by location' },
+              ]}
+              onChange={(value) => {
+                if ((value === 'locations') === locations) return;
+                clearExploreLink();
+                setLocations(value === 'locations');
+              }}
+            />
+            <div className="space-y-4" hidden={locations}>
+              <TrendForm archive={archive} indexes={indexes} initial={initial} active={active && !locations} />
+            </div>
+            <div className="space-y-4" hidden={!locations}>
+              <LocationLoot archive={archive} indexes={indexes} initial={initialPlaces} active={active && locations} />
+            </div>
+          </>
         )}
       </div>
     </div>
@@ -110,7 +137,7 @@ function TrendForm({ archive, indexes, initial, active }: ExploreProps & { index
   function clear() {
     setRequest(undefined);
     setResult(undefined);
-    clearTrendLink();
+    clearExploreLink();
   }
   function changeSetups(next: Draft[]) {
     clear();
@@ -131,6 +158,9 @@ function TrendForm({ archive, indexes, initial, active }: ExploreProps & { index
   }
   return (
     <>
+      <p className="text-sm text-(--muted)">
+        Select one mouse or choose All mice to compare charms at a location. Search by name or MHCT ID.
+      </p>
       <div className="grid gap-3 md:grid-cols-3">
         {fields.map((field) => (
           <ItemPicker

@@ -21,8 +21,14 @@ async function mockIndexes(page: Page) {
       { id: 49, name: 'Battery 5' },
       { id: 59, name: 'Battery 6' },
     ],
-    locations: [{ id: 53, name: 'Furoma Rift' }],
-    loot: [{ id: 2092, name: 'Enerchi' }],
+    locations: [
+      { id: 53, name: 'Furoma Rift' },
+      { id: 5003, name: 'Tournament Hall (pre-GGG)' },
+    ],
+    loot: [
+      { id: 2092, name: 'Enerchi' },
+      ...Array.from({ length: 20 }, (_, i) => ({ id: 3000 + i, name: 'Item ' + i })),
+    ],
   };
   const reads: string[] = [];
   await page.route('https://api.mouse.rip/history/ids/**', (route) => {
@@ -478,4 +484,109 @@ test('the full line chart preserves zeroes and gaps outside a selected period', 
   await expect(slider).toHaveAttribute('aria-valuetext', /Mar 2020.*10.5% · 21 of 200 catches/);
   await expect(page.getByRole('group', { name: 'Selected period' })).toContainText('0% drop rate');
   expect(new URL(page.url()).hash).toBe(single);
+});
+
+const byMouse = 'https://api.mouse.rip/history/mouse-loot/377?*';
+function lootPage() {
+  const row = {
+    month: null,
+    mhct_mouse_id: 377,
+    mhct_location_id: 53,
+    mhct_loot_id: 2092,
+    catches: 210,
+    drop_hunts: 21,
+    total_quantity: 42,
+    min: 2,
+    max: 2,
+    first_seen: '2020-03-01',
+    last_seen: '2020-03-31',
+  };
+  const data = [
+    row,
+    ...Array.from({ length: 20 }, (_, i) => ({ ...row, mhct_loot_id: 3000 + i })),
+    { ...row, mhct_location_id: 5003, catches: 42 },
+  ];
+  return {
+    data,
+    meta: {
+      snapshot_id: archiveId,
+      offset: 0,
+      total: data.length,
+      count: data.length,
+      has_more: false,
+      limit: 1000,
+      next_offset: null,
+    },
+  };
+}
+
+test('browse loot by location, export every page and open the full monthly history', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  const reads: string[] = [];
+  await page.route(byMouse, (route) => {
+    reads.push(route.request().url());
+    return route.fulfill({ json: lootPage() });
+  });
+  await page.route(trend, (route) => route.fulfill({ json: trendFixture() }));
+  const { main } = await openTrend(page);
+  await main.getByRole('button', { name: 'Mouse loot by location' }).click();
+  const mouse = main.getByRole('combobox', { name: 'Mouse', exact: true });
+  await mouse.fill('377');
+  await mouse.press('Enter');
+  await picked(page);
+  await main.getByRole('button', { name: 'Show loot' }).click();
+  await expect(main.getByText('1–20 of 22 results')).toBeVisible();
+  const list = main.getByRole('list', { name: 'Loot by location' });
+  await expect(list.getByRole('listitem').first()).toContainText('10% · 21 of 210 catches');
+  await main.getByRole('button', { name: 'Next', exact: true }).click();
+  await expect(list).toContainText('Tournament Hall (pre-GGG)');
+  await expect(list).toContainText('MHCT 5003');
+  await expect(list).toContainText('Small sample');
+  await expect(page).toHaveURL(/&page=2$/);
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    main.getByRole('link', { name: 'JSON', exact: true }).click(),
+  ]);
+  expect(JSON.parse(await readFile(await download.path(), 'utf8'))).toHaveLength(22);
+  const item = main.getByRole('combobox', { name: 'Loot item' });
+  await item.fill('Enerchi');
+  await item.press('Enter');
+  await picked(page);
+  await expect(main.getByText('1–2 of 2 results')).toBeVisible();
+  await expect(page).toHaveURL(/&mouse=377&item=2092$/);
+  const saved = page.url();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  expect(reads).toEqual([
+    'https://api.mouse.rip/history/mouse-loot/377?id_type=mhct&interval=all&snapshot=' +
+      archiveId +
+      '&offset=0&limit=1000',
+  ]);
+  await list.getByRole('link', { name: 'Monthly trend for Enerchi at Furoma Rift' }).click();
+  await expect(main.getByRole('slider')).toBeVisible();
+  await expect(page).toHaveURL(/&mouse=377&location=53&item=2092&from=2019-12&through=2020-03$/);
+  await page.goBack();
+  await expect(main.getByText('1–2 of 2 results')).toBeVisible();
+  expect(page.url()).toBe(saved);
+  await expect(item).toHaveValue('Enerchi');
+});
+
+test('retry a mismatched location page and keep an empty selection distinct from zero drops', async ({ page }) => {
+  await mockIndexes(page);
+  let calls = 0;
+  await page.route(byMouse, (route) => {
+    const json = lootPage();
+    if (!calls++) json.meta.snapshot_id = 'wrong';
+    return route.fulfill({ json });
+  });
+  const pin = '/data#snapshot=' + archiveId + '&view=locations&v=1&method=1&mouse=377';
+  await page.goto(pin + '&location=5003&item=3000');
+  const main = page.getByRole('main');
+  await expect(main.getByText(/Couldn’t load mouse loot/)).toBeVisible();
+  await main.getByRole('button', { name: 'Try again' }).click();
+  await expect(main.getByText(/No positive drops/)).toBeVisible();
+  await main.getByRole('button', { name: 'Clear loot item' }).click();
+  await expect(main.getByText('1–1 of 1 results')).toBeVisible();
+  await page.goto(pin + '&item=9999');
+  await expect(main.getByRole('alert')).toContainText('unknown mouse, location, or item');
+  expect(calls).toBe(2);
 });

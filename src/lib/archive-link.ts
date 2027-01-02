@@ -48,9 +48,17 @@ const filters = z.strictObject({
   compareThrough: month.optional(),
 });
 
+const locationFilters = z.strictObject({
+  mouse: id,
+  location: id.optional(),
+  item: id.optional(),
+  page: id.pipe(z.int().positive()).optional(),
+});
+export type PlaceSelection = z.infer<typeof locationFilters>;
+
 const viewVersion = '1';
 const methodVersion = '1';
-type Link = { snapshot?: string; trend?: z.infer<typeof filters> };
+type Link = { snapshot?: string; trend?: z.infer<typeof filters>; places?: PlaceSelection };
 export type LinkError = 'invalid' | 'invalidTrend' | 'incompatible';
 
 export function readArchiveLink(hash: string): Link | LinkError {
@@ -62,7 +70,12 @@ export function readArchiveLink(hash: string): Link | LinkError {
   if (!snapshot || new Set(params.keys()).size !== params.size) return 'invalidTrend';
   const { view, v, method, ...rest } = Object.fromEntries(params);
   if (!view || !v || !method) return 'invalidTrend';
-  if (view !== 'drops' || v !== viewVersion || method !== methodVersion) return 'incompatible';
+  if (v !== viewVersion || method !== methodVersion) return 'incompatible';
+  if (view === 'locations') {
+    const result = locationFilters.safeParse(rest);
+    return result.success ? { snapshot, places: result.data } : 'invalidTrend';
+  }
+  if (view !== 'drops') return 'incompatible';
   const parsed = filters.safeParse(rest);
   if (!parsed.success) return 'invalidTrend';
   const { from, through, compareFrom, compareThrough, cheese, stages, compareCheese, compareStages } = parsed.data;
@@ -131,7 +144,22 @@ export function trendHash(archive: HuntArchive, { query, period, compare, compar
   return '#' + params.toString();
 }
 
-export function clearTrendLink() {
+export function locationsHash(archive: HuntArchive, { mouse, location, item, page }: PlaceSelection) {
+  const params = new URLSearchParams({
+    snapshot: archive.snapshot_id,
+    view: 'locations',
+    v: viewVersion,
+    method: String(archive.method_version),
+    mouse: String(mouse),
+  });
+  if (location !== undefined) params.set('location', String(location));
+  if (item !== undefined) params.set('item', String(item));
+  if (page && page > 1) params.set('page', String(page));
+  return '#' + params.toString();
+}
+
+export function clearExploreLink() {
   const link = readArchiveLink(window.location.hash);
-  if (typeof link !== 'string' && link.trend) window.history.replaceState(null, '', '#snapshot=' + link.snapshot);
+  if (typeof link !== 'string' && (link.trend || link.places))
+    window.history.replaceState(null, '', '#snapshot=' + link.snapshot);
 }

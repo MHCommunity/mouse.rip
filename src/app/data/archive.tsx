@@ -5,7 +5,14 @@ import { DirectoryFilters } from '@/components/field-guide/directory-filters';
 import { LoadFailed } from '@/components/load-failed';
 import { HEADLINE_PANEL } from '@/components/panel';
 import { Button } from '@/components/ui/button';
-import { clearTrendLink, readArchiveLink, restoreTrend, type LinkError, type TrendSelection } from '@/lib/archive-link';
+import {
+  clearExploreLink,
+  readArchiveLink,
+  restoreTrend,
+  type LinkError,
+  type PlaceSelection,
+  type TrendSelection,
+} from '@/lib/archive-link';
 import { archiveEndpoint, readArchive, type HuntArchive } from '@/lib/hunt-archive';
 import { Overview } from './overview';
 import { Explore } from './explore';
@@ -19,7 +26,7 @@ const linkErrors = {
 };
 
 type State =
-  | { archive: HuntArchive; trend?: TrendSelection }
+  | { archive: HuntArchive; trend?: TrendSelection; places?: PlaceSelection }
   | 'loading'
   | LinkError
   | 'expired'
@@ -37,7 +44,7 @@ async function load(hash: string, signal: AbortSignal): Promise<State> {
   if (response.status === 503) return 'unavailable';
   if (!response.ok) return 'failed';
   const archive = readArchive(await response.json(), pin);
-  if (!link.trend) return { archive };
+  if (!link.trend) return { archive, places: link.places };
   const trend = restoreTrend(archive, link.trend);
   return trend ? { archive, trend } : 'invalidTrend';
 }
@@ -58,7 +65,7 @@ export function Archive() {
         .catch(() => 'failed' as const)
         .then((next) => {
           if (signal.aborted) return;
-          const explore = typeof next !== 'string' && !!next.trend;
+          const explore = typeof next !== 'string' && !!(next.trend || next.places);
           setExplored(explore);
           setView(explore ? 'explore' : 'overview');
           setState(next);
@@ -111,7 +118,7 @@ export function Archive() {
           ]}
           onChange={(next) => {
             if (next === 'explore') setExplored(true);
-            else clearTrendLink();
+            else clearExploreLink();
             setView(next ?? 'overview');
           }}
         />
@@ -124,7 +131,13 @@ export function Archive() {
       </div>
       {explored && (
         <div hidden={view !== 'explore'}>
-          <Explore key={archive.snapshot_id} archive={archive} initial={trend} active={view === 'explore'} />
+          <Explore
+            key={archive.snapshot_id}
+            archive={archive}
+            initial={trend}
+            initialPlaces={state.places}
+            active={view === 'explore'}
+          />
         </div>
       )}
       {view === 'downloads' && <Downloads archive={archive} />}

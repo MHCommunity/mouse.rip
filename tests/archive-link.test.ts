@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { readArchiveLink, restoreTrend, trendHash } from '@/lib/archive-link';
+import { locationsHash, readArchiveLink, restoreTrend, trendHash } from '@/lib/archive-link';
 import { readArchive } from '@/lib/hunt-archive';
 import { archiveFixture, archiveId, trendSelection } from './fixtures/hunt-archive';
 
@@ -113,4 +113,16 @@ test('links can show the comparison chart only when both periods are specified',
   expect(restoreTrend(archive, link.trend)).toEqual(value);
   expect(readArchiveLink(hash + '&chart=bad')).toBe('invalidTrend');
   expect(readArchiveLink(hash.split('&compareFrom')[0] + '&chart=compare')).toBe('invalidTrend');
+});
+
+test('mouse loot links pin optional source filters and a one-based page', () => {
+  const places = { mouse: 160, location: 5003, item: 0, page: 2 };
+  expect(readArchiveLink(locationsHash(archive, places))).toEqual({ snapshot: archiveId, places });
+  const url = locationsHash(archive, { mouse: 160, page: 1 });
+  expect(readArchiveLink(url)).toEqual({ snapshot: archiveId, places: { mouse: 160 } });
+  for (const suffix of ['&page=0', '&page=1.5', '&item=-1', '&mouse=160', '&charm=any', '&from=2021-01']) {
+    expect(readArchiveLink(url + suffix)).toBe('invalidTrend');
+  }
+  expect(readArchiveLink(url.replace('mouse=160', 'mouse=all'))).toBe('invalidTrend');
+  expect(readArchiveLink(url.replace('method=1', 'method=2'))).toBe('incompatible');
 });
