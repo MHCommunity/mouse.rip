@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { EquipmentSelection } from './archive-link';
-import { readSnapshotFile, type HuntArchive } from './hunt-archive';
+import { readSnapshotFile, snapshotId, type HuntArchive } from './hunt-archive';
 
 const id = z.int().nonnegative();
 const label = z.object({ id, name: z.string().nullable() });
@@ -144,4 +144,79 @@ export async function loadEquipment(
     if (file.mouse === q.mouse) parts.push(await readSnapshotFile(file, signal));
   }
   return compareEquipment(archive, index, q, parts);
+}
+
+function gearPredicate(column: 'trap_id' | 'base_id', choice: Gear, gift: number | null) {
+  if (choice === 'any') return 'TRUE';
+  if (choice === 'unknown') return column + ' IS NULL';
+  // Ordinary inequality would discard missing base IDs along with Gift of the Day.
+  if (choice === 'except-gift' && column === 'base_id') return 'base_id IS DISTINCT FROM ' + id.parse(gift);
+  return column + ' = ' + id.parse(choice);
+}
+
+export function equipmentSql(archive: HuntArchive, index: EquipmentIndex, q: EquipmentSelection) {
+  if (!validEquipment(index, q)) throw new Error('Unknown equipment');
+  const snapshot = snapshotId.parse(archive.snapshot_id);
+  z.literal(1).parse(archive.method_version);
+  const mouse = id.parse(q.mouse);
+  const location = id.parse(q.location);
+  const item = id.optional().parse(q.item);
+  const start = z.iso.date().parse(q.from + '-01');
+  const end = z.iso.date().parse(q.through + '-01');
+  if (end < start) throw new Error('Reversed equipment period');
+  const dates = `hunt_date >= DATE '${start}' AND hunt_date < DATE '${end}' + INTERVAL '1 month'`;
+  const matches = (trap: EquipmentSelection['trap'], base: Gear) =>
+    gearPredicate('trap_id', trap, null) + ' AND ' + gearPredicate('base_id', base, index.gift_base_id);
+  const a = matches(q.trap, q.base);
+  const b = matches(q.compareTrap, q.compareBase);
+  const loot =
+    item === undefined
+      ? ''
+      : `
+  LEFT JOIN (
+    SELECT hunt_id, hunt_date, sum(amount)::BIGINT AS quantity
+    FROM hunt_loot
+    WHERE loot_id = ${item} AND amount > 0 AND ${dates}
+    GROUP BY hunt_id, hunt_date
+  ) drops USING (hunt_id, hunt_date)`;
+  const totals = (side: 'A' | 'B', trap: Gear, base: Gear) =>
+    `SELECT '${side}' AS setup, '${trap}' AS trap, '${base}' AS base,
+         count(*) AS encounters, count(*) FILTER (WHERE caught) AS catches,
+         count(*) FILTER (WHERE in_a AND in_b) AS shared_encounters,
+         ${item === undefined ? 'NULL' : 'count(quantity) FILTER (WHERE caught)'} AS drop_hunts,
+         ${item === undefined ? 'NULL' : 'coalesce(sum(quantity) FILTER (WHERE caught), 0)::BIGINT'} AS total_quantity
+  FROM encounters WHERE in_${side.toLowerCase()}`;
+  // Measure coverage across all hunts, including months with no encounters of this mouse.
+  return `WITH observed AS (
+  SELECT date_trunc('month', hunt_date) AS m, count(DISTINCT hunt_date) AS days
+  FROM hunts
+  WHERE ${dates}
+  GROUP BY 1
+), coverage AS (
+  SELECT date_diff('month', DATE '${start}', DATE '${end}') + 1 - count(*) AS missing_months,
+         count(*) FILTER (WHERE days < day(last_day(m))) AS partial_months,
+         count(*) > 0 AS covered
+  FROM observed
+), encounters AS (
+  SELECT caught, (${a}) AS in_a, (${b}) AS in_b${item === undefined ? '' : ', quantity'}
+  FROM hunts${loot}
+  WHERE attracted AND mouse_id = ${mouse} AND location_id = ${location}
+    AND ${dates}
+), totals AS (
+  ${totals('A', q.trap, q.base)}
+  UNION ALL
+  ${totals('B', q.compareTrap, q.compareBase)}
+)
+SELECT '${snapshot}' AS snapshot_id, ${mouse} AS mhct_mouse_id, ${location} AS mhct_location_id,
+       ${item ?? 'NULL'} AS mhct_loot_id, '${q.from}' AS "from", '${q.through}' AS through,
+       missing_months, partial_months,
+       CASE WHEN covered THEN shared_encounters END AS shared_encounters,
+       setup, trap, base,
+       CASE WHEN covered THEN encounters END AS encounters,
+       CASE WHEN covered THEN catches END AS catches,
+       100.0 * catches / nullif(encounters, 0) AS catch_pct,
+       CASE WHEN covered THEN drop_hunts END AS drop_hunts,
+       CASE WHEN covered THEN total_quantity END AS total_quantity,
+       100.0 * drop_hunts / nullif(catches, 0) AS drop_pct
+FROM totals CROSS JOIN coverage ORDER BY setup;`;
 }
