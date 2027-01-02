@@ -926,7 +926,7 @@ test('edit both trend periods independently and reopen a pinned draft without lo
   await button('Explore').click();
   await other.getByRole('button', { name: 'Open in SQL editor' }).click();
   await expect(editor).toHaveValue(edit);
-  await button('Restore chart SQL').click();
+  await button('Restore original SQL').click();
   await expect(editor).toHaveValue(sql);
   expect(summaries).toBe(1);
   reads.length = 0;
@@ -941,4 +941,49 @@ test('edit both trend periods independently and reopen a pinned draft without lo
   await expect(other).toContainText('10.5% drop rate');
   await expect(button('Comparison period')).toHaveAttribute('aria-pressed', 'true');
   expect(requests.some((url) => url.includes('local_only_marker') || url.includes('/archive-sql/'))).toBe(false);
+});
+
+test('location SQL covers all pages and a shared draft restores the filtered results page', async ({ page }) => {
+  await mockIndexes(page);
+  let reads = 0;
+  await page.route(byMouse, (route) => {
+    reads++;
+    return route.fulfill({ json: lootPage() });
+  });
+  const path = '/data' + pin + '&view=locations&v=1&method=1&mouse=377&location=53&page=2';
+  await page.goto(path);
+  const main = page.getByRole('main');
+  const button = (name: string) => main.getByRole('button', { name, exact: true });
+  const editor = main.getByRole('textbox', { name: 'SQL query' });
+  await expect(main.getByText('21–21 of 21 results')).toBeVisible();
+  const download = page.waitForEvent('download');
+  await main.getByRole('link', { name: 'DuckDB SQL' }).click();
+  const sql = await readFile(await (await download).path(), 'utf8');
+  await button('Open in SQL editor').press('Enter');
+  await expect(editor).toHaveValue(sql);
+  expect(sql).toContain('mouse_id = 377 AND location_id = 53');
+  expect(sql).not.toMatch(/LIMIT|OFFSET/i);
+  await expect(button('Run query')).toBeDisabled();
+  await expect(page).toHaveURL(/view=locations-sql.*location=53&page=2$/);
+  await editor.fill('SELECT 42');
+  await button('Back to Explore').click();
+  await expect(main.getByText('21–21 of 21 results')).toBeVisible();
+  await button('Previous').click();
+  await button('Open in SQL editor').click();
+  await expect(editor).toHaveValue('SELECT 42');
+  expect(reads).toBe(1);
+  await page.goto(path.replace('view=locations', 'view=locations-sql') + '&sql=SELECT+123');
+  await expect(editor).toHaveValue('SELECT 123');
+  expect(reads).toBe(1);
+  await button('Back to Explore').click();
+  await expect(main.getByText('21–21 of 21 results')).toBeVisible();
+  await expect(main.getByRole('combobox', { name: 'Location', exact: true })).toHaveValue('Furoma Rift');
+  const item = main.getByRole('combobox', { name: 'Loot item' });
+  await item.fill('Enerchi');
+  await item.press('Enter');
+  await picked(page);
+  await button('Open in SQL editor').click();
+  await expect(editor).toHaveValue(/location_id = 53[^]*AND loot_id = 2092/);
+  await expect(page).toHaveURL(/view=locations-sql.*location=53&item=2092$/);
+  expect(reads).toBe(2);
 });

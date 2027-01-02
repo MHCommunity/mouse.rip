@@ -11,8 +11,7 @@ import {
   clearExploreLink,
   readArchiveLink,
   restoreTrend,
-  trendHash,
-  type TrendDraft,
+  type ArchiveDraft,
   type LinkError,
   type EventSelection,
   type EquipmentSelection,
@@ -42,7 +41,7 @@ type State =
       equipment?: EquipmentSelection;
       event?: EventSelection;
       trend?: TrendSelection;
-      draft?: TrendDraft;
+      draft?: ArchiveDraft;
       places?: PlaceSelection;
       lookup?: LookupSelection;
     }
@@ -79,10 +78,13 @@ async function load(hash: string, signal: AbortSignal): Promise<State> {
     if (!archiveEvents(archive).some((e) => e.id === selected.event && e.dates === selected.dates)) return 'calendar';
     return { archive, event: selected };
   }
-  if (!link.trend) return { archive, places: link.places, lookup: link.lookup };
+  if (!link.trend) {
+    const { places, lookup, draft } = link;
+    return { archive, places, lookup, draft: places && draft ? { places, sql: draft.sql } : undefined };
+  }
   const trend = restoreTrend(archive, link.trend);
   if (!trend) return 'invalidTrend';
-  return { archive, trend, draft: link.draft && { trend, ...link.draft } };
+  return { archive, trend, draft: link.draft?.side && { trend, side: link.draft.side, sql: link.draft.sql } };
 }
 
 export function Archive() {
@@ -90,7 +92,7 @@ export function Archive() {
   const [attempt, setAttempt] = useState(0);
   const [view, setView] = useState('overview');
   const navigation = useRef<HTMLDivElement>(null);
-  const [draft, setDraft] = useState<TrendDraft>();
+  const [draft, setDraft] = useState<ArchiveDraft>();
   const [sqlOpened, setSqlOpened] = useState(false);
   const [explored, setExplored] = useState(false);
   useEffect(() => {
@@ -179,7 +181,7 @@ export function Archive() {
     else clearExploreLink();
     setView(next ?? 'overview');
   }
-  function openQuery(query: TrendDraft) {
+  function openQuery(query: ArchiveDraft) {
     setDraft(query);
     changeView('sql');
     navigation.current?.focus();
@@ -226,11 +228,16 @@ export function Archive() {
         <div hidden={view !== 'sql'}>
           <SqlEditor
             active={view === 'sql'}
-            source={draft && { archive, draft, key: trendHash(archive, { ...draft.trend, chart: undefined }) }}
-            onBack={() => {
-              changeView('explore');
-              navigation.current?.focus();
-            }}
+            source={
+              draft && {
+                archive,
+                draft,
+                onBack: () => {
+                  changeView('explore');
+                  navigation.current?.focus();
+                },
+              }
+            }
           />
         </div>
       )}

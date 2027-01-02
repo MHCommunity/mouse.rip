@@ -17,7 +17,7 @@ import {
   type PlaceSelection,
   type LookupSelection,
   type TrendSelection,
-  type TrendDraft,
+  type ArchiveDraft,
 } from '@/lib/archive-link';
 import { archiveChoices, fetchTrend, type LootMonth, type LootSelection, type MouseSetup } from '@/lib/archive-trend';
 import type { HuntArchive } from '@/lib/hunt-archive';
@@ -30,7 +30,7 @@ export type Choices = Record<Field, PickerOption[]>;
 const fields = Object.keys(labels) as Field[];
 
 type ExploreProps = {
-  onSql: (draft: TrendDraft) => void;
+  onSql: (draft: ArchiveDraft) => void;
   archive: HuntArchive;
   initial?: TrendSelection;
   active: boolean;
@@ -133,6 +133,7 @@ export function Explore({
             </div>
             <div className="space-y-4" hidden={preset !== 'locations'}>
               <LocationLoot
+                onSql={onSql}
                 archive={archive}
                 indexes={indexes}
                 initial={initialPlaces}

@@ -1,6 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { DirectoryFilters } from '@/components/field-guide/directory-filters';
-import { trendSqlHash, type TrendDraft } from '@/lib/archive-link';
+import { archiveDraftHash, trendHash, locationsHash, type ArchiveDraft, type TrendDraft } from '@/lib/archive-link';
+import { locationLootSql } from '@/lib/archive-locations';
 import { trendSql } from '@/lib/archive-trend';
 import type { HuntArchive } from '@/lib/hunt-archive';
 import { monthLabel } from './month-format';
@@ -327,48 +328,74 @@ function SampleEditor({ initial, active }: { initial?: string; active: boolean }
   );
 }
 
-type Source = { archive: HuntArchive; draft: TrendDraft; key: string };
+type Source = { archive: HuntArchive; draft: ArchiveDraft; onBack: () => void };
 
-function TrendEditor({ archive, draft, onBack }: Pick<Source, 'archive' | 'draft'> & { onBack: () => void }) {
+function describeDraft(archive: HuntArchive, draft: ArchiveDraft) {
+  if ('places' in draft) {
+    const { mouse, location, item } = draft.places;
+    return {
+      key: locationsHash(archive, { mouse, location, item }),
+      label: 'Mouse loot',
+      title: 'Mouse loot by location, all matching rows',
+      filename: 'mhct-mouse-loot-' + mouse + '-' + (location ?? 'all') + '-' + (item ?? 'all') + '.sql',
+      original: locationLootSql(archive, draft.places),
+    };
+  }
   const { trend, side } = draft;
-  const [edits, setEdits] = useState<Partial<Record<TrendDraft['side'], string>>>({ [side]: draft.sql });
   const comparison = side === 'comparison';
   const period = comparison && trend.compare ? trend.compare : trend.period;
   const query = comparison && trend.compareSetup ? { ...trend.query, setup: trend.compareSetup } : trend.query;
   const first = archive.coverage.months[period.start];
   const last = archive.coverage.months[period.end];
-  const original = trendSql(archive, query, first.month, last.month);
+  return {
+    key: trendHash(archive, { ...trend, chart: undefined }),
+    label: 'Monthly drops',
+    title:
+      (comparison ? 'Comparison period' : 'Selected period') +
+      ', ' +
+      monthLabel(first) +
+      (first !== last ? ' to ' + monthLabel(last) : ''),
+    filename: 'mhct-trend-' + side + '-' + first.month + '-to-' + last.month + '.sql',
+    original: trendSql(archive, query, first.month, last.month),
+  };
+}
+
+function SnapshotEditor({ archive, draft, onBack, details }: Source & { details: ReturnType<typeof describeDraft> }) {
+  const { original, title, filename } = details;
+  const side = 'side' in draft ? draft.side : 'selected';
+  const [edits, setEdits] = useState<Partial<Record<TrendDraft['side'], string>>>({ [side]: draft.sql });
   const sql = edits[side] ?? original;
   const changed = sql !== original;
   const edit = (text: string) => setEdits({ ...edits, [side]: text });
   return (
     <div className={HEADLINE_PANEL + ' min-w-0 space-y-4 p-4 sm:p-5'}>
       <div className="space-y-1 text-sm">
-        <h2 className="text-lg font-semibold">
-          {comparison ? 'Comparison period' : 'Selected period'}, {monthLabel(first)}
-          {first !== last && ' to ' + monthLabel(last)}
-        </h2>
+        <h2 className="text-lg font-semibold">{title}</h2>
         <p className="text-(--muted)">
           Snapshot <code className="text-xs wrap-anywhere">{archive.snapshot_id}</code>
         </p>
         <p>
           Run is disabled until this snapshot’s hunt files and views are verified for the browser. To run locally, load
-          its <code>tables.sql</code> and <code>views.sql</code> in DuckDB first.
+          its <code>tables.sql</code>
+          {'trend' in draft && (
+            <>
+              {' '}
+              and <code>views.sql</code>
+            </>
+          )}{' '}
+          in DuckDB first.
         </p>
-        {changed && <p role="status">This query differs from the chart. Review the SQL before running it locally.</p>}
+        {changed && (
+          <p role="status">This query differs from the original. Review the SQL before running it locally.</p>
+        )}
       </div>
       <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
         <div className="min-w-0 space-y-3">
-          <Query
-            sql={sql}
-            change={edit}
-            hash={trendSqlHash(archive, { ...draft, sql })}
-            filename={'mhct-trend-' + side + '-' + first.month + '-to-' + last.month + '.sql'}
-          >
+          <Query sql={sql} change={edit} hash={archiveDraftHash(archive, { ...draft, sql })} filename={filename}>
             <Button disabled>Run query</Button>
             {changed && (
               <button className="tap-area source-link" onClick={() => edit(original)}>
-                Restore chart SQL
+                Restore original SQL
               </button>
             )}
           </Query>
@@ -382,41 +409,32 @@ function TrendEditor({ archive, draft, onBack }: Pick<Source, 'archive' | 'draft
   );
 }
 
-export default function SqlEditor({
-  initial,
-  active,
-  source,
-  onBack,
-}: {
-  initial?: string;
-  active: boolean;
-  source?: Source;
-  onBack?: () => void;
-}) {
-  const [sampleFor, setSampleFor] = useState<TrendDraft>();
+export default function SqlEditor({ initial, active, source }: { initial?: string; active: boolean; source?: Source }) {
+  const [sampleFor, setSampleFor] = useState<ArchiveDraft>();
+  const details = source && describeDraft(source.archive, source.draft);
   const draft = source?.draft;
   const sample = !source || sampleFor === draft;
   useLayoutEffect(() => {
     if (!active || !source) return;
     const { archive, draft } = source;
-    const hash = sample ? '#snapshot=' + archive.snapshot_id : trendSqlHash(archive, draft);
+    const hash = sample ? '#snapshot=' + archive.snapshot_id : archiveDraftHash(archive, draft);
     if (hash !== window.location.hash) window.history.replaceState(window.history.state, '', hash);
   }, [active, source, sample]);
   return (
     <div className="space-y-4">
-      {source && onBack && (
+      {source && details && (
         <>
           <DirectoryFilters
             label="SQL data"
-            value={sample ? 'sample' : 'trend'}
+            value={sample ? 'sample' : 'archive'}
             options={[
-              { value: 'trend', label: 'Monthly drops' },
+              { value: 'archive', label: details.label },
               { value: 'sample', label: 'Sample hunts' },
             ]}
             onChange={(value) => setSampleFor(value === 'sample' ? draft : undefined)}
           />
           <div hidden={sample}>
-            <TrendEditor key={source.key} archive={source.archive} draft={source.draft} onBack={onBack} />
+            <SnapshotEditor key={details.key} {...source} details={details} />
           </div>
         </>
       )}

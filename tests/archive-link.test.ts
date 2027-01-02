@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { locationsHash, readArchiveLink, restoreTrend, trendHash, trendSqlHash } from '@/lib/archive-link';
+import { locationsHash, readArchiveLink, restoreTrend, trendHash, archiveDraftHash } from '@/lib/archive-link';
 import { readSqlHash, sqlLimit } from '@/lib/archive-sql';
 import { readArchive } from '@/lib/hunt-archive';
 import { archiveFixture, archiveId, trendSelection } from './fixtures/hunt-archive';
@@ -136,7 +136,7 @@ test('a trend query pins both periods and keeps edited SQL out of the sample edi
     compareSetup: { cheese: 2080, stages: [], charm: null },
   };
   for (const sql of [undefined, '', "SELECT '雪 + # & = <script>'\nFROM hunts"]) {
-    const shared = trendSqlHash(archive, { trend, side: 'comparison', sql });
+    const shared = archiveDraftHash(archive, { trend, side: 'comparison', sql });
     expect(readSqlHash(shared)).toBeUndefined();
     const link = readArchiveLink(shared);
     if (typeof link === 'string' || !link.trend) throw new Error('Expected a linked trend query');
@@ -147,7 +147,7 @@ test('a trend query pins both periods and keeps edited SQL out of the sample edi
 });
 
 test('trend SQL links reject incomplete pins, mixed sources and ambiguous edits', () => {
-  const shared = trendSqlHash(archive, { trend: selection, side: 'comparison' });
+  const shared = archiveDraftHash(archive, { trend: selection, side: 'comparison' });
   for (const bad of [
     shared.replace(pin + '&', '#'),
     shared.replace('&side=comparison', ''),
@@ -160,4 +160,21 @@ test('trend SQL links reject incomplete pins, mixed sources and ambiguous edits'
   ])
     expect(readArchiveLink(bad)).toBe('invalidTrend');
   expect(readArchiveLink(shared.replace('method=1', 'method=2'))).toBe('incompatible');
+});
+
+test('location query links keep filters and page without borrowing trend or sample options', () => {
+  const places = { mouse: 377, location: 53, item: 2092, page: 2 };
+  const sql = 'SELECT 1';
+  const hash = archiveDraftHash(archive, { places, sql });
+  expect(readSqlHash(hash)).toBeUndefined();
+  expect(readArchiveLink(hash)).toEqual({ snapshot: archiveId, places, draft: { sql } });
+  for (const bad of [
+    hash + '&sample=1',
+    hash + '&side=selected',
+    hash.replace('page=2', 'page=0'),
+    hash.replace('locations-sql', 'locations'),
+    hash + '&sql=x',
+    hash.replace('sql=SELECT+1', 'sql=' + 'x'.repeat(sqlLimit + 1)),
+  ])
+    expect(readArchiveLink(bad)).toBe('invalidTrend');
 });

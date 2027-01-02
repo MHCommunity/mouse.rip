@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { ItemPicker, type PickerOption } from '@/components/item-picker';
 import { LoadFailed } from '@/components/load-failed';
 import { Button } from '@/components/ui/button';
-import { clearExploreLink, locationsHash, trendHash, type PlaceSelection } from '@/lib/archive-link';
+import { clearExploreLink, locationsHash, trendHash, type PlaceDraft, type PlaceSelection } from '@/lib/archive-link';
 import {
   exportLocationLoot,
   locationLootSql,
@@ -18,9 +18,15 @@ import { formatRate } from './month-format';
 const pageSize = 20;
 const count = new Intl.NumberFormat('en-US');
 const names = (options: PickerOption[]) => new Map(options.map(({ value, name }) => [Number(value), name]));
-type Props = { archive: HuntArchive; indexes: Choices; initial?: PlaceSelection; active: boolean };
+type Props = {
+  onSql: (draft: PlaceDraft) => void;
+  archive: HuntArchive;
+  indexes: Choices;
+  initial?: PlaceSelection;
+  active: boolean;
+};
 
-export function LocationLoot({ archive, indexes, initial, active }: Props) {
+export function LocationLoot({ archive, indexes, initial, active, onSql }: Props) {
   const [mouse, setMouse] = useState(String(initial?.mouse ?? ''));
   const [selection, setSelection] = useState(initial);
   const [rows, setRows] = useState<LocationDrop[] | 'failed'>();
@@ -98,6 +104,7 @@ export function LocationLoot({ archive, indexes, initial, active }: Props) {
         </LoadFailed>
       ) : (
         <Results
+          onSql={onSql}
           archive={archive}
           indexes={indexes}
           active={active}
@@ -111,6 +118,7 @@ export function LocationLoot({ archive, indexes, initial, active }: Props) {
 }
 
 function Results({
+  onSql,
   archive,
   indexes,
   active,
@@ -223,6 +231,9 @@ function Results({
         >
           DuckDB SQL
         </a>
+        <Button variant="outline" onClick={() => onSql({ places: { ...selection, page } })}>
+          Open in SQL editor
+        </Button>
       </div>
     </>
   );

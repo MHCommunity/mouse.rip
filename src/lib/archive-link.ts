@@ -105,6 +105,9 @@ const locationFilters = z.strictObject({
   page: id.pipe(z.int().positive()).optional(),
 });
 export type PlaceSelection = z.infer<typeof locationFilters>;
+export type PlaceDraft = { places: PlaceSelection; sql?: string };
+export type ArchiveDraft = TrendDraft | PlaceDraft;
+const locationDraft = locationFilters.extend({ sql: draftFields.shape.sql });
 
 const lookupFilters = z.strictObject({
   view: z.enum(['looter', 'attraction']),
@@ -138,7 +141,7 @@ type Link = {
   event?: EventSelection;
   snapshot?: string;
   trend?: z.infer<typeof filters>;
-  draft?: z.infer<typeof draftFields>;
+  draft?: Partial<z.infer<typeof draftFields>>;
   places?: PlaceSelection;
   lookup?: LookupSelection;
 };
@@ -167,6 +170,12 @@ export function readArchiveLink(hash: string): Link | LinkError {
   if (view === 'events') {
     const result = eventFilters.safeParse(rest);
     return result.success ? { snapshot, event: result.data } : 'invalidTrend';
+  }
+  if (view === 'locations-sql') {
+    const result = locationDraft.safeParse(rest);
+    if (!result.success) return 'invalidTrend';
+    const { sql, ...places } = result.data;
+    return { snapshot, places, draft: { sql } };
   }
   if (view === 'locations') {
     const result = locationFilters.safeParse(rest);
@@ -244,11 +253,12 @@ export function trendHash(archive: HuntArchive, { query, period, compare, compar
   return '#' + params.toString();
 }
 
-export function trendSqlHash(archive: HuntArchive, { trend, side, sql }: TrendDraft) {
-  const params = new URLSearchParams(trendHash(archive, trend).slice(1));
-  params.set('view', 'trend-sql');
-  params.set('side', side);
-  if (sql !== undefined) params.set('sql', sql);
+export function archiveDraftHash(archive: HuntArchive, draft: ArchiveDraft) {
+  const hash = 'places' in draft ? locationsHash(archive, draft.places) : trendHash(archive, draft.trend);
+  const params = new URLSearchParams(hash.slice(1));
+  params.set('view', 'places' in draft ? 'locations-sql' : 'trend-sql');
+  if ('side' in draft) params.set('side', draft.side);
+  if (draft.sql !== undefined) params.set('sql', draft.sql);
   return '#' + params.toString();
 }
 
