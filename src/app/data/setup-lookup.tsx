@@ -4,6 +4,7 @@ import { LoadFailed } from '@/components/load-failed';
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
 import { clearExploreLink, lookupHash, trendHash, type LookupSelection } from '@/lib/archive-link';
+import { setupSql } from '@/lib/archive-setup-sql';
 import { lookup, type LookupRow } from '@/lib/archive-lookup';
 import { MIN_SAMPLE } from '@/lib/attraction';
 import { exportArchiveRows, type HuntArchive } from '@/lib/hunt-archive';
@@ -156,6 +157,7 @@ type ResultsProps = Pick<Props, 'archive' | 'active'> & {
 function Results({ archive, active, rows, query, change, names }: ResultsProps) {
   const { view, target, location, cheese, per } = query;
   const item = view === 'looter';
+  const { query: sql, definition } = setupSql(archive, query);
   const base = (r: LookupRow) => (per === 'hunt' ? r.hunts! : r.denominator);
   const matches = rows
     .filter((r) => (location === undefined || r.location === location) && (cheese === undefined || r.cheese === cheese))
@@ -256,13 +258,20 @@ function Results({ archive, active, rows, query, change, names }: ResultsProps) 
                 ))}
               </div>
             )}
-            <div className="flex gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               Download all matches{' '}
               {(['csv', 'json'] as const).map((f) => (
                 <button key={f} className="tap-area source-link" onClick={() => download(f)}>
                   {f.toUpperCase()}
                 </button>
               ))}
+              <a
+                className="tap-area source-link"
+                download={'mhct-' + view + '-' + target + '.sql'}
+                href={'data:text/plain;charset=utf-8,' + encodeURIComponent(definition + sql)}
+              >
+                DuckDB SQL
+              </a>
             </div>
           </div>
           <ul className="divide-y divide-(--line)" aria-label="Recorded setups">
