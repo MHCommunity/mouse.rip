@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './archive-zod';
 import { archivePages } from './archive-pages';
 import { stageIds } from './archive-trend';
 import { archiveEndpoint, readSnapshotFile, type HuntArchive } from './hunt-archive';

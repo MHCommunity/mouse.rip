@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './archive-zod';
 import schema from '@/data/archive-schema.json';
 import { snapshotId, readSnapshotFile, type HuntArchive } from './hunt-archive';
 import { archiveViews, attractionView } from './archive-views';

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './archive-zod';
 import type { LookupSelection } from './archive-link';
 import { snapshotId, type HuntArchive } from './hunt-archive';
 

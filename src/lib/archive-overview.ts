@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './archive-zod';
 import type { HuntArchive } from './hunt-archive';
 
 const count = z.int().nonnegative();

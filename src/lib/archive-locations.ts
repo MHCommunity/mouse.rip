@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './archive-zod';
 import { archivePages } from './archive-pages';
 import { archiveEndpoint, exportArchiveRows, snapshotId, type HuntArchive } from './hunt-archive';
 

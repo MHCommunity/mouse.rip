@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './archive-zod';
 
 const count = z.int().nonnegative();
 const pageSize = 1000;

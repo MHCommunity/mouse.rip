@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './archive-zod';
 
 export const archiveEndpoint = 'https://api.mouse.rip/history/manifest';
 export const snapshotId = z.string().regex(/^[a-f0-9]{16}-[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/);

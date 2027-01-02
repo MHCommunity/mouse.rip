@@ -57,6 +57,21 @@ async function mockIndexes(page: Page) {
   return reads;
 }
 
+test('archive validation runs without eval under the production script policy', async ({ page }) => {
+  await mockIndexes(page);
+  await page.addInitScript(() => {
+    document.addEventListener('securitypolicyviolation', (event) => {
+      if (event.blockedURI === 'eval') console.error('Unexpected eval in ' + event.sourceFile);
+    });
+  });
+  const response = await page.goto('/mhct-archive');
+  const policy = response?.headers()['content-security-policy-report-only'];
+  expect(policy).toContain("script-src 'self'");
+  expect(policy).not.toContain("'unsafe-eval'");
+  await page.getByRole('button', { name: 'Explore', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Find loot' })).toBeVisible();
+});
+
 test('archive pickers group mapped icons and keep the MHCT name and ID searchable', async ({ page }) => {
   await mockIndexes(page);
   await page.goto('/mhct-archive');

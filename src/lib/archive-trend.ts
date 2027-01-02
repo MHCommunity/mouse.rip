@@ -1,5 +1,5 @@
 import { archivePages, requestArchive } from './archive-pages';
-import { z } from 'zod';
+import { z } from './archive-zod';
 import { archiveEndpoint, exportArchiveRows, snapshotId, type HuntArchive } from './hunt-archive';
 
 const count = z.int().nonnegative();

@@ -54,11 +54,11 @@ const BUILD_ID = codeBuildId();
  */
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com/beacon.min.js/",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: https://i.mouse.rip",
   "font-src 'self'",
-  "connect-src 'self' https://api.mouse.rip https://api.markethunt.win",
+  "connect-src 'self' https://api.mouse.rip https://api.markethunt.win https://mhct-history.mouse.rip/mhct/snapshots/",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

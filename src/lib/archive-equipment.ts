@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './archive-zod';
 import type { EquipmentSelection } from './archive-link';
 import { readSnapshotFile, snapshotId, type HuntArchive } from './hunt-archive';
 
