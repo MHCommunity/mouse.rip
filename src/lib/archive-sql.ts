@@ -6,9 +6,11 @@ WHERE h.caught
   -- Gift of the Dragons Trap and its recorded gift drops
   AND h.trap_id = 4141 AND l.loot_id = 4132`;
 
-export const examples = [
+// Over all years, the recent examples download most of the 512 MiB limit and take about a minute or more.
+export const examples: { name: string; sql: string; recent?: boolean }[] = [
   {
     name: 'Catches by mouse',
+    recent: true,
     sql: `SELECT mouse_name, encounters, catches
 FROM (
   SELECT mouse_id, count(*) AS encounters, countif(caught) AS catches
@@ -58,6 +60,7 @@ ${dragonDrops};`,
   },
   {
     name: 'Glazy Mouse by day',
+    recent: true,
     sql: `SELECT hunt_date, count(*) AS encounters,
        countif(caught) AS catches
 FROM hunts
@@ -67,6 +70,7 @@ ORDER BY hunt_date;`,
   },
   {
     name: 'Loot on the latest 1,000 missed catches',
+    recent: true,
     sql: `WITH misses AS (
   SELECT hunt_id, hunt_date, mouse_id
   FROM hunts
@@ -82,6 +86,7 @@ ORDER BY hunt_date DESC, hunt_id, f.loot_id;`,
   },
   {
     name: 'Stage tags for the latest 1,000 hunts',
+    recent: true,
     sql: `WITH recent AS (
   SELECT hunt_id, hunt_date, mouse_id
   FROM hunts

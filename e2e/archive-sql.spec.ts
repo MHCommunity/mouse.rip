@@ -244,7 +244,22 @@ test('read only selected years from the January 1 published snapshot without ope
   await expect(main.getByRole('button', { name: 'Open snapshot folder' })).toHaveCount(0);
   expect(parts).toEqual([]);
   const run = main.getByRole('button', { name: 'Run query' });
-  await main.getByRole('combobox', { name: 'From year' }).selectOption('2026');
+  const from = main.getByRole('combobox', { name: 'From year' });
+  const example = main.getByRole('combobox', { name: 'Example query' });
+  await expect(from).toHaveValue('2017');
+  await example.selectOption('Glazy Mouse by day');
+  await expect(from).toHaveValue('2026');
+  await expect(main.getByRole('combobox', { name: 'Through year' })).toHaveValue('2027');
+  // Editing the example keeps its years. Years picked by hand outlast a change of example.
+  await main.getByRole('textbox', { name: 'SQL query' }).press('End');
+  await main.getByRole('textbox', { name: 'SQL query' }).pressSequentially(' ');
+  await expect(from).toHaveValue('2026');
+  await example.selectOption('Gift of the Dragons distribution');
+  await expect(from).toHaveValue('2017');
+  await from.selectOption('2020');
+  await example.selectOption('Catches by mouse');
+  await expect(from).toHaveValue('2020');
+  await from.selectOption('2026');
   await main.getByRole('combobox', { name: 'Through year' }).selectOption('2026');
   await main.getByRole('textbox', { name: 'SQL query' }).fill('SELECT count(*), countif(caught) FROM hunts');
   await run.click();
@@ -404,7 +419,7 @@ for (const width of [1280, 320]) {
     await run('SELECT sum(random()) FROM range(10000000000)');
     await expect(main.getByRole('progressbar', { name: 'Running query' })).toBeVisible({ timeout: 30000 });
     await expect(main.getByText(/^[1-9]\d* MiB downloaded \(8 max\)$/)).toBeVisible();
-    await expect(main.getByText(/^[1-9]\d* sec \(90 max\)$/)).toBeVisible();
+    await expect(main.getByText(/^[1-9]\d* sec \(180 max\)$/)).toBeVisible();
     await main.getByRole('button', { name: 'Cancel', exact: true }).press('Enter');
     await expect(main.getByText('Query cancelled.')).toBeVisible();
     await recover();

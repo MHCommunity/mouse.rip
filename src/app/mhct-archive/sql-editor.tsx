@@ -281,7 +281,7 @@ function QueryProgress({
           style={counting ? { width: (100 * opened) / files + '%' } : undefined}
         />
       </div>
-      <div className="flex flex-wrap justify-between gap-x-3 text-(--muted) tabular-nums">
+      <div className="flex justify-between gap-x-3 text-(--muted) tabular-nums max-[411px]:flex-col">
         <span>
           {seconds} sec ({timeoutSeconds} max)
         </span>
@@ -295,7 +295,7 @@ function QueryProgress({
   );
 }
 
-const totals = {
+const totals: (typeof examples)[number] = {
   name: 'Table row counts',
   sql: `SELECT (SELECT count(*) FROM hunts) AS hunts,
        (SELECT count(*) FROM hunt_loot) AS loot_rows,
@@ -331,11 +331,15 @@ function QueryRunner({
   const [local, setLocal] = useState<LocalArchive | null | undefined>(remote?.hunt_files ? null : undefined);
   const [transferMiB, setTransferMiB] = useState(transferLimits[0]);
   const [range, setRange] = useState<[number, number]>();
-  const start = range?.[0] ?? period?.[0] ?? Number(local?.first.slice(0, 4));
-  const end = range?.[1] ?? period?.[1] ?? Number(local?.last.slice(0, 4));
+  // Set by the chosen example and kept while its SQL is edited. Years picked by hand take priority.
+  const [recent, setRecent] = useState(() => examples.some((e) => e.recent && e.sql === sql));
+  const first = Number(local?.first.slice(0, 4));
+  const last = Number(local?.last.slice(0, 4));
+  const start = range?.[0] ?? period?.[0] ?? (recent ? Math.max(first, last - 1) : first);
+  const end = range?.[1] ?? period?.[1] ?? last;
   const files = local?.files.filter((f) => f.year === null || (f.year >= start && f.year <= end));
   const options = local === undefined ? examples : local?.remote ? [totals, ...archiveExamples] : archiveExamples;
-  const timeoutSeconds = local ? 90 : 30;
+  const timeoutSeconds = local ? 180 : 30;
   const summary = setup && remote && setupSql(remote, setup.lookup);
   const countsOnly = sql === summary?.query;
   const ready = countsOnly || !!local || ((!pinned || !!setup) && local === undefined);
@@ -424,8 +428,10 @@ function QueryRunner({
             change={(next) => {
               if (!pinned && next !== null) {
                 const index = (next ? examples : archiveExamples).findIndex((item) => item.sql === sql);
-                if (!next && sql === totals.sql) setSql(examples[0].sql);
-                else if (index >= 0) setSql((next ? archiveExamples : examples)[index].sql);
+                if (!next && sql === totals.sql) {
+                  setSql(examples[0].sql);
+                  setRecent(!!examples[0].recent);
+                } else if (index >= 0) setSql((next ? archiveExamples : examples)[index].sql);
               }
               setLocal(next);
               setRange(undefined);
@@ -443,7 +449,9 @@ function QueryRunner({
                   value={options.find((e) => e.sql === sql)?.name ?? ''}
                   onChange={(event) => {
                     const example = options.find((e) => e.name === event.target.value);
-                    if (example) change(example.sql);
+                    if (!example) return;
+                    change(example.sql);
+                    setRecent(!!example.recent);
                   }}
                 >
                   <option value="" disabled>

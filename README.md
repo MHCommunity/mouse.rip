@@ -40,7 +40,7 @@ For custom social cards, set `OG_CARD_SECRET` to the same long random string for
 
 ### MHCT Hunt Archive SQL
 
-[Archive SQL](https://mouse.rip/mhct-archive) runs DuckDB in a new browser worker per query. Shared SQL runs only on request. The editor loads a verified file index, then reads selected years of hunts, loot, and stages from `mhct-history.mouse.rip`. Dimensions span all years. Each remote query allows 90 seconds, 1,024 requests, and up to 512 MiB including Parquet metadata. All-time looter and Attraction by cheese use verified setup counts without reading Parquet by default.
+[Archive SQL](https://mouse.rip/mhct-archive) runs DuckDB in a new browser worker per query. Shared SQL runs only on request. The editor loads a verified file index, then reads selected years of hunts, loot, and stages from `mhct-history.mouse.rip`. Dimensions span all years. Each remote query allows 180 seconds, 1,024 requests, and up to 512 MiB including Parquet metadata. All-time looter and Attraction by cheese use verified setup counts without reading Parquet by default.
 
 Under **Data source**, choose 28 fictional hunts or a matching local snapshot. The sample works without the history service at `/mhct-archive#view=sql&sample=1&v=2`. Local files stay in the browser. Use a trusted, sanitized export with `manifest.json` and `parquet/` at the root. SHA-256 checks verify files against the manifest but cannot authenticate the source. The worker checks columns and counts and uses bundled views.
 
