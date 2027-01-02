@@ -48,6 +48,23 @@ const filters = z.strictObject({
   compareThrough: month.optional(),
 });
 
+const gear = z.union([id, z.enum(['any', 'unknown'])]);
+const base = z.union([gear, z.literal('except-gift')]);
+const equipmentFilters = z
+  .strictObject({
+    mouse: id,
+    location: id,
+    item: id.optional(),
+    from: month,
+    through: month,
+    trap: gear,
+    base,
+    compareTrap: gear,
+    compareBase: base,
+  })
+  .refine((q) => q.from <= q.through && (q.trap !== q.compareTrap || q.base !== q.compareBase));
+export type EquipmentSelection = z.infer<typeof equipmentFilters>;
+
 const eventFilters = z.strictObject({
   event: z.string().regex(/^[a-z_]+$/),
   dates: z
@@ -91,7 +108,13 @@ const lookupFilters = z.strictObject({
   page: id.pipe(z.int().positive()).optional(),
 });
 export type LookupSelection = z.infer<typeof lookupFilters>;
-export function lookupHash(archive: HuntArchive, selection: LookupSelection) {
+export function equipmentHash(archive: HuntArchive, selection: EquipmentSelection) {
+  return lookupHash(archive, { view: 'equipment', ...selection });
+}
+export function lookupHash(
+  archive: HuntArchive,
+  selection: LookupSelection | ({ view: 'equipment' } & EquipmentSelection),
+) {
   const params = new URLSearchParams({
     snapshot: archive.snapshot_id,
     v: viewVersion,
@@ -104,6 +127,7 @@ export function lookupHash(archive: HuntArchive, selection: LookupSelection) {
 const viewVersion = '1';
 const methodVersion = '1';
 type Link = {
+  equipment?: EquipmentSelection;
   event?: EventSelection;
   snapshot?: string;
   trend?: z.infer<typeof filters>;
@@ -127,6 +151,10 @@ export function readArchiveLink(hash: string): Link | LinkError {
     return parsed.success && !(view === 'attraction' && parsed.data.per)
       ? { snapshot, lookup: parsed.data }
       : 'invalidTrend';
+  }
+  if (view === 'equipment') {
+    const result = equipmentFilters.safeParse(rest);
+    return result.success ? { snapshot, equipment: result.data } : 'invalidTrend';
   }
   if (view === 'events') {
     const result = eventFilters.safeParse(rest);
@@ -221,6 +249,6 @@ export function locationsHash(archive: HuntArchive, { mouse, location, item, pag
 
 export function clearExploreLink() {
   const link = readArchiveLink(window.location.hash);
-  if (typeof link !== 'string' && (link.trend || link.places || link.event || link.lookup))
+  if (typeof link !== 'string' && (link.trend || link.places || link.event || link.equipment || link.lookup))
     window.history.replaceState(window.history.state, '', '#snapshot=' + link.snapshot);
 }

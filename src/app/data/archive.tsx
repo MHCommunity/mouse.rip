@@ -11,6 +11,7 @@ import {
   restoreTrend,
   type LinkError,
   type EventSelection,
+  type EquipmentSelection,
   type PlaceSelection,
   type LookupSelection,
   type TrendSelection,
@@ -32,6 +33,7 @@ const linkErrors = {
 type State =
   | {
       archive: HuntArchive;
+      equipment?: EquipmentSelection;
       event?: EventSelection;
       trend?: TrendSelection;
       places?: PlaceSelection;
@@ -55,6 +57,12 @@ async function load(hash: string, signal: AbortSignal): Promise<State> {
   if (response.status === 503) return 'unavailable';
   if (!response.ok) return 'failed';
   const archive = readArchive(await response.json(), pin);
+  if (link.equipment) {
+    if (!archive.equipment) return 'incompatible';
+    const { from, through } = link.equipment;
+    if (![from, through].every((m) => archive.coverage.months.some((row) => row.month === m))) return 'invalidTrend';
+    return { archive, equipment: link.equipment };
+  }
   if (link.event) {
     const selected = link.event;
     if (!archive.daily_loot) return 'incompatible';
@@ -82,7 +90,8 @@ export function Archive() {
         .catch(() => 'failed' as const)
         .then((next) => {
           if (signal.aborted) return;
-          const explore = typeof next !== 'string' && !!(next.trend || next.event || next.places || next.lookup);
+          const explore =
+            typeof next !== 'string' && !!(next.trend || next.event || next.equipment || next.places || next.lookup);
           setExplored(explore);
           setView(explore ? 'explore' : 'overview');
           setState(next);
@@ -157,6 +166,7 @@ export function Archive() {
             initialPlaces={state.places}
             initialLookup={state.lookup}
             initialEvent={state.event}
+            initialEquipment={state.equipment}
             active={view === 'explore'}
           />
         </div>

@@ -32,6 +32,7 @@ const manifest = z.object({
     .array(file.extend({ location: count, bytes: z.int().positive().max(2097152) }))
     .nonempty()
     .optional(),
+  equipment: file.extend({ bytes: z.int().positive().max(2097152) }).optional(),
   overview: file.extend({ bytes: z.int().positive().max(2097152) }).optional(),
   encounters: file
     .extend({
@@ -111,6 +112,7 @@ export function readArchive(value: unknown, pinned?: string): HuntArchive {
       throw new Error('Invalid daily loot file');
     locations.add(part.location);
   }
+  if (archive.equipment && archive.equipment.url !== root + 'equipment.json') throw new Error('Wrong equipment origin');
   if (archive.overview && archive.overview.url !== root + 'overview.json') throw new Error('Wrong overview origin');
   if (archive.encounters && archive.encounters.url !== root + 'encounters.json')
     throw new Error('Wrong encounter origin');

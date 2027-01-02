@@ -4,6 +4,7 @@ import { LoadFailed } from '@/components/load-failed';
 import { HEADLINE_PANEL } from '@/components/panel';
 import { DirectoryFilters } from '@/components/field-guide/directory-filters';
 import { archiveEvents } from '@/lib/archive-events';
+import { Equipment } from './equipment';
 import { EventLoot } from './event-loot';
 import { SetupLookup } from './setup-lookup';
 import { LocationLoot } from './location-loot';
@@ -11,6 +12,7 @@ import { checkboxClasses } from '@/components/ui/checkbox-classes';
 import { Button } from '@/components/ui/button';
 import {
   clearExploreLink,
+  type EquipmentSelection,
   type EventSelection,
   type PlaceSelection,
   type LookupSelection,
@@ -34,12 +36,20 @@ export function Explore({
   initialPlaces,
   initialLookup,
   initialEvent,
+  initialEquipment,
   active,
-}: ExploreProps & { initialEvent?: EventSelection; initialPlaces?: PlaceSelection; initialLookup?: LookupSelection }) {
+}: ExploreProps & {
+  initialEquipment?: EquipmentSelection;
+  initialEvent?: EventSelection;
+  initialPlaces?: PlaceSelection;
+  initialLookup?: LookupSelection;
+}) {
   const [preset, setPreset] = useState<string>(
-    initialLookup?.view ?? (initialEvent ? 'events' : initialPlaces ? 'locations' : 'drops'),
+    initialLookup?.view ??
+      (initialEquipment ? 'equipment' : initialEvent ? 'events' : initialPlaces ? 'locations' : 'drops'),
   );
-  const chosen = initial?.query ?? initialPlaces ?? (initialEvent && { ...initialEvent, mouse: undefined });
+  const chosen =
+    initial?.query ?? initialPlaces ?? initialEquipment ?? (initialEvent && { ...initialEvent, mouse: undefined });
   const events = archive.daily_loot ? archiveEvents(archive) : [];
   const [attempt, retry] = useState(0);
   const [indexes, setIndexes] = useState<Choices | 'failed'>();
@@ -94,6 +104,7 @@ export function Explore({
               options={[
                 { value: 'drops', label: 'Item drops over time' },
                 { value: 'locations', label: 'Mouse loot by location' },
+                ...(archive.equipment ? [{ value: 'equipment', label: 'Compare equipment' }] : []),
                 ...(events.length ? [{ value: 'events', label: 'Historical event loot' }] : []),
                 { value: 'looter', label: 'All-time looter' },
                 ...(archive.encounters ? [{ value: 'attraction', label: 'Attraction by cheese' }] : []),
@@ -115,6 +126,17 @@ export function Explore({
                 active={active && preset === 'locations'}
               />
             </div>
+            {archive.equipment && (
+              <div className="space-y-4" hidden={preset !== 'equipment'}>
+                <Equipment
+                  archive={archive}
+                  source={archive.equipment}
+                  indexes={indexes}
+                  initial={initialEquipment}
+                  active={active && preset === 'equipment'}
+                />
+              </div>
+            )}
             {events.length > 0 && (
               <div className="space-y-4" hidden={preset !== 'events'}>
                 <EventLoot

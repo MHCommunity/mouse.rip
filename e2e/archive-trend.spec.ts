@@ -775,3 +775,88 @@ test('compare event seasons at a retired location and restore exact dates, gaps 
   await expect(page).toHaveURL('/data#snapshot=' + archiveId);
   expect(reads).toBe(4);
 });
+
+test('compare equipment with one verified mouse download, recover from cancellation and reload pinned choices', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 820 });
+  await mockIndexes(page);
+  const archive = archiveFixture();
+  const link = (name: string, body: string) => ({
+    url: archive.ids.url.replace('ids.json', name),
+    bytes: body.length,
+    sha256: createHash('sha256').update(body).digest('hex'),
+  });
+  const body = JSON.stringify([
+    [53, 201912, 7, 8, 5, 4, [[2092, 2, 5]]],
+    [53, 201912, 7, 9, 5, 4, []],
+  ]);
+  const file = { ...link('equipment/377-0.json', body), mouse: 377, part: 0 };
+  const index = JSON.stringify({
+    traps: [{ id: 7, name: 'Test' }],
+    bases: [
+      { id: 8, name: 'Gift' },
+      { id: 9, name: 'Seasonal' },
+    ],
+    gift_base_id: 8,
+    files: [file],
+  });
+  const equipment = link('equipment.json', index);
+  let indexes = 0,
+    reads = 0;
+  const pending = Promise.withResolvers<void>();
+  await page.route('https://api.mouse.rip/history/manifest*', (r) => r.fulfill({ json: { ...archive, equipment } }));
+  await page.route(equipment.url, (r) => {
+    indexes++;
+    return r.fulfill({ body: index, contentType: 'application/json' });
+  });
+  await page.route(file.url, async (r) => {
+    const attempt = ++reads;
+    if (attempt === 1) await pending.promise;
+    await r.fulfill({ body: attempt === 2 ? body.replace('2092', '2093') : body, contentType: 'application/json' });
+  });
+  await page.goto('/data');
+  const main = page.getByRole('main');
+  await main.getByRole('button', { name: 'Explore' }).click();
+  const open = main.getByRole('button', { name: 'Compare equipment' });
+  await expect(open).toBeVisible();
+  expect(indexes).toBe(0);
+  await open.click();
+  for (const [label, value, match] of [
+    ['Mouse', '377', 'Student of the Chi Belt'],
+    ['Location', '53', 'Furoma Rift'],
+    ['Loot item (optional)', '2092', 'Enerchi'],
+  ]) {
+    const input = main.getByRole('combobox', { name: label, exact: true });
+    await input.fill(value);
+    await page.getByRole('listbox').getByRole('option', { name: match, exact: true }).click();
+    await picked(page);
+  }
+  expect(reads).toBe(0);
+  const run = main.getByRole('button', { name: 'Compare setups' });
+  await run.click();
+  await expect.poll(() => reads).toBe(1);
+  await main.getByRole('button', { name: 'Cancel' }).click();
+  pending.resolve();
+  await run.click();
+  await main.getByRole('button', { name: 'Try again' }).click();
+  await expect(main.getByText('25%', { exact: true })).toBeVisible();
+  await expect(main.getByText('0%', { exact: true })).toBeVisible();
+  await expect(main.getByText(/5 of the same encounters/)).toBeVisible();
+  await expect(page).toHaveURL(/view=equipment.*compareBase=except-gift/);
+  await page.reload();
+  await expect(main.getByText('Equipment comparison', { exact: true })).toBeVisible();
+  const download = page.waitForEvent('download');
+  await main.getByRole('button', { name: 'Download JSON' }).click();
+  const rows = JSON.parse(await readFile(await (await download).path(), 'utf8'));
+  expect(rows[0]).toMatchObject({ mhct_mouse_id: 377, encounters: 10, catches: 8, drop_hunts: 2, total_quantity: 5 });
+  expect(rows[1]).toMatchObject({ base: 'except-gift', encounters: 5, catches: 4, drop_pct: 0 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  const pin = page.url();
+  await main.getByRole('combobox', { name: 'From', exact: true }).selectOption('2020-03');
+  await expect(main.getByText('Equipment comparison', { exact: true })).toHaveCount(0);
+  await expect(page).toHaveURL('/data#snapshot=' + archiveId);
+  await page.goto(pin.replace('except-gift', '9999'));
+  await expect(main.getByRole('alert')).toContainText('no matching equipment');
+  expect(reads).toBe(4);
+});
