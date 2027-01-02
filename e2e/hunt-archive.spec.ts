@@ -15,10 +15,9 @@ test('archive totals, missing months and partial coverage stay distinct across v
   const main = page.getByRole('main');
   await expect(main.getByText('7,220')).toBeVisible();
   await expect(main.getByText(/Gaps in submissions/)).toHaveCount(0);
-  await expect(main.getByRole('link', { name: 'Link to this snapshot' })).toHaveAttribute(
-    'href',
-    '#snapshot=' + archiveId,
-  );
+  const snapshot = main.getByRole('link', { name: 'Link to this snapshot' });
+  await expect(snapshot).toHaveAttribute('href', '#snapshot=' + archiveId);
+  await expect(snapshot.locator('+ span')).toHaveText('2019-12-30 to 2020-03-31 UTC');
   await expect(main.getByText('5,117')).toBeVisible();
   await expect(main.getByText('No records', { exact: true })).toBeVisible();
   const feb = main.getByRole('listitem').filter({ hasText: 'Feb' });
@@ -29,7 +28,7 @@ test('archive totals, missing months and partial coverage stay distinct across v
   const year = main.getByRole('combobox', { name: 'Year' });
   await year.selectOption('2019');
   await expect(main.getByText('Partial, 2/31')).toBeVisible();
-  await main.getByRole('button', { name: 'Downloads' }).press('Enter');
+  await snapshot.locator('..').getByRole('button', { name: 'Downloads' }).press('Enter');
   await main.getByText('Loot by mouse', { exact: false }).first().click();
   await expect(main.getByRole('link', { name: /Loot by mouse, Part 16/ })).toHaveAttribute(
     'href',

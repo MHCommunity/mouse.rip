@@ -62,7 +62,7 @@ function lookupDetails(slug: string, kind?: string) {
       'All-time looter counts drops on catches only, even for rates per hunt. Attraction rate divides encounters by attracted hunts. Catch rate divides catches by encounters. Both setup tools combine charms and separate stage combinations.\n\n' +
       'Links preserve filters until the snapshot expires. Copy query link includes SQL edits. Review shared SQL before running it.\n\n' +
       'DuckDB runs one SELECT or WITH query locally. Year filters cover hunts, loot, and stages. Limits are 512 MiB of remote Parquet data per query and 1,000 result rows. CSV leaves missing counts blank. JSON uses null and stores other SQL values as text. Parquet preserves types.\n\n' +
-      'Data source offers [28 fictional hunts](/mhct-archive#view=sql&sample=1&v=2) or a matching local folder with manifest.json and parquet/. Local files stay in your browser.\n\n' +
+      'Use [28 fictional hunts](/mhct-archive#view=sql&sample=1&v=2) or a matching local folder with manifest.json and parquet/. Local files stay in your browser.\n\n' +
       'The [snapshot manifest](https://api.mouse.rip/history/manifest) lists UTC coverage, MHCT IDs, and compressed JSON files. Match downloads by snapshot ID.'
     );
   if (slug === 'relic-hunter') {

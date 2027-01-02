@@ -84,6 +84,7 @@ export function ItemPicker({
   hideLabel = false,
   inlineLabel = false,
   optionsStyle,
+  maxOptions,
 }: {
   label: string;
   powerType?: string;
@@ -106,6 +107,8 @@ export function ItemPicker({
   inlineLabel?: boolean;
   /** Carry a local theme into the portalled list. */
   optionsStyle?: React.CSSProperties;
+  /** Cap large grouped indexes as well as ungrouped lists. */
+  maxOptions?: number;
 }) {
   const [query, setQuery] = useState('');
   const showAllRef = useRef<HTMLButtonElement>(null);
@@ -115,7 +118,7 @@ export function ItemPicker({
 
   const { filtered, hidden, groups } = useMemo(() => {
     const matches = matchingOptions(options, compactSearchText(query));
-    const limit = options[0]?.group ? matches.length : LIST_LIMIT;
+    const limit = maxOptions ?? (options[0]?.group ? matches.length : LIST_LIMIT);
     const filtered = matches.slice(0, limit);
     // A plain loop: Safari before 17.4 has no Map.groupBy.
     const groups = new Map<string | undefined, PickerOption[]>();
@@ -125,7 +128,7 @@ export function ItemPicker({
       else groups.set(option.group, [option]);
     }
     return { filtered, hidden: matches.length - filtered.length, groups };
-  }, [options, query]);
+  }, [options, query, maxOptions]);
 
   return (
     <Headless.Field

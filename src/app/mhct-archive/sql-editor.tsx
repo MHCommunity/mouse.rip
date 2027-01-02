@@ -210,7 +210,7 @@ function Query({
           }}
         />
       </label>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+      <div className="flex flex-wrap items-end gap-3 text-sm">
         {children}
         {hash && (
           <button className="tap-area source-link" onClick={copy}>
@@ -348,52 +348,6 @@ function QueryRunner({
         {!pinned && local === undefined && <h2 className="font-semibold">28 fictional hunts</h2>}
         {local && !local.remote && <p className="font-semibold">Local hunts</p>}
         {children}
-        {!countsOnly && local && files && (
-          <>
-            <div className="flex flex-wrap gap-3 text-sm">
-              {!pinned && (
-                <YearRange
-                  archive={local}
-                  start={start}
-                  end={end}
-                  disabled={busy}
-                  change={(from, to) => {
-                    setRange([from, to]);
-                    setState(null);
-                  }}
-                />
-              )}
-              {local.remote && (
-                <label>
-                  Parquet limit per query
-                  <NativeSelect
-                    disabled={busy}
-                    value={transferMiB}
-                    onChange={(e) => {
-                      setTransferMiB(Number(e.target.value));
-                      setState(null);
-                    }}
-                  >
-                    {transferLimits.map((n) => (
-                      <option key={n} value={n}>
-                        {n} MiB
-                      </option>
-                    ))}
-                  </NativeSelect>
-                </label>
-              )}
-            </div>
-            <p className="text-sm">
-              {files
-                .filter((f) => f.table === 'hunts')
-                .reduce((n, f) => n + f.rows, 0)
-                .toLocaleString('en-US')}{' '}
-              hunts in {files.length} files ({Math.ceil(files.reduce((n, f) => n + f.data.size, 0) / 1048576)} MiB
-              total).
-              {local.remote && ' DuckDB reads only what it needs.'}
-            </p>
-          </>
-        )}
         {!countsOnly && (
           <ArchiveFolder
             remote={remote}
@@ -461,15 +415,43 @@ function QueryRunner({
                   Run query
                 </Button>
               )}
+              {!countsOnly && local && (
+                <>
+                  {!pinned && (
+                    <YearRange
+                      archive={local}
+                      start={start}
+                      end={end}
+                      disabled={busy}
+                      change={(from, to) => {
+                        setRange([from, to]);
+                        setState(null);
+                      }}
+                    />
+                  )}
+                  {local.remote && (
+                    <label>
+                      Parquet limit per query
+                      <NativeSelect
+                        disabled={busy}
+                        value={transferMiB}
+                        onChange={(e) => {
+                          setTransferMiB(Number(e.target.value));
+                          setState(null);
+                        }}
+                      >
+                        {transferLimits.map((n) => (
+                          <option key={n} value={n}>
+                            {n} MiB
+                          </option>
+                        ))}
+                      </NativeSelect>
+                    </label>
+                  )}
+                </>
+              )}
             </Query>
             {!busy && actions?.(change)}
-            <details className="text-xs text-(--muted)">
-              <summary className="cursor-pointer">Query limits</summary>
-              <p className="mt-1">
-                One SELECT or WITH query, {timeoutSeconds} seconds, 1,000 rows, and 1 MiB of text. DuckDB runs locally
-                and downloads about 11 MB on first use.
-              </p>
-            </details>
             {busy && <p role="status">Running locally…</p>}
             {state === 'cancelled' && <p role="status">Query cancelled.</p>}
             {state && typeof state !== 'string' && 'error' in state && (

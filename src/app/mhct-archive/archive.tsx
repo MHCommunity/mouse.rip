@@ -222,7 +222,7 @@ export function Archive() {
   }
   return (
     <div className="space-y-5">
-      <div ref={navigation} tabIndex={-1} className="flex scroll-mt-24 flex-wrap items-center justify-between gap-3">
+      <div ref={navigation} tabIndex={-1} className="scroll-mt-24">
         <DirectoryFilters
           label="Archive view"
           value={view}
@@ -230,15 +230,9 @@ export function Archive() {
             { value: 'overview', label: 'Overview' },
             { value: 'explore', label: 'Explore' },
             { value: 'sql', label: 'SQL' },
-            { value: 'downloads', label: 'Downloads' },
           ]}
           onChange={changeView}
         />
-        {view !== 'sql' && (
-          <p className="text-sm text-(--muted)">
-            {archive.coverage.first_hunt.slice(0, 10)} to {archive.coverage.last_hunt.slice(0, 10)} UTC
-          </p>
-        )}
       </div>
       <div hidden={view !== 'overview'}>
         <Overview key={archive.snapshot_id} archive={archive} active={view === 'overview'} />
@@ -281,7 +275,18 @@ export function Archive() {
       )}
       {view === 'downloads' && <Downloads archive={archive} />}
       {view !== 'sql' && (
-        <p className="text-sm text-(--muted)">
+        <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm text-(--muted)">
+          {view !== 'downloads' && (
+            <button
+              className="tap-area source-link"
+              onClick={() => {
+                changeView('downloads');
+                navigation.current?.focus();
+              }}
+            >
+              Downloads
+            </button>
+          )}
           <a className="source-link wrap-anywhere" href={'#snapshot=' + archive.snapshot_id}>
             {view === 'downloads' ? (
               <>
@@ -291,6 +296,9 @@ export function Archive() {
               'Link to this snapshot'
             )}
           </a>
+          <span>
+            {archive.coverage.first_hunt.slice(0, 10)} to {archive.coverage.last_hunt.slice(0, 10)} UTC
+          </span>
         </p>
       )}
     </div>

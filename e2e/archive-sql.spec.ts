@@ -13,10 +13,7 @@ test('load the SQL engine only on Run and export the same typed sample rows', as
   const main = page.getByRole('main');
   await main.getByRole('button', { name: 'SQL', exact: true }).click();
   await expect(main.getByText(/28 fictional hunts/)).toBeVisible();
-  const limits = main.getByText(/One SELECT or WITH query, 30 seconds/);
-  await expect(limits).toBeHidden();
-  await main.getByText('Query limits', { exact: true }).press('Enter');
-  await expect(limits).toBeVisible();
+  await expect(main.getByText('Query limits', { exact: true })).toHaveCount(0);
   await main.getByText('hunt_details', { exact: true }).click();
   await expect(main.locator('details[open]').getByText('mouse_name', { exact: true })).toBeVisible();
   expect(assets).toEqual([]);
@@ -164,12 +161,8 @@ test('run both Gift of the Dragons queries against the January 1 MHCT export', a
   const error = main.getByRole('alert');
   const examples = main.getByRole('combobox', { name: 'Example query' });
   const run = main.getByRole('button', { name: 'Run query' });
-  await main.getByText('Data source', { exact: true }).press('Enter');
   await main.getByLabel('Snapshot folder', { exact: true }).setInputFiles(folder!);
-  await main
-    .getByText(/54,571,121 hunts in/)
-    .or(error)
-    .waitFor({ timeout: 30000 });
+  await main.getByRole('combobox', { name: 'From year' }).or(error).waitFor({ timeout: 30000 });
   await expect(error).toHaveCount(0);
   const manifest = JSON.parse(await readFile(folder + '/manifest.json', 'utf8'));
   await expect(main.getByText('This snapshot is under review.')).toHaveCount(manifest.review_required ? 1 : 0);
@@ -242,17 +235,13 @@ test('read only selected years from the January 1 published snapshot without ope
   await page.goto('/mhct-archive#snapshot=' + id);
   const main = page.getByRole('main');
   await main.getByRole('button', { name: 'SQL', exact: true }).click();
-  await expect(main.getByText(/54,571,121 hunts in/)).toBeVisible({ timeout: 25000 });
+  await expect(main.getByRole('combobox', { name: 'From year' })).toBeVisible({ timeout: 25000 });
   await expect(main.getByText('SQL on archive hunts')).toHaveCount(0);
   await expect(main.getByText(/Excluded .* loot rows/)).not.toBeVisible();
   await expect(main.getByRole('button', { name: 'Download SQL' })).toHaveCount(0);
-  const source = main.getByText('Data source', { exact: true });
-  const folder = main.getByRole('button', { name: 'Open snapshot folder' });
-  await expect(folder).not.toBeVisible();
-  await source.press('Enter');
-  await expect(folder).toBeVisible();
-  await expect(main.getByRole('button', { name: 'Use sample hunts' })).toBeVisible();
-  await source.press('Enter');
+  await expect(main.getByText('Data source', { exact: true })).toHaveCount(0);
+  await expect(main.getByText(/hunts in .* files/)).toHaveCount(0);
+  await expect(main.getByRole('button', { name: 'Open snapshot folder' })).toHaveCount(0);
   expect(parts).toEqual([]);
   const run = main.getByRole('button', { name: 'Run query' });
   await main.getByRole('combobox', { name: 'From year' }).selectOption('2026');

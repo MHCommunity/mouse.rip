@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
-import { ItemPicker, type PickerOption } from '@/components/item-picker';
+import { ArchivePicker, type ArchiveOption } from './archive-picker';
 import { LoadFailed } from '@/components/load-failed';
 import { Button } from '@/components/ui/button';
 import { clearExploreLink, locationsHash, trendHash, type PlaceDraft, type PlaceSelection } from '@/lib/archive-link';
@@ -11,7 +11,7 @@ import { formatRate } from './month-format';
 
 const pageSize = 20;
 const count = new Intl.NumberFormat('en-US');
-const names = (options: PickerOption[]) => new Map(options.map(({ value, name }) => [Number(value), name]));
+const names = (options: ArchiveOption[]) => new Map(options.map(({ value, name }) => [Number(value), name]));
 type Props = {
   onSql: (draft: PlaceDraft) => void;
   archive: HuntArchive;
@@ -46,7 +46,7 @@ export function LocationLoot({ archive, indexes, initial, active, onSql }: Props
   return (
     <>
       <div className="grid gap-3 md:grid-cols-3">
-        <ItemPicker
+        <ArchivePicker
           label="Mouse"
           value={mouse}
           options={indexes.mouse.filter((option) => option.value !== 'all')}
@@ -60,7 +60,7 @@ export function LocationLoot({ archive, indexes, initial, active, onSql }: Props
           Array.isArray(rows) &&
           rows.length > 0 &&
           (['location', 'item'] as const).map((field) => (
-            <ItemPicker
+            <ArchivePicker
               key={field}
               label={field === 'location' ? 'Location' : 'Loot item'}
               placeholder={field === 'location' ? 'All locations' : 'All items'}
@@ -166,14 +166,11 @@ function Results({
               key={place + '-' + loot}
               className="grid items-center gap-2 py-3 wrap-anywhere sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.2fr_auto]"
             >
-              <div>
-                <strong>{placeName}</strong>
-                <p className="text-xs text-(--muted)">MHCT {place}</p>
-              </div>
+              <strong>{placeName}</strong>
               <div>
                 <strong>{itemName}</strong>
                 <p className="text-xs text-(--muted)">
-                  MHCT {loot}, {count.format(total_quantity)} total
+                  {count.format(total_quantity)} {total_quantity === 1 ? 'item' : 'items'} dropped
                 </p>
               </div>
               <div className="tabular-nums">
@@ -186,10 +183,10 @@ function Results({
               </div>
               <a
                 className="tap-area justify-self-start source-link"
-                aria-label={'Monthly trend for ' + itemName + ' at ' + placeName}
+                aria-label={'Monthly drop rate for ' + itemName + ' at ' + placeName}
                 href={trendHash(archive, { query, period: { start: 0, end: archive.coverage.months.length - 1 } })}
               >
-                Monthly trend
+                Monthly drop rate
               </a>
             </li>
           );

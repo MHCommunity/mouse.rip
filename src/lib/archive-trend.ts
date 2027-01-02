@@ -30,20 +30,32 @@ const trend = z.object({
   data: z.array(month).max(1000),
 });
 
-const idRows = z.array(z.object({ id: count, name: z.string().nullable() }));
+type ArchiveKind = 'mice' | 'locations' | 'loot' | 'cheese' | 'stages' | 'charms' | 'traps' | 'bases';
+export type ArchiveMapping = { kind: ArchiveKind; gameId: number; slug: string };
 
-export async function archiveChoices(
-  kind: 'mice' | 'locations' | 'loot' | 'cheese' | 'stages' | 'charms',
-  snapshot: string,
-  signal: AbortSignal,
-) {
+const idRows = z.array(
+  z.object({
+    id: count,
+    name: z.string().nullable(),
+    game_id: count.nullish(),
+    slug: z.string().nullish(),
+  }),
+);
+
+export async function archiveChoices(kind: ArchiveKind, snapshot: string, signal: AbortSignal) {
   const rows = new Map<number, string>();
+  const mappings = new Map<number, ArchiveMapping>();
   for await (const page of archivePages(new URL('ids/' + kind, archiveEndpoint), snapshot, signal)) {
-    for (const { id, name } of idRows.parse(page)) {
+    for (const { id, name, game_id, slug } of idRows.parse(page)) {
       if (rows.has(id)) throw new Error('Repeated archive ID');
       rows.set(id, name?.trim() || 'Unknown');
+      if (game_id != null && slug) mappings.set(id, { kind, gameId: game_id, slug });
     }
   }
+  return namedChoices(rows, mappings);
+}
+
+export function namedChoices(rows: Map<number, string>, mappings?: Map<number, ArchiveMapping>) {
   const names = new Set<string>();
   const repeated = new Set<string>();
   for (const name of rows.values()) {
@@ -54,6 +66,7 @@ export async function archiveChoices(
     .map(([id, name]) => ({
       value: String(id),
       aliases: String(id),
+      mapping: mappings?.get(id),
       name: repeated.has(name) || name === 'Unknown' ? name + ' (MHCT ' + id + ')' : name,
     }))
     .sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }));

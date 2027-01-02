@@ -8,8 +8,10 @@ const trend = 'https://api.mouse.rip/history/trend*';
 
 async function mockIndexes(page: Page) {
   const indexes = {
+    traps: [{ id: 7, name: 'Test trap' }],
+    bases: [{ id: 8, name: 'Gift' }],
     mice: [
-      { id: 1452, name: 'Glazy' },
+      { id: 1452, name: 'Glazy', game_id: 958, slug: 'glazed' },
       ...Array.from({ length: 999 }, (_, i) => ({ id: 5000 + i, name: 'Mouse ' + i })),
       { id: 377, name: 'Student of the Chi Belt' },
     ],
@@ -23,11 +25,12 @@ async function mockIndexes(page: Page) {
       { id: 59, name: 'Battery 6' },
     ],
     locations: [
-      { id: 53, name: 'Furoma Rift' },
+      { id: 53, name: 'Furoma Rift', game_id: 53, slug: 'rift_furoma' },
       { id: 5003, name: 'Tournament Hall (pre-GGG)' },
     ],
     loot: [
-      { id: 2092, name: 'Enerchi' },
+      { id: 114, name: 'SUPER|brie+', game_id: 114, slug: 'super_brie_cheese' },
+      { id: 2092, name: 'Enerchi', game_id: 2092, slug: 'combat_energy_stat_item' },
       ...Array.from({ length: 20 }, (_, i) => ({ id: 3000 + i, name: 'Item ' + i })),
     ],
   };
@@ -54,6 +57,35 @@ async function mockIndexes(page: Page) {
   return reads;
 }
 
+test('archive pickers group mapped icons and keep the MHCT name and ID searchable', async ({ page }) => {
+  await mockIndexes(page);
+  await page.goto('/mhct-archive');
+  const main = page.getByRole('main');
+  await main.getByRole('button', { name: 'Explore' }).click();
+  const field = (name: string) => main.getByRole('combobox', { name, exact: true });
+  const list = page.getByRole('listbox');
+  const icon = (group: string, name: string) =>
+    list.getByRole('group', { name: group, exact: true }).getByRole('option', { name, exact: true }).locator('img');
+  const item = field('Loot item');
+  await item.fill('SB+');
+  await expect(icon('Bait', 'SUPER|brie+')).toHaveAttribute('src', /super-brie-cheese/);
+  await item.fill('Resources');
+  await expect(icon('Resources', 'Enerchi')).toHaveAttribute('src', /combat-energy-stat-item/);
+  await item.press('Escape');
+  await main.getByRole('button', { name: 'Drop rate chart' }).click();
+  const mouse = field('Mouse');
+  await mouse.fill('1452');
+  await expect(icon('Event Mice', 'Glazy')).toHaveAttribute('src', /glazed/);
+  await mouse.press('Enter');
+  await picked(page);
+  await expect(mouse).toHaveValue('Glazy');
+  await field('Location').fill('Rift Plane');
+  await expect(icon('Rift Plane', 'Furoma Rift')).toHaveAttribute('src', /furoma-rift/);
+  await field('Location').fill('5003');
+  await expect(list.getByRole('option', { name: 'Tournament Hall (pre-GGG)' })).toBeVisible();
+  await expect(list.locator('img')).toHaveCount(0);
+});
+
 async function openTrend(page: Page) {
   const reads = await mockIndexes(page);
   await page.goto('/mhct-archive');
@@ -62,6 +94,10 @@ async function openTrend(page: Page) {
   await expect(explore).toBeVisible();
   expect(reads).toEqual([]);
   await explore.press('Enter');
+  const presets = main.getByRole('group', { name: 'Explore preset' });
+  await expect(presets.getByRole('button').first()).toHaveText('All-time looter');
+  await expect(main.getByRole('button', { name: 'Find loot' })).toBeDisabled();
+  await presets.getByRole('button', { name: 'Drop rate chart' }).click();
   const show = main.getByRole('button', { name: 'Show trend' });
   await expect(show).toBeDisabled();
   for (const [name, text, match] of [
@@ -215,6 +251,8 @@ test('the page URL restores both periods and replaces stale dates and IDs withou
   await expect(selected).toContainText('No records');
   await expect(other).toContainText('21 of 200 catches');
   await expect(other.getByLabel('From')).toHaveValue('3');
+  await expect(main.getByText('Enerchi at Furoma Rift (Student of the Chi Belt)')).toBeVisible();
+  await main.getByRole('button', { name: 'Edit filters' }).click();
   await expect(main.getByRole('combobox', { name: 'Mouse', exact: true })).toHaveValue('Student of the Chi Belt');
   expect(manifests).toEqual(['', '?snapshot=' + archiveId]);
   await main.getByRole('button', { name: 'Remove comparison' }).click();
@@ -415,6 +453,7 @@ test('compare charm states across all mice, reload and return to a single mouse'
   await page.reload();
   await expect(selected).toContainText('Unknown charm');
   await expect(compared).toContainText('No charm');
+  await main.getByRole('button', { name: 'Edit filters' }).click();
   await choose(primary, 'Charm', 'Rift Vacuum');
   await choose(other, 'Charm', 'All charms');
   await show.click();
@@ -430,6 +469,7 @@ test('compare charm states across all mice, reload and return to a single mouse'
     mhct_mouse_id: null,
     charm: '1553',
   });
+  await main.getByRole('button', { name: 'Edit filters' }).click();
   await main.getByLabel('Compare another setup').uncheck();
   await choose(main, 'Mouse', 'Student of the Chi Belt');
   await expect(primary.getByLabel('Charm', { exact: true })).toHaveCount(0);
@@ -539,7 +579,7 @@ test('browse loot by location, export every page and open the full monthly histo
   });
   await page.route(trend, (route) => route.fulfill({ json: trendFixture() }));
   const { main } = await openTrend(page);
-  await main.getByRole('button', { name: 'Mouse loot by location' }).click();
+  await main.getByRole('button', { name: 'Mouse loot', exact: true }).click();
   const mouse = main.getByRole('combobox', { name: 'Mouse', exact: true });
   await mouse.fill('377');
   await mouse.press('Enter');
@@ -548,9 +588,11 @@ test('browse loot by location, export every page and open the full monthly histo
   await expect(main.getByText('1–20 of 22 results')).toBeVisible();
   const list = main.getByRole('list', { name: 'Loot by location' });
   await expect(list.getByRole('listitem').first()).toContainText('10% (21 of 210 catches)');
+  await expect(list.getByRole('listitem').first()).toContainText('42 items dropped');
   await main.getByRole('button', { name: 'Next', exact: true }).click();
   await expect(list).toContainText('Tournament Hall (pre-GGG)');
-  await expect(list).toContainText('MHCT 5003');
+  await expect(list).not.toContainText('MHCT 5003');
+  await expect(list).not.toContainText('MHCT 2092');
   await expect(list).toContainText('Small sample');
   await expect(page).toHaveURL(/&page=2$/);
   const [download] = await Promise.all([
@@ -571,8 +613,10 @@ test('browse loot by location, export every page and open the full monthly histo
       archiveId +
       '&offset=0&limit=1000',
   ]);
-  await list.getByRole('link', { name: 'Monthly trend for Enerchi at Furoma Rift' }).click();
+  await list.getByRole('link', { name: 'Monthly drop rate for Enerchi at Furoma Rift' }).click();
   await expect(main.getByRole('slider')).toBeVisible();
+  await expect(mouse).toBeHidden();
+  await expect(main.getByRole('button', { name: 'Edit filters' })).toHaveAttribute('aria-expanded', 'false');
   await expect(page).toHaveURL(/&mouse=377&location=53&item=2092&from=2019-12&through=2020-03$/);
   await page.goBack();
   await expect(main.getByText('1–2 of 2 results')).toBeVisible();
@@ -741,7 +785,12 @@ test('compare event seasons at a retired location and restore exact dates, gaps 
   await page.goto('/mhct-archive');
   const main = page.getByRole('main');
   await main.getByRole('button', { name: 'Explore' }).click();
-  await main.getByRole('button', { name: 'Historical event loot' }).click();
+  const next = main.getByRole('button', { name: 'Scroll Explore preset right' });
+  await next.click();
+  const eventLoot = main.getByRole('button', { name: 'Event loot', exact: true });
+  await expect(main.getByRole('button', { name: 'Scroll Explore preset left' })).toBeEnabled();
+  await eventLoot.click();
+  await expect(eventLoot).toBeInViewport({ ratio: 0.99 });
   await main.getByRole('combobox', { name: 'Event', exact: true }).selectOption('great_winter_hunt');
   for (const [name, id, match] of [
     ['Location', '5003', 'Tournament Hall (pre-GGG)'],
@@ -1089,7 +1138,12 @@ test('open and share equipment SQL with verified gear, without running it or rel
   await expect(main.getByRole('combobox', { name: 'Through', exact: true })).toHaveValue('2020-02');
   await expect(main.getByRole('combobox', { name: 'Trap A', exact: true })).toHaveValue(/Test trap/);
   await expect(main.getByRole('combobox', { name: 'Loot item (optional)' })).toHaveValue('Enerchi');
-  expect(choices.length).toBe(before);
+  expect(
+    choices
+      .slice(before)
+      .map((url) => url.split('?')[0])
+      .sort(),
+  ).toEqual(['bases', 'traps']);
   expect([names, counts]).toEqual([2, 2]);
   for (const bad of [shared.replace('trap=7', 'trap=9999'), shared.replace('item=2092', 'item=9999')]) {
     await page.goto(bad);

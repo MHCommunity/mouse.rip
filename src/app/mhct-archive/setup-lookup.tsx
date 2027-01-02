@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
-import { ItemPicker } from '@/components/item-picker';
+import { ArchivePicker } from './archive-picker';
 import { LoadFailed } from '@/components/load-failed';
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
@@ -36,9 +36,9 @@ export function validLookup(archive: HuntArchive, query: LookupSelection, indexe
 
 export function SetupLookup({ view, archive, indexes, active, initial, loaded, onSql }: Props) {
   const item = view === 'looter';
-  const { options, retry } = useSetupChoices(archive.snapshot_id, active, false, loaded?.options);
   const [value, setValue] = useState(String(initial?.target ?? ''));
   const [query, setQuery] = useState(initial);
+  const { options, retry } = useSetupChoices(archive.snapshot_id, active && !!query, false, loaded?.options);
   const [fetched, setRows] = useState<LookupRow[] | 'failed'>();
   const [attempt, repeat] = useState(0);
   const choices = item ? indexes.item : indexes.mouse.filter((o) => o.value !== 'all');
@@ -66,15 +66,15 @@ export function SetupLookup({ view, archive, indexes, active, initial, loaded, o
   }
   if (!item && !archive.encounters) return <p role="alert">Choose a snapshot with encounter counts.</p>;
   if (options === 'failed') return <LoadFailed retry={retry}>Couldn’t load setup names.</LoadFailed>;
-  if (!options) return <p role="status">Loading setup names…</p>;
+  if (query && !options) return <p role="status">Loading setup names…</p>;
   const filters = [
     { key: 'location', label: 'Location', options: indexes.location },
-    { key: 'cheese', label: 'Cheese', options: options.cheese },
+    { key: 'cheese', label: 'Cheese', options: options?.cheese ?? [] },
   ] as const;
   return (
     <div className="space-y-4">
       <div className="grid gap-3 md:grid-cols-3">
-        <ItemPicker
+        <ArchivePicker
           required
           label={item ? 'Loot item' : 'Mouse'}
           options={choices}
@@ -88,7 +88,7 @@ export function SetupLookup({ view, archive, indexes, active, initial, loaded, o
           valid &&
           Array.isArray(rows) &&
           filters.map((f) => (
-            <ItemPicker
+            <ArchivePicker
               key={f.key}
               label={f.label}
               clearable
@@ -103,7 +103,7 @@ export function SetupLookup({ view, archive, indexes, active, initial, loaded, o
         <Button disabled={!value} onClick={() => setQuery({ view, target: Number(value) })}>
           {item ? 'Find loot' : 'Show attraction'}
         </Button>
-      ) : !valid ? (
+      ) : !valid || !options ? (
         <p role="alert">
           Unavailable in this snapshot.{' '}
           <button
@@ -301,7 +301,8 @@ function Results({ archive, active, rows, query, change, names, onSql }: Results
                   </div>
                   {item ? (
                     <div>
-                      {count.format(r.secondary)} total, {qty.format(r.secondary / base(r))} per {per ?? 'catch'}
+                      {count.format(r.secondary)} {r.secondary === 1 ? 'item' : 'items'},{' '}
+                      {qty.format(r.secondary / base(r))} per {per ?? 'catch'}
                       <p className="text-xs text-(--muted)">
                         {r.first} to {r.last}
                       </p>
@@ -312,7 +313,7 @@ function Results({ archive, active, rows, query, change, names, onSql }: Results
                           period: { start: 0, end: archive.coverage.months.length - 1 },
                         })}
                       >
-                        Monthly drops per catch
+                        {per === 'hunt' ? 'Monthly drop rate per catch' : 'Monthly drop rate'}
                       </a>
                     </div>
                   ) : (

@@ -1,6 +1,7 @@
 import { SectionHeading } from '@/components/section-heading';
 import { HEADLINE_PANEL } from '@/components/panel';
 import { PageLink } from '@/components/page-link';
+import { sqlHash } from '@/lib/archive-sql';
 import { archiveEndpoint, type HuntArchive } from '@/lib/hunt-archive';
 
 const labels = {
@@ -29,6 +30,9 @@ export function Downloads({ archive }: { archive: HuntArchive }) {
       <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
         <PageLink href={ids.url}>MHCT IDs and names ({format.format(ids.bytes)} bytes)</PageLink>
         <PageLink href={archiveEndpoint + '?snapshot=' + snapshot_id}>Manifest and SHA-256 checksums</PageLink>
+        <a className="source-link" href={sqlHash()}>
+          Query sample or local hunts
+        </a>
       </div>
       <details className="text-sm">
         <summary className="cursor-pointer py-2 font-semibold">File details</summary>

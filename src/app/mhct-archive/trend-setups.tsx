@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import { ItemPicker, type PickerOption } from '@/components/item-picker';
+import { ArchivePicker, type ArchiveOption } from './archive-picker';
 import { checkboxClasses } from '@/components/ui/checkbox-classes';
 import { archiveChoices, charmToken, type MouseSetup } from '@/lib/archive-trend';
 
-export type SetupOptions = { cheese: PickerOption[]; stages: PickerOption[]; charms?: PickerOption[] };
+export type SetupOptions = { cheese: ArchiveOption[]; stages: ArchiveOption[]; charms?: ArchiveOption[] };
 export type Draft = { cheese?: number; stages: number[]; charm?: MouseSetup['charm'] };
 
 const charmOptions = [
@@ -43,7 +43,7 @@ export function useSetupChoices(snapshot: string, enabled: boolean, allMice: boo
       });
     return () => controller.abort();
   }, [snapshot, enabled, options]);
-  const [charms, setCharms] = useState<PickerOption[] | 'failed'>();
+  const [charms, setCharms] = useState<ArchiveOption[] | 'failed'>();
   useEffect(() => {
     if (!allMice || charms) return;
     const controller = new AbortController();
@@ -73,7 +73,7 @@ export function useSetupChoices(snapshot: string, enabled: boolean, allMice: boo
   };
 }
 
-const nameOf = (options: PickerOption[], id: number) => options.find((o) => o.value === String(id))?.name;
+const nameOf = (options: ArchiveOption[], id: number) => options.find((o) => o.value === String(id))?.name;
 
 export function selectedSetup(options: SetupOptions, draft: Draft) {
   if (
@@ -112,14 +112,14 @@ export function SetupFields({
             <fieldset key={i} className="min-w-0 space-y-3 rounded-xl bg-(--soft) p-4">
               <legend className="font-medium">{i ? 'Comparison setup' : 'Selected setup'}</legend>
               <div className="grid gap-3 sm:grid-cols-2">
-                <ItemPicker
+                <ArchivePicker
                   required
                   label="Cheese"
                   value={String(draft.cheese ?? '')}
                   options={options.cheese}
                   onChange={(v) => update({ ...draft, cheese: Number(v) })}
                 />
-                <ItemPicker
+                <ArchivePicker
                   required
                   label="Add stage"
                   value=""
@@ -128,7 +128,7 @@ export function SetupFields({
                   onChange={(v) => update({ ...draft, stages: [...draft.stages, Number(v)].sort((a, b) => a - b) })}
                 />
                 {options.charms && (
-                  <ItemPicker
+                  <ArchivePicker
                     required
                     label="Charm"
                     options={options.charms}

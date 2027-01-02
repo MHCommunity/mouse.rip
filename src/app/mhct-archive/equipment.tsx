@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { ItemPicker } from '@/components/item-picker';
+import { ArchivePicker } from './archive-picker';
 import { LoadFailed } from '@/components/load-failed';
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
 import { loadEquipmentIndex, loadEquipment, validEquipment, type EquipmentIndex } from '@/lib/archive-equipment';
 import { clearExploreLink, equipmentHash, type EquipmentDraft, type EquipmentSelection } from '@/lib/archive-link';
+import { archiveChoices, namedChoices, type ArchiveMapping } from '@/lib/archive-trend';
 import { MIN_SAMPLE } from '@/lib/attraction';
 import { exportArchiveRows, type HuntArchive } from '@/lib/hunt-archive';
 import type { Choices } from './explore';
@@ -43,17 +44,27 @@ export function Equipment(props: Props) {
   return <EquipmentForm {...props} index={index} />;
 }
 
-function options(rows: EquipmentIndex['traps'], kind: string) {
+function useEquipmentOptions(rows: EquipmentIndex['traps'], kind: 'trap' | 'base', snapshot: string, active: boolean) {
+  const [mappings, setMappings] = useState<Map<number, ArchiveMapping>>();
+  useEffect(() => {
+    if (!active || mappings) return;
+    const controller = new AbortController();
+    archiveChoices(kind === 'trap' ? 'traps' : 'bases', snapshot, controller.signal)
+      .then((choices) => {
+        if (controller.signal.aborted) return;
+        const matches = new Map<number, ArchiveMapping>();
+        for (const { value, mapping } of choices) if (mapping) matches.set(Number(value), mapping);
+        setMappings(matches);
+      })
+      // Equipment names still work when an older snapshot has no game mappings.
+      .catch(() => {});
+    return () => controller.abort();
+  }, [active, kind, snapshot, mappings]);
+
   return [
     { value: 'any', name: 'All ' + kind + 's' },
     { value: 'unknown', name: 'Unknown ' + kind },
-    ...rows
-      .map(({ id, name }) => ({
-        value: String(id),
-        name: (name || 'Unnamed ' + kind) + ' (MHCT ' + id + ')',
-        aliases: String(id),
-      }))
-      .sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true })),
+    ...namedChoices(new Map(rows.map(({ id, name }) => [id, name?.trim() || 'Unknown'])), mappings),
   ];
 }
 const gear = (value: string) => (value === 'unknown' || value === 'any' ? value : Number(value));
@@ -114,29 +125,29 @@ function EquipmentForm({ archive, index, initial, indexes, active, onSql }: Prop
       compareBase: base(values.compareBase),
     });
   }
-  const traps = options(index.traps, 'trap'),
-    bases = options(index.bases, 'base');
+  const traps = useEquipmentOptions(index.traps, 'trap', archive.snapshot_id, active);
+  const bases = useEquipmentOptions(index.bases, 'base', archive.snapshot_id, active);
   if (index.gift_base_id !== null) bases.splice(1, 0, { value: 'except-gift', name: 'All except Gift of the Day' });
   const same = values.trap === values.compareTrap && values.base === values.compareBase;
   const reversed = values.from > values.through;
   return (
     <>
       <div className="grid gap-3 md:grid-cols-3">
-        <ItemPicker
+        <ArchivePicker
           required
           label="Mouse"
           options={indexes.mouse.filter((x) => x.value !== 'all')}
           value={values.mouse}
           onChange={(v) => change('mouse', v)}
         />
-        <ItemPicker
+        <ArchivePicker
           required
           label="Location"
           options={indexes.location}
           value={values.location}
           onChange={(v) => change('location', v)}
         />
-        <ItemPicker
+        <ArchivePicker
           clearable
           label="Loot item (optional)"
           options={indexes.item}
@@ -165,14 +176,14 @@ function EquipmentForm({ archive, index, initial, indexes, active, onSql }: Prop
           return (
             <fieldset key={label} className="min-w-0 space-y-3 rounded-lg border p-3">
               <legend className="px-1 text-sm font-semibold">Setup {label}</legend>
-              <ItemPicker
+              <ArchivePicker
                 required
                 label={'Trap ' + label}
                 options={traps}
                 value={values[t]}
                 onChange={(v) => change(t, v)}
               />
-              <ItemPicker
+              <ArchivePicker
                 required
                 label={'Base ' + label}
                 options={bases}

@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { ItemPicker, type PickerOption } from '@/components/item-picker';
+import { ArchivePicker, type ArchiveOption } from './archive-picker';
 import { LoadFailed } from '@/components/load-failed';
 import { HEADLINE_PANEL } from '@/components/panel';
 import { DirectoryFilters } from '@/components/field-guide/directory-filters';
+import { ScrollFilters } from '@/components/field-guide/filter-row';
 import { archiveEvents } from '@/lib/archive-events';
 import type { EquipmentIndex } from '@/lib/archive-equipment';
 import { Equipment } from './equipment';
@@ -28,7 +29,7 @@ import { TrendResults } from './trend-results';
 
 const labels = { mouse: 'Mouse', location: 'Location', item: 'Loot item' };
 type Field = keyof typeof labels;
-export type Choices = Record<Field, PickerOption[]>;
+export type Choices = Record<Field, ArchiveOption[]>;
 const fields = Object.keys(labels) as Field[];
 
 export async function loadChoices(snapshot: string, signal: AbortSignal): Promise<Choices> {
@@ -72,10 +73,13 @@ export function Explore({
   initialLookup?: LookupSelection;
   loadedLookup?: { options: SetupOptions; rows: LookupRow[] };
 }) {
-  const [preset, setPreset] = useState<string>(
-    initialLookup?.view ??
-      (initialEquipment ? 'equipment' : initialEvent ? 'events' : initialPlaces ? 'locations' : 'drops'),
-  );
+  const [preset, setPreset] = useState<string>(() => {
+    if (initialLookup) return initialLookup.view;
+    if (initialEquipment) return 'equipment';
+    if (initialEvent) return 'events';
+    if (initialPlaces) return 'locations';
+    return initial ? 'drops' : 'looter';
+  });
   const chosen =
     initial?.query ?? initialPlaces ?? initialEquipment ?? (initialEvent && { ...initialEvent, mouse: undefined });
   const events = archive.daily_loot ? archiveEvents(archive) : [];
@@ -120,23 +124,26 @@ export function Explore({
           </p>
         ) : (
           <>
-            <DirectoryFilters
-              label="Explore preset"
-              value={preset}
-              options={[
-                { value: 'drops', label: 'Item drops over time' },
-                { value: 'locations', label: 'Mouse loot by location' },
-                ...(archive.equipment ? [{ value: 'equipment', label: 'Compare equipment' }] : []),
-                ...(events.length ? [{ value: 'events', label: 'Historical event loot' }] : []),
-                { value: 'looter', label: 'All-time looter' },
-                ...(archive.encounters ? [{ value: 'attraction', label: 'Attraction by cheese' }] : []),
-              ]}
-              onChange={(value) => {
-                if (!value || value === preset) return;
-                clearExploreLink();
-                setPreset(value);
-              }}
-            />
+            <ScrollFilters value>
+              <DirectoryFilters
+                label="Explore preset"
+                className="min-w-full gap-x-2!"
+                value={preset}
+                options={[
+                  { value: 'looter', label: 'All-time looter' },
+                  ...(archive.encounters ? [{ value: 'attraction', label: 'Attraction by cheese' }] : []),
+                  { value: 'locations', label: 'Mouse loot' },
+                  ...(events.length ? [{ value: 'events', label: 'Event loot' }] : []),
+                  ...(archive.equipment ? [{ value: 'equipment', label: 'Compare equipment' }] : []),
+                  { value: 'drops', label: 'Drop rate chart' },
+                ]}
+                onChange={(value) => {
+                  if (!value || value === preset) return;
+                  clearExploreLink();
+                  setPreset(value);
+                }}
+              />
+            </ScrollFilters>
             <div className="space-y-4" hidden={preset !== 'drops'}>
               <TrendForm
                 onSql={onSql}
@@ -217,6 +224,7 @@ function TrendForm({ onSql, archive, indexes, initial, active }: ExploreProps & 
   const [request, setRequest] = useState<{ query: LootSelection; compareSetup?: MouseSetup } | undefined>(initial);
   const [result, setResult] = useState<LootMonth[][] | 'failed'>();
   const [periods, setPeriods] = useState(initial);
+  const [editing, setEditing] = useState(false);
   useEffect(() => {
     if (!request || !ready) return;
     const controller = new AbortController();
@@ -245,6 +253,7 @@ function TrendForm({ onSql, archive, indexes, initial, active }: ExploreProps & 
     setDrafts(next);
   }
   function run() {
+    setEditing(false);
     setResult(undefined);
     setRequest({
       query: {
@@ -256,55 +265,73 @@ function TrendForm({ onSql, archive, indexes, initial, active }: ExploreProps & 
       compareSetup: second?.setup,
     });
   }
+  const showingChart = Array.isArray(result);
+  const name = (field: Field) => indexes[field].find((o) => o.value === values[field])?.name;
   return (
     <>
-      {!allMice && <p className="text-sm text-(--muted)">Choose All mice to compare charms.</p>}
-      <div className="grid gap-3 md:grid-cols-3">
-        {fields.map((field) => (
-          <ItemPicker
-            key={field}
-            label={labels[field]}
-            placeholder="Name or MHCT ID"
-            options={indexes[field]}
-            value={values[field]}
-            onChange={(value) => {
-              clear();
-              setPeriods(undefined);
-              if (field === 'mouse' && value === 'all' && !exact) setDrafts([{ stages: [] }]);
-              if (field === 'mouse' && allMice && value !== 'all')
-                setDrafts(drafts.map(({ cheese, stages }) => ({ cheese, stages })));
-              setValues({ ...values, [field]: value });
-            }}
-            required
-          />
-        ))}
-      </div>
-      {!allMice && (
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            className={checkboxClasses}
-            type="checkbox"
-            checked={exact}
-            onChange={(e) => changeSetups(e.target.checked ? [{ stages: [] }] : [])}
-          />
-          Filter by cheese and stage
-        </label>
+      {showingChart && (
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <strong className="wrap-anywhere">
+            {name('item')} at {name('location')} ({name('mouse')})
+          </strong>
+          <button className="tap-area text-sm source-link" aria-expanded={editing} onClick={() => setEditing(!editing)}>
+            {editing ? 'Hide filters' : 'Edit filters'}
+          </button>
+        </div>
       )}
-      {exact &&
-        (options === 'failed' ? (
-          <LoadFailed retry={retry}>Couldn’t load setups.</LoadFailed>
-        ) : !options ? (
-          <p role="status">Loading setups…</p>
-        ) : request && !ready ? (
-          <p role="alert">
-            This snapshot has no matching cheese, stage, or charm.{' '}
-            <button className="source-link" onClick={() => changeSetups(allMice ? [{ stages: [] }] : [])}>
-              Reset setup
-            </button>
+      <div className="space-y-4" hidden={showingChart && !editing}>
+        {!values.mouse && (
+          <p className="text-sm text-(--muted)">
+            Choose a combination below or open Monthly drop rate from All-time looter or Mouse loot.
           </p>
-        ) : (
-          <SetupFields options={options} drafts={drafts} onChange={changeSetups} />
-        ))}
+        )}
+        <div className="grid gap-3 md:grid-cols-3">
+          {fields.map((field) => (
+            <ArchivePicker
+              key={field}
+              label={labels[field]}
+              placeholder={field === 'mouse' ? 'Choose a mouse or All mice' : undefined}
+              options={indexes[field]}
+              value={values[field]}
+              onChange={(value) => {
+                clear();
+                setPeriods(undefined);
+                if (field === 'mouse' && value === 'all' && !exact) setDrafts([{ stages: [] }]);
+                if (field === 'mouse' && allMice && value !== 'all')
+                  setDrafts(drafts.map(({ cheese, stages }) => ({ cheese, stages })));
+                setValues({ ...values, [field]: value });
+              }}
+              required
+            />
+          ))}
+        </div>
+        {!allMice && (
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              className={checkboxClasses}
+              type="checkbox"
+              checked={exact}
+              onChange={(e) => changeSetups(e.target.checked ? [{ stages: [] }] : [])}
+            />
+            Filter by cheese and stage
+          </label>
+        )}
+        {exact &&
+          (options === 'failed' ? (
+            <LoadFailed retry={retry}>Couldn’t load setups.</LoadFailed>
+          ) : !options ? (
+            <p role="status">Loading setups…</p>
+          ) : request && !ready ? (
+            <p role="alert">
+              This snapshot has no matching cheese, stage, or charm.{' '}
+              <button className="source-link" onClick={() => changeSetups(allMice ? [{ stages: [] }] : [])}>
+                Reset setup
+              </button>
+            </p>
+          ) : (
+            <SetupFields options={options} drafts={drafts} onChange={changeSetups} />
+          ))}
+      </div>
       {!request ? (
         <Button disabled={!ready || fields.some((field) => !values[field])} onClick={run}>
           Show trend

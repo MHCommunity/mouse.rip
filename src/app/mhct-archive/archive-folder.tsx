@@ -55,7 +55,8 @@ export function ArchiveFolder({
       }
     }
   }
-  const controls = (
+  if (archive?.remote && !status && !error) return null;
+  return (
     <div className="space-y-2 text-sm">
       {archive && !archive.remote && (
         <>
@@ -140,13 +141,6 @@ export function ArchiveFolder({
         </p>
       )}
     </div>
-  );
-  if (status || error || (pinned && !archive) || (archive && !archive.remote)) return controls;
-  return (
-    <details className="text-sm">
-      <summary className="cursor-pointer font-medium text-(--link)">Data source</summary>
-      <div className="mt-2">{controls}</div>
-    </details>
   );
 }
 

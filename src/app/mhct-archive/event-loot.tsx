@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ItemPicker } from '@/components/item-picker';
+import { ArchivePicker } from './archive-picker';
 import { LoadFailed } from '@/components/load-failed';
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
@@ -79,10 +79,9 @@ export function EventLoot({ archive, events, indexes, initial, active, onSql }: 
           </NativeSelect>
         </label>
         {(['location', 'item'] as const).map((field) => (
-          <ItemPicker
+          <ArchivePicker
             key={field}
             label={field === 'location' ? 'Location' : 'Loot item'}
-            placeholder="Name or MHCT ID"
             options={indexes[field]}
             value={values[field]}
             onChange={(value) => change(field, value)}
