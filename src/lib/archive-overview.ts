@@ -44,6 +44,27 @@ const overview = z.object({
   rarest_loot: z.array(entity),
   lowest_drop_rate: dropRates,
   regular_drop_rate: dropRates,
+  likely_mouse_drops: z
+    .array(
+      entity
+        .extend({
+          mouse_id: count,
+          location_id: count,
+          mouse_name: z.string().nullable(),
+          location_name: z.string().nullable(),
+          catches: positive,
+          months: positive.min(5),
+          covered: positive,
+        })
+        .refine(
+          (row) =>
+            row.months <= row.count &&
+            row.count <= row.covered &&
+            row.covered <= row.catches &&
+            row.covered >= 0.9 * row.catches,
+        ),
+    )
+    .optional(),
   most_encountered: mice,
   fewest_catches: mice,
   lowest_catch_rate: mice,

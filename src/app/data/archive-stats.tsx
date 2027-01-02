@@ -1,9 +1,8 @@
-import { checkboxClasses } from '@/components/ui/checkbox-classes';
 import { useEffect, useState } from 'react';
 import { SectionHeading } from '@/components/section-heading';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Input } from '@/components/ui/input';
-import { lookupHash } from '@/lib/archive-link';
+import { locationsHash, lookupHash } from '@/lib/archive-link';
 import { archiveStats, type Stats } from '@/lib/archive-overview';
 import { readSnapshotFile, type HuntArchive } from '@/lib/hunt-archive';
 import { Timeline } from './history-chart';
@@ -165,54 +164,103 @@ function Activity({ stats }: { stats: Stats }) {
 const dropPercent = new Intl.NumberFormat('en-US', { style: 'percent', maximumSignificantDigits: 4 });
 
 function DropRates({ stats, archive }: { stats: Stats; archive: HuntArchive }) {
-  const [exclude, setExclude] = useState(true);
-  const filtered = exclude && stats.regular_drop_rate !== undefined;
-  const rows = (filtered ? stats.regular_drop_rate : stats.lowest_drop_rate) ?? [];
+  const [mode, setMode] = useState(stats.likely_mouse_drops ? 'mouse' : stats.regular_drop_rate ? 'regular' : 'all');
+  const rows =
+    (mode === 'mouse'
+      ? stats.likely_mouse_drops
+      : mode === 'regular'
+        ? stats.regular_drop_rate
+        : stats.lowest_drop_rate) ?? [];
   return (
     <section aria-labelledby="lowest-drop-rates" className="space-y-2 pb-3">
-      <h3 id="lowest-drop-rates" className="font-semibold text-(--heading)">
-        Lowest observed drop rates
-      </h3>
-      {stats.regular_drop_rate && (
-        <label className="flex items-center gap-2">
-          <input
-            className={checkboxClasses}
-            type="checkbox"
-            checked={exclude}
-            onChange={(e) => setExclude(e.target.checked)}
-          />
-          Exclude event loot and items capped at one
-        </label>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 id="lowest-drop-rates" className="font-semibold text-(--heading)">
+          Lowest observed drop rates
+        </h3>
+        {(stats.regular_drop_rate || stats.likely_mouse_drops) && (
+          <NativeSelect aria-label="Drop rate ranking" value={mode} onChange={(e) => setMode(e.target.value)}>
+            {stats.likely_mouse_drops && <option value="mouse">Likely mouse drops</option>}
+            {stats.regular_drop_rate && <option value="regular">Filtered loot by item</option>}
+            <option value="all">All loot by item</option>
+          </NativeSelect>
+        )}
+      </div>
+      {mode === 'mouse' ? (
+        <>
+          <p className="text-(--muted)">
+            Each row counts catches of one mouse in one location. The archive records what dropped, but can’t confirm
+            the cause. Small samples can change the order.
+          </p>
+          <details className="text-(--muted)">
+            <summary className="cursor-pointer text-(--link)">How we identify likely mouse drops</summary>
+            <p className="mt-2">
+              We start with filtered loot and skip Dragon Nest materials such as Kalor’ignis Rib. The item must appear
+              with this mouse here in at least five months, across multiple bases and charm choices. The pair must
+              account for at least 10% of the item’s filtered drops.
+            </p>
+            <p className="mt-2">
+              Stage combinations with a drop must cover at least 90% of the pair’s catches. We include every catch in
+              the rate, including catches without loot. These rules can miss new or very rare drops and can still
+              include bonuses.
+            </p>
+            <p className="mt-2">
+              Filtered loot excludes event mice and areas, known event items, items without a catalog match, items
+              capped at one and items with at least half their drops from event mice or areas.
+            </p>
+          </details>
+        </>
+      ) : (
+        <>
+          {mode === 'regular' && (
+            <p className="text-(--muted)">
+              We skip event mice and locations, known event items, items without a catalog match and items with an
+              inventory limit of one. We also skip items with at least half their drops from event mice or locations.
+            </p>
+          )}
+          <p className="text-(--muted)">
+            For each item, we count every catch of a mouse at a location where that mouse dropped the item at least
+            once. Some drops depend on equipment or timing. Item links open all recorded setups.
+          </p>
+        </>
       )}
-      {filtered && (
-        <p className="text-(--muted)">
-          We skip event mice and locations, known event items, items without a catalog match and items with an inventory
-          limit of one. We also skip items with at least half their drops from event mice or locations. Some seasonal
-          items may still appear.
-        </p>
-      )}
-      <p className="text-(--muted)">
-        For each item, we count every catch of a mouse at a location where that mouse dropped the item at least once.
-        Some drops depend on equipment or timing. Item links open all recorded setups.
-      </p>
       {rows.length === 0 ? (
         <p role="status">No drops match this filter.</p>
       ) : (
         <ol className="divide-y divide-(--line) rounded-xl border border-(--line) px-3 sm:px-4">
           {rows.map((row) => (
             <li
-              key={row.id}
+              key={'mouse_id' in row ? [row.mouse_id, row.location_id, row.id].join('/') : row.id}
               className="grid grid-cols-[1fr_auto] items-baseline gap-x-2 gap-y-1 py-3 tabular-nums sm:grid-cols-[1fr_1fr_auto]"
             >
-              <a
-                className="source-link font-medium wrap-anywhere"
-                href={lookupHash(archive, { view: 'looter', target: row.id, per: 'catch' })}
-              >
-                {row.name ?? 'MHCT #' + row.id}
-              </a>
+              <div className="min-w-0 wrap-anywhere">
+                <a
+                  className="source-link font-medium"
+                  href={
+                    'mouse_id' in row
+                      ? locationsHash(archive, { mouse: row.mouse_id, location: row.location_id, item: row.id })
+                      : lookupHash(archive, { view: 'looter', target: row.id, per: 'catch' })
+                  }
+                >
+                  {row.name ?? 'MHCT #' + row.id}
+                  {'mouse_id' in row && (
+                    <span className="sr-only">
+                      {' '}
+                      from {row.mouse_name ?? 'MHCT #' + row.mouse_id} at{' '}
+                      {row.location_name ?? 'MHCT #' + row.location_id}
+                    </span>
+                  )}
+                </a>
+                {'mouse_id' in row && (
+                  <p className="text-(--muted)">
+                    {row.mouse_name ?? 'MHCT #' + row.mouse_id} · {row.location_name ?? 'MHCT #' + row.location_id}
+                  </p>
+                )}
+              </div>
               <span className="col-span-2 row-start-2 text-(--muted) sm:col-span-1 sm:col-start-2 sm:row-start-1">
-                {number(row.count)} of {number(row.catches)} catches · {number(row.sources)}{' '}
-                {row.sources === 1 ? 'pair' : 'pairs'}
+                {number(row.count)} of {number(row.catches)} catches ·{' '}
+                {'mouse_id' in row
+                  ? number(row.months) + ' months with drops'
+                  : number(row.sources) + (row.sources === 1 ? ' pair' : ' pairs')}
               </span>
               <div className="text-right">
                 <strong>{dropPercent.format(row.count / row.catches)}</strong>

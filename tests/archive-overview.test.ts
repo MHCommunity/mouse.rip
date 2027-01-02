@@ -58,3 +58,14 @@ test('allow older overviews and reject impossible item drop denominators', () =>
     expect(() => archiveStats({ ...stats, regular_drop_rate: [invalid] }, manifest)).toThrow();
   }
 });
+
+test('accept older rankings and check the stage coverage of mouse drops', () => {
+  const { archive, stats } = overviewFixture();
+  const manifest = readArchive(archive);
+  expect(archiveStats({ ...stats, likely_mouse_drops: undefined }, manifest).likely_mouse_drops).toBeUndefined();
+  for (const fields of [{ months: 4 }, { months: 6 }, { covered: 17999 }, { covered: 20001 }]) {
+    expect(() =>
+      archiveStats({ ...stats, likely_mouse_drops: [{ ...stats.likely_mouse_drops[0], ...fields }] }, manifest),
+    ).toThrow();
+  }
+});
