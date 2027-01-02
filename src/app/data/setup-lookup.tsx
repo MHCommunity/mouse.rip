@@ -3,14 +3,14 @@ import { ItemPicker } from '@/components/item-picker';
 import { LoadFailed } from '@/components/load-failed';
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
-import { clearExploreLink, lookupHash, trendHash, type LookupSelection } from '@/lib/archive-link';
+import { clearExploreLink, lookupHash, trendHash, type LookupDraft, type LookupSelection } from '@/lib/archive-link';
 import { setupSql } from '@/lib/archive-setup-sql';
 import { lookup, type LookupRow } from '@/lib/archive-lookup';
 import { MIN_SAMPLE } from '@/lib/attraction';
 import { exportArchiveRows, type HuntArchive } from '@/lib/hunt-archive';
 import type { Choices } from './explore';
 import { formatRate } from './month-format';
-import { useSetupChoices } from './trend-setups';
+import { useSetupChoices, type SetupOptions } from './trend-setups';
 
 const count = new Intl.NumberFormat('en-US');
 const qty = new Intl.NumberFormat('en-US', { maximumSignificantDigits: 4 });
@@ -21,28 +21,35 @@ type Props = {
   indexes: Choices;
   active: boolean;
   initial?: LookupSelection;
+  loaded?: { options: SetupOptions; rows: LookupRow[] };
+  onSql: (draft: LookupDraft) => void;
 };
 
-export function SetupLookup({ view, archive, indexes, active, initial }: Props) {
+export function validLookup(archive: HuntArchive, query: LookupSelection, indexes: Choices, options: SetupOptions) {
+  const choices = query.view === 'looter' ? indexes.item : indexes.mouse;
+  return (
+    choices.some((o) => o.value === String(query.target)) &&
+    (query.location === undefined || indexes.location.some((o) => o.value === String(query.location))) &&
+    (query.cheese === undefined || options.cheese.some((o) => o.value === String(query.cheese))) &&
+    ((query.view === 'looter' && query.per !== 'hunt') || !!archive.encounters)
+  );
+}
+
+export function SetupLookup({ view, archive, indexes, active, initial, loaded, onSql }: Props) {
   const item = view === 'looter';
-  const { options, retry } = useSetupChoices(archive.snapshot_id, active, false);
+  const { options, retry } = useSetupChoices(archive.snapshot_id, active, false, loaded?.options);
   const [value, setValue] = useState(String(initial?.target ?? ''));
   const [query, setQuery] = useState(initial);
-  const [rows, setRows] = useState<LookupRow[] | 'failed'>();
+  const [fetched, setRows] = useState<LookupRow[] | 'failed'>();
   const [attempt, repeat] = useState(0);
   const choices = item ? indexes.item : indexes.mouse.filter((o) => o.value !== 'all');
   const target = query?.target;
-  const valid = !!(
-    options &&
-    options !== 'failed' &&
-    query &&
-    choices.some((o) => o.value === String(target)) &&
-    (query.location === undefined || indexes.location.some((o) => o.value === String(query.location))) &&
-    (query.cheese === undefined || options.cheese.some((o) => o.value === String(query.cheese))) &&
-    (query.per !== 'hunt' || archive.encounters)
-  );
+  const initialRows = initial?.target === target ? loaded?.rows : undefined;
+  const rows = initialRows ?? fetched;
+  const valid = !!(options && options !== 'failed' && query && validLookup(archive, query, indexes, options));
   useEffect(() => {
     if (target === undefined || !valid) return;
+    if (initialRows) return;
     const controller = new AbortController();
     lookup(archive, view, target, controller.signal)
       .then((result) => {
@@ -52,7 +59,7 @@ export function SetupLookup({ view, archive, indexes, active, initial }: Props) 
         if (!controller.signal.aborted) setRows('failed');
       });
     return () => controller.abort();
-  }, [target, valid, view, archive, attempt]);
+  }, [target, valid, view, archive, attempt, initialRows]);
   function clear() {
     setQuery(undefined);
     setRows(undefined);
@@ -135,6 +142,7 @@ export function SetupLookup({ view, archive, indexes, active, initial }: Props) 
         </div>
       ) : (
         <Results
+          onSql={onSql}
           archive={archive}
           active={active}
           rows={rows}
@@ -147,14 +155,14 @@ export function SetupLookup({ view, archive, indexes, active, initial }: Props) 
   );
 }
 
-type ResultsProps = Pick<Props, 'archive' | 'active'> & {
+type ResultsProps = Pick<Props, 'archive' | 'active' | 'onSql'> & {
   rows: LookupRow[];
   query: LookupSelection;
   change: (q: LookupSelection) => void;
   names: Record<'locations' | 'cheese' | 'stages', Choices['item']>;
 };
 
-function Results({ archive, active, rows, query, change, names }: ResultsProps) {
+function Results({ archive, active, rows, query, change, names, onSql }: ResultsProps) {
   const { view, target, location, cheese, per } = query;
   const item = view === 'looter';
   const { query: sql, definition } = setupSql(archive, query);
@@ -272,6 +280,12 @@ function Results({ archive, active, rows, query, change, names }: ResultsProps) 
               >
                 DuckDB SQL
               </a>
+              <Button
+                variant="outline"
+                onClick={() => onSql({ lookup: { ...query, page: page === 1 ? undefined : page }, rows })}
+              >
+                Open in SQL editor
+              </Button>
             </div>
           </div>
           <ul className="divide-y divide-(--line)" aria-label="Recorded setups">

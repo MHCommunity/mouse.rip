@@ -1,3 +1,4 @@
+import { setupColumns, type SetupData } from './archive-setup-data';
 import { rangeReader } from './archive-ranges';
 import * as duckdb from '@duckdb/duckdb-wasm/blocking';
 import type { LocalFile } from './archive-folder';
@@ -6,7 +7,7 @@ import sample from '../data/archive-sample.json';
 import { archiveViews, attractionView } from './archive-views';
 import { previewLimit, selectQuery, type Preview, type SqlReply } from './archive-sql';
 
-async function database(files?: LocalFile[]) {
+async function database(files?: LocalFile[], setup?: SetupData) {
   const response = await fetch('/archive-sql/duckdb-eh.wasm.gz', { redirect: 'manual' });
   if (!response.ok || !response.body) throw new Error('Engine unavailable');
   const bytes = await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
@@ -63,7 +64,7 @@ async function database(files?: LocalFile[]) {
         : columns.map(([column, type]) => 'NULL::' + type + ' AS ' + column).join(',') + ' WHERE false';
       conn.query(`CREATE VIEW ${name} AS SELECT ${source}`);
     }
-  } else {
+  } else if (!setup) {
     for (const [table, encoded] of Object.entries(sample)) {
       db.registerFileBuffer(
         table + '.parquet',
@@ -72,15 +73,23 @@ async function database(files?: LocalFile[]) {
       conn.query(`CREATE TABLE ${table} AS SELECT * FROM read_parquet('${table}.parquet')`);
     }
   }
-  conn.query(archiveViews + attractionView);
+  if (files || !setup) conn.query(archiveViews + attractionView);
+  if (setup) {
+    const columns = setupColumns(setup.loot).map((column) => column.join(' '));
+    conn.query('CREATE TEMP TABLE setup_counts (' + columns.join(', ') + ')');
+    if (setup.csv) {
+      db.registerFileText('setups.csv', setup.csv);
+      conn.query("COPY setup_counts FROM 'setups.csv' (FORMAT CSV, HEADER false, DELIMITER ',')");
+    }
+  }
   conn.query(`SET autoinstall_known_extensions=false; SET autoload_known_extensions=false;
  SET allowed_paths=[${allowed.join(',')}]; SET enable_external_access=false; SET lock_configuration=true;`);
   return { db, conn };
 }
 
-async function execute(text: string, files?: LocalFile[]): Promise<Preview> {
+async function execute(text: string, files?: LocalFile[], setup?: SetupData): Promise<Preview> {
   const query = selectQuery(text);
-  const { db, conn } = await database(files);
+  const { db, conn } = await database(files, setup);
   // Materialize once so downloads match the preview even for nondeterministic expressions.
   conn.query(`CREATE TEMP TABLE limited_rows AS SELECT * FROM (\n${query}\n) LIMIT ${previewLimit + 1}`);
   const schema = conn.query('SELECT COLUMNS(*)::VARCHAR FROM limited_rows LIMIT 0').schema;
@@ -104,10 +113,10 @@ async function execute(text: string, files?: LocalFile[]): Promise<Preview> {
   return { columns, rows, truncated, parquet };
 }
 
-self.onmessage = async ({ data }: { data: { sql: string; files?: LocalFile[] } }) => {
+self.onmessage = async ({ data }: { data: { sql: string; files?: LocalFile[]; setup?: SetupData } }) => {
   let reply: SqlReply;
   try {
-    reply = { result: await execute(data.sql, data.files) };
+    reply = { result: await execute(data.sql, data.files, data.setup) };
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Query failed';
     reply = {

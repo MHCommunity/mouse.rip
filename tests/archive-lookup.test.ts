@@ -1,6 +1,6 @@
 import { test, expect } from 'bun:test';
 import { attractions, cohorts } from '@/lib/archive-lookup';
-import { lookupHash, readArchiveLink } from '@/lib/archive-link';
+import { archiveDraftHash, lookupHash, readArchiveLink } from '@/lib/archive-link';
 import { readArchive } from '@/lib/hunt-archive';
 import { archiveFixture, archiveId } from './fixtures/hunt-archive';
 
@@ -53,4 +53,20 @@ test('lookup links preserve exact IDs and reject unsupported denominators', () =
     hash.replace('target=0', 'target=all'),
   ])
     expect(readArchiveLink(url)).toBe('invalidTrend');
+});
+
+test('setup SQL links carry the selection and edits, never counts or unrecognized parameters', () => {
+  const lookup = { view: 'looter' as const, target: 2092, per: 'hunt' as const, page: 2, location: 53, cheese: 1424 };
+  const sql = 'SELECT * FROM setup_counts WHERE hunts > 42';
+  const hash = archiveDraftHash(archive, { lookup, sql, rows: [] });
+  expect(readArchiveLink(hash)).toEqual({ snapshot: archiveId, lookup, draft: { sql } });
+  for (const bad of [
+    hash + '&rows=1',
+    hash + '&target=377',
+    hash.replace('looter-sql', 'attraction-sql'),
+    hash.replace('page=2', 'page=0'),
+    hash + 'x'.repeat(16001),
+    hash.replace('looter-sql', 'looter'),
+  ])
+    expect(readArchiveLink(bad)).toBe('invalidTrend');
 });

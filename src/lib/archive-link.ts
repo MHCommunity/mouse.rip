@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { LookupRow } from './archive-lookup';
 import type { EquipmentIndex } from './archive-equipment';
 import { sqlLimit } from './archive-sql';
 import { charmToken, stageIds, type LootSelection, type MouseSetup } from './archive-trend';
@@ -109,7 +110,8 @@ export type PlaceSelection = z.infer<typeof locationFilters>;
 export type PlaceDraft = { places: PlaceSelection; sql?: string };
 export type EquipmentDraft = { equipment: EquipmentSelection; index: EquipmentIndex; sql?: string };
 export type EventDraft = { event: EventSelection; sql?: string };
-export type ArchiveDraft = TrendDraft | PlaceDraft | EquipmentDraft | EventDraft;
+export type LookupDraft = { lookup: LookupSelection; rows: LookupRow[]; sql?: string };
+export type ArchiveDraft = LookupDraft | TrendDraft | PlaceDraft | EquipmentDraft | EventDraft;
 const eventDraft = eventFilters.extend({ sql: draftFields.shape.sql });
 const equipmentDraft = equipmentFilters.safeExtend({ sql: draftFields.shape.sql });
 const locationDraft = locationFilters.extend({ sql: draftFields.shape.sql });
@@ -122,6 +124,7 @@ const lookupFilters = z.strictObject({
   per: z.enum(['hunt', 'catch']).optional(),
   page: id.pipe(z.int().positive()).optional(),
 });
+const lookupDraft = lookupFilters.extend({ sql: draftFields.shape.sql });
 export type LookupSelection = z.infer<typeof lookupFilters>;
 export function equipmentHash(archive: HuntArchive, selection: EquipmentSelection) {
   return lookupHash(archive, { view: 'equipment', ...selection });
@@ -162,6 +165,12 @@ export function readArchiveLink(hash: string): Link | LinkError {
   const { view, v, method, ...rest } = Object.fromEntries(params);
   if (!view || !v || !method) return 'invalidTrend';
   if (v !== viewVersion || method !== methodVersion) return 'incompatible';
+  if (view === 'looter-sql' || view === 'attraction-sql') {
+    const result = lookupDraft.safeParse({ view: view.slice(0, -4), ...rest });
+    if (!result.success || (result.data.view === 'attraction' && result.data.per)) return 'invalidTrend';
+    const { sql, ...lookup } = result.data;
+    return { snapshot, lookup, draft: { sql } };
+  }
   if (view === 'looter' || view === 'attraction') {
     const parsed = lookupFilters.safeParse({ view, ...rest });
     return parsed.success && !(view === 'attraction' && parsed.data.per)
@@ -271,6 +280,7 @@ export function trendHash(archive: HuntArchive, { query, period, compare, compar
 }
 
 function draftPath(archive: HuntArchive, draft: ArchiveDraft): [string, string] {
+  if ('lookup' in draft) return [draft.lookup.view + '-sql', lookupHash(archive, draft.lookup)];
   if ('equipment' in draft) return ['equipment-sql', equipmentHash(archive, draft.equipment)];
   if ('event' in draft) return ['events-sql', eventHash(archive, draft.event)];
   if ('places' in draft) return ['locations-sql', locationsHash(archive, draft.places)];

@@ -3,7 +3,7 @@ import { ItemPicker, type PickerOption } from '@/components/item-picker';
 import { checkboxClasses } from '@/components/ui/checkbox-classes';
 import { archiveChoices, charmToken, type MouseSetup } from '@/lib/archive-trend';
 
-type Options = { cheese: PickerOption[]; stages: PickerOption[]; charms?: PickerOption[] };
+export type SetupOptions = { cheese: PickerOption[]; stages: PickerOption[]; charms?: PickerOption[] };
 export type Draft = { cheese?: number; stages: number[]; charm?: MouseSetup['charm'] };
 
 const charmOptions = [
@@ -18,17 +18,22 @@ function charmValue(value: string) {
   return value === 'any' ? 'any' : Number(value);
 }
 
-export function useSetupChoices(snapshot: string, enabled: boolean, allMice: boolean) {
-  const [options, setOptions] = useState<Options | 'failed'>();
+export async function loadSetupChoices(snapshot: string, signal: AbortSignal) {
+  const [cheese, stages] = await Promise.all([
+    archiveChoices('cheese', snapshot, signal),
+    archiveChoices('stages', snapshot, signal),
+  ]);
+  return { cheese, stages };
+}
+
+export function useSetupChoices(snapshot: string, enabled: boolean, allMice: boolean, initial?: SetupOptions) {
+  const [options, setOptions] = useState<SetupOptions | 'failed' | undefined>(initial);
   useEffect(() => {
     if (!enabled || options) return;
     const controller = new AbortController();
-    Promise.all([
-      archiveChoices('cheese', snapshot, controller.signal),
-      archiveChoices('stages', snapshot, controller.signal),
-    ])
-      .then(([cheese, stages]) => {
-        if (!controller.signal.aborted) setOptions({ cheese, stages });
+    loadSetupChoices(snapshot, controller.signal)
+      .then((choices) => {
+        if (!controller.signal.aborted) setOptions(choices);
       })
       .catch(() => {
         if (!controller.signal.aborted) {
@@ -70,7 +75,7 @@ export function useSetupChoices(snapshot: string, enabled: boolean, allMice: boo
 
 const nameOf = (options: PickerOption[], id: number) => options.find((o) => o.value === String(id))?.name;
 
-export function selectedSetup(options: Options, draft: Draft) {
+export function selectedSetup(options: SetupOptions, draft: Draft) {
   if (
     draft.cheese === undefined ||
     !nameOf(options.cheese, draft.cheese) ||
@@ -90,7 +95,7 @@ export function SetupFields({
   drafts,
   onChange,
 }: {
-  options: Options;
+  options: SetupOptions;
   drafts: Draft[];
   onChange: (value: Draft[]) => void;
 }) {

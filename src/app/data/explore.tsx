@@ -7,6 +7,7 @@ import { archiveEvents } from '@/lib/archive-events';
 import type { EquipmentIndex } from '@/lib/archive-equipment';
 import { Equipment } from './equipment';
 import { EventLoot } from './event-loot';
+import type { LookupRow } from '@/lib/archive-lookup';
 import { SetupLookup } from './setup-lookup';
 import { LocationLoot } from './location-loot';
 import { checkboxClasses } from '@/components/ui/checkbox-classes';
@@ -22,7 +23,7 @@ import {
 } from '@/lib/archive-link';
 import { archiveChoices, fetchTrend, type LootMonth, type LootSelection, type MouseSetup } from '@/lib/archive-trend';
 import type { HuntArchive } from '@/lib/hunt-archive';
-import { SetupFields, useSetupChoices, selectedSetup, type Draft } from './trend-setups';
+import { type SetupOptions, SetupFields, useSetupChoices, selectedSetup, type Draft } from './trend-setups';
 import { TrendResults } from './trend-results';
 
 const labels = { mouse: 'Mouse', location: 'Location', item: 'Loot item' };
@@ -55,6 +56,7 @@ export function Explore({
   initial,
   initialPlaces,
   initialLookup,
+  loadedLookup,
   initialEvent,
   initialEquipment,
   equipmentIndex,
@@ -68,6 +70,7 @@ export function Explore({
   initialEvent?: EventSelection;
   initialPlaces?: PlaceSelection;
   initialLookup?: LookupSelection;
+  loadedLookup?: { options: SetupOptions; rows: LookupRow[] };
 }) {
   const [preset, setPreset] = useState<string>(
     initialLookup?.view ??
@@ -181,6 +184,8 @@ export function Explore({
               <div key={view} hidden={preset !== view}>
                 <SetupLookup
                   view={view}
+                  onSql={onSql}
+                  loaded={view === initialLookup?.view ? loadedLookup : undefined}
                   archive={archive}
                   indexes={indexes}
                   active={active && preset === view}

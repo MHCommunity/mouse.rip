@@ -253,6 +253,17 @@ test('read only selected years from the January 1 published snapshot without ope
   }
 });
 
+// DuckDB returns text for every non-null cell in a preview.
+function expectSqlRows(actual: Record<string, unknown>[], expected: Record<string, unknown>[]) {
+  expect(
+    actual.map((row, i) =>
+      Object.fromEntries(
+        Object.entries(row).map(([k, v]) => [k, v !== null && typeof expected[i]?.[k] === 'number' ? Number(v) : v]),
+      ),
+    ),
+  ).toEqual(expected);
+}
+
 test('ten Great Winter Hunts match the published daily counts without scanning the intervening months', async ({
   page,
   request,
@@ -284,14 +295,44 @@ test('ten Great Winter Hunts match the published daily counts without scanning t
   await button('Run query').click();
   await expect(main.getByRole('table')).toBeVisible({ timeout: 95000 });
   const actual = await rows();
-  // The SQL editor exports DuckDB's text representation of each non-null value.
-  expect(
-    actual.map((row, i) =>
-      Object.fromEntries(
-        Object.entries(row).map(([k, v]) => [k, v !== null && typeof expected[i]?.[k] === 'number' ? Number(v) : v]),
-      ),
-    ),
-  ).toEqual(expected);
+  expectSqlRows(actual, expected);
   expect(bytes).toBeGreaterThan(0);
   expect(bytes).toBeLessThan(256 * 1024 * 1024);
+});
+
+test('published setups match both SQL results across pages without fetching Parquet', async ({ page }) => {
+  const id = process.env.MHCT_JAN_01_PUBLISHED;
+  test.skip(!id, 'Requires the published January 1, 2027 snapshot ID.');
+  test.setTimeout(120000);
+  await page.unroute(archiveEndpoint + '*');
+  const parts: string[] = [];
+  page.on('request', (r) => {
+    if (r.url().endsWith('.parquet')) parts.push(r.url());
+  });
+  const main = page.getByRole('main');
+  const button = (name: string) => main.getByRole('button', { name, exact: true });
+  async function rows(name: string) {
+    const download = page.waitForEvent('download');
+    await button(name).click({ timeout: 30000 });
+    return JSON.parse(await readFile(await (await download).path(), 'utf8')) as Record<string, unknown>[];
+  }
+  for (const [params, total] of [
+    ['looter&target=2092&per=hunt', 116],
+    ['attraction&target=377', 51],
+  ] as const) {
+    await page.goto('/data#snapshot=' + id + '&method=1&v=1&view=' + params + '&page=2');
+    const expected = await rows('JSON');
+    expect(expected).toHaveLength(total);
+    await button('Open in SQL editor').click();
+    await expect(page).toHaveURL(/page=2/);
+    await button('Run query').click({ timeout: 20000 });
+    await expect(main.getByRole('table')).toBeVisible({ timeout: 15000 });
+    const actual = await rows('Download JSON');
+    expectSqlRows(actual, expected);
+    await page.reload();
+    await button('Back to Explore').click({ timeout: 30000 });
+    await expect(main.getByText('21–40 of ' + total + ' setups')).toBeVisible();
+    await expect(page).toHaveURL(/page=2/);
+  }
+  expect(parts).toEqual([]);
 });

@@ -3,12 +3,16 @@ import { DirectoryFilters } from '@/components/field-guide/directory-filters';
 import {
   archiveDraftHash,
   equipmentHash,
+  lookupHash,
+  type LookupDraft,
   eventHash,
   trendHash,
   locationsHash,
   type ArchiveDraft,
   type TrendDraft,
 } from '@/lib/archive-link';
+import { setupSql } from '@/lib/archive-setup-sql';
+import { setupData, setupColumns } from '@/lib/archive-setup-data';
 import { eventLootSql, selectedEvent } from '@/lib/archive-events';
 import { equipmentSql } from '@/lib/archive-equipment';
 import { locationLootSql } from '@/lib/archive-locations';
@@ -42,7 +46,13 @@ function download(name: string, content: Blob) {
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 
-function Schema() {
+function Schema({ setup, hasHunts }: { setup?: LookupDraft; hasHunts: boolean }) {
+  const tables = setup
+    ? [
+        { name: 'setup_counts', view: true, columns: setupColumns(setup.lookup.view === 'looter') },
+        ...(hasHunts ? schema : []),
+      ]
+    : schema;
   const id = useId();
   const [expanded, setExpanded] = useState(false);
   return (
@@ -57,7 +67,7 @@ function Schema() {
         {expanded ? 'Hide schema' : 'Show schema'}
       </button>
       <div id={id} className={'mt-2 max-h-80 overflow-auto overscroll-contain lg:block' + (expanded ? '' : ' hidden')}>
-        {schema.map((table) => (
+        {tables.map((table) => (
           <details key={table.name} className="border-b last:border-0">
             <summary className="cursor-pointer py-2">
               <code>{table.name}</code> <span className="text-xs text-(--muted)">{table.view ? 'View' : 'Table'}</span>
@@ -157,6 +167,7 @@ function Query({
   change,
   hash,
   filename,
+  definition,
   busy,
   run,
   children,
@@ -165,6 +176,7 @@ function Query({
   change: (text: string) => void;
   hash?: string;
   filename: string;
+  definition?: string;
   busy?: boolean;
   run?: () => void;
   children: ReactNode;
@@ -211,7 +223,7 @@ function Query({
         )}
         <button
           className="tap-area source-link"
-          onClick={() => download(filename, new Blob([sql], { type: 'text/plain' }))}
+          onClick={() => download(filename, new Blob([definition ?? '', sql], { type: 'text/plain' }))}
         >
           Download SQL
         </button>
@@ -249,6 +261,7 @@ function QueryRunner({
   children,
   hash,
   filename,
+  setup,
   actions,
 }: {
   active: boolean;
@@ -261,6 +274,7 @@ function QueryRunner({
   children?: ReactNode;
   hash?: string;
   filename?: string;
+  setup?: LookupDraft;
   actions?: (change: (sql: string) => void) => ReactNode;
 }) {
   // Undefined selects the sample. A failed or pending folder selection must never run against it.
@@ -271,8 +285,14 @@ function QueryRunner({
   const files = local?.files.filter((f) => f.year === null || (f.year >= start && f.year <= end));
   const options = local === undefined ? examples : local?.remote ? [totals, ...archiveExamples] : archiveExamples;
   const timeoutSeconds = local ? 90 : 30;
-  const ready = !!local || (!pinned && local === undefined);
-  const prefix = local ? 'mhct-' + local.id + '-' + start + '-' + end : 'mhct-sample';
+  const summary = setup && remote && setupSql(remote, setup.lookup);
+  const countsOnly = sql === summary?.query;
+  const ready = countsOnly || !!local || ((!pinned || !!setup) && local === undefined);
+  const prefix = setup
+    ? 'mhct-' + setup.lookup.view + '-' + setup.lookup.target
+    : local
+      ? 'mhct-' + local.id + '-' + start + '-' + end
+      : 'mhct-sample';
   const [state, setState] = useState<State>(null);
   const stop = useRef<(() => void) | null>(null);
   const busy = state === 'running';
@@ -320,7 +340,12 @@ function QueryRunner({
       };
       worker.onmessageerror = () => finish({ error: 'Couldn’t read the result. Try fewer columns.' });
       setState('running');
-      worker.postMessage({ sql, files });
+      // The original setup query needs no Parquet reads. Edits can join the hunt tables.
+      worker.postMessage({
+        sql,
+        files: countsOnly ? undefined : files,
+        setup: setup && setupData(setup.lookup.view === 'looter', setup.rows),
+      });
     } catch (error) {
       stop.current?.();
       setState({ error: error instanceof Error ? error.message : 'Couldn’t start DuckDB.' });
@@ -343,23 +368,25 @@ function QueryRunner({
           )}
           {children}
         </div>
-        <ArchiveFolder
-          remote={remote}
-          archive={local}
-          pinned={pinned}
-          disabled={busy}
-          change={(next) => {
-            if (!pinned && next !== null) {
-              const index = (next ? examples : archiveExamples).findIndex((item) => item.sql === sql);
-              if (!next && sql === totals.sql) setSql(examples[0].sql);
-              else if (index >= 0) setSql((next ? archiveExamples : examples)[index].sql);
-            }
-            setLocal(next);
-            setRange(undefined);
-            setState(null);
-          }}
-        />
-        {local && files && (
+        {!countsOnly && (
+          <ArchiveFolder
+            remote={remote}
+            archive={local}
+            pinned={pinned}
+            disabled={busy}
+            change={(next) => {
+              if (!pinned && next !== null) {
+                const index = (next ? examples : archiveExamples).findIndex((item) => item.sql === sql);
+                if (!next && sql === totals.sql) setSql(examples[0].sql);
+                else if (index >= 0) setSql((next ? archiveExamples : examples)[index].sql);
+              }
+              setLocal(next);
+              setRange(undefined);
+              setState(null);
+            }}
+          />
+        )}
+        {!countsOnly && local && files && (
           <>
             {!pinned && (
               <YearRange
@@ -411,6 +438,7 @@ function QueryRunner({
               sql={sql}
               change={change}
               hash={pinned ? hash : local === undefined ? sqlHash(sql) : undefined}
+              definition={summary?.definition}
               filename={filename ?? prefix + '-query.sql'}
               busy={busy}
               run={run}
@@ -446,7 +474,7 @@ function QueryRunner({
               </p>
             )}
           </div>
-          <Schema />
+          <Schema setup={setup} hasHunts={!!local && !countsOnly} />
         </div>
       </div>
       {state && typeof state !== 'string' && 'result' in state && <Results result={state.result} prefix={prefix} />}
@@ -466,6 +494,17 @@ function StandaloneEditor({ initial, active, remote }: { remote?: HuntArchive; i
 type Source = { archive: HuntArchive; draft: ArchiveDraft; onBack: () => void };
 
 function describeDraft(archive: HuntArchive, draft: ArchiveDraft) {
+  if ('lookup' in draft) {
+    const { lookup } = draft;
+    const loot = lookup.view === 'looter';
+    return {
+      key: lookupHash(archive, lookup),
+      label: loot ? 'All-time looter' : 'Attraction by cheese',
+      title: loot ? 'All-time looter, per ' + (lookup.per ?? 'catch') : 'Attraction by cheese, all matching setups',
+      filename: 'mhct-' + lookup.view + '-' + lookup.target + '.sql',
+      original: setupSql(archive, lookup).query,
+    };
+  }
   if ('event' in draft) {
     const { event } = draft;
     const { name, seasons } = selectedEvent(archive, event)!;
@@ -540,6 +579,7 @@ function SnapshotEditor({
   return (
     <QueryRunner
       key={side}
+      setup={'lookup' in draft ? draft : undefined}
       remote={archive}
       period={changed ? undefined : details.period}
       pinned={archive.snapshot_id}
@@ -565,6 +605,18 @@ function SnapshotEditor({
       <p className="text-sm wrap-anywhere">
         Use snapshot <code>{archive.snapshot_id}</code> to run this query.
       </p>
+      {'lookup' in draft && (
+        <p className="text-sm">
+          <code>setup_counts</code> contains all recorded setups with{' '}
+          {draft.lookup.view === 'looter' ? 'drops of MHCT item' : 'encounters of MHCT mouse'} {draft.lookup.target}.
+          Change the target in Explore. The SQL download rebuilds these counts from hunts.
+          {!changed
+            ? ' This query needs no hunt files.'
+            : !archive.hunt_files
+              ? ' Open a matching folder to join hunt tables.'
+              : ''}
+        </p>
+      )}
       {changed && <p role="status">This query differs from the original. Review the SQL before running it locally.</p>}
     </QueryRunner>
   );

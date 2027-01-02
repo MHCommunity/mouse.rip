@@ -20,6 +20,9 @@ import {
   type TrendSelection,
 } from '@/lib/archive-link';
 import { archiveEndpoint, readArchive, type HuntArchive } from '@/lib/hunt-archive';
+import { lookup as loadLookup, type LookupRow } from '@/lib/archive-lookup';
+import { validLookup } from './setup-lookup';
+import { loadSetupChoices, type SetupOptions } from './trend-setups';
 import { selectedEvent } from '@/lib/archive-events';
 import { Overview } from './overview';
 import { Explore, knownChoices, loadChoices, type Choices } from './explore';
@@ -32,6 +35,7 @@ const linkErrors = {
   invalid: 'This link has an invalid snapshot ID.',
   invalidTrend: 'This archive link has invalid filters or dates.',
   incompatible: 'This link uses an unsupported archive view or method version.',
+  lookup: 'This setup or rate is unavailable in the selected snapshot.',
   event: 'This snapshot has no matching location or item for this event.',
   equipment: 'This snapshot has no matching equipment, mouse, location or item for this comparison.',
   calendar: 'The event dates in this link are unavailable or have changed. Open the snapshot to choose an event.',
@@ -49,8 +53,10 @@ type State =
       draft?: ArchiveDraft;
       places?: PlaceSelection;
       lookup?: LookupSelection;
+      loadedLookup?: { options: SetupOptions; rows: LookupRow[] };
     }
   | { sample: string; olderSample: boolean }
+  | 'lookup'
   | 'calendar'
   | 'event'
   | 'equipment'
@@ -98,6 +104,15 @@ async function load(hash: string, signal: AbortSignal): Promise<State> {
   }
   if (!link.trend) {
     const { places, lookup, draft } = link;
+    if (lookup && draft) {
+      const [choices, options] = await Promise.all([
+        loadChoices(archive.snapshot_id, signal),
+        loadSetupChoices(archive.snapshot_id, signal),
+      ]);
+      if (!validLookup(archive, lookup, choices, options)) return 'lookup';
+      const rows = await loadLookup(archive, lookup.view, lookup.target, signal);
+      return { archive, lookup, choices, loadedLookup: { options, rows }, draft: { lookup, rows, sql: draft.sql } };
+    }
     return { archive, places, lookup, draft: places && draft ? { places, sql: draft.sql } : undefined };
   }
   const trend = restoreTrend(archive, link.trend);
@@ -146,7 +161,7 @@ export function Archive() {
 
   if (state === 'preview') return <SqlEditor active />;
   if (typeof state === 'string') {
-    const keepPin = state === 'calendar' || state === 'equipment' || state === 'event';
+    const keepPin = state === 'lookup' || state === 'calendar' || state === 'equipment' || state === 'event';
     return (
       <div className={HEADLINE_PANEL + ' p-5'}>
         {state === 'loading' ? (
@@ -241,6 +256,7 @@ export function Archive() {
             onSql={openQuery}
             initialPlaces={state.places}
             initialLookup={state.lookup}
+            loadedLookup={state.loadedLookup}
             initialEvent={state.event}
             initialEquipment={state.equipment}
             initialChoices={state.choices}

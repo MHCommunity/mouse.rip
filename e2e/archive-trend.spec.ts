@@ -1113,3 +1113,79 @@ test('open and share equipment SQL with verified gear, without running it or rel
   expect(counts).toBe(2);
   expect(requests.some((url) => url.includes('equipment_draft_marker') || url.includes('/archive-sql/'))).toBe(false);
 });
+
+test('share a filtered looter query, reuse its counts and restore the rate basis', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 810 });
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await setupData(page);
+  const response = lootPage();
+  const row = { ...response.data[0], mhct_cheese_id: 1424, mhct_stage_ids: [49] };
+  let reads = 0;
+  await page.route('https://api.mouse.rip/history/item-drop-rates/2092?*', (r) => {
+    reads++;
+    return r.fulfill({ json: { meta: { ...response.meta, total: 1, count: 1 }, data: [row] } });
+  });
+  await page.goto('/data' + pin + '&v=1&method=1&view=looter&target=2092&location=53&cheese=1424&per=hunt');
+  const main = page.getByRole('main');
+  const button = (name: string) => main.getByRole('button', { name, exact: true });
+  const editor = main.getByRole('textbox', { name: 'SQL query' });
+  const sqlDownload = page.waitForEvent('download');
+  await main.getByRole('link', { name: 'DuckDB SQL' }).click();
+  const sql = await readFile(await (await sqlDownload).path(), 'utf8');
+  await button('Open in SQL editor').press('Enter');
+  await expect(editor).toHaveValue(/FROM setup_counts\nWHERE location_id = 53 AND cheese_id = 1424/);
+  expect(sql).toContain('FROM hunt_loot WHERE loot_id = 2092');
+  const original = await editor.inputValue();
+  expect(sql.endsWith(original)).toBe(true);
+  await button('Run query').click();
+  await expect(main.getByRole('table')).toBeVisible({ timeout: 15000 });
+  const data = page.waitForEvent('download');
+  await button('Download JSON').click();
+  expect(JSON.parse(await readFile(await (await data).path(), 'utf8'))).toMatchObject([
+    {
+      mhct_stage_ids: '49',
+      hunts: '300',
+      catches: '210',
+      drop_hunts: '21',
+      total_quantity: '42',
+      per: 'hunt',
+      drop_rate_pct: '7.0',
+    },
+  ]);
+  const edit = 'SELECT hunts, drop_hunts FROM setup_counts';
+  await editor.fill(edit);
+  await button('Copy query link').click();
+  await expect(main.getByText('Query link copied.')).toBeVisible();
+  const shared = await page.evaluate(() => navigator.clipboard.readText());
+  expect(shared).toContain('view=looter-sql');
+  await page.goto(shared);
+  await expect(editor).toHaveValue(edit);
+  await expect(main.getByRole('table')).toHaveCount(0);
+  const editedDownload = page.waitForEvent('download');
+  await button('Download SQL').click();
+  expect(await readFile(await (await editedDownload).path(), 'utf8')).toBe(sql.slice(0, -original.length) + edit);
+  await button('Back to Explore').click();
+  await expect(main.getByRole('combobox', { name: 'Rate basis' })).toHaveValue('hunt');
+  await expect(main.getByRole('list', { name: 'Recorded setups' })).toContainText('21 of 300 hunts');
+  expect(reads).toBe(2);
+  await page.goto(shared.replace('cheese=1424', 'cheese=9999'));
+  await expect(main.getByRole('alert')).toContainText('setup or rate is unavailable');
+  expect(reads).toBe(2);
+});
+test('attraction SQL works from a pinned link with no folder and no fictional hunts', async ({ page }) => {
+  await setupData(page);
+  await page.goto('/data' + pin + '&v=1&method=1&view=attraction-sql&target=377');
+  const main = page.getByRole('main');
+  const button = (name: string) => main.getByRole('button', { name, exact: true });
+  await button('Run query').click();
+  await expect(main.getByRole('cell')).toHaveText(
+    [archiveId, '1', '53', '1424', '49', '300', '377', '250', '200', '170', '80.0', '85.0'],
+    { timeout: 15000 },
+  );
+  await main.getByRole('textbox', { name: 'SQL query' }).fill('SELECT * FROM hunts');
+  await button('Run query').click();
+  await expect(main.getByRole('alert')).toContainText(/hunts.*does not exist/);
+  await button('Restore original SQL').click();
+  await button('Back to Explore').click();
+  await expect(main.getByRole('list', { name: 'Recorded setups' })).toContainText('80% attraction');
+});
