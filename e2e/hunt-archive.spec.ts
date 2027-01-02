@@ -247,17 +247,15 @@ test('show the fictional SQL preview when the live archive route is missing', as
   if (error >= 0) consoleErrors.splice(error, 1);
 });
 
-test('old archive bookmarks keep their snapshot and leave data files alone', async ({ page, request }) => {
-  const redirect = await request.get('/data', { maxRedirects: 0 });
-  expect(redirect.status()).toBe(307);
-  expect(redirect.headers().location).toBe('/mhct-archive');
-  await page.goto('/data?from=bookmark#snapshot=' + archiveId);
-  await expect(page).toHaveURL('/mhct-archive?from=bookmark#snapshot=' + archiveId);
+test('the hunt archive opens shared links separately from data downloads', async ({ page, request }) => {
+  const data = await request.get('/data', { maxRedirects: 0 });
+  expect(data.headers().location).toBeUndefined();
+  await page.goto('/mhct-archive#snapshot=' + archiveId);
   await expect(page.getByRole('heading', { name: 'MHCT Hunt Archive', level: 1 })).toBeVisible();
   await expect(page.getByText('7,220')).toBeVisible();
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://mouse.rip/mhct-archive');
   const query = '#view=sql&sample=1&v=2&sql=SELECT+42';
-  await page.goto('/data' + query);
+  await page.goto('/mhct-archive' + query);
   await expect(page).toHaveURL('/mhct-archive' + query);
   await expect(page.getByRole('textbox', { name: 'SQL query' })).toHaveValue('SELECT 42');
   for (const path of ['/data/reference-currencies.json', '/data/economy/gear.json']) {
