@@ -162,7 +162,7 @@ test('the overview plots all months independently of the table year', async ({ p
   await expect(slider).toHaveAttribute('aria-valuetext', /Feb 2020.*hunts 1,000.*catches 0/);
 });
 
-test('verified archive records, annual trends and player assumptions stay separate from monthly totals', async ({
+test('verified archive records, annual trends, and weekly activity stay separate from monthly totals', async ({
   page,
 }) => {
   const { archive, stats } = overviewFixture();
@@ -202,12 +202,9 @@ test('verified archive records, annual trends and player assumptions stay separa
     'aria-valuetext',
     /2021.* 5, 2 complete weeks/,
   );
-  await expect(page.getByText('about 40,000 active players')).toBeVisible();
-  const input = page.getByLabel('Weekly active players');
-  await input.fill('49');
-  await expect(input).toHaveAttribute('aria-invalid', 'true');
-  await input.fill('10000');
-  await expect(page.getByText('about 20,000 active players')).toBeVisible();
+  await expect(page.getByText('Most contributors')).toBeVisible();
+  await expect(page.getByLabel('Weekly active players')).toHaveCount(0);
+  await expect(page.getByText(/of your estimate|active players/i)).toHaveCount(0);
   const rates = page.getByRole('region', { name: 'Lowest observed drop rates' });
   const ranking = rates.getByLabel('Drop rate ranking');
   await expect(ranking).toHaveValue('mouse');

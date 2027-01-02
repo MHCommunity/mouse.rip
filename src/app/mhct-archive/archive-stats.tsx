@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { SectionHeading } from '@/components/section-heading';
 import { NativeSelect } from '@/components/ui/native-select';
-import { Input } from '@/components/ui/input';
 import { locationsHash, lookupHash } from '@/lib/archive-link';
 import { archiveStats, type Stats } from '@/lib/archive-overview';
 import { readSnapshotFile, type HuntArchive } from '@/lib/hunt-archive';
@@ -92,14 +91,11 @@ function YearChart({ stats }: { stats: Stats }) {
 }
 
 function Activity({ stats }: { stats: Stats }) {
-  const [players, setPlayers] = useState('20000');
   const { weeks } = stats;
   const recent = weeks.at(-1);
   if (!recent) return null;
   const busiest = weeks.reduce((a, b) => (a.hunts >= b.hunts ? a : b));
   const peak = weeks.reduce((a, b) => ((a.contributors ?? 0) >= (b.contributors ?? 0) ? a : b));
-  const n = Number(players);
-  const valid = Number.isSafeInteger(n) && n >= (recent.contributors ?? 1);
   return (
     <section className={panel}>
       <SectionHeading>Weekly activity</SectionHeading>
@@ -116,39 +112,8 @@ function Activity({ stats }: { stats: Stats }) {
           </div>
         ))}
       </dl>
-      {recent.contributors && peak.contributors && (
-        <div className="grid items-center gap-3 rounded-xl bg-(--wash) p-4 sm:grid-cols-[12rem_1fr]">
-          <label className="font-medium">
-            Weekly active players
-            <Input
-              className="mt-1"
-              type="number"
-              min={recent.contributors}
-              value={players}
-              aria-invalid={!valid}
-              onChange={(e) => setPlayers(e.target.value)}
-            />
-          </label>
-          <div aria-live="polite">
-            {valid ? (
-              <p>
-                <strong>{number(recent.contributors)} contributors</strong> in the latest complete week (
-                {formatRate((100 * recent.contributors) / n)} of your estimate). At that share, the week with the most
-                contributors would have had{' '}
-                <strong>
-                  about {number(Math.round((n * peak.contributors) / recent.contributors / 100) * 100)} active players
-                </strong>
-                .
-              </p>
-            ) : (
-              <p>Enter a whole number of at least {number(recent.contributors)} players.</p>
-            )}
-          </div>
-        </div>
-      )}
       <p className="text-(--muted)">
-        Weeks need records every day, Monday to Sunday (UTC). Incomplete contributor counts are omitted.{' '}
-        {recent.contributors && 'Changes in MHCT participation can skew this estimate.'}
+        Weeks need records every day, Monday to Sunday (UTC). Incomplete contributor counts are omitted.
       </p>
     </section>
   );

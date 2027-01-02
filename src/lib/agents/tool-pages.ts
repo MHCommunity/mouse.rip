@@ -54,7 +54,7 @@ function lookupDetails(slug: string, kind?: string) {
   if (Object.hasOwn(TOOL_MARKDOWN, slug)) return TOOL_MARKDOWN[slug]();
   if (slug === 'mhct-archive')
     return (
-      'Hunters contribute records to [MHCT](https://mhct.win/). Gaps in the chart mean missing records or no matching catches. Isolated points mark partial months. The player estimate assumes equal MHCT participation in both weeks.\n\n' +
+      'Hunters contribute records to [MHCT](https://mhct.win/). Gaps in the chart mean missing records or no matching catches. Isolated points mark partial months.\n\n' +
       'Drop rate is the share of catches with the item. Item rankings count all catches for mouse and location pairs with a drop. Filtered loot excludes event mice and locations, known event items, unmapped items, items capped at one, and items with at least half their drops from event mice or locations.\n\n' +
       'The likely mouse drop ranking also excludes Dragon Nest materials. Each pair needs at least 10% of the item’s filtered drops, drops in five or more months, and multiple bases and charm choices. Stage combinations with drops must cover at least 90% of catches. Bonus loot can still count.\n\n' +
       'Monthly trends combine setups unless filtered by cheese and exact stage tags. An empty set means untagged catches. Choose All mice to compare charms. Use any for all charms, none for no charm, unknown for missing data, or a positive MHCT charm ID. For All mice, mhct_mouse_id is blank in CSV and null in JSON.\n\n' +
