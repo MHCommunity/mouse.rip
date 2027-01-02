@@ -27,7 +27,8 @@ export function Explore({ archive, initial, active }: ExploreProps) {
       archiveChoices(kind, archive.snapshot_id, controller.signal);
     Promise.all([load('mice'), load('locations'), load('loot')])
       .then(([mouse, location, item]) => {
-        if (!controller.signal.aborted) setIndexes({ mouse, location, item });
+        if (!controller.signal.aborted)
+          setIndexes({ mouse: [{ value: 'all', name: 'All mice' }, ...mouse], location, item });
       })
       .catch(() => {
         if (!controller.signal.aborted) {
@@ -43,7 +44,7 @@ export function Explore({ archive, initial, active }: ExploreProps) {
       <div className={HEADLINE_PANEL + ' space-y-4 p-4 sm:p-6'}>
         <SectionHeading>Item drops over time</SectionHeading>
         <p className="text-sm text-(--muted)">
-          Compare drops from successful catches of one mouse at one location. Search by name or MHCT ID.
+          Select one mouse or choose All mice to compare charms at a location. Search by name or MHCT ID.
         </p>
         {indexes === 'failed' ? (
           <LoadFailed
@@ -81,8 +82,9 @@ function TrendForm({ archive, indexes, initial, active }: ExploreProps & { index
   const [drafts, setDrafts] = useState<Draft[]>(() =>
     initial?.query.setup ? [initial.query.setup, ...(initial.compareSetup ? [initial.compareSetup] : [])] : [],
   );
+  const allMice = values.mouse === 'all';
   const exact = drafts.length > 0;
-  const { options, retry } = useSetupChoices(archive.snapshot_id, exact);
+  const { options, retry } = useSetupChoices(archive.snapshot_id, exact, allMice);
   const [first, second] = options && options !== 'failed' ? drafts.map((draft) => selectedSetup(options, draft)) : [];
   const ready = !exact || (!!first && (drafts.length === 1 || !!second));
   const [request, setRequest] = useState<{ query: LootSelection; compareSetup?: MouseSetup } | undefined>(initial);
@@ -119,7 +121,7 @@ function TrendForm({ archive, indexes, initial, active }: ExploreProps & { index
     setResult(undefined);
     setRequest({
       query: {
-        mouse: Number(values.mouse),
+        mouse: allMice ? 'all' : Number(values.mouse),
         location: Number(values.location),
         item: Number(values.item),
         setup: first?.setup,
@@ -139,28 +141,38 @@ function TrendForm({ archive, indexes, initial, active }: ExploreProps & { index
             onChange={(value) => {
               clear();
               setPeriods(undefined);
+              if (field === 'mouse' && value === 'all' && !exact) setDrafts([{ stages: [] }]);
+              if (field === 'mouse' && allMice && value !== 'all')
+                setDrafts(drafts.map(({ cheese, stages }) => ({ cheese, stages })));
               setValues({ ...values, [field]: value });
             }}
             required
           />
         ))}
       </div>
-      <label className="flex items-center gap-2 text-sm">
-        <input
-          className={checkboxClasses}
-          type="checkbox"
-          checked={exact}
-          onChange={(e) => changeSetups(e.target.checked ? [{ stages: [] }] : [])}
-        />
-        Filter by cheese and stage
-      </label>
+      {!allMice && (
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            className={checkboxClasses}
+            type="checkbox"
+            checked={exact}
+            onChange={(e) => changeSetups(e.target.checked ? [{ stages: [] }] : [])}
+          />
+          Filter by cheese and stage
+        </label>
+      )}
       {exact &&
         (options === 'failed' ? (
-          <LoadFailed retry={retry}>Couldn’t load cheese and stages.</LoadFailed>
+          <LoadFailed retry={retry}>Couldn’t load the setup options.</LoadFailed>
         ) : !options ? (
-          <p role="status">Loading cheese and stages…</p>
+          <p role="status">Loading setup options…</p>
         ) : request && !ready ? (
-          <p role="alert">This snapshot has no matching cheese or stage. Clear the setup filter to choose another.</p>
+          <p role="alert">
+            This snapshot has no matching cheese, stage, or charm.{' '}
+            <button className="source-link" onClick={() => changeSetups(allMice ? [{ stages: [] }] : [])}>
+              Reset setup
+            </button>
+          </p>
         ) : (
           <SetupFields options={options} drafts={drafts} onChange={changeSetups} />
         ))}

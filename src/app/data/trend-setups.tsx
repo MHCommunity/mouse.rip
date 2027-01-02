@@ -1,12 +1,24 @@
 import { useEffect, useState } from 'react';
 import { ItemPicker, type PickerOption } from '@/components/item-picker';
 import { checkboxClasses } from '@/components/ui/checkbox-classes';
-import { archiveChoices, type MouseSetup } from '@/lib/archive-trend';
+import { archiveChoices, charmToken, type MouseSetup } from '@/lib/archive-trend';
 
-type Options = { cheese: PickerOption[]; stages: PickerOption[] };
-export type Draft = { cheese?: number; stages: number[] };
+type Options = { cheese: PickerOption[]; stages: PickerOption[]; charms?: PickerOption[] };
+export type Draft = { cheese?: number; stages: number[]; charm?: MouseSetup['charm'] };
 
-export function useSetupChoices(snapshot: string, enabled: boolean) {
+const charmOptions = [
+  { value: 'any', name: 'All charms' },
+  { value: 'none', name: 'No charm' },
+  { value: 'unknown', name: 'Unknown charm' },
+];
+
+function charmValue(value: string) {
+  if (value === 'unknown') return null;
+  if (value === 'none') return 0;
+  return value === 'any' ? 'any' : Number(value);
+}
+
+export function useSetupChoices(snapshot: string, enabled: boolean, allMice: boolean) {
   const [options, setOptions] = useState<Options | 'failed'>();
   useEffect(() => {
     if (!enabled || options) return;
@@ -26,10 +38,32 @@ export function useSetupChoices(snapshot: string, enabled: boolean) {
       });
     return () => controller.abort();
   }, [snapshot, enabled, options]);
+  const [charms, setCharms] = useState<PickerOption[] | 'failed'>();
+  useEffect(() => {
+    if (!allMice || charms) return;
+    const controller = new AbortController();
+    archiveChoices('charms', snapshot, controller.signal)
+      .then((rows) => {
+        if (!controller.signal.aborted) setCharms([...charmOptions, ...rows.filter((row) => row.value !== '0')]);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setCharms('failed');
+      });
+    return () => controller.abort();
+  }, [snapshot, allMice, charms]);
+  const available =
+    options === 'failed' || (allMice && charms === 'failed')
+      ? ('failed' as const)
+      : !allMice
+        ? options
+        : options && Array.isArray(charms)
+          ? { ...options, charms }
+          : undefined;
   return {
-    options,
+    options: available,
     retry: () => {
-      setOptions(undefined);
+      if (options === 'failed') setOptions(undefined);
+      if (charms === 'failed') setCharms(undefined);
     },
   };
 }
@@ -43,9 +77,12 @@ export function selectedSetup(options: Options, draft: Draft) {
     draft.stages.some((id) => !nameOf(options.stages, id))
   )
     return;
-  const setup: MouseSetup = { cheese: draft.cheese, stages: draft.stages, charm: 'any' };
+  const charm = options.charms && draft.charm !== undefined ? draft.charm : 'any';
+  const charmName = options.charms?.find((o) => o.value === charmToken(charm))?.name;
+  if (options.charms && !charmName) return;
+  const setup: MouseSetup = { cheese: draft.cheese, stages: draft.stages, charm };
   const tags = setup.stages.map((id) => nameOf(options.stages, id)).join(', ') || 'No stage tags';
-  return { setup, label: nameOf(options.cheese, setup.cheese) + ' · ' + tags };
+  return { setup, label: [nameOf(options.cheese, setup.cheese), tags, charmName].filter(Boolean).join(' · ') };
 }
 
 export function SetupFields({
@@ -60,8 +97,10 @@ export function SetupFields({
   return (
     <div className="space-y-3">
       <p className="text-sm text-(--muted)">
-        Only catches with exactly these stage tags count. Leave the list empty for untagged hunts. All charms are
-        pooled.
+        Only catches with exactly these stage tags count. Leave the list empty for untagged hunts.{' '}
+        {options.charms
+          ? 'No charm means the hunt explicitly recorded no charm. Unknown charm means the hunt didn’t report one.'
+          : 'All charms are pooled.'}
       </p>
       <div className={'grid gap-4 ' + (drafts.length === 2 ? 'lg:grid-cols-2' : '')}>
         {drafts.map((draft, i) => {
@@ -85,6 +124,15 @@ export function SetupFields({
                   options={options.stages.filter((o) => !draft.stages.includes(Number(o.value)))}
                   onChange={(v) => update({ ...draft, stages: [...draft.stages, Number(v)].sort((a, b) => a - b) })}
                 />
+                {options.charms && (
+                  <ItemPicker
+                    required
+                    label="Charm"
+                    options={options.charms}
+                    value={charmToken(draft.charm === undefined ? 'any' : draft.charm)}
+                    onChange={(v) => update({ ...draft, charm: charmValue(v) })}
+                  />
+                )}
               </div>
               <div className="flex flex-wrap gap-3 text-sm">
                 {!draft.stages.length && <span>No stage tags</span>}
@@ -112,7 +160,13 @@ export function SetupFields({
           type="checkbox"
           className={checkboxClasses}
           checked={drafts.length === 2}
-          onChange={(e) => onChange(e.target.checked ? [drafts[0], { stages: drafts[0].stages }] : [drafts[0]])}
+          onChange={(e) =>
+            onChange(
+              e.target.checked
+                ? [drafts[0], { stages: drafts[0].stages, cheese: options.charms ? drafts[0].cheese : undefined }]
+                : [drafts[0]],
+            )
+          }
         />
         Compare another setup
       </label>

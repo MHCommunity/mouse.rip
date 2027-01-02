@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { stageIds, type LootSelection, type MouseSetup } from './archive-trend';
+import { charmToken, stageIds, type LootSelection, type MouseSetup } from './archive-trend';
 import { archiveSnapshot, type HuntArchive } from './hunt-archive';
 
 export type Period = { start: number; end: number };
@@ -19,8 +19,16 @@ const tags = z.union([
     .transform((value) => value.split(','))
     .pipe(z.array(id).pipe(stageIds)),
 ]);
+const charm = z.union([
+  z.literal('any'),
+  z.literal('none').transform(() => 0),
+  z.literal('unknown').transform(() => null),
+  id.pipe(z.int().positive()),
+]);
 const filters = z.strictObject({
-  mouse: id,
+  mouse: z.union([id, z.literal('all')]),
+  charm: charm.optional(),
+  compareCharm: charm.optional(),
   location: id,
   item: id,
   cheese: id.optional(),
@@ -51,6 +59,11 @@ export function readArchiveLink(hash: string): Link | LinkError {
   const parsed = filters.safeParse(rest);
   if (!parsed.success) return 'invalidTrend';
   const { from, through, compareFrom, compareThrough, cheese, stages, compareCheese, compareStages } = parsed.data;
+  const { mouse, charm, compareCharm } = parsed.data;
+  if (mouse === 'all') {
+    if (!stages || charm === undefined || (compareStages === undefined) !== (compareCharm === undefined))
+      return 'invalidTrend';
+  } else if (charm !== undefined || compareCharm !== undefined) return 'invalidTrend';
   if (
     (cheese === undefined) !== (stages === undefined) ||
     (compareCheese === undefined) !== (compareStages === undefined) ||
@@ -69,12 +82,12 @@ export function restoreTrend(archive: HuntArchive, trend: NonNullable<Link['tren
   const period = { start: index(from), end: index(through) };
   const compare = compareFrom && compareThrough ? { start: index(compareFrom), end: index(compareThrough) } : undefined;
   if (period.start < 0 || period.end < 0 || (compare && (compare.start < 0 || compare.end < 0))) return null;
-  const { cheese, stages, compareCheese, compareStages } = trend;
+  const { cheese, stages, compareCheese, compareStages, charm = 'any', compareCharm = 'any' } = trend;
   const query: LootSelection = { mouse, location, item };
-  if (cheese !== undefined && stages) query.setup = { cheese, stages, charm: 'any' };
+  if (cheese !== undefined && stages) query.setup = { cheese, stages, charm };
   const selection: TrendSelection = { query, period, compare };
   if (compareCheese !== undefined && compareStages)
-    selection.compareSetup = { cheese: compareCheese, stages: compareStages, charm: 'any' };
+    selection.compareSetup = { cheese: compareCheese, stages: compareStages, charm: compareCharm };
   return selection;
 }
 
@@ -92,10 +105,12 @@ export function trendHash(archive: HuntArchive, { query, period, compare, compar
     through: months[period.end].month,
   });
   if (query.setup) {
+    if (query.mouse === 'all') params.set('charm', charmToken(query.setup.charm));
     params.set('cheese', String(query.setup.cheese));
     params.set('stages', query.setup.stages.join(',') || '-');
   }
   if (compareSetup) {
+    if (query.mouse === 'all') params.set('compareCharm', charmToken(compareSetup.charm));
     params.set('compareCheese', String(compareSetup.cheese));
     params.set('compareStages', compareSetup.stages.join(',') || '-');
   }

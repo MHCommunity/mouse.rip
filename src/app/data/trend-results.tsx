@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
 import { trendHash, type Period, type TrendSelection } from '@/lib/archive-link';
 import {
+  charmToken,
   exportTrend,
   trendSql,
   summarizeTrend,
@@ -28,7 +29,8 @@ function TrendDownloads({ archive, query, rows }: Trend) {
   const first = rows[0].month;
   const last = rows[rows.length - 1].month;
   const suffix = query.setup ? '-' + query.setup.cheese + '-' + (query.setup.stages.join('_') || 'none') : '';
-  const filename = `mhct-drops-${query.mouse}-${query.location}-${query.item}${suffix}-${first}-to-${last}`;
+  const charm = query.mouse === 'all' && query.setup ? '-charm-' + charmToken(query.setup.charm) : '';
+  const filename = `mhct-drops-${query.mouse}-${query.location}-${query.item}${suffix}${charm}-${first}-to-${last}`;
   const sql = trendSql(archive, query, first, last);
   return (
     <div className="space-y-3 text-sm">

@@ -82,3 +82,26 @@ test('links keep untagged and concurrent setups distinct and require complete pa
   ])
     expect(readArchiveLink(bad)).toBe('invalidTrend');
 });
+
+test('all-mice links must specify both charm choices without altering mouse-only links', () => {
+  for (const charm of ['any', null, 0, 1553] as const) {
+    const setup = { cheese: 1424, stages: [49], charm };
+    const value = {
+      ...selection,
+      query: { ...trendSelection, mouse: 'all' as const, setup },
+      compareSetup: { ...setup, charm: null },
+    };
+    const shared = trendHash(archive, value);
+    const link = readArchiveLink(shared);
+    if (typeof link === 'string' || !link.trend) throw new Error('Expected a linked charm comparison');
+    expect(restoreTrend(archive, link.trend)).toEqual(value);
+    for (const bad of [
+      shared.replace('mouse=all', 'mouse=377'),
+      shared.replace('&compareCharm=unknown', ''),
+      shared.replace(/&charm=[^&]+/, ''),
+      shared.replace('compareCharm=unknown', 'compareCharm=0'),
+    ])
+      expect(readArchiveLink(bad)).toBe('invalidTrend');
+  }
+  expect(readArchiveLink(hash.replace('mouse=377', 'mouse=all'))).toBe('invalidTrend');
+});

@@ -12,6 +12,7 @@ async function mockIndexes(page: Page) {
       ...Array.from({ length: 999 }, (_, i) => ({ id: 5000 + i, name: 'Mouse ' + i })),
       { id: 377, name: 'Student of the Chi Belt' },
     ],
+    charms: [{ id: 1553, name: 'Rift Vacuum' }],
     cheese: [
       { id: 1424, name: 'Brie String' },
       { id: 2080, name: 'Maki String' },
@@ -329,8 +330,95 @@ test('an unknown setup ID cannot fall back to a pooled result', async ({ page })
   });
   await page.goto('/data' + single + '&cheese=1424&stages=99999');
   const main = page.getByRole('main');
-  await expect(main.getByRole('alert')).toContainText('no matching cheese or stage');
+  await expect(main.getByRole('alert')).toContainText('no matching cheese, stage, or charm');
   await main.getByLabel('Filter by cheese and stage').uncheck();
   await expect(main.getByRole('button', { name: 'Show trend' })).toBeEnabled();
+  expect(calls).toEqual([]);
+});
+
+test('compare charm states across all mice, reload and return to a single mouse', async ({ page }) => {
+  const calls: string[] = [];
+  await page.route(trend, (route) => {
+    const p = new URL(route.request().url()).searchParams;
+    const token = p.get('charm');
+    const charm = token === 'unknown' ? null : token === 'none' ? 0 : token === 'any' ? 'any' : Number(token);
+    calls.push([p.get('mouse') ?? 'all', p.get('cheese'), p.get('stage'), token].join('/'));
+    const { meta, data } = trendFixture();
+    if (charm === 0) {
+      data[3].drop_hunts = 0;
+      data[3].total_quantity = 0;
+    }
+    if (charm === 1553) data[3].drop_hunts = 42;
+    const result = {
+      location: meta.location,
+      item: meta.item,
+      snapshot_id: archiveId,
+      count: 4,
+      setup: { cheese: 1424, stages: [], charm },
+      ...(p.has('mouse') ? { mouse: 377 } : {}),
+    };
+    return route.fulfill({ json: { meta: result, data } });
+  });
+  const { main, show, reads } = await openTrend(page);
+  const primary = main.getByRole('group', { name: 'Selected setup' });
+  const other = main.getByRole('group', { name: 'Comparison setup' });
+  const selected = main.getByRole('group', { name: 'Selected period' });
+  const compared = main.getByRole('group', { name: 'Comparison period' });
+  async function choose(group: typeof main, name: string, value: string) {
+    const control = group.getByRole('combobox', { name, exact: true });
+    await control.fill(value);
+    await page.getByRole('option', { name: value, exact: true }).click();
+    await picked(page);
+  }
+  await choose(main, 'Mouse', 'All mice');
+  await expect(show).toBeDisabled();
+  await choose(primary, 'Cheese', 'Brie String');
+  await expect(primary.getByLabel('Charm', { exact: true })).toHaveValue('All charms');
+  await choose(primary, 'Charm', 'Unknown charm');
+  await main.getByLabel('Compare another setup').check();
+  await choose(other, 'Charm', 'No charm');
+  await show.click();
+  await expect(selected).toContainText('10% drop rate');
+  await expect(compared).toContainText('0% drop rate');
+  expect(calls.sort()).toEqual(['all/1424/-/none', 'all/1424/-/unknown']);
+  expect(reads.filter((read) => read.startsWith('charms?'))).toHaveLength(1);
+  await page.reload();
+  await expect(selected).toContainText('Unknown charm');
+  await expect(compared).toContainText('No charm');
+  await choose(primary, 'Charm', 'Rift Vacuum');
+  await choose(other, 'Charm', 'All charms');
+  await show.click();
+  await expect(selected).toContainText('20% drop rate');
+  await expect(compared).toContainText('10% drop rate');
+  expect(calls.slice(-2).sort()).toEqual(['all/1424/-/1553', 'all/1424/-/any']);
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    selected.getByRole('link', { name: 'JSON' }).click(),
+  ]);
+  expect(download.suggestedFilename()).toContain('charm-1553');
+  expect(JSON.parse(await readFile(await download.path(), 'utf8'))[0]).toMatchObject({
+    mhct_mouse_id: null,
+    charm: '1553',
+  });
+  await main.getByLabel('Compare another setup').uncheck();
+  await choose(main, 'Mouse', 'Student of the Chi Belt');
+  await expect(primary.getByLabel('Charm', { exact: true })).toHaveCount(0);
+  await show.click();
+  await expect(selected).toContainText('10% drop rate');
+  expect(calls.at(-1)).toBe('377/1424/-/any');
+});
+
+test('reject an unknown shared charm before loading the trend', async ({ page }) => {
+  await mockIndexes(page);
+  const calls: string[] = [];
+  await page.route(trend, (route) => {
+    calls.push(route.request().url());
+    return route.fulfill({ json: trendFixture() });
+  });
+  await page.goto('/data' + single.replace('mouse=377', 'mouse=all') + '&cheese=1424&stages=-&charm=999999');
+  const main = page.getByRole('main');
+  await expect(main.getByRole('alert')).toContainText('no matching cheese, stage, or charm');
+  await main.getByRole('button', { name: 'Reset setup' }).click();
+  await expect(main.getByRole('button', { name: 'Show trend' })).toBeDisabled();
   expect(calls).toEqual([]);
 });
