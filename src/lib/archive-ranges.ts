@@ -53,29 +53,46 @@ export async function rangeReader(files: LocalFile[]) {
       }
     }),
   );
-  return (file: LocalFile['data']) => {
-    if (!('url' in file)) return file;
-    const tail = tails.get(file)!;
-    let offset = 0;
-    let cache = new ArrayBuffer(0);
+  const cached = cachedSlices((file, start, end) => {
+    const xhr = new Request();
+    xhr.open('GET', file.url, false);
+    xhr.responseType = 'arraybuffer';
+    xhr.setRequestHeader('Range', check(file, start, end));
+    xhr.send(null);
+    if (xhr.responseURL !== file.url) throw new Error('Unexpected Parquet origin.');
+    return validate(file, xhr.status, xhr.getResponseHeader('Content-Range'), xhr.response, start, end);
+  });
+  return (file: LocalFile['data']) => ('url' in file ? cached(file, tails.get(file)!) : file);
+}
+
+// DuckDB alternates between column chunks and revisits the same row groups. Align reads to
+// reusable blocks and bound the whole query's cache, even when many partitions are open.
+export function cachedSlices(read: (file: Remote, start: number, end: number) => ArrayBuffer) {
+  const blocks = new Map<string, Blob>();
+  return (file: Remote, footer: ArrayBuffer) => {
+    const tail = new Blob([footer]);
+    const boundary = file.size - tail.size;
     return {
       size: file.size,
       slice(start: number, stop: number) {
         const end = Math.min(stop, file.size);
-        if (start >= file.size - tail.byteLength)
-          return new Blob([tail]).slice(start - file.size + tail.byteLength, end - file.size + tail.byteLength);
-        if (start < offset || end > offset + cache.byteLength) {
-          const until = Math.min(file.size, Math.max(end, start + MiB));
-          const xhr = new Request();
-          xhr.open('GET', file.url, false);
-          xhr.responseType = 'arraybuffer';
-          xhr.setRequestHeader('Range', check(file, start, until));
-          xhr.send(null);
-          if (xhr.responseURL !== file.url) throw new Error('Unexpected Parquet origin.');
-          cache = validate(file, xhr.status, xhr.getResponseHeader('Content-Range'), xhr.response, start, until);
-          offset = start;
+        if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || end < start)
+          throw new Error('Invalid file range.');
+        if (start >= boundary) return tail.slice(start - boundary, end - boundary);
+        const pieces: Blob[] = [];
+        for (let offset = Math.floor(start / MiB) * MiB; offset < Math.min(end, boundary); offset += MiB) {
+          const key = file.url + '#' + offset;
+          let block = blocks.get(key);
+          if (block) blocks.delete(key);
+          else {
+            block = new Blob([read(file, offset, Math.min(offset + MiB, boundary))]);
+            if (blocks.size >= 16) blocks.delete(blocks.keys().next().value!);
+          }
+          blocks.set(key, block);
+          pieces.push(block.slice(Math.max(0, start - offset), end - offset));
         }
-        return new Blob([cache.slice(start - offset, end - offset)]);
+        if (end > boundary) pieces.push(tail.slice(0, end - boundary));
+        return new Blob(pieces);
       },
     };
   };

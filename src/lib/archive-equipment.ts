@@ -201,7 +201,7 @@ export function equipmentSql(archive: HuntArchive, index: EquipmentIndex, q: Equ
          count(*) FILTER (WHERE days < day(last_day(m))) AS partial_months,
          count(*) > 0 AS covered
   FROM observed
-), encounters AS (
+), encounters AS MATERIALIZED (
   SELECT caught, (${a}) AS in_a, (${b}) AS in_b${item === undefined ? '' : ', quantity'}
   FROM hunts${loot}
   WHERE attracted AND mouse_id = ${mouse} AND location_id = ${location}
