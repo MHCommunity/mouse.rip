@@ -1,5 +1,5 @@
 import { setupColumns, type SetupData } from './archive-setup-data';
-import { rangeReader } from './archive-ranges';
+import { downloadError, rangeReader } from './archive-ranges';
 import * as duckdb from '@duckdb/duckdb-wasm/blocking';
 import type { LocalFile } from './archive-folder';
 import tables from '../data/archive-schema.json';
@@ -142,11 +142,13 @@ self.onmessage = async ({ data }: MessageEvent<QueryRequest>) => {
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Query failed';
     reply = {
-      error: message
-        .replace(/^(?:Invalid Error: )?Error: (?=Query (?:request|transfer) limit reached)/, '')
-        .split(/Please try installing|Alternatively, consider/)[0]
-        .trim()
-        .slice(0, 600),
+      error: message.endsWith(downloadError)
+        ? downloadError
+        : message
+            .replace(/^(?:Invalid Error: )?Error: (?=Query (?:request|transfer) limit reached)/, '')
+            .split(/Please try installing|Alternatively, consider/)[0]
+            .trim()
+            .slice(0, 600),
     };
   }
   self.postMessage(reply);

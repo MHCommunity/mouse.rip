@@ -409,13 +409,34 @@ for (const width of [1280, 320]) {
     await expect(main.getByText('Query cancelled.')).toBeVisible();
     await recover();
     if (width === 320) {
-      await page.route('**/*.parquet', (route) => route.abort('internetdisconnected'), { times: 1 });
+      const hunts = '**/hunts/year=2026/*.parquet';
+      const ranges: string[] = [];
+      await page.route(hunts, (route) => {
+        if (route.request().resourceType() !== 'xhr') return route.continue();
+        ranges.push(route.request().headers().range);
+        return ranges.length === 1 ? route.abort('internetdisconnected') : route.continue();
+      });
+      await run('SELECT caught FROM hunts LIMIT 1');
+      await expect(main.getByRole('cell')).toHaveText(/^(true|false)$/, { timeout: 30000 });
+      expect(ranges[0]).toBeTruthy();
+      expect(ranges[1]).toBe(ranges[0]);
+      await page.unroute(hunts);
+      // Lose both attempts at the same footer, then restore the connection.
+      let failures = 0;
+      await page.route(hunts, (route) => {
+        failures++;
+        return route.abort('internetdisconnected');
+      });
       await run('SELECT count(*) FROM hunts');
-      await expect(alert).toContainText(/fetch|network|connection/i, { timeout: 30000 });
-      const offline = consoleErrors.findIndex(
-        (text) => text.startsWith('Failed to load resource:') && text.endsWith('net::ERR_INTERNET_DISCONNECTED'),
-      );
-      if (offline >= 0) consoleErrors.splice(offline, 1);
+      await expect(alert).toContainText('Check your connection and run the query again', { timeout: 30000 });
+      expect(failures).toBe(2);
+      await page.unroute(hunts);
+      for (let i = 0; i < 3; i++) {
+        const offline = consoleErrors.findIndex(
+          (text) => text.startsWith('Failed to load resource:') && text.endsWith('net::ERR_INTERNET_DISCONNECTED'),
+        );
+        if (offline >= 0) consoleErrors.splice(offline, 1);
+      }
       await recover();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     }

@@ -2,6 +2,7 @@ import type { LocalFile } from './archive-folder';
 
 type Remote = Exclude<LocalFile['data'], File>;
 const MiB = 1024 * 1024;
+export const downloadError = 'Couldn’t download archive data. Check your connection and run the query again.';
 
 export const transferLimits = [512, 128, 32, 8];
 
@@ -48,32 +49,48 @@ export async function rangeReader(files: LocalFile[], transferMiB?: number, rece
     received?.(bytes.byteLength);
     return bytes;
   }
-  // Validate the Parquet footers in parallel before handing control to the synchronous engine.
-  await Promise.all(
-    Array.from({ length: Math.min(6, queue.length) }, async () => {
-      for (let file = queue.pop(); file; file = queue.pop()) {
-        const start = Math.max(0, file.size - 128 * 1024);
+  // A dropped connection can interrupt any of hundreds of reads. Charge the retry to the same budget.
+  async function footer(file: Remote) {
+    const start = Math.max(0, file.size - 128 * 1024);
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const range = check(file, start, file.size);
+      try {
         const res = await fetch(file.url, {
-          headers: { Range: check(file, start, file.size) },
+          headers: { Range: range },
           redirect: 'manual',
           credentials: 'omit',
         });
         if (res.status !== 206) throw new Error('Parquet range unavailable. Try again or use a local snapshot.');
-        tails.set(
-          file,
-          validate(file, res.status, res.headers.get('Content-Range'), await res.arrayBuffer(), start, file.size),
-        );
+        return validate(file, res.status, res.headers.get('Content-Range'), await res.arrayBuffer(), start, file.size);
+      } catch (error) {
+        if (!(error instanceof TypeError)) throw error;
       }
+    }
+    throw new Error(downloadError);
+  }
+  await Promise.all(
+    Array.from({ length: Math.min(6, queue.length) }, async () => {
+      for (let file = queue.pop(); file; file = queue.pop()) tails.set(file, await footer(file));
     }),
   );
   const cached = cachedSlices((file, start, end) => {
-    const xhr = new Request();
-    xhr.open('GET', file.url, false);
-    xhr.responseType = 'arraybuffer';
-    xhr.setRequestHeader('Range', check(file, start, end));
-    xhr.send(null);
-    if (xhr.responseURL !== file.url) throw new Error('Unexpected Parquet origin.');
-    return validate(file, xhr.status, xhr.getResponseHeader('Content-Range'), xhr.response, start, end);
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const xhr = new Request();
+      xhr.open('GET', file.url, false);
+      xhr.responseType = 'arraybuffer';
+      xhr.setRequestHeader('Range', check(file, start, end));
+      try {
+        xhr.send(null);
+      } catch (error) {
+        if (!(error instanceof DOMException && error.name === 'NetworkError')) throw error;
+        continue;
+      }
+      // Firefox can also report a reset with status zero and an empty response URL.
+      if (xhr.status === 0) continue;
+      if (xhr.responseURL !== file.url) throw new Error('Unexpected Parquet origin.');
+      return validate(file, xhr.status, xhr.getResponseHeader('Content-Range'), xhr.response, start, end);
+    }
+    throw new Error(downloadError);
   });
   return (file: LocalFile['data']) => ('url' in file ? cached(file, tails.get(file)!) : file);
 }
