@@ -48,6 +48,32 @@ const filters = z.strictObject({
   compareThrough: month.optional(),
 });
 
+const eventFilters = z.strictObject({
+  event: z.string().regex(/^[a-z_]+$/),
+  dates: z
+    .string()
+    .max(1024)
+    .regex(/^\d{4}-\d{2}-\d{2}_\d{4}-\d{2}-\d{2}(,\d{4}-\d{2}-\d{2}_\d{4}-\d{2}-\d{2})*$/),
+  location: id,
+  item: id,
+});
+export type EventSelection = z.infer<typeof eventFilters>;
+export function eventHash(archive: HuntArchive, query: EventSelection) {
+  return (
+    '#' +
+    new URLSearchParams({
+      snapshot: archive.snapshot_id,
+      view: 'events',
+      v: viewVersion,
+      method: String(archive.method_version),
+      event: query.event,
+      location: String(query.location),
+      item: String(query.item),
+      dates: query.dates,
+    }).toString()
+  );
+}
+
 const locationFilters = z.strictObject({
   mouse: id,
   location: id.optional(),
@@ -77,7 +103,13 @@ export function lookupHash(archive: HuntArchive, selection: LookupSelection) {
 
 const viewVersion = '1';
 const methodVersion = '1';
-type Link = { snapshot?: string; trend?: z.infer<typeof filters>; places?: PlaceSelection; lookup?: LookupSelection };
+type Link = {
+  event?: EventSelection;
+  snapshot?: string;
+  trend?: z.infer<typeof filters>;
+  places?: PlaceSelection;
+  lookup?: LookupSelection;
+};
 export type LinkError = 'invalid' | 'invalidTrend' | 'incompatible';
 
 export function readArchiveLink(hash: string): Link | LinkError {
@@ -95,6 +127,10 @@ export function readArchiveLink(hash: string): Link | LinkError {
     return parsed.success && !(view === 'attraction' && parsed.data.per)
       ? { snapshot, lookup: parsed.data }
       : 'invalidTrend';
+  }
+  if (view === 'events') {
+    const result = eventFilters.safeParse(rest);
+    return result.success ? { snapshot, event: result.data } : 'invalidTrend';
   }
   if (view === 'locations') {
     const result = locationFilters.safeParse(rest);
@@ -185,6 +221,6 @@ export function locationsHash(archive: HuntArchive, { mouse, location, item, pag
 
 export function clearExploreLink() {
   const link = readArchiveLink(window.location.hash);
-  if (typeof link !== 'string' && (link.trend || link.places || link.lookup))
+  if (typeof link !== 'string' && (link.trend || link.places || link.event || link.lookup))
     window.history.replaceState(window.history.state, '', '#snapshot=' + link.snapshot);
 }

@@ -10,11 +10,13 @@ import {
   readArchiveLink,
   restoreTrend,
   type LinkError,
+  type EventSelection,
   type PlaceSelection,
   type LookupSelection,
   type TrendSelection,
 } from '@/lib/archive-link';
 import { archiveEndpoint, readArchive, type HuntArchive } from '@/lib/hunt-archive';
+import { archiveEvents } from '@/lib/archive-events';
 import { Overview } from './overview';
 import { Explore } from './explore';
 import { Downloads } from './downloads';
@@ -23,11 +25,19 @@ const linkErrors = {
   invalid: 'This link has an invalid snapshot ID.',
   invalidTrend: 'This archive link has invalid filters or dates.',
   incompatible: 'This link uses an unsupported archive view or method version.',
+  calendar: 'The event dates in this link are unavailable or have changed. Open the snapshot to choose an event.',
   expired: 'This snapshot has expired or is unavailable.',
 };
 
 type State =
-  | { archive: HuntArchive; trend?: TrendSelection; places?: PlaceSelection; lookup?: LookupSelection }
+  | {
+      archive: HuntArchive;
+      event?: EventSelection;
+      trend?: TrendSelection;
+      places?: PlaceSelection;
+      lookup?: LookupSelection;
+    }
+  | 'calendar'
   | 'loading'
   | LinkError
   | 'expired'
@@ -45,6 +55,12 @@ async function load(hash: string, signal: AbortSignal): Promise<State> {
   if (response.status === 503) return 'unavailable';
   if (!response.ok) return 'failed';
   const archive = readArchive(await response.json(), pin);
+  if (link.event) {
+    const selected = link.event;
+    if (!archive.daily_loot) return 'incompatible';
+    if (!archiveEvents(archive).some((e) => e.id === selected.event && e.dates === selected.dates)) return 'calendar';
+    return { archive, event: selected };
+  }
   if (!link.trend) return { archive, places: link.places, lookup: link.lookup };
   const trend = restoreTrend(archive, link.trend);
   return trend ? { archive, trend } : 'invalidTrend';
@@ -66,7 +82,7 @@ export function Archive() {
         .catch(() => 'failed' as const)
         .then((next) => {
           if (signal.aborted) return;
-          const explore = typeof next !== 'string' && !!(next.trend || next.places || next.lookup);
+          const explore = typeof next !== 'string' && !!(next.trend || next.event || next.places || next.lookup);
           setExplored(explore);
           setView(explore ? 'explore' : 'overview');
           setState(next);
@@ -91,10 +107,12 @@ export function Archive() {
             <Button
               className="mt-3"
               onClick={() => {
-                window.location.hash = '';
+                const link = readArchiveLink(window.location.hash);
+                window.location.hash =
+                  state === 'calendar' && typeof link !== 'string' && link.snapshot ? 'snapshot=' + link.snapshot : '';
               }}
             >
-              Open latest snapshot
+              {state === 'calendar' ? 'Open this snapshot' : 'Open latest snapshot'}
             </Button>
           </div>
         ) : (
@@ -138,6 +156,7 @@ export function Archive() {
             initial={trend}
             initialPlaces={state.places}
             initialLookup={state.lookup}
+            initialEvent={state.event}
             active={view === 'explore'}
           />
         </div>

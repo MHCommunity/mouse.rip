@@ -3,11 +3,19 @@ import { ItemPicker, type PickerOption } from '@/components/item-picker';
 import { LoadFailed } from '@/components/load-failed';
 import { HEADLINE_PANEL } from '@/components/panel';
 import { DirectoryFilters } from '@/components/field-guide/directory-filters';
+import { archiveEvents } from '@/lib/archive-events';
+import { EventLoot } from './event-loot';
 import { SetupLookup } from './setup-lookup';
 import { LocationLoot } from './location-loot';
 import { checkboxClasses } from '@/components/ui/checkbox-classes';
 import { Button } from '@/components/ui/button';
-import { clearExploreLink, type PlaceSelection, type LookupSelection, type TrendSelection } from '@/lib/archive-link';
+import {
+  clearExploreLink,
+  type EventSelection,
+  type PlaceSelection,
+  type LookupSelection,
+  type TrendSelection,
+} from '@/lib/archive-link';
 import { archiveChoices, fetchTrend, type LootMonth, type LootSelection, type MouseSetup } from '@/lib/archive-trend';
 import type { HuntArchive } from '@/lib/hunt-archive';
 import { SetupFields, useSetupChoices, selectedSetup, type Draft } from './trend-setups';
@@ -25,10 +33,14 @@ export function Explore({
   initial,
   initialPlaces,
   initialLookup,
+  initialEvent,
   active,
-}: ExploreProps & { initialPlaces?: PlaceSelection; initialLookup?: LookupSelection }) {
-  const [preset, setPreset] = useState<string>(initialLookup?.view ?? (initialPlaces ? 'locations' : 'drops'));
-  const chosen = initial?.query ?? initialPlaces;
+}: ExploreProps & { initialEvent?: EventSelection; initialPlaces?: PlaceSelection; initialLookup?: LookupSelection }) {
+  const [preset, setPreset] = useState<string>(
+    initialLookup?.view ?? (initialEvent ? 'events' : initialPlaces ? 'locations' : 'drops'),
+  );
+  const chosen = initial?.query ?? initialPlaces ?? (initialEvent && { ...initialEvent, mouse: undefined });
+  const events = archive.daily_loot ? archiveEvents(archive) : [];
   const [attempt, retry] = useState(0);
   const [indexes, setIndexes] = useState<Choices | 'failed'>();
   useEffect(() => {
@@ -82,6 +94,7 @@ export function Explore({
               options={[
                 { value: 'drops', label: 'Item drops over time' },
                 { value: 'locations', label: 'Mouse loot by location' },
+                ...(events.length ? [{ value: 'events', label: 'Historical event loot' }] : []),
                 { value: 'looter', label: 'All-time looter' },
                 ...(archive.encounters ? [{ value: 'attraction', label: 'Attraction by cheese' }] : []),
               ]}
@@ -102,6 +115,17 @@ export function Explore({
                 active={active && preset === 'locations'}
               />
             </div>
+            {events.length > 0 && (
+              <div className="space-y-4" hidden={preset !== 'events'}>
+                <EventLoot
+                  archive={archive}
+                  events={events}
+                  indexes={indexes}
+                  initial={initialEvent}
+                  active={active && preset === 'events'}
+                />
+              </div>
+            )}
             {(['looter', 'attraction'] as const).map((view) => (
               <div key={view} hidden={preset !== view}>
                 <SetupLookup

@@ -708,3 +708,70 @@ test('attraction keeps misses in its denominator and retries a checksum failure'
   await main.getByRole('button', { name: 'Attraction by cheese' }).click();
   await expect(page).toHaveURL(/view=attraction&target=377/);
 });
+
+test('compare event seasons at a retired location and restore exact dates, gaps and IDs', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await mockIndexes(page);
+  const archive = archiveFixture();
+  const url = archive.ids.url.replace('ids.json', 'daily-loot/5003.json');
+  const body = JSON.stringify([
+    ['2019-12-30', 8, [[2092, 2, 4]]],
+    ['2019-12-31', 2, []],
+  ]);
+  const daily_loot = [
+    { url, bytes: body.length, sha256: createHash('sha256').update(body).digest('hex'), location: 5003 },
+  ];
+  await page.route('https://api.mouse.rip/history/manifest*', (r) => r.fulfill({ json: { ...archive, daily_loot } }));
+  let reads = 0;
+  const pending = Promise.withResolvers<void>();
+  await page.route(url, async (r) => {
+    const attempt = ++reads;
+    if (attempt === 1) await pending.promise;
+    await r.fulfill({ body: attempt === 2 ? body.replace('2092', '2093') : body, contentType: 'application/json' });
+  });
+  await page.goto('/data');
+  const main = page.getByRole('main');
+  await main.getByRole('button', { name: 'Explore' }).click();
+  await main.getByRole('button', { name: 'Historical event loot' }).click();
+  await main.getByRole('combobox', { name: 'Event', exact: true }).selectOption('great_winter_hunt');
+  for (const [name, id, match] of [
+    ['Location', '5003', 'Tournament Hall (pre-GGG)'],
+    ['Loot item', '2092', 'Enerchi'],
+  ]) {
+    const control = main.getByRole('combobox', { name, exact: true });
+    await control.fill(id);
+    await page.getByRole('listbox').getByRole('option', { name: match, exact: true }).click();
+    await picked(page);
+  }
+  expect(reads).toBe(0);
+  const run = main.getByRole('button', { name: 'Compare seasons' });
+  await run.click();
+  await expect.poll(() => reads).toBe(1);
+  await main.getByRole('button', { name: 'Cancel' }).click();
+  pending.resolve();
+  await run.click();
+  await main.getByRole('button', { name: 'Try again' }).click();
+  await expect(main.locator('summary').getByText('20%', { exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/view=events.*location=5003&item=2092/);
+  await page.reload();
+  await main.getByText('Great Winter Hunt 2019', { exact: true }).click();
+  await expect(main.getByText('No archive records', { exact: true })).toBeVisible();
+  await expect(main.getByText(/Partial \(2\/30 days\)/)).toBeVisible();
+  const download = page.waitForEvent('download');
+  await main.getByRole('button', { name: 'Download JSON' }).click();
+  const rows = JSON.parse(await readFile(await (await download).path(), 'utf8'));
+  expect(rows[0]).toMatchObject({
+    mhct_location_id: 5003,
+    mhct_loot_id: 2092,
+    drop_likelihood: 20,
+    catches: 10,
+    total_quantity: 4,
+  });
+  expect(rows[2]).toMatchObject({ catches: null, drop_hunts: null });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await page.goto(page.url().replace('2019-12-10', '2019-12-11'));
+  await expect(main.getByRole('alert')).toContainText('event dates');
+  await main.getByRole('button', { name: 'Open this snapshot' }).click();
+  await expect(page).toHaveURL('/data#snapshot=' + archiveId);
+  expect(reads).toBe(4);
+});

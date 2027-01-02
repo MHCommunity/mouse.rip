@@ -28,6 +28,10 @@ const manifest = z.object({
       .nonempty(),
   }),
   counts: z.object({ hunts: z.int().positive(), catches: count, orphan_loot_rows: count, orphan_stage_rows: count }),
+  daily_loot: z
+    .array(file.extend({ location: count, bytes: z.int().positive().max(2097152) }))
+    .nonempty()
+    .optional(),
   overview: file.extend({ bytes: z.int().positive().max(2097152) }).optional(),
   encounters: file
     .extend({
@@ -101,6 +105,12 @@ export function readArchive(value: unknown, pinned?: string): HuntArchive {
 
   // Only offer downloads from this release, even if the API returns a stale or malformed link.
   const root = 'https://data.mouse.rip/mhct/snapshots/' + snapshot_id + '/';
+  const locations = new Set<number>();
+  for (const part of archive.daily_loot ?? []) {
+    if (locations.has(part.location) || part.url !== root + 'daily-loot/' + part.location + '.json')
+      throw new Error('Invalid daily loot file');
+    locations.add(part.location);
+  }
   if (archive.overview && archive.overview.url !== root + 'overview.json') throw new Error('Wrong overview origin');
   if (archive.encounters && archive.encounters.url !== root + 'encounters.json')
     throw new Error('Wrong encounter origin');
