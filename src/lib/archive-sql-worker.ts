@@ -1,9 +1,11 @@
 import * as duckdb from '@duckdb/duckdb-wasm/blocking';
+import type { LocalFile } from './archive-folder';
+import tables from '../data/archive-schema.json';
 import sample from '../data/archive-sample.json';
 import { archiveViews } from './archive-views';
 import { previewLimit, selectQuery, type Preview, type SqlReply } from './archive-sql';
 
-async function database() {
+async function database(files?: LocalFile[]) {
   const response = await fetch('/archive-sql/duckdb-eh.wasm.gz', { redirect: 'manual' });
   if (!response.ok || !response.body) throw new Error('Engine unavailable');
   const bytes = await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
@@ -30,23 +32,54 @@ async function database() {
     WebSocket: { value: blocked },
     importScripts: { value: blocked },
   });
-  for (const [table, encoded] of Object.entries(sample)) {
-    db.registerFileBuffer(
-      table + '.parquet',
-      Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0)),
-    );
-    conn.query(`CREATE TABLE ${table} AS SELECT * FROM read_parquet('${table}.parquet')`);
+  const allowed = ["'result.parquet'"];
+  conn.query(`SET threads=1; SET memory_limit='${files ? '256MB' : '128MB'}'; SET temp_directory='';`);
+  if (files) {
+    // SQL sees only generated names for the verified File handles. No path or SQL comes from the folder.
+    for (const { name, columns, view } of tables) {
+      if (view) continue;
+      const parts = files
+        .filter((f) => f.table === name)
+        .map(({ data, rows }, i) => {
+          const key = name + '_' + i + '.parquet';
+          db.registerFileHandle(key, data, duckdb.DuckDBDataProtocol.BROWSER_FILEREADER, true);
+          const path = "'" + key + "'";
+          const info = conn.query(`DESCRIBE SELECT * FROM read_parquet(${path})`);
+          if (
+            info.numRows !== columns.length ||
+            columns.some(
+              ([field, type], j) => info.getChildAt(0)?.get(j) !== field || info.getChildAt(1)?.get(j) !== type,
+            )
+          )
+            throw new Error('Unexpected Parquet columns in ' + name + '.');
+          const count = conn.query(`SELECT count(*) FROM read_parquet(${path})`);
+          if (Number(count.getChildAt(0)?.get(0)) !== rows) throw new Error('Unexpected row count in ' + name + '.');
+          allowed.push(path);
+          return path;
+        });
+      const source = parts.length
+        ? `* FROM read_parquet([${parts.join(',')}], hive_partitioning=false)`
+        : columns.map(([column, type]) => 'NULL::' + type + ' AS ' + column).join(',') + ' WHERE false';
+      conn.query(`CREATE VIEW ${name} AS SELECT ${source}`);
+    }
+  } else {
+    for (const [table, encoded] of Object.entries(sample)) {
+      db.registerFileBuffer(
+        table + '.parquet',
+        Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0)),
+      );
+      conn.query(`CREATE TABLE ${table} AS SELECT * FROM read_parquet('${table}.parquet')`);
+    }
   }
   conn.query(archiveViews);
-  conn.query(`SET threads=1; SET memory_limit='128MB'; SET temp_directory='';
- SET autoinstall_known_extensions=false; SET autoload_known_extensions=false;
- SET allowed_paths=['result.parquet']; SET enable_external_access=false; SET lock_configuration=true;`);
+  conn.query(`SET autoinstall_known_extensions=false; SET autoload_known_extensions=false;
+ SET allowed_paths=[${allowed.join(',')}]; SET enable_external_access=false; SET lock_configuration=true;`);
   return { db, conn };
 }
 
-async function execute(text: string): Promise<Preview> {
+async function execute(text: string, files?: LocalFile[]): Promise<Preview> {
   const query = selectQuery(text);
-  const { db, conn } = await database();
+  const { db, conn } = await database(files);
   // Materialize once so downloads match the preview even for nondeterministic expressions.
   conn.query(`CREATE TEMP TABLE limited_rows AS SELECT * FROM (\n${query}\n) LIMIT ${previewLimit + 1}`);
   const schema = conn.query('SELECT COLUMNS(*)::VARCHAR FROM limited_rows LIMIT 0').schema;
@@ -70,10 +103,10 @@ async function execute(text: string): Promise<Preview> {
   return { columns, rows, truncated, parquet };
 }
 
-self.onmessage = async ({ data }: { data: string }) => {
+self.onmessage = async ({ data }: { data: { sql: string; files?: LocalFile[] } }) => {
   let reply: SqlReply;
   try {
-    reply = { result: await execute(data) };
+    reply = { result: await execute(data.sql, data.files) };
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Query failed';
     reply = {

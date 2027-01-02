@@ -146,3 +146,74 @@ test('recover from cancellation, invalid SQL, size limits and blocked external r
   await run.click();
   await expect(main.getByRole('cell', { name: '28', exact: true })).toBeVisible();
 });
+
+test('run both Gift of the Dragons queries against the January 1 MHCT export', async ({ page }) => {
+  const folder = process.env.MHCT_JAN_01_SNAPSHOT;
+  test.skip(!folder, 'Requires the sanitized January 1, 2027 export.');
+  test.setTimeout(320000);
+  await page.goto('/data#view=sql&sample=1&v=2');
+  const main = page.getByRole('main');
+  const results = main.getByRole('table');
+  const error = main.getByRole('alert');
+  const examples = main.getByRole('combobox', { name: 'Example query' });
+  const run = main.getByRole('button', { name: 'Run query' });
+  await main.getByLabel('Snapshot folder', { exact: true }).setInputFiles(folder!);
+  await main
+    .getByText(/54,571,121 selected hunts/)
+    .or(error)
+    .waitFor({ timeout: 30000 });
+  await expect(error).toHaveCount(0);
+  await expect(main.getByText(/This snapshot is under review/)).toBeVisible();
+  for (const type of ['distribution', 'summary']) {
+    await examples.selectOption('Gift of the Dragons ' + type);
+    await run.click();
+    await results.or(error).waitFor({ timeout: 95000 });
+    await expect(error).toHaveCount(0);
+    if (type === 'distribution') {
+      await expect(results.getByRole('row')).toHaveCount(14);
+      await expect(results.getByRole('row').last().getByRole('cell')).toHaveText(['100', '2907', '2.0447', '48.91']);
+    } else {
+      await expect(results.getByRole('cell')).toHaveText([
+        '142175',
+        '2849166',
+        '20.0399',
+        '16.0',
+        '50',
+        '10',
+        '100',
+        '15.7071',
+        '13',
+        '19',
+        '50',
+        '100',
+      ]);
+    }
+  }
+  for (const option of await examples.locator('option:not(:disabled)').allTextContents()) {
+    if (option.endsWith('distribution') || option.endsWith('summary')) continue;
+    await examples.selectOption(option);
+    await run.click();
+    await results.or(error).or(main.getByText('No matching rows')).first().waitFor({ timeout: 95000 });
+    await expect(error, option).toHaveCount(0);
+    await expect(results.getByRole('cell').first(), option).toBeVisible();
+    if (option.includes('missed catches'))
+      await expect(results.getByRole('row').nth(1).getByRole('cell').last()).toHaveText('NULL');
+  }
+  await page.setViewportSize({ width: 320, height: 850 });
+  await main.getByRole('combobox', { name: 'From year' }).selectOption('2027');
+  await expect(results).toHaveCount(0);
+  await main
+    .getByRole('textbox', { name: 'SQL query' })
+    .fill('SELECT (SELECT count(*) FROM hunts), (SELECT count(*) FROM hunt_loot), (SELECT count(*) FROM hunt_stage)');
+  await run.click();
+  await expect(results.getByRole('cell')).toHaveText(['5918', '27310', '2520'], { timeout: 15000 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  const download = page.waitForEvent('download');
+  await main.getByRole('button', { name: 'Download CSV' }).click();
+  const csv = await download;
+  expect(csv.suggestedFilename()).toContain('2027-2027');
+  expect(await readFile(await csv.path(), 'utf8')).toContain('"5918","27310","2520"');
+  await main.getByRole('button', { name: 'Use sample hunts' }).click();
+  await expect(results).toHaveCount(0);
+  await expect(main.getByText(/28 hunts are fictional/)).toBeVisible();
+});

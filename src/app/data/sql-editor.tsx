@@ -4,6 +4,8 @@ import { archiveDraftHash, trendHash, locationsHash, type ArchiveDraft, type Tre
 import { locationLootSql } from '@/lib/archive-locations';
 import { trendSql } from '@/lib/archive-trend';
 import type { HuntArchive } from '@/lib/hunt-archive';
+import type { LocalArchive } from '@/lib/archive-folder';
+import { ArchiveFolder, YearRange } from './archive-folder';
 import { monthLabel } from './month-format';
 import { HEADLINE_PANEL } from '@/components/panel';
 import { Button } from '@/components/ui/button';
@@ -11,7 +13,16 @@ import { ScrollRegion } from '@/components/wide-table';
 import { Textarea } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import schema from '@/data/archive-schema.json';
-import { examples, previewText, selectQuery, sqlHash, sqlLimit, type Preview, type SqlReply } from '@/lib/archive-sql';
+import {
+  archiveExamples,
+  examples,
+  previewText,
+  selectQuery,
+  sqlHash,
+  sqlLimit,
+  type Preview,
+  type SqlReply,
+} from '@/lib/archive-sql';
 
 function download(name: string, content: Blob) {
   const a = document.createElement('a');
@@ -57,7 +68,7 @@ function Schema() {
 }
 
 const pageSize = 50;
-function Results({ result }: { result: Preview }) {
+function Results({ result, prefix }: { result: Preview; prefix: string }) {
   const [offset, setOffset] = useState(0);
   const { columns, rows, truncated } = result;
   const end = Math.min(rows.length, offset + pageSize);
@@ -66,7 +77,7 @@ function Results({ result }: { result: Preview }) {
       format === 'parquet'
         ? new Blob([result.parquet], { type: 'application/vnd.apache.parquet' })
         : new Blob([previewText(result, format)], { type: format === 'csv' ? 'text/csv' : 'application/json' });
-    download('mhct-sample-' + (truncated ? 'preview' : 'results') + '.' + format, file);
+    download(prefix + '-' + (truncated ? 'preview' : 'results') + '.' + format, file);
   }
   return (
     <section className={HEADLINE_PANEL + ' min-w-0 space-y-3 p-4 text-sm'} aria-label="Query results">
@@ -142,7 +153,7 @@ function Query({
 }: {
   sql: string;
   change: (text: string) => void;
-  hash: string;
+  hash?: string;
   filename: string;
   busy?: boolean;
   run?: () => void;
@@ -150,6 +161,7 @@ function Query({
 }) {
   const [share, setShare] = useState<{ hash: string; copied: boolean }>();
   async function copy() {
+    if (!hash) return;
     const link = location.origin + location.pathname + hash;
     try {
       await navigator.clipboard.writeText(link);
@@ -182,9 +194,11 @@ function Query({
       </label>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
         {children}
-        <button className="tap-area source-link" onClick={copy}>
-          Copy query link
-        </button>
+        {hash && (
+          <button className="tap-area source-link" onClick={copy}>
+            Copy query link
+          </button>
+        )}
         <button
           className="tap-area source-link"
           onClick={() => download(filename, new Blob([sql], { type: 'text/plain' }))}
@@ -192,9 +206,9 @@ function Query({
           Download SQL
         </button>
       </div>
-      {share?.hash === hash && share.copied ? (
+      {hash && share?.hash === hash && share.copied ? (
         <p role="status">Query link copied.</p>
-      ) : share?.hash === hash ? (
+      ) : hash && share?.hash === hash ? (
         <input
           className="w-full"
           readOnly
@@ -208,8 +222,37 @@ function Query({
 }
 
 type State = SqlReply | 'running' | 'cancelled' | null;
-function SampleEditor({ initial, active }: { initial?: string; active: boolean }) {
-  const [sql, setSql] = useState(initial ?? examples[0].sql);
+function QueryRunner({
+  active,
+  sql,
+  setSql,
+  pinned,
+  title,
+  children,
+  hash,
+  filename,
+  actions,
+}: {
+  active: boolean;
+  sql: string;
+  setSql: (sql: string) => void;
+  pinned?: string;
+  title?: string;
+  children?: ReactNode;
+  hash?: string;
+  filename?: string;
+  actions?: (change: (sql: string) => void) => ReactNode;
+}) {
+  // Undefined selects the sample. A failed or pending folder selection must never run against it.
+  const [local, setLocal] = useState<LocalArchive | null>();
+  const [range, setRange] = useState<[number, number]>();
+  const start = range?.[0] ?? Number(local?.first.slice(0, 4));
+  const end = range?.[1] ?? Number(local?.last.slice(0, 4));
+  const files = local?.files.filter((f) => f.year === null || (f.year >= start && f.year <= end));
+  const options = local === undefined ? examples : archiveExamples;
+  const timeoutSeconds = local ? 90 : 30;
+  const ready = !!local || (!pinned && local === undefined);
+  const prefix = local ? 'mhct-' + local.id + '-' + start + '-' + end : 'mhct-sample';
   const [state, setState] = useState<State>(null);
   const stop = useRef<(() => void) | null>(null);
   const busy = state === 'running';
@@ -231,7 +274,7 @@ function SampleEditor({ initial, active }: { initial?: string; active: boolean }
     setState(null);
   }
   function run() {
-    if (stop.current || !active) return;
+    if (stop.current || !active || !ready) return;
     try {
       selectQuery(sql);
       const worker = new Worker('/archive-sql/archive-sql-worker.js', { type: 'module' });
@@ -240,7 +283,10 @@ function SampleEditor({ initial, active }: { initial?: string; active: boolean }
         terminate();
         setState(reply);
       };
-      const timer = setTimeout(() => finish({ error: 'Query stopped after 30 seconds. Try a smaller query.' }), 30000);
+      const timer = setTimeout(
+        () => finish({ error: 'Query stopped after ' + timeoutSeconds + ' seconds. Try a smaller query.' }),
+        timeoutSeconds * 1000,
+      );
       function terminate() {
         clearTimeout(timer);
         worker.terminate();
@@ -254,7 +300,7 @@ function SampleEditor({ initial, active }: { initial?: string; active: boolean }
       };
       worker.onmessageerror = () => finish({ error: 'Couldn’t read the result. Try fewer columns.' });
       setState('running');
-      worker.postMessage(sql);
+      worker.postMessage({ sql, files });
     } catch (error) {
       stop.current?.();
       setState({ error: error instanceof Error ? error.message : 'Couldn’t start DuckDB.' });
@@ -264,34 +310,82 @@ function SampleEditor({ initial, active }: { initial?: string; active: boolean }
     <div className="min-w-0 space-y-4">
       <div className={HEADLINE_PANEL + ' min-w-0 space-y-4 p-4 sm:p-5'}>
         <div>
-          <h2 className="text-lg font-semibold">SQL on sample hunts</h2>
-          <p className="mt-1 text-sm text-(--muted)">
-            These 28 hunts are fictional. The archive’s individual hunt files aren’t available here yet. Queries run in
-            this browser.
-          </p>
-          {initial !== undefined && <p className="mt-2 text-sm">Review this shared query before running it.</p>}
+          <h2 className="text-lg font-semibold">
+            {title ?? (local === undefined ? 'SQL on sample hunts' : 'SQL on local hunts')}
+          </h2>
+          {!pinned && local === undefined && (
+            <p className="mt-1 text-sm text-(--muted)">These 28 hunts are fictional.</p>
+          )}
+          {children}
         </div>
+        <ArchiveFolder
+          archive={local}
+          pinned={pinned}
+          disabled={busy}
+          change={(next) => {
+            if (!pinned && next !== null) {
+              const index = (next ? examples : archiveExamples).findIndex((item) => item.sql === sql);
+              if (index >= 0) setSql((next ? archiveExamples : examples)[index].sql);
+            }
+            setLocal(next);
+            setRange(undefined);
+            setState(null);
+          }}
+        />
+        {local && files && (
+          <>
+            {!pinned && (
+              <YearRange
+                archive={local}
+                start={start}
+                end={end}
+                disabled={busy}
+                change={(from, to) => {
+                  setRange([from, to]);
+                  setState(null);
+                }}
+              />
+            )}
+            <p className="text-sm">
+              {files
+                .filter((f) => f.table === 'hunts')
+                .reduce((n, f) => n + f.rows, 0)
+                .toLocaleString('en-US')}{' '}
+              selected hunts. Up to {Math.ceil(files.reduce((n, f) => n + f.data.size, 0) / 1048576)} MiB across{' '}
+              {files.length} files.
+            </p>
+          </>
+        )}
         <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
           <div className="min-w-0 space-y-3">
-            <label className="block space-y-1 text-sm font-medium">
-              <span>Example query</span>
-              <NativeSelect
-                disabled={busy}
-                value={examples.find((e) => e.sql === sql)?.name ?? ''}
-                onChange={(event) => {
-                  const example = examples.find((e) => e.name === event.target.value);
-                  if (example) change(example.sql);
-                }}
-              >
-                <option value="" disabled>
-                  Custom query
-                </option>
-                {examples.map((e) => (
-                  <option key={e.name}>{e.name}</option>
-                ))}
-              </NativeSelect>
-            </label>
-            <Query sql={sql} change={change} hash={sqlHash(sql)} filename="mhct-sample-query.sql" busy={busy} run={run}>
+            {!pinned && (
+              <label className="block space-y-1 text-sm font-medium">
+                <span>Example query</span>
+                <NativeSelect
+                  disabled={busy}
+                  value={options.find((e) => e.sql === sql)?.name ?? ''}
+                  onChange={(event) => {
+                    const example = options.find((e) => e.name === event.target.value);
+                    if (example) change(example.sql);
+                  }}
+                >
+                  <option value="" disabled>
+                    Custom query
+                  </option>
+                  {options.map((e) => (
+                    <option key={e.name}>{e.name}</option>
+                  ))}
+                </NativeSelect>
+              </label>
+            )}
+            <Query
+              sql={sql}
+              change={change}
+              hash={pinned ? hash : local === undefined ? sqlHash(sql) : undefined}
+              filename={filename ?? prefix + '-query.sql'}
+              busy={busy}
+              run={run}
+            >
               {busy ? (
                 <Button
                   variant="outline"
@@ -303,28 +397,40 @@ function SampleEditor({ initial, active }: { initial?: string; active: boolean }
                   Cancel
                 </Button>
               ) : (
-                <Button disabled={!sql.trim()} onClick={run}>
+                <Button disabled={!ready || !sql.trim()} onClick={run}>
                   Run query
                 </Button>
               )}
             </Query>
+            {!busy && actions?.(change)}
             <p className="text-xs text-(--muted)">
               Run one SELECT or WITH query with Ctrl or ⌘ + Enter. The first run downloads about 11 MB for DuckDB.
-              Results are limited to 1,000 rows and 1 MiB of text. Queries stop after 30 seconds.
+              Results are limited to 1,000 rows and 1 MiB of text. Queries stop after {timeoutSeconds} seconds.
             </p>
             {busy && <p role="status">Running locally…</p>}
             {state === 'cancelled' && <p role="status">Query cancelled.</p>}
             {state && typeof state !== 'string' && 'error' in state && (
               <p role="alert" className="text-sm wrap-anywhere whitespace-pre-wrap text-destructive">
-                {state.error}
+                {/out of memory|memory limit/i.test(state.error)
+                  ? 'This query ran out of browser memory. Try a shorter date range, filter before joining tables, or download the SQL for desktop DuckDB.'
+                  : state.error}
               </p>
             )}
           </div>
           <Schema />
         </div>
       </div>
-      {state && typeof state !== 'string' && 'result' in state && <Results result={state.result} />}
+      {state && typeof state !== 'string' && 'result' in state && <Results result={state.result} prefix={prefix} />}
     </div>
+  );
+}
+
+function StandaloneEditor({ initial, active }: { initial?: string; active: boolean }) {
+  const [sql, setSql] = useState(initial ?? examples[0].sql);
+  return (
+    <QueryRunner active={active} sql={sql} setSql={setSql}>
+      {initial !== undefined && <p className="mt-2 text-sm">Review this shared query before running it.</p>}
+    </QueryRunner>
   );
 }
 
@@ -360,7 +466,13 @@ function describeDraft(archive: HuntArchive, draft: ArchiveDraft) {
   };
 }
 
-function SnapshotEditor({ archive, draft, onBack, details }: Source & { details: ReturnType<typeof describeDraft> }) {
+function SnapshotEditor({
+  archive,
+  draft,
+  onBack,
+  details,
+  active,
+}: Source & { active: boolean; details: ReturnType<typeof describeDraft> }) {
   const { original, title, filename } = details;
   const side = 'side' in draft ? draft.side : 'selected';
   const [edits, setEdits] = useState<Partial<Record<TrendDraft['side'], string>>>({ [side]: draft.sql });
@@ -368,44 +480,33 @@ function SnapshotEditor({ archive, draft, onBack, details }: Source & { details:
   const changed = sql !== original;
   const edit = (text: string) => setEdits({ ...edits, [side]: text });
   return (
-    <div className={HEADLINE_PANEL + ' min-w-0 space-y-4 p-4 sm:p-5'}>
-      <div className="space-y-1 text-sm">
-        <h2 className="text-lg font-semibold">{title}</h2>
-        <p className="text-(--muted)">
-          Snapshot <code className="text-xs wrap-anywhere">{archive.snapshot_id}</code>
-        </p>
-        <p>
-          Run is disabled until this snapshot’s hunt files and views are verified for the browser. To run locally, load
-          its <code>tables.sql</code>
-          {'trend' in draft && (
-            <>
-              {' '}
-              and <code>views.sql</code>
-            </>
-          )}{' '}
-          in DuckDB first.
-        </p>
-        {changed && (
-          <p role="status">This query differs from the original. Review the SQL before running it locally.</p>
-        )}
-      </div>
-      <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
-        <div className="min-w-0 space-y-3">
-          <Query sql={sql} change={edit} hash={archiveDraftHash(archive, { ...draft, sql })} filename={filename}>
-            <Button disabled>Run query</Button>
-            {changed && (
-              <button className="tap-area source-link" onClick={() => edit(original)}>
-                Restore original SQL
-              </button>
-            )}
-          </Query>
-          <button className="tap-area text-sm source-link" onClick={onBack}>
+    <QueryRunner
+      key={side}
+      pinned={archive.snapshot_id}
+      title={title}
+      active={active}
+      sql={sql}
+      setSql={edit}
+      hash={archiveDraftHash(archive, { ...draft, sql })}
+      filename={filename}
+      actions={(restore) => (
+        <div className="flex flex-wrap gap-4 text-sm">
+          {changed && (
+            <button className="tap-area source-link" onClick={() => restore(original)}>
+              Restore original SQL
+            </button>
+          )}
+          <button className="tap-area source-link" onClick={onBack}>
             Back to Explore
           </button>
         </div>
-        <Schema />
-      </div>
-    </div>
+      )}
+    >
+      <p className="text-sm wrap-anywhere">
+        Use snapshot <code>{archive.snapshot_id}</code> to run this query.
+      </p>
+      {changed && <p role="status">This query differs from the original. Review the SQL before running it locally.</p>}
+    </QueryRunner>
   );
 }
 
@@ -434,12 +535,12 @@ export default function SqlEditor({ initial, active, source }: { initial?: strin
             onChange={(value) => setSampleFor(value === 'sample' ? draft : undefined)}
           />
           <div hidden={sample}>
-            <SnapshotEditor key={details.key} {...source} details={details} />
+            <SnapshotEditor active={active && !sample} key={details.key} {...source} details={details} />
           </div>
         </>
       )}
       <div hidden={!sample}>
-        <SampleEditor initial={initial} active={active && sample} />
+        <StandaloneEditor initial={initial} active={active && sample} />
       </div>
     </div>
   );

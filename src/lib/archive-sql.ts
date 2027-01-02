@@ -9,25 +9,30 @@ WHERE h.caught
 export const examples = [
   {
     name: 'Catches by mouse',
-    sql: `SELECT mouse_name, count(*) AS encounters,
-       countif(caught) AS catches
-FROM hunt_details
-WHERE attracted AND mouse_id IS NOT NULL
-GROUP BY mouse_name
-ORDER BY encounters DESC, mouse_name;`,
+    sql: `SELECT mouse_name, encounters, catches
+FROM (
+  SELECT mouse_id, count(*) AS encounters, countif(caught) AS catches
+  FROM hunts
+  WHERE attracted AND mouse_id IS NOT NULL
+  GROUP BY mouse_id
+) totals
+LEFT JOIN (SELECT id AS mouse_id, name AS mouse_name FROM mice)
+  USING (mouse_id)
+ORDER BY encounters DESC, mouse_name, mouse_id;`,
   },
   {
     name: 'Drops per successful catch',
-    sql: `SELECT h.location_name, count(*) AS catches,
+    sql: `SELECT loc.name AS location_name, count(*) AS catches,
        count(l.quantity) AS drop_hunts,
        coalesce(sum(l.quantity), 0) AS crumbs,
        round(100.0 * count(l.quantity) / count(*), 2) AS drop_pct
-FROM hunt_details h
+FROM hunts h
+LEFT JOIN locations loc ON loc.id = h.location_id
 LEFT JOIN loot_per_hunt_item l
   ON h.hunt_id = l.hunt_id AND l.loot_id = 1
 WHERE h.caught AND h.mouse_id IS NOT NULL
-GROUP BY h.location_name
-ORDER BY h.location_name;`,
+GROUP BY loc.name
+ORDER BY loc.name;`,
   },
   {
     name: 'Gift of the Dragons distribution',
@@ -55,26 +60,64 @@ ${dragonDrops};`,
     name: 'Glazy Mouse by day',
     sql: `SELECT hunt_date, count(*) AS encounters,
        countif(caught) AS catches
-FROM hunt_details
-WHERE mouse_name = 'Glazy Mouse'
+FROM hunts
+WHERE mouse_id IN (SELECT id FROM mice WHERE name IN ('Glazy Mouse', 'Glazy'))
 GROUP BY hunt_date
 ORDER BY hunt_date;`,
   },
   {
-    name: 'Loot on missed catches',
-    sql: `SELECT hunt_date, mouse_name, item_name, amount
-FROM loot_details
-WHERE attracted AND NOT caught
-ORDER BY hunt_date, hunt_id;`,
+    name: 'Loot on the latest 1,000 missed catches',
+    sql: `WITH misses AS (
+  SELECT hunt_id, hunt_date, mouse_id
+  FROM hunts
+  WHERE attracted AND NOT caught
+  ORDER BY hunt_date DESC, hunt_id
+  LIMIT 1000
+)
+SELECT hunt_date, misses.hunt_id, m.name AS mouse_name, l.name AS item_name, f.amount
+FROM misses LEFT JOIN hunt_loot f USING (hunt_id, hunt_date)
+LEFT JOIN mice m ON m.id = misses.mouse_id
+LEFT JOIN loot l ON l.id = f.loot_id
+ORDER BY hunt_date DESC, hunt_id, f.loot_id;`,
   },
   {
-    name: 'Stage tags per hunt',
-    sql: `SELECT h.hunt_id, h.mouse_name, s.stage_names
-FROM hunt_details h
-JOIN hunt_stages s USING (hunt_id, hunt_date)
-ORDER BY h.hunt_id;`,
+    name: 'Stage tags for the latest 1,000 hunts',
+    sql: `WITH recent AS (
+  SELECT hunt_id, hunt_date, mouse_id
+  FROM hunts
+  ORDER BY hunt_date DESC, hunt_id
+  LIMIT 1000
+)
+SELECT hunt_id, hunt_date, m.name AS mouse_name,
+       coalesce(list(DISTINCT s.name ORDER BY s.name)
+         FILTER (WHERE f.stage_id IS NOT NULL), []) AS stage_names
+FROM recent LEFT JOIN hunt_stage f USING (hunt_id, hunt_date)
+LEFT JOIN mice m ON m.id = recent.mouse_id
+LEFT JOIN stages s ON s.id = f.stage_id
+GROUP BY hunt_id, hunt_date, m.name
+ORDER BY hunt_date DESC, hunt_id;`,
   },
 ];
+
+// Sample Crumb only exists in the fictional dataset.
+export const archiveExamples = examples.map((example) =>
+  example.name === 'Drops per successful catch'
+    ? {
+        name: 'Gift of the Dragons per successful catch',
+        sql: `SELECT loc.name AS location_name, count(*) AS catches,
+       count(l.quantity) AS drop_hunts,
+       coalesce(sum(l.quantity), 0) AS gifts,
+       round(100.0 * count(l.quantity) / count(*), 2) AS drop_pct
+FROM hunts h
+LEFT JOIN locations loc ON loc.id = h.location_id
+LEFT JOIN loot_per_hunt_item l
+  ON h.hunt_id = l.hunt_id AND h.hunt_date = l.hunt_date AND l.loot_id = 4132
+WHERE h.caught AND h.trap_id = 4141
+GROUP BY loc.name
+ORDER BY loc.name;`,
+      }
+    : example,
+);
 
 export type Preview = {
   columns: string[];
