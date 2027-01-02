@@ -42,3 +42,17 @@ test('reject stale snapshot links, inconsistent totals, duplicate and incomplete
     expect(() => archiveStats({ ...stats, weeks }, manifest)).toThrow();
   }
 });
+
+test('allow older overviews and reject impossible item drop denominators', () => {
+  const { archive, stats } = overviewFixture();
+  const manifest = readArchive(archive);
+  expect(archiveStats({ ...stats, lowest_drop_rate: undefined }, manifest).lowest_drop_rate).toBeUndefined();
+  const row = stats.lowest_drop_rate[0];
+  for (const invalid of [
+    { ...row, sources: 2 },
+    { ...row, count: 16001 },
+    { ...row, catches: 0 },
+  ]) {
+    expect(() => archiveStats({ ...stats, lowest_drop_rate: [invalid] }, manifest)).toThrow();
+  }
+});

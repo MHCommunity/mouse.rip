@@ -35,6 +35,13 @@ const overview = z.object({
   busiest_locations: z.array(entity),
   common_loot: z.array(entity),
   rarest_loot: z.array(entity),
+  lowest_drop_rate: z
+    .array(
+      entity
+        .extend({ catches: positive, sources: positive })
+        .refine((row) => row.sources <= row.count && row.count <= row.catches),
+    )
+    .optional(),
   most_encountered: mice,
   fewest_catches: mice,
   lowest_catch_rate: mice,

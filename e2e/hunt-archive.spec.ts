@@ -172,6 +172,13 @@ test('verified archive records, annual trends and player assumptions stay separa
   await expect(input).toHaveAttribute('aria-invalid', 'true');
   await input.fill('10000');
   await expect(page.getByText('about 20,000 active players')).toBeVisible();
+  const rates = page.getByRole('region', { name: 'Lowest observed drop rates' });
+  await expect(rates).toContainText('0.00625%');
+  await expect(rates).toContainText('1 of 16,000 catches · 1 pair');
+  await expect(rates.getByRole('link', { name: 'Scarce item' })).toHaveAttribute(
+    'href',
+    /#snapshot=.*view=looter&target=6&per=catch$/,
+  );
   await page.getByText('Show 1 more').click();
   await expect(page.getByRole('link', { name: 'MHCT #5' })).toHaveAttribute(
     'href',
