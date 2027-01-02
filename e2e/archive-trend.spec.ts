@@ -776,11 +776,34 @@ test('compare event seasons at a retired location and restore exact dates, gaps 
   });
   expect(rows[2]).toMatchObject({ catches: null, drop_hunts: null });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-  await page.goto(page.url().replace('2019-12-10', '2019-12-11'));
+  const sqlFile = page.waitForEvent('download');
+  await main.getByRole('link', { name: 'DuckDB SQL' }).click();
+  const sql = await readFile(await (await sqlFile).path(), 'utf8');
+  const editor = main.getByRole('textbox', { name: 'SQL query' });
+  const button = (name: string) => main.getByRole('button', { name, exact: true });
+  await button('Open in SQL editor').press('Enter');
+  await expect(editor).toHaveValue(sql);
+  expect(sql).toContain("DATE '2019-12-10'");
+  expect(sql).toContain('location_id = 5003');
+  expect(sql).toContain('loot_id = 2092');
+  await expect(page).toHaveURL(/view=events-sql/);
+  const shared = page.url() + '&sql=SELECT+123';
+  await page.goto(shared);
+  await expect(editor).toHaveValue('SELECT 123');
+  await expect(button('Run query')).toBeDisabled();
+  expect(reads).toBe(4);
+  await button('Restore original SQL').click();
+  await expect(editor).toHaveValue(sql);
+  await button('Back to Explore').click();
+  await expect(main.locator('summary').getByText('20%', { exact: true })).toBeVisible();
+  await expect(main.getByRole('combobox', { name: 'Event', exact: true })).toHaveValue('great_winter_hunt');
+  await page.goto(shared.replace('item=2092', 'item=7777'));
+  await expect(main.getByRole('alert')).toContainText('no matching location or item');
+  await page.goto(shared.replace('2019-12-10', '2019-12-11'));
   await expect(main.getByRole('alert')).toContainText('event dates');
   await main.getByRole('button', { name: 'Open this snapshot' }).click();
   await expect(page).toHaveURL('/data#snapshot=' + archiveId);
-  expect(reads).toBe(4);
+  expect(reads).toBe(5);
 });
 
 test('compare equipment with one verified mouse download, recover from cancellation and reload pinned choices', async ({

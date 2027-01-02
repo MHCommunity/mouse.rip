@@ -20,7 +20,7 @@ import {
   type TrendSelection,
 } from '@/lib/archive-link';
 import { archiveEndpoint, readArchive, type HuntArchive } from '@/lib/hunt-archive';
-import { archiveEvents } from '@/lib/archive-events';
+import { selectedEvent } from '@/lib/archive-events';
 import { Overview } from './overview';
 import { Explore, knownChoices, loadChoices, type Choices } from './explore';
 import { loadEquipmentIndex, validEquipment, type EquipmentIndex } from '@/lib/archive-equipment';
@@ -32,6 +32,7 @@ const linkErrors = {
   invalid: 'This link has an invalid snapshot ID.',
   invalidTrend: 'This archive link has invalid filters or dates.',
   incompatible: 'This link uses an unsupported archive view or method version.',
+  event: 'This snapshot has no matching location or item for this event.',
   equipment: 'This snapshot has no matching equipment, mouse, location or item for this comparison.',
   calendar: 'The event dates in this link are unavailable or have changed. Open the snapshot to choose an event.',
   expired: 'This snapshot has expired or is unavailable.',
@@ -51,6 +52,7 @@ type State =
     }
   | { sample: string; olderSample: boolean }
   | 'calendar'
+  | 'event'
   | 'equipment'
   | 'loading'
   | LinkError
@@ -88,8 +90,11 @@ async function load(hash: string, signal: AbortSignal): Promise<State> {
   if (link.event) {
     const selected = link.event;
     if (!archive.daily_loot) return 'incompatible';
-    if (!archiveEvents(archive).some((e) => e.id === selected.event && e.dates === selected.dates)) return 'calendar';
-    return { archive, event: selected };
+    if (!selectedEvent(archive, selected)) return 'calendar';
+    if (!link.draft) return { archive, event: selected };
+    const choices = await loadChoices(archive.snapshot_id, signal);
+    if (!knownChoices(choices, selected)) return 'event';
+    return { archive, choices, event: selected, draft: { event: selected, sql: link.draft.sql } };
   }
   if (!link.trend) {
     const { places, lookup, draft } = link;
@@ -141,6 +146,7 @@ export function Archive() {
 
   if (state === 'preview') return <SqlEditor active />;
   if (typeof state === 'string') {
+    const keepPin = state === 'calendar' || state === 'equipment' || state === 'event';
     return (
       <div className={HEADLINE_PANEL + ' p-5'}>
         {state === 'loading' ? (
@@ -153,12 +159,10 @@ export function Archive() {
               onClick={() => {
                 const link = readArchiveLink(window.location.hash);
                 window.location.hash =
-                  (state === 'calendar' || state === 'equipment') && typeof link !== 'string' && link.snapshot
-                    ? 'snapshot=' + link.snapshot
-                    : '';
+                  keepPin && typeof link !== 'string' && link.snapshot ? 'snapshot=' + link.snapshot : '';
               }}
             >
-              {state === 'calendar' || state === 'equipment' ? 'Open this snapshot' : 'Open latest snapshot'}
+              {keepPin ? 'Open this snapshot' : 'Open latest snapshot'}
             </Button>
           </div>
         ) : (

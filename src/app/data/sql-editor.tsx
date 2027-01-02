@@ -3,11 +3,13 @@ import { DirectoryFilters } from '@/components/field-guide/directory-filters';
 import {
   archiveDraftHash,
   equipmentHash,
+  eventHash,
   trendHash,
   locationsHash,
   type ArchiveDraft,
   type TrendDraft,
 } from '@/lib/archive-link';
+import { eventLootSql, selectedEvent } from '@/lib/archive-events';
 import { equipmentSql } from '@/lib/archive-equipment';
 import { locationLootSql } from '@/lib/archive-locations';
 import { trendSql } from '@/lib/archive-trend';
@@ -464,6 +466,22 @@ function StandaloneEditor({ initial, active, remote }: { remote?: HuntArchive; i
 type Source = { archive: HuntArchive; draft: ArchiveDraft; onBack: () => void };
 
 function describeDraft(archive: HuntArchive, draft: ArchiveDraft) {
+  if ('event' in draft) {
+    const { event } = draft;
+    const { name, seasons } = selectedEvent(archive, event)!;
+    const year = (date: string) => Number(date.slice(0, 4));
+    return {
+      key: eventHash(archive, event),
+      label: 'Event loot',
+      title: name + ', season and monthly drops',
+      filename: 'mhct-' + event.event + '-' + event.location + '-' + event.item + '.sql',
+      period: [
+        Math.max(year(archive.coverage.first_hunt), Math.min(...seasons.map((s) => year(s.start)))),
+        Math.min(year(archive.coverage.last_hunt), Math.max(...seasons.map((s) => year(s.end)))),
+      ] as const,
+      original: eventLootSql(archive, event),
+    };
+  }
   if ('equipment' in draft) {
     const { equipment, index } = draft;
     const { mouse, location, from, through } = equipment;

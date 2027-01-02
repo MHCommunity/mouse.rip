@@ -172,6 +172,7 @@ export function Explore({
                   events={events}
                   indexes={indexes}
                   initial={initialEvent}
+                  onSql={onSql}
                   active={active && preset === 'events'}
                 />
               </div>

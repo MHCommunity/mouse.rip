@@ -4,8 +4,8 @@ import { LoadFailed } from '@/components/load-failed';
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
 import { MIN_SAMPLE } from '@/lib/attraction';
-import { eventLoot, type ArchiveEvent } from '@/lib/archive-events';
-import { clearExploreLink, eventHash, type EventSelection } from '@/lib/archive-link';
+import { eventLoot, eventLootSql, type ArchiveEvent } from '@/lib/archive-events';
+import { clearExploreLink, eventHash, type EventDraft, type EventSelection } from '@/lib/archive-link';
 import { exportArchiveRows, readSnapshotFile, type HuntArchive } from '@/lib/hunt-archive';
 import type { Choices } from './explore';
 import { formatRate, monthLabel } from './month-format';
@@ -16,10 +16,11 @@ type Props = {
   events: ArchiveEvent[];
   indexes: Choices;
   initial?: EventSelection;
+  onSql: (draft: EventDraft) => void;
   active: boolean;
 };
 
-export function EventLoot({ archive, events, indexes, initial, active }: Props) {
+export function EventLoot({ archive, events, indexes, initial, active, onSql }: Props) {
   const [values, setValues] = useState({
     event: initial?.event ?? events[0].id,
     location: String(initial?.location ?? ''),
@@ -105,17 +106,28 @@ export function EventLoot({ archive, events, indexes, initial, active }: Props) 
       ) : result === 'failed' ? (
         <LoadFailed retry={run}>Couldn’t load daily drops for this snapshot.</LoadFailed>
       ) : (
-        <SeasonResults rows={result} query={query} snapshot={archive.snapshot_id} />
+        <SeasonResults rows={result} query={query} archive={archive} onSql={onSql} />
       )}
     </>
   );
 }
 
-function SeasonResults({ rows, query, snapshot }: { rows: Results; query: EventSelection; snapshot: string }) {
+function SeasonResults({
+  rows,
+  query,
+  archive,
+  onSql,
+}: {
+  rows: Results;
+  query: EventSelection;
+  archive: HuntArchive;
+  onSql: Props['onSql'];
+}) {
+  const filename = 'mhct-' + query.event + '-' + query.location + '-' + query.item;
   function download(format: 'csv' | 'json') {
     const data = rows.flatMap((season) =>
       [season, ...season.months].map((row, i) => ({
-        snapshot_id: snapshot,
+        snapshot_id: archive.snapshot_id,
         event: query.event,
         mhct_location_id: query.location,
         mhct_loot_id: query.item,
@@ -135,7 +147,7 @@ function SeasonResults({ rows, query, snapshot }: { rows: Results; query: EventS
     a.href = URL.createObjectURL(
       new Blob([exportArchiveRows(data, format)], { type: format === 'csv' ? 'text/csv' : 'application/json' }),
     );
-    a.download = 'mhct-' + query.event + '-' + query.location + '-' + query.item + '.' + format;
+    a.download = filename + '.' + format;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   }
@@ -148,6 +160,16 @@ function SeasonResults({ rows, query, snapshot }: { rows: Results; query: EventS
             Download {format.toUpperCase()}
           </button>
         ))}
+        <a
+          className="tap-area source-link"
+          download={filename + '.sql'}
+          href={'data:text/plain;charset=utf-8,' + encodeURIComponent(eventLootSql(archive, query))}
+        >
+          DuckDB SQL
+        </a>
+        <Button variant="outline" onClick={() => onSql({ event: query })}>
+          Open in SQL editor
+        </Button>
       </div>
       <p className="text-(--muted)">
         Each catch with this item counts once. Rates include every mouse and setup at this location, regular loot and

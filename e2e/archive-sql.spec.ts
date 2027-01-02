@@ -1,4 +1,7 @@
 import { readFile } from 'node:fs/promises';
+import { archiveEvents } from '../src/lib/archive-events';
+import { eventHash } from '../src/lib/archive-link';
+import { archiveEndpoint, readArchive } from '../src/lib/hunt-archive';
 import { expect, test } from './fixtures';
 
 test('load the SQL engine only on Run and export the same typed sample rows', async ({ page }) => {
@@ -163,7 +166,11 @@ test('run both Gift of the Dragons queries against the January 1 MHCT export', a
     .or(error)
     .waitFor({ timeout: 30000 });
   await expect(error).toHaveCount(0);
-  await expect(main.getByText(/This snapshot is under review/)).toBeVisible();
+  const manifest = JSON.parse(await readFile(folder + '/manifest.json', 'utf8'));
+  const warning = manifest.review_required ? 'This snapshot is under review. ' : '';
+  await expect(main.getByText(/Excluded .* loot rows/)).toHaveText(
+    warning + 'Excluded 51,936 loot rows and 49 stage rows without a matching hunt.',
+  );
   for (const type of ['distribution', 'summary']) {
     await examples.selectOption('Gift of the Dragons ' + type);
     await run.click();
@@ -244,4 +251,47 @@ test('read only selected years from the January 1 published snapshot without ope
     expect(part.startsWith(root)).toBe(true);
     expect(part.includes('/dimensions/') || part.includes('/year=2026/')).toBe(true);
   }
+});
+
+test('ten Great Winter Hunts match the published daily counts without scanning the intervening months', async ({
+  page,
+  request,
+}) => {
+  const id = process.env.MHCT_JAN_01_PUBLISHED;
+  test.skip(!id, 'Requires the published January 1, 2027 snapshot ID.');
+  test.setTimeout(130000);
+  await page.unroute(archiveEndpoint + '*');
+  const response = await request.get(archiveEndpoint + '?snapshot=' + id);
+  const archive = readArchive(await response.json(), id);
+  const winter = archiveEvents(archive).find((event) => event.id === 'great_winter_hunt')!;
+  const hash = eventHash(archive, { event: winter.id, dates: winter.dates, location: 70, item: 2718 });
+  let bytes = 0;
+  page.on('response', (part) => {
+    if (part.url().endsWith('.parquet')) bytes += Number(part.headers()['content-length']);
+  });
+  await page.goto('/data' + hash);
+  const main = page.getByRole('main');
+  const button = (name: string) => main.getByRole('button', { name, exact: true });
+  async function rows() {
+    const download = page.waitForEvent('download');
+    await button('Download JSON').click();
+    return JSON.parse(await readFile(await (await download).path(), 'utf8')) as Record<string, unknown>[];
+  }
+  const expected = await rows();
+  expect(expected).toHaveLength(30);
+  expect(expected[0]).toMatchObject({ observed_days: 25, catches: 102311, drop_hunts: 9753, total_quantity: 14898 });
+  await button('Open in SQL editor').click();
+  await button('Run query').click();
+  await expect(main.getByRole('table')).toBeVisible({ timeout: 95000 });
+  const actual = await rows();
+  // The SQL editor exports DuckDB's text representation of each non-null value.
+  expect(
+    actual.map((row, i) =>
+      Object.fromEntries(
+        Object.entries(row).map(([k, v]) => [k, v !== null && typeof expected[i]?.[k] === 'number' ? Number(v) : v]),
+      ),
+    ),
+  ).toEqual(expected);
+  expect(bytes).toBeGreaterThan(0);
+  expect(bytes).toBeLessThan(256 * 1024 * 1024);
 });

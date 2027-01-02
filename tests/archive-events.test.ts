@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { archiveEvents, eventLoot } from '@/lib/archive-events';
+import { archiveEvents, eventLoot, eventLootSql } from '@/lib/archive-events';
 import { eventHash, readArchiveLink } from '@/lib/archive-link';
 import { readArchive } from '@/lib/hunt-archive';
 import { archiveFixture } from './fixtures/hunt-archive';
@@ -70,3 +70,57 @@ test('pin the exact event dates, source IDs and snapshot and limit each download
   expect(() => parse({ ...part, location: 53 })).toThrow();
   expect(() => parse({ ...part, bytes: 2097153 })).toThrow();
 });
+
+const selection = { event: winter.id, dates: winter.dates, location: 5003, item: 9 };
+test('event SQL accepts only the current calendar and exact source IDs', () => {
+  for (const patch of [{ dates: '2019-12-01_2019-12-31' }, { event: "winter' --" }, { item: 1.3 }, { location: -1 }]) {
+    expect(() => eventLootSql(archive, { ...selection, ...patch })).toThrow();
+  }
+});
+const duckdb = Bun.which('duckdb');
+test.skipIf(!duckdb)(
+  'season and month SQL counts positive loot once and distinguishes missing dates from zeroes',
+  () => {
+    const facts = `
+ CREATE TABLE hunts AS SELECT * FROM (VALUES
+ (1,DATE '2019-12-30',5003,1,true),(2,DATE '2019-12-30',5003,2,true),
+ (3,DATE '2019-12-31',5003,1,false),(4,DATE '2019-12-31',5003,NULL,true),
+ (5,DATE '2019-12-31',12,2,true),(6,DATE '2019-12-31',5003,3,true))
+ h(hunt_id,hunt_date,location_id,mouse_id,caught);
+ CREATE TABLE hunt_loot AS SELECT * FROM (VALUES
+ (1,DATE '2019-12-30',9,2),(1,DATE '2019-12-30',9,3),(2,DATE '2019-12-30',9,0),
+ (3,DATE '2019-12-31',9,1),(4,DATE '2019-12-31',9,1),(5,DATE '2019-12-31',9,2))
+ l(hunt_id,hunt_date,loot_id,amount);
+ `;
+    for (const q of [selection, { ...selection, item: 10 }, { ...selection, location: 99 }]) {
+      const run = Bun.spawnSync([duckdb!, '-json', '-bail', ':memory:'], {
+        stdin: Buffer.from(facts + eventLootSql(archive, q)),
+      });
+      expect(run.stderr.toString()).toBe('');
+      const [season] = eventLoot(
+        archive,
+        winter,
+        q.item,
+        q.location === 99
+          ? []
+          : [
+              ['2019-12-30', 2, [[9, 1, 5]]],
+              ['2019-12-31', 1, []],
+            ],
+      );
+      const { months, name, ...totals } = season;
+      expect(name).toContain('2019');
+      expect(JSON.parse(run.stdout.toString())).toEqual(
+        [totals, ...months].map((row, i) => ({
+          snapshot_id: archive.snapshot_id,
+          event: q.event,
+          mhct_location_id: q.location,
+          mhct_loot_id: q.item,
+          season_start: season.start,
+          period: i ? 'month' : 'season',
+          ...row,
+        })),
+      );
+    }
+  },
+);

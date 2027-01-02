@@ -108,7 +108,9 @@ const locationFilters = z.strictObject({
 export type PlaceSelection = z.infer<typeof locationFilters>;
 export type PlaceDraft = { places: PlaceSelection; sql?: string };
 export type EquipmentDraft = { equipment: EquipmentSelection; index: EquipmentIndex; sql?: string };
-export type ArchiveDraft = TrendDraft | PlaceDraft | EquipmentDraft;
+export type EventDraft = { event: EventSelection; sql?: string };
+export type ArchiveDraft = TrendDraft | PlaceDraft | EquipmentDraft | EventDraft;
+const eventDraft = eventFilters.extend({ sql: draftFields.shape.sql });
 const equipmentDraft = equipmentFilters.safeExtend({ sql: draftFields.shape.sql });
 const locationDraft = locationFilters.extend({ sql: draftFields.shape.sql });
 
@@ -175,6 +177,12 @@ export function readArchiveLink(hash: string): Link | LinkError {
   if (view === 'equipment') {
     const result = equipmentFilters.safeParse(rest);
     return result.success ? { snapshot, equipment: result.data } : 'invalidTrend';
+  }
+  if (view === 'events-sql') {
+    const result = eventDraft.safeParse(rest);
+    if (!result.success) return 'invalidTrend';
+    const { sql, ...event } = result.data;
+    return { snapshot, event, draft: { sql } };
   }
   if (view === 'events') {
     const result = eventFilters.safeParse(rest);
@@ -262,13 +270,15 @@ export function trendHash(archive: HuntArchive, { query, period, compare, compar
   return '#' + params.toString();
 }
 
+function draftPath(archive: HuntArchive, draft: ArchiveDraft): [string, string] {
+  if ('equipment' in draft) return ['equipment-sql', equipmentHash(archive, draft.equipment)];
+  if ('event' in draft) return ['events-sql', eventHash(archive, draft.event)];
+  if ('places' in draft) return ['locations-sql', locationsHash(archive, draft.places)];
+  return ['trend-sql', trendHash(archive, draft.trend)];
+}
+
 export function archiveDraftHash(archive: HuntArchive, draft: ArchiveDraft) {
-  const [view, hash] =
-    'equipment' in draft
-      ? ['equipment-sql', equipmentHash(archive, draft.equipment)]
-      : 'places' in draft
-        ? ['locations-sql', locationsHash(archive, draft.places)]
-        : ['trend-sql', trendHash(archive, draft.trend)];
+  const [view, hash] = draftPath(archive, draft);
   const params = new URLSearchParams(hash.slice(1));
   params.set('view', view);
   if ('side' in draft) params.set('side', draft.side);
