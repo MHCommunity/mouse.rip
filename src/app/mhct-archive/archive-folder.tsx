@@ -2,7 +2,7 @@ import type { HuntArchive } from '@/lib/hunt-archive';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
-import { openRemoteArchive, openArchiveFolder, type LocalArchive } from '@/lib/archive-folder';
+import { huntYears, openRemoteArchive, openArchiveFolder, type LocalArchive } from '@/lib/archive-folder';
 
 export function ArchiveFolder({
   remote,
@@ -157,7 +157,7 @@ export function YearRange({
   disabled: boolean;
   change: (start: number, end: number) => void;
 }) {
-  const years = [...new Set(archive.files.filter((f) => f.table === 'hunts').map((f) => f.year!))].sort();
+  const years = huntYears(archive.files);
   return (
     <>
       <label>

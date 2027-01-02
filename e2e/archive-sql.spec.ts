@@ -247,6 +247,17 @@ test('read only selected years from the January 1 published snapshot without ope
   const from = main.getByRole('combobox', { name: 'From year' });
   const example = main.getByRole('combobox', { name: 'Example query' });
   await expect(from).toHaveValue('2017');
+  // Enlarged text wraps the menus instead of squeezing their values out of view.
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: 320, height: 800 });
+  const menus = [from, main.getByRole('combobox', { name: 'Through year' }), main.getByLabel(/^MiB limit/)];
+  const widths = () => Promise.all(menus.map(async (menu) => (await menu.boundingBox())!.width));
+  const normal = await widths();
+  const large = await page.addStyleTag({ content: 'html { font-size: 24px !important; }' });
+  for (const [i, width] of (await widths()).entries()) expect(width).toBeGreaterThan(normal[i] * 1.4);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await large.evaluate((style) => (style as Element).remove());
+  await page.setViewportSize(size);
   await example.selectOption('Glazy Mouse by day');
   await expect(from).toHaveValue('2026');
   await expect(main.getByRole('combobox', { name: 'Through year' })).toHaveValue('2027');

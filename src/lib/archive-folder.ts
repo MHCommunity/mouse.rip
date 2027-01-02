@@ -53,6 +53,11 @@ export type LocalArchive =
   | Awaited<ReturnType<typeof openArchiveFolder>>
   | Awaited<ReturnType<typeof openRemoteArchive>>;
 
+// A local snapshot can skip years.
+export function huntYears(files: Pick<LocalFile, 'table' | 'year'>[]) {
+  return [...new Set(files.filter((f) => f.table === 'hunts').map((f) => f.year!))].sort();
+}
+
 async function sha256(data: ArrayBuffer) {
   const digest = await crypto.subtle.digest('SHA-256', data);
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');

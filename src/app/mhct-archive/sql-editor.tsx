@@ -19,7 +19,7 @@ import { equipmentSql } from '@/lib/archive-equipment';
 import { locationLootSql } from '@/lib/archive-locations';
 import { trendSql } from '@/lib/archive-trend';
 import type { HuntArchive } from '@/lib/hunt-archive';
-import type { LocalArchive } from '@/lib/archive-folder';
+import { huntYears, type LocalArchive } from '@/lib/archive-folder';
 import { ArchiveFolder, YearRange } from './archive-folder';
 import { monthLabel } from './month-format';
 import styles from './sql-editor.module.css';
@@ -216,7 +216,7 @@ function Query({
       <div className="flex flex-wrap items-end gap-x-1.5 gap-y-3 text-sm sm:gap-x-3">
         {children}
         {hash && (
-          <button className="tap-area source-link" onClick={copy}>
+          <button className="tap-area min-h-11 source-link" onClick={copy}>
             Copy query link
           </button>
         )}
@@ -335,7 +335,7 @@ function QueryRunner({
   const [recent, setRecent] = useState(() => examples.some((e) => e.recent && e.sql === sql));
   const first = Number(local?.first.slice(0, 4));
   const last = Number(local?.last.slice(0, 4));
-  const start = range?.[0] ?? period?.[0] ?? (recent ? Math.max(first, last - 1) : first);
+  const start = range?.[0] ?? period?.[0] ?? (recent ? (huntYears(local?.files ?? []).at(-2) ?? first) : first);
   const end = range?.[1] ?? period?.[1] ?? last;
   const files = local?.files.filter((f) => f.year === null || (f.year >= start && f.year <= end));
   const options = local === undefined ? examples : local?.remote ? [totals, ...archiveExamples] : archiveExamples;
@@ -493,7 +493,7 @@ function QueryRunner({
                 </Button>
               )}
               {!countsOnly && local && (
-                <div className="flex gap-1.5 sm:gap-3">
+                <div className="flex flex-wrap gap-x-1.5 gap-y-3 sm:gap-x-3">
                   {!pinned && (
                     <YearRange
                       archive={local}

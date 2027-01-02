@@ -20,7 +20,10 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  /* Stopped at 30%, it would read as real progress. */
   .moving {
+    width: 100%;
+    opacity: 0.45;
     animation: none;
   }
 }

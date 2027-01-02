@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import schema from '@/data/archive-schema.json';
 import { archiveFixture } from './fixtures/hunt-archive';
 import { readArchive } from '@/lib/hunt-archive';
-import { openArchiveFolder, publishedFiles } from '@/lib/archive-folder';
+import { huntYears, openArchiveFolder, publishedFiles } from '@/lib/archive-folder';
 import { archiveViews, attractionView } from '@/lib/archive-views';
 
 function hash(text: string) {
@@ -138,4 +138,11 @@ test('do not fetch a hunt index from a different origin or snapshot', () => {
   for (const url of ['https://example.org/hunt-files.json', fixture.ids.url]) {
     expect(() => readArchive({ ...fixture, hunt_files: { ...fixture.ids, url } })).toThrow('hunt file origin');
   }
+});
+
+test('list hunt years in order, skipping missing years and other tables', () => {
+  const files = [2027, 2025, 2027].map((year) => ({ table: 'hunts', year }));
+  expect(huntYears([...files, { table: 'hunt_loot', year: 2026 }, { table: 'mice', year: null }])).toEqual([
+    2025, 2027,
+  ]);
 });
