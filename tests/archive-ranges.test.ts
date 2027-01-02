@@ -1,5 +1,5 @@
-import { expect, test } from 'bun:test';
-import { cachedSlices, rangeBudget } from '@/lib/archive-ranges';
+import { afterEach, expect, test } from 'bun:test';
+import { cachedSlices, downloadError, rangeBudget, rangeReader } from '@/lib/archive-ranges';
 
 const block = 1024 * 1024;
 const remote = { url: 'https://example.test/hunts', size: 2 * block + 9 };
@@ -54,4 +54,84 @@ test('each query has a fresh byte and request limit and cannot exceed the produc
   const many = rangeBudget();
   for (let i = 0; i < 1024; i++) many(1);
   expect(() => many(1)).toThrow('request limit');
+});
+
+const { fetch: realFetch, XMLHttpRequest: realRequest } = globalThis;
+afterEach(() => {
+  Object.assign(globalThis, { fetch: realFetch, XMLHttpRequest: realRequest });
+});
+
+// Each outcome is one read after the footer: a dropped connection as Chromium or Firefox reports it, or a full reply.
+async function reader(outcomes: ('throws' | 'status 0' | 'ok')[], size: number, limit = 8, footerDrops = 0) {
+  const ranges: string[] = [];
+  const received: number[] = [];
+  const reply = (range: string) => {
+    const [start, end] = range.slice(6).split('-').map(Number);
+    return { body: new ArrayBuffer(end + 1 - start), header: `bytes ${start}-${end}/${size}` };
+  };
+  class Request {
+    status = 0;
+    responseURL = '';
+    response: ArrayBuffer | null = null;
+    range = '';
+    header = '';
+    open() {}
+    setRequestHeader(_: string, range: string) {
+      this.range = range;
+    }
+    getResponseHeader() {
+      return this.header;
+    }
+    send() {
+      ranges.push(this.range);
+      const outcome = outcomes.shift();
+      if (outcome === 'throws') throw new DOMException('Dropped', 'NetworkError');
+      if (outcome !== 'ok') return;
+      const { body, header } = reply(this.range);
+      Object.assign(this, { status: 206, responseURL: remote.url, response: body, header });
+    }
+  }
+  Object.assign(globalThis, {
+    XMLHttpRequest: Request,
+    fetch: async (_: string, init: { headers: { Range: string } }) => {
+      if (footerDrops-- > 0) throw new TypeError('Failed to fetch');
+      const { body, header } = reply(init.headers.Range);
+      return new Response(body, { status: 206, headers: { 'Content-Range': header } });
+    },
+  });
+  const data = { url: remote.url, size };
+  const handle = await rangeReader([{ table: 'hunts', year: 2027, rows: 1, data }], limit, (n) => received.push(n));
+  const file = handle(data) as { slice: (start: number, end: number) => Blob };
+  return { file, ranges, received };
+}
+
+const footer = 128 * 1024;
+for (const drop of ['throws', 'status 0'] as const) {
+  test(`retry a dropped read once when the browser reports it as ${drop}`, async () => {
+    const { file, ranges, received } = await reader([drop, 'ok'], 2 * block);
+    expect(file.slice(0, 4).size).toBe(4);
+    expect(ranges).toEqual(['bytes=0-1048575', 'bytes=0-1048575']);
+    expect(received).toEqual([footer, block]);
+  });
+
+  test(`stop after two dropped reads reported as ${drop}`, async () => {
+    const { file, ranges } = await reader([drop, drop, 'ok'], 2 * block);
+    expect(() => file.slice(0, 4)).toThrow(downloadError);
+    expect(ranges).toHaveLength(2);
+  });
+}
+
+test('retry a dropped footer once', async () => {
+  expect((await reader([], 2 * block, 8, 1)).received).toEqual([footer]);
+  await expect(reader([], 2 * block, 8, 2)).rejects.toThrow(downloadError);
+});
+
+test('charge a retry to the download limit', async () => {
+  // The footer and seven blocks leave less than one block of the 8 MiB.
+  const ok = Array<'ok'>(7).fill('ok');
+  const clean = await reader([...ok], 10 * block);
+  expect(clean.file.slice(0, 7 * block).size).toBe(7 * block);
+  const dropped = await reader(['throws', ...ok], 10 * block);
+  expect(() => dropped.file.slice(0, 7 * block)).toThrow('8 MiB');
+  expect(dropped.ranges).toHaveLength(7);
 });
