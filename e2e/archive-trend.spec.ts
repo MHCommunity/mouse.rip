@@ -299,6 +299,12 @@ test('compare exact stage sets and restore both cheese selections and exports', 
   const compared = main.getByRole('group', { name: 'Comparison period' });
   await expect(selected).toContainText('10% drop rate');
   await expect(compared).toContainText('20% drop rate');
+  const chart = main.getByRole('region', { name: 'Monthly drops' });
+  const switchChart = chart.getByRole('button', { name: 'Comparison period' });
+  await expect(chart.getByRole('listitem').last()).toContainText('10.5%');
+  await switchChart.press('Enter');
+  await expect(chart.getByRole('listitem').last()).toContainText('21%');
+  await expect(chart).toContainText('Maki String · No stage tags');
   expect(requests.sort()).toEqual(['1424/any/49/59', '2080/any/-']);
   await compared.getByLabel('From').selectOption({ label: 'Mar 2020' });
   await expect(compared).toContainText('21% drop rate');
@@ -309,6 +315,13 @@ test('compare exact stage sets and restore both cheese selections and exports', 
   await expect(selected).toContainText('Brie String · Battery 5, Battery 6');
   await expect(compared).toContainText('Maki String · No stage tags');
   await expect(compared).toContainText('21% drop rate');
+  await expect(switchChart).toHaveAttribute('aria-pressed', 'true');
+  await expect(chart.getByRole('listitem')).toHaveCount(1);
+  await expect(chart.getByRole('listitem')).toContainText('21%');
+  await chart.getByRole('button', { name: 'Selected period' }).click();
+  await expect(chart.getByRole('listitem')).toHaveCount(4);
+  await expect(chart.getByRole('listitem').last()).toContainText('10.5%');
+  expect(requests).toHaveLength(4);
   await compared.getByText('DuckDB SQL for this period').click();
   await expect(compared.getByRole('textbox')).toHaveValue(/cheese_id = 2080[^]*stage_id\)\)\) = \[\]/);
   const [download] = await Promise.all([
@@ -421,4 +434,20 @@ test('reject an unknown shared charm before loading the trend', async ({ page })
   await main.getByRole('button', { name: 'Reset setup' }).click();
   await expect(main.getByRole('button', { name: 'Show trend' })).toBeDisabled();
   expect(calls).toEqual([]);
+});
+
+test('the chart follows each date range and resets when a comparison is removed', async ({ page }) => {
+  await page.route(trend, (route) => route.fulfill({ json: trendFixture() }));
+  const { main, show } = await openTrend(page);
+  await show.click();
+  await main.getByRole('button', { name: 'Compare periods' }).click();
+  const chart = main.getByRole('region', { name: 'Monthly drops' });
+  await expect(chart).toContainText('No records');
+  await chart.getByRole('button', { name: 'Comparison period' }).click();
+  await expect(chart).toContainText('No catches');
+  await expect(chart).not.toContainText('No records');
+  await main.getByRole('button', { name: 'Remove comparison' }).click();
+  await expect(chart).toContainText('No records');
+  await expect(chart.getByRole('group', { name: 'Chart period' })).toHaveCount(0);
+  await expect.poll(() => new URL(page.url()).hash).toBe(single);
 });

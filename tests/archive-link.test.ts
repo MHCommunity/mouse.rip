@@ -105,3 +105,12 @@ test('all-mice links must specify both charm choices without altering mouse-only
   }
   expect(readArchiveLink(hash.replace('mouse=377', 'mouse=all'))).toBe('invalidTrend');
 });
+
+test('links can show the comparison chart only when both periods are specified', () => {
+  const value = { ...selection, chart: 'compare' as const };
+  const link = readArchiveLink(trendHash(archive, value));
+  if (typeof link === 'string' || !link.trend) throw new Error('Expected a linked comparison chart');
+  expect(restoreTrend(archive, link.trend)).toEqual(value);
+  expect(readArchiveLink(hash + '&chart=bad')).toBe('invalidTrend');
+  expect(readArchiveLink(hash.split('&compareFrom')[0] + '&chart=compare')).toBe('invalidTrend');
+});

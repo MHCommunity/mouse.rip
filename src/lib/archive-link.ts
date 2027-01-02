@@ -3,7 +3,13 @@ import { charmToken, stageIds, type LootSelection, type MouseSetup } from './arc
 import { archiveSnapshot, type HuntArchive } from './hunt-archive';
 
 export type Period = { start: number; end: number };
-export type TrendSelection = { query: LootSelection; period: Period; compare?: Period; compareSetup?: MouseSetup };
+export type TrendSelection = {
+  query: LootSelection;
+  period: Period;
+  compare?: Period;
+  compareSetup?: MouseSetup;
+  chart?: 'compare';
+};
 
 const id = z
   .string()
@@ -29,6 +35,7 @@ const filters = z.strictObject({
   mouse: z.union([id, z.literal('all')]),
   charm: charm.optional(),
   compareCharm: charm.optional(),
+  chart: z.literal('compare').optional(),
   location: id,
   item: id,
   cheese: id.optional(),
@@ -68,6 +75,7 @@ export function readArchiveLink(hash: string): Link | LinkError {
     (cheese === undefined) !== (stages === undefined) ||
     (compareCheese === undefined) !== (compareStages === undefined) ||
     (compareStages && (!stages || !compareFrom)) ||
+    (parsed.data.chart && !compareFrom) ||
     through < from ||
     (compareFrom === undefined) !== (compareThrough === undefined) ||
     (compareFrom && compareThrough && compareThrough < compareFrom)
@@ -88,10 +96,11 @@ export function restoreTrend(archive: HuntArchive, trend: NonNullable<Link['tren
   const selection: TrendSelection = { query, period, compare };
   if (compareCheese !== undefined && compareStages)
     selection.compareSetup = { cheese: compareCheese, stages: compareStages, charm: compareCharm };
+  if (trend.chart) selection.chart = trend.chart;
   return selection;
 }
 
-export function trendHash(archive: HuntArchive, { query, period, compare, compareSetup }: TrendSelection) {
+export function trendHash(archive: HuntArchive, { query, period, compare, compareSetup, chart }: TrendSelection) {
   const { months } = archive.coverage;
   const params = new URLSearchParams({
     snapshot: archive.snapshot_id,
@@ -115,6 +124,7 @@ export function trendHash(archive: HuntArchive, { query, period, compare, compar
     params.set('compareStages', compareSetup.stages.join(',') || '-');
   }
   if (compare) {
+    if (chart) params.set('chart', chart);
     params.set('compareFrom', months[compare.start].month);
     params.set('compareThrough', months[compare.end].month);
   }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { DirectoryFilters } from '@/components/field-guide/directory-filters';
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
 import { trendHash, type Period, type TrendSelection } from '@/lib/archive-link';
@@ -153,7 +154,6 @@ function MonthlyRows({ rows }: { rows: LootMonth[] }) {
   const visible = rows.slice(first, first + pageSize);
   return (
     <section className="space-y-3">
-      <h3 className="font-semibold text-(--heading)">Monthly drops</h3>
       <p className="text-sm text-(--muted)">
         Each bar shows the percentage of catches with at least one drop. Counts below {MIN_SAMPLE} catches are small
         samples.
@@ -225,12 +225,17 @@ export function TrendResults({
   const [period, setPeriod] = useState(initial?.period ?? { start: 0, end: rows.length - 1 });
   const [compare, setCompare] = useState<Period | undefined>(initial?.compare ?? (alternative ? period : undefined));
   const compareSetup = alternative?.setup;
+  const [chart, setChart] = useState(initial?.chart);
+  const showComparison = chart === 'compare' && !!compare;
+  const chartPeriod = showComparison ? compare : period;
+  const chartRows = showComparison && alternative ? alternative.rows : rows;
+  const chartLabel = showComparison && alternative ? alternative.label : label;
   useEffect(() => {
     if (!active) return;
-    const hash = trendHash(archive, { query, period, compare, compareSetup });
+    const hash = trendHash(archive, { query, period, compare, compareSetup, chart });
     if (hash !== window.location.hash) window.history.replaceState(null, '', hash);
-  }, [active, archive, query, period, compare, compareSetup]);
-  const selected = slice(rows, period);
+  }, [active, archive, query, period, compare, compareSetup, chart]);
+  const selected = slice(chartRows, chartPeriod);
   return (
     <div className="space-y-5 border-t border-(--line) pt-5">
       <p className="text-sm text-(--muted)">
@@ -263,8 +268,10 @@ export function TrendResults({
           variant="outline"
           aria-expanded={!!compare}
           onClick={() => {
-            if (compare) setCompare(undefined);
-            else if (period.start > 0)
+            if (compare) {
+              setCompare(undefined);
+              setChart(undefined);
+            } else if (period.start > 0)
               setCompare({ start: Math.max(0, period.start - (period.end - period.start + 1)), end: period.start - 1 });
             else if (period.end < rows.length - 1)
               setCompare({ start: period.end + 1, end: Math.min(rows.length - 1, 2 * period.end + 1) });
@@ -278,12 +285,28 @@ export function TrendResults({
           {compare ? 'Remove comparison' : 'Compare periods'}
         </Button>
       )}
-      {compare && (
-        <p className="text-sm text-(--muted)">
-          Monthly drops below show the selected period{alternative ? ' for the first setup' : ''}.
-        </p>
-      )}
-      <MonthlyRows key={period.start + '-' + period.end} rows={selected} />
+      <section aria-label="Monthly drops" className="space-y-3">
+        <h3 className="font-semibold text-(--heading)">Monthly drops</h3>
+        {compare && (
+          <>
+            <DirectoryFilters
+              label="Chart period"
+              value={showComparison ? 'compare' : 'selected'}
+              options={[
+                { value: 'selected', label: 'Selected period' },
+                { value: 'compare', label: 'Comparison period' },
+              ]}
+              onChange={(value) => setChart(value === 'compare' ? 'compare' : undefined)}
+            />
+            <p role="status" className="text-sm font-medium wrap-anywhere">
+              {chartLabel && chartLabel + ' · '}
+              {monthLabel(selected[0])}
+              {selected.length > 1 && ' to ' + monthLabel(selected[selected.length - 1])}
+            </p>
+          </>
+        )}
+        <MonthlyRows key={(chart ?? 'selected') + '-' + chartPeriod.start + '-' + chartPeriod.end} rows={selected} />
+      </section>
     </div>
   );
 }
