@@ -14,6 +14,7 @@
 
 # Local previews of the item icons normally served by i.mouse.rip
 /public/images/items/icons/
+/public/archive-sql/
 
 # production
 /build

@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "add-item": "bun ./scripts/add-item.js",
-    "build": "bun run build:agents && bun run check:agents && next build",
+    "build": "bun run build:sql && bun run build:agents && bun run check:agents && next build",
+    "build:sql": "bun scripts/build-archive-sql.ts",
     "build:agents": "bun --conditions=react-server scripts/build-agent-documents.ts",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv ./cloudflare-env.d.ts",
     "cf:build": "bun scripts/build-cloudflare.ts",
@@ -15,7 +16,7 @@
     "check": "bun run lint && bun run lint:md && bun run format:check && bun run next typegen && bunx tsc --noEmit && bun run test && bun run pack:catch-rate",
     "crop:maps": "bun ./scripts/crop-location-maps.js",
     "deploy": "bun run cf:build && bun run cf:deploy",
-    "dev": "bun run build:agents && next dev --turbopack",
+    "dev": "bun run build:sql && bun run build:agents && next dev --turbopack",
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
     "generate:icons": "bun ./scripts/update-images.js --local-icons",
@@ -33,6 +34,7 @@
     "update:images": "bun ./scripts/update-images.js"
   },
   "dependencies": {
+    "@duckdb/duckdb-wasm": "1.30.0",
     "@headlessui/react": "^2.2.10",
     "@heroicons/react": "^2.2.0",
     "@opennextjs/cloudflare": "^1.20.19",
