@@ -2,7 +2,7 @@ import { useLayoutEffect, useState } from 'react';
 import { DirectoryFilters } from '@/components/field-guide/directory-filters';
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
-import { trendHash, type Period, type TrendSelection } from '@/lib/archive-link';
+import { trendHash, type Period, type TrendDraft, type TrendSelection } from '@/lib/archive-link';
 import {
   charmToken,
   exportTrend,
@@ -79,7 +79,9 @@ function Summary({
   rows,
   period,
   onChange,
+  onSql,
 }: Trend & {
+  onSql: () => void;
   title: string;
   label?: string;
   period: Period;
@@ -139,6 +141,9 @@ function Summary({
           {missing > 0 && ', ' + units(missing, 'missing month')}
         </p>
       </div>
+      <Button variant="outline" onClick={onSql}>
+        Open in SQL editor
+      </Button>
       <TrendDownloads rows={selected} archive={archive} query={query} />
     </fieldset>
   );
@@ -214,7 +219,9 @@ export function TrendResults({
   active,
   label,
   alternative,
+  onSql,
 }: Trend & {
+  onSql: (draft: TrendDraft) => void;
   initial?: TrendSelection;
   active: boolean;
   label?: string;
@@ -228,6 +235,9 @@ export function TrendResults({
   const chartPeriod = showComparison ? compare : period;
   const chartRows = showComparison && alternative ? alternative.rows : rows;
   const chartLabel = showComparison && alternative ? alternative.label : label;
+  function open(side: TrendDraft['side']) {
+    onSql({ trend: { query, period, compare, compareSetup, chart }, side });
+  }
   // Publish the visible selection before a following link can change the hash.
   useLayoutEffect(() => {
     if (!active) return;
@@ -249,6 +259,7 @@ export function TrendResults({
           label={label}
           period={period}
           rows={rows}
+          onSql={() => open('selected')}
           onChange={setPeriod}
         />
         {compare && (
@@ -259,6 +270,7 @@ export function TrendResults({
             label={alternative?.label ?? label}
             period={compare}
             rows={alternative?.rows ?? rows}
+            onSql={() => open('comparison')}
             onChange={setCompare}
           />
         )}

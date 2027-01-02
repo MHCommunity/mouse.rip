@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { sqlLimit } from './archive-sql';
 import { charmToken, stageIds, type LootSelection, type MouseSetup } from './archive-trend';
 import { archiveSnapshot, type HuntArchive } from './hunt-archive';
 
@@ -47,6 +48,12 @@ const filters = z.strictObject({
   compareFrom: month.optional(),
   compareThrough: month.optional(),
 });
+
+const draftFields = z.strictObject({
+  side: z.enum(['selected', 'comparison']),
+  sql: z.string().max(sqlLimit).optional(),
+});
+export type TrendDraft = z.infer<typeof draftFields> & { trend: TrendSelection };
 
 const gear = z.union([id, z.enum(['any', 'unknown'])]);
 const base = z.union([gear, z.literal('except-gift')]);
@@ -131,6 +138,7 @@ type Link = {
   event?: EventSelection;
   snapshot?: string;
   trend?: z.infer<typeof filters>;
+  draft?: z.infer<typeof draftFields>;
   places?: PlaceSelection;
   lookup?: LookupSelection;
 };
@@ -164,8 +172,11 @@ export function readArchiveLink(hash: string): Link | LinkError {
     const result = locationFilters.safeParse(rest);
     return result.success ? { snapshot, places: result.data } : 'invalidTrend';
   }
-  if (view !== 'drops') return 'incompatible';
-  const parsed = filters.safeParse(rest);
+  if (view !== 'drops' && view !== 'trend-sql') return 'incompatible';
+  const { side, sql, ...trend } = rest;
+  const draft = view === 'trend-sql' ? draftFields.safeParse({ side, sql }) : undefined;
+  if (draft && !draft.success) return 'invalidTrend';
+  const parsed = filters.safeParse(draft ? trend : rest);
   if (!parsed.success) return 'invalidTrend';
   const { from, through, compareFrom, compareThrough, cheese, stages, compareCheese, compareStages } = parsed.data;
   const { mouse, charm, compareCharm } = parsed.data;
@@ -177,13 +188,13 @@ export function readArchiveLink(hash: string): Link | LinkError {
     (cheese === undefined) !== (stages === undefined) ||
     (compareCheese === undefined) !== (compareStages === undefined) ||
     (compareStages && (!stages || !compareFrom)) ||
-    (parsed.data.chart && !compareFrom) ||
+    ((parsed.data.chart || draft?.data.side === 'comparison') && !compareFrom) ||
     through < from ||
     (compareFrom === undefined) !== (compareThrough === undefined) ||
     (compareFrom && compareThrough && compareThrough < compareFrom)
   )
     return 'invalidTrend';
-  return { snapshot, trend: parsed.data };
+  return { snapshot, trend: parsed.data, draft: draft?.data };
 }
 
 export function restoreTrend(archive: HuntArchive, trend: NonNullable<Link['trend']>): TrendSelection | null {
@@ -230,6 +241,14 @@ export function trendHash(archive: HuntArchive, { query, period, compare, compar
     params.set('compareFrom', months[compare.start].month);
     params.set('compareThrough', months[compare.end].month);
   }
+  return '#' + params.toString();
+}
+
+export function trendSqlHash(archive: HuntArchive, { trend, side, sql }: TrendDraft) {
+  const params = new URLSearchParams(trendHash(archive, trend).slice(1));
+  params.set('view', 'trend-sql');
+  params.set('side', side);
+  if (sql !== undefined) params.set('sql', sql);
   return '#' + params.toString();
 }
 

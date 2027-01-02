@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import { readSqlHash } from '@/lib/archive-sql';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { DirectoryFilters } from '@/components/field-guide/directory-filters';
 import { LoadFailed } from '@/components/load-failed';
 import { HEADLINE_PANEL } from '@/components/panel';
@@ -11,6 +11,8 @@ import {
   clearExploreLink,
   readArchiveLink,
   restoreTrend,
+  trendHash,
+  type TrendDraft,
   type LinkError,
   type EventSelection,
   type EquipmentSelection,
@@ -40,6 +42,7 @@ type State =
       equipment?: EquipmentSelection;
       event?: EventSelection;
       trend?: TrendSelection;
+      draft?: TrendDraft;
       places?: PlaceSelection;
       lookup?: LookupSelection;
     }
@@ -78,13 +81,16 @@ async function load(hash: string, signal: AbortSignal): Promise<State> {
   }
   if (!link.trend) return { archive, places: link.places, lookup: link.lookup };
   const trend = restoreTrend(archive, link.trend);
-  return trend ? { archive, trend } : 'invalidTrend';
+  if (!trend) return 'invalidTrend';
+  return { archive, trend, draft: link.draft && { trend, ...link.draft } };
 }
 
 export function Archive() {
   const [state, setState] = useState<State>('loading');
   const [attempt, setAttempt] = useState(0);
   const [view, setView] = useState('overview');
+  const navigation = useRef<HTMLDivElement>(null);
+  const [draft, setDraft] = useState<TrendDraft>();
   const [sqlOpened, setSqlOpened] = useState(false);
   const [explored, setExplored] = useState(false);
   useEffect(() => {
@@ -102,9 +108,11 @@ export function Archive() {
             typeof next !== 'string' &&
             'archive' in next &&
             !!(next.trend || next.event || next.equipment || next.places || next.lookup);
-          setSqlOpened(false);
-          setExplored(explore);
-          setView(explore ? 'explore' : 'overview');
+          const query = explore ? next.draft : undefined;
+          setDraft(query);
+          setSqlOpened(!!query);
+          setExplored(explore && !query);
+          setView(query ? 'sql' : explore ? 'explore' : 'overview');
           setState(next);
         });
     }
@@ -165,9 +173,20 @@ export function Archive() {
       </div>
     );
   const { archive, trend } = state;
+  function changeView(next: string | null) {
+    if (next === 'sql') setSqlOpened(true);
+    if (next === 'explore') setExplored(true);
+    else clearExploreLink();
+    setView(next ?? 'overview');
+  }
+  function openQuery(query: TrendDraft) {
+    setDraft(query);
+    changeView('sql');
+    navigation.current?.focus();
+  }
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div ref={navigation} tabIndex={-1} className="flex scroll-mt-24 flex-wrap items-center justify-between gap-3">
         <DirectoryFilters
           label="Archive view"
           value={view}
@@ -177,12 +196,7 @@ export function Archive() {
             { value: 'sql', label: 'SQL' },
             { value: 'downloads', label: 'Downloads' },
           ]}
-          onChange={(next) => {
-            if (next === 'sql') setSqlOpened(true);
-            if (next === 'explore') setExplored(true);
-            else clearExploreLink();
-            setView(next ?? 'overview');
-          }}
+          onChange={changeView}
         />
         {view !== 'sql' && (
           <p className="text-sm text-(--muted)">
@@ -199,6 +213,7 @@ export function Archive() {
             key={archive.snapshot_id}
             archive={archive}
             initial={trend}
+            onSql={openQuery}
             initialPlaces={state.places}
             initialLookup={state.lookup}
             initialEvent={state.event}
@@ -209,7 +224,14 @@ export function Archive() {
       )}
       {sqlOpened && (
         <div hidden={view !== 'sql'}>
-          <SqlEditor active={view === 'sql'} />
+          <SqlEditor
+            active={view === 'sql'}
+            source={draft && { archive, draft, key: trendHash(archive, { ...draft.trend, chart: undefined }) }}
+            onBack={() => {
+              changeView('explore');
+              navigation.current?.focus();
+            }}
+          />
         </div>
       )}
       {view === 'downloads' && <Downloads archive={archive} />}

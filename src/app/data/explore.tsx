@@ -17,6 +17,7 @@ import {
   type PlaceSelection,
   type LookupSelection,
   type TrendSelection,
+  type TrendDraft,
 } from '@/lib/archive-link';
 import { archiveChoices, fetchTrend, type LootMonth, type LootSelection, type MouseSetup } from '@/lib/archive-trend';
 import type { HuntArchive } from '@/lib/hunt-archive';
@@ -28,7 +29,12 @@ type Field = keyof typeof labels;
 export type Choices = Record<Field, PickerOption[]>;
 const fields = Object.keys(labels) as Field[];
 
-type ExploreProps = { archive: HuntArchive; initial?: TrendSelection; active: boolean };
+type ExploreProps = {
+  onSql: (draft: TrendDraft) => void;
+  archive: HuntArchive;
+  initial?: TrendSelection;
+  active: boolean;
+};
 
 export function Explore({
   archive,
@@ -37,6 +43,7 @@ export function Explore({
   initialLookup,
   initialEvent,
   initialEquipment,
+  onSql,
   active,
 }: ExploreProps & {
   initialEquipment?: EquipmentSelection;
@@ -116,7 +123,13 @@ export function Explore({
               }}
             />
             <div className="space-y-4" hidden={preset !== 'drops'}>
-              <TrendForm archive={archive} indexes={indexes} initial={initial} active={active && preset === 'drops'} />
+              <TrendForm
+                onSql={onSql}
+                archive={archive}
+                indexes={indexes}
+                initial={initial}
+                active={active && preset === 'drops'}
+              />
             </div>
             <div className="space-y-4" hidden={preset !== 'locations'}>
               <LocationLoot
@@ -166,7 +179,7 @@ export function Explore({
   );
 }
 
-function TrendForm({ archive, indexes, initial, active }: ExploreProps & { indexes: Choices }) {
+function TrendForm({ onSql, archive, indexes, initial, active }: ExploreProps & { indexes: Choices }) {
   const [values, setValues] = useState({
     mouse: String(initial?.query.mouse ?? ''),
     location: String(initial?.query.location ?? ''),
@@ -287,6 +300,7 @@ function TrendForm({ archive, indexes, initial, active }: ExploreProps & { index
         <LoadFailed retry={run}>Couldn’t load monthly drops for this snapshot.</LoadFailed>
       ) : (
         <TrendResults
+          onSql={onSql}
           rows={result[0]}
           query={request.query}
           label={first?.label}

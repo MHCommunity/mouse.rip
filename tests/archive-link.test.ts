@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
-import { locationsHash, readArchiveLink, restoreTrend, trendHash } from '@/lib/archive-link';
+import { locationsHash, readArchiveLink, restoreTrend, trendHash, trendSqlHash } from '@/lib/archive-link';
+import { readSqlHash, sqlLimit } from '@/lib/archive-sql';
 import { readArchive } from '@/lib/hunt-archive';
 import { archiveFixture, archiveId, trendSelection } from './fixtures/hunt-archive';
 
@@ -125,4 +126,38 @@ test('mouse loot links pin optional source filters and a one-based page', () => 
   }
   expect(readArchiveLink(url.replace('mouse=160', 'mouse=all'))).toBe('invalidTrend');
   expect(readArchiveLink(url.replace('method=1', 'method=2'))).toBe('incompatible');
+});
+
+test('a trend query pins both periods and keeps edited SQL out of the sample editor', () => {
+  const trend = {
+    ...selection,
+    chart: 'compare' as const,
+    query: { ...trendSelection, mouse: 'all' as const, setup: { cheese: 1424, stages: [49, 59], charm: 0 } },
+    compareSetup: { cheese: 2080, stages: [], charm: null },
+  };
+  for (const sql of [undefined, '', "SELECT '雪 + # & = <script>'\nFROM hunts"]) {
+    const shared = trendSqlHash(archive, { trend, side: 'comparison', sql });
+    expect(readSqlHash(shared)).toBeUndefined();
+    const link = readArchiveLink(shared);
+    if (typeof link === 'string' || !link.trend) throw new Error('Expected a linked trend query');
+    expect(link.snapshot).toBe(archiveId);
+    expect(link.draft).toEqual({ side: 'comparison', sql });
+    expect(restoreTrend(archive, link.trend)).toEqual(trend);
+  }
+});
+
+test('trend SQL links reject incomplete pins, mixed sources and ambiguous edits', () => {
+  const shared = trendSqlHash(archive, { trend: selection, side: 'comparison' });
+  for (const bad of [
+    shared.replace(pin + '&', '#'),
+    shared.replace('&side=comparison', ''),
+    shared.replace('side=comparison', 'side=other'),
+    shared.replace(/&compareFrom=[^&]+&compareThrough=[^&]+/, ''),
+    shared + '&sample=1',
+    shared + '&sql=a&sql=b',
+    shared + '&sql=' + 'x'.repeat(sqlLimit + 1),
+    hash + '&side=selected',
+  ])
+    expect(readArchiveLink(bad)).toBe('invalidTrend');
+  expect(readArchiveLink(shared.replace('method=1', 'method=2'))).toBe('incompatible');
 });

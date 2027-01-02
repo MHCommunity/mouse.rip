@@ -341,6 +341,13 @@ test('compare exact stage sets and restore both cheese selections and exports', 
   const rows = JSON.parse(await readFile(await download.path(), 'utf8'));
   expect(rows).toHaveLength(1);
   expect(rows[0]).toMatchObject({ month: '2020-03', mhct_cheese_id: 2080, mhct_stage_ids: 'none', drop_hunts: 42 });
+  const sql = await compared.getByRole('textbox').inputValue();
+  await compared.getByRole('button', { name: 'Open in SQL editor' }).click();
+  await expect(main.getByRole('textbox', { name: 'SQL query' })).toHaveValue(sql);
+  await main.getByRole('button', { name: 'Back to Explore' }).click();
+  await expect(compared).toContainText('21% drop rate');
+  await expect(selected).toContainText('Brie String · Battery 5, Battery 6');
+  expect(requests).toHaveLength(4);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
 
@@ -859,4 +866,79 @@ test('compare equipment with one verified mouse download, recover from cancellat
   await page.goto(pin.replace('except-gift', '9999'));
   await expect(main.getByRole('alert')).toContainText('no matching equipment');
   expect(reads).toBe(4);
+});
+
+test('edit both trend periods independently and reopen a pinned draft without loading hunts', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 780 });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  const reads = await mockIndexes(page);
+  const requests: string[] = [];
+  page.on('request', (r) => requests.push(r.url() + ' ' + (r.postData() ?? '')));
+  let summaries = 0;
+  await page.route(trend, (route) => {
+    summaries++;
+    return route.fulfill({ json: trendFixture() });
+  });
+  await page.goto('/data' + comparison + '&chart=compare');
+  const main = page.getByRole('main');
+  const button = (name: string) => main.getByRole('button', { name, exact: true });
+  const selected = main.getByRole('group', { name: 'Selected period' });
+  const other = main.getByRole('group', { name: 'Comparison period' });
+  const editor = main.getByRole('textbox', { name: 'SQL query' });
+  await other.getByText('DuckDB SQL for this period').click();
+  const sql = await other.getByRole('textbox').inputValue();
+  await other.getByRole('button', { name: 'Open in SQL editor' }).press('Enter');
+  await expect(editor).toHaveValue(sql);
+  expect(sql).toContain(archiveId);
+  expect(sql).toContain("DATE '2020-02-01', DATE '2020-03-01'");
+  await expect(button('Run query')).toBeDisabled();
+  await expect(main.getByRole('heading', { name: 'Comparison period, Feb 2020 to Mar 2020' })).toBeVisible();
+  const edit = "SELECT '<img src=local_only_marker>' AS value";
+  await editor.fill(edit);
+  await editor.press('Control+Enter');
+  await expect(button('Run query')).toBeDisabled();
+  await button('Copy query link').click();
+  await expect(main.getByText('Query link copied.')).toBeVisible();
+  const shared = await page.evaluate(() => navigator.clipboard.readText());
+  const params = new URLSearchParams(new URL(shared).hash.slice(1));
+  expect(Object.fromEntries(params)).toMatchObject({
+    view: 'trend-sql',
+    snapshot: archiveId,
+    side: 'comparison',
+    chart: 'compare',
+    sql: edit,
+  });
+  expect(params.has('sample')).toBe(false);
+  const download = page.waitForEvent('download');
+  await button('Download SQL').click();
+  expect(await readFile(await (await download).path(), 'utf8')).toBe(edit);
+  await button('Sample hunts').click();
+  await expect(editor).toHaveValue(/SELECT mouse_name/);
+  await editor.fill('SELECT 123');
+  await button('Monthly drops').click();
+  await expect(editor).toHaveValue(edit);
+  await button('Back to Explore').click();
+  await expect(button('Comparison period')).toHaveAttribute('aria-pressed', 'true');
+  await selected.getByRole('button', { name: 'Open in SQL editor' }).click();
+  await expect(editor).toHaveValue(/DATE '2019-12-01', DATE '2020-01-01'/);
+  await editor.fill('SELECT 42');
+  await button('Explore').click();
+  await other.getByRole('button', { name: 'Open in SQL editor' }).click();
+  await expect(editor).toHaveValue(edit);
+  await button('Restore chart SQL').click();
+  await expect(editor).toHaveValue(sql);
+  expect(summaries).toBe(1);
+  reads.length = 0;
+  await page.goto(shared);
+  await expect(editor).toHaveValue(edit);
+  await expect(button('Run query')).toBeDisabled();
+  await expect(main.getByText(/Review the SQL/)).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  expect(reads).toEqual([]);
+  expect(summaries).toBe(1);
+  await button('Back to Explore').click();
+  await expect(other).toContainText('10.5% drop rate');
+  await expect(button('Comparison period')).toHaveAttribute('aria-pressed', 'true');
+  expect(requests.some((url) => url.includes('local_only_marker') || url.includes('/archive-sql/'))).toBe(false);
 });
