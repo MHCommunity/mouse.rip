@@ -9,7 +9,7 @@ test('load the SQL engine only on Run and export the same typed sample rows', as
   page.on('request', (r) => {
     if (r.url().includes('/archive-sql/')) assets.push(r.url());
   });
-  await page.goto('/data');
+  await page.goto('/mhct-archive');
   const main = page.getByRole('main');
   await main.getByRole('button', { name: 'SQL', exact: true }).click();
   await expect(main.getByText(/28 hunts are fictional/)).toBeVisible();
@@ -49,7 +49,7 @@ test('load the SQL engine only on Run and export the same typed sample rows', as
 });
 
 test('Gift of the Dragons examples combine split drops and exclude hunts without gifts', async ({ page }) => {
-  await page.goto('/data#view=sql&sample=1&v=2');
+  await page.goto('/mhct-archive#view=sql&sample=1&v=2');
   const main = page.getByRole('main');
   const examples = main.getByRole('combobox', { name: 'Example query' });
   const run = main.getByRole('button', { name: 'Run query' });
@@ -93,7 +93,7 @@ test('shared SQL stays idle and local, including when the archive is offline', a
   page.on('request', (r) => requests.push(r.url() + ' ' + (r.postData() ?? '')));
   await page.route('https://api.mouse.rip/history/manifest*', (r) => r.fulfill({ status: 503, json: {} }));
   const sql = "SELECT '<img src=private_marker>' AS value, i FROM range(1005) t(i)";
-  await page.goto('/data#' + new URLSearchParams({ view: 'sql', v: '1', sample: '1', sql }));
+  await page.goto('/mhct-archive#' + new URLSearchParams({ view: 'sql', v: '1', sample: '1', sql }));
   const main = page.getByRole('main');
   const input = main.getByRole('textbox', { name: 'SQL query' });
   await expect(input).toHaveValue(sql);
@@ -110,7 +110,7 @@ test('shared SQL stays idle and local, including when the archive is offline', a
   await expect(main.getByText('51–100 of 1000')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   expect(requests.some((r) => r.includes('private_marker'))).toBe(false);
-  await main.getByRole('button', { name: 'Back to hunt archive' }).click();
+  await main.getByRole('button', { name: 'Back to MHCT Hunt Archive' }).click();
   await main.getByRole('link', { name: 'Try SQL on sample hunts' }).click();
   await expect(input).toHaveValue(/SELECT mouse_name/);
   const error = consoleErrors.findIndex((text) => text.startsWith('Failed to load resource:') && text.includes('503'));
@@ -122,7 +122,7 @@ test('recover from cancellation, invalid SQL, size limits and blocked external r
   page.on('request', (r) => {
     if (r.url().includes('example.invalid')) attempts.push(r.url());
   });
-  await page.goto('/data#view=sql&sample=1&v=2');
+  await page.goto('/mhct-archive#view=sql&sample=1&v=2');
   const main = page.getByRole('main');
   const input = main.getByRole('textbox', { name: 'SQL query' });
   const run = main.getByRole('button', { name: 'Run query' });
@@ -154,7 +154,7 @@ test('run both Gift of the Dragons queries against the January 1 MHCT export', a
   const folder = process.env.MHCT_JAN_01_SNAPSHOT;
   test.skip(!folder, 'Requires the sanitized January 1, 2027 export.');
   test.setTimeout(320000);
-  await page.goto('/data#view=sql&sample=1&v=2');
+  await page.goto('/mhct-archive#view=sql&sample=1&v=2');
   const main = page.getByRole('main');
   const results = main.getByRole('table');
   const error = main.getByRole('alert');
@@ -234,7 +234,7 @@ test('read only selected years from the January 1 published snapshot without ope
   page.on('response', (response) => {
     if (response.url().endsWith('.parquet')) parts.push(response.status() + ' ' + response.url());
   });
-  await page.goto('/data#snapshot=' + id);
+  await page.goto('/mhct-archive#snapshot=' + id);
   const main = page.getByRole('main');
   await main.getByRole('button', { name: 'SQL', exact: true }).click();
   await expect(main.getByText(/54,571,121 selected hunts/)).toBeVisible({ timeout: 25000 });
@@ -280,7 +280,7 @@ test('ten Great Winter Hunts match the published daily counts without scanning t
   page.on('response', (part) => {
     if (part.url().endsWith('.parquet')) bytes += Number(part.headers()['content-length']);
   });
-  await page.goto('/data' + hash);
+  await page.goto('/mhct-archive' + hash);
   const main = page.getByRole('main');
   const button = (name: string) => main.getByRole('button', { name, exact: true });
   async function rows() {
@@ -320,7 +320,7 @@ test('published setups match both SQL results across pages without fetching Parq
     ['looter&target=2092&per=hunt', 116],
     ['attraction&target=377', 51],
   ] as const) {
-    await page.goto('/data#snapshot=' + id + '&method=1&v=1&view=' + params + '&page=2');
+    await page.goto('/mhct-archive#snapshot=' + id + '&method=1&v=1&view=' + params + '&page=2');
     const expected = await rows('JSON');
     expect(expected).toHaveLength(total);
     await button('Open in SQL editor').click();
@@ -348,7 +348,7 @@ for (const width of [1280, 320]) {
     page.on('response', (r) => {
       if (r.url().endsWith('.parquet') && r.status() === 206) bytes += Number(r.headers()['content-length']);
     });
-    await page.goto('/data#snapshot=' + id);
+    await page.goto('/mhct-archive#snapshot=' + id);
     const main = page.getByRole('main');
     await main.getByRole('button', { name: 'SQL', exact: true }).click();
     const select = (name: string) => main.getByRole('combobox', { name });

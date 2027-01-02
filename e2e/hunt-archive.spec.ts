@@ -11,7 +11,7 @@ test('archive totals, missing months and partial coverage stay distinct across v
     if (request.url().startsWith(endpoint) || request.url().startsWith('https://mhct-history.mouse.rip/'))
       requests.push(request.url());
   });
-  await page.goto('/data#snapshot=' + archiveId);
+  await page.goto('/mhct-archive#snapshot=' + archiveId);
   const main = page.getByRole('main');
   await expect(main.getByText('7,220')).toBeVisible();
   await expect(main.getByText('5,117')).toBeVisible();
@@ -45,7 +45,7 @@ test('a malformed snapshot link waits for a choice and a failed manifest can be 
     calls++;
     return calls === 1 ? route.fulfill({ json: {} }) : route.fallback();
   });
-  await page.goto('/data#snapshot=bad');
+  await page.goto('/mhct-archive#snapshot=bad');
   await expect(page.getByText(/invalid snapshot ID/)).toBeVisible();
   expect(calls).toBe(0);
   await page.getByRole('button', { name: 'Open latest snapshot' }).click();
@@ -57,7 +57,7 @@ test('a malformed snapshot link waits for a choice and a failed manifest can be 
 test('archive counts and downloads fit a narrow screen', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 690 });
   await page.emulateMedia({ colorScheme: 'dark' });
-  await page.goto('/data');
+  await page.goto('/mhct-archive');
   await expect(page.getByText('No records')).toBeVisible();
   const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
   expect(await fits()).toBe(true);
@@ -73,7 +73,7 @@ test('an expired pin cannot silently switch to a new snapshot', async ({ page, c
   await page.route(endpoint + '?snapshot=' + archiveId, (route) =>
     route.fulfill({ status: 404, json: { error: { code: 'not_found' } } }),
   );
-  await page.goto('/data#snapshot=' + archiveId);
+  await page.goto('/mhct-archive#snapshot=' + archiveId);
   await expect(page.getByRole('main').getByRole('alert')).toContainText('expired');
   await expect(page.getByText('7,220')).toHaveCount(0);
   await page.getByRole('button', { name: 'Open latest snapshot' }).press('Enter');
@@ -88,7 +88,7 @@ test('an unpublished archive offers a retry instead of zero counts', async ({ pa
   await page.route(endpoint, (route) => route.fulfill({ status: 503, json: { error: { code: 'unavailable' } } }), {
     times: 1,
   });
-  await page.goto('/data');
+  await page.goto('/mhct-archive');
   await expect(page.getByRole('main').getByRole('alert')).toContainText('unavailable');
   await expect(page.getByText('Contributed hunts')).toHaveCount(0);
   await page.getByRole('button', { name: 'Try again' }).click();
@@ -98,7 +98,7 @@ test('an unpublished archive offers a retry instead of zero counts', async ({ pa
 });
 
 test('archive downloads include just the displayed months and leave missing counts empty', async ({ page }) => {
-  await page.goto('/data');
+  await page.goto('/mhct-archive');
   await page.getByRole('combobox', { name: /Year/ }).selectOption('2020');
   for (const format of ['csv', 'json']) {
     const [download] = await Promise.all([
@@ -121,7 +121,7 @@ test('archive downloads include just the displayed months and leave missing coun
 });
 
 test('the overview plots all months independently of the table year', async ({ page }) => {
-  await page.goto('/data');
+  await page.goto('/mhct-archive');
   const graph = page.getByRole('region', { name: 'Full hunt history' });
   await expect(graph).toContainText('Dec 2019 – Mar 2020 · 4 months');
   await expect(graph.locator('svg path')).toHaveCount(2);
@@ -171,7 +171,7 @@ test('verified archive records, annual trends and player assumptions stay separa
     route.fulfill({ body: corrupt ? body.replace('Rare', 'Fake') : body, contentType: 'application/json' }),
   );
   await page.setViewportSize({ width: 320, height: 720 });
-  await page.goto('/data');
+  await page.goto('/mhct-archive');
   await expect(page.getByText('Couldn’t verify trends and records.', { exact: false })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Monthly hunts' })).toBeVisible();
   corrupt = false;
@@ -236,7 +236,7 @@ test('verified archive records, annual trends and player assumptions stay separa
 
 test('show the fictional SQL preview when the live archive route is missing', async ({ page, consoleErrors }) => {
   await page.route(endpoint, (route) => route.fulfill({ status: 404, json: { error: { code: 'not_found' } } }));
-  await page.goto('/data');
+  await page.goto('/mhct-archive');
   const main = page.getByRole('main');
   await expect(main.getByRole('heading', { name: 'SQL on sample hunts' })).toBeVisible();
   await expect(main.getByText(/28 hunts are fictional/)).toBeVisible();
@@ -245,4 +245,24 @@ test('show the fictional SQL preview when the live archive route is missing', as
   await expect(main.getByRole('table')).toContainText('Glazy', { timeout: 15000 });
   const error = consoleErrors.findIndex((text) => text.startsWith('Failed to load resource:') && text.includes('404'));
   if (error >= 0) consoleErrors.splice(error, 1);
+});
+
+test('old archive bookmarks keep their snapshot and leave data files alone', async ({ page, request }) => {
+  const redirect = await request.get('/data', { maxRedirects: 0 });
+  expect(redirect.status()).toBe(307);
+  expect(redirect.headers().location).toBe('/mhct-archive');
+  await page.goto('/data?from=bookmark#snapshot=' + archiveId);
+  await expect(page).toHaveURL('/mhct-archive?from=bookmark#snapshot=' + archiveId);
+  await expect(page.getByRole('heading', { name: 'MHCT Hunt Archive', level: 1 })).toBeVisible();
+  await expect(page.getByText('7,220')).toBeVisible();
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://mouse.rip/mhct-archive');
+  const query = '#view=sql&sample=1&v=2&sql=SELECT+42';
+  await page.goto('/data' + query);
+  await expect(page).toHaveURL('/mhct-archive' + query);
+  await expect(page.getByRole('textbox', { name: 'SQL query' })).toHaveValue('SELECT 42');
+  for (const path of ['/data/reference-currencies.json', '/data/economy/gear.json']) {
+    const file = await request.get(path, { maxRedirects: 0 });
+    expect(file.status()).toBe(200);
+    expect(file.headers()['content-type']).toContain('application/json');
+  }
 });

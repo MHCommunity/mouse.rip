@@ -56,7 +56,7 @@ async function mockIndexes(page: Page) {
 
 async function openTrend(page: Page) {
   const reads = await mockIndexes(page);
-  await page.goto('/data');
+  await page.goto('/mhct-archive');
   const main = page.getByRole('main');
   const explore = main.getByRole('button', { name: 'Explore' });
   await expect(explore).toBeVisible();
@@ -234,12 +234,12 @@ test('reject unsupported, incomplete and out-of-coverage links before requesting
     if (url.pathname.startsWith('/history/')) requests.push(url.pathname + url.search);
   });
   const main = page.getByRole('main');
-  await page.goto('/data' + single.replace('method=1', 'method=2'));
+  await page.goto('/mhct-archive' + single.replace('method=1', 'method=2'));
   await expect(main.getByRole('alert')).toContainText('unsupported');
-  await page.goto('/data' + single + '&sql=SELECT+1');
+  await page.goto('/mhct-archive' + single + '&sql=SELECT+1');
   await expect(main.getByRole('alert')).toContainText('invalid filters or dates');
   expect(requests).toEqual([]);
-  await page.goto('/data' + single.replace('2019-12', '2019-11'));
+  await page.goto('/mhct-archive' + single.replace('2019-12', '2019-11'));
   await expect.poll(() => requests.length).toBe(1);
   await expect(main.getByRole('alert')).toContainText('invalid filters or dates');
   expect(requests).toEqual(['/history/manifest?snapshot=' + archiveId]);
@@ -255,15 +255,15 @@ test('unknown IDs stay on their snapshot and navigation between links replaces t
     return route.fulfill({ json: trendFixture() });
   });
   const main = page.getByRole('main');
-  await page.goto('/data' + single.replace('mouse=377', 'mouse=811'));
+  await page.goto('/mhct-archive' + single.replace('mouse=377', 'mouse=811'));
   await expect(main.getByRole('alert')).toContainText('unknown mouse');
   expect(requests).toBe(0);
   await main.getByRole('link', { name: 'Open this snapshot' }).click();
   await expect(main.getByText('7,220')).toBeVisible();
   expect(new URL(page.url()).hash).toBe(pin);
-  await page.goto('/data' + single);
+  await page.goto('/mhct-archive' + single);
   await expect(main.getByRole('group', { name: 'Selected period' })).toContainText('0% drop rate');
-  await page.goto('/data' + comparison);
+  await page.goto('/mhct-archive' + comparison);
   await expect(main.getByRole('group', { name: 'Comparison period' })).toContainText('10.5% drop rate');
   expect(requests).toBe(2);
 });
@@ -360,7 +360,7 @@ test('an unknown setup ID cannot fall back to a pooled result', async ({ page })
     calls.push(route.request().url());
     return route.fulfill({ json: trendFixture() });
   });
-  await page.goto('/data' + single + '&cheese=1424&stages=99999');
+  await page.goto('/mhct-archive' + single + '&cheese=1424&stages=99999');
   const main = page.getByRole('main');
   await expect(main.getByRole('alert')).toContainText('no matching cheese, stage, or charm');
   await main.getByLabel('Filter by cheese and stage').uncheck();
@@ -447,7 +447,7 @@ test('reject an unknown shared charm before loading the trend', async ({ page })
     calls.push(route.request().url());
     return route.fulfill({ json: trendFixture() });
   });
-  await page.goto('/data' + single.replace('mouse=377', 'mouse=all') + '&cheese=1424&stages=-&charm=999999');
+  await page.goto('/mhct-archive' + single.replace('mouse=377', 'mouse=all') + '&cheese=1424&stages=-&charm=999999');
   const main = page.getByRole('main');
   await expect(main.getByRole('alert')).toContainText('no matching cheese, stage, or charm');
   await main.getByRole('button', { name: 'Reset setup' }).click();
@@ -474,7 +474,7 @@ test('the chart follows each date range and resets when a comparison is removed'
 test('the full line chart preserves zeroes and gaps outside a selected period', async ({ page }) => {
   await mockIndexes(page);
   await page.route(trend, (route) => route.fulfill({ json: trendFixture() }));
-  await page.goto('/data' + single);
+  await page.goto('/mhct-archive' + single);
   const graph = page.getByRole('region', { name: 'Full drop history' });
   const slider = graph.getByRole('slider');
   await expect(graph).toContainText('Dec 2019 – Mar 2020 · 4 months');
@@ -590,7 +590,7 @@ test('retry a mismatched location page and keep an empty selection distinct from
     if (!calls++) json.meta.snapshot_id = 'wrong';
     return route.fulfill({ json });
   });
-  const pin = '/data#snapshot=' + archiveId + '&view=locations&v=1&method=1&mouse=377';
+  const pin = '/mhct-archive#snapshot=' + archiveId + '&view=locations&v=1&method=1&mouse=377';
   await page.goto(pin + '&location=5003&item=3000');
   const main = page.getByRole('main');
   await expect(main.getByText(/Couldn’t load mouse loot/)).toBeVisible();
@@ -629,7 +629,7 @@ test('focus on comparable rates while keeping the first zero inspectable', async
     total_quantity: i ? 90 : 0,
   }));
   await page.route(trend, (r) => r.fulfill({ json: response }));
-  await page.goto('/data' + single);
+  await page.goto('/mhct-archive' + single);
   const graph = page.getByRole('region', { name: 'Full drop history' });
   const slider = graph.getByRole('slider');
   await expect(graph.getByText('▼')).toBeVisible();
@@ -675,7 +675,7 @@ test('all-time looter uses the full setup for hunts, retains zero-drop catches a
   await page.route('https://api.mouse.rip/history/item-drop-rates/2092?*', (r) =>
     r.fulfill({ json: { meta: { ...response.meta, total: 1, count: 1 }, data: [row] } }),
   );
-  await page.goto('/data' + pin + '&v=1&method=1&view=looter&target=2092');
+  await page.goto('/mhct-archive' + pin + '&v=1&method=1&view=looter&target=2092');
   const main = page.getByRole('main');
   const list = main.getByRole('list', { name: 'Recorded setups' });
   await expect(list).toContainText('21 of 210 catches');
@@ -704,7 +704,7 @@ test('all-time looter uses the full setup for hunts, retains zero-drop catches a
 test('attraction keeps misses in its denominator and retries a checksum failure', async ({ page }) => {
   const url = await setupData(page);
   await page.route(url, (r) => r.fulfill({ body: '[]' }), { times: 1 });
-  await page.goto('/data' + pin + '&v=1&method=1&view=attraction&target=377');
+  await page.goto('/mhct-archive' + pin + '&v=1&method=1&view=attraction&target=377');
   const main = page.getByRole('main');
   await expect(main.getByText(/Couldn’t verify setup/)).toBeVisible();
   await main.getByRole('button', { name: 'Try again' }).click();
@@ -740,7 +740,7 @@ test('compare event seasons at a retired location and restore exact dates, gaps 
     if (attempt === 1) await pending.promise;
     await r.fulfill({ body: attempt === 2 ? body.replace('2092', '2093') : body, contentType: 'application/json' });
   });
-  await page.goto('/data');
+  await page.goto('/mhct-archive');
   const main = page.getByRole('main');
   await main.getByRole('button', { name: 'Explore' }).click();
   await main.getByRole('button', { name: 'Historical event loot' }).click();
@@ -806,7 +806,7 @@ test('compare event seasons at a retired location and restore exact dates, gaps 
   await page.goto(shared.replace('2019-12-10', '2019-12-11'));
   await expect(main.getByRole('alert')).toContainText('event dates');
   await main.getByRole('button', { name: 'Open this snapshot' }).click();
-  await expect(page).toHaveURL('/data#snapshot=' + archiveId);
+  await expect(page).toHaveURL('/mhct-archive#snapshot=' + archiveId);
   expect(reads).toBe(5);
 });
 
@@ -849,7 +849,7 @@ test('compare equipment with one verified mouse download, recover from cancellat
     if (attempt === 1) await pending.promise;
     await r.fulfill({ body: attempt === 2 ? body.replace('2092', '2093') : body, contentType: 'application/json' });
   });
-  await page.goto('/data');
+  await page.goto('/mhct-archive');
   const main = page.getByRole('main');
   await main.getByRole('button', { name: 'Explore' }).click();
   const open = main.getByRole('button', { name: 'Compare equipment' });
@@ -889,7 +889,7 @@ test('compare equipment with one verified mouse download, recover from cancellat
   const pin = page.url();
   await main.getByRole('combobox', { name: 'From', exact: true }).selectOption('2020-03');
   await expect(main.getByText('Equipment comparison', { exact: true })).toHaveCount(0);
-  await expect(page).toHaveURL('/data#snapshot=' + archiveId);
+  await expect(page).toHaveURL('/mhct-archive#snapshot=' + archiveId);
   await page.goto(pin.replace('except-gift', '9999'));
   await expect(main.getByRole('alert')).toContainText('no matching equipment');
   expect(reads).toBe(4);
@@ -907,7 +907,7 @@ test('edit both trend periods independently and reopen a pinned draft without lo
     summaries++;
     return route.fulfill({ json: trendFixture() });
   });
-  await page.goto('/data' + comparison + '&chart=compare');
+  await page.goto('/mhct-archive' + comparison + '&chart=compare');
   const main = page.getByRole('main');
   const button = (name: string) => main.getByRole('button', { name, exact: true });
   const selected = main.getByRole('group', { name: 'Selected period' });
@@ -977,7 +977,7 @@ test('location SQL covers all pages and a shared draft restores the filtered res
     reads++;
     return route.fulfill({ json: lootPage() });
   });
-  const path = '/data' + pin + '&view=locations&v=1&method=1&mouse=377&location=53&page=2';
+  const path = '/mhct-archive' + pin + '&view=locations&v=1&method=1&mouse=377&location=53&page=2';
   await page.goto(path);
   const main = page.getByRole('main');
   const button = (name: string) => main.getByRole('button', { name, exact: true });
@@ -1057,7 +1057,7 @@ test('open and share equipment SQL with verified gear, without running it or rel
     return r.fulfill({ body: rows, contentType: 'application/json' });
   });
   const path =
-    '/data' +
+    '/mhct-archive' +
     pin +
     '&view=equipment&v=1&method=1&mouse=377&location=53&item=2092&from=2019-12&through=2020-02&trap=7&base=any&compareTrap=any&compareBase=except-gift';
   await page.goto(path);
@@ -1129,7 +1129,7 @@ test('share a filtered looter query, reuse its counts and restore the rate basis
     reads++;
     return r.fulfill({ json: { meta: { ...response.meta, total: 1, count: 1 }, data: [row] } });
   });
-  await page.goto('/data' + pin + '&v=1&method=1&view=looter&target=2092&location=53&cheese=1424&per=hunt');
+  await page.goto('/mhct-archive' + pin + '&v=1&method=1&view=looter&target=2092&location=53&cheese=1424&per=hunt');
   const main = page.getByRole('main');
   const button = (name: string) => main.getByRole('button', { name, exact: true });
   const editor = main.getByRole('textbox', { name: 'SQL query' });
@@ -1178,7 +1178,7 @@ test('share a filtered looter query, reuse its counts and restore the rate basis
 });
 test('attraction SQL works from a pinned link with no folder and no fictional hunts', async ({ page }) => {
   await setupData(page);
-  await page.goto('/data' + pin + '&v=1&method=1&view=attraction-sql&target=377');
+  await page.goto('/mhct-archive' + pin + '&v=1&method=1&view=attraction-sql&target=377');
   const main = page.getByRole('main');
   const button = (name: string) => main.getByRole('button', { name, exact: true });
   await button('Run query').click();

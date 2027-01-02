@@ -6,24 +6,24 @@ import { PageLink } from '@/components/page-link';
 import { ogCard, pageMetadata } from '@/seo';
 import { Archive } from './archive';
 
-const title = 'Hunt archive';
-const description = 'Check monthly hunt counts and download historical loot data contributed to MHCT.';
+const title = 'MHCT Hunt Archive';
+const description = 'Explore historical hunts, loot drops and attraction rates contributed to MHCT.';
 
 export const metadata = pageMetadata({
   title,
   description,
-  path: '/data',
+  path: '/mhct-archive',
   image: ogCard({ title, icon: 'trending-up', accent: 'rose' }),
 });
 
 export default function HuntArchivePage() {
   return (
     <div>
-      <ToolJsonLd name={title} description={description} path="/data" />
+      <ToolJsonLd name={title} description={description} path="/mhct-archive" />
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Tools', href: '/tools' }, { name: title }]} />
       <PageHeader
         title={title}
-        {...pageIcons['/data']}
+        {...pageIcons['/mhct-archive']}
         description={
           <>
             This archive includes hunts contributed to{' '}

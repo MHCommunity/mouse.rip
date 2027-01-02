@@ -150,10 +150,10 @@ const PAGE_RECORDS: SearchRecord[] = [
     'titles ranks wisdom novice fabled',
   ],
   [
-    '/data',
-    'Hunt archive',
-    'Monthly hunt counts and historical loot downloads from MHCT.',
-    'mhct history historical hunt data explorer download',
+    '/mhct-archive',
+    'MHCT Hunt Archive',
+    'Explore historical hunts, loot drops and attraction rates contributed to MHCT.',
+    'mhct history historical hunt data explorer download sql loot attraction',
   ],
   ['/relic-hunter', 'Relic Hunter', "Where she's hiding and her riddles", 'relic hunter riddle hint'],
   [

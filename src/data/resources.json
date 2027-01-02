@@ -438,9 +438,9 @@
   },
   {
     "id": "hunt-archive",
-    "name": "Hunt archive",
-    "description": "Monthly hunt counts and historical loot downloads from MHCT.",
-    "url": "/data",
+    "name": "MHCT Hunt Archive",
+    "description": "Explore historical hunts, loot drops and attraction rates contributed to MHCT.",
+    "url": "/mhct-archive",
     "category": "tool",
     "tags": [
       "MHCT",

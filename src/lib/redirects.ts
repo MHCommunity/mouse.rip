@@ -1,4 +1,6 @@
 export const redirects = [
+  // Preserve shared archive links until /data has its own landing page.
+  { source: '/data', destination: '/mhct-archive', permanent: false },
   // A short link hunters pass around. It used to live in a Cloudflare Pages _redirects file, which Workers
   // doesn't read.
   { source: '/cre', destination: '/catch-rate-estimator', permanent: true },

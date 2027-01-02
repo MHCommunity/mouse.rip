@@ -204,7 +204,7 @@ export function Archive() {
             window.location.hash = '';
           }}
         >
-          Back to hunt archive
+          Back to MHCT Hunt Archive
         </button>
         {state.olderSample && state.sample && (
           <p role="status">This query was shared before the sample grew from 12 to 28 hunts. Results may differ.</p>

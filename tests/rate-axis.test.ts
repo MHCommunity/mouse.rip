@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { rateAxis } from '@/app/data/rate-axis';
+import { rateAxis } from '@/app/mhct-archive/rate-axis';
 
 test('a distant zero stays available without flattening both setups', () => {
   const rates = [0, ...Array.from({ length: 117 }, (_, i) => 81 + (i % 18))];

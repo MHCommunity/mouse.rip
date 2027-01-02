@@ -38,11 +38,11 @@ Run `bun run format` to apply formatting and `bun run build` to generate product
 
 For custom social cards, set `OG_CARD_SECRET` to the same long random string for the build and the deployed Worker. For local deploys, `.env.local` covers both. The `/og/card` route accepts only signed links. Without a secret, production uses the site-wide card and `bun run dev` signs links with a development key.
 
-### Hunt archive SQL
+### MHCT Hunt Archive SQL
 
-Open **SQL** at [the archive](https://mouse.rip/data) to query the published snapshot. Only the checksummed index loads before you run a query. DuckDB reads byte ranges of the selected yearly partitions from `mhct-history.mouse.rip`. Each run is limited to 512 MiB of transfers, 1,024 range requests and 90 seconds. Narrow the year selection for large scans.
+Open **SQL** at [the archive](https://mouse.rip/mhct-archive) to query the published snapshot. Only the checksummed index loads before you run a query. DuckDB reads byte ranges of the selected yearly partitions from `mhct-history.mouse.rip`. Each run is limited to 512 MiB of transfers, 1,024 range requests and 90 seconds. Narrow the year selection for large scans.
 
-Open `/data#view=sql&sample=1&v=2` to try the editor without the history service. The default sample contains 28 fictional hunts. For an offline copy, select **Open snapshot folder** and choose a local MHCT history export with a root `manifest.json` and `parquet/` directory. Use the sanitized hunt-level export. The upstream dump has a different format. The browser reads each partition once to check its SHA-256 against the selected manifest. Only open exports from a trusted source. A checksum does not authenticate the source.
+Open `/mhct-archive#view=sql&sample=1&v=2` to try the editor without the history service. The default sample contains 28 fictional hunts. For an offline copy, select **Open snapshot folder** and choose a local MHCT history export with a root `manifest.json` and `parquet/` directory. Use the sanitized hunt-level export. The upstream dump has a different format. The browser reads each partition once to check its SHA-256 against the selected manifest. Only open exports from a trusted source. A checksum does not authenticate the source.
 
 Each run uses a new browser worker. Shared queries wait for a click or keyboard shortcut. Local files stay on your device. Year filters apply to the three fact tables, while dimensions cover the whole archive. The worker registers local files for on-demand reads, checks their columns and counts, and uses only bundled view definitions. Matching snapshot IDs are required for Explore queries. Local edits can be downloaded as SQL. Sample links still refer to fictional data.
 
