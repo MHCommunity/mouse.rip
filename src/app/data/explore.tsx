@@ -3,10 +3,11 @@ import { ItemPicker, type PickerOption } from '@/components/item-picker';
 import { LoadFailed } from '@/components/load-failed';
 import { HEADLINE_PANEL } from '@/components/panel';
 import { DirectoryFilters } from '@/components/field-guide/directory-filters';
+import { SetupLookup } from './setup-lookup';
 import { LocationLoot } from './location-loot';
 import { checkboxClasses } from '@/components/ui/checkbox-classes';
 import { Button } from '@/components/ui/button';
-import { clearExploreLink, type PlaceSelection, type TrendSelection } from '@/lib/archive-link';
+import { clearExploreLink, type PlaceSelection, type LookupSelection, type TrendSelection } from '@/lib/archive-link';
 import { archiveChoices, fetchTrend, type LootMonth, type LootSelection, type MouseSetup } from '@/lib/archive-trend';
 import type { HuntArchive } from '@/lib/hunt-archive';
 import { SetupFields, useSetupChoices, selectedSetup, type Draft } from './trend-setups';
@@ -23,9 +24,10 @@ export function Explore({
   archive,
   initial,
   initialPlaces,
+  initialLookup,
   active,
-}: ExploreProps & { initialPlaces?: PlaceSelection }) {
-  const [locations, setLocations] = useState(!!initialPlaces);
+}: ExploreProps & { initialPlaces?: PlaceSelection; initialLookup?: LookupSelection }) {
+  const [preset, setPreset] = useState<string>(initialLookup?.view ?? (initialPlaces ? 'locations' : 'drops'));
   const chosen = initial?.query ?? initialPlaces;
   const [attempt, retry] = useState(0);
   const [indexes, setIndexes] = useState<Choices | 'failed'>();
@@ -76,23 +78,41 @@ export function Explore({
           <>
             <DirectoryFilters
               label="Explore preset"
-              value={locations ? 'locations' : 'drops'}
+              value={preset}
               options={[
                 { value: 'drops', label: 'Item drops over time' },
                 { value: 'locations', label: 'Mouse loot by location' },
+                { value: 'looter', label: 'All-time looter' },
+                ...(archive.encounters ? [{ value: 'attraction', label: 'Attraction by cheese' }] : []),
               ]}
               onChange={(value) => {
-                if ((value === 'locations') === locations) return;
+                if (!value || value === preset) return;
                 clearExploreLink();
-                setLocations(value === 'locations');
+                setPreset(value);
               }}
             />
-            <div className="space-y-4" hidden={locations}>
-              <TrendForm archive={archive} indexes={indexes} initial={initial} active={active && !locations} />
+            <div className="space-y-4" hidden={preset !== 'drops'}>
+              <TrendForm archive={archive} indexes={indexes} initial={initial} active={active && preset === 'drops'} />
             </div>
-            <div className="space-y-4" hidden={!locations}>
-              <LocationLoot archive={archive} indexes={indexes} initial={initialPlaces} active={active && locations} />
+            <div className="space-y-4" hidden={preset !== 'locations'}>
+              <LocationLoot
+                archive={archive}
+                indexes={indexes}
+                initial={initialPlaces}
+                active={active && preset === 'locations'}
+              />
             </div>
+            {(['looter', 'attraction'] as const).map((view) => (
+              <div key={view} hidden={preset !== view}>
+                <SetupLookup
+                  view={view}
+                  archive={archive}
+                  indexes={indexes}
+                  active={active && preset === view}
+                  initial={view === initialLookup?.view ? initialLookup : undefined}
+                />
+              </div>
+            ))}
           </>
         )}
       </div>

@@ -11,6 +11,7 @@ import {
   restoreTrend,
   type LinkError,
   type PlaceSelection,
+  type LookupSelection,
   type TrendSelection,
 } from '@/lib/archive-link';
 import { archiveEndpoint, readArchive, type HuntArchive } from '@/lib/hunt-archive';
@@ -20,13 +21,13 @@ import { Downloads } from './downloads';
 
 const linkErrors = {
   invalid: 'This link has an invalid snapshot ID.',
-  invalidTrend: 'This trend link has invalid filters or dates.',
+  invalidTrend: 'This archive link has invalid filters or dates.',
   incompatible: 'This link uses an unsupported archive view or method version.',
   expired: 'This snapshot has expired or is unavailable.',
 };
 
 type State =
-  | { archive: HuntArchive; trend?: TrendSelection; places?: PlaceSelection }
+  | { archive: HuntArchive; trend?: TrendSelection; places?: PlaceSelection; lookup?: LookupSelection }
   | 'loading'
   | LinkError
   | 'expired'
@@ -44,7 +45,7 @@ async function load(hash: string, signal: AbortSignal): Promise<State> {
   if (response.status === 503) return 'unavailable';
   if (!response.ok) return 'failed';
   const archive = readArchive(await response.json(), pin);
-  if (!link.trend) return { archive, places: link.places };
+  if (!link.trend) return { archive, places: link.places, lookup: link.lookup };
   const trend = restoreTrend(archive, link.trend);
   return trend ? { archive, trend } : 'invalidTrend';
 }
@@ -65,7 +66,7 @@ export function Archive() {
         .catch(() => 'failed' as const)
         .then((next) => {
           if (signal.aborted) return;
-          const explore = typeof next !== 'string' && !!(next.trend || next.places);
+          const explore = typeof next !== 'string' && !!(next.trend || next.places || next.lookup);
           setExplored(explore);
           setView(explore ? 'explore' : 'overview');
           setState(next);
@@ -136,6 +137,7 @@ export function Archive() {
             archive={archive}
             initial={trend}
             initialPlaces={state.places}
+            initialLookup={state.lookup}
             active={view === 'explore'}
           />
         </div>

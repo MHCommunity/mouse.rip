@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
 import { archiveFixture, archiveId, trendFixture } from '../tests/fixtures/hunt-archive';
@@ -629,4 +630,81 @@ test('focus on comparable rates while keeping the first zero inspectable', async
   await expect(graph.getByText('▼')).toHaveCount(0);
   await graph.getByRole('button', { name: 'Focus on typical rates' }).click();
   await expect(graph.getByText('▼')).toBeVisible();
+});
+
+async function setupData(page: Page) {
+  await mockIndexes(page);
+  const url = 'https://data.mouse.rip/mhct/snapshots/' + archiveId + '/encounters.json';
+  const body = JSON.stringify([
+    [53, 1424, [49], 377, 200, 200, 170],
+    [53, 1424, [49], 1452, 50, 50, 40],
+    [53, 1424, [49], null, 50, 0, 0],
+    [53, 2080, [], 1452, 6920, 6920, 4907],
+  ]);
+  const encounters = {
+    url,
+    bytes: body.length,
+    sha256: createHash('sha256').update(body).digest('hex'),
+    columns: ['location_id', 'cheese_id', 'stage_ids', 'mouse_id', 'hunts', 'attracted', 'catches'],
+  };
+  await page.route(url, (r) => r.fulfill({ body, contentType: 'application/json' }));
+  await page.route('https://api.mouse.rip/history/manifest*', (r) =>
+    r.fulfill({ json: { ...archiveFixture(), encounters } }),
+  );
+  return url;
+}
+
+test('all-time looter uses the full setup for hunts, retains zero-drop catches and opens the exact chart', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 750 });
+  await setupData(page);
+  const response = lootPage();
+  const row = { ...response.data[0], mhct_cheese_id: 1424, mhct_stage_ids: [49] };
+  await page.route('https://api.mouse.rip/history/item-drop-rates/2092?*', (r) =>
+    r.fulfill({ json: { meta: { ...response.meta, total: 1, count: 1 }, data: [row] } }),
+  );
+  await page.goto('/data' + pin + '&v=1&method=1&view=looter&target=2092');
+  const main = page.getByRole('main');
+  const list = main.getByRole('list', { name: 'Recorded setups' });
+  await expect(list).toContainText('21 of 210 catches');
+  await expect(list).toContainText('10% drop rate');
+  await main.getByRole('combobox', { name: 'Rate basis' }).selectOption('hunt');
+  await expect(list).toContainText('21 of 300 hunts');
+  await expect(list).toContainText('7% drop rate');
+  await expect(page).toHaveURL(/per=hunt/);
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    main.getByRole('button', { name: 'JSON', exact: true }).click(),
+  ]);
+  expect(JSON.parse(await readFile(await download.path(), 'utf8'))[0]).toMatchObject({
+    catches: 210,
+    hunts: 300,
+    drop_rate_pct: 7,
+    per: 'hunt',
+    total_quantity: 42,
+  });
+  await expect(list.getByRole('link')).toHaveAttribute(
+    'href',
+    /mouse=all&location=53&item=2092&from=2019-12&through=2020-03&charm=any&cheese=1424&stages=49$/,
+  );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+test('attraction keeps misses in its denominator and retries a checksum failure', async ({ page }) => {
+  const url = await setupData(page);
+  await page.route(url, (r) => r.fulfill({ body: '[]' }), { times: 1 });
+  await page.goto('/data' + pin + '&v=1&method=1&view=attraction&target=377');
+  const main = page.getByRole('main');
+  await expect(main.getByText(/Couldn’t verify setup/)).toBeVisible();
+  await main.getByRole('button', { name: 'Try again' }).click();
+  const list = main.getByRole('list', { name: 'Recorded setups' });
+  await expect(list).toContainText('80% attraction');
+  await expect(list).toContainText('85% catch rate');
+  await expect(list).toContainText('200 of 250 attracted hunts');
+  await expect(list).toContainText('170 of 200 encounters');
+  await expect(list).toContainText('Battery 5');
+  await main.getByRole('button', { name: 'All-time looter' }).click();
+  await expect(main.getByRole('button', { name: 'Find loot' })).toBeDisabled();
+  await main.getByRole('button', { name: 'Attraction by cheese' }).click();
+  await expect(page).toHaveURL(/view=attraction&target=377/);
 });

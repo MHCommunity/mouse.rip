@@ -28,6 +28,20 @@ const manifest = z.object({
       .nonempty(),
   }),
   counts: z.object({ hunts: z.int().positive(), catches: count, orphan_loot_rows: count, orphan_stage_rows: count }),
+  encounters: file
+    .extend({
+      bytes: z.int().positive().max(2097152),
+      columns: z.tuple([
+        z.literal('location_id'),
+        z.literal('cheese_id'),
+        z.literal('stage_ids'),
+        z.literal('mouse_id'),
+        z.literal('hunts'),
+        z.literal('attracted'),
+        z.literal('catches'),
+      ]),
+    })
+    .optional(),
   ids: file.extend({ fields }),
   bulk: z.object({
     columns: fields,
@@ -86,6 +100,8 @@ export function readArchive(value: unknown, pinned?: string): HuntArchive {
 
   // Only offer downloads from this release, even if the API returns a stale or malformed link.
   const root = 'https://data.mouse.rip/mhct/snapshots/' + snapshot_id + '/';
+  if (archive.encounters && archive.encounters.url !== root + 'encounters.json')
+    throw new Error('Wrong encounter origin');
   if (ids.url !== root + 'ids.json' || new Set(bulk.files.map((group) => group.dataset)).size !== 3) {
     throw new Error('Incomplete archive downloads');
   }
