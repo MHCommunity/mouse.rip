@@ -9,7 +9,7 @@ test('load the SQL engine only on Run and export the same typed sample rows', as
   await page.goto('/data');
   const main = page.getByRole('main');
   await main.getByRole('button', { name: 'SQL', exact: true }).click();
-  await expect(main.getByText(/12 hunts are fictional/)).toBeVisible();
+  await expect(main.getByText(/28 hunts are fictional/)).toBeVisible();
   await main.getByText('hunt_details', { exact: true }).click();
   await expect(main.locator('details[open]').getByText('mouse_name', { exact: true })).toBeVisible();
   expect(assets).toEqual([]);
@@ -45,6 +45,44 @@ test('load the SQL engine only on Run and export the same typed sample rows', as
   await expect(table).toContainText('Sample Meadow');
 });
 
+test('Gift of the Dragons examples combine split drops and exclude hunts without gifts', async ({ page }) => {
+  await page.goto('/data#view=sql&sample=1&v=2');
+  const main = page.getByRole('main');
+  const examples = main.getByRole('combobox', { name: 'Example query' });
+  const run = main.getByRole('button', { name: 'Run query' });
+  const table = main.getByRole('table');
+  await examples.selectOption('Gift of the Dragons distribution');
+  await run.click();
+  await expect(table.getByRole('row')).toHaveCount(14, { timeout: 15000 });
+  await expect(table.locator('tbody tr td:first-child')).toHaveText([
+    '10',
+    '11',
+    '12',
+    '13',
+    '14',
+    '15',
+    '16',
+    '17',
+    '18',
+    '19',
+    '20',
+    '50',
+    '100',
+  ]);
+  await expect(table.getByRole('row').filter({ hasText: '14.2857' }).getByRole('cell')).toHaveText([
+    '15',
+    '2',
+    '14.2857',
+    '7.0',
+  ]);
+  await examples.selectOption('Gift of the Dragons summary');
+  await run.click();
+  await expect(table.getByRole('cell')).toHaveText(
+    ['14', '330', '23.5714', '15.5', '15', '10', '100', '23.1939', '13', '19', '50', '100'],
+    { timeout: 15000 },
+  );
+});
+
 test('shared SQL stays idle and local, including when the archive is offline', async ({ page, consoleErrors }) => {
   await page.setViewportSize({ width: 320, height: 850 });
   await page.emulateMedia({ colorScheme: 'dark' });
@@ -56,6 +94,7 @@ test('shared SQL stays idle and local, including when the archive is offline', a
   const main = page.getByRole('main');
   const input = main.getByRole('textbox', { name: 'SQL query' });
   await expect(input).toHaveValue(sql);
+  await expect(main.getByText(/sample grew from 12 to 28 hunts/)).toBeVisible();
   await main.getByRole('button', { name: 'Show schema' }).click();
   await expect(main.getByText('loot_per_hunt_item', { exact: true })).toBeVisible();
   await main.getByRole('button', { name: 'Hide schema' }).click();
@@ -80,7 +119,7 @@ test('recover from cancellation, invalid SQL, size limits and blocked external r
   page.on('request', (r) => {
     if (r.url().includes('example.invalid')) attempts.push(r.url());
   });
-  await page.goto('/data#view=sql&sample=1&v=1');
+  await page.goto('/data#view=sql&sample=1&v=2');
   const main = page.getByRole('main');
   const input = main.getByRole('textbox', { name: 'SQL query' });
   const run = main.getByRole('button', { name: 'Run query' });
@@ -105,5 +144,5 @@ test('recover from cancellation, invalid SQL, size limits and blocked external r
   await expect(main.getByText('No matching rows')).toBeVisible();
   await input.fill('SELECT COUNT(*) AS hunts FROM hunts');
   await run.click();
-  await expect(main.getByRole('cell', { name: '12', exact: true })).toBeVisible();
+  await expect(main.getByRole('cell', { name: '28', exact: true })).toBeVisible();
 });

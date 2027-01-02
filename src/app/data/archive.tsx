@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { readSqlHash } from '@/lib/archive-sql';
+import { readSqlHash, sqlHash } from '@/lib/archive-sql';
 import { useEffect, useRef, useState } from 'react';
 import { DirectoryFilters } from '@/components/field-guide/directory-filters';
 import { LoadFailed } from '@/components/load-failed';
@@ -45,7 +45,7 @@ type State =
       places?: PlaceSelection;
       lookup?: LookupSelection;
     }
-  | { sample: string }
+  | { sample: string; olderSample: boolean }
   | 'calendar'
   | 'loading'
   | LinkError
@@ -56,7 +56,7 @@ type State =
 
 async function load(hash: string, signal: AbortSignal): Promise<State> {
   const sample = readSqlHash(hash);
-  if (sample !== undefined) return sample === null ? 'incompatible' : { sample };
+  if (sample !== undefined) return sample ?? 'incompatible';
   const link = readArchiveLink(hash);
   if (typeof link === 'string') return link;
   const pin = link.snapshot;
@@ -154,7 +154,7 @@ export function Archive() {
                 ? 'The hunt archive is unavailable right now.'
                 : 'Couldn’t load the hunt archive.'}
             </LoadFailed>
-            <a className="tap-area text-sm source-link" href="#view=sql&sample=1&v=1">
+            <a className="tap-area text-sm source-link" href={sqlHash()}>
               Try SQL on sample hunts
             </a>
           </>
@@ -173,6 +173,9 @@ export function Archive() {
         >
           Back to hunt archive
         </button>
+        {state.olderSample && state.sample && (
+          <p role="status">This query was shared before the sample grew from 12 to 28 hunts. Results may differ.</p>
+        )}
         <SqlEditor active initial={state.sample || undefined} />
       </div>
     );

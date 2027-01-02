@@ -40,7 +40,7 @@ For custom social cards, set `OG_CARD_SECRET` to the same long random string for
 
 ### Hunt archive SQL
 
-Open `/data#view=sql&sample=1&v=1` to try the editor without the history service. The sample contains 12 fictional hunts. Each run uses a new browser worker. Shared queries wait for a click or keyboard shortcut.
+Open `/data#view=sql&sample=1&v=2` to try the editor without the history service. The sample contains 28 fictional hunts. Each run uses a new browser worker. Shared queries wait for a click or keyboard shortcut.
 
 Development and production builds run `bun run build:sql`. On a cold build this downloads the matching Parquet extension from DuckDB and checks its SHA-256. The [build script](scripts/build-archive-sql.ts) bundles the worker and compressed engine under `public/archive-sql/`. Update the engine, extension version and checksum together. Rerun the script after editing the worker during development.
 

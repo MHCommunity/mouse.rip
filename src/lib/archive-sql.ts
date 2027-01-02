@@ -1,5 +1,11 @@
 export const sqlLimit = 16000;
 export const previewLimit = 1000;
+const dragonDrops = `FROM hunts h
+JOIN loot_per_hunt_item l USING (hunt_id, hunt_date)
+WHERE h.caught
+  -- Gift of the Dragons Trap and its recorded gift drops
+  AND h.trap_id = 4141 AND l.loot_id = 4132`;
+
 export const examples = [
   {
     name: 'Catches by mouse',
@@ -22,6 +28,28 @@ LEFT JOIN loot_per_hunt_item l
 WHERE h.caught AND h.mouse_id IS NOT NULL
 GROUP BY h.location_name
 ORDER BY h.location_name;`,
+  },
+  {
+    name: 'Gift of the Dragons distribution',
+    sql: `SELECT l.quantity AS gifts, count(*) AS drops,
+       round(100.0 * count(*) / sum(count(*)) OVER (), 4) AS probability_pct,
+       round(sum(count(*)) OVER () / count(*), 2) AS one_in
+${dragonDrops}
+GROUP BY l.quantity
+ORDER BY gifts;`,
+  },
+  {
+    name: 'Gift of the Dragons summary',
+    sql: `SELECT count(*) AS total_drops, sum(l.quantity) AS total_gifts,
+       round(avg(l.quantity), 4) AS mean,
+       median(l.quantity) AS median, mode(l.quantity) AS mode,
+       min(l.quantity) AS minimum, max(l.quantity) AS maximum,
+       round(stddev_pop(l.quantity), 4) AS std_dev,
+       quantile_disc(l.quantity, 0.25) AS p25,
+       quantile_disc(l.quantity, 0.75) AS p75,
+       quantile_disc(l.quantity, 0.90) AS p90,
+       quantile_disc(l.quantity, 0.99) AS p99
+${dragonDrops};`,
   },
   {
     name: 'Glazy Mouse by day',
@@ -65,23 +93,20 @@ export function selectQuery(text: string) {
   }
   return query;
 }
-export function sqlHash(sql: string) {
-  return '#' + new URLSearchParams({ view: 'sql', sample: '1', v: '1', sql }).toString();
+const sampleVersion = '2';
+export function sqlHash(sql?: string) {
+  const params = new URLSearchParams({ view: 'sql', sample: '1', v: sampleVersion });
+  if (sql !== undefined) params.set('sql', sql);
+  return '#' + params.toString();
 }
 export function readSqlHash(hash: string) {
   const params = new URLSearchParams(hash.replace(/^#/, ''));
   if (params.get('view') !== 'sql') return undefined;
-  if (params.size === 3 && params.get('v') === '1' && params.get('sample') === '1') return '';
-  const sql = params.get('sql');
-  if (
-    params.size !== 4 ||
-    params.get('sample') !== '1' ||
-    params.get('v') !== '1' ||
-    sql === null ||
-    sql.length > sqlLimit
-  )
-    return null;
-  return sql;
+  const version = params.get('v');
+  if (params.get('sample') !== '1' || (version !== sampleVersion && version !== '1')) return null;
+  const sample = params.get('sql') ?? '';
+  if (params.size !== (params.has('sql') ? 4 : 3) || sample.length > sqlLimit) return null;
+  return { sample, olderSample: version !== sampleVersion };
 }
 
 export function previewText({ columns, rows }: Pick<Preview, 'columns' | 'rows'>, format: 'csv' | 'json') {

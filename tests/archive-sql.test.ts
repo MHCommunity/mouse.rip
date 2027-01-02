@@ -34,7 +34,10 @@ test('allow one bounded SELECT or WITH statement', () => {
 test('share SQL in a versioned sample fragment, reject conflicting datasets and preserve arbitrary text', () => {
   const sql = "SELECT '<script> #&=+🐭' AS label;\n";
   const hash = sqlHash(sql);
-  expect(readSqlHash(hash)).toBe(sql);
+  expect(readSqlHash(hash)).toEqual({ sample: sql, olderSample: false });
+  expect(readSqlHash(sqlHash())).toEqual({ sample: '', olderSample: false });
+  expect(readSqlHash(hash.replace('v=2', 'v=1'))).toEqual({ sample: sql, olderSample: true });
+  expect(readSqlHash(hash.replace('v=2', 'v=3'))).toBeNull();
   expect(readSqlHash(hash + '&sql=X')).toBeNull();
   expect(readSqlHash(hash + '&snapshot=bad')).toBeNull();
   expect(readSqlHash(hash.replace('sample=1', 'sample=2'))).toBeNull();

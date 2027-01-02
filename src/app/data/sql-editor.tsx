@@ -266,7 +266,7 @@ function SampleEditor({ initial, active }: { initial?: string; active: boolean }
         <div>
           <h2 className="text-lg font-semibold">SQL on sample hunts</h2>
           <p className="mt-1 text-sm text-(--muted)">
-            These 12 hunts are fictional. The archive’s individual hunt files aren’t available here yet. Queries run in
+            These 28 hunts are fictional. The archive’s individual hunt files aren’t available here yet. Queries run in
             this browser.
           </p>
           {initial !== undefined && <p className="mt-2 text-sm">Review this shared query before running it.</p>}
