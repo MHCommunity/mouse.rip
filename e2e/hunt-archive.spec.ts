@@ -204,3 +204,16 @@ test('verified archive records, annual trends and player assumptions stay separa
   );
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
+
+test('show the fictional SQL preview when the live archive route is missing', async ({ page, consoleErrors }) => {
+  await page.route(endpoint, (route) => route.fulfill({ status: 404, json: { error: { code: 'not_found' } } }));
+  await page.goto('/data');
+  const main = page.getByRole('main');
+  await expect(main.getByRole('heading', { name: 'SQL on sample hunts' })).toBeVisible();
+  await expect(main.getByText(/12 hunts are fictional/)).toBeVisible();
+  await expect(main.getByText('Contributed hunts')).toHaveCount(0);
+  await main.getByRole('button', { name: 'Run query' }).click();
+  await expect(main.getByRole('table')).toContainText('Glazy', { timeout: 15000 });
+  const error = consoleErrors.findIndex((text) => text.startsWith('Failed to load resource:') && text.includes('404'));
+  if (error >= 0) consoleErrors.splice(error, 1);
+});

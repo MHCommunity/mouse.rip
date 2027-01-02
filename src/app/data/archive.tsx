@@ -50,6 +50,7 @@ type State =
   | 'loading'
   | LinkError
   | 'expired'
+  | 'preview'
   | 'unavailable'
   | 'failed';
 
@@ -62,7 +63,7 @@ async function load(hash: string, signal: AbortSignal): Promise<State> {
   const url = new URL(archiveEndpoint);
   if (pin) url.searchParams.set('snapshot', pin);
   const response = await fetch(url, { signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]) });
-  if (pin && response.status === 404) return 'expired';
+  if (response.status === 404) return pin ? 'expired' : 'preview';
   if (response.status === 503) return 'unavailable';
   if (!response.ok) return 'failed';
   const archive = readArchive(await response.json(), pin);
@@ -126,6 +127,7 @@ export function Archive() {
     };
   }, [attempt]);
 
+  if (state === 'preview') return <SqlEditor active />;
   if (typeof state === 'string') {
     return (
       <div className={HEADLINE_PANEL + ' p-5'}>
