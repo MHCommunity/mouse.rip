@@ -31,7 +31,7 @@ function TrendDownloads({ archive, query, rows }: Trend) {
   const filename = `mhct-drops-${query.mouse}-${query.location}-${query.item}${suffix}${charm}-${first}-to-${last}`;
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-      <span>Download all months in this period</span>
+      <span>Download this period</span>
       {(['csv', 'json'] as const).map((format) => (
         <a
           key={format}
@@ -102,7 +102,7 @@ function Summary({
         {catches !== null && drops !== null && quantity !== null && perCatch !== null && (
           <>
             <p>
-              {units(drops, 'catch', 'catches')} with drops out of {number.format(catches)}
+              {number.format(drops)} of {units(catches, 'catch', 'catches')}
               {sample(catches) && ', small sample'}
             </p>
             <p>
@@ -132,10 +132,6 @@ function MonthlyRows({ rows }: { rows: LootMonth[] }) {
   const visible = rows.slice(first, first + pageSize);
   return (
     <section className="space-y-3">
-      <p className="text-sm text-(--muted)">
-        Drop rate is the percentage of catches with at least one drop. Fewer than {MIN_SAMPLE} catches is a small
-        sample.
-      </p>
       <ul className="divide-y divide-(--line) text-sm tabular-nums">
         {visible.map((row) => {
           const { likelihood, catches, drops, quantity } = summarizeTrend([row]);

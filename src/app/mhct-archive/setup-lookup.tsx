@@ -64,8 +64,7 @@ export function SetupLookup({ view, archive, indexes, active, initial, loaded, o
     setRows(undefined);
     clearExploreLink();
   }
-  if (!item && !archive.encounters)
-    return <p role="alert">This snapshot has no encounter counts. Choose another snapshot for attraction rates.</p>;
+  if (!item && !archive.encounters) return <p role="alert">Choose a snapshot with encounter counts.</p>;
   if (options === 'failed') return <LoadFailed retry={retry}>Couldn’t load setup names.</LoadFailed>;
   if (!options) return <p role="status">Loading setup names…</p>;
   const filters = [
@@ -74,10 +73,6 @@ export function SetupLookup({ view, archive, indexes, active, initial, loaded, o
   ] as const;
   return (
     <div className="space-y-4">
-      <p className="text-sm text-(--muted)">
-        Each setup combines all charms for the same location, cheese, and set of stage tags.
-        {!item && ' Encounters include misses.'}
-      </p>
       <div className="grid gap-3 md:grid-cols-3">
         <ItemPicker
           required
@@ -110,7 +105,7 @@ export function SetupLookup({ view, archive, indexes, active, initial, loaded, o
         </Button>
       ) : !valid ? (
         <p role="alert">
-          This selection is unavailable in the snapshot.{' '}
+          Unavailable in this snapshot.{' '}
           <button
             className="source-link"
             onClick={() => {
@@ -128,14 +123,14 @@ export function SetupLookup({ view, archive, indexes, active, initial, loaded, o
             repeat(attempt + 1);
           }}
         >
-          Couldn’t verify setup counts for this snapshot.
+          Couldn’t verify setup counts.
         </LoadFailed>
       ) : !rows ? (
         <div className="flex items-center gap-3">
           <Button variant="outline" onClick={clear}>
             Cancel
           </Button>
-          <p role="status">Loading all recorded setups…</p>
+          <p role="status">Loading setups…</p>
         </div>
       ) : (
         <Results
@@ -232,16 +227,8 @@ function Results({ archive, active, rows, query, change, names, onSql }: Results
           <option value="hunt">Per hunt</option>
         </NativeSelect>
       )}
-      <p className="text-(--muted)">
-        {item
-          ? per === 'hunt'
-            ? 'Drop rate counts catches with the item out of all recorded hunts, including misses. Unreported failed attractions can inflate the rate.'
-            : 'Drop rate is the share of catches with the item.'
-          : 'Attraction rate counts this mouse’s encounters out of all hunts that attracted a mouse. Catch rate counts catches out of those encounters.'}{' '}
-        The largest samples appear first.
-      </p>
       {!matches.length ? (
-        <p role="status">No recorded {item ? 'drops' : 'encounters'} for this selection.</p>
+        <p role="status">No recorded {item ? 'drops' : 'encounters'}.</p>
       ) : (
         <>
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -277,6 +264,14 @@ function Results({ archive, active, rows, query, change, names, onSql }: Results
               </Button>
             </div>
           </div>
+          <p className="text-(--muted)">
+            Each stage combination includes all charms.
+            {item
+              ? per === 'hunt'
+                ? ' Drops count only on catches. Unreported failed attractions can inflate the rate.'
+                : ' Each catch with the item counts once.'
+              : ' Encounters include misses. Failed attractions don’t count.'}
+          </p>
           <ul className="divide-y divide-(--line)" aria-label="Recorded setups">
             {matches.slice(start, start + size).map((r) => {
               const label = name('locations', r.location);

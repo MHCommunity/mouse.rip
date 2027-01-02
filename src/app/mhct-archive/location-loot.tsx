@@ -45,9 +45,6 @@ export function LocationLoot({ archive, indexes, initial, active, onSql }: Props
   }
   return (
     <>
-      <p className="text-sm text-(--muted)">
-        Results combine all setups at each location, including retired locations.
-      </p>
       <div className="grid gap-3 md:grid-cols-3">
         <ItemPicker
           label="Mouse"
@@ -94,7 +91,7 @@ export function LocationLoot({ archive, indexes, initial, active, onSql }: Props
             retry(attempt + 1);
           }}
         >
-          Couldn’t load mouse loot for this snapshot.
+          Couldn’t load mouse loot.
         </LoadFailed>
       ) : (
         <Results
@@ -134,7 +131,7 @@ function Results({
     const hash = locationsHash(archive, { ...selection, page });
     if (hash !== window.location.hash) window.history.replaceState(window.history.state, '', hash);
   }, [archive, active, selection, page]);
-  if (!matches.length) return <p role="status">No recorded drops for this selection.</p>;
+  if (!matches.length) return <p role="status">No recorded drops.</p>;
   const filename = 'mhct-mouse-loot-' + mouse + '-' + (location ?? 'all') + '-' + (item ?? 'all');
   return (
     <>
@@ -157,10 +154,7 @@ function Results({
           </div>
         )}
       </div>
-      <p className="text-sm text-(--muted)">
-        Drop rate is the share of catches with the item for this mouse and location. Fewer than {MIN_SAMPLE} catches is
-        a small sample.
-      </p>
+      <p className="text-sm text-(--muted)">Rates include all setups and retired locations.</p>
       <ul aria-label="Loot by location" className="divide-y divide-(--line) text-sm">
         {visible.map((row) => {
           const { mhct_location_id: place, mhct_loot_id: loot, catches, drop_hunts, total_quantity } = row;

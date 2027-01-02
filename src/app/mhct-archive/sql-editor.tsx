@@ -119,8 +119,7 @@ function Results({ result, prefix }: { result: Preview; prefix: string }) {
         ))}
       </div>
       <p className="text-(--muted)">
-        {truncated ? 'Downloads include only these 1,000 rows. ' : ''}Parquet keeps column types. JSON uses strings and
-        nulls.
+        {truncated ? 'Downloads stop at 1,000 rows. ' : ''}JSON converts non-null values to text.
       </p>
       <ScrollRegion className="max-h-96 overflow-auto rounded-lg border" label="Scrollable SQL results">
         <table className="w-full text-left tabular-nums">
@@ -192,7 +191,7 @@ function Query({
   return (
     <>
       <label className="block space-y-1 text-sm font-medium">
-        <span>SQL query</span>
+        <span className="sr-only">SQL query</span>
         <Textarea
           readOnly={busy}
           spellCheck={false}
@@ -326,7 +325,7 @@ function QueryRunner({
       worker.onmessage = (e: MessageEvent<SqlReply>) => finish(e.data);
       worker.onerror = (e) => {
         e.preventDefault();
-        finish({ error: 'The SQL engine stopped. Check your connection or try a smaller query.' });
+        finish({ error: 'DuckDB stopped. Check your connection or try a smaller query.' });
       };
       worker.onmessageerror = () => finish({ error: 'Couldn’t read the result. Try fewer columns.' });
       setState('running');
@@ -346,7 +345,7 @@ function QueryRunner({
     <div className="min-w-0 space-y-4">
       <div className={HEADLINE_PANEL + ' min-w-0 space-y-4 p-4 sm:p-5'}>
         {title && <h2 className="text-lg font-semibold">{title}</h2>}
-        {!pinned && local === undefined && <h2 className="font-semibold">Sample data (28 fictional hunts)</h2>}
+        {!pinned && local === undefined && <h2 className="font-semibold">28 fictional hunts</h2>}
         {local && !local.remote && <p className="font-semibold">Local hunts</p>}
         {children}
         {!countsOnly && local && files && (
@@ -389,9 +388,9 @@ function QueryRunner({
                 .filter((f) => f.table === 'hunts')
                 .reduce((n, f) => n + f.rows, 0)
                 .toLocaleString('en-US')}{' '}
-              selected hunts in {files.length} files ({Math.ceil(files.reduce((n, f) => n + f.data.size, 0) / 1048576)}{' '}
-              MiB total).
-              {local.remote && ' DuckDB fetches only the parts it needs.'}
+              hunts in {files.length} files ({Math.ceil(files.reduce((n, f) => n + f.data.size, 0) / 1048576)} MiB
+              total).
+              {local.remote && ' DuckDB reads only what it needs.'}
             </p>
           </>
         )}
@@ -453,22 +452,30 @@ function QueryRunner({
                   Cancel
                 </Button>
               ) : (
-                <Button disabled={!ready || !sql.trim()} onClick={run}>
+                <Button
+                  disabled={!ready || !sql.trim()}
+                  onClick={run}
+                  aria-keyshortcuts="Control+Enter Meta+Enter"
+                  title="Ctrl+Enter or ⌘+Enter"
+                >
                   Run query
                 </Button>
               )}
             </Query>
             {!busy && actions?.(change)}
-            <p className="text-xs text-(--muted)">
-              Run one SELECT or WITH query in your browser (Ctrl+Enter or ⌘+Enter). The first run downloads about 11 MB.
-              Queries stop after {timeoutSeconds} seconds. Results are limited to 1,000 rows and 1 MiB of text.
-            </p>
+            <details className="text-xs text-(--muted)">
+              <summary className="cursor-pointer">Query limits</summary>
+              <p className="mt-1">
+                One SELECT or WITH query, {timeoutSeconds} seconds, 1,000 rows, and 1 MiB of text. DuckDB runs locally
+                and downloads about 11 MB on first use.
+              </p>
+            </details>
             {busy && <p role="status">Running locally…</p>}
             {state === 'cancelled' && <p role="status">Query cancelled.</p>}
             {state && typeof state !== 'string' && 'error' in state && (
               <p role="alert" className="text-sm wrap-anywhere whitespace-pre-wrap text-destructive">
                 {/out of memory|memory limit/i.test(state.error)
-                  ? 'This query ran out of browser memory. Try fewer years or filter rows before joining tables.'
+                  ? 'DuckDB ran out of browser memory. Try fewer years or filter before joins.'
                   : state.error}
               </p>
             )}
@@ -485,7 +492,9 @@ function StandaloneEditor({ initial, active, remote }: { remote?: HuntArchive; i
   const [sql, setSql] = useState(initial ?? (remote?.hunt_files ? totals.sql : examples[0].sql));
   return (
     <QueryRunner remote={remote} active={active} sql={sql} setSql={setSql}>
-      {initial !== undefined && <p className="text-sm">Review this shared query before running it.</p>}
+      {initial !== undefined && sql === initial && (
+        <p className="text-sm">Review this shared query before running it.</p>
+      )}
     </QueryRunner>
   );
 }
@@ -499,7 +508,7 @@ function describeDraft(archive: HuntArchive, draft: ArchiveDraft) {
     return {
       key: lookupHash(archive, lookup),
       label: loot ? 'All-time looter' : 'Attraction by cheese',
-      title: loot ? 'All-time looter, per ' + (lookup.per ?? 'catch') : 'Attraction by cheese, all matching setups',
+      title: loot ? 'Drops per ' + (lookup.per ?? 'catch') : 'All matching setups',
       original: setupSql(archive, lookup).query,
     };
   }
@@ -510,7 +519,7 @@ function describeDraft(archive: HuntArchive, draft: ArchiveDraft) {
     return {
       key: eventHash(archive, event),
       label: 'Event loot',
-      title: name + ', season and monthly drops',
+      title: name,
       period: [
         Math.max(year(archive.coverage.first_hunt), Math.min(...seasons.map((s) => year(s.start)))),
         Math.min(year(archive.coverage.last_hunt), Math.max(...seasons.map((s) => year(s.end)))),
@@ -524,7 +533,7 @@ function describeDraft(archive: HuntArchive, draft: ArchiveDraft) {
     return {
       key: equipmentHash(archive, equipment),
       label: 'Equipment comparison',
-      title: 'Equipment comparison, ' + from + ' through ' + through + ' UTC',
+      title: from + ' to ' + through + ' UTC',
       period: [Number(from.slice(0, 4)), Number(through.slice(0, 4))] as const,
       original: equipmentSql(archive, index, equipment),
     };
@@ -534,7 +543,7 @@ function describeDraft(archive: HuntArchive, draft: ArchiveDraft) {
     return {
       key: locationsHash(archive, { mouse, location, item }),
       label: 'Mouse loot',
-      title: 'Mouse loot by location, all matching rows',
+      title: 'All matching locations',
       original: locationLootSql(archive, draft.places),
     };
   }
@@ -597,13 +606,11 @@ function SnapshotEditor({
     >
       {'lookup' in draft && (
         <p className="text-sm">
-          <code>setup_counts</code> contains all recorded setups with{' '}
-          {draft.lookup.view === 'looter' ? 'drops of MHCT item' : 'encounters of MHCT mouse'} {draft.lookup.target}.
-          Change the {draft.lookup.view === 'looter' ? 'item' : 'mouse'} in Explore.
-          {changed && !archive.hunt_files && ' Open a matching folder to join hunt tables.'}
+          <code>setup_counts</code> covers {draft.lookup.view === 'looter' ? 'MHCT item' : 'MHCT mouse'}{' '}
+          {draft.lookup.target}.{changed && !archive.hunt_files && ' Open a matching folder to join hunt tables.'}
         </p>
       )}
-      {changed && <p role="status">Review the SQL edits before running this query.</p>}
+      {changed && sql === draft.sql && <p role="status">Review this shared query before running it.</p>}
     </QueryRunner>
   );
 }

@@ -95,12 +95,12 @@ test('compare pinned drop rates without losing zero drops, empty cohorts or miss
   await show.press('Enter');
   const selected = main.getByRole('group', { name: 'Selected period' });
   await expect(selected).toContainText('10% drop rate');
-  await expect(selected).toContainText('21 catches with drops out of 210');
+  await expect(selected).toContainText('21 of 210 catches');
   await expect(selected).toContainText('42 items, 0.2 per catch');
   await expect(main.getByText('Partial, 2 days')).toBeVisible();
   await expect(main.getByText('Small sample', { exact: true })).toBeVisible();
   await expect(main.getByRole('listitem').filter({ hasText: 'Jan 2020' }).getByText('No records')).toBeVisible();
-  await expect(main.getByText('No catches')).toBeVisible();
+  await expect(main.getByText('No catches', { exact: true })).toBeVisible();
   await main.getByRole('button', { name: 'Compare periods' }).click();
   const comparison = main.getByRole('group', { name: 'Comparison period' });
   await expect(selected).toContainText('0% drop rate');
@@ -213,7 +213,7 @@ test('the page URL restores both periods and replaces stale dates and IDs withou
   expect(requests).toBe(1);
   await page.reload();
   await expect(selected).toContainText('No records');
-  await expect(other).toContainText('21 catches with drops out of 200');
+  await expect(other).toContainText('21 of 200 catches');
   await expect(other.getByLabel('From')).toHaveValue('3');
   await expect(main.getByRole('combobox', { name: 'Mouse', exact: true })).toHaveValue('Student of the Chi Belt');
   expect(manifests).toEqual(['', '?snapshot=' + archiveId]);
@@ -872,7 +872,7 @@ test('compare equipment with one verified mouse download, recover from cancellat
   await main.getByRole('button', { name: 'Try again' }).click();
   await expect(main.getByText('25%', { exact: true })).toBeVisible();
   await expect(main.getByText('0%', { exact: true })).toBeVisible();
-  await expect(main.getByText(/5 of the same encounters/)).toBeVisible();
+  await expect(main.getByText(/Setups share 5 encounters/)).toBeVisible();
   await expect(page).toHaveURL(/view=equipment.*compareBase=except-gift/);
   await page.reload();
   await expect(main.getByText('Equipment comparison', { exact: true })).toBeVisible();
@@ -917,6 +917,7 @@ test('edit both trend periods independently and reopen a pinned draft without lo
   await expect(main.getByRole('heading', { name: 'Comparison period, Feb 2020 to Mar 2020' })).toBeVisible();
   const edit = "SELECT '<img src=local_only_marker>' AS value";
   await editor.fill(edit);
+  await expect(main.getByText(/Review this shared query/)).toHaveCount(0);
   await editor.press('Control+Enter');
   await expect(button('Run query')).toBeDisabled();
   await button('Copy query link').click();
@@ -952,7 +953,7 @@ test('edit both trend periods independently and reopen a pinned draft without lo
   await page.goto(shared);
   await expect(editor).toHaveValue(edit);
   await expect(button('Run query')).toBeDisabled();
-  await expect(main.getByText(/Review the SQL/)).toBeVisible();
+  await expect(main.getByText(/Review this shared query/)).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   expect(reads).toEqual([]);
   expect(summaries).toBe(1);
@@ -1071,7 +1072,7 @@ test('open and share equipment SQL with verified gear, without running it or rel
     sql: edit,
   });
   await button('Back to Explore').click();
-  await expect(main.getByText(/5 of the same encounters/)).toBeVisible();
+  await expect(main.getByText(/Setups share 5 encounters/)).toBeVisible();
   await button('Open in SQL editor').click();
   await expect(editor).toHaveValue(edit);
   expect([names, counts]).toEqual([1, 1]);
@@ -1084,7 +1085,7 @@ test('open and share equipment SQL with verified gear, without running it or rel
   await expect(editor).toHaveValue(sql);
   const before = choices.length;
   await button('Back to Explore').click();
-  await expect(main.getByText(/5 of the same encounters/)).toBeVisible();
+  await expect(main.getByText(/Setups share 5 encounters/)).toBeVisible();
   await expect(main.getByRole('combobox', { name: 'Through', exact: true })).toHaveValue('2020-02');
   await expect(main.getByRole('combobox', { name: 'Trap A', exact: true })).toHaveValue(/Test trap/);
   await expect(main.getByRole('combobox', { name: 'Loot item (optional)' })).toHaveValue('Enerchi');

@@ -66,8 +66,7 @@ export async function openArchiveFolder(
 ) {
   const paths = new Map(selection.map((f) => [f.webkitRelativePath.replace(/^[^/]+\//, ''), f]));
   const source = paths.get('manifest.json');
-  if (!source || source.size > 2 * 1024 * 1024)
-    throw new Error('Choose the snapshot folder containing manifest.json and parquet.');
+  if (!source || source.size > 2 * 1024 * 1024) throw new Error('Choose the folder with manifest.json and parquet/.');
   const info = await inventory(JSON.parse(await source.text()), pinned);
   const files = info.files.map(({ file, bytes, ...rest }) => {
     const data = paths.get(file);
@@ -113,8 +112,7 @@ export async function publishedFiles(archive: HuntArchive, input: unknown) {
 
 async function inventory(input: unknown, pinned?: string) {
   const parsed = manifest.safeParse(input);
-  if (!parsed.success)
-    throw new Error('This folder needs a supported MHCT hunt-level export with yearly Parquet files.');
+  if (!parsed.success) throw new Error('Choose a supported MHCT export with yearly Parquet files.');
   const { snapshot_id: id, parquet, audit, review_required: review } = parsed.data;
   if (pinned && pinned !== id) throw new Error('Choose the folder for the snapshot shown above.');
   // Never execute SQL from a selected folder. The bundled views must match the export.

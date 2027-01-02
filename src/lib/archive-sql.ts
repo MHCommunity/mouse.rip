@@ -132,7 +132,7 @@ export type SqlReply = { result: Preview } | { error: string };
 export function selectQuery(text: string) {
   const query = text.trim().replace(/;$/, '');
   if (text.length > sqlLimit || !/^\s*(select|with)\b/i.test(query) || /[;\0]/.test(query)) {
-    throw new Error('Use one SELECT or WITH query. Only a final semicolon is supported.');
+    throw new Error('Use one SELECT or WITH query. Semicolons go only at the end.');
   }
   return query;
 }

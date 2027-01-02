@@ -111,9 +111,11 @@ export function Timeline({
       className="space-y-3"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-1">
-        <h3 className="font-semibold text-(--heading)">
-          {annual ? annual.title : rates ? 'Monthly drop rate' : 'Hunts and catches over time'}
-        </h3>
+        {!annual && (
+          <h3 className="font-semibold text-(--heading)">
+            {rates ? 'Monthly drop rate' : 'Hunts and catches over time'}
+          </h3>
+        )}
         <span className="text-sm text-(--muted)">
           {label(rows[0])}
           {last > 0 && ' – ' + label(rows[last])}, {rows.length} {unit}
@@ -121,41 +123,38 @@ export function Timeline({
         </span>
       </div>
       {latest < 0 ? (
-        <p className="text-sm text-(--muted)">
-          {annual ? 'No observations for these years.' : 'No matching catches in these months.'}
-        </p>
+        <p className="text-sm text-(--muted)">{annual || !rates ? 'No records.' : 'No matching catches.'}</p>
       ) : (
         <>
           {outside > 0 && (
             <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-              <span className="text-(--muted)">
-                {full
-                  ? 'Showing all recorded rates.'
-                  : 'Arrows mark ' + outside + (outside === 1 ? ' rate' : ' rates') + ' outside the scale.'}
-              </span>
-              <button type="button" className="tap-area source-link" onClick={() => setFull(!full)}>
+              {!full && (
+                <span className="text-(--muted)">
+                  Arrows mark {outside} {outside === 1 ? 'rate' : 'rates'} outside the scale.
+                </span>
+              )}
+              <button type="button" className="tap-area ml-auto source-link" onClick={() => setFull(!full)}>
                 {full ? 'Focus on typical rates' : 'Show full range'}
               </button>
             </div>
           )}
           <div className="rounded-xl border border-(--line) px-3 py-4 sm:px-5">
-            <div className="mb-4 flex flex-wrap items-baseline justify-between gap-1">
-              <span className="font-medium text-(--heading) tabular-nums">{date}</span>
-              <span className="text-xs text-(--muted)">Hover, tap, or use the arrow keys for values.</span>
-            </div>
+            <p className="mb-4 font-medium text-(--heading) tabular-nums">{date}</p>
             <div className={'grid gap-3 ' + (series.length > 1 ? 'sm:grid-cols-2' : '')}>
               {series.map((s, i) => (
                 <div key={i} className="min-w-0 text-sm">
-                  <div className="flex items-center gap-2 font-medium">
-                    <span
-                      aria-hidden="true"
-                      className={
-                        'w-6 shrink-0 border-t-[3px] ' +
-                        (i ? 'border-dashed border-(--positive)' : 'border-(--primary)')
-                      }
-                    />
-                    <span className="wrap-anywhere">{s.label}</span>
-                  </div>
+                  {!annual && (
+                    <div className="flex items-center gap-2 font-medium">
+                      <span
+                        aria-hidden="true"
+                        className={
+                          'w-6 shrink-0 border-t-[3px] ' +
+                          (i ? 'border-dashed border-(--positive)' : 'border-(--primary)')
+                        }
+                      />
+                      <span className="wrap-anywhere">{s.label}</span>
+                    </div>
+                  )}
                   <div className="mt-0.5 text-(--muted) tabular-nums">{s.describe(index)}</div>
                 </div>
               ))}
@@ -355,11 +354,11 @@ export function Timeline({
               annual.caption
             ) : rates ? (
               <>
-                Drop rate is the share of catches with the item. Gaps mean no records or no matching catches. Fewer than{' '}
-                {MIN_SAMPLE} catches is a small sample.
+                Drop rate is the share of catches with the item. Gaps mean no records or no catches. Small samples have
+                fewer than {MIN_SAMPLE} catches.
               </>
             ) : (
-              'Gaps mean no recorded hunts. Separate dots mark partial months.'
+              'Gaps mean no records. Isolated dots mark partial months.'
             )}
           </p>
         </>

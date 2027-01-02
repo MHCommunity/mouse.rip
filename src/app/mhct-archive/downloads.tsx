@@ -16,35 +16,39 @@ export function Downloads({ archive }: { archive: HuntArchive }) {
     <section className={HEADLINE_PANEL + ' space-y-4 p-4 sm:p-6'}>
       <SectionHeading>Loot downloads</SectionHeading>
       <p>
-        Loot totals cover catches with a recorded mouse. We count each item once per catch and sum all positive
-        quantities. {!archive.hunt_files && 'Individual hunt records are unavailable in this snapshot.'}
+        Loot totals include only catches with a recorded mouse.{' '}
+        {archive.hunt_files ? (
+          <>
+            For misses and failed attractions, use SQL or the{' '}
+            <PageLink href={archive.hunt_files.url}>Parquet file list</PageLink>.
+          </>
+        ) : (
+          'No individual hunt records in this snapshot.'
+        )}
       </p>
-      {archive.hunt_files && (
-        <p>
-          For all hunts, including misses and failed attractions, use SQL or the{' '}
-          <PageLink href={archive.hunt_files.url}>Parquet URLs and checksums</PageLink>. Dates are UTC. Hunt IDs only
-          match within this snapshot.
-        </p>
-      )}
-      {(counts.orphan_loot_rows > 0 || counts.orphan_stage_rows > 0) && (
-        <p className="text-sm">
-          The archive excludes {format.format(counts.orphan_loot_rows)} loot rows and{' '}
-          {format.format(counts.orphan_stage_rows)} stage rows without matching hunts.
-        </p>
-      )}
       <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
         <PageLink href={ids.url}>MHCT IDs and names ({format.format(ids.bytes)} bytes)</PageLink>
         <PageLink href={archiveEndpoint + '?snapshot=' + snapshot_id}>Manifest and SHA-256 checksums</PageLink>
       </div>
-      <p className="text-sm text-(--muted)">
-        Each part contains gzip-compressed JSON. To find the part for a mouse or item, divide its MHCT ID by 16 and add
-        1 to the remainder.
-      </p>
       <details className="text-sm">
-        <summary className="cursor-pointer py-2 font-semibold">Column order</summary>
-        <p className="my-2">ID index</p>
+        <summary className="cursor-pointer py-2 font-semibold">File details</summary>
+        <p className="my-2">
+          We count each item once per catch and sum positive quantities.
+          {archive.hunt_files && ' Dates are UTC. Hunt IDs only match within this snapshot.'}
+        </p>
+        {(counts.orphan_loot_rows > 0 || counts.orphan_stage_rows > 0) && (
+          <p className="my-2">
+            Excluded {format.format(counts.orphan_loot_rows)} loot rows and {format.format(counts.orphan_stage_rows)}{' '}
+            stage rows without matching hunts.
+          </p>
+        )}
+        <p className="my-2">
+          Each part is gzip-compressed JSON. Divide the mouse or item’s MHCT ID by 16 and add 1 to the remainder for the
+          part number.
+        </p>
+        <p className="my-2">ID index columns</p>
         <code className="wrap-anywhere">{ids.fields.join(', ')}</code>
-        <p className="my-2">Loot rows</p>
+        <p className="my-2">Loot columns</p>
         <code className="wrap-anywhere">{bulk.columns.join(', ')}</code>
       </details>
       {bulk.files.map(({ dataset, parts }) => (

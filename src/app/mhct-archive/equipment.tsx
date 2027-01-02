@@ -121,9 +121,6 @@ function EquipmentForm({ archive, index, initial, indexes, active, onSql }: Prop
   const reversed = values.from > values.through;
   return (
     <>
-      <p className="text-sm text-(--muted)">
-        Choose an item to compare drop rates per catch. Both setups include all cheese, charms, and stages.
-      </p>
       <div className="grid gap-3 md:grid-cols-3">
         <ItemPicker
           required
@@ -187,9 +184,7 @@ function EquipmentForm({ archive, index, initial, indexes, active, onSql }: Prop
         })}
       </div>
       {(values.base === 'except-gift' || values.compareBase === 'except-gift') && (
-        <p className="text-sm text-(--muted)">
-          Excluding Gift of the Day keeps Seasonal Gift of the Day and unknown bases.
-        </p>
+        <p className="text-sm text-(--muted)">Seasonal Gift of the Day and unknown bases still count.</p>
       )}
       {invalid ? (
         <p role="alert">
@@ -201,9 +196,7 @@ function EquipmentForm({ archive, index, initial, indexes, active, onSql }: Prop
       ) : !query ? (
         <>
           {(same || reversed) && (
-            <p role="status">
-              {reversed ? 'Choose an end month on or after the start month.' : 'Choose different traps or bases.'}
-            </p>
+            <p role="status">{reversed ? 'The end month can’t come first.' : 'Choose different traps or bases.'}</p>
           )}
           <Button disabled={!values.mouse || !values.location || same || reversed} onClick={run}>
             Compare setups
@@ -214,10 +207,10 @@ function EquipmentForm({ archive, index, initial, indexes, active, onSql }: Prop
           <Button variant="outline" onClick={clear}>
             Cancel
           </Button>
-          <p role="status">Loading equipment counts…</p>
+          <p role="status">Comparing setups…</p>
         </div>
       ) : result === 'failed' ? (
-        <LoadFailed retry={run}>Couldn’t load equipment counts for this snapshot.</LoadFailed>
+        <LoadFailed retry={run}>Couldn’t load equipment counts.</LoadFailed>
       ) : (
         <Comparison
           descriptions={result.results.map((row) =>
@@ -334,12 +327,13 @@ function Comparison({
         ))}
       </div>
       {overlap !== null && overlap > 0 && (
-        <p>Both selections include {number.format(overlap)} of the same encounters.</p>
+        <p>
+          Setups share {number.format(overlap)} {overlap === 1 ? 'encounter' : 'encounters'}.
+        </p>
       )}
       <p className="text-(--muted)">
-        Catch rate includes misses.{' '}
-        {query.item !== undefined && 'Each catch with the item counts once toward drop rate. '}
-        Other setup choices and game changes can affect the results.
+        Both setups include all cheese, charms, and stages.
+        {query.item !== undefined && ' Drop rate counts each catch with the item once.'}
       </p>
     </div>
   );

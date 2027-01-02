@@ -40,17 +40,15 @@ For custom social cards, set `OG_CARD_SECRET` to the same long random string for
 
 ### MHCT Hunt Archive SQL
 
-Open **SQL** in [the archive](https://mouse.rip/mhct-archive). DuckDB runs in your browser. Before you run a query, the editor loads only the verified file index. It reads the selected years of hunts, loot, and stages from `mhct-history.mouse.rip`. Dimension tables cover all years. Each query can read up to 512 MiB of Parquet data (including metadata) in 1,024 requests over 90 seconds. Select fewer years or lower the transfer limit to save bandwidth.
+[Archive SQL](https://mouse.rip/mhct-archive) runs DuckDB in a new browser worker per query. Shared SQL runs only on request. The editor loads a verified file index, then reads selected years of hunts, loot, and stages from `mhct-history.mouse.rip`. Dimensions span all years. Each remote query allows 90 seconds, 1,024 requests, and up to 512 MiB including Parquet metadata. All-time looter and Attraction by cheese use verified setup counts without reading Parquet by default.
 
-Under **Data source**, choose **Open snapshot folder** for a local export or **Use sample hunts** for 28 fictional hunts. If the history service is unavailable, open `/mhct-archive#view=sql&sample=1&v=2` for the sample. Local exports need a root `manifest.json` and a `parquet/` directory. Use a trusted, sanitized MHCT export. The upstream dump uses a different format. The browser checks each file’s SHA-256 against the manifest, which verifies the contents but cannot authenticate the source.
+Under **Data source**, choose 28 fictional hunts or a matching local snapshot. The sample works without the history service at `/mhct-archive#view=sql&sample=1&v=2`. Local files stay in the browser. Use a trusted, sanitized export with `manifest.json` and `parquet/` at the root. SHA-256 checks verify files against the manifest but cannot authenticate the source. The worker checks columns and counts and uses bundled views.
 
-Each query runs in a new browser worker. Shared queries wait for you to run them. Local files stay on your device. The worker checks columns and row counts and uses the bundled view definitions. Explore queries require the same snapshot ID. All-time looter and Attraction by cheese use verified setup counts for the selected item or mouse. Their default queries need no Parquet files.
+Set `MHCT_JAN_01_PUBLISHED` to the published January snapshot ID for live tests of filters, totals, and error recovery. After a production build, run `MHCT_JAN_01_SNAPSHOT=/absolute/path/to/snapshot bun run test:e2e e2e/archive-sql.spec.ts` to check year filters and compare the Gift of the Dragons examples with desktop DuckDB.
 
-Set `MHCT_JAN_01_PUBLISHED` to the published January snapshot ID to test year filters, event totals, setup counts, and recovery from transfer, memory, and range errors on desktop and narrow screens. To test the January 1, 2027 local export after a production build, run `MHCT_JAN_01_SNAPSHOT=/absolute/path/to/snapshot bun run test:e2e e2e/archive-sql.spec.ts`. The tests compare both Gift of the Dragons examples with desktop DuckDB and check that the year filter applies to hunts, loot, and stages.
+Both builds run `bun run build:sql`. The [build script](scripts/build-archive-sql.ts) verifies the Parquet extension and bundles the worker and engine under `public/archive-sql/`. Update the engine, extension version, and checksum together. Rerun after worker edits.
 
-Development and production builds run `bun run build:sql`. On a cold build, the [build script](scripts/build-archive-sql.ts) downloads the matching Parquet extension from DuckDB, verifies its SHA-256, and bundles the worker and compressed engine under `public/archive-sql/`. Update the engine, extension version, and checksum together. Rerun the script after editing the worker.
-
-To regenerate the synthetic Parquet tables and schema, install the DuckDB CLI and run `bun scripts/make-archive-sample.ts`. Check the [sample views](src/lib/archive-views.ts) against the export schema and bump the sample link version if the dataset changes.
+To regenerate the sample and schema, install the DuckDB CLI and run `bun scripts/make-archive-sample.ts`. Check the [sample views](src/lib/archive-views.ts) against the export and bump the sample link version when the data changes.
 
 ## Shared catch rate package
 

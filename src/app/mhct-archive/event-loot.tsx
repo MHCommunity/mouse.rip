@@ -67,9 +67,6 @@ export function EventLoot({ archive, events, indexes, initial, active, onSql }: 
   }
   return (
     <>
-      <p className="text-sm text-(--muted)">
-        Search for items and locations by name or MHCT ID. Retired locations count too.
-      </p>
       <div className="grid gap-3 md:grid-cols-3">
         <label className="grid gap-1 text-sm font-medium">
           Event
@@ -85,6 +82,7 @@ export function EventLoot({ archive, events, indexes, initial, active, onSql }: 
           <ItemPicker
             key={field}
             label={field === 'location' ? 'Location' : 'Loot item'}
+            placeholder="Name or MHCT ID"
             options={indexes[field]}
             value={values[field]}
             onChange={(value) => change(field, value)}
@@ -104,7 +102,7 @@ export function EventLoot({ archive, events, indexes, initial, active, onSql }: 
           <p role="status">Loading daily drops…</p>
         </div>
       ) : result === 'failed' ? (
-        <LoadFailed retry={run}>Couldn’t load daily drops for this snapshot.</LoadFailed>
+        <LoadFailed retry={run}>Couldn’t load daily drops.</LoadFailed>
       ) : (
         <SeasonResults rows={result} query={query} archive={archive} onSql={onSql} />
       )}
@@ -165,10 +163,9 @@ function SeasonResults({
         </Button>
       </div>
       <p className="text-(--muted)">
-        Each catch with the item counts once across all mice and setups at this location. Drops can include regular loot
-        and loot from overlapping events. The first and last UTC days may include catches outside event hours.
+        Each catch counts once across all mice and setups. Full UTC days can include regular loot, overlapping events,
+        and catches outside event hours.
       </p>
-      <p className="text-(--muted)">Partial seasons include only days with records.</p>
       <div className="divide-y">
         {rows.map((row) => (
           <details key={row.start}>

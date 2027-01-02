@@ -102,10 +102,8 @@ export function SetupFields({
   return (
     <div className="space-y-3">
       <p className="text-sm text-(--muted)">
-        Stage tags must match exactly. Leave the list empty for untagged hunts.{' '}
-        {options.charms
-          ? '“No charm” means none was equipped. “Unknown charm” means the hunt has no charm data.'
-          : 'Results combine all charms.'}
+        Stage tags must match exactly.{' '}
+        {options.charms ? '“Unknown charm” means missing charm data.' : 'All charms included.'}
       </p>
       <div className={'grid gap-4 ' + (drafts.length === 2 ? 'lg:grid-cols-2' : '')}>
         {drafts.map((draft, i) => {

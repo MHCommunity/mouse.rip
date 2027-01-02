@@ -33,12 +33,12 @@ const SqlEditor = dynamic(() => import('./sql-editor'), { loading: () => <p role
 
 const linkErrors = {
   invalid: 'This link has an invalid snapshot ID.',
-  invalidTrend: 'This archive link has invalid filters or dates.',
-  incompatible: 'This link uses an unsupported archive view or method version.',
-  lookup: 'This setup or rate is unavailable in the selected snapshot.',
+  invalidTrend: 'This link has invalid filters or dates.',
+  incompatible: 'This link uses an unsupported view or version.',
+  lookup: 'This setup or rate is unavailable in this snapshot.',
   event: 'This snapshot has no matching location or item for this event.',
   equipment: 'This snapshot has no matching equipment, mouse, location, or item.',
-  calendar: 'The event dates in this link are unavailable or have changed. Open the snapshot to choose an event.',
+  calendar: 'These event dates are no longer available.',
   expired: 'This snapshot has expired or is unavailable.',
 };
 
@@ -165,7 +165,7 @@ export function Archive() {
     return (
       <div className={HEADLINE_PANEL + ' p-5'}>
         {state === 'loading' ? (
-          <p role="status">Loading the hunt archive…</p>
+          <p role="status">Loading hunts…</p>
         ) : state !== 'unavailable' && state !== 'failed' ? (
           <div role="alert">
             <p>{linkErrors[state]}</p>
@@ -183,9 +183,7 @@ export function Archive() {
         ) : (
           <>
             <LoadFailed retry={() => setAttempt((n) => n + 1)} className="text-sm">
-              {state === 'unavailable'
-                ? 'The hunt archive is unavailable right now.'
-                : 'Couldn’t load the hunt archive.'}
+              {state === 'unavailable' ? 'Archive unavailable.' : 'Couldn’t load the archive.'}
             </LoadFailed>
             <a className="tap-area text-sm source-link" href={sqlHash()}>
               Try SQL on sample hunts
@@ -204,11 +202,9 @@ export function Archive() {
             window.location.hash = '';
           }}
         >
-          Back to MHCT Hunt Archive
+          Back to archive
         </button>
-        {state.olderSample && state.sample && (
-          <p role="status">This query used the old 12-hunt sample. Results may differ with 28 hunts.</p>
-        )}
+        {state.olderSample && state.sample && <p role="status">Results may differ from the old 12-hunt sample.</p>}
         <SqlEditor active initial={state.sample || undefined} />
       </div>
     );
@@ -286,9 +282,14 @@ export function Archive() {
       {view === 'downloads' && <Downloads archive={archive} />}
       {view !== 'sql' && (
         <p className="text-sm text-(--muted)">
-          Snapshot{' '}
-          <a className="font-mono text-xs source-link wrap-anywhere" href={'#snapshot=' + archive.snapshot_id}>
-            {archive.snapshot_id}
+          <a className="source-link wrap-anywhere" href={'#snapshot=' + archive.snapshot_id}>
+            {view === 'downloads' ? (
+              <>
+                Snapshot <code>{archive.snapshot_id}</code>
+              </>
+            ) : (
+              'Link to this snapshot'
+            )}
           </a>
         </p>
       )}

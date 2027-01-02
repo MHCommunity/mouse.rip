@@ -51,7 +51,7 @@ export function Overview({ archive, active }: { archive: HuntArchive; active: bo
           ))}
         </NativeSelect>
       </div>
-      <p className="mt-2 text-sm text-(--muted)">Catch totals exclude hunts without a recorded mouse.</p>
+      <p className="mt-2 text-sm text-(--muted)">Only catches with a recorded mouse count.</p>
       <div className="mt-4 text-sm tabular-nums">
         <div aria-hidden="true" className={columns + ' pb-2 text-right font-medium text-(--muted)'}>
           <span className="text-left">Month</span>

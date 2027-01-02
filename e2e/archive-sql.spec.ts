@@ -13,6 +13,10 @@ test('load the SQL engine only on Run and export the same typed sample rows', as
   const main = page.getByRole('main');
   await main.getByRole('button', { name: 'SQL', exact: true }).click();
   await expect(main.getByText(/28 fictional hunts/)).toBeVisible();
+  const limits = main.getByText(/One SELECT or WITH query, 30 seconds/);
+  await expect(limits).toBeHidden();
+  await main.getByText('Query limits', { exact: true }).press('Enter');
+  await expect(limits).toBeVisible();
   await main.getByText('hunt_details', { exact: true }).click();
   await expect(main.locator('details[open]').getByText('mouse_name', { exact: true })).toBeVisible();
   expect(assets).toEqual([]);
@@ -110,7 +114,7 @@ test('shared SQL stays idle and local, including when the archive is offline', a
   await expect(main.getByText('51–100 of 1000')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   expect(requests.some((r) => r.includes('private_marker'))).toBe(false);
-  await main.getByRole('button', { name: 'Back to MHCT Hunt Archive' }).click();
+  await main.getByRole('button', { name: 'Back to archive' }).click();
   await main.getByRole('link', { name: 'Try SQL on sample hunts' }).click();
   await expect(input).toHaveValue(/SELECT mouse_name/);
   const error = consoleErrors.findIndex((text) => text.startsWith('Failed to load resource:') && text.includes('503'));
@@ -160,9 +164,10 @@ test('run both Gift of the Dragons queries against the January 1 MHCT export', a
   const error = main.getByRole('alert');
   const examples = main.getByRole('combobox', { name: 'Example query' });
   const run = main.getByRole('button', { name: 'Run query' });
+  await main.getByText('Data source', { exact: true }).press('Enter');
   await main.getByLabel('Snapshot folder', { exact: true }).setInputFiles(folder!);
   await main
-    .getByText(/54,571,121 selected hunts/)
+    .getByText(/54,571,121 hunts in/)
     .or(error)
     .waitFor({ timeout: 30000 });
   await expect(error).toHaveCount(0);
@@ -237,7 +242,7 @@ test('read only selected years from the January 1 published snapshot without ope
   await page.goto('/mhct-archive#snapshot=' + id);
   const main = page.getByRole('main');
   await main.getByRole('button', { name: 'SQL', exact: true }).click();
-  await expect(main.getByText(/54,571,121 selected hunts/)).toBeVisible({ timeout: 25000 });
+  await expect(main.getByText(/54,571,121 hunts in/)).toBeVisible({ timeout: 25000 });
   await expect(main.getByText('SQL on archive hunts')).toHaveCount(0);
   await expect(main.getByText(/Excluded .* loot rows/)).not.toBeVisible();
   await expect(main.getByRole('button', { name: 'Download SQL' })).toHaveCount(0);

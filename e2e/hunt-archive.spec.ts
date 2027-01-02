@@ -14,8 +14,13 @@ test('archive totals, missing months and partial coverage stay distinct across v
   await page.goto('/mhct-archive#snapshot=' + archiveId);
   const main = page.getByRole('main');
   await expect(main.getByText('7,220')).toBeVisible();
+  await expect(main.getByText(/Gaps in submissions/)).toHaveCount(0);
+  await expect(main.getByRole('link', { name: 'Link to this snapshot' })).toHaveAttribute(
+    'href',
+    '#snapshot=' + archiveId,
+  );
   await expect(main.getByText('5,117')).toBeVisible();
-  await expect(main.getByText('No records')).toBeVisible();
+  await expect(main.getByText('No records', { exact: true })).toBeVisible();
   const feb = main.getByRole('listitem').filter({ hasText: 'Feb' });
   await expect(feb).toContainText('Catches 0');
   await expect(feb).toContainText('29/29');
@@ -58,11 +63,14 @@ test('archive counts and downloads fit a narrow screen', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 690 });
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/mhct-archive');
-  await expect(page.getByText('No records')).toBeVisible();
+  await expect(page.getByText('No records', { exact: true })).toBeVisible();
   const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
   expect(await fits()).toBe(true);
   await page.getByRole('button', { name: 'Downloads' }).click();
-  await page.getByText('Column order').click();
+  const columns = page.getByText('Loot columns', { exact: true });
+  await expect(columns).toBeHidden();
+  await page.getByText('File details', { exact: true }).press('Enter');
+  await expect(columns).toBeVisible();
   await page.getByText('Drop rates by setup', { exact: false }).first().click();
   await expect(page.getByRole('link', { name: /Drop rates by setup, Part 16/ })).toBeVisible();
   expect(await fits()).toBe(true);
@@ -238,7 +246,7 @@ test('show the fictional SQL preview when the live archive route is missing', as
   await page.route(endpoint, (route) => route.fulfill({ status: 404, json: { error: { code: 'not_found' } } }));
   await page.goto('/mhct-archive');
   const main = page.getByRole('main');
-  await expect(main.getByRole('heading', { name: 'Sample data (28 fictional hunts)' })).toBeVisible();
+  await expect(main.getByRole('heading', { name: '28 fictional hunts' })).toBeVisible();
   await expect(main.getByText('Contributed hunts')).toHaveCount(0);
   await expect(main.getByRole('button', { name: 'Download SQL' })).toHaveCount(0);
   await main.getByRole('button', { name: 'Run query' }).click();

@@ -107,13 +107,13 @@ export function Explore({
               retry(attempt + 1);
             }}
           >
-            Couldn’t load mice, locations, and loot items.
+            Couldn’t load filters.
           </LoadFailed>
         ) : !indexes ? (
-          <p role="status">Loading mice, locations, and loot items…</p>
+          <p role="status">Loading filters…</p>
         ) : chosen && !knownChoices(indexes, chosen) ? (
           <p role="alert">
-            This link uses an unknown mouse, location, or item for this snapshot.{' '}
+            This link has an unknown mouse, location, or item.{' '}
             <a className="source-link" href={'#snapshot=' + archive.snapshot_id}>
               Open this snapshot
             </a>
@@ -258,12 +258,13 @@ function TrendForm({ onSql, archive, indexes, initial, active }: ExploreProps & 
   }
   return (
     <>
-      <p className="text-sm text-(--muted)">Search by name or MHCT ID. Choose All mice to compare charms.</p>
+      {!allMice && <p className="text-sm text-(--muted)">Choose All mice to compare charms.</p>}
       <div className="grid gap-3 md:grid-cols-3">
         {fields.map((field) => (
           <ItemPicker
             key={field}
             label={labels[field]}
+            placeholder="Name or MHCT ID"
             options={indexes[field]}
             value={values[field]}
             onChange={(value) => {
@@ -291,9 +292,9 @@ function TrendForm({ onSql, archive, indexes, initial, active }: ExploreProps & 
       )}
       {exact &&
         (options === 'failed' ? (
-          <LoadFailed retry={retry}>Couldn’t load the setup options.</LoadFailed>
+          <LoadFailed retry={retry}>Couldn’t load setups.</LoadFailed>
         ) : !options ? (
-          <p role="status">Loading setup options…</p>
+          <p role="status">Loading setups…</p>
         ) : request && !ready ? (
           <p role="alert">
             This snapshot has no matching cheese, stage, or charm.{' '}
@@ -316,7 +317,7 @@ function TrendForm({ onSql, archive, indexes, initial, active }: ExploreProps & 
           <p role="status">Loading monthly drops…</p>
         </div>
       ) : result === 'failed' ? (
-        <LoadFailed retry={run}>Couldn’t load monthly drops for this snapshot.</LoadFailed>
+        <LoadFailed retry={run}>Couldn’t load monthly drops.</LoadFailed>
       ) : (
         <TrendResults
           onSql={onSql}

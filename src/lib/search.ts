@@ -152,7 +152,7 @@ const PAGE_RECORDS: SearchRecord[] = [
   [
     '/mhct-archive',
     'MHCT Hunt Archive',
-    'Compare catch rates, attraction rates, and loot drops across hunts contributed to MHCT.',
+    'Compare catch rates, attraction rates, and loot drops in MHCT hunts.',
     'mhct history historical hunt data explorer download sql loot attraction',
   ],
   ['/relic-hunter', 'Relic Hunter', "Where she's hiding and her riddles", 'relic hunter riddle hint'],

@@ -7,7 +7,7 @@ import { ogCard, pageMetadata } from '@/seo';
 import { Archive } from './archive';
 
 const title = 'MHCT Hunt Archive';
-const description = 'Compare catch rates, attraction rates, and loot drops across hunts contributed to MHCT.';
+const description = 'Compare catch rates, attraction rates, and loot drops in MHCT hunts.';
 
 export const metadata = pageMetadata({
   title,
@@ -21,20 +21,12 @@ export default function HuntArchivePage() {
     <div>
       <ToolJsonLd name={title} description={description} path="/mhct-archive" />
       <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Tools', href: '/tools' }, { name: title }]} />
-      <PageHeader
-        title={title}
-        {...pageIcons['/mhct-archive']}
-        description={
-          <>
-            Hunters submitted these records to <PageLink href="https://mhct.win/">MouseHunt Community Tools</PageLink>.
-            Gaps in submissions and game changes can affect the rates.
-          </>
-        }
-      />
+      <PageHeader title={title} {...pageIcons['/mhct-archive']} />
       <Archive />
       <footer className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm">
         <PageLink href="/loot-drops">Loot drops</PageLink>
         <PageLink href="/mouse-attraction">Mouse attraction</PageLink>
+        <PageLink href="https://mhct.win/">Hunt data from MouseHunt Community Tools</PageLink>
         <PageLink href="https://backups.mhct.win/nightly/">MHCT nightly backups</PageLink>
       </footer>
     </div>

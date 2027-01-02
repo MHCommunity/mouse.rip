@@ -73,13 +73,12 @@ export function ArchiveFolder({
       )}
       {!archive && !status && pinned && (
         <p className="wrap-anywhere">
-          This query needs snapshot <code>{pinned}</code>.
+          Required snapshot <code>{pinned}</code>.
         </p>
       )}
       {!status && (!archive || archive.remote) && (
         <p>
-          For local hunts, choose the folder with <code>manifest.json</code> and <code>parquet/</code>. Files stay in
-          your browser.
+          Choose the folder with <code>manifest.json</code> and <code>parquet/</code>. Files stay local.
         </p>
       )}
       <input
@@ -142,7 +141,7 @@ export function ArchiveFolder({
       )}
     </div>
   );
-  if (!archive?.remote) return controls;
+  if (status || error || (pinned && !archive) || (archive && !archive.remote)) return controls;
   return (
     <details className="text-sm">
       <summary className="cursor-pointer font-medium text-(--link)">Data source</summary>
