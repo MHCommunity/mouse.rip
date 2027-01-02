@@ -133,3 +133,34 @@ test('mouse setups match the exact cheese, stage set and pooled charms in result
   for (const bad of [[49, 49], [59, 49], [-1], [1.5], Array.from({ length: 17 }, (_, i) => i)])
     expect(() => sql(bad)).toThrow();
 });
+
+test('all mice require an exact setup and keep the four charm choices distinct', () => {
+  const { data, meta } = trendFixture();
+  const { location, item, snapshot_id, count } = meta;
+  const options = [
+    ['any', 'any', ''],
+    [null, 'unknown', ' AND charm_id IS NULL'],
+    [0, 'none', ' AND charm_id = 0'],
+    [1553, '1553', ' AND charm_id = 1553'],
+  ] as const;
+  for (const [charm, token, filter] of options) {
+    const setup = { cheese: 1424, stages: [49], charm };
+    const query = { mouse: 'all' as const, location, item, setup };
+    const input = { data, meta: { location, item, snapshot_id, count, setup } };
+    const rows = readTrend(input, archive, query);
+    const sql = trendSql(archive, query, '2019-12', '2020-03');
+    expect(sql).toContain('caught AND mouse_id IS NOT NULL AND location_id = 53 AND cheese_id = 1424' + filter + '\n');
+    expect(sql).toContain("'" + token + "' AS charm");
+    expect(JSON.parse(exportTrend(archive, query, rows, 'json'))[0]).toMatchObject({
+      mhct_mouse_id: null,
+      charm: token,
+    });
+    expect(exportTrend(archive, query, rows, 'csv')).toContain(',1,,53,2092,1424,49,' + token + ',');
+    expect(() => readTrend({ ...input, meta: { ...input.meta, mouse: 377 } }, archive, query)).toThrow();
+    expect(() => readTrend(input, archive, { ...query, setup: { ...setup, charm: charm === 0 ? null : 0 } })).toThrow();
+  }
+  expect(() => trendSql(archive, { ...trendSelection, mouse: 'all' }, '2019-12', '2020-03')).toThrow();
+  expect(() =>
+    trendSql(archive, { ...trendSelection, setup: { cheese: 1424, stages: [], charm: 0 } }, '2019-12', '2020-03'),
+  ).toThrow();
+});

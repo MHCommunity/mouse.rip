@@ -6,9 +6,14 @@ export const stageIds = z
   .array(count)
   .max(16)
   .refine((ids) => ids.every((id, i) => i === 0 || id > ids[i - 1]));
-const setup = z.object({ cheese: count, stages: stageIds, charm: z.literal('any') });
+const setup = z.object({ cheese: count, stages: stageIds, charm: z.union([z.literal('any'), count.nullable()]) });
 export type MouseSetup = z.infer<typeof setup>;
-const selection = z.object({ mouse: count, location: count, item: count, setup: setup.optional() });
+export const charmToken = (charm: MouseSetup['charm']) =>
+  charm === null ? 'unknown' : charm === 0 ? 'none' : String(charm);
+const fields = z.object({ location: count, item: count, setup: setup.optional() });
+const selection = fields
+  .extend({ mouse: z.union([count, z.literal('all')]) })
+  .refine(({ mouse, setup }) => (mouse === 'all' ? !!setup : !setup || setup.charm === 'any'));
 export type LootSelection = z.infer<typeof selection>;
 const month = z.object({
   month: z.string(),
@@ -20,7 +25,7 @@ const month = z.object({
 });
 export type LootMonth = z.infer<typeof month>;
 const trend = z.object({
-  meta: selection.extend({ snapshot_id: z.string(), count }),
+  meta: fields.extend({ mouse: count.optional(), snapshot_id: z.string(), count }),
   data: z.array(month).max(1000),
 });
 
@@ -45,7 +50,7 @@ async function request(url: URL, signal: AbortSignal) {
 }
 
 export async function archiveChoices(
-  kind: 'mice' | 'locations' | 'loot' | 'cheese' | 'stages',
+  kind: 'mice' | 'locations' | 'loot' | 'cheese' | 'stages' | 'charms',
   snapshot: string,
   signal: AbortSignal,
 ) {
@@ -91,6 +96,7 @@ export async function archiveChoices(
 }
 
 export function readTrend(input: unknown, archive: HuntArchive, query: LootSelection) {
+  selection.parse(query);
   const { meta, data } = trend.parse(input);
   const calendar = archive.coverage.months;
   if (
@@ -99,7 +105,7 @@ export function readTrend(input: unknown, archive: HuntArchive, query: LootSelec
     data.length !== calendar.length ||
     meta.location !== query.location ||
     meta.item !== query.item ||
-    meta.mouse !== query.mouse ||
+    (meta.mouse ?? 'all') !== query.mouse ||
     meta.setup?.cheese !== query.setup?.cheese ||
     meta.setup?.charm !== query.setup?.charm ||
     meta.setup?.stages.join(',') !== query.setup?.stages.join(',')
@@ -135,13 +141,13 @@ export async function fetchTrend(archive: HuntArchive, query: LootSelection, sig
   url.search = new URLSearchParams({
     snapshot: archive.snapshot_id,
     id_type: 'mhct',
-    mouse: String(mouse),
+    ...(mouse !== 'all' && { mouse: String(mouse) }),
     location: String(location),
     item: String(item),
   }).toString();
   if (setup) {
     url.searchParams.set('cheese', String(setup.cheese));
-    url.searchParams.set('charm', setup.charm);
+    url.searchParams.set('charm', charmToken(setup.charm));
     for (const stage of setup.stages.length ? setup.stages : ['-']) url.searchParams.append('stage', String(stage));
   }
   return readTrend(await request(url, signal), archive, query);
@@ -177,13 +183,13 @@ function trendKeys(archive: TrendSource, query: LootSelection) {
   const keys = {
     snapshot_id: snapshotId.parse(archive.snapshot_id),
     method_version: z.literal(1).parse(archive.method_version),
-    mhct_mouse_id: mouse,
+    mhct_mouse_id: mouse === 'all' ? null : mouse,
     mhct_location_id: location,
     mhct_loot_id: item,
     ...(setup && {
       mhct_cheese_id: setup.cheese,
       mhct_stage_ids: setup.stages.join('|') || 'none',
-      charm: setup.charm,
+      charm: charmToken(setup.charm),
     }),
   };
   return { keys, setup };
@@ -206,13 +212,20 @@ export function trendSql(archive: TrendSource, query: LootSelection, first: stri
   const end = z.iso.date().parse(last + '-01');
   if (end < start) throw new Error('Reversed trend period');
   // Reduce stage tags only for matching catches. The full hunt_stages view groups the entire archive.
+  const mouseFilter = keys.mhct_mouse_id === null ? 'mouse_id IS NOT NULL' : 'mouse_id = ' + keys.mhct_mouse_id;
+  const charmFilter =
+    !setup || setup.charm === 'any'
+      ? ''
+      : setup.charm === null
+        ? ' AND charm_id IS NULL'
+        : ' AND charm_id = ' + setup.charm;
   const setupJoin = setup ? ' LEFT JOIN hunt_stage USING (hunt_id, hunt_date)' : '';
   const setupFilter = setup ? ` AND cheese_id = ${setup.cheese}` : '';
   const stageFilter = setup
     ? `\n    GROUP BY hunt_id, hunt_date\n    HAVING list_sort(list_distinct(list(stage_id))) = [${setup.stages.join(', ')}]`
     : '';
   const setupColumns = setup
-    ? `\n       ${keys.mhct_cheese_id} AS mhct_cheese_id, '${keys.mhct_stage_ids}' AS mhct_stage_ids, 'any' AS charm,`
+    ? `\n       ${keys.mhct_cheese_id} AS mhct_cheese_id, '${keys.mhct_stage_ids}' AS mhct_stage_ids, '${keys.charm}' AS charm,`
     : '';
   const dates = `hunt_date >= DATE '${start}' AND hunt_date < DATE '${end}' + INTERVAL '1 month'`;
   return `-- Load tables.sql and views.sql from MHCT snapshot ${keys.snapshot_id}.
@@ -229,7 +242,7 @@ WITH calendar AS (
          count(*) AS catches, count(quantity) AS drop_hunts, sum(quantity)::BIGINT AS total_quantity
   FROM (
     SELECT hunt_id, hunt_date FROM hunts${setupJoin}
-    WHERE caught AND mouse_id = ${keys.mhct_mouse_id} AND location_id = ${keys.mhct_location_id}${setupFilter}
+    WHERE caught AND ${mouseFilter} AND location_id = ${keys.mhct_location_id}${setupFilter}${charmFilter}
       AND ${dates}${stageFilter}
   ) h
   LEFT JOIN (
@@ -248,7 +261,7 @@ WITH calendar AS (
   FROM calendar LEFT JOIN observed USING (m) LEFT JOIN monthly USING (m)
 )
 SELECT '${keys.snapshot_id}' AS snapshot_id, ${keys.method_version} AS method_version,
-       ${keys.mhct_mouse_id} AS mhct_mouse_id, ${keys.mhct_location_id} AS mhct_location_id, ${keys.mhct_loot_id} AS mhct_loot_id,${setupColumns}
+       ${keys.mhct_mouse_id ?? 'NULL'} AS mhct_mouse_id, ${keys.mhct_location_id} AS mhct_location_id, ${keys.mhct_loot_id} AS mhct_loot_id,${setupColumns}
        counts.*, 100.0 * drop_hunts / nullif(catches, 0) AS drop_likelihood,
        total_quantity / nullif(catches, 0) AS drops_per_catch
 FROM counts ORDER BY month;
