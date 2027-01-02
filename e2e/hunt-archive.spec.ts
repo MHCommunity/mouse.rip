@@ -173,6 +173,12 @@ test('verified archive records, annual trends and player assumptions stay separa
   await input.fill('10000');
   await expect(page.getByText('about 20,000 active players')).toBeVisible();
   const rates = page.getByRole('region', { name: 'Lowest observed drop rates' });
+  const exclude = rates.getByRole('checkbox', { name: 'Exclude event loot and items capped at one' });
+  await expect(exclude).toBeChecked();
+  await expect(rates).toContainText('Repeat drop');
+  await expect(rates).toContainText('0.02%');
+  await expect(rates).not.toContainText('Scarce item');
+  await exclude.press('Space');
   await expect(rates).toContainText('0.00625%');
   await expect(rates).toContainText('1 of 16,000 catches · 1 pair');
   await expect(rates.getByRole('link', { name: 'Scarce item' })).toHaveAttribute(

@@ -47,6 +47,7 @@ test('allow older overviews and reject impossible item drop denominators', () =>
   const { archive, stats } = overviewFixture();
   const manifest = readArchive(archive);
   expect(archiveStats({ ...stats, lowest_drop_rate: undefined }, manifest).lowest_drop_rate).toBeUndefined();
+  expect(archiveStats({ ...stats, regular_drop_rate: undefined }, manifest).regular_drop_rate).toBeUndefined();
   const row = stats.lowest_drop_rate[0];
   for (const invalid of [
     { ...row, sources: 2 },
@@ -54,5 +55,6 @@ test('allow older overviews and reject impossible item drop denominators', () =>
     { ...row, catches: 0 },
   ]) {
     expect(() => archiveStats({ ...stats, lowest_drop_rate: [invalid] }, manifest)).toThrow();
+    expect(() => archiveStats({ ...stats, regular_drop_rate: [invalid] }, manifest)).toThrow();
   }
 });

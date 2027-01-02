@@ -79,6 +79,7 @@ export function overviewFixture() {
     comparisons: [{ from_year: 2020, to_year: 2021, pairs: 5, encounters: 5000, before: 75, after: 77.5 }],
     busiest_day: { day: '2020-03-02', hunts: 150 },
     last_failed_attraction: null,
+    regular_drop_rate: [{ id: 9, name: 'Repeat drop', count: 2, catches: 10000, sources: 2 }],
     lowest_drop_rate: [{ id: 6, name: 'Scarce item', count: 1, catches: 16000, sources: 1 }],
     rarest_loot: [
       { id: 3, name: 'Rare drop', count: 1 },

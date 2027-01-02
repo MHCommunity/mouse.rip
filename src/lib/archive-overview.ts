@@ -6,6 +6,13 @@ const positive = z.int().positive();
 const rate = z.number().min(0).max(100);
 const entity = z.object({ id: count, name: z.string().nullable(), count: positive });
 const mice = z.array(entity.extend({ catches: count }).refine((row) => row.catches <= row.count));
+const dropRates = z
+  .array(
+    entity
+      .extend({ catches: positive, sources: positive })
+      .refine((row) => row.sources <= row.count && row.count <= row.catches),
+  )
+  .optional();
 const overview = z.object({
   years: z.array(
     z
@@ -35,13 +42,8 @@ const overview = z.object({
   busiest_locations: z.array(entity),
   common_loot: z.array(entity),
   rarest_loot: z.array(entity),
-  lowest_drop_rate: z
-    .array(
-      entity
-        .extend({ catches: positive, sources: positive })
-        .refine((row) => row.sources <= row.count && row.count <= row.catches),
-    )
-    .optional(),
+  lowest_drop_rate: dropRates,
+  regular_drop_rate: dropRates,
   most_encountered: mice,
   fewest_catches: mice,
   lowest_catch_rate: mice,
