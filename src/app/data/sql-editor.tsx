@@ -221,11 +221,19 @@ function Query({
   );
 }
 
+const totals = {
+  name: 'Hunts, loot and stage counts',
+  sql: `SELECT (SELECT count(*) FROM hunts) AS hunts,
+       (SELECT count(*) FROM hunt_loot) AS loot_rows,
+       (SELECT count(*) FROM hunt_stage) AS stage_rows;`,
+};
 type State = SqlReply | 'running' | 'cancelled' | null;
 function QueryRunner({
   active,
   sql,
   setSql,
+  remote,
+  period,
   pinned,
   title,
   children,
@@ -236,6 +244,8 @@ function QueryRunner({
   active: boolean;
   sql: string;
   setSql: (sql: string) => void;
+  remote?: HuntArchive;
+  period?: readonly [number, number];
   pinned?: string;
   title?: string;
   children?: ReactNode;
@@ -244,12 +254,12 @@ function QueryRunner({
   actions?: (change: (sql: string) => void) => ReactNode;
 }) {
   // Undefined selects the sample. A failed or pending folder selection must never run against it.
-  const [local, setLocal] = useState<LocalArchive | null>();
+  const [local, setLocal] = useState<LocalArchive | null | undefined>(remote?.hunt_files ? null : undefined);
   const [range, setRange] = useState<[number, number]>();
-  const start = range?.[0] ?? Number(local?.first.slice(0, 4));
-  const end = range?.[1] ?? Number(local?.last.slice(0, 4));
+  const start = range?.[0] ?? period?.[0] ?? Number(local?.first.slice(0, 4));
+  const end = range?.[1] ?? period?.[1] ?? Number(local?.last.slice(0, 4));
   const files = local?.files.filter((f) => f.year === null || (f.year >= start && f.year <= end));
-  const options = local === undefined ? examples : archiveExamples;
+  const options = local === undefined ? examples : local?.remote ? [totals, ...archiveExamples] : archiveExamples;
   const timeoutSeconds = local ? 90 : 30;
   const ready = !!local || (!pinned && local === undefined);
   const prefix = local ? 'mhct-' + local.id + '-' + start + '-' + end : 'mhct-sample';
@@ -311,7 +321,12 @@ function QueryRunner({
       <div className={HEADLINE_PANEL + ' min-w-0 space-y-4 p-4 sm:p-5'}>
         <div>
           <h2 className="text-lg font-semibold">
-            {title ?? (local === undefined ? 'SQL on sample hunts' : 'SQL on local hunts')}
+            {title ??
+              (local === undefined
+                ? 'SQL on sample hunts'
+                : local?.remote || (!local && remote?.hunt_files)
+                  ? 'SQL on archive hunts'
+                  : 'SQL on local hunts')}
           </h2>
           {!pinned && local === undefined && (
             <p className="mt-1 text-sm text-(--muted)">These 28 hunts are fictional.</p>
@@ -319,13 +334,15 @@ function QueryRunner({
           {children}
         </div>
         <ArchiveFolder
+          remote={remote}
           archive={local}
           pinned={pinned}
           disabled={busy}
           change={(next) => {
             if (!pinned && next !== null) {
               const index = (next ? examples : archiveExamples).findIndex((item) => item.sql === sql);
-              if (index >= 0) setSql((next ? archiveExamples : examples)[index].sql);
+              if (!next && sql === totals.sql) setSql(examples[0].sql);
+              else if (index >= 0) setSql((next ? archiveExamples : examples)[index].sql);
             }
             setLocal(next);
             setRange(undefined);
@@ -352,7 +369,9 @@ function QueryRunner({
                 .reduce((n, f) => n + f.rows, 0)
                 .toLocaleString('en-US')}{' '}
               selected hunts. Up to {Math.ceil(files.reduce((n, f) => n + f.data.size, 0) / 1048576)} MiB across{' '}
-              {files.length} files.
+              {files.length} files.{' '}
+              {local.remote &&
+                'DuckDB reads selected file ranges as needed. SQL stays in this browser. Each query can transfer up to 512 MiB.'}
             </p>
           </>
         )}
@@ -425,10 +444,10 @@ function QueryRunner({
   );
 }
 
-function StandaloneEditor({ initial, active }: { initial?: string; active: boolean }) {
-  const [sql, setSql] = useState(initial ?? examples[0].sql);
+function StandaloneEditor({ initial, active, remote }: { remote?: HuntArchive; initial?: string; active: boolean }) {
+  const [sql, setSql] = useState(initial ?? (remote?.hunt_files ? totals.sql : examples[0].sql));
   return (
-    <QueryRunner active={active} sql={sql} setSql={setSql}>
+    <QueryRunner remote={remote} active={active} sql={sql} setSql={setSql}>
       {initial !== undefined && <p className="mt-2 text-sm">Review this shared query before running it.</p>}
     </QueryRunner>
   );
@@ -462,6 +481,7 @@ function describeDraft(archive: HuntArchive, draft: ArchiveDraft) {
       monthLabel(first) +
       (first !== last ? ' to ' + monthLabel(last) : ''),
     filename: 'mhct-trend-' + side + '-' + first.month + '-to-' + last.month + '.sql',
+    period: [Number(first.month.slice(0, 4)), Number(last.month.slice(0, 4))] as const,
     original: trendSql(archive, query, first.month, last.month),
   };
 }
@@ -482,6 +502,8 @@ function SnapshotEditor({
   return (
     <QueryRunner
       key={side}
+      remote={archive}
+      period={changed ? undefined : details.period}
       pinned={archive.snapshot_id}
       title={title}
       active={active}
@@ -510,7 +532,17 @@ function SnapshotEditor({
   );
 }
 
-export default function SqlEditor({ initial, active, source }: { initial?: string; active: boolean; source?: Source }) {
+export default function SqlEditor({
+  initial,
+  active,
+  source,
+  archive,
+}: {
+  archive?: HuntArchive;
+  initial?: string;
+  active: boolean;
+  source?: Source;
+}) {
   const [sampleFor, setSampleFor] = useState<ArchiveDraft>();
   const details = source && describeDraft(source.archive, source.draft);
   const draft = source?.draft;
@@ -540,7 +572,7 @@ export default function SqlEditor({ initial, active, source }: { initial?: strin
         </>
       )}
       <div hidden={!sample}>
-        <StandaloneEditor initial={initial} active={active && sample} />
+        <StandaloneEditor remote={source ? undefined : archive} initial={initial} active={active && sample} />
       </div>
     </div>
   );

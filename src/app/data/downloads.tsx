@@ -17,8 +17,15 @@ export function Downloads({ archive }: { archive: HuntArchive }) {
       <SectionHeading>Loot downloads</SectionHeading>
       <p>
         These files cover successful catches with a recorded mouse. Each item counts once per catch, with all positive
-        quantities added together. Individual hunt records are unavailable in this snapshot.
+        quantities added together. {!archive.hunt_files && 'Individual hunt records are unavailable in this snapshot.'}
       </p>
+      {archive.hunt_files && (
+        <p>
+          For individual hunts, including misses and failed attractions, use the SQL tab or download the{' '}
+          <PageLink href={archive.hunt_files.url}>Parquet file list with URLs and checksums</PageLink>. Dates are UTC.
+          Hunt IDs only join files in this snapshot.
+        </p>
+      )}
       {(counts.orphan_loot_rows > 0 || counts.orphan_stage_rows > 0) && (
         <p className="text-sm">
           The archive excludes {format.format(counts.orphan_loot_rows)} loot rows and{' '}

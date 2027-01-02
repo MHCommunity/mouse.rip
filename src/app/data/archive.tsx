@@ -233,6 +233,7 @@ export function Archive() {
         <div hidden={view !== 'sql'}>
           <SqlEditor
             active={view === 'sql'}
+            archive={archive}
             source={
               draft && {
                 archive,

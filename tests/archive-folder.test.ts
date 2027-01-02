@@ -1,8 +1,10 @@
 import { expect, test } from 'bun:test';
 import { createHash } from 'node:crypto';
 import schema from '@/data/archive-schema.json';
-import { openArchiveFolder } from '@/lib/archive-folder';
-import { archiveViews } from '@/lib/archive-views';
+import { archiveFixture } from './fixtures/hunt-archive';
+import { readArchive } from '@/lib/hunt-archive';
+import { openArchiveFolder, publishedFiles } from '@/lib/archive-folder';
+import { archiveViews, attractionView } from '@/lib/archive-views';
 
 function hash(text: string) {
   return createHash('sha256').update(text).digest('hex');
@@ -102,4 +104,38 @@ test('reject foreign paths, duplicates, missing parts and same-size corruption',
   await expect(open()).rejects.toThrow('Missing');
   input.push(file(original.file, 'X'.repeat(original.bytes)));
   await expect(open()).rejects.toThrow('Checksum mismatch');
+});
+
+test('published hunts must match the pin, review, coverage, counts and exact download paths', async () => {
+  const { manifest, parts } = fixture();
+  const archive = readArchive(archiveFixture());
+  archive.snapshot_id = manifest.snapshot_id;
+  archive.coverage.first_hunt = archive.coverage.last_hunt = new Date(manifest.audit.first_hunt * 1000).toISOString();
+  archive.counts.hunts = 1;
+  archive.counts.orphan_loot_rows = 2;
+  manifest.parquet.sql[0].sha256 = hash((archiveViews + attractionView).trimStart());
+  const root = 'https://mhct-history.mouse.rip/mhct/snapshots/' + manifest.snapshot_id + '/';
+  const files = parts.map((p) => ({ ...p, url: root + p.file }));
+  manifest.parquet.files = files;
+  const open = () => publishedFiles(archive, manifest);
+  await expect(open()).rejects.toThrow('disagree');
+  manifest.review_required = false;
+  expect((await open()).files[0].data.url).toBe(files[0].url);
+  files[0].url += '?other';
+  await expect(open()).rejects.toThrow('URL');
+  files[0].url = root + files[0].file;
+  archive.counts.hunts++;
+  await expect(open()).rejects.toThrow('disagree');
+  archive.counts.hunts--;
+  archive.coverage.last_hunt = '2017-01-01T00:00:00.000Z';
+  await expect(open()).rejects.toThrow('disagree');
+  archive.snapshot_id = archiveFixture().snapshot_id;
+  await expect(open()).rejects.toThrow('snapshot shown');
+});
+
+test('do not fetch a hunt index from a different origin or snapshot', () => {
+  const fixture = archiveFixture();
+  for (const url of ['https://example.org/hunt-files.json', fixture.ids.url]) {
+    expect(() => readArchive({ ...fixture, hunt_files: { ...fixture.ids, url } })).toThrow('hunt file origin');
+  }
 });

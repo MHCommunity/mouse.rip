@@ -1,8 +1,9 @@
+import { rangeReader } from './archive-ranges';
 import * as duckdb from '@duckdb/duckdb-wasm/blocking';
 import type { LocalFile } from './archive-folder';
 import tables from '../data/archive-schema.json';
 import sample from '../data/archive-sample.json';
-import { archiveViews } from './archive-views';
+import { archiveViews, attractionView } from './archive-views';
 import { previewLimit, selectQuery, type Preview, type SqlReply } from './archive-sql';
 
 async function database(files?: LocalFile[]) {
@@ -22,7 +23,7 @@ async function database(files?: LocalFile[]) {
   db.open({ filesystem: { reliableHeadRequests: true, allowFullHTTPReads: false, forceFullHTTPReads: false } });
   const conn = db.connect();
   conn.query(`SET custom_extension_repository='${location.origin}/archive-sql'; LOAD parquet;`);
-  // Only trusted startup code loads assets. No user statement runs until both transports are closed.
+  const handle = await rangeReader(files ?? []);
   function blocked(): never {
     throw new Error('Network access is disabled for SQL.');
   }
@@ -42,7 +43,7 @@ async function database(files?: LocalFile[]) {
         .filter((f) => f.table === name)
         .map(({ data, rows }, i) => {
           const key = name + '_' + i + '.parquet';
-          db.registerFileHandle(key, data, duckdb.DuckDBDataProtocol.BROWSER_FILEREADER, true);
+          db.registerFileHandle(key, handle(data), duckdb.DuckDBDataProtocol.BROWSER_FILEREADER, true);
           const path = "'" + key + "'";
           const info = conn.query(`DESCRIBE SELECT * FROM read_parquet(${path})`);
           if (
@@ -71,7 +72,7 @@ async function database(files?: LocalFile[]) {
       conn.query(`CREATE TABLE ${table} AS SELECT * FROM read_parquet('${table}.parquet')`);
     }
   }
-  conn.query(archiveViews);
+  conn.query(archiveViews + attractionView);
   conn.query(`SET autoinstall_known_extensions=false; SET autoload_known_extensions=false;
  SET allowed_paths=[${allowed.join(',')}]; SET enable_external_access=false; SET lock_configuration=true;`);
   return { db, conn };

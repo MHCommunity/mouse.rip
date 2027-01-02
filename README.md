@@ -40,11 +40,13 @@ For custom social cards, set `OG_CARD_SECRET` to the same long random string for
 
 ### Hunt archive SQL
 
-Open `/data#view=sql&sample=1&v=2` to try the editor without the history service. The default sample contains 28 fictional hunts. To use real data, select **Open snapshot folder** and choose a local MHCT history export with a root `manifest.json` and `parquet/` directory. Use the sanitized hunt-level export. The upstream dump has a different format. The browser reads each partition once to check its SHA-256 against the selected manifest. Only open exports from a trusted source. A checksum does not authenticate the source.
+Open **SQL** at [the archive](https://mouse.rip/data) to query the published snapshot. Only the checksummed index loads before you run a query. DuckDB reads byte ranges of the selected yearly partitions from `mhct-history.mouse.rip`. Each run is limited to 512 MiB of transfers, 1,024 range requests and 90 seconds. Narrow the year selection for large scans.
+
+Open `/data#view=sql&sample=1&v=2` to try the editor without the history service. The default sample contains 28 fictional hunts. For an offline copy, select **Open snapshot folder** and choose a local MHCT history export with a root `manifest.json` and `parquet/` directory. Use the sanitized hunt-level export. The upstream dump has a different format. The browser reads each partition once to check its SHA-256 against the selected manifest. Only open exports from a trusted source. A checksum does not authenticate the source.
 
 Each run uses a new browser worker. Shared queries wait for a click or keyboard shortcut. Local files stay on your device. Year filters apply to the three fact tables, while dimensions cover the whole archive. The worker registers local files for on-demand reads, checks their columns and counts, and uses only bundled view definitions. Matching snapshot IDs are required for Explore queries. Local edits can be downloaded as SQL. Sample links still refer to fictional data.
 
-To test all examples with the January 1, 2027 export after a production build, run `MHCT_JAN_01_SNAPSHOT=/absolute/path/to/snapshot bun run test:e2e e2e/archive-sql.spec.ts`. The test checks the two Gift of the Dragons examples against desktop DuckDB results and verifies that a one-year selection covers hunts, loot, and stages.
+Set `MHCT_JAN_01_PUBLISHED` to the published January snapshot ID for the live range test. To test all examples with the January 1, 2027 export after a production build, run `MHCT_JAN_01_SNAPSHOT=/absolute/path/to/snapshot bun run test:e2e e2e/archive-sql.spec.ts`. The test checks the two Gift of the Dragons examples against desktop DuckDB results and verifies that a one-year selection covers hunts, loot, and stages.
 
 Development and production builds run `bun run build:sql`. On a cold build this downloads the matching Parquet extension from DuckDB and checks its SHA-256. The [build script](scripts/build-archive-sql.ts) bundles the worker and compressed engine under `public/archive-sql/`. Update the engine, extension version and checksum together. Rerun the script after editing the worker during development.
 

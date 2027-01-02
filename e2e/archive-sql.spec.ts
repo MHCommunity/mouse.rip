@@ -217,3 +217,31 @@ test('run both Gift of the Dragons queries against the January 1 MHCT export', a
   await expect(results).toHaveCount(0);
   await expect(main.getByText(/28 hunts are fictional/)).toBeVisible();
 });
+
+test('read only selected years from the January 1 published snapshot without opening a folder', async ({ page }) => {
+  const id = process.env.MHCT_JAN_01_PUBLISHED;
+  test.skip(!id, 'Requires the published January 1, 2027 snapshot ID.');
+  test.setTimeout(120000);
+  await page.unroute('https://api.mouse.rip/history/manifest*');
+  const parts: string[] = [];
+  page.on('response', (response) => {
+    if (response.url().endsWith('.parquet')) parts.push(response.status() + ' ' + response.url());
+  });
+  await page.goto('/data#snapshot=' + id);
+  const main = page.getByRole('main');
+  await main.getByRole('button', { name: 'SQL', exact: true }).click();
+  await expect(main.getByText(/54,571,121 selected hunts/)).toBeVisible({ timeout: 25000 });
+  expect(parts).toEqual([]);
+  const run = main.getByRole('button', { name: 'Run query' });
+  await main.getByRole('combobox', { name: 'From year' }).selectOption('2026');
+  await main.getByRole('combobox', { name: 'Through year' }).selectOption('2026');
+  await main.getByRole('textbox', { name: 'SQL query' }).fill('SELECT count(*), countif(caught) FROM hunts');
+  await run.click();
+  await expect(main.getByRole('cell')).toHaveText(['4800261', '4327726'], { timeout: 95000 });
+  const root = '206 https://mhct-history.mouse.rip/mhct/snapshots/' + id + '/parquet/';
+  expect(parts.length).toBeGreaterThan(0);
+  for (const part of parts) {
+    expect(part.startsWith(root)).toBe(true);
+    expect(part.includes('/dimensions/') || part.includes('/year=2026/')).toBe(true);
+  }
+});

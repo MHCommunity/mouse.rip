@@ -38,3 +38,26 @@ SELECT hunt_id, hunt_date, loot_id, sum(amount)::BIGINT AS quantity
 FROM hunt_loot WHERE amount > 0
 GROUP BY hunt_id, hunt_date, loot_id;
 `;
+
+export const attractionView = `
+-- Filter the hunts first so a single location need not group stage tags for the whole archive.
+CREATE OR REPLACE TEMP MACRO monthly_attraction(target_location, target_mouse) AS TABLE
+WITH eligible AS (
+  SELECT hunt_id, hunt_date, cheese_id, mouse_id, caught
+  FROM hunts WHERE location_id = target_location AND attracted
+), tags AS (
+  SELECT hunt_id, hunt_date, list(DISTINCT stage_id ORDER BY stage_id) AS stage_ids
+  FROM hunt_stage SEMI JOIN eligible USING (hunt_id, hunt_date)
+  GROUP BY hunt_id, hunt_date
+), counts AS (
+  SELECT date_trunc('month', hunt_date)::DATE AS month, cheese_id, coalesce(stage_ids, []) AS stage_ids,
+    count(*) AS attracted_hunts, count(*) FILTER (WHERE mouse_id IS NULL) AS unknown_mice,
+    count(*) FILTER (WHERE mouse_id = target_mouse) AS mouse_encounters,
+    count(*) FILTER (WHERE mouse_id = target_mouse AND caught) AS mouse_catches
+  FROM eligible LEFT JOIN tags USING (hunt_id, hunt_date)
+  GROUP BY ALL
+)
+SELECT *, 100.0 * mouse_encounters / attracted_hunts AS attraction_pct,
+  100.0 * mouse_catches / nullif(mouse_encounters, 0) AS catch_pct
+FROM counts;
+`;

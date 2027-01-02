@@ -1,14 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
+import type { HuntArchive } from '@/lib/hunt-archive';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
-import { openArchiveFolder, type LocalArchive } from '@/lib/archive-folder';
+import { openRemoteArchive, openArchiveFolder, type LocalArchive } from '@/lib/archive-folder';
 
 export function ArchiveFolder({
+  remote,
   archive,
   pinned,
   disabled,
   change,
 }: {
+  remote?: HuntArchive;
   archive?: LocalArchive | null;
   pinned?: string;
   disabled: boolean;
@@ -18,16 +21,23 @@ export function ArchiveFolder({
   const checking = useRef<AbortController | null>(null);
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
-  useEffect(() => () => checking.current?.abort(), []);
-  async function choose(files: File[]) {
-    if (!files.length) return;
+  const loadRemote = useEffectEvent(() => void choose());
+  useEffect(() => {
+    if (remote?.hunt_files) loadRemote();
+    return () => checking.current?.abort();
+  }, [remote]);
+  async function choose(files?: File[]) {
+    if (files ? !files.length : !remote?.hunt_files) return;
+    checking.current?.abort();
     const controller = new AbortController();
     checking.current = controller;
     change(null);
     setError('');
     setStatus('Reading manifest…');
     try {
-      const snapshot = await openArchiveFolder(files, controller.signal, setStatus, pinned);
+      const snapshot = files
+        ? await openArchiveFolder(files, controller.signal, setStatus, pinned)
+        : await openRemoteArchive(remote!, controller.signal);
       if (!controller.signal.aborted) change(snapshot);
     } catch (e) {
       if (!controller.signal.aborted)
@@ -62,7 +72,7 @@ export function ArchiveFolder({
             {archive.audit.orphan_stage_rows.toLocaleString('en-US')} stage rows without a matching hunt.
           </p>
         </>
-      ) : (
+      ) : remote?.hunt_files ? null : (
         <p>
           Choose the exported snapshot folder containing <code>manifest.json</code> and <code>parquet</code>. Files and
           queries stay in your browser.
@@ -98,8 +108,13 @@ export function ArchiveFolder({
           </>
         ) : (
           <>
+            {remote?.hunt_files && !archive?.remote && (
+              <Button variant="outline" disabled={disabled} onClick={() => void choose()}>
+                Use published hunts
+              </Button>
+            )}
             <Button variant="outline" disabled={disabled} onClick={() => input.current?.click()}>
-              {archive ? 'Change snapshot folder' : 'Open snapshot folder'}
+              {archive && !archive.remote ? 'Change snapshot folder' : 'Open snapshot folder'}
             </Button>
             {archive !== undefined && !pinned && (
               <button
