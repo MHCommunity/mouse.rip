@@ -105,7 +105,7 @@ export function readArchive(value: unknown, pinned?: string): HuntArchive {
   }
 
   // Only offer downloads from this release, even if the API returns a stale or malformed link.
-  const root = 'https://data.mouse.rip/mhct/snapshots/' + snapshot_id + '/';
+  const root = 'https://mhct-history.mouse.rip/mhct/snapshots/' + snapshot_id + '/';
   const locations = new Set<number>();
   for (const part of archive.daily_loot ?? []) {
     if (locations.has(part.location) || part.url !== root + 'daily-loot/' + part.location + '.json')

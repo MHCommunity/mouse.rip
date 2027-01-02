@@ -49,7 +49,7 @@ test('incomplete or mixed releases cannot supply archive numbers or download lin
       a.bulk.files[0].parts[0].url = a.bulk.files[1].parts[0].url;
     },
     (a) => {
-      a.ids.url = a.ids.url.replace('data.mouse.rip', 'data.mouse.rip.invalid');
+      a.ids.url = a.ids.url.replace('mhct-history.mouse.rip', 'mhct-history.mouse.rip.invalid');
     },
     (a) => {
       a.snapshot_id = archiveId.replace('dead', 'aaaa');

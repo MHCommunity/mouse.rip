@@ -1,7 +1,7 @@
 export const archiveId = 'deadbeefdeadbeef-11111111-1111-4111-8111-111111111111';
 
 export function archiveFixture() {
-  const root = 'https://data.mouse.rip/mhct/snapshots/' + archiveId + '/';
+  const root = 'https://mhct-history.mouse.rip/mhct/snapshots/' + archiveId + '/';
   const file = { bytes: 1234, sha256: 'a'.repeat(64) };
   return {
     schema_version: 1,

@@ -641,7 +641,7 @@ test('focus on comparable rates while keeping the first zero inspectable', async
 
 async function setupData(page: Page) {
   await mockIndexes(page);
-  const url = 'https://data.mouse.rip/mhct/snapshots/' + archiveId + '/encounters.json';
+  const url = 'https://mhct-history.mouse.rip/mhct/snapshots/' + archiveId + '/encounters.json';
   const body = JSON.stringify([
     [53, 1424, [49], 377, 200, 200, 170],
     [53, 1424, [49], 1452, 50, 50, 40],

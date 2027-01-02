@@ -8,7 +8,7 @@ const endpoint = 'https://api.mouse.rip/history/manifest';
 test('archive totals, missing months and partial coverage stay distinct across views', async ({ page }) => {
   const requests: string[] = [];
   page.on('request', (request) => {
-    if (request.url().startsWith(endpoint) || request.url().startsWith('https://data.mouse.rip/'))
+    if (request.url().startsWith(endpoint) || request.url().startsWith('https://mhct-history.mouse.rip/'))
       requests.push(request.url());
   });
   await page.goto('/data#snapshot=' + archiveId);
@@ -28,7 +28,7 @@ test('archive totals, missing months and partial coverage stay distinct across v
   await main.getByText('Loot by mouse', { exact: false }).first().click();
   await expect(main.getByRole('link', { name: /Loot by mouse, Part 16/ })).toHaveAttribute(
     'href',
-    'https://data.mouse.rip/mhct/snapshots/' + archiveId + '/mouse-loot/part-16.json.gz',
+    'https://mhct-history.mouse.rip/mhct/snapshots/' + archiveId + '/mouse-loot/part-16.json.gz',
   );
   await expect(main.getByRole('link', { name: /Manifest and SHA/ })).toHaveAttribute(
     'href',
