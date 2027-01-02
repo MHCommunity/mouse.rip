@@ -126,6 +126,14 @@ export type Preview = {
   parquet: Uint8Array<ArrayBuffer>;
 };
 export type SqlReply = { result: Preview } | { error: string };
+export type SqlProgress = {
+  stage: 'engine' | 'files' | 'query';
+  opened: number;
+  files: number;
+  /** Parquet bytes received so far. */
+  bytes: number;
+};
+export type SqlMessage = SqlReply | { progress: SqlProgress };
 
 // Keep the statement inside a derived table. DuckDB's external access settings and the worker's
 // network restrictions apply independently of these input checks.

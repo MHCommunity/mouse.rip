@@ -5,9 +5,22 @@ import type { LocalFile } from './archive-folder';
 import tables from '../data/archive-schema.json';
 import sample from '../data/archive-sample.json';
 import { archiveViews, attractionView } from './archive-views';
-import { previewLimit, selectQuery, type Preview, type SqlReply } from './archive-sql';
+import {
+  previewLimit,
+  selectQuery,
+  type Preview,
+  type SqlMessage,
+  type SqlProgress,
+  type SqlReply,
+} from './archive-sql';
 
 type QueryRequest = { sql: string; files?: LocalFile[]; setup?: SetupData; transferMiB?: number };
+
+// Messages posted during a blocking query still reach the page straight away.
+const progress: SqlProgress = { stage: 'engine', opened: 0, files: 0, bytes: 0 };
+function report(change: Partial<SqlProgress>) {
+  self.postMessage({ progress: Object.assign(progress, change) } satisfies SqlMessage);
+}
 
 async function database({ files, setup, transferMiB }: QueryRequest) {
   const response = await fetch('/archive-sql/duckdb-eh.wasm.gz', { redirect: 'manual' });
@@ -26,7 +39,12 @@ async function database({ files, setup, transferMiB }: QueryRequest) {
   db.open({ filesystem: { reliableHeadRequests: true, allowFullHTTPReads: false, forceFullHTTPReads: false } });
   const conn = db.connect();
   conn.query(`SET custom_extension_repository='${location.origin}/archive-sql'; LOAD parquet;`);
-  const handle = await rangeReader(files ?? [], transferMiB);
+  const remote = files?.filter((f) => 'url' in f.data).length;
+  if (remote) report({ stage: 'files', files: remote });
+  const handle = await rangeReader(files ?? [], transferMiB, (bytes) =>
+    // Each footer is one read, so the reads before the query count the files opened.
+    report({ bytes: progress.bytes + bytes, opened: progress.opened + (progress.stage === 'files' ? 1 : 0) }),
+  );
   function blocked(): never {
     throw new Error('Network access is disabled for SQL.');
   }
@@ -92,6 +110,8 @@ async function database({ files, setup, transferMiB }: QueryRequest) {
 async function execute(request: QueryRequest): Promise<Preview> {
   const query = selectQuery(request.sql);
   const { db, conn } = await database(request);
+  // DuckDB's own percentage is no use here. Queries that take a minute finish while it reads 4% or 15%.
+  report({ stage: 'query' });
   // Materialize once so downloads match the preview even for nondeterministic expressions.
   conn.query(`CREATE TEMP TABLE limited_rows AS SELECT * FROM (\n${query}\n) LIMIT ${previewLimit + 1}`);
   const schema = conn.query('SELECT COLUMNS(*)::VARCHAR FROM limited_rows LIMIT 0').schema;

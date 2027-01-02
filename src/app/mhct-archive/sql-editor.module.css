@@ -1,0 +1,35 @@
+.track {
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: var(--shade);
+}
+.bar,
+.moving {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--plum);
+}
+.moving {
+  width: 30%;
+  animation: move 1.6s ease-in-out infinite alternate;
+}
+@keyframes move {
+  to {
+    transform: translateX(233.34%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .moving {
+    animation: none;
+  }
+}
+@media (forced-colors: active) {
+  .track {
+    border: 1px solid CanvasText;
+  }
+  .bar,
+  .moving {
+    background: Highlight;
+  }
+}

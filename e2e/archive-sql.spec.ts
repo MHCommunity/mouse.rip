@@ -356,7 +356,7 @@ for (const width of [1280, 320]) {
     const main = page.getByRole('main');
     await main.getByRole('button', { name: 'SQL', exact: true }).click();
     const select = (name: string) => main.getByRole('combobox', { name });
-    const limit = select('Parquet limit per query');
+    const limit = select('MiB limit per query');
     await expect(limit).toHaveValue('512', { timeout: 25000 });
     await select('From year').selectOption('2026');
     await select('Through year').selectOption('2026');
@@ -402,6 +402,9 @@ for (const width of [1280, 320]) {
     await expect(alert).toContainText('no_such_column', { timeout: 30000 });
     await recover();
     await run('SELECT sum(random()) FROM range(10000000000)');
+    await expect(main.getByRole('progressbar', { name: 'Running query' })).toBeVisible({ timeout: 30000 });
+    await expect(main.getByText(/^[1-9]\d* MiB downloaded \(8 max\)$/)).toBeVisible();
+    await expect(main.getByText(/^[1-9]\d* sec \(90 max\)$/)).toBeVisible();
     await main.getByRole('button', { name: 'Cancel', exact: true }).press('Enter');
     await expect(main.getByText('Query cancelled.')).toBeVisible();
     await recover();

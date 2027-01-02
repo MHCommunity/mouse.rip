@@ -22,6 +22,7 @@ import type { HuntArchive } from '@/lib/hunt-archive';
 import type { LocalArchive } from '@/lib/archive-folder';
 import { ArchiveFolder, YearRange } from './archive-folder';
 import { monthLabel } from './month-format';
+import styles from './sql-editor.module.css';
 import { HEADLINE_PANEL } from '@/components/panel';
 import { Button } from '@/components/ui/button';
 import { ScrollRegion } from '@/components/wide-table';
@@ -36,6 +37,8 @@ import {
   sqlHash,
   sqlLimit,
   type Preview,
+  type SqlMessage,
+  type SqlProgress,
   type SqlReply,
 } from '@/lib/archive-sql';
 
@@ -210,7 +213,7 @@ function Query({
           }}
         />
       </label>
-      <div className="flex flex-wrap items-end gap-3 text-sm">
+      <div className="flex flex-wrap items-end gap-x-1.5 gap-y-3 text-sm sm:gap-x-3">
         {children}
         {hash && (
           <button className="tap-area source-link" onClick={copy}>
@@ -230,6 +233,65 @@ function Query({
         />
       ) : null}
     </>
+  );
+}
+
+const stages = { engine: 'Starting DuckDB', files: 'Opening archive files', query: 'Running query' };
+const starting: SqlProgress = { stage: 'engine', opened: 0, files: 0, bytes: 0 };
+function QueryProgress({
+  progress,
+  timeoutSeconds,
+  transferMiB,
+}: {
+  progress: SqlProgress;
+  timeoutSeconds: number;
+  transferMiB: number;
+}) {
+  const id = useId();
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    const start = Date.now();
+    const timer = setInterval(() => setSeconds(Math.floor((Date.now() - start) / 1000)), 250);
+    return () => clearInterval(timer);
+  }, []);
+  const { stage, opened, files, bytes } = progress;
+  const counting = stage === 'files';
+  return (
+    <div className="space-y-2 text-sm">
+      <div className="flex justify-between gap-3">
+        {/* Only the stage is announced. The counts change too often to read aloud. */}
+        <p id={id} role="status" className="font-medium">
+          {stages[stage]}
+        </p>
+        {counting && (
+          <span className="tabular-nums">
+            {opened} of {files}
+          </span>
+        )}
+      </div>
+      <div
+        role="progressbar"
+        aria-labelledby={id}
+        aria-valuemax={counting ? files : undefined}
+        aria-valuenow={counting ? opened : undefined}
+        className={styles.track}
+      >
+        <div
+          className={counting ? styles.bar : styles.moving}
+          style={counting ? { width: (100 * opened) / files + '%' } : undefined}
+        />
+      </div>
+      <div className="flex flex-wrap justify-between gap-x-3 text-(--muted) tabular-nums">
+        <span>
+          {seconds} sec ({timeoutSeconds} max)
+        </span>
+        {bytes > 0 && (
+          <span>
+            {Math.ceil(bytes / 1024 ** 2)} MiB downloaded ({transferMiB} max)
+          </span>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -283,6 +345,7 @@ function QueryRunner({
       ? 'mhct-' + local.id + '-' + start + '-' + end
       : 'mhct-sample';
   const [state, setState] = useState<State>(null);
+  const [progress, setProgress] = useState<SqlProgress>(starting);
   const stop = useRef<(() => void) | null>(null);
   const busy = state === 'running';
   useEffect(
@@ -322,12 +385,16 @@ function QueryRunner({
         stop.current = null;
       }
       stop.current = terminate;
-      worker.onmessage = (e: MessageEvent<SqlReply>) => finish(e.data);
+      worker.onmessage = ({ data }: MessageEvent<SqlMessage>) => {
+        if (!('progress' in data)) finish(data);
+        else if (stop.current === terminate) setProgress(data.progress);
+      };
       worker.onerror = (e) => {
         e.preventDefault();
         finish({ error: 'DuckDB stopped. Check your connection or try a smaller query.' });
       };
       worker.onmessageerror = () => finish({ error: 'Couldn’t read the result. Try fewer columns.' });
+      setProgress(starting);
       setState('running');
       // The original setup query needs no Parquet reads. Edits can join the hunt tables.
       worker.postMessage({
@@ -398,6 +465,7 @@ function QueryRunner({
               {busy ? (
                 <Button
                   variant="outline"
+                  className="max-[411px]:w-full max-sm:px-3"
                   onClick={() => {
                     stop.current?.();
                     setState('cancelled');
@@ -407,6 +475,7 @@ function QueryRunner({
                 </Button>
               ) : (
                 <Button
+                  className="max-[411px]:w-full max-sm:px-3"
                   disabled={!ready || !sql.trim()}
                   onClick={run}
                   aria-keyshortcuts="Control+Enter Meta+Enter"
@@ -416,7 +485,7 @@ function QueryRunner({
                 </Button>
               )}
               {!countsOnly && local && (
-                <>
+                <div className="flex gap-1.5 sm:gap-3">
                   {!pinned && (
                     <YearRange
                       archive={local}
@@ -431,8 +500,9 @@ function QueryRunner({
                   )}
                   {local.remote && (
                     <label>
-                      Parquet limit per query
+                      MiB limit<span className="max-sm:sr-only"> per query</span>
                       <NativeSelect
+                        className="max-sm:pr-7 max-sm:pl-2"
                         disabled={busy}
                         value={transferMiB}
                         onChange={(e) => {
@@ -442,17 +512,17 @@ function QueryRunner({
                       >
                         {transferLimits.map((n) => (
                           <option key={n} value={n}>
-                            {n} MiB
+                            {n}
                           </option>
                         ))}
                       </NativeSelect>
                     </label>
                   )}
-                </>
+                </div>
               )}
             </Query>
             {!busy && actions?.(change)}
-            {busy && <p role="status">Running locally…</p>}
+            {busy && <QueryProgress progress={progress} timeoutSeconds={timeoutSeconds} transferMiB={transferMiB} />}
             {state === 'cancelled' && <p role="status">Query cancelled.</p>}
             {state && typeof state !== 'string' && 'error' in state && (
               <p role="alert" className="text-sm wrap-anywhere whitespace-pre-wrap text-destructive">

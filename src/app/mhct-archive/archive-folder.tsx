@@ -159,10 +159,11 @@ export function YearRange({
 }) {
   const years = [...new Set(archive.files.filter((f) => f.table === 'hunts').map((f) => f.year!))].sort();
   return (
-    <div className="flex flex-wrap gap-3 text-sm">
+    <>
       <label>
-        From year
+        From<span className="max-sm:sr-only"> year</span>
         <NativeSelect
+          className="max-sm:pr-7 max-sm:pl-2"
           disabled={disabled}
           value={start}
           onChange={(e) => change(Number(e.target.value), Math.max(end, Number(e.target.value)))}
@@ -173,8 +174,9 @@ export function YearRange({
         </NativeSelect>
       </label>
       <label>
-        Through year
+        Through<span className="max-sm:sr-only"> year</span>
         <NativeSelect
+          className="max-sm:pr-7 max-sm:pl-2"
           disabled={disabled}
           value={end}
           onChange={(e) => change(Math.min(start, Number(e.target.value)), Number(e.target.value))}
@@ -184,6 +186,6 @@ export function YearRange({
           ))}
         </NativeSelect>
       </label>
-    </div>
+    </>
   );
 }

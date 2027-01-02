@@ -20,7 +20,7 @@ export function rangeBudget(limit = transferLimits[0]) {
 
 // DuckDB's blocking FileReader backend calls size and slice synchronously. Keep network access
 // private to these handles, so a SQL expression can never choose a URL, headers or request body.
-export async function rangeReader(files: LocalFile[], transferMiB?: number) {
+export async function rangeReader(files: LocalFile[], transferMiB?: number, received?: (bytes: number) => void) {
   const Request = XMLHttpRequest;
   const tails = new Map<Remote, ArrayBuffer>();
   const queue = files.map((f) => f.data).filter((data): data is Remote => 'url' in data);
@@ -45,6 +45,7 @@ export async function rangeReader(files: LocalFile[], transferMiB?: number) {
       bytes.byteLength !== end - start
     )
       throw new Error('Incomplete Parquet range. Try again or use a local snapshot.');
+    received?.(bytes.byteLength);
     return bytes;
   }
   // Validate the Parquet footers in parallel before handing control to the synchronous engine.
