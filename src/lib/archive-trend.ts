@@ -192,8 +192,7 @@ export function trendSql(archive: TrendSource, query: LootSelection, first: stri
     ? `\n       ${keys.mhct_cheese_id} AS mhct_cheese_id, '${keys.mhct_stage_ids}' AS mhct_stage_ids, '${keys.charm}' AS charm,`
     : '';
   const dates = `hunt_date >= DATE '${start}' AND hunt_date < DATE '${end}' + INTERVAL '1 month'`;
-  return `-- Load tables.sql and views.sql from MHCT snapshot ${keys.snapshot_id}.
-WITH calendar AS (
+  return `WITH calendar AS (
   SELECT d::DATE AS m
   FROM generate_series(DATE '${start}', DATE '${end}', INTERVAL '1 month') AS months(d)
 ), observed AS (

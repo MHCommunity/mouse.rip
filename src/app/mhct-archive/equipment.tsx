@@ -3,13 +3,7 @@ import { ItemPicker } from '@/components/item-picker';
 import { LoadFailed } from '@/components/load-failed';
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
-import {
-  loadEquipmentIndex,
-  equipmentSql,
-  loadEquipment,
-  validEquipment,
-  type EquipmentIndex,
-} from '@/lib/archive-equipment';
+import { loadEquipmentIndex, loadEquipment, validEquipment, type EquipmentIndex } from '@/lib/archive-equipment';
 import { clearExploreLink, equipmentHash, type EquipmentDraft, type EquipmentSelection } from '@/lib/archive-link';
 import { MIN_SAMPLE } from '@/lib/attraction';
 import { exportArchiveRows, type HuntArchive } from '@/lib/hunt-archive';
@@ -128,8 +122,7 @@ function EquipmentForm({ archive, index, initial, indexes, active, onSql }: Prop
   return (
     <>
       <p className="text-sm text-(--muted)">
-        Compare catch rates for one mouse at one location. Add a loot item to compare drops per successful catch. All
-        cheese, charms and stages are included.
+        Choose an item to compare drop rates per catch. Both setups include all cheese, charms, and stages.
       </p>
       <div className="grid gap-3 md:grid-cols-3">
         <ItemPicker
@@ -231,7 +224,7 @@ function EquipmentForm({ archive, index, initial, indexes, active, onSql }: Prop
             [
               traps.find((t) => t.value === String(row.trap))?.name,
               bases.find((b) => b.value === String(row.base))?.name,
-            ].join(' · '),
+            ].join(', '),
           )}
           data={result}
           query={query}
@@ -292,20 +285,14 @@ function Comparison({
             Download {format.toUpperCase()}
           </button>
         ))}
-        <a
-          className="tap-area source-link"
-          download={filename + '.sql'}
-          href={'data:text/plain;charset=utf-8,' + encodeURIComponent(equipmentSql(archive, index, query))}
-        >
-          DuckDB SQL
-        </a>
         <Button variant="outline" onClick={() => onSql({ equipment: query, index })}>
           Open in SQL editor
         </Button>
       </div>
       <p>
-        {query.from} through {query.through} UTC · {partial} partial {partial === 1 ? 'month' : 'months'} · {missing}{' '}
-        missing {missing === 1 ? 'month' : 'months'}
+        {query.from} through {query.through} UTC
+        {partial > 0 && `, ${partial} partial ${partial === 1 ? 'month' : 'months'}`}
+        {missing > 0 && `, ${missing} missing ${missing === 1 ? 'month' : 'months'}`}
       </p>
       <div className="grid gap-4 md:grid-cols-2">
         {results.map(({ encounters, catches, catch_pct, drop_hunts, drop_pct, total_quantity }, i) => (
@@ -322,20 +309,22 @@ function Comparison({
                   <strong className="text-lg">{formatRate(catch_pct!)}</strong> catch rate
                 </p>
                 <p>
-                  {number.format(catches!)} catches in {number.format(encounters)} encounters{' '}
-                  {encounters < MIN_SAMPLE && <small>· Small sample</small>}
+                  {number.format(catches!)} {catches === 1 ? 'catch' : 'catches'} in {number.format(encounters)}{' '}
+                  {encounters === 1 ? 'encounter' : 'encounters'}
+                  {encounters < MIN_SAMPLE && <small>, small sample</small>}
                 </p>
                 {query.item !== undefined &&
                   (drop_pct === null ? (
-                    <p>No catches for a drop rate</p>
+                    <p>Drop rate unavailable (no catches)</p>
                   ) : (
                     <>
                       <p>
                         <strong className="text-lg">{formatRate(drop_pct)}</strong> drop rate
                       </p>
                       <p>
-                        {number.format(drop_hunts!)} of {number.format(catches!)} catches ·{' '}
-                        {number.format(total_quantity!)} units {catches! < MIN_SAMPLE && <small>· Small sample</small>}
+                        {number.format(drop_hunts!)} of {number.format(catches!)} {catches === 1 ? 'catch' : 'catches'},{' '}
+                        {number.format(total_quantity!)} {total_quantity === 1 ? 'item' : 'items'}
+                        {catches! < MIN_SAMPLE && <small>, small sample</small>}
                       </p>
                     </>
                   ))}
@@ -348,8 +337,9 @@ function Comparison({
         <p>Both selections include {number.format(overlap)} of the same encounters.</p>
       )}
       <p className="text-(--muted)">
-        Catch rate includes misses. Each catch with the item counts once toward drop rate. Differences can reflect other
-        setup choices and changes to the game.
+        Catch rate includes misses.{' '}
+        {query.item !== undefined && 'Each catch with the item counts once toward drop rate. '}
+        Other setup choices and game changes can affect the results.
       </p>
     </div>
   );

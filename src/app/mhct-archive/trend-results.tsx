@@ -6,7 +6,6 @@ import { trendHash, type Period, type TrendDraft, type TrendSelection } from '@/
 import {
   charmToken,
   exportTrend,
-  trendSql,
   summarizeTrend,
   type LootMonth,
   type LootSelection,
@@ -30,43 +29,19 @@ function TrendDownloads({ archive, query, rows }: Trend) {
   const suffix = query.setup ? '-' + query.setup.cheese + '-' + (query.setup.stages.join('_') || 'none') : '';
   const charm = query.mouse === 'all' && query.setup ? '-charm-' + charmToken(query.setup.charm) : '';
   const filename = `mhct-drops-${query.mouse}-${query.location}-${query.item}${suffix}${charm}-${first}-to-${last}`;
-  const sql = trendSql(archive, query, first, last);
   return (
-    <div className="space-y-3 text-sm">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <span>Download all months in this period</span>
-        {(['csv', 'json'] as const).map((format) => (
-          <a
-            key={format}
-            className="tap-area source-link"
-            download={filename + '.' + format}
-            href={`data:${format === 'csv' ? 'text/csv' : 'application/json'};charset=utf-8,${encodeURIComponent(exportTrend(archive, query, rows, format))}`}
-          >
-            {format.toUpperCase()}
-          </a>
-        ))}
-      </div>
-      <details>
-        <summary className="cursor-pointer font-medium text-(--link)">DuckDB SQL for this period</summary>
-        <p className="my-2 text-(--muted)">
-          This chart uses monthly totals. To run this query locally, you’ll need the hunts and loot views from the same
-          snapshot. Individual hunt downloads aren’t available here yet.
-        </p>
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+      <span>Download all months in this period</span>
+      {(['csv', 'json'] as const).map((format) => (
         <a
-          className="source-link"
-          download={filename + '.sql'}
-          href={'data:text/plain;charset=utf-8,' + encodeURIComponent(sql)}
+          key={format}
+          className="tap-area source-link"
+          download={filename + '.' + format}
+          href={`data:${format === 'csv' ? 'text/csv' : 'application/json'};charset=utf-8,${encodeURIComponent(exportTrend(archive, query, rows, format))}`}
         >
-          Download SQL
+          {format.toUpperCase()}
         </a>
-        <textarea
-          aria-label="DuckDB SQL"
-          className="mt-3 block h-72 w-full rounded-lg bg-(--wash) p-3 font-mono text-xs"
-          readOnly
-          wrap="off"
-          value={sql}
-        />
-      </details>
+      ))}
     </div>
   );
 }
@@ -158,8 +133,8 @@ function MonthlyRows({ rows }: { rows: LootMonth[] }) {
   return (
     <section className="space-y-3">
       <p className="text-sm text-(--muted)">
-        Each bar shows the percentage of catches with at least one drop. Counts below {MIN_SAMPLE} catches are small
-        samples.
+        Drop rate is the percentage of catches with at least one drop. Fewer than {MIN_SAMPLE} catches is a small
+        sample.
       </p>
       <ul className="divide-y divide-(--line) text-sm tabular-nums">
         {visible.map((row) => {
@@ -248,9 +223,6 @@ export function TrendResults({
   return (
     <div className="space-y-5 border-t border-(--line) pt-5">
       <HistoryChart first={{ label: label ?? 'All setups', rows }} second={alternative} />
-      <p className="text-sm text-(--muted)">
-        Copy the page URL to reopen these dates and filters while this snapshot is available.
-      </p>
       <div className={'grid gap-4 ' + (compare ? 'lg:grid-cols-2' : '')}>
         <Summary
           archive={archive}
@@ -311,7 +283,7 @@ export function TrendResults({
               onChange={(value) => setChart(value === 'compare' ? 'compare' : undefined)}
             />
             <p role="status" className="text-sm font-medium wrap-anywhere">
-              {chartLabel && chartLabel + ' · '}
+              {chartLabel && chartLabel + ', '}
               {monthLabel(selected[0])}
               {selected.length > 1 && ' to ' + monthLabel(selected[selected.length - 1])}
             </p>

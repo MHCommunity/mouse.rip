@@ -16,14 +16,14 @@ export function Downloads({ archive }: { archive: HuntArchive }) {
     <section className={HEADLINE_PANEL + ' space-y-4 p-4 sm:p-6'}>
       <SectionHeading>Loot downloads</SectionHeading>
       <p>
-        These files cover successful catches with a recorded mouse. Each item counts once per catch, with all positive
-        quantities added together. {!archive.hunt_files && 'Individual hunt records are unavailable in this snapshot.'}
+        Loot totals cover catches with a recorded mouse. We count each item once per catch and sum all positive
+        quantities. {!archive.hunt_files && 'Individual hunt records are unavailable in this snapshot.'}
       </p>
       {archive.hunt_files && (
         <p>
-          For individual hunts, including misses and failed attractions, use the SQL tab or download the{' '}
-          <PageLink href={archive.hunt_files.url}>Parquet file list with URLs and checksums</PageLink>. Dates are UTC.
-          Hunt IDs only join files in this snapshot.
+          For all hunts, including misses and failed attractions, use SQL or the{' '}
+          <PageLink href={archive.hunt_files.url}>Parquet URLs and checksums</PageLink>. Dates are UTC. Hunt IDs only
+          match within this snapshot.
         </p>
       )}
       {(counts.orphan_loot_rows > 0 || counts.orphan_stage_rows > 0) && (
@@ -37,8 +37,8 @@ export function Downloads({ archive }: { archive: HuntArchive }) {
         <PageLink href={archiveEndpoint + '?snapshot=' + snapshot_id}>Manifest and SHA-256 checksums</PageLink>
       </div>
       <p className="text-sm text-(--muted)">
-        Each download is gzip-compressed JSON. For one mouse or item, divide its MHCT ID by 16 and add 1 to the
-        remainder to find the part.
+        Each part contains gzip-compressed JSON. To find the part for a mouse or item, divide its MHCT ID by 16 and add
+        1 to the remainder.
       </p>
       <details className="text-sm">
         <summary className="cursor-pointer py-2 font-semibold">Column order</summary>

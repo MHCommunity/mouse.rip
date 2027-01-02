@@ -15,17 +15,17 @@ const panel = 'space-y-3 border-b border-(--line) py-5 text-sm';
 const metrics = {
   rate: {
     title: 'Catch rate',
-    caption: 'Successful catches divided by encounters. Hunts without an attraction are excluded.',
+    caption: 'Catches divided by encounters, excluding failed attractions.',
   },
   contributors: {
     title: 'Weekly contributors',
-    caption: 'Average number of distinct contributors per week. Weeks belong to the year in which they start.',
+    caption: 'Average weekly count of distinct hunters. Weeks count toward the year they start.',
   },
   hunts: {
     title: 'Hunts per contributor',
-    caption: 'Weekly hunts divided by weekly contributors, weighted by the number of contributors each week.',
+    caption: 'Total hunts divided by the sum of weekly contributor counts. Each hunter counts once per week.',
   },
-  luck: { title: 'Average luck', caption: 'Average total luck across hunts that recorded it.' },
+  luck: { title: 'Average luck', caption: 'Average total luck for hunts with recorded luck.' },
 };
 
 function YearChart({ stats }: { stats: Stats }) {
@@ -37,9 +37,9 @@ function YearChart({ stats }: { stats: Stats }) {
       value = y[metric];
     if (value === null) return 'No records';
     if (metric === 'rate')
-      return formatRate(value) + ' · ' + number(y.catches) + ' of ' + number(y.encounters) + ' encounters';
+      return formatRate(value) + ', ' + number(y.catches) + ' of ' + number(y.encounters) + ' encounters';
     return (
-      number(value) + ' · ' + (metric === 'luck' ? y.observed_days + ' days recorded' : y.weeks + ' complete weeks')
+      number(value) + ', ' + (metric === 'luck' ? y.observed_days + ' days recorded' : y.weeks + ' complete weeks')
     );
   };
   return (
@@ -65,19 +65,15 @@ function YearChart({ stats }: { stats: Stats }) {
         metric={metric === 'rate' ? 'rates' : 'counts'}
         series={[{ label: metrics[metric].title, values: annual.map((y) => y[metric]), describe }]}
       />
-      <p className="text-(--muted)">
-        Only calendar years within the archive are shown. Some dates may have no submissions.
-      </p>
+      <p className="text-(--muted)">Only full calendar years count. Some days may have no records.</p>
       {metric === 'rate' && comparisons.length > 0 && (
         <div className="space-y-2">
-          <h3 className="font-semibold text-(--heading)">
-            How did catches change for the same mice in the same locations?
-          </h3>
+          <h3 className="font-semibold text-(--heading)">Catch rates for the same mice in the same locations</h3>
           {comparisons.map((c) => {
             const delta = c.after - c.before;
             return (
               <p key={c.from_year} className="tabular-nums">
-                {c.from_year} to {c.to_year} ·{' '}
+                {c.from_year} to {c.to_year},{' '}
                 <strong>
                   {formatRate(c.before)} → {formatRate(c.after)}
                 </strong>{' '}
@@ -88,7 +84,7 @@ function YearChart({ stats }: { stats: Stats }) {
           })}
           <p className="text-(--muted)">
             Each pair had at least 100 encounters in both years. Both rates use the earlier year’s mix of encounters.
-            Equipment, events and the people contributing can still change.
+            Equipment, events, and contributors can change.
           </p>
         </div>
       )}
@@ -137,9 +133,9 @@ function Activity({ stats }: { stats: Stats }) {
           <div aria-live="polite">
             {valid ? (
               <p>
-                The latest week had <strong>{number(recent.contributors)} contributors</strong>, or{' '}
-                {formatRate((100 * recent.contributors) / n)} of that player count. At the same share, the peak
-                contributor week would represent{' '}
+                The latest complete week had <strong>{number(recent.contributors)} contributors</strong>, or{' '}
+                {formatRate((100 * recent.contributors) / n)} of your estimate. At that share, the week with the most
+                contributors would have had{' '}
                 <strong>
                   about {number(Math.round((n * peak.contributors) / recent.contributors / 100) * 100)} active players
                 </strong>
@@ -152,10 +148,9 @@ function Activity({ stats }: { stats: Stats }) {
         </div>
       )}
       <p className="text-(--muted)">
-        Weeks run Monday through Sunday UTC and need records on all seven days. Contributor counts require complete
-        contributor data.{' '}
-        {recent.contributors &&
-          'The player count is an editable assumption. Participation in MHCT may change, so this cannot establish the game’s peak.'}
+        Only weeks with records every day from Monday through Sunday (UTC) count. Incomplete contributor counts are
+        omitted.{' '}
+        {recent.contributors && 'Participation in MHCT can change, so these counts can’t tell us when the game peaked.'}
       </p>
     </section>
   );
@@ -188,24 +183,24 @@ function DropRates({ stats, archive }: { stats: Stats; archive: HuntArchive }) {
       {mode === 'mouse' ? (
         <>
           <p className="text-(--muted)">
-            Each row counts catches of one mouse in one location. The archive records what dropped, but can’t confirm
-            the cause. Small samples can change the order.
+            Rates include every catch of the mouse at that location. Bonus loot and small samples can affect the
+            ranking.
           </p>
           <details className="text-(--muted)">
             <summary className="cursor-pointer text-(--link)">How we identify likely mouse drops</summary>
             <p className="mt-2">
-              We start with filtered loot and skip Dragon Nest materials such as Kalor’ignis Rib. The item must appear
-              with this mouse here in at least five months, across multiple bases and charm choices. The pair must
-              account for at least 10% of the item’s filtered drops.
+              We start with filtered loot and remove Dragon Nest materials such as Kalor’ignis Rib. The mouse and
+              location must account for at least 10% of the item’s filtered drops, with drops in at least five months
+              across multiple bases and charm choices.
             </p>
             <p className="mt-2">
-              Stage combinations with a drop must cover at least 90% of the pair’s catches. We include every catch in
-              the rate, including catches without loot. These rules can miss new or very rare drops and can still
-              include bonuses.
+              Stage combinations with a drop must cover at least 90% of the pair’s catches. These filters can miss new
+              or very rare drops. The records can’t confirm what caused a drop.
             </p>
             <p className="mt-2">
-              Filtered loot excludes event mice and areas, known event items, items without a catalog match, items
-              capped at one and items with at least half their drops from event mice or areas.
+              Filtered loot excludes event mice and locations, known event items, items missing from the catalog, and
+              items with an inventory limit of one. It also excludes items with at least half their drops from event
+              mice or locations.
             </p>
           </details>
         </>
@@ -213,13 +208,14 @@ function DropRates({ stats, archive }: { stats: Stats; archive: HuntArchive }) {
         <>
           {mode === 'regular' && (
             <p className="text-(--muted)">
-              We skip event mice and locations, known event items, items without a catalog match and items with an
-              inventory limit of one. We also skip items with at least half their drops from event mice or locations.
+              Filtered loot excludes event mice and locations, known event items, items missing from the catalog, and
+              items with an inventory limit of one. It also excludes items with at least half their drops from event
+              mice or locations.
             </p>
           )}
           <p className="text-(--muted)">
-            For each item, we count every catch of a mouse at a location where that mouse dropped the item at least
-            once. Some drops depend on equipment or timing. Item links open all recorded setups.
+            Rates include every catch for each mouse and location pair with at least one recorded drop of the item. Some
+            drops depend on equipment or timing.
           </p>
         </>
       )}
@@ -252,15 +248,16 @@ function DropRates({ stats, archive }: { stats: Stats; archive: HuntArchive }) {
                 </a>
                 {'mouse_id' in row && (
                   <p className="text-(--muted)">
-                    {row.mouse_name ?? 'MHCT #' + row.mouse_id} · {row.location_name ?? 'MHCT #' + row.location_id}
+                    {row.mouse_name ?? 'MHCT #' + row.mouse_id} at {row.location_name ?? 'MHCT #' + row.location_id}
                   </p>
                 )}
               </div>
               <span className="col-span-2 row-start-2 text-(--muted) sm:col-span-1 sm:col-start-2 sm:row-start-1">
-                {number(row.count)} of {number(row.catches)} catches ·{' '}
+                {number(row.count)} of {number(row.catches)} catches,{' '}
                 {'mouse_id' in row
                   ? number(row.months) + ' months with drops'
-                  : number(row.sources) + (row.sources === 1 ? ' pair' : ' pairs')}
+                  : number(row.sources) +
+                    (row.sources === 1 ? ' mouse and location pair' : ' mouse and location pairs')}
               </span>
               <div className="text-right">
                 <strong>{dropPercent.format(row.count / row.catches)}</strong>
@@ -287,8 +284,8 @@ function Records({ stats, archive }: { stats: Stats; archive: HuntArchive }) {
     <section className={panel}>
       <SectionHeading>Archive records</SectionHeading>
       <p className="text-(--muted)">
-        Each item counts once per successful catch with a positive drop. Only observed items and encountered mice
-        qualify. Rare sightings can reflect a short event or a new release.
+        Rankings cover recorded drops and encounters only. Each item counts once per catch. Short events and new
+        releases can explain low counts.
       </p>
       {!!stats.lowest_drop_rate?.length && <DropRates stats={stats} archive={archive} />}
       <div className="grid items-start gap-x-6 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -310,8 +307,9 @@ function Records({ stats, archive }: { stats: Stats; archive: HuntArchive }) {
                     ? number(r.catches) +
                       ' catches in ' +
                       number(r.count) +
-                      ' encounters · ' +
-                      formatRate((100 * r.catches) / r.count)
+                      ' encounters (' +
+                      formatRate((100 * r.catches) / r.count) +
+                      ')'
                     : number(r.count) + (view ? ' catches with a drop' : ' hunts')}
                 </p>
               </div>
@@ -334,7 +332,7 @@ function Records({ stats, archive }: { stats: Stats; archive: HuntArchive }) {
         })}
       </div>
       <p>
-        Busiest day · {number(stats.busiest_day.hunts)} hunts on {day(stats.busiest_day.day)} UTC.
+        The busiest day was {day(stats.busiest_day.day)} UTC with {number(stats.busiest_day.hunts)} hunts.
       </p>
     </section>
   );

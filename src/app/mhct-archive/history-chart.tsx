@@ -15,12 +15,12 @@ function details(row: LootMonth) {
   if (value === null) return row.coverage === 'missing' ? 'No archive records' : 'No matching catches';
   return (
     formatRate(value) +
-    ' · ' +
+    ', ' +
     counts.format(row.drop_hunts!) +
     ' of ' +
     counts.format(row.catches!) +
     (row.catches === 1 ? ' catch' : ' catches') +
-    (row.catches! < MIN_SAMPLE ? ' · small sample' : '')
+    (row.catches! < MIN_SAMPLE ? ', small sample' : '')
   );
 }
 
@@ -103,7 +103,7 @@ export function Timeline({
   const date =
     label(active) +
     (active.coverage === 'partial' || (active.partial && active.observed_days > 0)
-      ? ' · ' + active.observed_days + (active.observed_days === 1 ? ' day recorded' : ' days recorded')
+      ? ', ' + active.observed_days + (active.observed_days === 1 ? ' day recorded' : ' days recorded')
       : '');
   return (
     <section
@@ -116,13 +116,13 @@ export function Timeline({
         </h3>
         <span className="text-sm text-(--muted)">
           {label(rows[0])}
-          {last > 0 && ' – ' + label(rows[last])} · {rows.length} {unit}
+          {last > 0 && ' – ' + label(rows[last])}, {rows.length} {unit}
           {last > 0 && 's'}
         </span>
       </div>
       {latest < 0 ? (
         <p className="text-sm text-(--muted)">
-          {annual ? 'No observations for these years.' : 'No catches to plot in this archive.'}
+          {annual ? 'No observations for these years.' : 'No matching catches in these months.'}
         </p>
       ) : (
         <>
@@ -131,12 +131,7 @@ export function Timeline({
               <span className="text-(--muted)">
                 {full
                   ? 'Showing all recorded rates.'
-                  : 'Arrows mark ' +
-                    outside +
-                    (outside === 1 ? ' rate' : ' rates') +
-                    ' outside the scale. Select a ' +
-                    unit +
-                    ' for exact counts.'}
+                  : 'Arrows mark ' + outside + (outside === 1 ? ' rate' : ' rates') + ' outside the scale.'}
               </span>
               <button type="button" className="tap-area source-link" onClick={() => setFull(!full)}>
                 {full ? 'Focus on typical rates' : 'Show full range'}
@@ -146,7 +141,7 @@ export function Timeline({
           <div className="rounded-xl border border-(--line) px-3 py-4 sm:px-5">
             <div className="mb-4 flex flex-wrap items-baseline justify-between gap-1">
               <span className="font-medium text-(--heading) tabular-nums">{date}</span>
-              <span className="text-xs text-(--muted)">Hover, tap, or use the arrow keys to inspect a {unit}.</span>
+              <span className="text-xs text-(--muted)">Hover, tap, or use the arrow keys for values.</span>
             </div>
             <div className={'grid gap-3 ' + (series.length > 1 ? 'sm:grid-cols-2' : '')}>
               {series.map((s, i) => (
@@ -360,11 +355,11 @@ export function Timeline({
               annual.caption
             ) : rates ? (
               <>
-                Each line shows the share of successful catches with a drop. Gaps mean no records or no matching
-                catches. Months with fewer than {MIN_SAMPLE} catches have small samples.
+                Drop rate is the share of catches with the item. Gaps mean no records or no matching catches. Fewer than{' '}
+                {MIN_SAMPLE} catches is a small sample.
               </>
             ) : (
-              'Gaps mean no hunts were recorded. Dots off the lines show totals for partial months.'
+              'Gaps mean no recorded hunts. Separate dots mark partial months.'
             )}
           </p>
         </>

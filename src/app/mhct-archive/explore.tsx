@@ -107,10 +107,10 @@ export function Explore({
               retry(attempt + 1);
             }}
           >
-            Couldn’t load the archive names.
+            Couldn’t load mice, locations, and loot items.
           </LoadFailed>
         ) : !indexes ? (
-          <p role="status">Loading archive names…</p>
+          <p role="status">Loading mice, locations, and loot items…</p>
         ) : chosen && !knownChoices(indexes, chosen) ? (
           <p role="alert">
             This link uses an unknown mouse, location, or item for this snapshot.{' '}
@@ -258,9 +258,7 @@ function TrendForm({ onSql, archive, indexes, initial, active }: ExploreProps & 
   }
   return (
     <>
-      <p className="text-sm text-(--muted)">
-        Select one mouse or choose All mice to compare charms at a location. Search by name or MHCT ID.
-      </p>
+      <p className="text-sm text-(--muted)">Search by name or MHCT ID. Choose All mice to compare charms.</p>
       <div className="grid gap-3 md:grid-cols-3">
         {fields.map((field) => (
           <ItemPicker

@@ -4,7 +4,7 @@ import { LoadFailed } from '@/components/load-failed';
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
 import { MIN_SAMPLE } from '@/lib/attraction';
-import { eventLoot, eventLootSql, type ArchiveEvent } from '@/lib/archive-events';
+import { eventLoot, type ArchiveEvent } from '@/lib/archive-events';
 import { clearExploreLink, eventHash, type EventDraft, type EventSelection } from '@/lib/archive-link';
 import { exportArchiveRows, readSnapshotFile, type HuntArchive } from '@/lib/hunt-archive';
 import type { Choices } from './explore';
@@ -68,7 +68,7 @@ export function EventLoot({ archive, events, indexes, initial, active, onSql }: 
   return (
     <>
       <p className="text-sm text-(--muted)">
-        Compare one item at the same location each season. Search by name or MHCT ID, including retired locations.
+        Search for items and locations by name or MHCT ID. Retired locations count too.
       </p>
       <div className="grid gap-3 md:grid-cols-3">
         <label className="grid gap-1 text-sm font-medium">
@@ -160,24 +160,15 @@ function SeasonResults({
             Download {format.toUpperCase()}
           </button>
         ))}
-        <a
-          className="tap-area source-link"
-          download={filename + '.sql'}
-          href={'data:text/plain;charset=utf-8,' + encodeURIComponent(eventLootSql(archive, query))}
-        >
-          DuckDB SQL
-        </a>
         <Button variant="outline" onClick={() => onSql({ event: query })}>
           Open in SQL editor
         </Button>
       </div>
       <p className="text-(--muted)">
-        Each catch with this item counts once. Rates include every mouse and setup at this location, regular loot and
-        overlapping events. Both event dates count as full UTC days, so some catches can fall outside event hours.
+        Each catch with the item counts once across all mice and setups at this location. Drops can include regular loot
+        and loot from overlapping events. The first and last UTC days may include catches outside event hours.
       </p>
-      <p className="text-(--muted)">
-        Open a season for monthly counts. Partial seasons use only days with archive records.
-      </p>
+      <p className="text-(--muted)">Partial seasons include only days with records.</p>
       <div className="divide-y">
         {rows.map((row) => (
           <details key={row.start}>
@@ -205,7 +196,7 @@ function PeriodStats({ row }: { row: Results[number]['months'][number] }) {
   return (
     <span className="mt-1 grid gap-1 tabular-nums md:grid-cols-[1fr_auto]">
       <span className="text-(--muted)">
-        {start} to {end} · {observed_days === calendar_days ? 'Complete' : observed_days ? 'Partial' : 'Missing'} (
+        {start} to {end}, {observed_days === calendar_days ? 'Complete' : observed_days ? 'Partial' : 'Missing'} (
         {observed_days}/{calendar_days} days)
       </span>
       {catches === null ? (
@@ -214,9 +205,10 @@ function PeriodStats({ row }: { row: Results[number]['months'][number] }) {
         <span>No catches</span>
       ) : (
         <span>
-          <strong>{formatRate(drop_likelihood!)}</strong> · {drop_hunts?.toLocaleString('en-US')} of{' '}
-          {catches.toLocaleString('en-US')} catches · {total_quantity?.toLocaleString('en-US')} units
-          {catches < MIN_SAMPLE && <small> · Small sample</small>}
+          <strong>{formatRate(drop_likelihood!)}</strong> ({drop_hunts?.toLocaleString('en-US')} of{' '}
+          {catches.toLocaleString('en-US')} {catches === 1 ? 'catch' : 'catches'}),{' '}
+          {total_quantity?.toLocaleString('en-US')} {total_quantity === 1 ? 'item' : 'items'}
+          {catches < MIN_SAMPLE && <small>, small sample</small>}
         </span>
       )}
     </span>

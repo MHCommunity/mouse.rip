@@ -12,7 +12,7 @@ test('load the SQL engine only on Run and export the same typed sample rows', as
   await page.goto('/mhct-archive');
   const main = page.getByRole('main');
   await main.getByRole('button', { name: 'SQL', exact: true }).click();
-  await expect(main.getByText(/28 hunts are fictional/)).toBeVisible();
+  await expect(main.getByText(/28 fictional hunts/)).toBeVisible();
   await main.getByText('hunt_details', { exact: true }).click();
   await expect(main.locator('details[open]').getByText('mouse_name', { exact: true })).toBeVisible();
   expect(assets).toEqual([]);
@@ -97,7 +97,7 @@ test('shared SQL stays idle and local, including when the archive is offline', a
   const main = page.getByRole('main');
   const input = main.getByRole('textbox', { name: 'SQL query' });
   await expect(input).toHaveValue(sql);
-  await expect(main.getByText(/sample grew from 12 to 28 hunts/)).toBeVisible();
+  await expect(main.getByText(/old 12-hunt sample/)).toBeVisible();
   await main.getByRole('button', { name: 'Show schema' }).click();
   await expect(main.getByText('loot_per_hunt_item', { exact: true })).toBeVisible();
   await main.getByRole('button', { name: 'Hide schema' }).click();
@@ -167,9 +167,9 @@ test('run both Gift of the Dragons queries against the January 1 MHCT export', a
     .waitFor({ timeout: 30000 });
   await expect(error).toHaveCount(0);
   const manifest = JSON.parse(await readFile(folder + '/manifest.json', 'utf8'));
-  const warning = manifest.review_required ? 'This snapshot is under review. ' : '';
+  await expect(main.getByText('This snapshot is under review.')).toHaveCount(manifest.review_required ? 1 : 0);
   await expect(main.getByText(/Excluded .* loot rows/)).toHaveText(
-    warning + 'Excluded 51,936 loot rows and 49 stage rows without a matching hunt.',
+    'Excluded 51,936 loot rows and 49 stage rows without a matching hunt.',
   );
   for (const type of ['distribution', 'summary']) {
     await examples.selectOption('Gift of the Dragons ' + type);
@@ -222,7 +222,7 @@ test('run both Gift of the Dragons queries against the January 1 MHCT export', a
   expect(await readFile(await csv.path(), 'utf8')).toContain('"5918","27310","2520"');
   await main.getByRole('button', { name: 'Use sample hunts' }).click();
   await expect(results).toHaveCount(0);
-  await expect(main.getByText(/28 hunts are fictional/)).toBeVisible();
+  await expect(main.getByText(/28 fictional hunts/)).toBeVisible();
 });
 
 test('read only selected years from the January 1 published snapshot without opening a folder', async ({ page }) => {
@@ -238,6 +238,16 @@ test('read only selected years from the January 1 published snapshot without ope
   const main = page.getByRole('main');
   await main.getByRole('button', { name: 'SQL', exact: true }).click();
   await expect(main.getByText(/54,571,121 selected hunts/)).toBeVisible({ timeout: 25000 });
+  await expect(main.getByText('SQL on archive hunts')).toHaveCount(0);
+  await expect(main.getByText(/Excluded .* loot rows/)).not.toBeVisible();
+  await expect(main.getByRole('button', { name: 'Download SQL' })).toHaveCount(0);
+  const source = main.getByText('Data source', { exact: true });
+  const folder = main.getByRole('button', { name: 'Open snapshot folder' });
+  await expect(folder).not.toBeVisible();
+  await source.press('Enter');
+  await expect(folder).toBeVisible();
+  await expect(main.getByRole('button', { name: 'Use sample hunts' })).toBeVisible();
+  await source.press('Enter');
   expect(parts).toEqual([]);
   const run = main.getByRole('button', { name: 'Run query' });
   await main.getByRole('combobox', { name: 'From year' }).selectOption('2026');

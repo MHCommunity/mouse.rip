@@ -37,7 +37,7 @@ const linkErrors = {
   incompatible: 'This link uses an unsupported archive view or method version.',
   lookup: 'This setup or rate is unavailable in the selected snapshot.',
   event: 'This snapshot has no matching location or item for this event.',
-  equipment: 'This snapshot has no matching equipment, mouse, location or item for this comparison.',
+  equipment: 'This snapshot has no matching equipment, mouse, location, or item.',
   calendar: 'The event dates in this link are unavailable or have changed. Open the snapshot to choose an event.',
   expired: 'This snapshot has expired or is unavailable.',
 };
@@ -207,7 +207,7 @@ export function Archive() {
           Back to MHCT Hunt Archive
         </button>
         {state.olderSample && state.sample && (
-          <p role="status">This query was shared before the sample grew from 12 to 28 hunts. Results may differ.</p>
+          <p role="status">This query used the old 12-hunt sample. Results may differ with 28 hunts.</p>
         )}
         <SqlEditor active initial={state.sample || undefined} />
       </div>

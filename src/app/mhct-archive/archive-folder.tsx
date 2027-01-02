@@ -43,10 +43,10 @@ export function ArchiveFolder({
       if (!controller.signal.aborted)
         setError(
           e instanceof SyntaxError
-            ? 'Invalid snapshot manifest.'
+            ? 'Couldn’t read manifest.json.'
             : e instanceof Error
               ? e.message
-              : 'Could not open the snapshot.',
+              : 'Couldn’t open the snapshot.',
         );
     } finally {
       if (!controller.signal.aborted) {
@@ -55,27 +55,31 @@ export function ArchiveFolder({
       }
     }
   }
-  return (
+  const controls = (
     <div className="space-y-2 text-sm">
-      {archive ? (
+      {archive && !archive.remote && (
         <>
           <p className="wrap-anywhere">
-            Snapshot <code>{archive.id}</code>
+            Snapshot <code>{archive.id}</code>, {archive.first} to {archive.last} UTC
           </p>
-          <p>
-            {archive.first} to {archive.last} UTC. {archive.audit.hunts.toLocaleString('en-US')} hunts including misses
-            and failed attractions. {archive.audit.missing_days.length} days without records.
-          </p>
-          <p>
-            {archive.review && 'This snapshot is under review. '}Excluded{' '}
-            {archive.audit.orphan_loot_rows.toLocaleString('en-US')} loot rows and{' '}
-            {archive.audit.orphan_stage_rows.toLocaleString('en-US')} stage rows without a matching hunt.
-          </p>
+          {archive.review && <p role="status">This snapshot is under review.</p>}
+          {(archive.audit.orphan_loot_rows > 0 || archive.audit.orphan_stage_rows > 0) && (
+            <p>
+              Excluded {archive.audit.orphan_loot_rows.toLocaleString('en-US')} loot rows and{' '}
+              {archive.audit.orphan_stage_rows.toLocaleString('en-US')} stage rows without a matching hunt.
+            </p>
+          )}
         </>
-      ) : remote?.hunt_files ? null : (
+      )}
+      {!archive && !status && pinned && (
+        <p className="wrap-anywhere">
+          This query needs snapshot <code>{pinned}</code>.
+        </p>
+      )}
+      {!status && (!archive || archive.remote) && (
         <p>
-          Choose the exported snapshot folder containing <code>manifest.json</code> and <code>parquet</code>. Files and
-          queries stay in your browser.
+          For local hunts, choose the folder with <code>manifest.json</code> and <code>parquet/</code>. Files stay in
+          your browser.
         </p>
       )}
       <input
@@ -137,6 +141,13 @@ export function ArchiveFolder({
         </p>
       )}
     </div>
+  );
+  if (!archive?.remote) return controls;
+  return (
+    <details className="text-sm">
+      <summary className="cursor-pointer font-medium text-(--link)">Data source</summary>
+      <div className="mt-2">{controls}</div>
+    </details>
   );
 }
 

@@ -3,13 +3,7 @@ import { ItemPicker, type PickerOption } from '@/components/item-picker';
 import { LoadFailed } from '@/components/load-failed';
 import { Button } from '@/components/ui/button';
 import { clearExploreLink, locationsHash, trendHash, type PlaceDraft, type PlaceSelection } from '@/lib/archive-link';
-import {
-  exportLocationLoot,
-  locationLootSql,
-  matchingLoot,
-  mouseLoot,
-  type LocationDrop,
-} from '@/lib/archive-locations';
+import { exportLocationLoot, matchingLoot, mouseLoot, type LocationDrop } from '@/lib/archive-locations';
 import { MIN_SAMPLE } from '@/lib/attraction';
 import type { HuntArchive } from '@/lib/hunt-archive';
 import type { Choices } from './explore';
@@ -52,7 +46,7 @@ export function LocationLoot({ archive, indexes, initial, active, onSql }: Props
   return (
     <>
       <p className="text-sm text-(--muted)">
-        Find items a mouse dropped across the whole archive, including at retired locations. All setups are combined.
+        Results combine all setups at each location, including retired locations.
       </p>
       <div className="grid gap-3 md:grid-cols-3">
         <ItemPicker
@@ -140,7 +134,7 @@ function Results({
     const hash = locationsHash(archive, { ...selection, page });
     if (hash !== window.location.hash) window.history.replaceState(window.history.state, '', hash);
   }, [archive, active, selection, page]);
-  if (!matches.length) return <p role="status">No positive drops were recorded for this selection.</p>;
+  if (!matches.length) return <p role="status">No recorded drops for this selection.</p>;
   const filename = 'mhct-mouse-loot-' + mouse + '-' + (location ?? 'all') + '-' + (item ?? 'all');
   return (
     <>
@@ -164,8 +158,8 @@ function Results({
         )}
       </div>
       <p className="text-sm text-(--muted)">
-        Locations with the most catches come first. Each rate counts catches with the item out of all catches of this
-        mouse there. Only recorded drops appear. Fewer than {MIN_SAMPLE} catches is a small sample.
+        Drop rate is the share of catches with the item for this mouse and location. Fewer than {MIN_SAMPLE} catches is
+        a small sample.
       </p>
       <ul aria-label="Loot by location" className="divide-y divide-(--line) text-sm">
         {visible.map((row) => {
@@ -185,13 +179,13 @@ function Results({
               <div>
                 <strong>{itemName}</strong>
                 <p className="text-xs text-(--muted)">
-                  MHCT {loot} · {count.format(total_quantity)} total
+                  MHCT {loot}, {count.format(total_quantity)} total
                 </p>
               </div>
               <div className="tabular-nums">
-                <strong>{formatRate((100 * drop_hunts) / catches)}</strong> · {count.format(drop_hunts)} of{' '}
-                {count.format(catches)} {catches === 1 ? 'catch' : 'catches'}
-                {catches < MIN_SAMPLE && <span className="text-(--muted)"> · Small sample</span>}
+                <strong>{formatRate((100 * drop_hunts) / catches)}</strong> ({count.format(drop_hunts)} of{' '}
+                {count.format(catches)} {catches === 1 ? 'catch' : 'catches'})
+                {catches < MIN_SAMPLE && <span className="text-(--muted)"> Small sample</span>}
                 <p className="text-xs text-(--muted)">
                   Drops from {row.first_seen} to {row.last_seen}
                 </p>
@@ -208,7 +202,7 @@ function Results({
         })}
       </ul>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-        Download all matching results
+        Download all matches
         {(['csv', 'json'] as const).map((format) => (
           <a
             key={format}
@@ -224,13 +218,6 @@ function Results({
             {format.toUpperCase()}
           </a>
         ))}
-        <a
-          className="tap-area source-link"
-          download={filename + '.sql'}
-          href={'data:text/plain;charset=utf-8,' + encodeURIComponent(locationLootSql(archive, selection))}
-        >
-          DuckDB SQL
-        </a>
         <Button variant="outline" onClick={() => onSql({ places: { ...selection, page } })}>
           Open in SQL editor
         </Button>

@@ -123,7 +123,7 @@ test('archive downloads include just the displayed months and leave missing coun
 test('the overview plots all months independently of the table year', async ({ page }) => {
   await page.goto('/mhct-archive');
   const graph = page.getByRole('region', { name: 'Full hunt history' });
-  await expect(graph).toContainText('Dec 2019 – Mar 2020 · 4 months');
+  await expect(graph).toContainText('Dec 2019 – Mar 2020, 4 months');
   await expect(graph.locator('svg path')).toHaveCount(2);
   const slider = graph.getByRole('slider');
   await expect(slider).toHaveAttribute('aria-valuetext', /Mar 2020.*Contributed hunts 6,200.*Successful catches 5,100/);
@@ -148,7 +148,7 @@ test('the overview plots all months independently of the table year', async ({ p
   await page.mouse.move(0, 0);
   await expect(tip).toHaveCount(0);
   await slider.press('Home');
-  await expect(slider).toHaveAttribute('aria-valuetext', /Dec 2019 · 2 days recorded.*hunts 20.*catches 17/);
+  await expect(slider).toHaveAttribute('aria-valuetext', /Dec 2019, 2 days recorded.*hunts 20.*catches 17/);
   await slider.press('ArrowRight');
   await expect(slider).toHaveAttribute('aria-valuetext', /Jan 2020.*No archive records/);
   await slider.press('ArrowRight');
@@ -193,7 +193,7 @@ test('verified archive records, annual trends and player assumptions stay separa
   await page.getByLabel('Yearly metric').selectOption('hunts');
   await expect(page.getByRole('slider', { name: 'Inspect Hunts per contributor' })).toHaveAttribute(
     'aria-valuetext',
-    /2021.* 5 · 2 complete weeks/,
+    /2021.* 5, 2 complete weeks/,
   );
   await expect(page.getByText('about 40,000 active players')).toBeVisible();
   const input = page.getByLabel('Weekly active players');
@@ -217,7 +217,7 @@ test('verified archive records, annual trends and player assumptions stay separa
   await expect(rates).not.toContainText('Scarce item');
   await ranking.selectOption('all');
   await expect(rates).toContainText('0.00625%');
-  await expect(rates).toContainText('1 of 16,000 catches · 1 pair');
+  await expect(rates).toContainText('1 of 16,000 catches, 1 mouse and location pair');
   await expect(rates.getByRole('link', { name: 'Scarce item' })).toHaveAttribute(
     'href',
     /#snapshot=.*view=looter&target=6&per=catch$/,
@@ -238,9 +238,9 @@ test('show the fictional SQL preview when the live archive route is missing', as
   await page.route(endpoint, (route) => route.fulfill({ status: 404, json: { error: { code: 'not_found' } } }));
   await page.goto('/mhct-archive');
   const main = page.getByRole('main');
-  await expect(main.getByRole('heading', { name: 'SQL on sample hunts' })).toBeVisible();
-  await expect(main.getByText(/28 hunts are fictional/)).toBeVisible();
+  await expect(main.getByRole('heading', { name: 'Sample data (28 fictional hunts)' })).toBeVisible();
   await expect(main.getByText('Contributed hunts')).toHaveCount(0);
+  await expect(main.getByRole('button', { name: 'Download SQL' })).toHaveCount(0);
   await main.getByRole('button', { name: 'Run query' }).click();
   await expect(main.getByRole('table')).toContainText('Glazy', { timeout: 15000 });
   const error = consoleErrors.findIndex((text) => text.startsWith('Failed to load resource:') && text.includes('404'));

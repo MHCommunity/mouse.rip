@@ -144,7 +144,7 @@ test('cancel a slow request, reject another snapshot and retry on a narrow scree
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
 
-test('each period exports its own monthly rows and matching local SQL', async ({ page }) => {
+test('each period exports its monthly rows and opens matching SQL in the editor', async ({ page }) => {
   await page.route(trend, (route) => route.fulfill({ json: trendFixture() }));
   const { main, show } = await openTrend(page);
   await show.click();
@@ -154,21 +154,16 @@ test('each period exports its own monthly rows and matching local SQL', async ({
     ['Comparison period', '2020-02', '2020-03'],
   ]) {
     const period = main.getByRole('group', { name });
-    await period.getByText('DuckDB SQL for this period').press('Enter');
-    for (const format of ['csv', 'json', 'sql']) {
+    await expect(period.locator('a[download$=".sql"]')).toHaveCount(0);
+    for (const format of ['csv', 'json']) {
       const [download] = await Promise.all([
         page.waitForEvent('download'),
-        period
-          .getByRole('link', { name: format === 'sql' ? 'Download SQL' : format.toUpperCase(), exact: true })
-          .click(),
+        period.getByRole('link', { name: format.toUpperCase(), exact: true }).click(),
       ]);
       expect(download.suggestedFilename()).toBe('mhct-drops-377-53-2092-' + first + '-to-' + last + '.' + format);
       const contents = await readFile(await download.path(), 'utf8');
       expect(contents).toContain(archiveId);
-      if (format === 'sql') {
-        expect(contents).toBe(await period.getByRole('textbox', { name: 'DuckDB SQL' }).inputValue());
-        expect(contents).toContain("generate_series(DATE '" + first + "-01', DATE '" + last + "-01'");
-      } else if (format === 'json') {
+      if (format === 'json') {
         expect(JSON.parse(contents).map((row: { month: string }) => row.month)).toEqual([first, last]);
       } else {
         const lines = contents.trimEnd().split('\r\n');
@@ -177,6 +172,10 @@ test('each period exports its own monthly rows and matching local SQL', async ({
         expect(lines[2]).toContain(last);
       }
     }
+    await period.getByRole('button', { name: 'Open in SQL editor' }).press('Enter');
+    const sql = await main.getByRole('textbox', { name: 'SQL query' }).inputValue();
+    expect(sql).toContain("generate_series(DATE '" + first + "-01', DATE '" + last + "-01'");
+    await main.getByRole('button', { name: 'Back to Explore' }).click();
   }
 });
 
@@ -316,7 +315,7 @@ test('compare exact stage sets and restore both cheese selections and exports', 
   await expect(chart.getByRole('listitem').last()).toContainText('10.5%');
   await switchChart.press('Enter');
   await expect(chart.getByRole('listitem').last()).toContainText('21%');
-  await expect(chart).toContainText('Maki String · No stage tags');
+  await expect(chart).toContainText('Maki String, No stage tags');
   expect(requests.sort()).toEqual(['1424/any/49/59', '2080/any/-']);
   await compared.getByLabel('From').selectOption({ label: 'Mar 2020' });
   await expect(compared).toContainText('21% drop rate');
@@ -324,8 +323,8 @@ test('compare exact stage sets and restore both cheese selections and exports', 
   await page.setViewportSize({ width: 320, height: 720 });
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.reload();
-  await expect(selected).toContainText('Brie String · Battery 5, Battery 6');
-  await expect(compared).toContainText('Maki String · No stage tags');
+  await expect(selected).toContainText('Brie String, Battery 5, Battery 6');
+  await expect(compared).toContainText('Maki String, No stage tags');
   await expect(compared).toContainText('21% drop rate');
   await expect(switchChart).toHaveAttribute('aria-pressed', 'true');
   await expect(chart.getByRole('listitem')).toHaveCount(1);
@@ -334,8 +333,6 @@ test('compare exact stage sets and restore both cheese selections and exports', 
   await expect(chart.getByRole('listitem')).toHaveCount(4);
   await expect(chart.getByRole('listitem').last()).toContainText('10.5%');
   expect(requests).toHaveLength(4);
-  await compared.getByText('DuckDB SQL for this period').click();
-  await expect(compared.getByRole('textbox')).toHaveValue(/cheese_id = 2080[^]*stage_id\)\)\) = \[\]/);
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     compared.getByRole('link', { name: 'JSON' }).click(),
@@ -343,12 +340,13 @@ test('compare exact stage sets and restore both cheese selections and exports', 
   const rows = JSON.parse(await readFile(await download.path(), 'utf8'));
   expect(rows).toHaveLength(1);
   expect(rows[0]).toMatchObject({ month: '2020-03', mhct_cheese_id: 2080, mhct_stage_ids: 'none', drop_hunts: 42 });
-  const sql = await compared.getByRole('textbox').inputValue();
   await compared.getByRole('button', { name: 'Open in SQL editor' }).click();
-  await expect(main.getByRole('textbox', { name: 'SQL query' })).toHaveValue(sql);
+  await expect(main.getByRole('textbox', { name: 'SQL query' })).toHaveValue(
+    /cheese_id = 2080[^]*stage_id\)\)\) = \[\]/,
+  );
   await main.getByRole('button', { name: 'Back to Explore' }).click();
   await expect(compared).toContainText('21% drop rate');
-  await expect(selected).toContainText('Brie String · Battery 5, Battery 6');
+  await expect(selected).toContainText('Brie String, Battery 5, Battery 6');
   expect(requests).toHaveLength(4);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
@@ -477,14 +475,14 @@ test('the full line chart preserves zeroes and gaps outside a selected period', 
   await page.goto('/mhct-archive' + single);
   const graph = page.getByRole('region', { name: 'Full drop history' });
   const slider = graph.getByRole('slider');
-  await expect(graph).toContainText('Dec 2019 – Mar 2020 · 4 months');
+  await expect(graph).toContainText('Dec 2019 – Mar 2020, 4 months');
   await expect(slider).toHaveAttribute('max', '3');
   const path = await graph.locator('svg path').getAttribute('d');
   expect(path?.match(/M/g)).toHaveLength(2);
   await slider.press('Home');
   await expect(slider).toHaveAttribute(
     'aria-valuetext',
-    /Dec 2019 · 2 days recorded.*0% · 0 of 10 catches · small sample/,
+    /Dec 2019, 2 days recorded.*0%, 0 of 10 catches, small sample/,
   );
   await slider.press('ArrowRight');
   await expect(slider).toHaveAttribute('aria-valuetext', /Jan 2020.*No archive records/);
@@ -493,7 +491,7 @@ test('the full line chart preserves zeroes and gaps outside a selected period', 
   await expect(slider).toHaveAttribute('aria-valuetext', /Feb 2020.*No matching catches/);
   await expect(graph.getByRole('tooltip')).toContainText('No matching catches');
   await slider.press('End');
-  await expect(slider).toHaveAttribute('aria-valuetext', /Mar 2020.*10.5% · 21 of 200 catches/);
+  await expect(slider).toHaveAttribute('aria-valuetext', /Mar 2020.*10.5%, 21 of 200 catches/);
   await expect(page.getByRole('group', { name: 'Selected period' })).toContainText('0% drop rate');
   expect(new URL(page.url()).hash).toBe(single);
 });
@@ -549,7 +547,7 @@ test('browse loot by location, export every page and open the full monthly histo
   await main.getByRole('button', { name: 'Show loot' }).click();
   await expect(main.getByText('1–20 of 22 results')).toBeVisible();
   const list = main.getByRole('list', { name: 'Loot by location' });
-  await expect(list.getByRole('listitem').first()).toContainText('10% · 21 of 210 catches');
+  await expect(list.getByRole('listitem').first()).toContainText('10% (21 of 210 catches)');
   await main.getByRole('button', { name: 'Next', exact: true }).click();
   await expect(list).toContainText('Tournament Hall (pre-GGG)');
   await expect(list).toContainText('MHCT 5003');
@@ -595,7 +593,7 @@ test('retry a mismatched location page and keep an empty selection distinct from
   const main = page.getByRole('main');
   await expect(main.getByText(/Couldn’t load mouse loot/)).toBeVisible();
   await main.getByRole('button', { name: 'Try again' }).click();
-  await expect(main.getByText(/No positive drops/)).toBeVisible();
+  await expect(main.getByText(/No recorded drops/)).toBeVisible();
   await main.getByRole('button', { name: 'Clear loot item' }).click();
   await expect(main.getByText('1–1 of 1 results')).toBeVisible();
   await page.goto(pin + '&item=9999');
@@ -635,7 +633,7 @@ test('focus on comparable rates while keeping the first zero inspectable', async
   await expect(graph.getByText('▼')).toBeVisible();
   await expect(graph.getByText('0%', { exact: true })).toHaveCount(0);
   await slider.press('Home');
-  await expect(slider).toHaveAttribute('aria-valuetext', /Jan 2019.*0% · 0 of 100/);
+  await expect(slider).toHaveAttribute('aria-valuetext', /Jan 2019.*0%, 0 of 100/);
   await graph.getByRole('button', { name: 'Show full range' }).click();
   await expect(graph.getByText('0%', { exact: true })).toBeVisible();
   await expect(graph.getByText('▼')).toHaveCount(0);
@@ -780,13 +778,11 @@ test('compare event seasons at a retired location and restore exact dates, gaps 
   });
   expect(rows[2]).toMatchObject({ catches: null, drop_hunts: null });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-  const sqlFile = page.waitForEvent('download');
-  await main.getByRole('link', { name: 'DuckDB SQL' }).click();
-  const sql = await readFile(await (await sqlFile).path(), 'utf8');
+  await expect(main.locator('a[download$=".sql"]')).toHaveCount(0);
   const editor = main.getByRole('textbox', { name: 'SQL query' });
   const button = (name: string) => main.getByRole('button', { name, exact: true });
   await button('Open in SQL editor').press('Enter');
-  await expect(editor).toHaveValue(sql);
+  const sql = await editor.inputValue();
   expect(sql).toContain("DATE '2019-12-10'");
   expect(sql).toContain('location_id = 5003');
   expect(sql).toContain('loot_id = 2092');
@@ -913,10 +909,8 @@ test('edit both trend periods independently and reopen a pinned draft without lo
   const selected = main.getByRole('group', { name: 'Selected period' });
   const other = main.getByRole('group', { name: 'Comparison period' });
   const editor = main.getByRole('textbox', { name: 'SQL query' });
-  await other.getByText('DuckDB SQL for this period').click();
-  const sql = await other.getByRole('textbox').inputValue();
   await other.getByRole('button', { name: 'Open in SQL editor' }).press('Enter');
-  await expect(editor).toHaveValue(sql);
+  const sql = await editor.inputValue();
   expect(sql).toContain(archiveId);
   expect(sql).toContain("DATE '2020-02-01', DATE '2020-03-01'");
   await expect(button('Run query')).toBeDisabled();
@@ -937,9 +931,7 @@ test('edit both trend periods independently and reopen a pinned draft without lo
     sql: edit,
   });
   expect(params.has('sample')).toBe(false);
-  const download = page.waitForEvent('download');
-  await button('Download SQL').click();
-  expect(await readFile(await (await download).path(), 'utf8')).toBe(edit);
+  await expect(button('Download SQL')).toHaveCount(0);
   await button('Sample hunts').click();
   await expect(editor).toHaveValue(/SELECT mouse_name/);
   await editor.fill('SELECT 123');
@@ -983,11 +975,9 @@ test('location SQL covers all pages and a shared draft restores the filtered res
   const button = (name: string) => main.getByRole('button', { name, exact: true });
   const editor = main.getByRole('textbox', { name: 'SQL query' });
   await expect(main.getByText('21–21 of 21 results')).toBeVisible();
-  const download = page.waitForEvent('download');
-  await main.getByRole('link', { name: 'DuckDB SQL' }).click();
-  const sql = await readFile(await (await download).path(), 'utf8');
+  await expect(main.locator('a[download$=".sql"]')).toHaveCount(0);
   await button('Open in SQL editor').press('Enter');
-  await expect(editor).toHaveValue(sql);
+  const sql = await editor.inputValue();
   expect(sql).toContain('mouse_id = 377 AND location_id = 53');
   expect(sql).not.toMatch(/LIMIT|OFFSET/i);
   await expect(button('Run query')).toBeDisabled();
@@ -1064,13 +1054,11 @@ test('open and share equipment SQL with verified gear, without running it or rel
   const main = page.getByRole('main');
   const button = (name: string) => main.getByRole('button', { name, exact: true });
   const editor = main.getByRole('textbox', { name: 'SQL query' });
-  const download = page.waitForEvent('download');
-  await main.getByRole('link', { name: 'DuckDB SQL' }).click();
-  const sql = await readFile(await (await download).path(), 'utf8');
+  await expect(main.locator('a[download$=".sql"]')).toHaveCount(0);
+  await button('Open in SQL editor').press('Enter');
+  const sql = await editor.inputValue();
   expect(sql).toContain('base_id IS DISTINCT FROM 8');
   expect(sql).toContain('loot_id = 2092');
-  await button('Open in SQL editor').press('Enter');
-  await expect(editor).toHaveValue(sql);
   await expect(page).toHaveURL(/view=equipment-sql/);
   const edit = "SELECT 'equipment_draft_marker' AS draft";
   await editor.fill(edit);
@@ -1133,14 +1121,10 @@ test('share a filtered looter query, reuse its counts and restore the rate basis
   const main = page.getByRole('main');
   const button = (name: string) => main.getByRole('button', { name, exact: true });
   const editor = main.getByRole('textbox', { name: 'SQL query' });
-  const sqlDownload = page.waitForEvent('download');
-  await main.getByRole('link', { name: 'DuckDB SQL' }).click();
-  const sql = await readFile(await (await sqlDownload).path(), 'utf8');
+  await expect(main.locator('a[download$=".sql"]')).toHaveCount(0);
   await button('Open in SQL editor').press('Enter');
   await expect(editor).toHaveValue(/FROM setup_counts\nWHERE location_id = 53 AND cheese_id = 1424/);
-  expect(sql).toContain('FROM hunt_loot WHERE loot_id = 2092');
-  const original = await editor.inputValue();
-  expect(sql.endsWith(original)).toBe(true);
+  await expect(editor).toHaveValue(/2092 AS mhct_loot_id/);
   await button('Run query').click();
   await expect(main.getByRole('table')).toBeVisible({ timeout: 15000 });
   const data = page.waitForEvent('download');
@@ -1165,9 +1149,7 @@ test('share a filtered looter query, reuse its counts and restore the rate basis
   await page.goto(shared);
   await expect(editor).toHaveValue(edit);
   await expect(main.getByRole('table')).toHaveCount(0);
-  const editedDownload = page.waitForEvent('download');
-  await button('Download SQL').click();
-  expect(await readFile(await (await editedDownload).path(), 'utf8')).toBe(sql.slice(0, -original.length) + edit);
+  await expect(button('Download SQL')).toHaveCount(0);
   await button('Back to Explore').click();
   await expect(main.getByRole('combobox', { name: 'Rate basis' })).toHaveValue('hunt');
   await expect(main.getByRole('list', { name: 'Recorded setups' })).toContainText('21 of 300 hunts');

@@ -87,7 +87,7 @@ export function selectedSetup(options: SetupOptions, draft: Draft) {
   if (options.charms && !charmName) return;
   const setup: MouseSetup = { cheese: draft.cheese, stages: draft.stages, charm };
   const tags = setup.stages.map((id) => nameOf(options.stages, id)).join(', ') || 'No stage tags';
-  return { setup, label: [nameOf(options.cheese, setup.cheese), tags, charmName].filter(Boolean).join(' · ') };
+  return { setup, label: [nameOf(options.cheese, setup.cheese), tags, charmName].filter(Boolean).join(', ') };
 }
 
 export function SetupFields({
@@ -102,10 +102,10 @@ export function SetupFields({
   return (
     <div className="space-y-3">
       <p className="text-sm text-(--muted)">
-        Only catches with exactly these stage tags count. Leave the list empty for untagged hunts.{' '}
+        Stage tags must match exactly. Leave the list empty for untagged hunts.{' '}
         {options.charms
-          ? 'No charm means the hunt explicitly recorded no charm. Unknown charm means the hunt didn’t report one.'
-          : 'All charms are pooled.'}
+          ? '“No charm” means none was equipped. “Unknown charm” means the hunt has no charm data.'
+          : 'Results combine all charms.'}
       </p>
       <div className={'grid gap-4 ' + (drafts.length === 2 ? 'lg:grid-cols-2' : '')}>
         {drafts.map((draft, i) => {

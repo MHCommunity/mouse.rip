@@ -106,8 +106,7 @@ export function locationLootSql(archive: HuntArchive, query: LocationFilters) {
   const snapshot = snapshotId.parse(archive.snapshot_id);
   const version = z.literal(1).parse(archive.method_version);
   // Count every eligible catch before limiting the loot side to positive observations.
-  return `-- Load tables.sql from MHCT snapshot ${snapshot}.
-WITH eligible AS (
+  return `WITH eligible AS (
   SELECT hunt_id, hunt_date, location_id
   FROM hunts
   WHERE caught AND mouse_id = ${mouse}${location === undefined ? '' : ' AND location_id = ' + location}

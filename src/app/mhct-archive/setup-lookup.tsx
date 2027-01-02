@@ -4,7 +4,6 @@ import { LoadFailed } from '@/components/load-failed';
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
 import { clearExploreLink, lookupHash, trendHash, type LookupDraft, type LookupSelection } from '@/lib/archive-link';
-import { setupSql } from '@/lib/archive-setup-sql';
 import { lookup, type LookupRow } from '@/lib/archive-lookup';
 import { MIN_SAMPLE } from '@/lib/attraction';
 import { exportArchiveRows, type HuntArchive } from '@/lib/hunt-archive';
@@ -76,10 +75,8 @@ export function SetupLookup({ view, archive, indexes, active, initial, loaded, o
   return (
     <div className="space-y-4">
       <p className="text-sm text-(--muted)">
-        {item
-          ? 'Find each setup that dropped an item in the full archive.'
-          : 'Find each setup where this mouse appeared in the full archive, including missed catches.'}{' '}
-        Each row combines all charms for one location, cheese and exact set of stage tags.
+        Each setup combines all charms for the same location, cheese, and set of stage tags.
+        {!item && ' Encounters include misses.'}
       </p>
       <div className="grid gap-3 md:grid-cols-3">
         <ItemPicker
@@ -165,7 +162,6 @@ type ResultsProps = Pick<Props, 'archive' | 'active' | 'onSql'> & {
 function Results({ archive, active, rows, query, change, names, onSql }: ResultsProps) {
   const { view, target, location, cheese, per } = query;
   const item = view === 'looter';
-  const { query: sql, definition } = setupSql(archive, query);
   const base = (r: LookupRow) => (per === 'hunt' ? r.hunts! : r.denominator);
   const matches = rows
     .filter((r) => (location === undefined || r.location === location) && (cheese === undefined || r.cheese === cheese))
@@ -239,9 +235,9 @@ function Results({ archive, active, rows, query, change, names, onSql }: Results
       <p className="text-(--muted)">
         {item
           ? per === 'hunt'
-            ? 'Catches with the item divided by all recorded hunts, including recorded misses. Loot from unsuccessful hunts is excluded. Gaps in failed attraction records can raise this rate.'
-            : 'Catches with the item divided by all successful catches, including those with no drop.'
-          : 'Attraction counts encounters out of hunts that attracted any mouse. Catch rate counts catches out of this mouse’s encounters.'}{' '}
+            ? 'Drop rate counts catches with the item out of all recorded hunts, including misses. Unreported failed attractions can inflate the rate.'
+            : 'Drop rate is the share of catches with the item.'
+          : 'Attraction rate counts this mouse’s encounters out of all hunts that attracted a mouse. Catch rate counts catches out of those encounters.'}{' '}
         The largest samples appear first.
       </p>
       {!matches.length ? (
@@ -273,13 +269,6 @@ function Results({ archive, active, rows, query, change, names, onSql }: Results
                   {f.toUpperCase()}
                 </button>
               ))}
-              <a
-                className="tap-area source-link"
-                download={'mhct-' + view + '-' + target + '.sql'}
-                href={'data:text/plain;charset=utf-8,' + encodeURIComponent(definition + sql)}
-              >
-                DuckDB SQL
-              </a>
               <Button
                 variant="outline"
                 onClick={() => onSql({ lookup: { ...query, page: page === 1 ? undefined : page }, rows })}
@@ -299,7 +288,7 @@ function Results({ archive, active, rows, query, change, names, onSql }: Results
                 >
                   <div>
                     <strong>
-                      {label} · {name('cheese', r.cheese)}
+                      {label}, {name('cheese', r.cheese)}
                     </strong>
                     <p className="text-(--muted)">
                       {r.stages.map((id) => name('stages', id)).join(', ') || 'No stage tags'}
@@ -317,7 +306,7 @@ function Results({ archive, active, rows, query, change, names, onSql }: Results
                   </div>
                   {item ? (
                     <div>
-                      {count.format(r.secondary)} total · {qty.format(r.secondary / base(r))} per {per ?? 'catch'}
+                      {count.format(r.secondary)} total, {qty.format(r.secondary / base(r))} per {per ?? 'catch'}
                       <p className="text-xs text-(--muted)">
                         {r.first} to {r.last}
                       </p>
