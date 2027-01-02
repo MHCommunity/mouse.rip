@@ -3,20 +3,32 @@ import type { LocalFile } from './archive-folder';
 type Remote = Exclude<LocalFile['data'], File>;
 const MiB = 1024 * 1024;
 
+export const transferLimits = [512, 128, 32, 8];
+
+export function rangeBudget(limit = transferLimits[0]) {
+  if (!transferLimits.includes(limit)) throw new Error('Invalid Parquet transfer limit.');
+  let remaining = limit * MiB;
+  let requests = 1024;
+  return (bytes: number) => {
+    if (bytes > remaining)
+      throw new Error('Query transfer limit reached (' + limit + ' MiB). Try fewer years or download the files.');
+    if (!requests) throw new Error('Query request limit reached. Try fewer years or download the files.');
+    remaining -= bytes;
+    requests--;
+  };
+}
+
 // DuckDB's blocking FileReader backend calls size and slice synchronously. Keep network access
 // private to these handles, so a SQL expression can never choose a URL, headers or request body.
-export async function rangeReader(files: LocalFile[]) {
+export async function rangeReader(files: LocalFile[], transferMiB?: number) {
   const Request = XMLHttpRequest;
   const tails = new Map<Remote, ArrayBuffer>();
   const queue = files.map((f) => f.data).filter((data): data is Remote => 'url' in data);
-  let remaining = 512 * MiB;
-  let requests = 1024;
+  const reserve = rangeBudget(transferMiB);
   function check(file: Remote, start: number, end: number) {
     if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || end <= start || end > file.size)
       throw new Error('Invalid file range.');
-    remaining -= end - start;
-    if (remaining < 0 || --requests < 0)
-      throw new Error('Query transfer limit reached. Select fewer years or download the files.');
+    reserve(end - start);
     return 'bytes=' + start + '-' + (end - 1);
   }
   function validate(

@@ -336,3 +336,81 @@ test('published setups match both SQL results across pages without fetching Parq
   }
   expect(parts).toEqual([]);
 });
+
+for (const width of [1280, 320]) {
+  test('recover from live Parquet and memory limits at ' + width + 'px', async ({ page, consoleErrors }) => {
+    const id = process.env.MHCT_JAN_01_PUBLISHED;
+    test.skip(!id, 'Requires the published January 1, 2027 snapshot ID.');
+    test.setTimeout(155000);
+    await page.setViewportSize({ width, height: 820 });
+    await page.unroute(archiveEndpoint + '*');
+    let bytes = 0;
+    page.on('response', (r) => {
+      if (r.url().endsWith('.parquet') && r.status() === 206) bytes += Number(r.headers()['content-length']);
+    });
+    await page.goto('/data#snapshot=' + id);
+    const main = page.getByRole('main');
+    await main.getByRole('button', { name: 'SQL', exact: true }).click();
+    const select = (name: string) => main.getByRole('combobox', { name });
+    const limit = select('Parquet limit per query');
+    await expect(limit).toHaveValue('512', { timeout: 25000 });
+    await select('From year').selectOption('2026');
+    await select('Through year').selectOption('2026');
+    await limit.selectOption('8');
+    const editor = main.getByRole('textbox', { name: 'SQL query' });
+    const alert = main.getByRole('alert');
+    const run = async (sql: string) => {
+      await editor.fill(sql);
+      await editor.press('Control+Enter');
+    };
+    async function recover() {
+      await run('SELECT count(*) FROM hunts');
+      await expect(main.getByRole('cell')).toHaveText('4800261', { timeout: 30000 });
+      await expect(alert).toHaveCount(0);
+      await expect(limit).toHaveValue('8');
+    }
+    const broad = 'SELECT sum(hunt_id), countif(caught) FROM hunts';
+    await run(broad);
+    await expect(alert).toContainText(/transfer limit reached .*8 MiB/, { timeout: 30000 });
+    // DuckDB logs a failed FileReader callback as well as returning the error to the worker.
+    const failure = consoleErrors.indexOf(
+      'FAIL WITH: Error: Query transfer limit reached (8 MiB). Try fewer years or download the files.',
+    );
+    if (failure >= 0) consoleErrors.splice(failure, 1);
+    await expect(editor).toHaveValue(broad);
+    expect(bytes).toBeGreaterThan(0);
+    expect(bytes).toBeLessThanOrEqual(8 * 1024 * 1024);
+    await recover();
+    // Force DuckDB to hit the worker's own memory cap without exhausting the host.
+    await run('SELECT count(*) FROM (SELECT DISTINCT i FROM range(12000000) AS t(i))');
+    await expect(alert).toContainText('ran out of browser memory', { timeout: 30000 });
+    await recover();
+    // Simulate an origin that ignores Range instead of transferring a whole file.
+    await page.route(
+      '**/*.parquet',
+      (route) => route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*' }, body: '' }),
+      { times: 1 },
+    );
+    await run('SELECT count(*) FROM hunts');
+    await expect(alert).toContainText('Parquet range unavailable', { timeout: 30000 });
+    await recover();
+    await run('SELECT no_such_column FROM hunts');
+    await expect(alert).toContainText('no_such_column', { timeout: 30000 });
+    await recover();
+    await run('SELECT sum(random()) FROM range(10000000000)');
+    await main.getByRole('button', { name: 'Cancel', exact: true }).press('Enter');
+    await expect(main.getByText('Query cancelled.')).toBeVisible();
+    await recover();
+    if (width === 320) {
+      await page.route('**/*.parquet', (route) => route.abort('internetdisconnected'), { times: 1 });
+      await run('SELECT count(*) FROM hunts');
+      await expect(alert).toContainText(/fetch|network|connection/i, { timeout: 30000 });
+      const offline = consoleErrors.findIndex(
+        (text) => text.startsWith('Failed to load resource:') && text.endsWith('net::ERR_INTERNET_DISCONNECTED'),
+      );
+      if (offline >= 0) consoleErrors.splice(offline, 1);
+      await recover();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    }
+  });
+}

@@ -69,14 +69,16 @@ test('archive counts and downloads fit a narrow screen', async ({ page }) => {
 });
 
 test('an expired pin cannot silently switch to a new snapshot', async ({ page, consoleErrors }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
   await page.route(endpoint + '?snapshot=' + archiveId, (route) =>
     route.fulfill({ status: 404, json: { error: { code: 'not_found' } } }),
   );
   await page.goto('/data#snapshot=' + archiveId);
   await expect(page.getByRole('main').getByRole('alert')).toContainText('expired');
   await expect(page.getByText('7,220')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Open latest snapshot' }).click();
+  await page.getByRole('button', { name: 'Open latest snapshot' }).press('Enter');
   await expect(page.getByText('7,220')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   // Chromium reports the intentional 404 as a resource error.
   const error = consoleErrors.findIndex((text) => text.startsWith('Failed to load resource:') && text.includes('404'));
   if (error >= 0) consoleErrors.splice(error, 1);

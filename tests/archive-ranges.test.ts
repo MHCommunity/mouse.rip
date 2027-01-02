@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { cachedSlices } from '@/lib/archive-ranges';
+import { cachedSlices, rangeBudget } from '@/lib/archive-ranges';
 
 const block = 1024 * 1024;
 const remote = { url: 'https://example.test/hunts', size: 2 * block + 9 };
@@ -40,4 +40,18 @@ test('eviction across files keeps recently used bytes and isolates identical off
   expect(reads).toHaveLength(17);
   expect(Array.from(await handles[1].slice(0, 1).bytes())).toEqual([1]);
   expect(reads).toHaveLength(18);
+});
+
+test('each query has a fresh byte and request limit and cannot exceed the production cap', () => {
+  const small = rangeBudget(8);
+  small(128 * 1024);
+  small(8 * block - 128 * 1024);
+  expect(() => small(1)).toThrow('8 MiB');
+  const normal = rangeBudget();
+  normal(512 * block);
+  expect(() => normal(1)).toThrow('512 MiB');
+  for (const invalid of [0, -1, 1024, Infinity, NaN]) expect(() => rangeBudget(invalid)).toThrow();
+  const many = rangeBudget();
+  for (let i = 0; i < 1024; i++) many(1);
+  expect(() => many(1)).toThrow('request limit');
 });

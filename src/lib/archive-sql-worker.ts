@@ -7,7 +7,9 @@ import sample from '../data/archive-sample.json';
 import { archiveViews, attractionView } from './archive-views';
 import { previewLimit, selectQuery, type Preview, type SqlReply } from './archive-sql';
 
-async function database(files?: LocalFile[], setup?: SetupData) {
+type QueryRequest = { sql: string; files?: LocalFile[]; setup?: SetupData; transferMiB?: number };
+
+async function database({ files, setup, transferMiB }: QueryRequest) {
   const response = await fetch('/archive-sql/duckdb-eh.wasm.gz', { redirect: 'manual' });
   if (!response.ok || !response.body) throw new Error('Engine unavailable');
   const bytes = await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
@@ -24,7 +26,7 @@ async function database(files?: LocalFile[], setup?: SetupData) {
   db.open({ filesystem: { reliableHeadRequests: true, allowFullHTTPReads: false, forceFullHTTPReads: false } });
   const conn = db.connect();
   conn.query(`SET custom_extension_repository='${location.origin}/archive-sql'; LOAD parquet;`);
-  const handle = await rangeReader(files ?? []);
+  const handle = await rangeReader(files ?? [], transferMiB);
   function blocked(): never {
     throw new Error('Network access is disabled for SQL.');
   }
@@ -87,9 +89,9 @@ async function database(files?: LocalFile[], setup?: SetupData) {
   return { db, conn };
 }
 
-async function execute(text: string, files?: LocalFile[], setup?: SetupData): Promise<Preview> {
-  const query = selectQuery(text);
-  const { db, conn } = await database(files, setup);
+async function execute(request: QueryRequest): Promise<Preview> {
+  const query = selectQuery(request.sql);
+  const { db, conn } = await database(request);
   // Materialize once so downloads match the preview even for nondeterministic expressions.
   conn.query(`CREATE TEMP TABLE limited_rows AS SELECT * FROM (\n${query}\n) LIMIT ${previewLimit + 1}`);
   const schema = conn.query('SELECT COLUMNS(*)::VARCHAR FROM limited_rows LIMIT 0').schema;
@@ -113,14 +115,15 @@ async function execute(text: string, files?: LocalFile[], setup?: SetupData): Pr
   return { columns, rows, truncated, parquet };
 }
 
-self.onmessage = async ({ data }: { data: { sql: string; files?: LocalFile[]; setup?: SetupData } }) => {
+self.onmessage = async ({ data }: MessageEvent<QueryRequest>) => {
   let reply: SqlReply;
   try {
-    reply = { result: await execute(data.sql, data.files, data.setup) };
+    reply = { result: await execute(data) };
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Query failed';
     reply = {
       error: message
+        .replace(/^(?:Invalid Error: )?Error: (?=Query (?:request|transfer) limit reached)/, '')
         .split(/Please try installing|Alternatively, consider/)[0]
         .trim()
         .slice(0, 600),

@@ -11,6 +11,7 @@ import {
   type ArchiveDraft,
   type TrendDraft,
 } from '@/lib/archive-link';
+import { transferLimits } from '@/lib/archive-ranges';
 import { setupSql } from '@/lib/archive-setup-sql';
 import { setupData, setupColumns } from '@/lib/archive-setup-data';
 import { eventLootSql, selectedEvent } from '@/lib/archive-events';
@@ -279,6 +280,7 @@ function QueryRunner({
 }) {
   // Undefined selects the sample. A failed or pending folder selection must never run against it.
   const [local, setLocal] = useState<LocalArchive | null | undefined>(remote?.hunt_files ? null : undefined);
+  const [transferMiB, setTransferMiB] = useState(transferLimits[0]);
   const [range, setRange] = useState<[number, number]>();
   const start = range?.[0] ?? period?.[0] ?? Number(local?.first.slice(0, 4));
   const end = range?.[1] ?? period?.[1] ?? Number(local?.last.slice(0, 4));
@@ -343,6 +345,7 @@ function QueryRunner({
       // The original setup query needs no Parquet reads. Edits can join the hunt tables.
       worker.postMessage({
         sql,
+        transferMiB,
         files: countsOnly ? undefined : files,
         setup: setup && setupData(setup.lookup.view === 'looter', setup.rows),
       });
@@ -388,18 +391,39 @@ function QueryRunner({
         )}
         {!countsOnly && local && files && (
           <>
-            {!pinned && (
-              <YearRange
-                archive={local}
-                start={start}
-                end={end}
-                disabled={busy}
-                change={(from, to) => {
-                  setRange([from, to]);
-                  setState(null);
-                }}
-              />
-            )}
+            <div className="flex flex-wrap gap-3 text-sm">
+              {!pinned && (
+                <YearRange
+                  archive={local}
+                  start={start}
+                  end={end}
+                  disabled={busy}
+                  change={(from, to) => {
+                    setRange([from, to]);
+                    setState(null);
+                  }}
+                />
+              )}
+              {local.remote && (
+                <label>
+                  Parquet limit per query
+                  <NativeSelect
+                    disabled={busy}
+                    value={transferMiB}
+                    onChange={(e) => {
+                      setTransferMiB(Number(e.target.value));
+                      setState(null);
+                    }}
+                  >
+                    {transferLimits.map((n) => (
+                      <option key={n} value={n}>
+                        {n} MiB
+                      </option>
+                    ))}
+                  </NativeSelect>
+                </label>
+              )}
+            </div>
             <p className="text-sm">
               {files
                 .filter((f) => f.table === 'hunts')
@@ -408,7 +432,7 @@ function QueryRunner({
               selected hunts. Up to {Math.ceil(files.reduce((n, f) => n + f.data.size, 0) / 1048576)} MiB across{' '}
               {files.length} files.{' '}
               {local.remote &&
-                'DuckDB reads selected file ranges as needed. SQL stays in this browser. Each query can transfer up to 512 MiB.'}
+                'DuckDB reads selected file ranges as needed. SQL stays in this browser. The limit applies to Parquet data, including file metadata.'}
             </p>
           </>
         )}
