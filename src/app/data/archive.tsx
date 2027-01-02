@@ -128,7 +128,7 @@ export function Archive() {
         </p>
       </div>
       <div hidden={view !== 'overview'}>
-        <Overview archive={archive} />
+        <Overview key={archive.snapshot_id} archive={archive} active={view === 'overview'} />
       </div>
       {explored && (
         <div hidden={view !== 'explore'}>

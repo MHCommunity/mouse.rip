@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { archivePages } from './archive-pages';
 import { stageIds } from './archive-trend';
-import { archiveEndpoint, type HuntArchive } from './hunt-archive';
+import { archiveEndpoint, readSnapshotFile, type HuntArchive } from './hunt-archive';
 
 const id = z.int().nonnegative();
 const positive = z.int().positive();
@@ -54,18 +54,7 @@ async function readCohorts(archive: HuntArchive, signal: AbortSignal) {
   if (cached) return cached;
   const file = archive.encounters;
   if (!file) return;
-  const response = await fetch(file.url, {
-    signal: AbortSignal.any([signal, AbortSignal.timeout(20000)]),
-    redirect: 'manual',
-  });
-  if (!response.ok) throw new Error('Unavailable encounters');
-  const data = await response.arrayBuffer();
-  if (data.byteLength !== file.bytes) throw new Error('Wrong encounter size');
-  const digest = await crypto.subtle.digest('SHA-256', data);
-  const hash = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
-  if (hash !== file.sha256) throw new Error('Wrong encounter file');
-  signal.throwIfAborted();
-  const groups = cohorts(JSON.parse(new TextDecoder().decode(data)), archive.counts);
+  const groups = cohorts(await readSnapshotFile(file, signal), archive.counts);
   verified.set(archive, groups);
   return groups;
 }

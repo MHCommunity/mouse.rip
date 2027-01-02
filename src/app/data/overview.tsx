@@ -1,3 +1,4 @@
+import { ArchiveStats } from './archive-stats';
 import { useState } from 'react';
 import { HuntChart } from './history-chart';
 import { SectionHeading } from '@/components/section-heading';
@@ -9,7 +10,7 @@ const monthName = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'nume
 const number = new Intl.NumberFormat('en-US');
 const columns = 'grid grid-cols-[5rem_1fr_1fr] sm:grid-cols-[5rem_1fr_7rem_7rem_8rem] items-center gap-x-3 gap-y-1';
 
-export function Overview({ archive }: { archive: HuntArchive }) {
+export function Overview({ archive, active }: { archive: HuntArchive; active: boolean }) {
   const { coverage, counts } = archive;
   const years = [...new Set(coverage.months.map((m) => m.month.slice(0, 4)))].reverse();
   const [year, setYear] = useState(years.length > 1 ? 'recent' : years[0]);
@@ -38,6 +39,7 @@ export function Overview({ archive }: { archive: HuntArchive }) {
       <div className="mt-5 border-b border-(--line) pb-5">
         <HuntChart months={coverage.months} />
       </div>
+      {archive.overview && <ArchiveStats archive={archive} active={active} />}
       <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
         <SectionHeading>Monthly hunts</SectionHeading>
         <NativeSelect aria-label="Year or recent months" value={year} onChange={(e) => setYear(e.target.value)}>

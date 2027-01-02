@@ -50,3 +50,44 @@ export function trendFixture() {
     })),
   };
 }
+
+export function overviewFixture() {
+  const archive = archiveFixture();
+  archive.coverage.first_hunt = '2020-01-01T12:00:00.000Z';
+  archive.coverage.last_hunt = '2021-12-31T10:00:00.000Z';
+  archive.coverage.missing_days = [];
+  archive.coverage.months = Array.from({ length: 24 }, (_, i) => ({
+    month: new Date(Date.UTC(2020, i, 1)).toISOString().slice(0, 7),
+    hunts: 1000,
+    catches: i < 12 ? 600 : 800,
+    observed_days: new Date(Date.UTC(2020, i + 1, 0)).getUTCDate(),
+    partial: false,
+  }));
+  archive.counts.hunts = 24000;
+  archive.counts.catches = 16800;
+  const stats = {
+    years: [
+      { year: 2020, days: 366, hunts: 12000, catches: 7200, encounters: 9000, luck: null },
+      { year: 2021, days: 365, hunts: 12000, catches: 9600, encounters: 10000, luck: 43.5 },
+    ],
+    weeks: [
+      { monday: '2020-03-02', hunts: 240, contributors: 100 },
+      { monday: '2021-03-01', hunts: 230, contributors: null },
+      { monday: '2021-12-06', hunts: 200, contributors: 20 },
+      { monday: '2021-12-13', hunts: 150, contributors: 50 },
+    ],
+    comparisons: [{ from_year: 2020, to_year: 2021, pairs: 5, encounters: 5000, before: 75, after: 77.5 }],
+    busiest_day: { day: '2020-03-02', hunts: 150 },
+    last_failed_attraction: null,
+    rarest_loot: [
+      { id: 3, name: 'Rare drop', count: 1 },
+      { id: 5, name: null, count: 2 },
+    ],
+    fewest_catches: [{ id: 7, name: 'Rare mouse', count: 12, catches: 3 }],
+    lowest_catch_rate: [],
+    common_loot: [],
+    most_encountered: [],
+    busiest_locations: [],
+  };
+  return { archive, stats };
+}

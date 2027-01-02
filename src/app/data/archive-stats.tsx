@@ -1,0 +1,276 @@
+import { useEffect, useState } from 'react';
+import { SectionHeading } from '@/components/section-heading';
+import { NativeSelect } from '@/components/ui/native-select';
+import { Input } from '@/components/ui/input';
+import { lookupHash } from '@/lib/archive-link';
+import { archiveStats, type Stats } from '@/lib/archive-overview';
+import { readSnapshotFile, type HuntArchive } from '@/lib/hunt-archive';
+import { Timeline } from './history-chart';
+import { formatRate } from './month-format';
+
+const number = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format;
+const date = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric' });
+const day = (value: string) => date.format(new Date(value));
+const panel = 'space-y-3 border-b border-(--line) py-5 text-sm';
+const metrics = {
+  rate: {
+    title: 'Catch rate',
+    caption: 'Successful catches divided by encounters. Hunts without an attraction are excluded.',
+  },
+  contributors: {
+    title: 'Weekly contributors',
+    caption: 'Average number of distinct contributors per week. Weeks belong to the year in which they start.',
+  },
+  hunts: {
+    title: 'Hunts per contributor',
+    caption: 'Weekly hunts divided by weekly contributors, weighted by the number of contributors each week.',
+  },
+  luck: { title: 'Average luck', caption: 'Average total luck across hunts that recorded it.' },
+};
+
+function YearChart({ stats }: { stats: Stats }) {
+  const [metric, setMetric] = useState<keyof typeof metrics>('rate');
+  const { annual, comparisons } = stats;
+  if (!annual.length) return null;
+  const describe = (index: number) => {
+    const y = annual[index],
+      value = y[metric];
+    if (value === null) return 'No records';
+    if (metric === 'rate')
+      return formatRate(value) + ' · ' + number(y.catches) + ' of ' + number(y.encounters) + ' encounters';
+    return (
+      number(value) + ' · ' + (metric === 'luck' ? y.observed_days + ' days recorded' : y.weeks + ' complete weeks')
+    );
+  };
+  return (
+    <section className={panel}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <SectionHeading>Yearly trends</SectionHeading>
+        <NativeSelect
+          aria-label="Yearly metric"
+          value={metric}
+          onChange={(e) => setMetric(e.target.value as keyof typeof metrics)}
+        >
+          {Object.entries(metrics).map(([key, { title }]) => (
+            <option key={key} value={key}>
+              {title}
+            </option>
+          ))}
+        </NativeSelect>
+      </div>
+      <Timeline
+        key={metric}
+        annual={metrics[metric]}
+        rows={annual}
+        metric={metric === 'rate' ? 'rates' : 'counts'}
+        series={[{ label: metrics[metric].title, values: annual.map((y) => y[metric]), describe }]}
+      />
+      <p className="text-(--muted)">
+        Only calendar years within the archive are shown. Some dates may have no submissions.
+      </p>
+      {metric === 'rate' && comparisons.length > 0 && (
+        <div className="space-y-2">
+          <h3 className="font-semibold text-(--heading)">
+            How did catches change for the same mice in the same locations?
+          </h3>
+          {comparisons.map((c) => {
+            const delta = c.after - c.before;
+            return (
+              <p key={c.from_year} className="tabular-nums">
+                {c.from_year} to {c.to_year} ·{' '}
+                <strong>
+                  {formatRate(c.before)} → {formatRate(c.after)}
+                </strong>{' '}
+                ({delta > 0 ? '+' : ''}
+                {number(delta)} percentage points) across {number(c.pairs)} mouse and location pairs.
+              </p>
+            );
+          })}
+          <p className="text-(--muted)">
+            Each pair had at least 100 encounters in both years. Both rates use the earlier year’s mix of encounters.
+            Equipment, events and the people contributing can still change.
+          </p>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function Activity({ stats }: { stats: Stats }) {
+  const [players, setPlayers] = useState('20000');
+  const { weeks } = stats;
+  const recent = weeks.at(-1);
+  if (!recent) return null;
+  const busiest = weeks.reduce((a, b) => (a.hunts >= b.hunts ? a : b));
+  const peak = weeks.reduce((a, b) => ((a.contributors ?? 0) >= (b.contributors ?? 0) ? a : b));
+  const n = Number(players);
+  const valid = Number.isSafeInteger(n) && n >= (recent.contributors ?? 1);
+  return (
+    <section className={panel}>
+      <SectionHeading>Weekly activity</SectionHeading>
+      <dl className="grid gap-3 sm:grid-cols-3">
+        {[
+          ['Most hunts', number(busiest.hunts), busiest.monday],
+          ['Most contributors', peak.contributors ? number(peak.contributors) : 'Unknown', peak.monday],
+          ['Latest complete week', number(recent.hunts) + ' hunts', recent.monday],
+        ].map(([title, value, monday]) => (
+          <div key={title}>
+            <dt className="text-(--muted)">{title}</dt>
+            <dd className="text-xl font-semibold text-(--heading) tabular-nums">{value}</dd>
+            <dd>Week of {day(monday)}</dd>
+          </div>
+        ))}
+      </dl>
+      {recent.contributors && peak.contributors && (
+        <div className="grid items-center gap-3 rounded-xl bg-(--wash) p-4 sm:grid-cols-[12rem_1fr]">
+          <label className="font-medium">
+            Weekly active players
+            <Input
+              className="mt-1"
+              type="number"
+              min={recent.contributors}
+              value={players}
+              aria-invalid={!valid}
+              onChange={(e) => setPlayers(e.target.value)}
+            />
+          </label>
+          <div aria-live="polite">
+            {valid ? (
+              <p>
+                The latest week had <strong>{number(recent.contributors)} contributors</strong>, or{' '}
+                {formatRate((100 * recent.contributors) / n)} of that player count. At the same share, the peak
+                contributor week would represent{' '}
+                <strong>
+                  about {number(Math.round((n * peak.contributors) / recent.contributors / 100) * 100)} active players
+                </strong>
+                .
+              </p>
+            ) : (
+              <p>Enter a whole number of at least {number(recent.contributors)} players.</p>
+            )}
+          </div>
+        </div>
+      )}
+      <p className="text-(--muted)">
+        Weeks run Monday through Sunday UTC and need records on all seven days. Contributor counts require complete
+        contributor data.{' '}
+        {recent.contributors &&
+          'The player count is an editable assumption. Participation in MHCT may change, so this cannot establish the game’s peak.'}
+      </p>
+    </section>
+  );
+}
+
+function Records({ stats, archive }: { stats: Stats; archive: HuntArchive }) {
+  const boards = [
+    ['Fewest drops', stats.rarest_loot, 'looter'],
+    ['Fewest catches', stats.fewest_catches, 'attraction'],
+    ['Lowest catch rate', stats.lowest_catch_rate, 'attraction'],
+    ['Most frequent drop', stats.common_loot, 'looter'],
+    ['Most encounters', stats.most_encountered, 'attraction'],
+    ['Busiest location', stats.busiest_locations, null],
+  ] as const;
+  return (
+    <section className={panel}>
+      <SectionHeading>Archive records</SectionHeading>
+      <p className="text-(--muted)">
+        Each item counts once per successful catch with a positive drop. Only observed items and encountered mice
+        qualify. Rare sightings can reflect a short event or a new release.
+      </p>
+      <div className="grid items-start gap-x-6 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
+        {boards.map(([title, rows, view]) => {
+          if (!rows.length) return null;
+          const render = (r: (typeof rows)[number]) => {
+            const name = r.name ?? 'MHCT #' + r.id;
+            return (
+              <div className="py-1 wrap-anywhere">
+                {view ? (
+                  <a className="source-link font-semibold" href={lookupHash(archive, { view, target: r.id })}>
+                    {name}
+                  </a>
+                ) : (
+                  <strong>{name}</strong>
+                )}
+                <p className="tabular-nums">
+                  {'catches' in r
+                    ? number(r.catches) +
+                      ' catches in ' +
+                      number(r.count) +
+                      ' encounters · ' +
+                      formatRate((100 * r.catches) / r.count)
+                    : number(r.count) + (view ? ' catches with a drop' : ' hunts')}
+                </p>
+              </div>
+            );
+          };
+          return (
+            <div key={title} className="border-t border-(--line) py-3">
+              <h3 className="text-(--muted)">{title}</h3>
+              {render(rows[0])}
+              {rows.length > 1 && (
+                <details>
+                  <summary className="cursor-pointer py-1 text-(--link)">Show {rows.length - 1} more</summary>
+                  {rows.slice(1).map((r) => (
+                    <div key={r.id}>{render(r)}</div>
+                  ))}
+                </details>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      <p>
+        Busiest day · {number(stats.busiest_day.hunts)} hunts on {day(stats.busiest_day.day)} UTC.
+      </p>
+    </section>
+  );
+}
+
+export function ArchiveStats({ archive, active }: { archive: HuntArchive; active: boolean }) {
+  const [result, setResult] = useState<Stats | 'failed'>();
+  useEffect(() => {
+    if (!active || !archive.overview || result) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    readSnapshotFile(archive.overview, signal)
+      .then((input) => {
+        if (!signal.aborted) setResult(archiveStats(input, archive));
+      })
+      .catch(() => {
+        if (!signal.aborted) setResult('failed');
+      });
+    return () => controller.abort();
+  }, [active, archive, result]);
+  if (!result)
+    return (
+      <p className={panel} role="status">
+        Loading trends and records…
+      </p>
+    );
+  if (result === 'failed')
+    return (
+      <div className={panel} role="alert">
+        Couldn’t verify trends and records.{' '}
+        <button className="tap-area source-link" onClick={() => setResult(undefined)}>
+          Try again
+        </button>
+      </div>
+    );
+  return (
+    <>
+      {result.encounters > 0 && (
+        <p className="mt-4 text-sm">
+          Across the archive, <strong>{formatRate((100 * archive.counts.catches) / result.encounters)}</strong> of{' '}
+          {number(result.encounters)} encounters ended in a catch.{' '}
+          {result.last_failed_attraction &&
+            'The last recorded failed attraction was on ' +
+              day(result.last_failed_attraction) +
+              '. Reporting may have changed since then.'}
+        </p>
+      )}
+      <YearChart stats={result} />
+      <Records stats={result} archive={archive} />
+      <Activity stats={result} />
+    </>
+  );
+}

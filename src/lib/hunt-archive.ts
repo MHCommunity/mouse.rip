@@ -28,6 +28,7 @@ const manifest = z.object({
       .nonempty(),
   }),
   counts: z.object({ hunts: z.int().positive(), catches: count, orphan_loot_rows: count, orphan_stage_rows: count }),
+  overview: file.extend({ bytes: z.int().positive().max(2097152) }).optional(),
   encounters: file
     .extend({
       bytes: z.int().positive().max(2097152),
@@ -100,6 +101,7 @@ export function readArchive(value: unknown, pinned?: string): HuntArchive {
 
   // Only offer downloads from this release, even if the API returns a stale or malformed link.
   const root = 'https://data.mouse.rip/mhct/snapshots/' + snapshot_id + '/';
+  if (archive.overview && archive.overview.url !== root + 'overview.json') throw new Error('Wrong overview origin');
   if (archive.encounters && archive.encounters.url !== root + 'encounters.json')
     throw new Error('Wrong encounter origin');
   if (ids.url !== root + 'ids.json' || new Set(bulk.files.map((group) => group.dataset)).size !== 3) {
@@ -132,4 +134,19 @@ export function exportArchiveRows(rows: Record<string, string | number | null>[]
   if (format === 'json') return JSON.stringify(rows, null, 2) + '\n';
   // Values are validated IDs, dates, fixed labels and counts.
   return [Object.keys(rows[0]).join(','), ...rows.map((row) => Object.values(row).join(','))].join('\r\n') + '\r\n';
+}
+
+export async function readSnapshotFile(source: z.infer<typeof file>, signal: AbortSignal): Promise<unknown> {
+  const response = await fetch(source.url, {
+    signal: AbortSignal.any([signal, AbortSignal.timeout(20000)]),
+    redirect: 'manual',
+  });
+  if (!response.ok) throw new Error('Unavailable snapshot file');
+  const data = await response.arrayBuffer();
+  if (data.byteLength !== source.bytes) throw new Error('Wrong snapshot size');
+  const digest = await crypto.subtle.digest('SHA-256', data);
+  const hash = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+  if (hash !== source.sha256) throw new Error('Wrong snapshot file');
+  signal.throwIfAborted();
+  return JSON.parse(new TextDecoder().decode(data));
 }

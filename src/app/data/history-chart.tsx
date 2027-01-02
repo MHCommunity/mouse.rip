@@ -55,7 +55,19 @@ export function HuntChart({ months }: { months: HuntArchive['coverage']['months'
 type Line = { label: string; values: (number | null)[]; describe: (index: number) => string };
 type Month = { month: string; observed_days: number; partial?: boolean; coverage?: LootMonth['coverage'] };
 
-function Timeline({ rows, series, metric }: { rows: Month[]; series: Line[]; metric: 'rates' | 'counts' }) {
+export function Timeline({
+  rows,
+  series,
+  metric,
+  annual,
+}: {
+  annual?: { title: string; caption: string };
+  rows: Month[];
+  series: Line[];
+  metric: 'rates' | 'counts';
+}) {
+  const label = annual ? (r: Month) => r.month.slice(0, 4) : monthLabel;
+  const unit = annual ? 'year' : 'month';
   const rates = metric === 'rates';
   const last = rows.length - 1;
   const latest = rows.findLastIndex((_, i) => series.some((line) => line.values[i] !== null));
@@ -70,23 +82,29 @@ function Timeline({ rows, series, metric }: { rows: Month[]; series: Line[]; met
   const y = (v: number) => (top - v) / (top - bottom);
   const readout = series.map((s) => s.label + ' ' + s.describe(index)).join('. ');
   const date =
-    monthLabel(active) +
+    label(active) +
     (active.coverage === 'partial' || (active.partial && active.observed_days > 0)
       ? ' · ' + active.observed_days + (active.observed_days === 1 ? ' day recorded' : ' days recorded')
       : '');
   return (
-    <section aria-label={rates ? 'Full drop history' : 'Full hunt history'} className="space-y-3">
+    <section
+      aria-label={annual ? annual.title : rates ? 'Full drop history' : 'Full hunt history'}
+      className="space-y-3"
+    >
       <div className="flex flex-wrap items-baseline justify-between gap-1">
         <h3 className="font-semibold text-(--heading)">
-          {rates ? 'Monthly drop rate' : 'Hunts and catches over time'}
+          {annual ? annual.title : rates ? 'Monthly drop rate' : 'Hunts and catches over time'}
         </h3>
         <span className="text-sm text-(--muted)">
-          {monthLabel(rows[0])}
-          {last > 0 && ' – ' + monthLabel(rows[last])} · {rows.length} {last ? 'months' : 'month'}
+          {label(rows[0])}
+          {last > 0 && ' – ' + label(rows[last])} · {rows.length} {unit}
+          {last > 0 && 's'}
         </span>
       </div>
       {latest < 0 ? (
-        <p className="text-sm text-(--muted)">No catches to plot in this archive.</p>
+        <p className="text-sm text-(--muted)">
+          {annual ? 'No observations for these years.' : 'No catches to plot in this archive.'}
+        </p>
       ) : (
         <>
           {outside > 0 && (
@@ -97,7 +115,9 @@ function Timeline({ rows, series, metric }: { rows: Month[]; series: Line[]; met
                   : 'Arrows mark ' +
                     outside +
                     (outside === 1 ? ' rate' : ' rates') +
-                    ' outside the scale. Select a month for exact counts.'}
+                    ' outside the scale. Select a ' +
+                    unit +
+                    ' for exact counts.'}
               </span>
               <button type="button" className="tap-area source-link" onClick={() => setFull(!full)}>
                 {full ? 'Focus on typical rates' : 'Show full range'}
@@ -107,7 +127,7 @@ function Timeline({ rows, series, metric }: { rows: Month[]; series: Line[]; met
           <div className="rounded-xl border border-(--line) px-3 py-4 sm:px-5">
             <div className="mb-4 flex flex-wrap items-baseline justify-between gap-1">
               <span className="font-medium text-(--heading) tabular-nums">{date}</span>
-              <span className="text-xs text-(--muted)">Hover, tap, or use the arrow keys to inspect a month.</span>
+              <span className="text-xs text-(--muted)">Hover, tap, or use the arrow keys to inspect a {unit}.</span>
             </div>
             <div className={'grid gap-3 ' + (series.length > 1 ? 'sm:grid-cols-2' : '')}>
               {series.map((s, i) => (
@@ -135,7 +155,7 @@ function Timeline({ rows, series, metric }: { rows: Month[]; series: Line[]; met
                 </div>
               ))}
               {rows.map((r, i) => {
-                const yearly = last > 24;
+                const yearly = annual || last > 24;
                 const edge = i === 0 || i === last;
                 const year = Number(r.month.slice(0, 4));
                 const text = yearly ? String(year) : monthLabel(r);
@@ -144,7 +164,11 @@ function Timeline({ rows, series, metric }: { rows: Month[]; series: Line[]; met
                       Math.round((Number(rows[0].month.slice(0, 4)) + Number(rows[last].month.slice(0, 4))) / 2) &&
                     r.month.endsWith('-01')
                   : false;
-                const stride = yearly ? Math.ceil(rows.length / 120) : Math.ceil(rows.length / 6);
+                const stride = annual
+                  ? Math.ceil(rows.length / 10)
+                  : yearly
+                    ? Math.ceil(rows.length / 120)
+                    : Math.ceil(rows.length / 6);
                 const tick = yearly ? r.month.endsWith('-01') && year % stride === 0 : i % stride === 0;
                 const space = Math.min(x(i), 1 - x(i));
                 if (!edge && !(middle && space > 0.25) && !(tick && space > (yearly ? 0.07 : 0.16))) return null;
@@ -233,7 +257,7 @@ function Timeline({ rows, series, metric }: { rows: Month[]; series: Line[]; met
                         {v > top ? '▲' : '▼'}
                       </span>
                     );
-                  if (v === null || (!selected && (rates || !rows[i].partial))) return null;
+                  if (v === null || (!annual && !selected && (rates || !rows[i].partial))) return null;
                   return (
                     <span
                       key={i}
@@ -254,7 +278,13 @@ function Timeline({ rows, series, metric }: { rows: Month[]; series: Line[]; met
                 max={last}
                 step={1}
                 value={index}
-                aria-label={rates ? 'Inspect monthly drop rates' : 'Inspect monthly hunts and catches'}
+                aria-label={
+                  annual
+                    ? 'Inspect ' + annual.title
+                    : rates
+                      ? 'Inspect monthly drop rates'
+                      : 'Inspect monthly hunts and catches'
+                }
                 aria-valuetext={date + '. ' + readout}
                 className="absolute inset-0 size-full cursor-crosshair touch-pan-y appearance-none opacity-0 [&::-webkit-slider-thumb]:w-px [&::-webkit-slider-thumb]:appearance-none"
                 onChange={(e) => setCursor(Number(e.target.value))}
@@ -267,7 +297,9 @@ function Timeline({ rows, series, metric }: { rows: Month[]; series: Line[]; met
             </div>
           </div>
           <p className="text-xs text-(--muted)">
-            {rates ? (
+            {annual ? (
+              annual.caption
+            ) : rates ? (
               <>
                 Each line shows the share of successful catches with a drop. Gaps mean no records or no matching
                 catches. Months with fewer than {MIN_SAMPLE} catches have small samples.

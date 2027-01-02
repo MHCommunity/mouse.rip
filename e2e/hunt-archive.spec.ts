@@ -1,5 +1,6 @@
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
-import { archiveId } from '../tests/fixtures/hunt-archive';
+import { archiveId, overviewFixture } from '../tests/fixtures/hunt-archive';
 import { expect, test } from './fixtures';
 
 const endpoint = 'https://api.mouse.rip/history/manifest';
@@ -132,4 +133,53 @@ test('the overview plots all months independently of the table year', async ({ p
   await expect(slider).toHaveAttribute('aria-valuetext', /Jan 2020.*No archive records/);
   await slider.press('ArrowRight');
   await expect(slider).toHaveAttribute('aria-valuetext', /Feb 2020.*hunts 1,000.*catches 0/);
+});
+
+test('verified archive records, annual trends and player assumptions stay separate from monthly totals', async ({
+  page,
+}) => {
+  const { archive, stats } = overviewFixture();
+  const body = JSON.stringify(stats);
+  const overview = {
+    url: archive.ids.url.replace('ids.json', 'overview.json'),
+    bytes: Buffer.byteLength(body),
+    sha256: createHash('sha256').update(body).digest('hex'),
+  };
+  await page.route(endpoint, (route) => route.fulfill({ json: { ...archive, overview } }));
+  let corrupt = true;
+  await page.route(overview.url, (route) =>
+    route.fulfill({ body: corrupt ? body.replace('Rare', 'Fake') : body, contentType: 'application/json' }),
+  );
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto('/data');
+  await expect(page.getByText('Couldn’t verify trends and records.', { exact: false })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Monthly hunts' })).toBeVisible();
+  corrupt = false;
+  await page.getByRole('button', { name: 'Try again' }).click();
+  const slider = page.getByRole('slider', { name: 'Inspect Catch rate' });
+  await expect(slider).toHaveAttribute('aria-valuetext', /2021.*96%.*9,600 of 10,000/);
+  await slider.press('ArrowLeft');
+  await expect(slider).toHaveAttribute('aria-valuetext', /2020.*80%/);
+  await expect(page.getByText(/2.5 percentage points/)).toBeVisible();
+  await page.getByLabel('Yearly metric').selectOption('hunts');
+  await expect(page.getByRole('slider', { name: 'Inspect Hunts per contributor' })).toHaveAttribute(
+    'aria-valuetext',
+    /2021.* 5 · 2 complete weeks/,
+  );
+  await expect(page.getByText('about 40,000 active players')).toBeVisible();
+  const input = page.getByLabel('Weekly active players');
+  await input.fill('49');
+  await expect(input).toHaveAttribute('aria-invalid', 'true');
+  await input.fill('10000');
+  await expect(page.getByText('about 20,000 active players')).toBeVisible();
+  await page.getByText('Show 1 more').click();
+  await expect(page.getByRole('link', { name: 'MHCT #5' })).toHaveAttribute(
+    'href',
+    /#snapshot=.*view=looter&target=5$/,
+  );
+  await expect(page.getByRole('link', { name: 'Rare mouse' })).toHaveAttribute(
+    'href',
+    /#snapshot=.*view=attraction&target=7$/,
+  );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
