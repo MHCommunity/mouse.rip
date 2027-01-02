@@ -372,16 +372,6 @@ export function ArchiveStats({ archive, active }: { archive: HuntArchive; active
     );
   return (
     <>
-      {result.encounters > 0 && (
-        <p className="mt-4 text-sm">
-          Across the archive, <strong>{formatRate((100 * archive.counts.catches) / result.encounters)}</strong> of{' '}
-          {number(result.encounters)} encounters ended in a catch.{' '}
-          {result.last_failed_attraction &&
-            'The last recorded failed attraction was on ' +
-              day(result.last_failed_attraction) +
-              '. Reporting may have changed since then.'}
-        </p>
-      )}
       <YearChart stats={result} />
       <Records stats={result} archive={archive} />
       <Activity stats={result} />

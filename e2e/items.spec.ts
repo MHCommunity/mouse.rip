@@ -296,6 +296,11 @@ test('a long price chart keeps peaks between samples and handles missing SB pric
   await expect(page.getByText(/Unchanged since/)).toBeVisible();
   await chart.hover();
   await expect(page.getByText('200 gold', { exact: true })).toBeVisible();
+  const tip = page.getByRole('tooltip');
+  await expect(tip).toContainText('Average price: 200g');
+  await expect(tip).not.toContainText('Volume');
+  await page.mouse.move(0, 0);
+  await expect(tip).toHaveCount(0);
 });
 
 test('reward values recover from a bad price list without a reload', async ({ page }) => {
@@ -339,6 +344,11 @@ test('reading a price on a narrow screen leaves the chart under the pointer', as
   const before = await chart.boundingBox();
   await page.mouse.move(before!.x + before!.width / 2, before!.y + 3);
   await expect(page.getByText(/^\d+ traded$/)).toBeVisible();
+  const tip = page.getByRole('tooltip');
+  await expect(tip).toContainText(/Average price: [\d,]+g.*Volume: \d+/);
+  const box = (await tip.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(320);
   expect(await chart.boundingBox()).toEqual(before);
 });
 

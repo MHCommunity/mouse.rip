@@ -1,0 +1,66 @@
+.tip {
+  position: absolute;
+  width: max-content;
+  max-width: min(21rem, 50% - 14px);
+  top: var(--y);
+  left: calc(var(--x) + 14px);
+  translate: 0 -50%;
+}
+
+.tip[data-left='true'] {
+  left: auto;
+  right: calc(100% - var(--x) + 14px);
+}
+
+.tip::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 0.6rem;
+  height: 0.6rem;
+  translate: -55% -50%;
+  rotate: -45deg;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+}
+
+.tip[data-left='true']::before {
+  left: 100%;
+  translate: -45% -50%;
+  rotate: 135deg;
+}
+
+/* A narrow plot has more room above or below the point than beside it. */
+@container (width < 32rem) {
+  .tip,
+  .tip[data-left='true'] {
+    --offset: clamp(0px, var(--x) - 8rem, 100cqw - 16rem);
+    width: min(100%, 16rem);
+    max-width: none;
+    left: var(--offset);
+    right: auto;
+    top: calc(var(--y) + 14px);
+    translate: none;
+  }
+
+  .tip[data-above='true'] {
+    top: auto;
+    bottom: calc(100% - var(--y) + 14px);
+  }
+
+  .tip::before,
+  .tip[data-left='true']::before {
+    left: clamp(10px, var(--x) - var(--offset), 100% - 10px);
+    top: 0;
+    translate: -50% -55%;
+    rotate: 45deg;
+  }
+
+  .tip[data-above='true']::before {
+    top: 100%;
+    translate: -50% -45%;
+    rotate: 225deg;
+  }
+}

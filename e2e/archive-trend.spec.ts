@@ -309,6 +309,8 @@ test('compare exact stage sets and restore both cheese selections and exports', 
   const graph = main.getByRole('region', { name: 'Full drop history' });
   await expect(graph.locator('svg path')).toHaveCount(2);
   await expect(graph.getByRole('slider')).toHaveAttribute('aria-valuetext', /Brie String.*10.5%.*Maki String.*21%/);
+  await graph.getByRole('slider').press('End');
+  await expect(graph.getByRole('tooltip')).toContainText(/Brie String.*10.5%.*Maki String.*21%/);
   const chart = main.getByRole('region', { name: 'Monthly drops' });
   const switchChart = chart.getByRole('button', { name: 'Comparison period' });
   await expect(chart.getByRole('listitem').last()).toContainText('10.5%');
@@ -486,8 +488,10 @@ test('the full line chart preserves zeroes and gaps outside a selected period', 
   );
   await slider.press('ArrowRight');
   await expect(slider).toHaveAttribute('aria-valuetext', /Jan 2020.*No archive records/);
+  await expect(graph.getByRole('tooltip')).toContainText('No archive records');
   await slider.press('ArrowRight');
   await expect(slider).toHaveAttribute('aria-valuetext', /Feb 2020.*No matching catches/);
+  await expect(graph.getByRole('tooltip')).toContainText('No matching catches');
   await slider.press('End');
   await expect(slider).toHaveAttribute('aria-valuetext', /Mar 2020.*10.5% · 21 of 200 catches/);
   await expect(page.getByRole('group', { name: 'Selected period' })).toContainText('0% drop rate');

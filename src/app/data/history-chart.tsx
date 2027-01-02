@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, type PointerEvent } from 'react';
+import { ChartTooltip } from '@/components/chart-tooltip';
 import type { LootMonth } from '@/lib/archive-trend';
 import type { HuntArchive } from '@/lib/hunt-archive';
 import { MIN_SAMPLE } from '@/lib/attraction';
@@ -72,7 +73,8 @@ export function Timeline({
   const last = rows.length - 1;
   const latest = rows.findLastIndex((_, i) => series.some((line) => line.values[i] !== null));
   const [cursor, setCursor] = useState<number>();
-  const index = cursor ?? (latest < 0 ? last : latest);
+  const [activeLine, setActiveLine] = useState<number>();
+  const index = Math.min(cursor ?? (latest < 0 ? last : latest), last);
   const active = rows[index];
   const [full, setFull] = useState(false);
   const values = series.flatMap((s) => s.values.filter((n) => n !== null));
@@ -80,6 +82,23 @@ export function Timeline({
   const offScale = (v: number) => v < bottom || v > top;
   const x = (i: number) => (last ? i / last : 0.5);
   const y = (v: number) => (top - v) / (top - bottom);
+  function pointY(line: Line, i: number) {
+    const value = line.values[i];
+    return value === null ? null : Math.min(1, Math.max(0, y(value)));
+  }
+  const positions = series.map((line) => pointY(line, index));
+  const selectedY = positions[activeLine ?? 0] ?? positions.find((pos) => pos !== null);
+  function inspect(event: PointerEvent<HTMLInputElement>) {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const next = Math.max(0, Math.min(last, Math.round((last * (event.clientX - rect.left)) / rect.width)));
+    const pointerY = (event.clientY - rect.top) / rect.height;
+    const distance = (line: Line) => {
+      const position = pointY(line, next);
+      return position === null ? Infinity : Math.abs(position - pointerY);
+    };
+    setCursor(next);
+    setActiveLine(series[1] && distance(series[1]) < distance(series[0]) ? 1 : 0);
+  }
   const readout = series.map((s) => s.label + ' ' + s.describe(index)).join('. ');
   const date =
     label(active) +
@@ -192,6 +211,13 @@ export function Timeline({
                   </div>
                 );
               })}
+              {activeLine !== undefined && selectedY !== undefined && (
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-x-0 border-t border-dotted border-(--muted)"
+                  style={{ top: 100 * selectedY + '%' }}
+                />
+              )}
               <svg
                 aria-hidden="true"
                 className="absolute inset-0 size-full overflow-visible"
@@ -232,7 +258,9 @@ export function Timeline({
               </svg>
               <div
                 aria-hidden="true"
-                className="absolute inset-y-0 w-px bg-(--muted)"
+                className={
+                  'absolute inset-y-0 border-l border-(--muted)' + (activeLine !== undefined ? ' border-dotted' : '')
+                }
                 style={{ left: 100 * x(index) + '%' }}
               />
               {series.map((s, j) =>
@@ -288,12 +316,43 @@ export function Timeline({
                 aria-valuetext={date + '. ' + readout}
                 className="absolute inset-0 size-full cursor-crosshair touch-pan-y appearance-none opacity-0 [&::-webkit-slider-thumb]:w-px [&::-webkit-slider-thumb]:appearance-none"
                 onChange={(e) => setCursor(Number(e.target.value))}
+                onPointerDown={inspect}
                 onPointerMove={(e) => {
-                  if (e.pointerType !== 'mouse' && !e.buttons) return;
-                  const bounds = e.currentTarget.getBoundingClientRect();
-                  setCursor(Math.max(0, Math.min(last, Math.round((last * (e.clientX - bounds.left)) / bounds.width))));
+                  if (e.pointerType !== 'touch' || e.buttons) inspect(e);
+                }}
+                onPointerLeave={(e) => {
+                  if (e.pointerType !== 'touch') setActiveLine(undefined);
+                }}
+                onPointerCancel={() => setActiveLine(undefined)}
+                onBlur={() => setActiveLine(undefined)}
+                onFocus={(e) => {
+                  if (e.currentTarget.matches(':focus-visible')) setActiveLine(0);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') setActiveLine(undefined);
+                  else if (
+                    ['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', 'Home', 'End', 'PageDown', 'PageUp'].includes(
+                      e.key,
+                    )
+                  )
+                    setActiveLine(0);
                 }}
               />
+              {activeLine !== undefined && (
+                <ChartTooltip
+                  date={label(active)}
+                  x={x(index)}
+                  y={selectedY ?? 0.5}
+                  values={series.map((line, i) => {
+                    const value = line.values[index];
+                    return {
+                      label: line.label,
+                      value: value === null ? line.describe(index) : rates ? formatRate(value) : counts.format(value),
+                      color: i ? 'var(--positive)' : 'var(--primary)',
+                    };
+                  })}
+                />
+              )}
             </div>
           </div>
           <p className="text-xs text-(--muted)">

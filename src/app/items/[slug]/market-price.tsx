@@ -1,5 +1,6 @@
 'use client';
 
+import { ChartTooltip } from '@/components/chart-tooltip';
 import { HEADLINE_PANEL } from '@/components/panel';
 import { ArrowUpRightIcon } from '@heroicons/react/20/solid';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -56,10 +57,11 @@ function PriceChart({ series }: { series: PricePoint[] }) {
     [first.price, series],
   );
   const ticks = min === max ? [min] : [max, (max + min) / 2, min];
-  const top = (price: number) => {
+  const heightAt = (price: number) => {
     const fraction = min === max ? 0.5 : (max - price) / (max - min);
-    return ((PRICE_TOP + fraction * (PRICE_BOTTOM - PRICE_TOP)) / H) * 100 + '%';
+    return (PRICE_TOP + fraction * (PRICE_BOTTOM - PRICE_TOP)) / H;
   };
+  const top = (price: number) => heightAt(price) * 100 + '%';
   useEffect(() => {
     const element = canvas.current;
     if (!element) return;
@@ -133,23 +135,46 @@ function PriceChart({ series }: { series: PricePoint[] }) {
               role="img"
               aria-label={summary}
               className="size-full [--volume:var(--color-zinc-300)] dark:[--volume:var(--color-zinc-700)]"
+              onPointerDown={handlePointerMove}
               onPointerMove={handlePointerMove}
               onPointerLeave={() => setHoverIndex(null)}
               onPointerCancel={() => setHoverIndex(null)}
             />
           </div>
           {hovered && (
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0"
-              style={{ left: ((hovered.time - first.time) / span) * 100 + '%' }}
-            >
-              <div className="absolute top-[4.55%] bottom-[2.73%] w-px bg-zinc-400 dark:bg-zinc-500" />
+            <>
+              <ChartTooltip
+                x={(hovered.time - first.time) / span}
+                y={heightAt(hovered.price)}
+                date={formatDate(hovered.date)}
+                values={[
+                  {
+                    label: 'Average price',
+                    value: formatGold(hovered.price) + 'g',
+                    color: stroke === 'currentColor' ? 'var(--ink)' : stroke,
+                  },
+                  ...(hovered.volume == null
+                    ? []
+                    : [{ label: 'Volume', value: formatGold(hovered.volume), color: 'var(--color-zinc-400)' }]),
+                ]}
+              />
               <div
-                className="absolute size-[7px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-current"
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 border-t border-dotted border-(--muted)"
                 style={{ top: top(hovered.price) }}
               />
-            </div>
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0"
+                style={{ left: ((hovered.time - first.time) / span) * 100 + '%' }}
+              >
+                <div className="absolute top-[4.55%] bottom-[2.73%] border-l border-dotted border-(--muted)" />
+                <div
+                  className="absolute size-[7px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-current"
+                  style={{ top: top(hovered.price) }}
+                />
+              </div>
+            </>
           )}
         </div>
       </div>
