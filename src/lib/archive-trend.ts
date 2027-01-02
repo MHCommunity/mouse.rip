@@ -1,3 +1,4 @@
+import { archivePages, requestArchive } from './archive-pages';
 import { z } from 'zod';
 import { archiveEndpoint, exportArchiveRows, snapshotId, type HuntArchive } from './hunt-archive';
 
@@ -29,25 +30,7 @@ const trend = z.object({
   data: z.array(month).max(1000),
 });
 
-const pageSize = 1000;
-const idPage = z.object({
-  meta: z.object({
-    snapshot_id: z.string(),
-    offset: count,
-    count,
-    total: count,
-    limit: z.literal(pageSize),
-    has_more: z.boolean(),
-    next_offset: count.nullable(),
-  }),
-  data: z.array(z.object({ id: count, name: z.string().nullable() })).max(pageSize),
-});
-
-async function request(url: URL, signal: AbortSignal) {
-  const response = await fetch(url, { signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]) });
-  if (!response.ok) throw new Error('Archive request failed');
-  return response.json();
-}
+const idRows = z.array(z.object({ id: count, name: z.string().nullable() }));
 
 export async function archiveChoices(
   kind: 'mice' | 'locations' | 'loot' | 'cheese' | 'stages' | 'charms',
@@ -55,30 +38,11 @@ export async function archiveChoices(
   signal: AbortSignal,
 ) {
   const rows = new Map<number, string>();
-  let total: number | undefined;
-  for (;;) {
-    const url = new URL('ids/' + kind, archiveEndpoint);
-    const offset = rows.size;
-    url.search = new URLSearchParams({ snapshot, offset: String(offset), limit: String(pageSize) }).toString();
-    const { data, meta } = idPage.parse(await request(url, signal));
-    total ??= meta.total;
-    const next = offset + data.length;
-    if (
-      meta.snapshot_id !== snapshot ||
-      meta.total !== total ||
-      meta.offset !== offset ||
-      meta.count !== data.length ||
-      data.length !== Math.min(pageSize, total - offset) ||
-      meta.has_more !== next < total ||
-      meta.next_offset !== (next < total ? next : null)
-    ) {
-      throw new Error('Incomplete archive index');
-    }
-    for (const { id, name } of data) {
+  for await (const page of archivePages(new URL('ids/' + kind, archiveEndpoint), snapshot, signal)) {
+    for (const { id, name } of idRows.parse(page)) {
       if (rows.has(id)) throw new Error('Repeated archive ID');
       rows.set(id, name?.trim() || 'Unknown');
     }
-    if (!meta.has_more) break;
   }
   const names = new Set<string>();
   const repeated = new Set<string>();
@@ -150,7 +114,7 @@ export async function fetchTrend(archive: HuntArchive, query: LootSelection, sig
     url.searchParams.set('charm', charmToken(setup.charm));
     for (const stage of setup.stages.length ? setup.stages : ['-']) url.searchParams.append('stage', String(stage));
   }
-  return readTrend(await request(url, signal), archive, query);
+  return readTrend(await requestArchive(url, signal), archive, query);
 }
 
 // Sparse months with catches but no positive item rows still contribute to the denominator.
