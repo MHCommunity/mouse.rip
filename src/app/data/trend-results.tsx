@@ -14,12 +14,10 @@ import {
 } from '@/lib/archive-trend';
 import { MIN_SAMPLE } from '@/lib/attraction';
 import type { HuntArchive } from '@/lib/hunt-archive';
+import { HistoryChart } from './history-chart';
+import { formatRate, monthLabel } from './month-format';
 
 const number = new Intl.NumberFormat('en-US');
-const month = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', timeZone: 'UTC' });
-const monthLabel = (row: LootMonth) => month.format(new Date(row.month + '-01T00:00:00Z'));
-const formatRate = (n: number) =>
-  n > 0 && n < 0.01 ? '<0.01%' : n > 99.99 && n < 100 ? '>99.99%' : Number(n.toFixed(2)) + '%';
 const units = (n: number, unit: string, plural = unit + 's') => number.format(n) + ' ' + (n === 1 ? unit : plural);
 const sample = (n: number) => n > 0 && n < MIN_SAMPLE;
 const slice = (rows: LootMonth[], period: Period) => rows.slice(period.start, period.end + 1);
@@ -238,6 +236,7 @@ export function TrendResults({
   const selected = slice(chartRows, chartPeriod);
   return (
     <div className="space-y-5 border-t border-(--line) pt-5">
+      <HistoryChart first={{ label: label ?? 'All setups', rows }} second={alternative} />
       <p className="text-sm text-(--muted)">
         Copy the page URL to reopen these dates and filters while this snapshot is available.
       </p>

@@ -299,6 +299,9 @@ test('compare exact stage sets and restore both cheese selections and exports', 
   const compared = main.getByRole('group', { name: 'Comparison period' });
   await expect(selected).toContainText('10% drop rate');
   await expect(compared).toContainText('20% drop rate');
+  const graph = main.getByRole('region', { name: 'Full drop history' });
+  await expect(graph.locator('svg path')).toHaveCount(2);
+  await expect(graph.getByRole('slider')).toHaveAttribute('aria-valuetext', /Brie String.*10.5%.*Maki String.*21%/);
   const chart = main.getByRole('region', { name: 'Monthly drops' });
   const switchChart = chart.getByRole('button', { name: 'Comparison period' });
   await expect(chart.getByRole('listitem').last()).toContainText('10.5%');
@@ -450,4 +453,29 @@ test('the chart follows each date range and resets when a comparison is removed'
   await expect(chart).toContainText('No records');
   await expect(chart.getByRole('group', { name: 'Chart period' })).toHaveCount(0);
   await expect.poll(() => new URL(page.url()).hash).toBe(single);
+});
+
+test('the full line chart preserves zeroes and gaps outside a selected period', async ({ page }) => {
+  await mockIndexes(page);
+  await page.route(trend, (route) => route.fulfill({ json: trendFixture() }));
+  await page.goto('/data' + single);
+  const graph = page.getByRole('region', { name: 'Full drop history' });
+  const slider = graph.getByRole('slider');
+  await expect(graph).toContainText('Dec 2019 – Mar 2020 · 4 months');
+  await expect(slider).toHaveAttribute('max', '3');
+  const path = await graph.locator('svg path').getAttribute('d');
+  expect(path?.match(/M/g)).toHaveLength(2);
+  await slider.press('Home');
+  await expect(slider).toHaveAttribute(
+    'aria-valuetext',
+    /Dec 2019 · 2 days recorded.*0% · 0 of 10 catches · small sample/,
+  );
+  await slider.press('ArrowRight');
+  await expect(slider).toHaveAttribute('aria-valuetext', /Jan 2020.*No archive records/);
+  await slider.press('ArrowRight');
+  await expect(slider).toHaveAttribute('aria-valuetext', /Feb 2020.*No matching catches/);
+  await slider.press('End');
+  await expect(slider).toHaveAttribute('aria-valuetext', /Mar 2020.*10.5% · 21 of 200 catches/);
+  await expect(page.getByRole('group', { name: 'Selected period' })).toContainText('0% drop rate');
+  expect(new URL(page.url()).hash).toBe(single);
 });

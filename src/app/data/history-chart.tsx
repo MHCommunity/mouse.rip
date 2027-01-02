@@ -1,0 +1,216 @@
+import { useState } from 'react';
+import type { LootMonth } from '@/lib/archive-trend';
+import { MIN_SAMPLE } from '@/lib/attraction';
+import { formatRate, monthLabel } from './month-format';
+
+type Series = { label: string; rows: LootMonth[] };
+const rate = (row: LootMonth) => (row.catches ? (100 * row.drop_hunts!) / row.catches : null);
+const counts = new Intl.NumberFormat('en-US');
+
+function axis(rates: number[]) {
+  if (!rates.length) return { bottom: 0, top: 100, ticks: [0, 25, 50, 75, 100] };
+  const min = Math.min(...rates),
+    max = Math.max(...rates);
+  const span = max - min;
+  const step = [0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10, 20, 25].find(
+    (n) => n * 4 >= Math.max(span, max === min ? 4 : 0.04),
+  )!;
+  const bottom = Math.max(0, Math.floor(min / step - 0.25) * step);
+  const top = Math.min(100, Math.ceil(max / step + 0.25) * step);
+  const ticks = Array.from({ length: Math.round((top - bottom) / step) + 1 }, (_, i) =>
+    Number((bottom + i * step).toFixed(3)),
+  );
+  return { bottom, top, ticks };
+}
+
+function details(row: LootMonth) {
+  const value = rate(row);
+  if (value === null) return row.coverage === 'missing' ? 'No archive records' : 'No matching catches';
+  return (
+    formatRate(value) +
+    ' · ' +
+    counts.format(row.drop_hunts!) +
+    ' of ' +
+    counts.format(row.catches!) +
+    (row.catches === 1 ? ' catch' : ' catches') +
+    (row.catches! < MIN_SAMPLE ? ' · small sample' : '')
+  );
+}
+
+export function HistoryChart({ first, second }: { first: Series; second?: Series }) {
+  const series = second ? [first, second] : [first];
+  const { rows } = first;
+  const last = rows.length - 1;
+  const latest = rows.findLastIndex((row, i) => row.catches || second?.rows[i].catches);
+  const [cursor, setCursor] = useState<number>();
+  const index = cursor ?? (latest < 0 ? last : latest);
+  const active = rows[index];
+  const { bottom, top, ticks } = axis(series.flatMap((s) => s.rows.map(rate).filter((n) => n !== null)));
+  const x = (i: number) => (last ? i / last : 0.5);
+  const y = (v: number) => (top - v) / (top - bottom);
+  const readout = series.map((s) => s.label + ' ' + details(s.rows[index])).join('. ');
+  const date =
+    monthLabel(active) +
+    (active.coverage === 'partial'
+      ? ' · ' + active.observed_days + (active.observed_days === 1 ? ' day recorded' : ' days recorded')
+      : '');
+  return (
+    <section aria-label="Full drop history" className="space-y-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-1">
+        <h3 className="font-semibold text-(--heading)">Monthly drop rate</h3>
+        <span className="text-sm text-(--muted)">
+          {monthLabel(rows[0])}
+          {last > 0 && ' – ' + monthLabel(rows[last])} · {rows.length} {last ? 'months' : 'month'}
+        </span>
+      </div>
+      {latest < 0 ? (
+        <p className="text-sm text-(--muted)">No catches to plot in this archive.</p>
+      ) : (
+        <>
+          <div className="rounded-xl border border-(--line) px-3 py-4 sm:px-5">
+            <div className="mb-4 flex flex-wrap items-baseline justify-between gap-1">
+              <span className="font-medium text-(--heading) tabular-nums">{date}</span>
+              <span className="text-xs text-(--muted)">Hover, tap, or use the arrow keys to inspect a month.</span>
+            </div>
+            <div className={'grid gap-3 ' + (second ? 'sm:grid-cols-2' : '')}>
+              {series.map((s, i) => (
+                <div key={i} className="min-w-0 text-sm">
+                  <div className="flex items-center gap-2 font-medium">
+                    <span
+                      aria-hidden="true"
+                      className={
+                        'w-6 shrink-0 border-t-[3px] ' +
+                        (i ? 'border-dashed border-(--positive)' : 'border-(--primary)')
+                      }
+                    />
+                    <span className="wrap-anywhere">{s.label}</span>
+                  </div>
+                  <div className="mt-0.5 text-(--muted) tabular-nums">{details(s.rows[index])}</div>
+                </div>
+              ))}
+            </div>
+            <div className="relative mt-7 mr-2 mb-8 ml-14 h-48 text-xs tabular-nums focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-(--link) sm:h-60">
+              {ticks.map((t) => (
+                <div key={t} className="absolute inset-x-0 border-t border-(--line)" style={{ top: y(t) * 100 + '%' }}>
+                  <span className="absolute right-full -translate-y-1/2 pr-2 text-(--muted)">{t}%</span>
+                </div>
+              ))}
+              {rows.map((r, i) => {
+                const yearly = last > 24;
+                const edge = i === 0 || i === last;
+                const year = Number(r.month.slice(0, 4));
+                const text = yearly ? String(year) : monthLabel(r);
+                const middle = yearly
+                  ? year ===
+                      Math.round((Number(rows[0].month.slice(0, 4)) + Number(rows[last].month.slice(0, 4))) / 2) &&
+                    r.month.endsWith('-01')
+                  : false;
+                const stride = yearly ? Math.ceil(rows.length / 120) : Math.ceil(rows.length / 6);
+                const tick = yearly ? r.month.endsWith('-01') && year % stride === 0 : i % stride === 0;
+                const space = Math.min(x(i), 1 - x(i));
+                if (!edge && !(middle && space > 0.25) && !(tick && space > (yearly ? 0.07 : 0.16))) return null;
+                const narrow = edge || (middle && space > 0.25);
+                return (
+                  <div
+                    key={r.month}
+                    className={
+                      'absolute inset-y-0 border-l border-dashed border-(--line) ' + (narrow ? '' : 'hidden sm:block')
+                    }
+                    style={{ left: x(i) * 100 + '%' }}
+                  >
+                    <span
+                      className={
+                        'absolute top-full pt-2 whitespace-nowrap text-(--muted) ' +
+                        (x(i) > 0.9 ? '-translate-x-full' : x(i) < 0.1 ? '' : '-translate-x-1/2')
+                      }
+                    >
+                      {text}
+                    </span>
+                  </div>
+                );
+              })}
+              <svg
+                aria-hidden="true"
+                className="absolute inset-0 size-full overflow-visible"
+                viewBox="0 0 1000 240"
+                preserveAspectRatio="none"
+              >
+                {series.map((s, j) => {
+                  // A gap must start a new line. A zero-length segment keeps an isolated observation visible.
+                  let pen = false;
+                  const path = s.rows
+                    .map((row, i) => {
+                      const v = rate(row);
+                      if (v === null) {
+                        pen = false;
+                        return '';
+                      }
+                      const point = (1000 * x(i)).toFixed(2) + ' ' + (240 * y(v)).toFixed(2);
+                      const cmd = pen ? 'L' + point : 'M' + point + 'L' + point;
+                      pen = true;
+                      return cmd;
+                    })
+                    .join(' ');
+                  return (
+                    <path
+                      key={j}
+                      d={path}
+                      fill="none"
+                      stroke={j ? 'var(--positive)' : 'var(--primary)'}
+                      strokeWidth="2.25"
+                      strokeDasharray={j ? '6 4' : undefined}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      vectorEffect="non-scaling-stroke"
+                    />
+                  );
+                })}
+              </svg>
+              <div
+                aria-hidden="true"
+                className="absolute inset-y-0 w-px bg-(--muted)"
+                style={{ left: 100 * x(index) + '%' }}
+              />
+              {series.map((s, j) => {
+                const v = rate(s.rows[index]);
+                return (
+                  v !== null && (
+                    <span
+                      key={j}
+                      aria-hidden="true"
+                      className={
+                        'absolute size-3 -translate-1/2 rounded-full border-2 border-(--panel) ' +
+                        (j ? 'bg-(--positive)' : 'bg-(--primary)')
+                      }
+                      style={{ left: 100 * x(index) + '%', top: 100 * y(v) + '%' }}
+                    />
+                  )
+                );
+              })}
+              <input
+                type="range"
+                min={0}
+                max={last}
+                step={1}
+                value={index}
+                aria-label="Inspect monthly drop rates"
+                aria-valuetext={date + '. ' + readout}
+                className="absolute inset-0 size-full cursor-crosshair touch-pan-y appearance-none opacity-0 [&::-webkit-slider-thumb]:w-px [&::-webkit-slider-thumb]:appearance-none"
+                onChange={(e) => setCursor(Number(e.target.value))}
+                onPointerMove={(e) => {
+                  if (e.pointerType !== 'mouse' && !e.buttons) return;
+                  const bounds = e.currentTarget.getBoundingClientRect();
+                  setCursor(Math.max(0, Math.min(last, Math.round((last * (e.clientX - bounds.left)) / bounds.width))));
+                }}
+              />
+            </div>
+          </div>
+          <p className="text-xs text-(--muted)">
+            Each line shows the share of successful catches with a drop. Gaps mean no records or no matching catches.
+            Months with fewer than {MIN_SAMPLE} catches have small samples.
+          </p>
+        </>
+      )}
+    </section>
+  );
+}
