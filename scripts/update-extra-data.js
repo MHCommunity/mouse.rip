@@ -1,6 +1,6 @@
 /**
- * Four small api.mouse.rip feeds the site reads alongside the main catalog: treasure map groups, Library research
- * assignments, M400 locations, and King's Crowns power type mastery. Each is reduced to mouse ids here, so the pages
+ * Small api.mouse.rip feeds the site reads alongside the main catalog: treasure map groups, Library research
+ * assignments, M400 locations, event portraits, and King's Crowns power type mastery. Each is reduced to mouse ids here, so the pages
  * join them without matching names at request time.
  *
  * `bun scripts/update-extra-data.js` refreshes only these files from the API, reading mice.json from the snapshot.
@@ -14,6 +14,7 @@ const API_URL = process.env.API_URL ?? 'https://api.mouse.rip';
 const REQUEST_TIMEOUT_MS = 60_000;
 
 export const EXTRA_DATA_FEEDS = {
+  'mice-image-variants': 'mice-image-variants',
   'map-groups': 'map/groups',
   'library-assignments': 'library-assignments',
   'm400-locations': 'm400-locations',
@@ -171,7 +172,34 @@ export function buildPowerTypeMastery(raw, mice) {
   );
 }
 
+// Keep the original file stem so the image updater gives a redraw its own URL.
+export function buildMousePortraits(raw, mice) {
+  if (!Array.isArray(raw)) throw new TypeError('Expected a list of mouse portraits');
+  const ids = typeIndex(mice);
+  const portraits = {};
+  for (const { id, type, event, images } of raw) {
+    const match = /^https:\/\/www\.mousehuntgame\.com\/images\/mice\/large\/([a-z0-9_]+)\.jpg$/i.exec(images?.large);
+    if (
+      !match ||
+      ids.get(type) !== id ||
+      !Number.isInteger(id) ||
+      typeof event !== 'string' ||
+      !/^[a-z][a-z0-9_]*$/.test(event)
+    ) {
+      throw new Error('Invalid mouse portrait for ' + type);
+    }
+    const versions = (portraits[id] ??= {});
+    if (Object.hasOwn(versions, event)) throw new Error('Duplicate portrait for ' + type);
+    versions[event] = match[1];
+  }
+  for (const [id, versions] of Object.entries(portraits)) {
+    if (!versions.standard || Object.keys(versions).length < 2) throw new Error('Incomplete portraits for mouse ' + id);
+  }
+  return portraits;
+}
+
 const BUILDERS = {
+  'mice-image-variants': buildMousePortraits,
   'map-groups': buildMapGroups,
   'library-assignments': buildLibraryAssignments,
   'm400-locations': buildM400Locations,
@@ -185,7 +213,7 @@ const fetchFeed = async (endpoint) => {
 };
 
 /**
- * Fetches and builds the four files. A feed that fails or comes back empty is left out, so the caller keeps last
+ * Fetches and builds the extra files. A feed that fails or comes back empty is left out, so the caller keeps last
  * week's file for it.
  */
 export async function extraDataFiles(mice, fetchJson = fetchFeed) {

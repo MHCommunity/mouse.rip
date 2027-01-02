@@ -32,6 +32,7 @@ import {
   buildLibraryAssignments,
   buildM400Locations,
   buildMapGroups,
+  buildMousePortraits,
   buildPowerTypeMastery,
   extraDataFiles,
   mouseNameIndex,
@@ -136,6 +137,22 @@ describe('update-extra-data builders', () => {
     ).toEqual({ forbidden_grove: { name: 'Acolyte Realm', mice: [6, 5] }, meadow: { name: 'Meadow', mice: [] } });
   });
 
+  test('event portraits keep the regular image and reject broken pairs', () => {
+    const row = (event: string) => ({
+      id: 7,
+      type: 'glazed',
+      event,
+      images: { large: `https://www.mousehuntgame.com/images/mice/large/${event}_v2.jpg` },
+    });
+    const standard = row('standard');
+    const winter = row('gwh');
+    expect(buildMousePortraits([standard, winter], sample)).toEqual({ 7: { standard: 'standard_v2', gwh: 'gwh_v2' } });
+    expect(() => buildMousePortraits([winter], sample)).toThrow();
+    expect(() => buildMousePortraits([standard, winter, winter], sample)).toThrow();
+    expect(() => buildMousePortraits([standard, { ...winter, id: 4 }], sample)).toThrow();
+    expect(() => buildMousePortraits([standard, { ...winter, images: { large: '../wrong.jpg' } }], sample)).toThrow();
+  });
+
   test('mastery lists become mouse ids', () => {
     expect(buildPowerTypeMastery({ hydro: ['bark', 'nobody', 'bark'], broken: null }, sample)).toEqual({ hydro: [5] });
   });
@@ -148,8 +165,8 @@ describe('update-extra-data builders', () => {
       return {};
     });
     expect(files).toEqual({ 'powertype-mastery': { hydro: [5] } });
-    expect(warn).toHaveBeenCalledTimes(3);
-    for (const feed of ['map-groups', 'library-assignments', 'm400-locations']) {
+    expect(warn).toHaveBeenCalledTimes(4);
+    for (const feed of ['map-groups', 'library-assignments', 'm400-locations', 'mice-image-variants']) {
       expect(warn).toHaveBeenCalledWith(expect.stringContaining(`::warning::${feed} not updated`));
     }
   });

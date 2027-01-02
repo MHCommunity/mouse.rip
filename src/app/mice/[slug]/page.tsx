@@ -4,6 +4,7 @@ import { PowerTypeName } from '@/components/power-type';
 import { notFound } from 'next/navigation';
 import React from 'react';
 
+import { ArtworkGallery } from '@/components/artwork-gallery';
 import { SectionLinks } from '@/components/field-guide/section-links';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { ExternalRefs } from '@/components/external-refs';
@@ -15,6 +16,7 @@ import {
   getAllMice,
   getCatchRateData,
   getGameItemBySlug,
+  artworkGallery,
   itemSlug,
   getMiceForGroup,
   getMiceGroupBySlug,
@@ -24,6 +26,7 @@ import {
   getMouseMaps,
   getMouseRanks,
   groupSlugForName,
+  mousePortraits,
   mouseSlug,
   mayHaveSlug,
   prepareGameData,
@@ -55,7 +58,7 @@ import { attractionNote, bestAttractionRow, formatAttractionRate } from '@/lib/a
 import { eggsByMouse } from '@/lib/spring-eggs';
 import { MouseData } from './mouse-data';
 import { MouseUpstreamFacts } from '@/components/upstream-facts';
-import { LocationGuides, MouseAdventures, RecipeUnlocks } from './mouse-extras';
+import { EventPortraits, LocationGuides, MouseAdventures, RecipeUnlocks } from './mouse-extras';
 import { guideMentions } from '@/lib/guide-mentions';
 import { SectionHeading } from '@/components/section-heading';
 import { ColorScaleBadge } from '@/components/color-scale-badge';
@@ -148,6 +151,8 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
   if (!mouse) notFound();
   await prepareGameData(MOUSE_PAGE_DATA);
 
+  const portraits = mousePortraits(mouse.id);
+  const gallery = artworkGallery('mice', mouse.id);
   const paragraphs = descriptionToParagraphs(mouse.description);
   const image = mouse.images ? mouseImageUrl(slug, 'large') : undefined;
   const groupSlug = groupSlugForName(mouse.group);
@@ -291,6 +296,8 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
           ],
           unlocks.length > 0 && ['unlocks', 'Catching it unlocks'],
           mouseAdventures.length > 0 && ['adventure', mouseAdventures.length === 1 ? 'Adventure' : 'Adventures'],
+          portraits.length > 0 && ['event-portraits', 'Event portraits'],
+          gallery && ['artwork', gallery.title],
         ]}
       />
 
@@ -422,6 +429,9 @@ export default async function MousePage({ params }: { params: Promise<{ slug: st
           <GuideMentions mentions={mentions} />
         </div>
       )}
+
+      {portraits.length > 0 && <EventPortraits name={mouse.name} portraits={portraits} />}
+      {gallery && <ArtworkGallery name={mouse.name} gallery={gallery} />}
 
       {relatedMice.length > 0 && (
         <section className="mt-10">

@@ -25,6 +25,8 @@ import {
   getMouseRanks,
   groupSlugForName,
   itemSlug,
+  artworkGallery,
+  mousePortraits,
   mouseSlug,
 } from '../game-data';
 import {
@@ -228,6 +230,17 @@ let rateCatalog: Catalog | undefined;
  * build can't, so a test keeps the two equal.
  */
 export const ATTRACTED_LIMIT = 30;
+function artworkSection(kind: 'mice' | 'items', id: number) {
+  const gallery = artworkGallery(kind, id);
+  if (!gallery) return '';
+  return section(
+    gallery.title,
+    gallery.pictures.map(({ label, src, note, source }) =>
+      [link(label, new URL(src, origin).href), note, source && link('Source', source)].filter(Boolean).join(' '),
+    ),
+  );
+}
+
 function mousePage(m: Mouse): Page {
   const rows = getMouseAttraction(m.id);
   const best = bestAttractionRow(rows);
@@ -389,6 +402,11 @@ function mousePage(m: Mouse): Page {
           ),
         ),
       guideMentionsSection(mentions),
+      section(
+        'Event portraits',
+        mousePortraits(m.id).map(({ label, src }) => link(label, src)),
+      ),
+      artworkSection('mice', m.id),
       related.length > 0 &&
         join(
           section('More from ' + m.group, related.map(mouseLink)),
@@ -751,6 +769,7 @@ function itemPage(item: GameItem): Page {
           ),
         ),
       section('Skins', skins.map(itemLink)),
+      artworkSection('items', item.id),
       guideMentionsSection(mentions),
       section(relatedTitle(item), related.map(itemLink)),
       [

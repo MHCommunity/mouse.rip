@@ -44,6 +44,14 @@ export function mouseImageUrl(
   return `${IMAGE_ORIGIN}/images/mice/${size}/${assetSlug(typeOrSlug)}.${size === 'card' ? 'webp' : 'png'}`;
 }
 
+export function archivedArtworkUrl(file: string): string {
+  return '/images/archive/' + file;
+}
+
+export function mousePortraitUrl(stem: string): string {
+  return `${IMAGE_ORIGIN}/images/mice/portraits/${assetSlug(stem)}.webp`;
+}
+
 /**
  * A mouse group's banner. Pages show the WebP copy, which is about a third of the size. Social cards and structured
  * data take the JPEG: the card renderer can't read WebP, and not every crawler can.

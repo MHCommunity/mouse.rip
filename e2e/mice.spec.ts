@@ -148,3 +148,23 @@ test('drop tables share one catch count only for matching samples and keep quant
   await expect(flour.getByText('Qty 2–5')).toBeVisible();
   await expect(flour.locator('.cell-note').filter({ hasText: /catches/ })).toBeVisible();
 });
+
+test('event portraits compare each outfit with the regular mouse and link to its event', async ({ page }) => {
+  await page.goto('/mice/white');
+  const portraits = page.getByRole('region', { name: 'Event portraits' });
+  await page.getByRole('link', { name: 'Event portraits' }).click();
+  await expect(portraits).toBeInViewport();
+  await expect(portraits.getByRole('img')).toHaveCount(4);
+  await expect(portraits.getByRole('img', { name: 'White Mouse (Standard)' })).toBeVisible();
+  await expect(portraits.getByRole('link', { name: 'Great Winter Hunt' })).toHaveAttribute(
+    'href',
+    '/events/great-winter-hunt',
+  );
+  await expect(portraits.getByRole('link', { name: 'MouseHunt Birthday' })).toHaveAttribute('href', '/events/birthday');
+  await expect(portraits.getByRole('link', { name: 'Halloween' })).toHaveAttribute('href', '/events/halloween');
+
+  await page.goto('/mice/glazed');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Glazy Mouse');
+  await expect(portraits).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Event portraits' })).toHaveCount(0);
+});

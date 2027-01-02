@@ -3,12 +3,43 @@ import { SectionHeading } from '@/components/section-heading';
 import { Link } from '@/components/site-link';
 import type { Adventure } from '@/lib/adventures';
 import { itemPath } from '@/lib/crafting';
+import type { mousePortraits } from '@/lib/game-data';
 import { itemImageUrl } from '@/lib/image-urls';
 import type { RecipeUnlock } from '@/lib/mouse-extras';
 import type { Resource } from '@/types';
 import React from 'react';
 
 const and = new Intl.ListFormat('en', { type: 'conjunction' });
+
+export function EventPortraits({ name, portraits }: { name: string; portraits: ReturnType<typeof mousePortraits> }) {
+  return (
+    <section aria-labelledby="event-portraits" className="mt-10">
+      <SectionHeading id="event-portraits">Event portraits</SectionHeading>
+      <div className="mt-4 grid grid-cols-2 gap-3 sm:flex">
+        {portraits.map(({ label, href, src }) => (
+          <figure key={src} className="min-w-0 text-center sm:w-44">
+            <GameImage
+              src={src}
+              alt={`${name} (${label})`}
+              width={160}
+              height={240}
+              className="aspect-2/3 h-auto w-full border border-(--line) bg-white object-contain p-1"
+            />
+            <figcaption className="mt-2 text-sm font-medium">
+              {href ? (
+                <Link href={href} className="source-link">
+                  {label}
+                </Link>
+              ) : (
+                label
+              )}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+  );
+}
 
 /** The recipes a catch unlocks, each linked to the item it makes. */
 export function RecipeUnlocks({ unlocks }: { unlocks: RecipeUnlock[] }) {

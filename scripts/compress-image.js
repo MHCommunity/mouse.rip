@@ -14,6 +14,7 @@ export const MAX_SIZE = {
  * `size` is the longest side in pixels; left out, the picture keeps its size.
  */
 export const WEBP_COPIES = {
+  'images/mice/portraits': { size: 480, quality: 85 },
   // The square mouse picture at 160px, for spots the 50px thumbnail is too small for (see mouseImageUrl).
   'images/mice/card': { size: 160, quality: 80 },
   // Group banners. The JPEGs stay for social cards, which can't read WebP.

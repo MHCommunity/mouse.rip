@@ -7,6 +7,7 @@ import { PowerTypeName } from '@/components/power-type';
 import { notFound } from 'next/navigation';
 import React from 'react';
 
+import { ArtworkGallery } from '@/components/artwork-gallery';
 import { SectionLinks } from '@/components/field-guide/section-links';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { ExternalRefs, wikiUrl } from '@/components/external-refs';
@@ -22,6 +23,7 @@ import {
   getConvertiblesContaining,
   getGameItemBySlug,
   getItemDrops,
+  artworkGallery,
   itemSlug,
   itemSlugForId,
   mouseSlug,
@@ -383,6 +385,7 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
     !egg &&
     item.classification !== 'bait';
   const related = relatedItems(item);
+  const gallery = artworkGallery('items', item.id);
   const skinFor = skinTarget(item);
   const skins = (stats?.has_skins && stats.skins ? stats.skins : [])
     .map((skinType) => getGameItemBySlug(itemSlug(skinType)))
@@ -592,6 +595,7 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
           environments.length > 0 && ['environments', 'Where to use it'],
           effects.length > 0 && ['trap-effects', 'Trap effects'],
           skins.length > 0 && ['skins', 'Skins'],
+          gallery && ['artwork', gallery.title],
           mentions.length > 0 && ['guides', 'Mentioned in guides'],
         ]}
       />
@@ -730,6 +734,8 @@ export default async function ItemPage({ params }: { params: Promise<{ slug: str
           </div>
         </section>
       )}
+
+      {gallery && <ArtworkGallery name={item.name} gallery={gallery} />}
 
       <GuideMentions mentions={mentions} className="mt-8" />
 

@@ -120,12 +120,18 @@ function imagePath(id, ...segments) {
  * Every image the site uses: where it goes in the bucket, and the URLs to try for it, best first.
  * Title icons aren't here: the site keeps its own in public/images/titles.
  */
-function wantedImages({ mice, items, groups, environments, regions }) {
+function wantedImages({ portraits, mice, items, groups, environments, regions }) {
   const wanted = new Map();
   const want = (urls, key) => {
     const list = [urls].flat().filter(Boolean);
     if (key && list.length > 0 && !wanted.has(key)) wanted.set(key, list);
   };
+
+  for (const versions of Object.values(portraits)) {
+    for (const stem of Object.values(versions)) {
+      want(`https://www.mousehuntgame.com/images/mice/large/${stem}.jpg`, imagePath(stem, 'mice', 'portraits', 'webp'));
+    }
+  }
 
   for (const mouse of mice) {
     for (const size of ['large', 'square', 'thumbnail']) {
@@ -188,7 +194,8 @@ function wantedImages({ mice, items, groups, environments, regions }) {
   return wanted;
 }
 
-const [mice, items, groups, environments, regions] = await Promise.all([
+const [portraits, mice, items, groups, environments, regions] = await Promise.all([
+  readJson('src/data/generated/mice-image-variants.json'),
   readJson('src/data/generated/mice.json'),
   readJson('src/data/generated/game-items.json'),
   readJson('src/data/generated/mice-groups.json'),
@@ -196,7 +203,7 @@ const [mice, items, groups, environments, regions] = await Promise.all([
   readJson('src/data/locations.json'),
 ]);
 
-const wanted = wantedImages({ mice, items, groups, environments, regions });
+const wanted = wantedImages({ portraits, mice, items, groups, environments, regions });
 
 /** Moving versions of icons saved in this run, by bucket path. */
 const animatedIcons = new Set();

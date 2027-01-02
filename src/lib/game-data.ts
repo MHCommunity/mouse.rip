@@ -1,5 +1,9 @@
 import 'server-only';
 import { packIndex } from './item-records';
+import archivedArtwork from '@/data/archived-artwork.json';
+import portraitData from '@/data/generated/mice-image-variants.json';
+import { EVENTS, eventPath } from './event-records';
+import { archivedArtworkUrl, mouseImageUrl, mousePortraitUrl } from './image-urls';
 import { preferOpen } from './event-locations';
 
 import fs from 'node:fs';
@@ -112,6 +116,42 @@ export function getAllMice(): Mouse[] {
 
 export function getMouseBySlug(slug: string): Mouse | undefined {
   return getMiceBySlug().get(slug);
+}
+
+const portraits: Record<number, Record<string, string>> = portraitData;
+
+export function mousePortraits(id: number) {
+  return Object.entries(portraits[id] ?? {}).map(([key, stem]) => {
+    const event = EVENTS.find((entry) => entry.environmentEvent === key || entry.id === key);
+    return {
+      label: key === 'standard' ? 'Standard' : (event?.name ?? key.replaceAll('_', ' ')),
+      href: event && eventPath(event),
+      src: mousePortraitUrl(stem),
+    };
+  });
+}
+
+type Artwork = { label: string; source?: string; note?: string };
+type Archive = Record<number, (Artwork & { file: string })[]>;
+const archive: { mice: Archive; items: Archive } = archivedArtwork;
+
+export type ArtworkGalleryData = {
+  title: string;
+  item: boolean;
+  pictures: (Artwork & { src: string })[];
+};
+
+export function artworkGallery(kind: 'mice' | 'items', id: number): ArtworkGalleryData | undefined {
+  const rows = archive[kind][id];
+  if (!rows) return;
+
+  const pictures = rows.map(({ file, ...details }) => ({ ...details, src: archivedArtworkUrl(file) }));
+  // Stuck Snowball grows as the hunter catches it. All three sizes are still in use.
+  if (kind === 'mice' && id === 682) {
+    pictures.unshift({ label: '1–30 catches', src: mouseImageUrl('stuck_snowball', 'large') });
+    return { title: 'Size by catch count', item: false, pictures };
+  }
+  return { title: 'Artwork archive', item: kind === 'items', pictures };
 }
 
 function miceForIds(ids: number[]): Mouse[] {
