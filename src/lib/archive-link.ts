@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { EquipmentIndex } from './archive-equipment';
 import { sqlLimit } from './archive-sql';
 import { charmToken, stageIds, type LootSelection, type MouseSetup } from './archive-trend';
 import { archiveSnapshot, type HuntArchive } from './hunt-archive';
@@ -106,7 +107,9 @@ const locationFilters = z.strictObject({
 });
 export type PlaceSelection = z.infer<typeof locationFilters>;
 export type PlaceDraft = { places: PlaceSelection; sql?: string };
-export type ArchiveDraft = TrendDraft | PlaceDraft;
+export type EquipmentDraft = { equipment: EquipmentSelection; index: EquipmentIndex; sql?: string };
+export type ArchiveDraft = TrendDraft | PlaceDraft | EquipmentDraft;
+const equipmentDraft = equipmentFilters.safeExtend({ sql: draftFields.shape.sql });
 const locationDraft = locationFilters.extend({ sql: draftFields.shape.sql });
 
 const lookupFilters = z.strictObject({
@@ -162,6 +165,12 @@ export function readArchiveLink(hash: string): Link | LinkError {
     return parsed.success && !(view === 'attraction' && parsed.data.per)
       ? { snapshot, lookup: parsed.data }
       : 'invalidTrend';
+  }
+  if (view === 'equipment-sql') {
+    const result = equipmentDraft.safeParse(rest);
+    if (!result.success) return 'invalidTrend';
+    const { sql, ...equipment } = result.data;
+    return { snapshot, equipment, draft: { sql } };
   }
   if (view === 'equipment') {
     const result = equipmentFilters.safeParse(rest);
@@ -254,9 +263,14 @@ export function trendHash(archive: HuntArchive, { query, period, compare, compar
 }
 
 export function archiveDraftHash(archive: HuntArchive, draft: ArchiveDraft) {
-  const hash = 'places' in draft ? locationsHash(archive, draft.places) : trendHash(archive, draft.trend);
+  const [view, hash] =
+    'equipment' in draft
+      ? ['equipment-sql', equipmentHash(archive, draft.equipment)]
+      : 'places' in draft
+        ? ['locations-sql', locationsHash(archive, draft.places)]
+        : ['trend-sql', trendHash(archive, draft.trend)];
   const params = new URLSearchParams(hash.slice(1));
-  params.set('view', 'places' in draft ? 'locations-sql' : 'trend-sql');
+  params.set('view', view);
   if ('side' in draft) params.set('side', draft.side);
   if (draft.sql !== undefined) params.set('sql', draft.sql);
   return '#' + params.toString();

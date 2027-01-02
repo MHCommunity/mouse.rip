@@ -42,6 +42,10 @@ export function readEquipmentIndex(source: NonNullable<HuntArchive['equipment']>
   return parsed;
 }
 
+export async function loadEquipmentIndex(source: NonNullable<HuntArchive['equipment']>, signal: AbortSignal) {
+  return readEquipmentIndex(source, await readSnapshotFile(source, signal));
+}
+
 const positive = z.int().positive();
 const rows = z
   .array(z.tuple([id, id, id.nullable(), id.nullable(), positive, id, z.array(z.tuple([id, positive, positive]))]))

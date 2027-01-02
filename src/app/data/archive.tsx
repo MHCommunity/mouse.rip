@@ -22,7 +22,8 @@ import {
 import { archiveEndpoint, readArchive, type HuntArchive } from '@/lib/hunt-archive';
 import { archiveEvents } from '@/lib/archive-events';
 import { Overview } from './overview';
-import { Explore } from './explore';
+import { Explore, knownChoices, loadChoices, type Choices } from './explore';
+import { loadEquipmentIndex, validEquipment, type EquipmentIndex } from '@/lib/archive-equipment';
 import { Downloads } from './downloads';
 
 const SqlEditor = dynamic(() => import('./sql-editor'), { loading: () => <p role="status">Loading editor…</p> });
@@ -31,6 +32,7 @@ const linkErrors = {
   invalid: 'This link has an invalid snapshot ID.',
   invalidTrend: 'This archive link has invalid filters or dates.',
   incompatible: 'This link uses an unsupported archive view or method version.',
+  equipment: 'This snapshot has no matching equipment, mouse, location or item for this comparison.',
   calendar: 'The event dates in this link are unavailable or have changed. Open the snapshot to choose an event.',
   expired: 'This snapshot has expired or is unavailable.',
 };
@@ -39,6 +41,8 @@ type State =
   | {
       archive: HuntArchive;
       equipment?: EquipmentSelection;
+      equipmentIndex?: EquipmentIndex;
+      choices?: Choices;
       event?: EventSelection;
       trend?: TrendSelection;
       draft?: ArchiveDraft;
@@ -47,6 +51,7 @@ type State =
     }
   | { sample: string; olderSample: boolean }
   | 'calendar'
+  | 'equipment'
   | 'loading'
   | LinkError
   | 'expired'
@@ -71,7 +76,14 @@ async function load(hash: string, signal: AbortSignal): Promise<State> {
     if (!archive.equipment) return 'incompatible';
     const { from, through } = link.equipment;
     if (![from, through].every((m) => archive.coverage.months.some((row) => row.month === m))) return 'invalidTrend';
-    return { archive, equipment: link.equipment };
+    const equipment = link.equipment;
+    if (!link.draft) return { archive, equipment };
+    const [index, choices] = await Promise.all([
+      loadEquipmentIndex(archive.equipment, signal),
+      loadChoices(archive.snapshot_id, signal),
+    ]);
+    if (!validEquipment(index, equipment) || !knownChoices(choices, equipment)) return 'equipment';
+    return { archive, equipment, equipmentIndex: index, choices, draft: { equipment, index, sql: link.draft.sql } };
   }
   if (link.event) {
     const selected = link.event;
@@ -141,10 +153,12 @@ export function Archive() {
               onClick={() => {
                 const link = readArchiveLink(window.location.hash);
                 window.location.hash =
-                  state === 'calendar' && typeof link !== 'string' && link.snapshot ? 'snapshot=' + link.snapshot : '';
+                  (state === 'calendar' || state === 'equipment') && typeof link !== 'string' && link.snapshot
+                    ? 'snapshot=' + link.snapshot
+                    : '';
               }}
             >
-              {state === 'calendar' ? 'Open this snapshot' : 'Open latest snapshot'}
+              {state === 'calendar' || state === 'equipment' ? 'Open this snapshot' : 'Open latest snapshot'}
             </Button>
           </div>
         ) : (
@@ -225,6 +239,8 @@ export function Archive() {
             initialLookup={state.lookup}
             initialEvent={state.event}
             initialEquipment={state.equipment}
+            initialChoices={state.choices}
+            equipmentIndex={state.equipmentIndex}
             active={view === 'explore'}
           />
         </div>

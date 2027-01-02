@@ -987,3 +987,106 @@ test('location SQL covers all pages and a shared draft restores the filtered res
   await expect(page).toHaveURL(/view=locations-sql.*location=53&item=2092$/);
   expect(reads).toBe(2);
 });
+
+test('open and share equipment SQL with verified gear, without running it or reloading the comparison', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 790 });
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  const choices = await mockIndexes(page);
+  const archive = archiveFixture();
+  const link = (name: string, body: string) => ({
+    url: archive.ids.url.replace('ids.json', name),
+    bytes: body.length,
+    sha256: createHash('sha256').update(body).digest('hex'),
+  });
+  const rows = JSON.stringify([
+    [53, 201912, 7, 8, 5, 4, [[2092, 2, 5]]],
+    [53, 201912, 7, 9, 5, 4, []],
+  ]);
+  const file = { ...link('equipment/377-0.json', rows), mouse: 377, part: 0 };
+  const body = JSON.stringify({
+    traps: [{ id: 7, name: 'Test trap' }],
+    bases: [
+      { id: 8, name: 'Gift' },
+      { id: 9, name: 'Seasonal' },
+    ],
+    gift_base_id: 8,
+    files: [file],
+  });
+  const equipment = link('equipment.json', body);
+  let names = 0,
+    counts = 0,
+    corrupt = false;
+  const requests: string[] = [];
+  page.on('request', (r) => requests.push(r.url() + ' ' + (r.postData() ?? '')));
+  await page.route('https://api.mouse.rip/history/manifest*', (r) => r.fulfill({ json: { ...archive, equipment } }));
+  await page.route(equipment.url, (r) => {
+    names++;
+    return r.fulfill({ body: corrupt ? body.replace('Gift', 'GIFT') : body, contentType: 'application/json' });
+  });
+  await page.route(file.url, (r) => {
+    counts++;
+    return r.fulfill({ body: rows, contentType: 'application/json' });
+  });
+  const path =
+    '/data' +
+    pin +
+    '&view=equipment&v=1&method=1&mouse=377&location=53&item=2092&from=2019-12&through=2020-02&trap=7&base=any&compareTrap=any&compareBase=except-gift';
+  await page.goto(path);
+  const main = page.getByRole('main');
+  const button = (name: string) => main.getByRole('button', { name, exact: true });
+  const editor = main.getByRole('textbox', { name: 'SQL query' });
+  const download = page.waitForEvent('download');
+  await main.getByRole('link', { name: 'DuckDB SQL' }).click();
+  const sql = await readFile(await (await download).path(), 'utf8');
+  expect(sql).toContain('base_id IS DISTINCT FROM 8');
+  expect(sql).toContain('loot_id = 2092');
+  await button('Open in SQL editor').press('Enter');
+  await expect(editor).toHaveValue(sql);
+  await expect(page).toHaveURL(/view=equipment-sql/);
+  const edit = "SELECT 'equipment_draft_marker' AS draft";
+  await editor.fill(edit);
+  await button('Copy query link').click();
+  await expect(main.getByText('Query link copied.')).toBeVisible();
+  const shared = await page.evaluate(() => navigator.clipboard.readText());
+  expect(Object.fromEntries(new URLSearchParams(new URL(shared).hash.slice(1)))).toEqual({
+    ...Object.fromEntries(new URLSearchParams(path.split('#')[1])),
+    view: 'equipment-sql',
+    sql: edit,
+  });
+  await button('Back to Explore').click();
+  await expect(main.getByText(/5 of the same encounters/)).toBeVisible();
+  await button('Open in SQL editor').click();
+  await expect(editor).toHaveValue(edit);
+  expect([names, counts]).toEqual([1, 1]);
+  await page.goto(shared);
+  await expect(editor).toHaveValue(edit);
+  await expect(button('Run query')).toBeDisabled();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  expect([names, counts]).toEqual([2, 1]);
+  await button('Restore original SQL').click();
+  await expect(editor).toHaveValue(sql);
+  const before = choices.length;
+  await button('Back to Explore').click();
+  await expect(main.getByText(/5 of the same encounters/)).toBeVisible();
+  await expect(main.getByRole('combobox', { name: 'Through', exact: true })).toHaveValue('2020-02');
+  await expect(main.getByRole('combobox', { name: 'Trap A', exact: true })).toHaveValue(/Test trap/);
+  await expect(main.getByRole('combobox', { name: 'Loot item (optional)' })).toHaveValue('Enerchi');
+  expect(choices.length).toBe(before);
+  expect([names, counts]).toEqual([2, 2]);
+  for (const bad of [shared.replace('trap=7', 'trap=9999'), shared.replace('item=2092', 'item=9999')]) {
+    await page.goto(bad);
+    await expect(main.getByRole('alert')).toContainText('no matching equipment');
+    await expect(editor).toHaveCount(0);
+  }
+  corrupt = true;
+  await page.goto(shared);
+  await expect(button('Try again')).toBeVisible();
+  await expect(editor).toHaveCount(0);
+  corrupt = false;
+  await button('Try again').click();
+  await expect(editor).toHaveValue(edit);
+  expect(counts).toBe(2);
+  expect(requests.some((url) => url.includes('equipment_draft_marker') || url.includes('/archive-sql/'))).toBe(false);
+});

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { compareEquipment, equipmentSql, readEquipmentIndex, validEquipment } from '@/lib/archive-equipment';
-import { equipmentHash, readArchiveLink, type EquipmentSelection } from '@/lib/archive-link';
+import { archiveDraftHash, equipmentHash, readArchiveLink, type EquipmentSelection } from '@/lib/archive-link';
 import { readArchive } from '@/lib/hunt-archive';
 import { archiveFixture } from './fixtures/hunt-archive';
 
@@ -100,6 +100,30 @@ test('share pinned equipment choices without losing unknown or zero IDs', () => 
   expect(readArchiveLink(hash + '&mouse=1')).toBe('invalidTrend');
   expect(readArchiveLink(hash.replace('2019-12', '2021-01'))).toBe('invalidTrend');
   expect(readArchiveLink(hash.replace('except-gift', '-1'))).toBe('invalidTrend');
+});
+
+test('equipment drafts pin both setups without accepting an index or gift base from the URL', () => {
+  const sql = "SELECT 'A & B + C' AS gear";
+  for (const equipment of [query, { ...query, item: undefined, trap: 0, compareTrap: 'unknown' as const }]) {
+    const hash = archiveDraftHash(archive, { equipment, index, sql });
+    expect(hash).toContain('view=equipment-sql');
+    expect(hash).not.toContain('gift_base_id');
+    expect(readArchiveLink(hash)).toEqual({ snapshot: archive.snapshot_id, equipment, draft: { sql } });
+    expect(readArchiveLink(archiveDraftHash(archive, { equipment, index }))).toEqual({
+      snapshot: archive.snapshot_id,
+      equipment,
+      draft: {},
+    });
+    for (const extra of ['&sql=another', '&side=selected', '&gift_base_id=9', '&index=other', '&compareTrap=7'])
+      expect(readArchiveLink(hash + extra)).toBe('invalidTrend');
+    expect(readArchiveLink(hash.replace('equipment-sql', 'equipment'))).toBe('invalidTrend');
+  }
+  expect(readArchiveLink(archiveDraftHash(archive, { equipment: query, index, sql: 'a'.repeat(16001) }))).toBe(
+    'invalidTrend',
+  );
+  expect(readArchiveLink(archiveDraftHash(archive, { equipment: query, index }).replace('except-gift', 'any'))).toBe(
+    'invalidTrend',
+  );
 });
 
 test('equipment SQL uses verified source IDs and only reads loot when an item is selected', () => {

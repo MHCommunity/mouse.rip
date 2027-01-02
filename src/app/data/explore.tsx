@@ -4,6 +4,7 @@ import { LoadFailed } from '@/components/load-failed';
 import { HEADLINE_PANEL } from '@/components/panel';
 import { DirectoryFilters } from '@/components/field-guide/directory-filters';
 import { archiveEvents } from '@/lib/archive-events';
+import type { EquipmentIndex } from '@/lib/archive-equipment';
 import { Equipment } from './equipment';
 import { EventLoot } from './event-loot';
 import { SetupLookup } from './setup-lookup';
@@ -29,6 +30,19 @@ type Field = keyof typeof labels;
 export type Choices = Record<Field, PickerOption[]>;
 const fields = Object.keys(labels) as Field[];
 
+export async function loadChoices(snapshot: string, signal: AbortSignal): Promise<Choices> {
+  const load = (kind: Parameters<typeof archiveChoices>[0]) => archiveChoices(kind, snapshot, signal);
+  const [mouse, location, item] = await Promise.all([load('mice'), load('locations'), load('loot')]);
+  return { mouse: [{ value: 'all', name: 'All mice' }, ...mouse], location, item };
+}
+
+export function knownChoices(indexes: Choices, selection: Partial<Record<Field, string | number>>) {
+  return fields.every(
+    (field) =>
+      selection[field] === undefined || indexes[field].some((option) => option.value === String(selection[field])),
+  );
+}
+
 type ExploreProps = {
   onSql: (draft: ArchiveDraft) => void;
   archive: HuntArchive;
@@ -43,10 +57,14 @@ export function Explore({
   initialLookup,
   initialEvent,
   initialEquipment,
+  equipmentIndex,
+  initialChoices,
   onSql,
   active,
 }: ExploreProps & {
   initialEquipment?: EquipmentSelection;
+  equipmentIndex?: EquipmentIndex;
+  initialChoices?: Choices;
   initialEvent?: EventSelection;
   initialPlaces?: PlaceSelection;
   initialLookup?: LookupSelection;
@@ -59,15 +77,13 @@ export function Explore({
     initial?.query ?? initialPlaces ?? initialEquipment ?? (initialEvent && { ...initialEvent, mouse: undefined });
   const events = archive.daily_loot ? archiveEvents(archive) : [];
   const [attempt, retry] = useState(0);
-  const [indexes, setIndexes] = useState<Choices | 'failed'>();
+  const [indexes, setIndexes] = useState<Choices | 'failed' | undefined>(initialChoices);
   useEffect(() => {
+    if (initialChoices) return;
     const controller = new AbortController();
-    const load = (kind: Parameters<typeof archiveChoices>[0]) =>
-      archiveChoices(kind, archive.snapshot_id, controller.signal);
-    Promise.all([load('mice'), load('locations'), load('loot')])
-      .then(([mouse, location, item]) => {
-        if (!controller.signal.aborted)
-          setIndexes({ mouse: [{ value: 'all', name: 'All mice' }, ...mouse], location, item });
+    loadChoices(archive.snapshot_id, controller.signal)
+      .then((data) => {
+        if (!controller.signal.aborted) setIndexes(data);
       })
       .catch(() => {
         if (!controller.signal.aborted) {
@@ -76,7 +92,7 @@ export function Explore({
         }
       });
     return () => controller.abort();
-  }, [archive.snapshot_id, attempt]);
+  }, [archive.snapshot_id, attempt, initialChoices]);
 
   return (
     <div className="space-y-5">
@@ -92,11 +108,7 @@ export function Explore({
           </LoadFailed>
         ) : !indexes ? (
           <p role="status">Loading archive names…</p>
-        ) : chosen &&
-          fields.some(
-            (field) =>
-              chosen[field] !== undefined && !indexes[field].some((option) => option.value === String(chosen[field])),
-          ) ? (
+        ) : chosen && !knownChoices(indexes, chosen) ? (
           <p role="alert">
             This link uses an unknown mouse, location, or item for this snapshot.{' '}
             <a className="source-link" href={'#snapshot=' + archive.snapshot_id}>
@@ -147,6 +159,8 @@ export function Explore({
                   source={archive.equipment}
                   indexes={indexes}
                   initial={initialEquipment}
+                  initialIndex={equipmentIndex}
+                  onSql={onSql}
                   active={active && preset === 'equipment'}
                 />
               </div>

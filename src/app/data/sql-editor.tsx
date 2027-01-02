@@ -1,6 +1,14 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { DirectoryFilters } from '@/components/field-guide/directory-filters';
-import { archiveDraftHash, trendHash, locationsHash, type ArchiveDraft, type TrendDraft } from '@/lib/archive-link';
+import {
+  archiveDraftHash,
+  equipmentHash,
+  trendHash,
+  locationsHash,
+  type ArchiveDraft,
+  type TrendDraft,
+} from '@/lib/archive-link';
+import { equipmentSql } from '@/lib/archive-equipment';
 import { locationLootSql } from '@/lib/archive-locations';
 import { trendSql } from '@/lib/archive-trend';
 import type { HuntArchive } from '@/lib/hunt-archive';
@@ -456,6 +464,18 @@ function StandaloneEditor({ initial, active, remote }: { remote?: HuntArchive; i
 type Source = { archive: HuntArchive; draft: ArchiveDraft; onBack: () => void };
 
 function describeDraft(archive: HuntArchive, draft: ArchiveDraft) {
+  if ('equipment' in draft) {
+    const { equipment, index } = draft;
+    const { mouse, location, from, through } = equipment;
+    return {
+      key: equipmentHash(archive, equipment),
+      label: 'Equipment comparison',
+      title: 'Equipment comparison, ' + from + ' through ' + through + ' UTC',
+      filename: 'mhct-equipment-' + mouse + '-' + location + '.sql',
+      period: [Number(from.slice(0, 4)), Number(through.slice(0, 4))] as const,
+      original: equipmentSql(archive, index, equipment),
+    };
+  }
   if ('places' in draft) {
     const { mouse, location, item } = draft.places;
     return {

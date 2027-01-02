@@ -3,10 +3,16 @@ import { ItemPicker } from '@/components/item-picker';
 import { LoadFailed } from '@/components/load-failed';
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
-import { readEquipmentIndex, loadEquipment, validEquipment, type EquipmentIndex } from '@/lib/archive-equipment';
-import { clearExploreLink, equipmentHash, type EquipmentSelection } from '@/lib/archive-link';
+import {
+  loadEquipmentIndex,
+  equipmentSql,
+  loadEquipment,
+  validEquipment,
+  type EquipmentIndex,
+} from '@/lib/archive-equipment';
+import { clearExploreLink, equipmentHash, type EquipmentDraft, type EquipmentSelection } from '@/lib/archive-link';
 import { MIN_SAMPLE } from '@/lib/attraction';
-import { exportArchiveRows, readSnapshotFile, type HuntArchive } from '@/lib/hunt-archive';
+import { exportArchiveRows, type HuntArchive } from '@/lib/hunt-archive';
 import type { Choices } from './explore';
 import { formatRate, monthLabel } from './month-format';
 
@@ -15,6 +21,8 @@ type Props = {
   source: NonNullable<HuntArchive['equipment']>;
   indexes: Choices;
   initial?: EquipmentSelection;
+  initialIndex?: EquipmentIndex;
+  onSql: (draft: EquipmentDraft) => void;
   active: boolean;
 };
 type Results = Awaited<ReturnType<typeof loadEquipment>>;
@@ -22,13 +30,13 @@ const number = new Intl.NumberFormat('en-US');
 
 export function Equipment(props: Props) {
   const { source, active } = props;
-  const [index, setIndex] = useState<EquipmentIndex | 'failed'>();
+  const [index, setIndex] = useState<EquipmentIndex | 'failed' | undefined>(props.initialIndex);
   useEffect(() => {
     if (!active || index) return;
     const controller = new AbortController();
-    readSnapshotFile(source, controller.signal)
+    loadEquipmentIndex(source, controller.signal)
       .then((data) => {
-        if (!controller.signal.aborted) setIndex(readEquipmentIndex(source, data));
+        if (!controller.signal.aborted) setIndex(data);
       })
       .catch(() => {
         if (!controller.signal.aborted) setIndex('failed');
@@ -57,7 +65,7 @@ function options(rows: EquipmentIndex['traps'], kind: string) {
 const gear = (value: string) => (value === 'unknown' || value === 'any' ? value : Number(value));
 const base = (value: string) => (value === 'except-gift' ? value : gear(value));
 
-function EquipmentForm({ archive, index, initial, indexes, active }: Props & { index: EquipmentIndex }) {
+function EquipmentForm({ archive, index, initial, indexes, active, onSql }: Props & { index: EquipmentIndex }) {
   const { months } = archive.coverage;
   const [values, setValues] = useState({
     mouse: String(initial?.mouse ?? ''),
@@ -227,7 +235,9 @@ function EquipmentForm({ archive, index, initial, indexes, active }: Props & { i
           )}
           data={result}
           query={query}
-          snapshot={archive.snapshot_id}
+          archive={archive}
+          index={index}
+          onSql={onSql}
         />
       )}
     </>
@@ -237,18 +247,23 @@ function EquipmentForm({ archive, index, initial, indexes, active }: Props & { i
 function Comparison({
   data,
   query,
-  snapshot,
+  archive,
+  index,
+  onSql,
   descriptions,
 }: {
   descriptions: string[];
   data: Results;
   query: EquipmentSelection;
-  snapshot: string;
+  archive: HuntArchive;
+  index: EquipmentIndex;
+  onSql: Props['onSql'];
 }) {
   const { missing, partial, results, overlap } = data;
+  const filename = 'mhct-equipment-' + query.mouse + '-' + query.location;
   function download(format: 'json' | 'csv') {
     const rows = results.map((row, i) => ({
-      snapshot_id: snapshot,
+      snapshot_id: archive.snapshot_id,
       mhct_mouse_id: query.mouse,
       mhct_location_id: query.location,
       mhct_loot_id: query.item ?? null,
@@ -264,7 +279,7 @@ function Comparison({
     a.href = URL.createObjectURL(
       new Blob([exportArchiveRows(rows, format)], { type: format === 'csv' ? 'text/csv' : 'application/json' }),
     );
-    a.download = 'mhct-equipment-' + query.mouse + '-' + query.location + '.' + format;
+    a.download = filename + '.' + format;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   }
@@ -277,6 +292,16 @@ function Comparison({
             Download {format.toUpperCase()}
           </button>
         ))}
+        <a
+          className="tap-area source-link"
+          download={filename + '.sql'}
+          href={'data:text/plain;charset=utf-8,' + encodeURIComponent(equipmentSql(archive, index, query))}
+        >
+          DuckDB SQL
+        </a>
+        <Button variant="outline" onClick={() => onSql({ equipment: query, index })}>
+          Open in SQL editor
+        </Button>
       </div>
       <p>
         {query.from} through {query.through} UTC · {partial} partial {partial === 1 ? 'month' : 'months'} · {missing}{' '}
