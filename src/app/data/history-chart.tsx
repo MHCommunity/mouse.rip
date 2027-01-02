@@ -2,27 +2,12 @@ import { useState } from 'react';
 import type { LootMonth } from '@/lib/archive-trend';
 import type { HuntArchive } from '@/lib/hunt-archive';
 import { MIN_SAMPLE } from '@/lib/attraction';
+import { rateAxis } from './rate-axis';
 import { formatRate, monthLabel } from './month-format';
 
 type Series = { label: string; rows: LootMonth[] };
 const rate = (row: LootMonth) => (row.catches ? (100 * row.drop_hunts!) / row.catches : null);
 const counts = new Intl.NumberFormat('en-US');
-
-function rateAxis(rates: number[]) {
-  if (!rates.length) return { bottom: 0, top: 100, ticks: [0, 25, 50, 75, 100] };
-  const min = Math.min(...rates),
-    max = Math.max(...rates);
-  const span = max - min;
-  const step = [0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10, 20, 25].find(
-    (n) => n * 4 >= Math.max(span, max === min ? 4 : 0.04),
-  )!;
-  const bottom = Math.max(0, Math.floor(min / step - 0.25) * step);
-  const top = Math.min(100, Math.ceil(max / step + 0.25) * step);
-  const ticks = Array.from({ length: Math.round((top - bottom) / step) + 1 }, (_, i) =>
-    Number((bottom + i * step).toFixed(3)),
-  );
-  return { bottom, top, ticks };
-}
 
 function details(row: LootMonth) {
   const value = rate(row);
@@ -77,9 +62,10 @@ function Timeline({ rows, series, metric }: { rows: Month[]; series: Line[]; met
   const [cursor, setCursor] = useState<number>();
   const index = cursor ?? (latest < 0 ? last : latest);
   const active = rows[index];
-  const { bottom, top, ticks } = (rates ? rateAxis : countAxis)(
-    series.flatMap((s) => s.values.filter((n) => n !== null)),
-  );
+  const [full, setFull] = useState(false);
+  const values = series.flatMap((s) => s.values.filter((n) => n !== null));
+  const { bottom, top, ticks, outside } = rates ? rateAxis(values, full) : { ...countAxis(values), outside: 0 };
+  const offScale = (v: number) => v < bottom || v > top;
   const x = (i: number) => (last ? i / last : 0.5);
   const y = (v: number) => (top - v) / (top - bottom);
   const readout = series.map((s) => s.label + ' ' + s.describe(index)).join('. ');
@@ -103,6 +89,21 @@ function Timeline({ rows, series, metric }: { rows: Month[]; series: Line[]; met
         <p className="text-sm text-(--muted)">No catches to plot in this archive.</p>
       ) : (
         <>
+          {outside > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+              <span className="text-(--muted)">
+                {full
+                  ? 'Showing all recorded rates.'
+                  : 'Arrows mark ' +
+                    outside +
+                    (outside === 1 ? ' rate' : ' rates') +
+                    ' outside the scale. Select a month for exact counts.'}
+              </span>
+              <button type="button" className="tap-area source-link" onClick={() => setFull(!full)}>
+                {full ? 'Focus on typical rates' : 'Show full range'}
+              </button>
+            </div>
+          )}
           <div className="rounded-xl border border-(--line) px-3 py-4 sm:px-5">
             <div className="mb-4 flex flex-wrap items-baseline justify-between gap-1">
               <span className="font-medium text-(--heading) tabular-nums">{date}</span>
@@ -178,7 +179,7 @@ function Timeline({ rows, series, metric }: { rows: Month[]; series: Line[]; met
                   let pen = false;
                   const path = s.values
                     .map((v, i) => {
-                      if (v === null) {
+                      if (v === null || offScale(v)) {
                         pen = false;
                         return '';
                       }
@@ -213,6 +214,25 @@ function Timeline({ rows, series, metric }: { rows: Month[]; series: Line[]; met
               {series.map((s, j) =>
                 s.values.map((v, i) => {
                   const selected = i === index;
+                  if (v !== null && offScale(v))
+                    return (
+                      <span
+                        key={i}
+                        aria-hidden="true"
+                        className={
+                          'absolute -translate-x-1/2 font-bold ' +
+                          (selected ? 'text-xl ' : 'text-sm ') +
+                          (j ? 'text-(--positive)' : 'text-(--primary)')
+                        }
+                        style={{
+                          left: 100 * x(i) + '%',
+                          top: v > top ? '0%' : '100%',
+                          transform: 'translate(' + (series.length === 1 ? 0 : j ? 5 : -5) + 'px,-50%)',
+                        }}
+                      >
+                        {v > top ? '▲' : '▼'}
+                      </span>
+                    );
                   if (v === null || (!selected && (rates || !rows[i].partial))) return null;
                   return (
                     <span

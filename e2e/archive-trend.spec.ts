@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
-import { archiveId, trendFixture } from '../tests/fixtures/hunt-archive';
+import { archiveFixture, archiveId, trendFixture } from '../tests/fixtures/hunt-archive';
 import { expect, picked, test } from './fixtures';
 
 const trend = 'https://api.mouse.rip/history/trend*';
@@ -589,4 +589,44 @@ test('retry a mismatched location page and keep an empty selection distinct from
   await page.goto(pin + '&item=9999');
   await expect(main.getByRole('alert')).toContainText('unknown mouse, location, or item');
   expect(calls).toBe(2);
+});
+
+test('focus on comparable rates while keeping the first zero inspectable', async ({ page }) => {
+  await mockIndexes(page);
+  const archive = archiveFixture();
+  archive.coverage.first_hunt = '2019-01-01T00:00:00.000Z';
+  archive.coverage.last_hunt = '2020-12-31T23:59:59.000Z';
+  archive.coverage.missing_days = [];
+  archive.counts.hunts = archive.counts.catches = 2400;
+  archive.coverage.months = Array.from({ length: 24 }, (_, i) => ({
+    month: new Date(Date.UTC(2019, i, 1)).toISOString().slice(0, 7),
+    hunts: 100,
+    catches: 100,
+    observed_days: new Date(Date.UTC(2019, i + 1, 0)).getUTCDate(),
+    partial: false,
+  }));
+  await page.route('https://api.mouse.rip/history/manifest*', (r) => r.fulfill({ json: archive }));
+  const response = trendFixture();
+  response.meta.count = 24;
+  response.data = archive.coverage.months.map(({ month, observed_days }, i) => ({
+    month,
+    observed_days,
+    coverage: 'complete',
+    catches: 100,
+    drop_hunts: i ? 90 : 0,
+    total_quantity: i ? 90 : 0,
+  }));
+  await page.route(trend, (r) => r.fulfill({ json: response }));
+  await page.goto('/data' + single);
+  const graph = page.getByRole('region', { name: 'Full drop history' });
+  const slider = graph.getByRole('slider');
+  await expect(graph.getByText('▼')).toBeVisible();
+  await expect(graph.getByText('0%', { exact: true })).toHaveCount(0);
+  await slider.press('Home');
+  await expect(slider).toHaveAttribute('aria-valuetext', /Jan 2019.*0% · 0 of 100/);
+  await graph.getByRole('button', { name: 'Show full range' }).click();
+  await expect(graph.getByText('0%', { exact: true })).toBeVisible();
+  await expect(graph.getByText('▼')).toHaveCount(0);
+  await graph.getByRole('button', { name: 'Focus on typical rates' }).click();
+  await expect(graph.getByText('▼')).toBeVisible();
 });

@@ -232,7 +232,7 @@ export function TrendResults({
   useLayoutEffect(() => {
     if (!active) return;
     const hash = trendHash(archive, { query, period, compare, compareSetup, chart });
-    if (hash !== window.location.hash) window.history.replaceState(null, '', hash);
+    if (hash !== window.location.hash) window.history.replaceState(window.history.state, '', hash);
   }, [active, archive, query, period, compare, compareSetup, chart]);
   const selected = slice(chartRows, chartPeriod);
   return (

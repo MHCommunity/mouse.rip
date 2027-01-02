@@ -130,7 +130,7 @@ function Results({
   useLayoutEffect(() => {
     if (!active) return;
     const hash = locationsHash(archive, { ...selection, page });
-    if (hash !== window.location.hash) window.history.replaceState(null, '', hash);
+    if (hash !== window.location.hash) window.history.replaceState(window.history.state, '', hash);
   }, [archive, active, selection, page]);
   if (!matches.length) return <p role="status">No positive drops were recorded for this selection.</p>;
   const filename = 'mhct-mouse-loot-' + mouse + '-' + (location ?? 'all') + '-' + (item ?? 'all');

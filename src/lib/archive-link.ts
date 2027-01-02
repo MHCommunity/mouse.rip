@@ -161,5 +161,5 @@ export function locationsHash(archive: HuntArchive, { mouse, location, item, pag
 export function clearExploreLink() {
   const link = readArchiveLink(window.location.hash);
   if (typeof link !== 'string' && (link.trend || link.places))
-    window.history.replaceState(null, '', '#snapshot=' + link.snapshot);
+    window.history.replaceState(window.history.state, '', '#snapshot=' + link.snapshot);
 }
