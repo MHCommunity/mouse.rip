@@ -1,5 +1,7 @@
 'use client';
 
+import dynamic from 'next/dynamic';
+import { readSqlHash } from '@/lib/archive-sql';
 import { useEffect, useState } from 'react';
 import { DirectoryFilters } from '@/components/field-guide/directory-filters';
 import { LoadFailed } from '@/components/load-failed';
@@ -22,6 +24,8 @@ import { Overview } from './overview';
 import { Explore } from './explore';
 import { Downloads } from './downloads';
 
+const SqlEditor = dynamic(() => import('./sql-editor'), { loading: () => <p role="status">Loading editor…</p> });
+
 const linkErrors = {
   invalid: 'This link has an invalid snapshot ID.',
   invalidTrend: 'This archive link has invalid filters or dates.',
@@ -39,6 +43,7 @@ type State =
       places?: PlaceSelection;
       lookup?: LookupSelection;
     }
+  | { sample: string }
   | 'calendar'
   | 'loading'
   | LinkError
@@ -47,6 +52,8 @@ type State =
   | 'failed';
 
 async function load(hash: string, signal: AbortSignal): Promise<State> {
+  const sample = readSqlHash(hash);
+  if (sample !== undefined) return sample === null ? 'incompatible' : { sample };
   const link = readArchiveLink(hash);
   if (typeof link === 'string') return link;
   const pin = link.snapshot;
@@ -78,6 +85,7 @@ export function Archive() {
   const [state, setState] = useState<State>('loading');
   const [attempt, setAttempt] = useState(0);
   const [view, setView] = useState('overview');
+  const [sqlOpened, setSqlOpened] = useState(false);
   const [explored, setExplored] = useState(false);
   useEffect(() => {
     let controller: AbortController;
@@ -91,7 +99,10 @@ export function Archive() {
         .then((next) => {
           if (signal.aborted) return;
           const explore =
-            typeof next !== 'string' && !!(next.trend || next.event || next.equipment || next.places || next.lookup);
+            typeof next !== 'string' &&
+            'archive' in next &&
+            !!(next.trend || next.event || next.equipment || next.places || next.lookup);
+          setSqlOpened(false);
           setExplored(explore);
           setView(explore ? 'explore' : 'overview');
           setState(next);
@@ -125,13 +136,34 @@ export function Archive() {
             </Button>
           </div>
         ) : (
-          <LoadFailed retry={() => setAttempt((n) => n + 1)} className="text-sm">
-            {state === 'unavailable' ? 'The hunt archive is unavailable right now.' : 'Couldn’t load the hunt archive.'}
-          </LoadFailed>
+          <>
+            <LoadFailed retry={() => setAttempt((n) => n + 1)} className="text-sm">
+              {state === 'unavailable'
+                ? 'The hunt archive is unavailable right now.'
+                : 'Couldn’t load the hunt archive.'}
+            </LoadFailed>
+            <a className="tap-area text-sm source-link" href="#view=sql&sample=1&v=1">
+              Try SQL on sample hunts
+            </a>
+          </>
         )}
       </div>
     );
   }
+  if ('sample' in state)
+    return (
+      <div className="space-y-4">
+        <button
+          className="tap-area text-sm source-link"
+          onClick={() => {
+            window.location.hash = '';
+          }}
+        >
+          Back to hunt archive
+        </button>
+        <SqlEditor active initial={state.sample || undefined} />
+      </div>
+    );
   const { archive, trend } = state;
   return (
     <div className="space-y-5">
@@ -142,17 +174,21 @@ export function Archive() {
           options={[
             { value: 'overview', label: 'Overview' },
             { value: 'explore', label: 'Explore' },
+            { value: 'sql', label: 'SQL' },
             { value: 'downloads', label: 'Downloads' },
           ]}
           onChange={(next) => {
+            if (next === 'sql') setSqlOpened(true);
             if (next === 'explore') setExplored(true);
             else clearExploreLink();
             setView(next ?? 'overview');
           }}
         />
-        <p className="text-sm text-(--muted)">
-          {archive.coverage.first_hunt.slice(0, 10)} to {archive.coverage.last_hunt.slice(0, 10)} UTC
-        </p>
+        {view !== 'sql' && (
+          <p className="text-sm text-(--muted)">
+            {archive.coverage.first_hunt.slice(0, 10)} to {archive.coverage.last_hunt.slice(0, 10)} UTC
+          </p>
+        )}
       </div>
       <div hidden={view !== 'overview'}>
         <Overview key={archive.snapshot_id} archive={archive} active={view === 'overview'} />
@@ -171,13 +207,20 @@ export function Archive() {
           />
         </div>
       )}
+      {sqlOpened && (
+        <div hidden={view !== 'sql'}>
+          <SqlEditor active={view === 'sql'} />
+        </div>
+      )}
       {view === 'downloads' && <Downloads archive={archive} />}
-      <p className="text-sm text-(--muted)">
-        Snapshot{' '}
-        <a className="font-mono text-xs source-link wrap-anywhere" href={'#snapshot=' + archive.snapshot_id}>
-          {archive.snapshot_id}
-        </a>
-      </p>
+      {view !== 'sql' && (
+        <p className="text-sm text-(--muted)">
+          Snapshot{' '}
+          <a className="font-mono text-xs source-link wrap-anywhere" href={'#snapshot=' + archive.snapshot_id}>
+            {archive.snapshot_id}
+          </a>
+        </p>
+      )}
     </div>
   );
 }

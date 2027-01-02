@@ -1,0 +1,109 @@
+import { readFile } from 'node:fs/promises';
+import { expect, test } from './fixtures';
+
+test('load the SQL engine only on Run and export the same typed sample rows', async ({ page }) => {
+  const assets: string[] = [];
+  page.on('request', (r) => {
+    if (r.url().includes('/archive-sql/')) assets.push(r.url());
+  });
+  await page.goto('/data');
+  const main = page.getByRole('main');
+  await main.getByRole('button', { name: 'SQL', exact: true }).click();
+  await expect(main.getByText(/12 hunts are fictional/)).toBeVisible();
+  await main.getByText('hunt_details', { exact: true }).click();
+  await expect(main.locator('details[open]').getByText('mouse_name', { exact: true })).toBeVisible();
+  expect(assets).toEqual([]);
+  await main.getByRole('combobox', { name: 'Example query' }).selectOption('Drops per successful catch');
+  await main.getByRole('textbox', { name: 'SQL query' }).press('Control+Enter');
+  const table = main.getByRole('table');
+  await expect(table).toContainText('Sample Meadow', { timeout: 15000 });
+  await expect(table.getByRole('row').filter({ hasText: 'Sample Meadow' }).getByRole('cell')).toHaveText([
+    'Sample Meadow',
+    '3',
+    '1',
+    '5',
+    '33.33',
+  ]);
+  expect(assets.some((x) => x.endsWith('duckdb-eh.wasm.gz'))).toBe(true);
+  for (const format of ['CSV', 'JSON', 'Parquet']) {
+    const download = page.waitForEvent('download');
+    await main.getByRole('button', { name: 'Download ' + format }).click();
+    const bytes = await readFile(await (await download).path());
+    if (format === 'Parquet') {
+      expect(bytes.subarray(0, 4).toString()).toBe('PAR1');
+      expect(bytes.subarray(-4).toString()).toBe('PAR1');
+    } else if (format === 'JSON')
+      expect(JSON.parse(bytes.toString())[1]).toMatchObject({
+        location_name: 'Sample Meadow',
+        drop_hunts: '1',
+        crumbs: '5',
+      });
+    else expect(bytes.toString()).toContain('"Sample Meadow","3","1","5","33.33"');
+  }
+  await main.getByRole('button', { name: 'Overview' }).click();
+  await main.getByRole('button', { name: 'SQL', exact: true }).click();
+  await expect(table).toContainText('Sample Meadow');
+});
+
+test('shared SQL stays idle and local, including when the archive is offline', async ({ page, consoleErrors }) => {
+  await page.setViewportSize({ width: 320, height: 850 });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  const requests: string[] = [];
+  page.on('request', (r) => requests.push(r.url() + ' ' + (r.postData() ?? '')));
+  await page.route('https://api.mouse.rip/history/manifest*', (r) => r.fulfill({ status: 503, json: {} }));
+  const sql = "SELECT '<img src=private_marker>' AS value, i FROM range(1005) t(i)";
+  await page.goto('/data#' + new URLSearchParams({ view: 'sql', v: '1', sample: '1', sql }));
+  const main = page.getByRole('main');
+  const input = main.getByRole('textbox', { name: 'SQL query' });
+  await expect(input).toHaveValue(sql);
+  await main.getByRole('button', { name: 'Show schema' }).click();
+  await expect(main.getByText('loot_per_hunt_item', { exact: true })).toBeVisible();
+  await main.getByRole('button', { name: 'Hide schema' }).click();
+  await expect(main.getByText(/Review this shared query/)).toBeVisible();
+  expect(requests.some((r) => r.includes('/archive-sql/') || r.includes('/history/manifest'))).toBe(false);
+  await main.getByRole('button', { name: 'Run query' }).click();
+  await expect(main.getByText('First 1,000 rows')).toBeVisible({ timeout: 15000 });
+  await expect(main.getByRole('table').getByRole('row')).toHaveCount(51);
+  await main.getByRole('button', { name: 'Next', exact: true }).click();
+  await expect(main.getByText('51–100 of 1000')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  expect(requests.some((r) => r.includes('private_marker'))).toBe(false);
+  await main.getByRole('button', { name: 'Back to hunt archive' }).click();
+  await main.getByRole('link', { name: 'Try SQL on sample hunts' }).click();
+  await expect(input).toHaveValue(/SELECT mouse_name/);
+  const error = consoleErrors.findIndex((text) => text.startsWith('Failed to load resource:') && text.includes('503'));
+  if (error >= 0) consoleErrors.splice(error, 1);
+});
+
+test('recover from cancellation, invalid SQL, size limits and blocked external reads', async ({ page }) => {
+  const attempts: string[] = [];
+  page.on('request', (r) => {
+    if (r.url().includes('example.invalid')) attempts.push(r.url());
+  });
+  await page.goto('/data#view=sql&sample=1&v=1');
+  const main = page.getByRole('main');
+  const input = main.getByRole('textbox', { name: 'SQL query' });
+  const run = main.getByRole('button', { name: 'Run query' });
+  await input.fill('SELECT sum(random()) FROM range(10000000000)');
+  await run.click();
+  await main.getByRole('button', { name: 'Cancel' }).click();
+  await expect(main.getByText('Query cancelled.')).toBeVisible();
+  for (const [sql, error] of [
+    ['SELECT 1; DELETE FROM hunts', /one SELECT/],
+    ['SELECT missing_column FROM hunts', /missing_column/],
+    ["SELECT * FROM read_csv_auto('https://example.invalid/blocked.csv')", /disabled|access/i],
+    ["SELECT repeat('x',1200000) AS big", /1 MiB/],
+  ] as const) {
+    await input.fill(sql);
+    await run.click();
+    await expect(main.getByRole('alert')).toContainText(error, { timeout: 12000 });
+    await expect(input).toHaveValue(sql);
+  }
+  expect(attempts).toEqual([]);
+  await input.fill('SELECT * FROM hunts WHERE false');
+  await run.click();
+  await expect(main.getByText('No matching rows')).toBeVisible();
+  await input.fill('SELECT COUNT(*) AS hunts FROM hunts');
+  await run.click();
+  await expect(main.getByRole('cell', { name: '12', exact: true })).toBeVisible();
+});

@@ -38,6 +38,14 @@ Run `bun run format` to apply formatting and `bun run build` to generate product
 
 For custom social cards, set `OG_CARD_SECRET` to the same long random string for the build and the deployed Worker. For local deploys, `.env.local` covers both. The `/og/card` route accepts only signed links. Without a secret, production uses the site-wide card and `bun run dev` signs links with a development key.
 
+### Hunt archive SQL
+
+Open `/data#view=sql&sample=1&v=1` to try the editor without the history service. The sample contains 12 fictional hunts. Each run uses a new browser worker. Shared queries wait for a click or keyboard shortcut.
+
+Development and production builds run `bun run build:sql`. On a cold build this downloads the matching Parquet extension from DuckDB and checks its SHA-256. The [build script](scripts/build-archive-sql.ts) bundles the worker and compressed engine under `public/archive-sql/`. Update the engine, extension version and checksum together. Rerun the script after editing the worker during development.
+
+To regenerate the synthetic Parquet tables and schema, install the DuckDB CLI and run `bun scripts/make-archive-sample.ts`. Check the [sample views](src/lib/archive-views.ts) against the export schema and bump the sample link version if the dataset changes.
+
 ## Shared catch rate package
 
 mouse.rip imports the [catch rate engine](src/lib/catch-rate/README.md) from source. MouseHunt Improved and the API install `mousehunt-catch-rate` from npm. Saved setups, links, and calculator inputs belong in [src/lib/hunt-setup](src/lib/hunt-setup).

@@ -71,6 +71,7 @@ export function sqlHash(sql: string) {
 export function readSqlHash(hash: string) {
   const params = new URLSearchParams(hash.replace(/^#/, ''));
   if (params.get('view') !== 'sql') return undefined;
+  if (params.size === 3 && params.get('v') === '1' && params.get('sample') === '1') return '';
   const sql = params.get('sql');
   if (
     params.size !== 4 ||
